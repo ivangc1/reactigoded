@@ -14,6 +14,19 @@ gzip).
 
 ### Cambiado
 
+- **Suelo de Node: `>=24.24.0`** (antes `>=22.22.2`). 24.24.0 es la LTS 24 del 2026-12-07, una
+  release de seguridad que trae npm 11.21.3. Node 22 sale de CI: la matriz de `verify.yml` corre
+  ubuntu y windows × {24.24.0 exacto, 26 LTS flotante con `check-latest`}, y Storybook, el consumer
+  de Next, Chromatic y `release.yml` usan 24.24.0 exacto (el release tomaba el `24` que hubiera en
+  la caché del runner: rc.3 salió con 24.18.0). Los checks requeridos `unit (…, Node 22.22.2)`
+  pasan a `unit (…, Node 26)`. README: requisitos (Node y solo ESM) en la Instalación.
+  - **Para el consumer**, medido con npm 11.13.0 y 10.9.9 contra el registro real más una `1.0.0`
+    simulada con este suelo: con Node anterior a 24.24.0, `npm install reactigoded` y `^1.0.0` dan
+    la versión nueva con un aviso `EBADENGINE`, pero un rango que admite prereleases
+    (`^1.0.0-beta.26`, `^1.0.0-rc.1`) resuelve **en silencio** a la más alta que admite su Node:
+    `rc.3` en Node 22.22.2–24.23.x (medido en 22.22.2 y 24.16.0) y `rc.1` en 22.12–22.22.1.
+    Deprecar las prereleases no cambia esa elección; solo añade un `npm warn deprecated` con el
+    mensaje. Con la estable publicada: `^1.0.0` y Node `>=24.24.0`.
 - Fuera los 8 `void _x;` (`ignoreRestSiblings` en `@typescript-eslint/no-unused-vars`, la semántica
   que ya aplica `tsc` con `noUnusedLocals`; typescript-eslint 8.76 los marca con
   `no-meaningless-void-operator`) y `rollupOptions` pasa a `rolldownOptions` (`no-deprecated` en

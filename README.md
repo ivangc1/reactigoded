@@ -34,6 +34,14 @@ npm install reactigoded@rc react react-dom @floating-ui/react clsx
 > `npm install reactigoded` **a secas devuelve la beta**. Se corrige solo al
 > publicar `1.0.0` final. Ver CHANGELOG → *Limitaciones conocidas*.
 
+**Requisitos**: Node `>=24.24.0` y un proyecto ESM. El paquete es **solo
+ESM** (`"type": "module"`, sin condición `require` en `exports`): los
+bundlers y `import` lo resuelven tal cual, y desde CommonJS lo carga el
+`require()` de ESM de Node. Con un Node por debajo del suelo npm solo avisa
+(`EBADENGINE`), y si tu rango admite las versiones previas a `1.0.0` (las que
+llevan sufijo, como `-beta.26`) puede resolver en silencio a una anterior que
+sí admite tu Node: comprueba con `npm ls reactigoded` cuál tienes.
+
 Para trabajar **sobre** la librería (o probar cambios sin publicar):
 
 ```bash

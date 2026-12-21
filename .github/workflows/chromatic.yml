@@ -30,7 +30,9 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v5
         with:
-          node-version: 22
+          # El suelo exacto de engines.node, como el resto de jobs fuera de
+          # la matriz de verify.yml.
+          node-version: "24.24.0"
           cache: npm
 
       - name: Install dependencies

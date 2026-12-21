@@ -348,10 +348,11 @@ const SRC_ROOT = resolve(repoRoot, "src");
 // ReferenceError en producción SSR — fail-closed compra esa dirección.
 //
 // ENGINE-MIN: `globals.nodeBuiltin` puede listar globals añadidos después
-// de Node 22.12.0 (engine mínimo declarado). El test #150
-// `src/__tests__/server-safe-catalog-vs-node.test.ts` corre en la matriz
-// CI (22.12 + 24) y falla si algún nombre de SAFE_GLOBALS no lo provee el
-// Node real → ancla la whitelist al engine mínimo, no al Node del dev.
+// del engine mínimo declarado (hoy 24.24.0; la lista se derivó contra
+// 22.12.0). El test #150 `src/__tests__/server-safe-catalog-vs-node.test.ts`
+// corre en la matriz CI (24.24.0 + 26) y falla si algún nombre de
+// SAFE_GLOBALS no lo provee el Node real → ancla la whitelist al engine
+// mínimo, no al Node del dev.
 //
 // STANCE: "server-safe" = funciona en el EDGE RUNTIME MÁS ESTRICTO **sin
 // asumir `nodejs_compat`** (Vercel Edge; Cloudflare Workers / Deno sin la flag
@@ -415,8 +416,10 @@ const INTENTIONAL_DENY = new Set([
 // `@server-safe` que los referencie bare lanzaría ReferenceError en un
 // consumer sobre el floor. Verificado contra el runtime real de Node
 // 22.12.0; el test `server-safe-catalog-vs-node.test.ts` (Test A) corre en
-// la celda 22.12 de la matriz CI y FALLA si esta lista se desincroniza con
-// lo que el floor realmente provee (p.ej. al bumpear `globals` o el engine).
+// la celda del suelo de la matriz CI (hoy 24.24.0; en Node 24.16.0 ya
+// existen 6 de estos 10, y restarlos solo añade strictness, ver abajo) y
+// FALLA si un nombre de SAFE_GLOBALS falta en el floor (p.ej. al bumpear
+// `globals`).
 // IMPORTANTE: subtraer SOLO añade strictness (fail-closed) — si un nombre
 // dejara de ser overclaim, el efecto sería un FP corregible, nunca un FN.
 const GLOBALS_OVERCLAIMS = new Set([
