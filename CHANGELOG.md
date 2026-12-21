@@ -8,9 +8,10 @@ versionado [SemVer](https://semver.org/lang/es/).
 ## [Unreleased]
 
 Sin cambios de API en runtime. Cambios visibles para el consumer: los subpaths CSS declaran `types`
-(ver «Añadido») y correcciones de accesibilidad de teclado y foco (ver «Corregido»). El paquete
-publica 174 ficheros: los 173 de `rc.3` más el stub `dist/styles/css-side-effect.d.ts`. Fuera de
-esas correcciones y de su documentación, en `dist` solo cambia la forma: los `.d.ts` los emite ahora
+(ver «Añadido») y correcciones de accesibilidad de teclado, foco y nombres accesibles, algunas con
+cambio del contrato ARIA o DOM, marcado en su entrada (ver «Corregido»). El paquete publica 174
+ficheros: los 173 de `rc.3` más el stub `dist/styles/css-side-effect.d.ts`. Fuera de esas
+correcciones y de su documentación, en `dist` solo cambia la forma: los `.d.ts` los emite ahora
 `tsc` (129 de 129 semánticamente idénticos a los de `rc.3`) e `index.js` sale del Rolldown del
 lockfile refrescado (−104 B, −43 B gzip). En el árbol de desarrollo, `typescript@7.1.2` es el único
 TypeScript.
@@ -168,6 +169,21 @@ TypeScript.
   `keydown` por su cuenta: el Escape que cierra una capa llega ya cancelado
   (`defaultPrevented === true`) a los listeners que corren después de Floating UI (los de
   `window`). Sin cambios de API ni de DOM.
+- **El nombre accesible de `Dialog` y `AlertDialog` incluía los controles de la cabecera.** El
+  `aria-labelledby` del `<dialog>` apuntaba al `DialogHeader` entero, así que con
+  `<DialogClose />` dentro el lector anunciaba «Confirmar acción Cerrar». Ahora apunta al título:
+  si la cabecera tiene controles (`DialogClose`, botones, `Tooltip` u otros componentes), a sus
+  hijos directos `h1`–`h6` o, si no hay, a su texto suelto y sus elementos HTML no interactivos;
+  si no tiene controles, a la cabecera como hasta ahora. Las dos composiciones documentadas
+  (`<DialogHeader>Título <DialogClose /></DialogHeader>` y `<h2>` + `<DialogClose />`) quedan
+  bien sin tocar nada; un `aria-labelledby` propio en `DialogContent` sigue ganando. Si la
+  cabecera solo tiene componentes, se mantiene la cabecera entera y un aviso de desarrollo pide
+  el título como texto o en un `<h2>`.
+  **Contrato DOM/ARIA:** en una cabecera con controles, el texto suelto pasa a ir dentro de un
+  `<span>` con `id` (sin clase; en el flex de la cabecera ocupa el mismo hueco), un `h1`–`h6`
+  sin `id` recibe uno generado, y el `aria-labelledby` del `<dialog>` apunta a esos elementos
+  en lugar de al `div.ig-dialog-header`. Afecta a quien seleccione el texto de la cabecera por
+  CSS como hijo directo o lea `aria-labelledby` esperando el id de la cabecera.
 
 **Tooling y release**
 
