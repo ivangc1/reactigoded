@@ -385,7 +385,8 @@ testing-library, alineado con `typescript@7.1.2` por un `overrides` acotado
 (ver `_comment_overrides` en package.json). Los `.d.ts` los emite `tsc`
 después de `vite build` (sin `vite-plugin-dts`). Resultado: `typescript@7.1.2`
 es el único TypeScript del árbol y es autoritativo para build, gates, lint y
-CI.
+CI. Las alternativas descartadas y cuándo revisarlas:
+`docs/decisions/D15-toolchain-typescript-7.md`.
 
 ---
 
