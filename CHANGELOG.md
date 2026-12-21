@@ -10,12 +10,13 @@ versionado [SemVer](https://semver.org/lang/es/).
 Un solo cambio de API en runtime, aditivo: la prop `getStepLabel` de `Stepper`. Otros cambios
 visibles para el consumer: los subpaths CSS declaran `types` (ver «Añadido»), correcciones de
 accesibilidad de teclado, foco y nombres accesibles, algunas con cambio del contrato ARIA o DOM,
-marcado en su entrada, y una en la cola de toasts (ver «Corregido»). El paquete publica 173
-ficheros, tantos como `rc.3`: entra el stub `dist/styles/css-side-effect.d.ts` y sale un `.d.ts`
-interno que no se podía importar (ver «Eliminado»). Fuera de esa prop, de esas correcciones y de su
-documentación, en `dist` solo cambia la forma: los `.d.ts` los emite ahora `tsc` (129 de 129
-semánticamente idénticos a los de `rc.3`) e `index.js` sale del Rolldown del lockfile refrescado
-(−104 B, −43 B gzip). En el árbol de desarrollo, `typescript@7.1.2` es el único TypeScript.
+marcado en su entrada, y una de ellas visual, el anillo de foco; y una en la cola de toasts (ver
+«Corregido»). El paquete publica 173 ficheros, tantos como `rc.3`: entra el stub
+`dist/styles/css-side-effect.d.ts` y sale un `.d.ts` interno que no se podía importar (ver
+«Eliminado»). Fuera de esa prop, de esas correcciones y de su documentación, en `dist` solo cambia
+la forma: los `.d.ts` los emite ahora `tsc` (129 de 129 semánticamente idénticos a los de `rc.3`) e
+`index.js` sale del Rolldown del lockfile refrescado (−104 B, −43 B gzip). En el árbol de
+desarrollo, `typescript@7.1.2` es el único TypeScript.
 
 ### Añadido
 
@@ -244,6 +245,22 @@ semánticamente idénticos a los de `rc.3`) e `index.js` sale del Rolldown del l
   una ni otro reciben el foco. Afecta a quien busque la burbuja por su texto (`getByText` devuelve el
   `<span>` de dentro; la burbuja es `.ig-tooltip`, y `[data-tooltip-content]` si el texto es un
   string) y al CSS con `.ig-tooltip > …`.
+- **El anillo de foco se distinguía poco, y en algunos controles no se veía.** Era el violeta del
+  tema al 50 %: 3,6:1 sobre la página en oscuro y 3,08:1 en claro (WCAG 1.4.11 pide 3:1), menos de
+  3:1 en claro en menús, diálogos y barra de navegación, 2:1 en los campos válidos e inválidos y nada
+  sobre un relleno de su mismo color. Ahora son dos tonos opacos: 2 px de separación con el fondo de
+  la página y 2 px del violeta del tema (el color del estado en los campos válidos e inválidos).
+  Sobre los fondos del DS da al menos 9,3:1 en oscuro y 10:1 en claro, y sobre cualquier otro color
+  uno de los dos tonos llega a 3:1. Además, las × de `Alert`, `Toast` y `Chip` ya no lo atenúan;
+  `Accordion`, que lo recortaba, lo lleva por dentro de la cabecera; `Slider`, que sin `reset.css` no
+  tenía ninguno en Firefox, lo lleva en el tirador; y ya no lo tapan la sombra de la pestaña activa
+  de `Tabs pills` (con `reset.css` no se veía ninguno) ni la de una `Card` interactiva con el puntero
+  encima.
+  **Cambio visual, sin cambios de API ni de DOM:** el anillo ocupa 4 px alrededor del control, uno
+  más que antes: un contenedor tuyo con `overflow: hidden` y menos aire que ese lo recorta. Cambian
+  los valores de `--ig-focus-ring` y `--ig-input-ring`, y `--ig-focus-ring-offset`, que no se usaba,
+  es ahora la separación; si los sobrescribes, mandan los tuyos. Con una paleta propia, mantén ≥ 9:1
+  entre `--ig-bg-base` y `--ig-axis`.
 
 **Otros**
 

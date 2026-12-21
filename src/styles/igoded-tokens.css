@@ -1954,7 +1954,8 @@ BORDES:
 - input-border-invalid: borde cuando hay error (rojo)
 
 FOCUS RING:
-- input-ring: el "halo" que aparece alrededor cuando tiene foco
+- input-ring: el anillo que aparece alrededor cuando tiene foco (el mismo de la
+  sección 28)
 
 CÓMO USAR:
 input {
@@ -1987,7 +1988,7 @@ CUÁNDO USAR: En todos los campos de formulario (input, textarea, select).
   --ig-input-border-invalid: var(--ig-malum);
 
   /* Focus ring */
-  --ig-input-ring: 0 0 0 3px var(--ig-axis-alpha-30);
+  --ig-input-ring: var(--ig-focus-ring);
 }
 
 
@@ -1996,12 +1997,17 @@ CUÁNDO USAR: En todos los campos de formulario (input, textarea, select).
 28. FOCUS RING
 ═══════════════════════════════════════════════════════════════════════════════
 
-QUÉ ES: El "halo" o anillo que aparece alrededor de un elemento cuando tiene foco.
+QUÉ ES: El anillo que aparece alrededor de un elemento cuando tiene foco.
 Es crucial para accesibilidad: los usuarios de teclado necesitan ver qué tiene foco.
 
 VARIABLES:
 - focus-ring: la sombra que crea el anillo (usando box-shadow)
 - focus-ring-offset: separación entre el elemento y el anillo
+
+POR QUÉ DOS TONOS: la separación va pintada con el fondo de la página, no
+transparente. Los dos tonos son opacos y tienen ≥ 9:1 entre sí, así que sobre
+cualquier color (también el de un botón, un chip o una sección del mismo axis)
+al menos uno llega a 3:1 (WCAG 1.4.11, técnica C40). Lo mide `test:contrast`.
 
 CÓMO USAR:
   outline: none;
@@ -2013,7 +2019,9 @@ Es un requisito de accesibilidad (WCAG).
 */
 
 :root {
-  --ig-focus-ring: 0 0 0 3px var(--ig-axis-alpha-50);
+  --ig-focus-ring:
+    0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
+    0 0 0 calc(var(--ig-focus-ring-offset) + 2px) var(--ig-axis);
   --ig-focus-ring-offset: 2px;
 }
 

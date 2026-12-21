@@ -57,6 +57,11 @@ normal, ≥3:1 para texto grande/elementos UI). El contraste lo verifica
   cancela `animation` también.
 - **`prefers-contrast: more`**: bordes refuerzan a 2px (`.ig-btn`, `.ig-input`,
   `.ig-card`), `currentColor` en bordes default/subtle.
+- **Anillo de foco**: dos tonos opacos, 2 px de separación con el fondo de la página
+  (`--ig-bg-base`) y 2 px de `--ig-axis` (`--ig-malum` o `--ig-laurus` en los campos inválidos y
+  válidos). Tienen ≥ 9:1 entre sí, así que sobre cualquier fondo, también uno tuyo, al menos uno
+  llega a los 3:1 que pide WCAG 1.4.11. `npm run test:contrast` lo mide en ambos temas; si cambias
+  `--ig-bg-base` o `--ig-axis`, mantén esos 9:1.
 - **`forced-colors: active` (Windows High Contrast Mode)**: focus-visible usa
   `Highlight` system color; bordes usan `currentColor`.
 - **`axe-core` en cada story**: 175+ stories pasan auditoría completa de

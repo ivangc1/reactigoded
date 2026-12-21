@@ -15,6 +15,8 @@
  *       (1 - drift_tolerance) por debajo de su valor de decisión.
  *       Allowlist en `scripts/perceptual-allowlist.json`. Modo
  *       `--print-perceptual-table` imprime los 42 valores y sale.
+ *   (4) ERROR: Anillos de foco: dos tonos opacos con ≥ 9:1 entre sí, que es
+ *       lo que da ≥ 3:1 sobre cualquier fondo (WCAG 1.4.11), en ambos temas.
  *
  * Diseñado para correr en CI (rápido, sin browser). Complementa el
  * runner storybook+axe que valida contraste en el DOM real.
@@ -28,7 +30,7 @@
  *   `src/styles/igoded-tokens.css`, `src/styles/igoded-components.css`
  *   y `scripts/perceptual-allowlist.json` (todos commited al repo).
  * • **Fallback / errores**: ERROR (exit 1) si cualquier invariante
- *   (1)/(2)/(3) falla o si la allowlist es inválida JSON. WARN
+ *   (1)/(2)/(3)/(4) falla o si la allowlist es inválida JSON. WARN
  *   (exit 0) para hallazgos en `warn_threshold`. Modo
  *   `--print-perceptual-table` imprime los 42 valores y sale 0.
  *
@@ -143,7 +145,7 @@ function buildResolver(rootMap, themeMap) {
   return { resolve, merged };
 }
 
-function splitMixArgs(str) {
+function splitMixArgs(str, separator = ",") {
   // Split por coma respetando paréntesis anidados (var(...), color-mix(...)).
   const out = [];
   let depth = 0;
@@ -151,7 +153,7 @@ function splitMixArgs(str) {
   for (const ch of str) {
     if (ch === "(") depth++;
     if (ch === ")") depth--;
-    if (ch === "," && depth === 0) {
+    if (ch === separator && depth === 0) {
       out.push(buf.trim());
       buf = "";
     } else {
@@ -217,11 +219,13 @@ function mixColors(space, hexA, pA, hexB, pB) {
   return formatHex(out);
 }
 
-function buildThemeMap(themeKey) {
+function themeResolver(themeKey) {
   const css = readFileSync(TOKENS_FILE, "utf8");
-  const rootMap = readTokenLayer(css, "root");
-  const themeMap = readTokenLayer(css, themeKey);
-  const { resolve, merged } = buildResolver(rootMap, themeMap);
+  return buildResolver(readTokenLayer(css, "root"), readTokenLayer(css, themeKey));
+}
+
+function buildThemeMap(themeKey) {
+  const { resolve, merged } = themeResolver(themeKey);
   const out = new Map();
   for (const [k, v] of merged) {
     const hex = resolve(v);
@@ -426,6 +430,64 @@ function checkPerceptualSeparation(lightMap, darkMap) {
   return { errors, warnings, tableRows };
 }
 
+// ─── Check 4: anillos de foco (WCAG 1.4.11) ────────────────────────
+//
+// Un anillo puede caer sobre cualquier color: la página, una tarjeta, un chip
+// o una sección rellena de un cardinal. Con dos tonos opacos y ≥ 9:1 entre
+// ellos, sobre CUALQUIER fondo uno de los dos llega a 3:1 (√9; técnica C40 de
+// WCAG). Se exige a los dos tokens y a los anillos que las reglas `:focus` de
+// los componentes declaran por su cuenta, y se informa de cuánto da en la peor
+// superficie del DS.
+
+const RING_SURFACES = [
+  ...["base", "surface", "sunken", "elevated", "muted"].map((name) => `ig-bg-${name}`),
+  ...UI_CARDINALS.map((c) => `ig-${c}`),
+];
+
+function checkFocusRings(themeName, themeMap) {
+  const { resolve, merged } = themeResolver(themeName);
+  const rings = new Map([
+    ["--ig-focus-ring", "var(--ig-focus-ring)"],
+    ["--ig-input-ring", "var(--ig-input-ring)"],
+  ]);
+  postcss.parse(readFileSync(COMPONENTS_FILE, "utf8")).walkDecls("box-shadow", (decl) => {
+    const selector = decl.parent.selector ?? "";
+    // `:not(:focus-visible)` es justo donde no hay anillo.
+    if (selector.replace(/:not\([^)]*\)/g, "").includes(":focus") && decl.value !== "none") {
+      rings.set(selector, decl.value);
+    }
+  });
+
+  const expand = (value) => {
+    const ref = value.match(/^var\(\s*--([\w-]+)\s*\)$/);
+    return ref ? expand(merged.get(ref[1]) ?? "") : value;
+  };
+  const errors = [];
+  let worst = { ratio: Infinity };
+  for (const [name, declared] of rings) {
+    const value = expand(declared);
+    // El color es lo último de cada capa: `0 0 0 2px <color>`.
+    const tones = splitMixArgs(value).map((layer) => {
+      const color = parse(resolve(splitMixArgs(layer.replace(/\s+/g, " "), " ").at(-1)) ?? "");
+      return color && (color.alpha ?? 1) === 1 ? color : null;
+    });
+    if (tones.length === 0 || tones.includes(null)) {
+      errors.push(`${name} [${themeName}]: anillo de foco con un tono no opaco (${value})`);
+      continue;
+    }
+    const between = Math.max(...tones.map((tone) => wcagContrast(tones[0], tone)));
+    if (between < 9) {
+      errors.push(`${name} [${themeName}]: ${between.toFixed(2)}:1 entre los tonos del anillo de foco (< 9)`);
+    }
+    for (const surface of RING_SURFACES) {
+      const under = parse(themeMap.get(surface));
+      const ratio = Math.max(...tones.map((tone) => wcagContrast(tone, under)));
+      if (ratio < worst.ratio) worst = { ratio, surface };
+    }
+  }
+  return { errors, worst };
+}
+
 // ─── Main ──────────────────────────────────────────────────────────
 
 const lightMap = buildThemeMap("light");
@@ -457,12 +519,16 @@ if (printTable) {
 }
 
 const perceptual = checkPerceptualSeparation(lightMap, darkMap);
+const lightRings = checkFocusRings("light", lightMap);
+const darkRings = checkFocusRings("dark", darkMap);
 
 const errors = [
   ...findContrastViolations(lightMap, "light"),
   ...findContrastViolations(darkMap, "dark"),
   ...checkPaletteGeometry(lightMap, darkMap),
   ...perceptual.errors,
+  ...lightRings.errors,
+  ...darkRings.errors,
 ];
 
 if (perceptual.warnings.length) {
@@ -481,3 +547,6 @@ if (errors.length) {
 console.log(
   `✓ WCAG ≥ 4.5 en ambos temas, geometría OKLCH OK (${CARDINALS.length} cardinales) y ΔE OKLab evaluado en ${UI_CARDINALS.length} cardinales UI con allowlist (${allowlistData.allowlist.length} excepciones documentadas).`,
 );
+for (const [theme, { worst }] of [["light", lightRings], ["dark", darkRings]]) {
+  console.log(`✓ Anillo de foco en ${theme}: ${worst.ratio.toFixed(2)}:1 en la peor superficie (--${worst.surface}).`);
+}

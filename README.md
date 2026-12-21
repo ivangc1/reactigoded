@@ -610,7 +610,7 @@ npm run storybook        # docs/demos (http://localhost:6006)
 npm run build            # dist/ con index.js + .d.ts + styles/ (solo ESM)
 npm run test:unit        # vitest happy-dom (suite completa)
 npm run test:unit:ci     # como test:unit, con isolate=true + pool=forks (CI estricto)
-npm run test:contrast    # CSS estático: pares bg/color + geometría OKLCH
+npm run test:contrast    # CSS estático: pares bg/color + geometría OKLCH + anillo de foco
 npm run test:storybook   # vitest browser Chromium + axe-a11y (DOM real)
 npm run test:trusted     # vitest browser Chromium con teclado y puntero reales (*.trusted.test.tsx)
 npm run verify           # lint + typecheck + test:unit + test:trusted + test:contrast + build + test:storybook + verify:size
@@ -643,7 +643,8 @@ mismo que `test:storybook`). En CI corre en las cuatro celdas de la matriz
 **`test:contrast` vs `test:storybook`** — son guardrails complementarios,
 no redundantes. `test:contrast` parsea `igoded-components.css` con postcss
 y valida cada regla que declara `color` + `background[-color]` en el mismo
-bloque, contra los 14 hex de los pares cardinales en ambos temas. Es rápido
+bloque, contra los 14 hex de los pares cardinales en ambos temas; también exige
+que el anillo de foco llegue a 3:1 sobre cualquier fondo. Es rápido
 y atrapa la mayoría de regresiones, pero **no cubre**: alphas/tinted con
 `color-mix(... transparent)` o `rgba(... .5)` (no compone contra el padre),
 combinators padre-hijo en reglas separadas (solo ve pares dentro del mismo

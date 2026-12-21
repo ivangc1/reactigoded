@@ -6243,7 +6243,9 @@ CÓMO USAR:
 
 .ig-input-invalid:focus,
 .ig-input.error:focus {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ig-malum) 30%, transparent);
+  box-shadow:
+    0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
+    0 0 0 calc(var(--ig-focus-ring-offset) + 2px) var(--ig-malum);
 }
 
 .ig-input-valid,
@@ -6253,7 +6255,9 @@ CÓMO USAR:
 
 .ig-input-valid:focus,
 .ig-input.success:focus {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ig-laurus) 30%, transparent);
+  box-shadow:
+    0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
+    0 0 0 calc(var(--ig-focus-ring-offset) + 2px) var(--ig-laurus);
 }
 
 /*
@@ -6395,7 +6399,9 @@ SOPORTE: Chrome 123+, Edge 123+, Firefox 125+, Safari 17.4+
 .ig-textarea-auto.ig-input-invalid:focus,
 .ig-native-select.ig-input-invalid:focus {
   border-color: var(--ig-input-border-invalid);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ig-malum) 30%, transparent);
+  box-shadow:
+    0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
+    0 0 0 calc(var(--ig-focus-ring-offset) + 2px) var(--ig-malum);
 }
 
 .ig-textarea.ig-input-valid,
@@ -6408,7 +6414,9 @@ SOPORTE: Chrome 123+, Edge 123+, Firefox 125+, Safari 17.4+
 .ig-textarea-auto.ig-input-valid:focus,
 .ig-native-select.ig-input-valid:focus {
   border-color: var(--ig-input-border-valid);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ig-laurus) 30%, transparent);
+  box-shadow:
+    0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
+    0 0 0 calc(var(--ig-focus-ring-offset) + 2px) var(--ig-laurus);
 }
 
 /* Utilidades de field-sizing */
@@ -7046,8 +7054,12 @@ PARTES OPCIONALES:
 }
 
 .ig-card-interactive:hover {
-  box-shadow: var(--ig-shadow-lg);
   transform: translateY(-2px);
+}
+
+/* Con el foco, no: esta sombra taparía el anillo. */
+.ig-card-interactive:hover:not(:focus-visible) {
+  box-shadow: var(--ig-shadow-lg);
 }
 
 .ig-card-header {
@@ -7189,7 +7201,8 @@ PARTES:
   color: currentColor;
 }
 
-.ig-alert-close:hover {
+.ig-alert-close:hover,
+.ig-alert-close:focus-visible {
   opacity: 1;
 }
 
@@ -8116,6 +8129,11 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
 .ig-tabs-pills .ig-tabs-trigger-active,
 .ig-tabs-pills .ig-tabs-trigger.active {
   background-color: var(--ig-bg-surface);
+}
+
+/* Con el foco, no: esta sombra taparía el anillo. */
+.ig-tabs-pills .ig-tabs-trigger-active:not(:focus-visible),
+.ig-tabs-pills .ig-tabs-trigger.active:not(:focus-visible) {
   box-shadow: var(--ig-shadow-sm);
 }
 
@@ -8281,6 +8299,13 @@ NOTA: Necesitas JS para abrir/cerrar items (togglear ig-accordion-item-open).
 
 .ig-accordion-header:hover {
   background-color: var(--ig-bg-muted);
+}
+
+/* `.ig-accordion` recorta lo que se sale de él: el anillo va por dentro. */
+.ig-accordion-header:focus-visible {
+  outline: 2px solid var(--ig-axis);
+  outline-offset: -2px;
+  box-shadow: none;
 }
 
 .ig-accordion-icon {
@@ -8806,7 +8831,8 @@ VARIANTES:
   transition: var(--ig-transition-fast);
 }
 
-.ig-toast-close:hover {
+.ig-toast-close:hover,
+.ig-toast-close:focus-visible {
   opacity: 1;
 }
 
@@ -9245,6 +9271,10 @@ CUÁNDO USAR:
   box-shadow: var(--ig-focus-ring);
 }
 
+.ig-slider:focus::-moz-range-thumb {
+  box-shadow: var(--ig-focus-ring);
+}
+
 .ig-slider:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -9380,7 +9410,9 @@ CUÁNDO USAR:
 }
 
 .ig-chip-selected .ig-chip-close:hover,
-.ig-chip.selected .ig-chip-close:hover {
+.ig-chip.selected .ig-chip-close:hover,
+.ig-chip-selected .ig-chip-close:focus-visible,
+.ig-chip.selected .ig-chip-close:focus-visible {
   opacity: 1;
   background-color: var(--ig-black-alpha-10);
 }

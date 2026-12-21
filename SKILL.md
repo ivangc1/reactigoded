@@ -214,6 +214,9 @@ el mismo bloque**. **Cubre**:
   bg/color completo.
 - Geometría OKLCH dual de los 7 cardinales (`L_lux ≈ 0.32 ± 0.04`,
   `L_nox ≈ 0.84 ± 0.04`, `ΔH ≤ 10°` lux/nox).
+- Anillos de foco (`--ig-focus-ring`, `--ig-input-ring` y los que declaran las
+  reglas `:focus`): dos tonos opacos con ≥ 9:1 entre sí, que es lo que da
+  ≥ 3:1 sobre cualquier fondo.
 
 **NO cubre** (puntos ciegos conocidos — para esto está el runner
 `test:storybook` que evalúa DOM real con axe-core):
