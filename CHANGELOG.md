@@ -62,6 +62,14 @@ TypeScript.
   plugin. El día que Oxlint corrija el falso positivo de `preserve-manual-memoization`, también
   dice qué directivas quitar de `Stepper.tsx` (hoy, 3). Corre justo después de `lint`
   en `verify:unit` y en CI; re-sembrar (`--seed`) es un acto deliberado.
+- **CI: ensayo del release** (`release-rehearsal.yml`, solo `workflow_dispatch`, sin secretos ni
+  `id-token`). Un tag `v*` no se puede borrar ni mover, así que un fallo determinista en su run
+  quema el número de versión. `scripts/rehearse-release.mjs` lee `release.yml` del mismo commit y
+  ejecuta sus pasos `npm-minimo`, `reltag`, `guard`, `readme` y `disttag` con su `run:` y su
+  `env:`, sin copiarlos; lo que no sabe reproducir (un `id` que falta, otra expresión, otro `if:`)
+  es un fallo. El tag se simula en un clon temporal: en el repo no se crea ninguno. Después,
+  Playwright y `npm publish --dry-run` con el dist-tag derivado. Lo que no puede ensayar (OIDC,
+  procedencia y los pasos tras publicar) solo corre de verdad al publicar RC4.
 
 ### Cambiado
 

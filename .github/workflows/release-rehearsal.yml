@@ -1,0 +1,73 @@
+name: Release rehearsal
+
+# Ensayo del camino de publicación SIN publicar.
+#
+# Un tag `v*` no se puede borrar ni mover (ruleset 16867949): un fallo
+# determinista en el run del tag QUEMA el número de versión (rc.1 murió en el
+# paso de publicar). Este workflow ejecuta, sobre el commit que se va a
+# taguear y antes de crear el tag, lo mismo que haría release.yml hasta el
+# publish:
+#   1. los pasos `npm-minimo`, `reltag`, `guard`, `readme` y `disttag` de
+#      release.yml, con su `run:` y su `env:` leídos de release.yml en este
+#      mismo commit (scripts/rehearse-release.mjs): no hay copia que pueda
+#      divergir;
+#   2. `npm ci` y Playwright, como release.yml;
+#   3. `npm publish --dry-run --tag <dist-tag derivado>`, que dispara
+#      `prepublishOnly` (verify completo) en ubuntu con el Node del release.
+#
+# Lo que NO ensaya, por construcción: el intercambio OIDC, la provenance y los
+# pasos posteriores al publish (registro y Release). Esos los cubren los tests
+# unitarios y, de verdad, RC4.
+#
+# Sin `id-token`, sin secretos y con `contents: read`: no puede publicar ni
+# crear tags en el repo (el tag que simula el ensayo vive en un clon temporal).
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versión que se va a taguear (la de package.json del commit elegido). No publica: npm publish --dry-run."
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  rehearsal:
+    name: release rehearsal (npm publish --dry-run)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          # Como release.yml: los tags hacen falta para que `reltag` y el guard
+          # vean si `v<versión>` ya existe.
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          # El mismo Node que release.yml (lo comprueba
+          # src/_audit/ci-workflows.test.ts): ensayar con otro no probaría nada.
+          node-version: "24.24.0"
+          cache: npm
+
+      - name: Instalar dependencias
+        # Antes del ensayo (al revés que release.yml) porque el ensayo lee
+        # release.yml con el parser `yaml` de las devDependencies.
+        run: npm ci
+
+      - name: Ensayar los pasos de release.yml previos al publish
+        id: ensayo
+        env:
+          IN_VERSION: ${{ inputs.version }}
+        run: node scripts/rehearse-release.mjs "$IN_VERSION"
+
+      - name: Instalar Chromium (Playwright)
+        run: npx playwright install --with-deps chromium
+
+      - name: npm publish --dry-run (prepublishOnly = verify completo)
+        env:
+          APPLIED_TAG: ${{ steps.ensayo.outputs.tag }}
+        run: npm publish --dry-run --tag "$APPLIED_TAG"

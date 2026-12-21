@@ -8,8 +8,8 @@
  *     `engines.node` a la celda «suelo» de la matriz.
  *  2. Un job fuera de la matriz con un Node flotante (`"24"`) toma lo que haya
  *     en la caché del runner: rc.3 se publicó con 24.18.0 (log del run
- *     30770387607, «Found in cache @ …/24.18.0»). La RC4 que ensaya la 1.0.0
- *     y la 1.0.0 tienen que publicarse con el MISMO Node.
+ *     30770387607, «Found in cache @ …/24.18.0»). El ensayo del release, la
+ *     RC4 y la 1.0.0 tienen que ejecutar el MISMO Node.
  *  3. El `name` de un job es un check REQUERIDO del ruleset 16867823. Renombrar
  *     el job, o cambiar los valores de su matriz, deja el contexto requerido
  *     sin reportar y bloquea todos los PRs. El ruleset no vive en el repo: la

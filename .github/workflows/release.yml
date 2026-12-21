@@ -94,8 +94,9 @@ jobs:
           # seguidos podían publicar con Node y npm distintos. Con versión
           # exacta, la RC4 que ensaya la 1.0.0 y la 1.0.0 se publican con el
           # mismo Node mientras este fichero no cambie entre las dos. Subir
-          # este Node es un cambio deliberado, junto con engines.node (lo
-          # comprueba `src/_audit/ci-workflows.test.ts`).
+          # este Node es un cambio deliberado, junto con engines.node y
+          # `release-rehearsal.yml` (lo comprueba
+          # `src/_audit/ci-workflows.test.ts`).
           node-version: "24.24.0"
           cache: npm
           # SIN `registry-url` A PROPOSITO — no es un olvido.
@@ -111,6 +112,7 @@ jobs:
           # asi que la linea no aportaba nada.
 
       - name: Comprobar npm >= 11.5.1 (mínimo de trusted publishing)
+        id: npm-minimo
         # Fail-loud explícito: si una imagen futura del runner bajara la versión
         # de npm, el publish fallaría con un error de auth confuso. Mejor morir
         # aquí diciendo exactamente por qué.
@@ -175,6 +177,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Guard de evento — solo un push de tag puede firmar provenance del tag
+        id: guard
         # EL guard de A-REL-01, y es PRE-publish a propósito: la provenance
         # queda determinada por el evento en el instante del `npm publish`, y
         # una versión de npm es INMUTABLE. Un check posterior solo puede negarse
@@ -193,6 +196,7 @@ jobs:
           echo "evento push sobre refs/tags/$REL_TAG @ $TAG_COMMIT ✓"
 
       - name: Comprobar que el README cita la versión que se publica
+        id: readme
         # Solo en modo publish, por la misma regla que el paso de dist-tag: este
         # guard valida el README del ARTEFACTO, y el workspace ya no es el árbol
         # del tag. En reconcile no se publica nada —no hay nada que guardar— y
