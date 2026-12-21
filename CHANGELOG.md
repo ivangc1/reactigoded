@@ -8,18 +8,16 @@ versionado [SemVer](https://semver.org/lang/es/).
 ## [Unreleased]
 
 Sin cambios de API en runtime. Se publican los mismos 173 ficheros que en `rc.3`, y en `dist` solo
-cambia la forma: 79 `.d.ts` pasan de `import("react")` a `import('react')` (unplugin-dts 1.1.2, que
-trae vite-plugin-dts 5.1.2) e `index.js` sale del Rolldown del lockfile refrescado (−104 B, −43 B
-gzip).
+cambia la forma: los `.d.ts` los emite ahora `tsc` (129 de 129 semánticamente idénticos a los de
+`rc.3`) e `index.js` sale del Rolldown del lockfile refrescado (−104 B, −43 B gzip).
 
 ### Añadido
 
 - **Gate `test:pack-files`**: lista congelada de lo que publica `npm pack`
-  (`scripts/pack-files.json`, 173 rutas, chunks con hash normalizados). La lista negra de
-  `clean-internal-dist` es lo único que deja fuera los `.d.ts` internos que escribe el emisor de
-  declaraciones; este gate falla si se cuela uno, si falta uno público o si se publica un fragmento
-  CSS generado obsoleto. Corre al final de `verify:unit` y en CI; regenerarla es un acto deliberado
-  (`--seed`).
+  (`scripts/pack-files.json`, 173 rutas, chunks con hash normalizados). Con `tsc` como emisor, la
+  lista negra de `clean-internal-dist` es lo único que deja fuera los `.d.ts` internos; este gate
+  falla si se cuela uno, si falta uno público o si se publica un fragmento CSS generado obsoleto.
+  Corre al final de `verify:unit` y en CI; regenerarla es un acto deliberado (`--seed`).
 - **CI: `chromatic --skip` por etiqueta, con motivo escrito.** Política de cuota del plan gratuito
   (5.000 snapshots/mes, unos 8 builds completos): un PR sin cambio visual lleva la etiqueta
   `chromatic-skip` y una línea `chromatic-skip: <motivo>` en su cuerpo; Chromatic marca el commit
@@ -46,6 +44,10 @@ gzip).
     `rc.3` en Node 22.22.2–24.23.x (medido en 22.22.2 y 24.16.0) y `rc.1` en 22.12–22.22.1.
     Deprecar las prereleases no cambia esa elección; solo añade un `npm warn deprecated` con el
     mensaje. Con la estable publicada: `^1.0.0` y Node `>=24.24.0`.
+- **Build: los `.d.ts` los emite `tsc`, sin `vite-plugin-dts`.** Orden nuevo: `vite build → tsc -p
+  tsconfig.build.json → tsc-alias → clean-internal-dist → fix-dts-esm-extensions` (Vite vacía
+  `dist/` al escribir). `tsc-alias` solo toca los `.d.ts`: el JS sale tal cual lo escribe Vite.
+  `vite-plugin-dts` arrastraba `@volar/typescript`, con peer `typescript <7`.
 - Fuera los 8 `void _x;` (`ignoreRestSiblings` en `@typescript-eslint/no-unused-vars`, la semántica
   que ya aplica `tsc` con `noUnusedLocals`; typescript-eslint 8.76 los marca con
   `no-meaningless-void-operator`) y `rollupOptions` pasa a `rolldownOptions` (`no-deprecated` en
