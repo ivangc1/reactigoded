@@ -49,16 +49,15 @@ gzip).
   8.4.5, React 19.3.1 (dev), playwright 1.66.1 y axe-core 4.14.1) y después las mayores: Vitest
   5.1.2 con `@testing-library/jest-dom` 8.0.0, happy-dom 21.0.4, size-limit 14.3.0, chromatic 19.0.3
   y esbuild 0.28.2. `npm outdated` solo lista `typescript` (latest 7.1.x) y la familia Storybook
-  (latest 11.x), que llegan con el cambio a TypeScript 7.1, y `@types/node` (latest 26.6.x), que se
-  queda en 26.1.2 porque pasa a seguir el suelo de Node con su propio cambio. Las dos prereleases
-  transitivas del lockfile, que el repo no elige (`@polka/url`, vía `sirv` de Vitest 5, y `gensync`,
-  vía `@babel/core`), quedan explicadas en `_comment_dependencies`. `npm audit` del árbol de
-  desarrollo pasa de 31 avisos a 2 moderados (`glob` y el `minimatch` que cuelga de él, que solo
-  llegan por el plugin de docgen de Storybook 10 y salen con Storybook 11); `npm audit --omit=dev`
-  sigue en 0. Rangos: `^` por defecto con el suelo en la versión probada, y exactas `typescript`, la
-  familia Storybook y esbuild (razones en `_comment_dependencies`). Fuera el `overrides` de
-  `eslint-plugin-jest-dom`: desde 5.12 declara peer `eslint ^10` (queda el de
-  `eslint-plugin-jsx-a11y`).
+  (latest 11.x), que llegan con el cambio a TypeScript 7.1, y `@types/node` (latest 26.x), que sigue
+  la línea del suelo de Node (ver «Interno»). Las dos prereleases transitivas del lockfile, que el
+  repo no elige (`@polka/url`, vía `sirv` de Vitest 5, y `gensync`, vía `@babel/core`), quedan
+  explicadas en `_comment_dependencies`. `npm audit` del árbol de desarrollo pasa de 31 avisos a 2
+  moderados (`glob` y el `minimatch` que cuelga de él, que solo llegan por el plugin de docgen de
+  Storybook 10 y salen con Storybook 11); `npm audit --omit=dev` sigue en 0. Rangos: `^` por defecto
+  con el suelo en la versión probada, y exactas `typescript`, la familia Storybook y esbuild
+  (razones en `_comment_dependencies`). Fuera el `overrides` de `eslint-plugin-jest-dom`: desde 5.12
+  declara peer `eslint ^10` (queda el de `eslint-plugin-jsx-a11y`).
 
 ### Corregido
 
@@ -70,6 +69,11 @@ gzip).
 
 ### Interno (tooling; `dist` no cambia)
 
+- **`@types/node` sigue el suelo de Node: `^24.19.5`** (antes `^26.1.2`), la última 24.x. Con los
+  tipos de Node 26, una API que solo existe en Node 26 pasaría el typecheck y fallaría en la celda
+  24.24.0 de CI. Es una excepción escrita a «todo en su última versión» (`_comment_dependencies`):
+  `npm outdated` la lista a propósito (latest 26.x). `ci-workflows.test.ts` ata su major a la de
+  `engines.node`.
 - `chromatic` 19.0.3. TurboSnap pasa a estar activo por defecto: CI ya pasaba `--only-changed`,
   y los scripts locales `chromatic` y `chromatic:ci` pasan a TurboSnap (un build completo se pide
   con `--no-only-changed`). Un flag desconocido ahora aborta con exit 254; los del repo se parsean

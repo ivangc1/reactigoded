@@ -47,9 +47,12 @@ const workflows: [string, Workflow][] = readdirSync(DIR)
   .sort()
   .map((f) => [f, parse(readFileSync(join(DIR, f), "utf8")) as Workflow]);
 
-const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as { engines?: { node?: string } };
+const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
+  engines?: { node?: string };
+  devDependencies?: Record<string, string>;
+};
 const lock = JSON.parse(readFileSync(join(root, "package-lock.json"), "utf8")) as {
-  packages: Record<string, { engines?: { node?: string } } | undefined>;
+  packages: Record<string, { version?: string; engines?: { node?: string } } | undefined>;
 };
 const SUELO = /^>=(\d+\.\d+\.\d+)$/.exec(pkg.engines?.node ?? "")?.[1];
 
@@ -114,6 +117,16 @@ describe("el suelo de Node: engines.node manda", () => {
 
   it("el lockfile declara el mismo engines que package.json", () => {
     expect(lock.packages[""]?.engines?.node).toBe(pkg.engines?.node);
+  });
+
+  it("@types/node sigue la línea del suelo: la misma major que engines.node", () => {
+    // Con los tipos de una major posterior, una API que solo existe en ella
+    // pasa el typecheck y falla en la celda del suelo de la matriz. Por eso
+    // @types/node no va en su latest (excepción escrita en
+    // `_comment_dependencies`): sube de línea cuando sube el suelo.
+    const major = SUELO?.split(".")[0] ?? "(sin suelo)";
+    expect(pkg.devDependencies?.["@types/node"]).toMatch(new RegExp(`^\\^${major}\\.\\d+\\.\\d+$`));
+    expect(lock.packages["node_modules/@types/node"]?.version?.split(".")[0]).toBe(major);
   });
 
   it("todo job fuera de la matriz usa EXACTAMENTE el suelo", () => {
