@@ -1,0 +1,13 @@
+{
+  // TypeScript 7 (extensión TypeScriptTeam.native-preview) con el `typescript`
+  // del repo, el mismo de `npm run typecheck`, en vez del TypeScript 6.0.3 que
+  // trae VS Code. La primera vez la extensión pregunta si usar la versión del
+  // workspace: «Allow». Sin la extensión, VS Code sigue con su TypeScript 6.0.3.
+  "js/ts.experimental.useTsgo": true,
+  "js/ts.tsdk.path": "./node_modules/typescript",
+
+  // `eslint` sigue en node_modules porque lo cargan los plugins JS de Oxlint,
+  // pero el repo no tiene eslint.config.*: la extensión de ESLint fallaría en
+  // cada fichero con «Could not find config file».
+  "eslint.enable": false
+}

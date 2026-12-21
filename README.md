@@ -708,6 +708,18 @@ install-scripts approve esbuild` actualiza la aprobación (lo vigila
 `react-dom`, `@floating-ui/react`, `clsx`). Las devDependencies del repo
 no viajan al consumer.
 
+**Editor.** `.vscode/` deja VS Code con lo mismo que la CI: TypeScript 7.1
+del `node_modules` (extensión «TypeScript 7», `TypeScriptTeam.native-preview`;
+VS Code 1.150 sigue trayendo TypeScript 6.0.3) y Oxlint con `.oxlintrc.json`
+(extensión «Oxc», `oxc.oxc-vscode`, que arranca el `oxlint` del proyecto). La
+extensión de ESLint queda apagada en el workspace: el paquete `eslint` sigue
+instalado porque lo cargan los plugins JS de Oxlint, pero no hay
+`eslint.config.*`. En otros editores, los dos servidores LSP son
+`node node_modules/typescript/bin/tsc --lsp --stdio` y
+`node node_modules/oxlint/bin/oxlint --lsp`. Los diagnósticos de Oxlint
+tardan unos segundos en aparecer: en cada petición arranca un
+`oxlint-tsgolint` nuevo para las reglas type-aware.
+
 ## Licencia
 
 MIT — ver [LICENSE](./LICENSE).
