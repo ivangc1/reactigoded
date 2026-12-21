@@ -66,7 +66,9 @@ describe("Stepper", () => {
     );
     const checks = screen.getAllByText("✓");
     expect(checks).toHaveLength(2);
-    checks.forEach((c) => expect(c).toHaveClass("ig-step-complete"));
+    checks.forEach((c) => {
+      expect(c).toHaveClass("ig-step-complete");
+    });
   });
 
   it("intercala líneas entre steps en modo compacto", () => {

@@ -7,6 +7,55 @@ versionado [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+Sin cambios de API en runtime. Se publican los mismos 173 ficheros que en `rc.3`, y en `dist` solo
+cambia la forma: 79 `.d.ts` pasan de `import("react")` a `import('react')` (unplugin-dts 1.1.2, que
+trae vite-plugin-dts 5.1.2) e `index.js` sale del Rolldown del lockfile refrescado (−104 B, −43 B
+gzip).
+
+### Cambiado
+
+- Fuera los 8 `void _x;` (`ignoreRestSiblings` en `@typescript-eslint/no-unused-vars`, la semántica
+  que ya aplica `tsc` con `noUnusedLocals`; typescript-eslint 8.76 los marca con
+  `no-meaningless-void-operator`) y `rollupOptions` pasa a `rolldownOptions` (`no-deprecated` en
+  Vite 8).
+- **Dependencias de desarrollo en su última versión estable que no exige TypeScript 7**
+  (2026-12-21). Primero un refresco dentro de rango (`npm update` sin tocar rangos: entre otros vite
+  8.4.5, React 19.3.1 (dev), playwright 1.66.1 y axe-core 4.14.1) y después las mayores: Vitest
+  5.1.2 con `@testing-library/jest-dom` 8.0.0, happy-dom 21.0.4, size-limit 14.3.0, chromatic 19.0.3
+  y esbuild 0.28.2. `npm outdated` solo lista `typescript` (latest 7.1.x) y la familia Storybook
+  (latest 11.x), que llegan con el cambio a TypeScript 7.1, y `@types/node` (latest 26.6.x), que se
+  queda en 26.1.2 porque pasa a seguir el suelo de Node con su propio cambio. Las dos prereleases
+  transitivas del lockfile, que el repo no elige (`@polka/url`, vía `sirv` de Vitest 5, y `gensync`,
+  vía `@babel/core`), quedan explicadas en `_comment_dependencies`. `npm audit` del árbol de
+  desarrollo pasa de 31 avisos a 2 moderados (`glob` y el `minimatch` que cuelga de él, que solo
+  llegan por el plugin de docgen de Storybook 10 y salen con Storybook 11); `npm audit --omit=dev`
+  sigue en 0. Rangos: `^` por defecto con el suelo en la versión probada, y exactas `typescript`, la
+  familia Storybook y esbuild (razones en `_comment_dependencies`). Fuera el `overrides` de
+  `eslint-plugin-jest-dom`: desde 5.12 declara peer `eslint ^10` (queda el de
+  `eslint-plugin-jsx-a11y`).
+
+### Corregido
+
+- **Flake de `useTheme.test.tsx`.** happy-dom 20.11.1 guardaba el callback de `MutationObserver`
+  solo en un `WeakRef` y un GC podía soltarlo; 20.14.6 lo retiene, y 21.0.4 también.
+- **Stories de Card interactiva** (`Interactiva`, `Focus Visible Interactive`): su `aria-label` no
+  contenía el texto visible, y axe-core 4.14 activa por defecto `label-content-name-mismatch`
+  (WCAG 2.5.3). Ahora el nombre accesible sale del texto visible.
+
+### Interno (tooling; `dist` no cambia)
+
+- `chromatic` 19.0.3. TurboSnap pasa a estar activo por defecto: CI ya pasaba `--only-changed`,
+  y los scripts locales `chromatic` y `chromatic:ci` pasan a TurboSnap (un build completo se pide
+  con `--no-only-changed`). Un flag desconocido ahora aborta con exit 254; los del repo se parsean
+  igual que en 18.
+- Vitest 5: jest-dom 8 tipa sus matchers como `void`, así que dos
+  `forEach((x) => expect(x)…)` pasan a cuerpo con llaves
+  (`no-confusing-void-expression`); `.vitest/`, donde Vitest 5 deja sus
+  artefactos, entra en `.gitignore`.
+- `.storybook/storybook.lock` se versiona: Storybook 10.6.11 lo crea una vez
+  (cualquier `vitest run`, `storybook build` o `storybook dev` fuera de CI,
+  si falta) y nunca lo reescribe.
+
 ## [1.0.0-rc.3] — 2026-08-03 · **el camino de release, ejecutado entero**
 
 Sin cambios de API ni de contenido del paquete: `dist` es byte-a-byte el de `rc.2`. Esta versión

@@ -38,6 +38,10 @@ storybook-static/
 
 # Tests
 coverage/
+# Vitest 5: raíz única de artefactos (reporters html/json/junit/blob,
+# attachments y capturas de fallo cuando están activas). Los scripts del
+# repo no escriben aquí hoy (addon-vitest apaga screenshotFailures).
+.vitest/
 
 # Vite cache
 .vite/

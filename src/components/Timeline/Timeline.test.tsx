@@ -22,7 +22,9 @@ describe("Timeline", () => {
     );
     const items = screen.getAllByRole("listitem");
     expect(items).toHaveLength(2);
-    items.forEach((item) => expect(item).toHaveClass("ig-timeline-item"));
+    items.forEach((item) => {
+      expect(item).toHaveClass("ig-timeline-item");
+    });
     const [first, second] = items;
     expect(first?.querySelector(".ig-timeline-dot")).toHaveClass(
       "ig-timeline-dot-brand",

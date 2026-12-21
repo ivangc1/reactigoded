@@ -42,7 +42,7 @@ jobs:
           # Lo que la propia CLI pide cuando avisa «Please use our official
           # GitHub Action or forward the pull_request event info to us».
           #
-          # MECANISMO, leído en `node_modules/chromatic/dist` (18.1.0) y no
+          # MECANISMO, leído en `node_modules/chromatic/dist` (18.1.0; igual en 19.0.3) y no
           # supuesto: en su rama nativa de Actions para `pull_request` hace
           # `commit = GITHUB_SHA`, `mergeCommit = GITHUB_SHA`,
           # `branch = GITHUB_HEAD_REF`. Y en un evento `pull_request`,

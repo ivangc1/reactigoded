@@ -72,6 +72,15 @@ export default defineConfig([
         "warn",
         { allowConstantExport: true },
       ],
+      // `const { prop: _x, ...rest } = props` es el idiom para omitir una
+      // prop del spread. ignoreRestSiblings alinea la regla con tsc
+      // (noUnusedLocals ya da por usados los hermanos de un rest) y sustituye
+      // al antiguo `void _x;`, que no-meaningless-void-operator rechaza desde
+      // typescript-eslint 8.69.
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { ignoreRestSiblings: true },
+      ],
     },
   },
 

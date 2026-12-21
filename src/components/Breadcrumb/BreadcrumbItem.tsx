@@ -29,7 +29,6 @@ export type BreadcrumbItemProps = BreadcrumbItemAsCurrent | BreadcrumbItemAsLink
 export function BreadcrumbItem(props: BreadcrumbItemProps) {
   if (props.current) {
     const { current: _c, className, children, ref, ...rest } = props;
-    void _c;
     return (
       <span
         {...rest}
@@ -43,7 +42,6 @@ export function BreadcrumbItem(props: BreadcrumbItemProps) {
   }
 
   const { current: _c, className, children, ref, ...rest } = props;
-  void _c;
   return (
     <a
       {...rest}
