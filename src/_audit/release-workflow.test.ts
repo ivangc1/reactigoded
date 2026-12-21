@@ -7,11 +7,13 @@
  *  - que las lecturas del registro posteriores al publish tienen espera;
  *  - que «Publicar» no deja el job en rojo por una versión que ya estaba, ni
  *    da por buena una que no lo está, y que quien compara su contenido con el
- *    tag —el paso siguiente— corre también por ese camino.
+ *    tag —el paso siguiente— corre también por ese camino;
+ *  - que la derivación del dist-tag rechaza una prerelease que derivaría
+ *    `latest`, sin cambiar ninguna derivación normal.
  * Los pasos se ejecutan con el `run:` REAL del workflow, no con una copia: una
  * copia del script probaría la copia.
  */
-import { afterEach, describe, it, expect } from "vitest";
+import { afterEach, beforeAll, describe, it, expect } from "vitest";
 import {
   chmodSync,
   copyFileSync,
@@ -27,6 +29,7 @@ import { delimiter, dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
+import { deriveDistTag } from "../../scripts/verify-provenance.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -324,4 +327,118 @@ describe("«ya existe» no es «es la de este tag»: la compara el paso siguient
       expect(r.log).toMatch(/no tiene attestations/);
     },
   );
+});
+
+// ─── La derivación del dist-tag ─────────────────────────────────────────
+
+interface ResultadoPaso {
+  status: number;
+  log: string;
+  outputs: Map<string, string>;
+}
+
+/**
+ * Ejecuta el `run:` de un paso una vez por versión, con `PKG=<versión>` y su
+ * propio `GITHUB_OUTPUT`, con `-e` como Actions. Cada versión corre en una
+ * SUBSHELL del mismo proceso bash: arrancar un bash por versión costaba de 2 a
+ * 43 s por arranque en Windows con la máquina cargada (medido), y el bloque
+ * entero no cabía en ningún timeout razonable.
+ */
+function ejecutarPasoEnLote(run: string, versiones: string[]): Map<string, ResultadoPaso> {
+  const dir = mkdtempSync(join(tmpdir(), "release-paso-"));
+  try {
+    writeFileSync(join(dir, "paso.sh"), run);
+    writeFileSync(
+      join(dir, "lote.sh"),
+      [
+        'paso="$1"; dir="$2"; shift 2; i=0',
+        'for v in "$@"; do',
+        "  i=$((i + 1))",
+        '  : > "$dir/out-$i"',
+        '  ( set -e; PKG="$v"; GITHUB_OUTPUT="$dir/out-$i"; . "$paso" ) > "$dir/log-$i" 2>&1',
+        '  echo "$?" > "$dir/status-$i"',
+        "done",
+        "",
+      ].join("\n"),
+    );
+    const r = spawnSync(
+      BASH ?? "bash",
+      ["--noprofile", "--norc", ruta(join(dir, "lote.sh")), ruta(join(dir, "paso.sh")), ruta(dir), ...versiones],
+      { encoding: "utf8" },
+    );
+    if (r.status !== 0) throw new Error(`el lote de bash falló (${String(r.status)}): ${r.stderr}`);
+    return new Map(
+      versiones.map((v, n) => {
+        const leer = (que: string): string => readFileSync(join(dir, `${que}-${String(n + 1)}`), "utf8");
+        const outputs = new Map(
+          leer("out")
+            .split("\n")
+            .filter((l) => l.includes("="))
+            .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)] as const),
+        );
+        return [v, { status: Number(leer("status").trim()), log: leer("log"), outputs }] as const;
+      }),
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+describe.skipIf(BASH === null)("derivación del dist-tag: el `run:` real del paso disttag", () => {
+  const disttag = paso((p) => p.id === "disttag", "disttag");
+
+  // Medido sobre el paso de 8dc07b5 y repetido sobre este: ninguna fila normal
+  // cambia.
+  const DERIVA: [string, string][] = [
+    ["1.0.0", "latest"],
+    ["1.0.1", "latest"],
+    ["2.0.0", "latest"],
+    ["1.0.0+build.5", "latest"],
+    // Metadata de build con guion: sigue siendo estable, sigue yendo a latest.
+    ["1.0.0+build-latest", "latest"],
+    ["1.0.0-rc.4", "rc"],
+    ["1.0.0-rc", "rc"],
+    ["1.0.0-rc.1+build.5", "rc"],
+    ["1.0.0-beta.27", "beta"],
+    ["1.0.0-alpha.1", "alpha"],
+    ["2.0.0-next.0", "next"],
+    ["1.0.0-x-y.1", "x-y"],
+    ["1.0.0-RC.1", "RC"],
+  ];
+  const RECHAZA: [string, RegExp][] = [
+    // Prereleases cuyo identificador se llama como el canal estable.
+    ["1.0.0-latest.1", /es una prerelease y deriva el dist-tag 'latest'/],
+    ["1.0.0-latest", /es una prerelease y deriva el dist-tag 'latest'/],
+    // Ya rechazadas antes, por tag inválido: siguen igual.
+    ["1.0.0-0", /dist-tag derivado inválido: '0'/],
+    ["1.0.0-2026.1", /dist-tag derivado inválido: '2026'/],
+    ["1.0.0-1rc", /dist-tag derivado inválido: '1rc'/],
+    ["1.0.0+build-5", /dist-tag derivado inválido: '5'/],
+  ];
+
+  let lote = new Map<string, ResultadoPaso>();
+  beforeAll(() => {
+    lote = ejecutarPasoEnLote(disttag.run, [...DERIVA, ...RECHAZA].map(([v]) => v));
+  }, 300_000);
+  const resultado = (version: string): ResultadoPaso => {
+    const r = lote.get(version);
+    if (!r) throw new Error(`el lote no ejecutó ${version}`);
+    return r;
+  };
+
+  it.each(DERIVA)("%s → %s, igual que deriveDistTag de verify-provenance", (version, tag) => {
+    const r = resultado(version);
+    expect(r.status, r.log).toBe(0);
+    expect(r.outputs.get("tag")).toBe(tag);
+    // La réplica independiente del verificador tiene que estar de acuerdo:
+    // si divergen, el registro durable fallaría su propia comprobación.
+    expect(deriveDistTag(version)).toBe(tag);
+  });
+
+  it.each(RECHAZA)("%s se rechaza antes de instalar nada", (version, motivo) => {
+    const r = resultado(version);
+    expect(r.status).toBe(1);
+    expect(r.log).toMatch(motivo);
+    expect(r.outputs.has("tag")).toBe(false);
+  });
 });

@@ -249,6 +249,17 @@ jobs:
             echo "::error::dist-tag derivado inválido: '$TAG' (versión $PKG). Debe empezar por letra y no ser un semver. Usa un identificador alfabético (beta, rc, alpha) o publica a mano."
             exit 1
           fi
+          # Una prerelease NUNCA va a `latest`: con la derivación de arriba,
+          # `1.0.0-latest.1` deriva `latest` —su identificador se llama igual
+          # que el canal estable— y se publicaba como estable, con la GitHub
+          # Release sin `--prerelease`. Qué es prerelease lo dice SemVer: un
+          # `-` ANTES de la metadata de build (`+…`, que no cuenta). Las
+          # derivaciones normales no cambian.
+          SIN_BUILD="${PKG%%+*}"
+          if [ "$TAG" = "latest" ] && [ "$SIN_BUILD" != "${SIN_BUILD%%-*}" ]; then
+            echo "::error::la versión $PKG es una prerelease y deriva el dist-tag 'latest', que es el canal estable. Una prerelease nunca va a latest: usa otro identificador (rc, beta, alpha)."
+            exit 1
+          fi
           echo "versión $PKG → dist-tag $TAG"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 

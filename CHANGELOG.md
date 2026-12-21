@@ -171,6 +171,8 @@ TypeScript.
     está: si está, sigue; si no, sale con el código de `npm publish`. Un primer publish no espera
     nada. Que la versión exista no la da por buena: el paso siguiente verifica siempre su
     procedencia contra el commit del tag, y una publicada desde otro commit o a mano falla ahí.
+  - Una prerelease ya no puede derivar el dist-tag `latest` (`1.0.0-latest.1` falla antes de
+    instalar nada; las demás derivaciones no cambian).
 
 ### Eliminado
 
