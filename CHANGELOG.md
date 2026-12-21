@@ -157,6 +157,9 @@ TypeScript.
 - **Fragmentos de `styles/state` obsoletos desde un árbol sucio.** `build-state-css-fragments`
   vacía `src/styles/state` antes de escribir; un fragmento que ya no se genera llegaba a `dist`
   desde un checkout con restos de un build anterior (lo paraba `test:pack-files`).
+- **Camino de release** (`release.yml` y sus scripts; nada de esto viaja en `dist`):
+  - `verify-provenance` lee el registro también en Windows (antes, `spawnSync npm ENOENT`), con
+    `cmd.exe /d /s /c` y una lista blanca de argumentos; el camino de Linux no cambia.
 
 ### Eliminado
 

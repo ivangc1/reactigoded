@@ -36,6 +36,8 @@ import {
   leerDelRegistro,
   descargarAttestations,
   limiteDePropagacion,
+  invocacionNpm,
+  ejecutarNpm,
 } from "../../scripts/verify-provenance.mjs";
 import type {
   Attestation,
@@ -678,4 +680,63 @@ describe("el bundle de attestations comparte la espera", () => {
     expect(Math.abs(a.limite - b.limite)).toBeLessThan(1000);
     expect(() => limiteDePropagacion("bogus")).toThrow(/inválido/);
   });
+});
+
+/**
+ * En Windows el modo red moría con `spawnSync npm ENOENT`
+ * (`execFileSync("npm")` no aplica PATHEXT sin shell), así que la verificación
+ * post-hoc no corría en la única máquina del dueño. `npm.cmd` directo da
+ * EINVAL (CVE-2024-27980) y `shell: true` con argumentos está deprecado en
+ * Node 24 (DEP0190) porque no escapa nada. La invocación se decide en una
+ * función pura, testeable para las dos plataformas desde cualquiera.
+ */
+describe("npm se lanza también en Windows", () => {
+  it("fuera de Windows: `npm` sin shell, exactamente como antes", () => {
+    expect(invocacionNpm(["view", "reactigoded@1.0.0-rc.3", "--json"], { platform: "linux" })).toEqual({
+      file: "npm",
+      args: ["view", "reactigoded@1.0.0-rc.3", "--json"],
+      windowsVerbatimArguments: false,
+    });
+  });
+
+  it("en Windows: cmd.exe /d /s /c con la línea entre comillas, lo mismo que Node con shell:true", () => {
+    expect(
+      invocacionNpm(["view", "@scope/pkg@1.0.0-rc.1+build.5", "dist-tags", "--json"], {
+        platform: "win32",
+        env: { ComSpec: "C:\\Windows\\system32\\cmd.exe" },
+      }),
+    ).toEqual({
+      file: "C:\\Windows\\system32\\cmd.exe",
+      args: ["/d", "/s", "/c", '"npm view @scope/pkg@1.0.0-rc.1+build.5 dist-tags --json"'],
+      windowsVerbatimArguments: true,
+    });
+  });
+
+  it("sin ComSpec ni COMSPEC, cmd.exe", () => {
+    // Entorno explícito: el test no depende del de la máquina (en un fork de
+    // vitest en Windows ComSpec existe; en un worker_thread la copia del
+    // entorno puede traerlo solo como COMSPEC).
+    expect(invocacionNpm(["--version"], { platform: "win32", env: {} }).file).toBe("cmd.exe");
+  });
+
+  it("COMSPEC en mayúsculas (la copia del entorno de un worker, o Git Bash) también vale", () => {
+    expect(invocacionNpm(["--version"], { platform: "win32", env: { COMSPEC: "X:\\cmd.exe" } }).file).toBe("X:\\cmd.exe");
+  });
+
+  // La versión llega por argv: en cmd.exe cualquiera de estos caracteres
+  // encadena, redirige o expande. No se escapan: no se lanzan.
+  it.each(["1.0.0&calc", "1.0.0|more", "1.0.0>salida", "%PATH%", "!x!", "a b", '"x"', "x^y", "(x)"])(
+    "en Windows rechaza `reactigoded@%s` antes de lanzar nada",
+    (malo) => {
+      expect(() => invocacionNpm(["view", `reactigoded@${malo}`, "--json"], { platform: "win32", env: {} })).toThrow(
+        /no seguro para cmd\.exe/,
+      );
+    },
+  );
+
+  it("lanza npm DE VERDAD en esta plataforma (en las celdas windows de CI, vía cmd.exe)", async () => {
+    // Sin red: solo `npm --version`. Lo que valida es el mecanismo de
+    // lanzamiento que antes daba ENOENT.
+    expect((await ejecutarNpm(["--version"])).trim()).toMatch(/^\d+\.\d+\.\d+/);
+  }, 120_000);
 });
