@@ -681,17 +681,18 @@ instala ningún TypeScript 6 y `npm ls typescript --all` solo muestra
 
 - Pasan las actualizaciones dirigidas: `npm update <paquete>` y
   `npm install -D <paquete>@<rango>`, también las de esos dos plugins.
-- Fallan con ERESOLVE una resolución **desde cero** (sin lockfile) y un
-  `npm update` **sin paquetes**: al resolver `@typescript-eslint/utils` de
-  nuevo, el override no alcanza el peer `typescript <6.1` de
-  `@typescript-eslint/typescript-estree`. En modo normal (sin
-  `--strict-peer-deps`) los dos terminan, y el lockfile que dejan solo
-  tiene TypeScript 7.1.x y pasa `npm ci --strict-peer-deps`.
+- Fallan con ERESOLVE una resolución **desde cero** (sin lockfile), un
+  `npm update` **sin paquetes** y uno que nombre los `@typescript-eslint/*`:
+  al resolver `@typescript-eslint/utils` de nuevo, el override no alcanza el
+  peer `typescript <6.1` de `@typescript-eslint/typescript-estree`. En modo
+  normal (sin `--strict-peer-deps`) los tres terminan, y el lockfile que dejan
+  solo tiene TypeScript 7.1.x y pasa `npm ci --strict-peer-deps`.
 - El override es siempre el **último** paso del lockfile. Para refrescarlo
-  entero en modo estricto, o para volver a añadir esos plugins: quita el
-  override, haz el cambio (los plugins anidan TypeScript 6.0.3), vuelve a
-  ponerlo y ejecuta `npm install --strict-peer-deps`, que lo aplica sobre
-  el lockfile existente y retira el 6.0.3.
+  entero en modo estricto, para subir los `@typescript-eslint/*` o para volver
+  a añadir esos plugins: quita el override, ejecuta `npm install
+  --strict-peer-deps` y haz el cambio (los plugins anidan TypeScript 6.0.3);
+  después vuelve a ponerlo y repite `npm install --strict-peer-deps`, que lo
+  aplica sobre el lockfile existente y retira el 6.0.3.
 
 Tras cualquier cambio del lockfile, valida con `npm ci --strict-peer-deps`
 y `npm ls --all`: los dos deben salir con 0.
