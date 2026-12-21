@@ -61,6 +61,10 @@ gzip).
 
 ### Corregido
 
+- **`check-emitted-classes` pasaba en vacío en Windows.** Comparaba rutas del compilador (`/`)
+  con `join(root, "src")` (`\`): 0 ficheros escaneados, «0 clases», exit 0 — también en el leg
+  `windows-latest` de CI. Ahora compara rutas normalizadas (348 clases + 1 custom-prop en 138
+  ficheros) y falla si escanea 0 ficheros o encuentra 0 clases.
 - **Flake de `useTheme.test.tsx`.** happy-dom 20.11.1 guardaba el callback de `MutationObserver`
   solo en un `WeakRef` y un GC podía soltarlo; 20.14.6 lo retiene, y 21.0.4 también.
 - **Stories de Card interactiva** (`Interactiva`, `Focus Visible Interactive`): su `aria-label` no
