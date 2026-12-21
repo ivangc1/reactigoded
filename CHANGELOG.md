@@ -228,6 +228,11 @@ desarrollo, `typescript@7.1.2` es el único TypeScript.
   si se cierra con el puntero, vuelve al elemento que lo tenía antes de entrar en los toasts. Si al
   cerrar ya se lo ha llevado otro (`onDismiss`, un diálogo que se abre), se respeta. Sin cambios de
   API ni de DOM.
+- **`Pagination` perdía el foco al llegar a la primera o a la última página.** «Anterior» y
+  «Siguiente» se deshabilitan en los extremos, y el que se acababa de pulsar soltaba el foco en
+  `<body>`: el siguiente Tab empezaba por el principio de la página (WCAG 2.4.3). Ahora, si el botón
+  que se deshabilita tiene el foco, el foco pasa al de la página actual. Siguen siendo botones
+  `disabled` nativos: sin cambios de API ni de DOM.
 
 **Tooling y release**
 
