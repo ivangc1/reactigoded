@@ -20,6 +20,13 @@
  *       (c) `.d.ts` paths resueltos desde `node_modules/reactigoded/`
  *           bajo NodeNext (sin trampolín de `paths` que enmascare
  *           extensiones relative ESM).
+ *       (d) Condición `types` de los 9 subpaths CSS (`styles.ts`: imports de
+ *           efecto de todos, wildcard `state/*.css` incluido, SIN
+ *           `declare module "*.css"`). Desde TS 6 `noUncheckedSideEffectImports`
+ *           vale `true` por defecto: si un export CSS pierde su `types` o el
+ *           build deja de escribir el stub `dist/styles/css-side-effect.d.ts`,
+ *           las celdas 6.0/7.1 fallan con TS2882 (5.9 no comprueba esos
+ *           imports, así que su celda pasa igual).
  *
  * Patrón histórico que justifica el gate: Codex/Claude del cruce beta.25
  * propusieron `test:consumer-pack` precisamente porque `test:consumer-types`
@@ -128,6 +135,9 @@ const FIXTURE_FILES = [
   "app.tsx",
   "app-eopt-undefined.tsx",
   "rsc.tsx",
+  // Subpaths CSS sin `declare module "*.css"`: cubre la condición `types`
+  // de cada export CSS (punto (d) de la cabecera).
+  "styles.ts",
   "tsconfig.bundler.json",
   "tsconfig.nodenext.json",
   "tsconfig.rsc.json",

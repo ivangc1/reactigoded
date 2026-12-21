@@ -58,15 +58,42 @@
       "types": "./dist/utils/cn.d.ts",
       "default": "./dist/cn.js"
     },
-    "./styles/tokens.css": "./dist/styles/igoded-tokens.css",
-    "./styles/base.css": "./dist/styles/igoded-base.css",
-    "./styles/components.css": "./dist/styles/igoded-components.css",
-    "./styles/design.css": "./dist/styles/igoded-design.css",
-    "./styles/fonts.css": "./dist/styles/igoded-fonts.css",
-    "./styles/reset.css": "./dist/styles/igoded-reset.css",
-    "./styles/state.css": "./dist/styles/igoded-state-css.css",
-    "./styles/state/*.css": "./dist/styles/state/*.css",
-    "./styles/all.css": "./dist/styles/index.css",
+    "./styles/tokens.css": {
+      "types": "./dist/styles/css-side-effect.d.ts",
+      "default": "./dist/styles/igoded-tokens.css"
+    },
+    "./styles/base.css": {
+      "types": "./dist/styles/css-side-effect.d.ts",
+      "default": "./dist/styles/igoded-base.css"
+    },
+    "./styles/components.css": {
+      "types": "./dist/styles/css-side-effect.d.ts",
+      "default": "./dist/styles/igoded-components.css"
+    },
+    "./styles/design.css": {
+      "types": "./dist/styles/css-side-effect.d.ts",
+      "default": "./dist/styles/igoded-design.css"
+    },
+    "./styles/fonts.css": {
+      "types": "./dist/styles/css-side-effect.d.ts",
+      "default": "./dist/styles/igoded-fonts.css"
+    },
+    "./styles/reset.css": {
+      "types": "./dist/styles/css-side-effect.d.ts",
+      "default": "./dist/styles/igoded-reset.css"
+    },
+    "./styles/state.css": {
+      "types": "./dist/styles/css-side-effect.d.ts",
+      "default": "./dist/styles/igoded-state-css.css"
+    },
+    "./styles/state/*.css": {
+      "types": "./dist/styles/css-side-effect.d.ts",
+      "default": "./dist/styles/state/*.css"
+    },
+    "./styles/all.css": {
+      "types": "./dist/styles/css-side-effect.d.ts",
+      "default": "./dist/styles/index.css"
+    },
     "./package.json": "./package.json"
   },
   "files": [

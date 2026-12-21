@@ -136,6 +136,7 @@
     "dist/index.js",
     "dist/server-safe.d.ts",
     "dist/server-safe.js",
+    "dist/styles/css-side-effect.d.ts",
     "dist/styles/igoded-base.css",
     "dist/styles/igoded-components.css",
     "dist/styles/igoded-design.css",

@@ -7,15 +7,41 @@ versionado [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
-Sin cambios de API en runtime. Se publican los mismos 173 ficheros que en `rc.3`, y en `dist` solo
-cambia la forma: los `.d.ts` los emite ahora `tsc` (129 de 129 semánticamente idénticos a los de
-`rc.3`) e `index.js` sale del Rolldown del lockfile refrescado (−104 B, −43 B gzip). En el árbol de
-desarrollo, `typescript@7.1.2` es el único TypeScript.
+Sin cambios de API en runtime. El único cambio visible para el consumer es de tipos: los subpaths
+CSS declaran `types` (ver «Añadido»). El paquete publica 174 ficheros: los 173 de `rc.3` más el stub
+`dist/styles/css-side-effect.d.ts`. En el resto de `dist` solo cambia la forma: los `.d.ts` los emite
+ahora `tsc` (129 de 129 semánticamente idénticos a los de `rc.3`) e `index.js` sale del Rolldown del
+lockfile refrescado (−104 B, −43 B gzip). En el árbol de desarrollo, `typescript@7.1.2` es el único
+TypeScript.
 
 ### Añadido
 
+- **Tipos para los subpaths CSS.** Los 9 `exports` CSS (las 8 entradas `reactigoded/styles/*.css` y
+  el wildcard `state/*.css`) pasan de string a `{ "types": "./dist/styles/css-side-effect.d.ts",
+  "default": <el mismo .css> }`. El stub es un solo fichero sin bindings (`export {}`) que escribe el
+  build. Desde TypeScript 6, `noUncheckedSideEffectImports` vale `true` por defecto, y
+  `import "reactigoded/styles/design.css"` daba `TS2882` a quien tipa con `tsc` sin los tipos de
+  cliente de su bundler (los de `vite/client` y los de Next.js sí declaran `*.css`). Ahora tipa sin
+  `declare module "*.css"` con TypeScript 5.9, 6.0 y 7.1 en `Bundler`, `NodeNext` y `Node16`. El
+  runtime no cambia: Node y los bundlers ignoran la condición `types` y resuelven el mismo `.css`
+  (con Vite 8.4.4, `vite build` y el dev server dan una salida idéntica con y sin el stub).
+  `attw --pack . --profile esm-only` pasa de exit 1 a exit 0, y `publint --strict` sigue limpio.
+  - **Atención, `TS1192`:** un default import (`import estilos from "reactigoded/styles/design.css"`)
+    es ahora un error de tipos («Module … has no default export»), también si el proyecto declara
+    `*.css`, a mano (`declare module "*.css";`) o con los tipos de `vite/client` o de Next.js. Antes
+    esas declaraciones comodín lo tipaban (como `any` la abreviada, como `{}` el
+    `declare module '*.css' {}` de Vite y de Next); ahora los tipos del paquete tienen prioridad. Es
+    lo correcto: una hoja global no exporta nada, y Vite 8 tampoco lo construye (`MISSING_EXPORT`),
+    así que el error aparece antes, no es nuevo. Para el CSS como texto, `?inline` con los tipos de
+    `vite/client`.
+  - Guardas: `fixtures/consumer-pack/styles.ts` importa los 9 sin declaración ambient en todas las
+    celdas de `test:consumer-pack`. Sin la condición `types`, o sin el stub en `dist`, las celdas
+    de 6.0 y 7.1 fallan con 9 × `TS2882` en `Bundler` y otros 9 en `NodeNext` (la config
+    `react-server` no importa CSS). `test:pack-files` congela el stub.
+  - `docs/known-issues.md` (`A-CSS-01`) cierra la decisión que lo aplazaba a 1.1.0, y el README
+    sustituye la nota de `declare module "*.css"` por la explicación de los tipos CSS.
 - **Gate `test:pack-files`**: lista congelada de lo que publica `npm pack`
-  (`scripts/pack-files.json`, 173 rutas, chunks con hash normalizados). Con `tsc` como emisor, la
+  (`scripts/pack-files.json`, 174 rutas, chunks con hash normalizados). Con `tsc` como emisor, la
   lista negra de `clean-internal-dist` es lo único que deja fuera los `.d.ts` internos; este gate
   falla si se cuela uno, si falta uno público o si se publica un fragmento CSS generado obsoleto.
   Corre al final de `verify:unit` y en CI; regenerarla es un acto deliberado (`--seed`).

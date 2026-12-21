@@ -130,8 +130,9 @@ permite minor bumps con backwards compat semver-standard).
 
 ### TypeScript
 
-Los tipos viajan dentro del paquete (cada entry JS de `exports` declara sus
-`types`): no hay `@types/reactigoded`.
+Los tipos viajan dentro del paquete (cada entry de `exports` declara sus
+`types`, también los subpaths CSS: ver [CSS imports](#css-imports)): no hay
+`@types/reactigoded`.
 
 **Versiones soportadas: TypeScript 5.9, 6.0 y 7.1.** Cada PR empaqueta la
 librería, la instala en un proyecto limpio y la tipa con `strict`,
@@ -211,18 +212,26 @@ import "reactigoded/styles/state.css";      // ~6.5 MB sin gzip / ~700 KB gzippe
 import "reactigoded/styles/all.css";
 ```
 
-> **TypeScript ≥ 6 y los imports de CSS.** Desde TypeScript 6,
-> `noUncheckedSideEffectImports` vale `true` por defecto, y cada
-> `import "reactigoded/styles/….css"` da `TS2882` («Cannot find module or type
-> declarations for side-effect import») si tu proyecto no declara los módulos
-> `.css` (TypeScript 5.9 no lo comprueba). Los proyectos Vite que cargan los
-> tipos de `vite/client` y los de Next.js ya los declaran. Si tipas con `tsc`
-> sin ninguno de los dos, añade un `.d.ts` dentro del `include` de tu
-> tsconfig:
+> **TypeScript: los imports de CSS traen sus tipos.** Cada subpath CSS (las 8
+> entradas de arriba y los fragmentos `state/*.css`) declara en `exports` la
+> condición `types`, que apunta a un mismo stub sin bindings
+> (`dist/styles/css-side-effect.d.ts`, solo `export {}`). Así, `import
+> "reactigoded/styles/design.css"` tipa con `tsc` a secas, sin declarar
+> `*.css`, con TypeScript 5.9, 6.0 y 7.1 en `Bundler`, `NodeNext` y `Node16`.
+> Importa porque desde TypeScript 6 `noUncheckedSideEffectImports` vale `true`
+> por defecto, y un import de efecto sin tipos da `TS2882` («Cannot find
+> module or type declarations for side-effect import»). Si tu proyecto ya
+> declaraba `declare module "*.css";`, para este paquete sobra, pero dejarlo
+> no rompe nada.
 >
-> ```ts
-> declare module "*.css";
-> ```
+> Son imports **de efecto**: una hoja de estilos global no exporta nada.
+> `import estilos from "reactigoded/styles/design.css"` da `TS1192`
+> («Module "…/css-side-effect" has no default export») aunque tu proyecto
+> declare `*.css`, a mano o con los tipos de `vite/client` o de Next.js: esas
+> declaraciones comodín solo se aplican a los imports que no resuelven, y
+> estos resuelven al stub. Al construir tampoco funciona: Vite 8 falla con
+> `MISSING_EXPORT`. Para tener el CSS como texto, usa la query de tu bundler,
+> como `"reactigoded/styles/design.css?inline"` con los tipos de `vite/client`.
 
 ### Escenarios típicos
 

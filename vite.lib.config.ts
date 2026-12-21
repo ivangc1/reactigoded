@@ -7,9 +7,12 @@
  * Storybook (los plugins de librería —entonces vite-plugin-dts y
  * copyDesignSystemStyles— ejecutándose donde no debían).
  *
- * Esta config produce SOLO el JS y el CSS de `dist/`. Los `.d.ts` no salen
- * de aquí: los emite `tsc -p tsconfig.build.json` DESPUÉS de `vite build`
- * (ver `scripts.build` en package.json). El orden no es cosmético:
+ * Esta config produce SOLO el JS y el CSS de `dist/`, más un único `.d.ts`
+ * escrito a mano: el stub `dist/styles/css-side-effect.d.ts` que declaran
+ * como `types` los subpaths CSS (ver `copyDesignSystemStyles`). Los `.d.ts`
+ * del código no salen de aquí: los emite `tsc -p tsconfig.build.json`
+ * DESPUÉS de `vite build` (ver `scripts.build` en package.json). El orden no
+ * es cosmético:
  * `emptyOutDir: true` vacía `dist/` antes de escribir la salida de este
  * build, así que lo que se emitiera antes desaparecería sin que ningún paso
  * saliera con error.
@@ -36,8 +39,9 @@ import {
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 /**
- * Copia los CSS del design system a dist/styles/, los minifica y genera
- * index.css que hace `@import` (no concatenación, para no duplicar bytes).
+ * Copia los CSS del design system a dist/styles/, los minifica, genera
+ * index.css que hace `@import` (no concatenación, para no duplicar bytes) y
+ * escribe el stub de tipos de los subpaths CSS (css-side-effect.d.ts).
  *
  * Minificación opt-in con esbuild (loader: "css") en `state.css` y los
  * demás artefactos publicados. esbuild ya viene como dep transitiva de
@@ -93,6 +97,22 @@ function copyDesignSystemStyles(): PluginOption {
         `@import "./igoded-reset.css";\n` +
         `@import "./igoded-state-css.css";\n`;
       writeFileSync(resolve(outDir, "index.css"), allCss);
+      // Tipos de los subpaths CSS: los 9 `exports["./styles/…"]` (también el
+      // wildcard `state/*.css`) declaran `types` → este ÚNICO stub. Con
+      // TS >= 6 (`noUncheckedSideEffectImports` activo por defecto)
+      // `import "reactigoded/styles/design.css"` sin tipos da TS2882 si el
+      // consumer no declara `*.css` (los tipos de vite/client y los de Next
+      // sí lo declaran; `tsc` a secas, no). Hojas de estilo globales: sin
+      // bindings, de ahí `export {}` (un default import da TS1192, que es lo
+      // correcto). Se escribe aquí, dentro de `vite build`, porque
+      // `emptyOutDir` vacía dist/ al empezar y los pasos posteriores (tsc,
+      // tsc-alias, clean-internal-dist, fix-dts-esm-extensions) no lo tocan.
+      // Si deja de escribirse, lo cazan test:pack-files (falta un fichero de
+      // la lista) y test:consumer-pack (TS2882 con 6.0/7.1).
+      writeFileSync(
+        resolve(outDir, "css-side-effect.d.ts"),
+        "// Hojas de estilo globales de reactigoded: import de efecto, sin bindings.\nexport {};\n",
+      );
     },
   };
 }
