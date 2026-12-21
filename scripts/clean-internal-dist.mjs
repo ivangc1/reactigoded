@@ -19,6 +19,8 @@
  *   - dist/utils/useTopLevelLandmarkCheck.* (helper interno a11y, capa 1.3)
  *   - dist/_internal-env.*, dist/vite-env.*, dist/cn.d.ts (guardas; hoy
  *     no se emiten — ver la razón de cada una abajo)
+ *   - dist/components/floating/primitives/useLayerDismiss.d.ts (primitiva
+ *     interna de las capas flotantes)
  *   - dist/utils/*.test.*      (por si alguno se cuela)
  *
  * Lo que sí publicamos de dist/utils/: solo `cn.{js,d.ts,...}` que
@@ -161,6 +163,14 @@ function rmFile(rel) {
   }
 }
 rmFile("cn.d.ts");
+
+// `useLayerDismiss` es la primitiva interna con la que cierran las capas
+// flotantes (Menu, Tooltip): `useDismiss` de Floating UI más el Escape
+// consumido. No sale de `floating/primitives/index.ts` y ningún `.d.ts`
+// publicado la importa (solo se usa dentro del cuerpo de los componentes),
+// así que su `.d.ts` sería peso muerto en el tarball y una ruta de deep-import
+// sin contrato. tsc lo emite porque Menu y Tooltip lo importan.
+rmFile("components/floating/primitives/useLayerDismiss.d.ts");
 
 // Por si alguno de los archivos *.test.* se cuela en dist/.
 function rmTestArtifactsRecursive(dir) {

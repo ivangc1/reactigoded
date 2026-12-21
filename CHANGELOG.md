@@ -7,10 +7,11 @@ versionado [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
-Sin cambios de API en runtime. El único cambio visible para el consumer es de tipos: los subpaths
-CSS declaran `types` (ver «Añadido»). El paquete publica 174 ficheros: los 173 de `rc.3` más el stub
-`dist/styles/css-side-effect.d.ts`. En el resto de `dist` solo cambia la forma: los `.d.ts` los emite
-ahora `tsc` (129 de 129 semánticamente idénticos a los de `rc.3`) e `index.js` sale del Rolldown del
+Sin cambios de API en runtime. Cambios visibles para el consumer: los subpaths CSS declaran `types`
+(ver «Añadido») y correcciones de accesibilidad de teclado y foco (ver «Corregido»). El paquete
+publica 174 ficheros: los 173 de `rc.3` más el stub `dist/styles/css-side-effect.d.ts`. Fuera de
+esas correcciones y de su documentación, en `dist` solo cambia la forma: los `.d.ts` los emite ahora
+`tsc` (129 de 129 semánticamente idénticos a los de `rc.3`) e `index.js` sale del Rolldown del
 lockfile refrescado (−104 B, −43 B gzip). En el árbol de desarrollo, `typescript@7.1.2` es el único
 TypeScript.
 
@@ -152,6 +153,23 @@ TypeScript.
   `typescript@7.1.2` ya es el compilador nativo y `verify:fast` usa `typecheck`.
 
 ### Corregido
+
+**Accesibilidad** (cada caso tiene un test con teclado o puntero reales en Chromium,
+`*.trusted.test.tsx`, o en la suite unit cuando basta):
+
+- **Escape dentro de un `Dialog` cerraba también el diálogo.** Con un `Menu` abierto o un `Tooltip`
+  visible dentro de un `Dialog` o un `AlertDialog`, un solo Escape cerraba la capa flotante y el
+  diálogo a la vez: Floating UI cerraba la capa sin cancelar la tecla, y el navegador ejecutaba
+  además la petición de cierre del `<dialog>`. Ahora cada Escape cierra solo la capa de arriba (el
+  menú devuelve el foco a su botón; el tooltip se oculta y el foco no se mueve) y el siguiente
+  cierra el diálogo, con o sin `FloatingTreeRoot` y también con `closeOnEsc={false}` (ahí el
+  diálogo sigue sin cerrarse con Escape). Lo hace una primitiva interna que comparten todas las
+  capas flotantes del DS, así que los `Popover`/`Combobox` futuros lo heredan. Para quien escuche
+  `keydown` por su cuenta: el Escape que cierra una capa llega ya cancelado
+  (`defaultPrevented === true`) a los listeners que corren después de Floating UI (los de
+  `window`). Sin cambios de API ni de DOM.
+
+**Tooling y release**
 
 - **`check-emitted-classes` pasaba en vacío en Windows.** Comparaba rutas del compilador (`/`)
   con `join(root, "src")` (`\`): 0 ficheros escaneados, «0 clases», exit 0 — también en el leg

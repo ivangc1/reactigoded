@@ -68,7 +68,6 @@ import {
   flip,
   offset,
   shift,
-  useDismiss,
   useFloating,
   useFocus,
   useHover,
@@ -77,6 +76,7 @@ import {
 } from "@floating-ui/react";
 import { cn } from "@/utils/cn";
 import { useFloatingNode } from "../primitives/useFloatingNode";
+import { useLayerDismiss } from "../primitives/useLayerDismiss";
 
 // M-07.2 (RC1 gate review): detección de child que no forwardea ref.
 //
@@ -300,7 +300,9 @@ export interface TooltipProps {
  *   contiene el `text`. Los lectores de pantalla siempre tienen
  *   acceso al texto (incluso cuando el portal no está montado).
  * - El portal flotante usa `role="tooltip"` (gestionado por `useRole`).
- * - `useDismiss` cierra con Escape. `outsidePress` desactivado: un
+ * - `useLayerDismiss` (el `useDismiss` de FUI que consume el Escape con el
+ *   que cierra) oculta el tooltip con Escape; dentro de un `Dialog`, ese
+ *   Escape ya no cierra también el diálogo. `outsidePress` desactivado: un
  *   tooltip hover/focus-only no puede dejarse "abierto" por error —
  *   sale del hover/focus ya cierra. Sin esto, FUI montaría un listener
  *   global de pointerdown sobre `document` mientras open, ruido sin
@@ -425,15 +427,17 @@ export function Tooltip({
   // habilitado (estándar APG: `Escape` cierra cualquier popup).
   //
   // H-01 (RC1): con FloatingTreeRoot, `Escape` se propaga en cascada
-  // por el árbol — cierra el tooltip y también ancestros (Popover,
-  // Dialog) que estén registrados como nodos. `bubbles.escapeKey: true`
+  // por el árbol — cierra el tooltip y también los flotantes ancestros
+  // (Menu, Popover) registrados como nodos. `bubbles.escapeKey: true`
   // es REQUERIDO para activar la propagación — sin él, `useDismiss`
   // no emite el evento `dismiss` al tree y el cascade efectivamente
   // no funciona (el tooltip se cierra pero los ancestros NO se
   // enteran). Codex P1 review sobre PR #62 detectó el bug en revisión.
   // `bubbles.outsidePress` es irrelevante aquí porque outsidePress
-  // está deshabilitado entero.
-  const dismiss = useDismiss(context, {
+  // está deshabilitado entero. El `Dialog` del DS no es un nodo del
+  // árbol sino un `<dialog>` nativo: `useLayerDismiss` consume el Escape
+  // que cierra el tooltip para que no cierre también el diálogo.
+  const dismiss = useLayerDismiss(context, {
     outsidePress: false,
     bubbles: { escapeKey: true },
   });

@@ -389,9 +389,10 @@ export const TooltipDentroDeModal: Story = {
       "Esta acción no se puede deshacer",
     );
 
-    // (4) Escape cierra el tooltip (cascade dismiss del FloatingTree
-    //     todavía deja el Dialog abierto — Escape sobre tooltip solo
-    //     cierra el tooltip).
+    // (4) Escape cierra el tooltip. Que el Dialog siga abierto no se puede
+    //     ver aquí: este Escape es sintético y nunca dispara la petición de
+    //     cierre del <dialog>. Lo comprueba, con teclado real,
+    //     floating/primitives/useLayerDismiss.trusted.test.tsx.
     await userEvent.keyboard("{Escape}");
     await expect(dialogEl.querySelector(".ig-tooltip")).toBeNull();
   },

@@ -15,7 +15,6 @@ import {
   offset,
   shift,
   useClick,
-  useDismiss,
   useFloating,
   useInteractions,
   useListNavigation,
@@ -26,6 +25,7 @@ import {
 import { cn } from "@/utils/cn";
 import { useControllableState } from "@/hooks/useControllableState";
 import { useFloatingNode } from "@/components/floating/primitives/useFloatingNode";
+import { useLayerDismiss } from "@/components/floating/primitives/useLayerDismiss";
 import { MenuContext } from "./MenuContext";
 
 export type MenuAlign = "left" | "right";
@@ -62,8 +62,10 @@ export interface MenuProps extends HTMLAttributes<HTMLDivElement> {
  *
  * - `useListNavigation`: flechas + Home/End + loop.
  * - `useTypeahead`: focus por primera letra (APG menu).
- * - `useDismiss({ bubbles.escapeKey: true })`: cascade dismiss vía
- *   `<FloatingTreeRoot>` opt-in (cierra ancestros registrados).
+ * - `useLayerDismiss({ bubbles.escapeKey: true })`: `useDismiss` de FUI con
+ *   cascade dismiss vía `<FloatingTreeRoot>` opt-in (cierra ancestros
+ *   registrados) y que consume el Escape que cierra el menú: dentro de un
+ *   `Dialog`, ese Escape ya no cierra también el diálogo.
  * - `useFloatingNode`: registro en el tree para anidación.
  * - `<FloatingFocusManager>`: focus trap + return al trigger al cerrar.
  *
@@ -156,9 +158,11 @@ export function Menu({
   // useClick: trigger toggle con click + Space/Enter (button nativo).
   const click = useClick(context);
 
-  // useDismiss: outside click + Escape. bubbles.escapeKey: true para
-  // cascade vía FloatingTreeRoot (mismo patrón que Tooltip H-01).
-  const dismiss = useDismiss(context, {
+  // useLayerDismiss: outside click + Escape (useDismiss de FUI) y consume el
+  // Escape que cierra el menú, para que no llegue al <dialog> que lo contenga.
+  // bubbles.escapeKey: true para cascade vía FloatingTreeRoot (mismo patrón
+  // que Tooltip H-01).
+  const dismiss = useLayerDismiss(context, {
     bubbles: { escapeKey: true },
   });
 

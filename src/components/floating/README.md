@@ -49,13 +49,26 @@ Componentes que **NO van aquí** aunque sean overlays:
 
 ## Internal helpers no re-exportados
 
-`useFloatingNode` (consumed por Menu + Tooltip) NO está re-exportado
-desde `primitives/index.ts` (D7.4 RC1 gate review beta.24). Internal
-consumers importan via path directo:
+`useFloatingNode` y `useLayerDismiss` (consumidos por Menu + Tooltip) NO
+están re-exportados desde `primitives/index.ts` (D7.4 RC1 gate review
+beta.24). Internal consumers importan via path directo:
 
 ```ts
 import { useFloatingNode } from "@/components/floating/primitives/useFloatingNode";
+import { useLayerDismiss } from "@/components/floating/primitives/useLayerDismiss";
 ```
+
+**Toda capa flotante cierra con `useLayerDismiss`, nunca con `useDismiss`
+de FUI directo.** Es el `useDismiss` de siempre y además consume (`preventDefault()`)
+el Escape que cierra la capa: si la capa vive dentro de un `<dialog>` modal
+(`Dialog`, `AlertDialog`), el navegador no ejecuta la petición de cierre del
+diálogo con esa misma tecla. Cada Escape cierra solo la capa de arriba; el
+siguiente, el diálogo. `useLayerDismiss.test.tsx` falla si un componente de
+`src/components` importa `useDismiss` directo, y
+`useLayerDismiss.trusted.test.tsx` lo prueba con teclado real (Menu y
+Tooltip dentro de un Dialog, con y sin `FloatingTreeRoot`, y con
+`closeOnEsc={false}`). Popover, Combobox y el resto del roadmap lo heredan
+al usar la primitiva.
 
 Regla DS-wide D11.4 aplicada: hooks con requirement de ancestor son
 internal. Solo `FloatingTreeRoot` queda público desde primitives.
@@ -69,7 +82,8 @@ src/components/floating/
 ├── primitives/
 │   ├── index.ts           ← export FloatingTreeRoot only (useFloatingNode internal post-D7.4)
 │   ├── FloatingTreeRoot.tsx
-│   └── useFloatingNode.ts ← internal, import via path directo
+│   ├── useFloatingNode.ts ← internal, import via path directo
+│   └── useLayerDismiss.ts ← internal: useDismiss que consume el Escape de la capa
 ├── Tooltip/
 │   ├── index.ts
 │   ├── Tooltip.tsx

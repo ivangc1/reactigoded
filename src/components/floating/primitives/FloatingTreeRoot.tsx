@@ -21,6 +21,10 @@ export interface FloatingTreeRootProps {
  * externo). `outsidePress` también respeta la jerarquía: clicar dentro
  * de un float anidado no cierra al ancestro.
  *
+ * **Con o sin el root, un `Dialog` no es un float**: es un `<dialog>`
+ * nativo. El Escape que cierra floats dentro de él no lo cierra; el
+ * siguiente Escape, ya sin floats abiertos, sí.
+ *
  * **Cuándo usarlo**: opt-in por consumer. Si tu app no anida floats
  * (típico en formularios planos / dashboards simples), no lo necesitas
  * y pagas un context extra sin beneficio. Si tienes Dialog con
