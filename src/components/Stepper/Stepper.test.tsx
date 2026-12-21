@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { createRef, useState } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Stepper, Step } from "./index";
+import { Stepper, Step, type StepProps } from "./index";
 
 describe("Stepper", () => {
   it("renderiza role=group con aria-label", () => {
@@ -774,5 +774,160 @@ describe("Stepper — modo uncontrolled (D5 beta.24)", () => {
     await user.click(screen.getByTestId("grow"));
     current = container.querySelector('[aria-current="step"]');
     expect(current?.getAttribute("data-step-index")).toBe("1");
+  });
+});
+
+// Cada paso interactivo expone su etiqueta y su estado: el aria-label "Paso N"
+// pisaba el ✓ y dejaba fuera la etiqueta visible ("Datos").
+describe("Stepper interactivo: nombre accesible con etiqueta y estado", () => {
+  it("labeled: «Paso N: etiqueta», «, completado» en los anteriores y aria-current en el actual", () => {
+    render(
+      <Stepper labeled active={2} onActiveChange={() => {}}>
+        <Step label="Datos" />
+        <Step label="Pago" />
+        <Step label="Confirmación" />
+      </Stepper>,
+    );
+    expect(screen.getByRole("button", { name: "Paso 1: Datos, completado" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Paso 2: Pago, completado" })).toBeInTheDocument();
+    const actual = screen.getByRole("button", { name: "Paso 3: Confirmación" });
+    expect(actual).toHaveAttribute("aria-current", "step");
+  });
+
+  it("compacto (sin labeled): la etiqueta no se ve, así que no entra en el nombre; el estado sí", () => {
+    render(
+      <Stepper active={1} onActiveChange={() => {}}>
+        <Step label="Datos" />
+        <Step label="Pago" />
+      </Stepper>,
+    );
+    expect(screen.getByRole("button", { name: "Paso 1, completado" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Paso 2" })).toHaveAttribute("aria-current", "step");
+  });
+
+  it("etiqueta ReactNode: entra su texto", () => {
+    render(
+      <Stepper labeled defaultActive={0}>
+        <Step label="Datos" />
+        <Step
+          label={
+            <>
+              <strong>Pago</strong> seguro
+            </>
+          }
+        />
+      </Stepper>,
+    );
+    expect(screen.getByRole("button", { name: "Paso 2: Pago seguro" })).toBeInTheDocument();
+  });
+
+  it("presentacional (controlled sin onActiveChange): sin botones, como antes", () => {
+    render(
+      <Stepper labeled active={1}>
+        <Step label="Datos" />
+        <Step label="Pago" />
+      </Stepper>,
+    );
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+});
+
+// i18n: ES default + override (D12). getStepLabel sustituye el nombre entero,
+// así que tiene que recibir todo lo que dice el de por defecto.
+describe("Stepper — getStepLabel (D12 i18n)", () => {
+  it("reconstruye el nombre completo de cada paso en otro idioma", () => {
+    render(
+      <Stepper
+        labeled
+        defaultActive={1}
+        aria-label="Checkout"
+        getStepLabel={(step, { label, completed, current }) =>
+          `Step ${String(step)} of 3: ${label ?? "no title"}${completed ? " (done)" : ""}${current ? " (current)" : ""}`
+        }
+      >
+        <Step label="Details" />
+        <Step label="Payment" />
+        <Step label="Review" />
+      </Stepper>,
+    );
+    expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual([
+      "Step 1 of 3: Details (done)",
+      "Step 2 of 3: Payment (current)",
+      "Step 3 of 3: Review",
+    ]);
+  });
+
+  it("label es el texto visible: undefined sin `labeled` o si la etiqueta no tiene texto", () => {
+    const getStepLabel = vi.fn((step: number) => `Step ${String(step)}`);
+    const { unmount } = render(
+      <Stepper defaultActive={1} getStepLabel={getStepLabel}>
+        <Step label="Details" />
+        <Step label="Payment" />
+      </Stepper>,
+    );
+    expect(getStepLabel).toHaveBeenCalledWith(1, {
+      label: undefined,
+      completed: true,
+      current: false,
+    });
+    expect(getStepLabel).toHaveBeenCalledWith(2, {
+      label: undefined,
+      completed: false,
+      current: true,
+    });
+    unmount();
+    getStepLabel.mockClear();
+
+    render(
+      <Stepper labeled defaultActive={0} getStepLabel={getStepLabel}>
+        <Step
+          label={
+            <>
+              <strong>Details</strong> 1
+            </>
+          }
+        />
+        <Step label={<svg aria-hidden="true" />} />
+      </Stepper>,
+    );
+    expect(getStepLabel).toHaveBeenCalledWith(1, {
+      label: "Details 1",
+      completed: false,
+      current: true,
+    });
+    expect(getStepLabel).toHaveBeenCalledWith(2, {
+      label: undefined,
+      completed: false,
+      current: false,
+    });
+  });
+
+  it("llega a un Step envuelto en un componente del consumer, con su etiqueta", () => {
+    function PaymentStep(props: StepProps) {
+      return <Step {...props} label="Payment" />;
+    }
+    render(
+      <Stepper
+        labeled
+        defaultActive={0}
+        getStepLabel={(step, { label }) => `Step ${String(step)}: ${label ?? ""}`}
+      >
+        <Step label="Details" />
+        <PaymentStep />
+      </Stepper>,
+    );
+    expect(screen.getByRole("button", { name: "Step 2: Payment" })).toBeInTheDocument();
+  });
+
+  it("en modo presentacional no se llama: los pasos no son botones", () => {
+    const getStepLabel = vi.fn((step: number) => `Step ${String(step)}`);
+    render(
+      <Stepper labeled active={1} getStepLabel={getStepLabel}>
+        <Step label="Details" />
+        <Step label="Payment" />
+      </Stepper>,
+    );
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(getStepLabel).not.toHaveBeenCalled();
   });
 });

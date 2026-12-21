@@ -7,17 +7,23 @@ versionado [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
-Sin cambios de API en runtime. Cambios visibles para el consumer: los subpaths CSS declaran `types`
-(ver «Añadido») y correcciones de accesibilidad de teclado, foco y nombres accesibles, algunas con
-cambio del contrato ARIA o DOM, marcado en su entrada (ver «Corregido»). El paquete publica 173
-ficheros, tantos como `rc.3`: entra el stub `dist/styles/css-side-effect.d.ts` y sale un `.d.ts`
-interno que no se podía importar (ver «Eliminado»). Fuera de esas correcciones y de su
-documentación, en `dist` solo cambia la forma: los `.d.ts` los emite ahora `tsc` (129 de 129
-semánticamente idénticos a los de `rc.3`) e `index.js` sale del Rolldown del lockfile refrescado
-(−104 B, −43 B gzip). En el árbol de desarrollo, `typescript@7.1.2` es el único TypeScript.
+Un solo cambio de API en runtime, aditivo: la prop `getStepLabel` de `Stepper`. Otros cambios
+visibles para el consumer: los subpaths CSS declaran `types` (ver «Añadido») y correcciones de
+accesibilidad de teclado, foco y nombres accesibles, algunas con cambio del contrato ARIA o DOM,
+marcado en su entrada (ver «Corregido»). El paquete publica 173 ficheros, tantos como `rc.3`: entra
+el stub `dist/styles/css-side-effect.d.ts` y sale un `.d.ts` interno que no se podía importar (ver
+«Eliminado»). Fuera de esa prop, de esas correcciones y de su documentación, en `dist` solo cambia
+la forma: los `.d.ts` los emite ahora `tsc` (129 de 129 semánticamente idénticos a los de `rc.3`) e
+`index.js` sale del Rolldown del lockfile refrescado (−104 B, −43 B gzip). En el árbol de
+desarrollo, `typescript@7.1.2` es el único TypeScript.
 
 ### Añadido
 
+- **`getStepLabel` en `Stepper`**: localiza el nombre accesible de los pasos interactivos, como
+  `getPageLabel` en `Pagination` y `getStarLabel` en `Rating`. Recibe el número de paso (1-based) y
+  un objeto `{ label, completed, current }`, y sustituye el nombre entero; `label` es el texto de
+  la etiqueta visible (`undefined` sin `labeled` o si no tiene texto). Sin la prop, el nombre es el
+  de por defecto, en español. Hasta ahora ese «Paso N» no se podía traducir.
 - **Tipos para los subpaths CSS.** Los 9 `exports` CSS (las 8 entradas `reactigoded/styles/*.css` y
   el wildcard `state/*.css`) pasan de string a `{ "types": "./dist/styles/css-side-effect.d.ts",
   "default": <el mismo .css> }`. El stub es un solo fichero sin bindings (`export {}`) que escribe el
@@ -202,6 +208,16 @@ semánticamente idénticos a los de `rc.3`) e `index.js` sale del Rolldown del l
   `role="menuitem"` a `role="menuitemradio"` y gana `aria-checked`. Afecta a tests y selectores
   que busquen esos items por rol (`getByRole("menuitem", …)` → `getByRole("menuitemradio", …)`) o
   por `[role="menuitem"]`. La clase `.ig-menu-item-active` no cambia.
+- **Los pasos interactivos de `Stepper` no decían su etiqueta ni si estaban completados.** El
+  `aria-label="Paso N"` del botón de cada paso pisaba el ✓ y dejaba fuera la etiqueta visible: el
+  lector decía «Paso 1» donde se lee «✓ Datos». Ahora el nombre es «Paso 1: Datos, completado»: la
+  etiqueta entra cuando se ve (`labeled`; si es un nodo, su texto) y «, completado» marca los
+  pasos anteriores al activo, que sigue llevando `aria-current="step"`. El modo presentacional
+  (sin `onActiveChange` en controlled) no cambia. Para otros idiomas, `getStepLabel` (ver
+  «Añadido»).
+  **Contrato ARIA:** cambia el `aria-label` de los pasos interactivos (`"Paso 2"` →
+  `"Paso 2: Pago, completado"`). Afecta a quien los busque por nombre exacto en tests o
+  automatizaciones (`getByRole("button", { name: "Paso 2" })`).
 
 **Tooling y release**
 

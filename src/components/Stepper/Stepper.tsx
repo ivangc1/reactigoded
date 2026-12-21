@@ -66,7 +66,10 @@ export interface StepperProps extends HTMLAttributes<HTMLDivElement> {
    *     consumer no pase callback.
    *
    * Interactive mode (focus + keyboard nav):
-   * - Cada step lleva `role="button"` + `tabIndex` roving.
+   * - Cada step lleva `role="button"` + `tabIndex` roving, con nombre
+   *   accesible «Paso N: etiqueta» (la etiqueta solo con `labeled`, que es
+   *   cuando se ve) y «, completado» en los anteriores al activo; el activo
+   *   lleva `aria-current="step"`. Para localizar el nombre, `getStepLabel`.
    * - ArrowLeft / ArrowUp → step anterior.
    * - ArrowRight / ArrowDown → step siguiente.
    * - Home → primer step.
@@ -80,6 +83,38 @@ export interface StepperProps extends HTMLAttributes<HTMLDivElement> {
   onActiveChange?: ((next: number) => void) | undefined;
   /** Si true, usa el layout con labels debajo (`ig-stepper-labeled`). */
   labeled?: boolean | undefined;
+  /**
+   * Genera el nombre accesible (`aria-label`) de cada step en modo
+   * interactive. Por defecto, en español: «Paso N», con «: etiqueta» si se ve
+   * y «, completado» en los anteriores al activo. Úsalo para localizarlo:
+   * sustituye el nombre entero, así que recibe todo lo que el de por defecto
+   * dice.
+   *
+   * - `step`: número de paso, 1-based (el que se pinta en el círculo).
+   * - `info.label`: texto de la etiqueta visible; `undefined` sin `labeled`,
+   *   que es cuando no se ve, o si no tiene texto (solo un icono). Si llega,
+   *   inclúyela en el nombre: quien usa control por voz dice lo que lee.
+   * - `info.completed`: step anterior al activo (se pinta con ✓).
+   * - `info.current`: el step activo. Decirlo es opcional: lleva
+   *   `aria-current="step"`, que el lector ya anuncia.
+   *
+   * @example
+   * <Stepper
+   *   labeled
+   *   getStepLabel={(step, { label, completed }) =>
+   *     `Step ${step}${label ? `: ${label}` : ""}${completed ? ", completed" : ""}`
+   *   }
+   * >
+   *   <Step label="Details" />
+   *   <Step label="Payment" />
+   * </Stepper>
+   */
+  getStepLabel?:
+    | ((
+        step: number,
+        info: { label: string | undefined; completed: boolean; current: boolean },
+      ) => string)
+    | undefined;
   /** Una lista de `Step`. */
   children: ReactNode;
   ref?: Ref<HTMLDivElement> | undefined;
@@ -124,6 +159,7 @@ export function Stepper({
   defaultActive,
   onActiveChange,
   labeled = false,
+  getStepLabel,
   className,
   children,
   ref,
@@ -399,6 +435,7 @@ export function Stepper({
                 handleActivate(idx);
               },
               onStepKeyDown: handleStepKeyDown,
+              getStepLabel,
             }
           : {};
         const enriched = cloneElement(

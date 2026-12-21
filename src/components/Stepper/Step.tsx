@@ -1,5 +1,12 @@
-import type { HTMLAttributes, KeyboardEvent, ReactNode, Ref } from "react";
+import {
+  isValidElement,
+  type HTMLAttributes,
+  type KeyboardEvent,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { cn } from "@/utils/cn";
+import type { StepperProps } from "./Stepper";
 
 export interface StepProps extends HTMLAttributes<HTMLDivElement> {
   /** Etiqueta debajo del círculo (sólo aplica con `Stepper labeled`). */
@@ -55,7 +62,35 @@ export interface StepInternalProps {
    * ArrowLeft/Right/Up/Down/Home/End para navegar entre steps.
    */
   onStepKeyDown?: ((event: KeyboardEvent<HTMLElement>) => void) | undefined;
+  /**
+   * Inyectado por `Stepper` cuando es interactivo, desde su prop
+   * `getStepLabel`. Lo llama el Step y no el Stepper porque solo el Step
+   * conoce su `label` cuando va dentro de un componente del consumer.
+   */
+  getStepLabel?: StepperProps["getStepLabel"];
 }
+
+/** Texto plano de un ReactNode (la etiqueta puede llevar marcado). */
+function extractText(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map((n: ReactNode) => extractText(n)).join("");
+  if (isValidElement<{ children?: ReactNode }>(node)) return extractText(node.props.children);
+  return "";
+}
+
+/**
+ * Nombre accesible por defecto del dot interactivo: «Paso N», la etiqueta si
+ * se ve (`labeled`) y el estado completado. El paso actual lo anuncia
+ * `aria-current="step"`.
+ */
+const defaultStepLabel: NonNullable<StepperProps["getStepLabel"]> = (
+  step,
+  { label, completed },
+) => {
+  // i18n: ES default deliberado (D12). Override: getStepLabel (en Stepper).
+  const name = label === undefined ? `Paso ${String(step)}` : `Paso ${String(step)}: ${label}`;
+  return completed ? `${name}, completado` : name;
+};
 
 /**
  * Step — un paso de un `Stepper`. No se usa suelto: pasa los `Step`s como
@@ -64,6 +99,9 @@ export interface StepInternalProps {
  * Cuando el Stepper padre es interactivo (`onActiveChange` definido),
  * el dot del Step lleva `role="button"` + `tabIndex` roving y soporta
  * activación por teclado (Enter/Space) y navegación (ArrowKey/Home/End).
+ * Su nombre accesible lleva la etiqueta visible y el estado: «Paso 1: Datos,
+ * completado» (se localiza con `getStepLabel` en el Stepper); el paso actual,
+ * `aria-current="step"`.
   *
  * @server-safe
  */
@@ -82,11 +120,14 @@ export function Step(props: StepProps) {
     interactive = false,
     onActivate,
     onStepKeyDown,
+    getStepLabel = defaultStepLabel,
     className,
     ref,
     ...rest
   } = props as StepProps & StepInternalProps;
   const ariaCurrent = active ? "step" : undefined;
+  // Solo la etiqueta que se ve: en el layout compacto no se pinta.
+  const labelText = labeled ? extractText(label).trim() : "";
 
   const handleKeyDown = (event: KeyboardEvent<HTMLSpanElement>) => {
     if (!interactive) return;
@@ -108,7 +149,7 @@ export function Step(props: StepProps) {
   // role=button intercalados, o reordenamiento por CSS `order`). Es
   // implementation detail, NO API pública — un consumer no debe
   // targetear con CSS `[data-step-index]`. `index` (1-based) lo
-  // inyecta el Stepper para el aria-label visible "Paso N";
+  // inyecta el Stepper para el aria-label "Paso N" (ver `defaultStepLabel`);
   // restamos 1 para volver al índice 0-based del array.
   const dataStepIndex =
     interactive && index !== undefined ? index - 1 : undefined;
@@ -119,7 +160,13 @@ export function Step(props: StepProps) {
       role={interactive ? "button" : undefined}
       tabIndex={interactive ? (active ? 0 : -1) : undefined}
       aria-label={
-        interactive && index !== undefined ? `Paso ${String(index)}` : undefined
+        interactive && index !== undefined
+          ? getStepLabel(index, {
+              label: labelText === "" ? undefined : labelText,
+              completed: complete,
+              current: active,
+            })
+          : undefined
       }
       data-step-index={dataStepIndex}
       onClick={interactive ? onActivate : undefined}
