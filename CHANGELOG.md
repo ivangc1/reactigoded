@@ -74,6 +74,12 @@ gzip).
   24.24.0 de CI. Es una excepción escrita a «todo en su última versión» (`_comment_dependencies`):
   `npm outdated` la lista a propósito (latest 26.x). `ci-workflows.test.ts` ata su major a la de
   `engines.node`.
+- **npm 11.21 y los scripts de instalación.** npm 11.21 (el de Node 24.24.0) no ejecuta los scripts
+  de instalación de las dependencias que `allowScripts` no aprueba, y avisa de cada uno en cada
+  `npm ci`. `package.json` aprueba el `postinstall` de esbuild para su versión exacta
+  (`esbuild@0.28.2`, escrito con `npm install-scripts approve esbuild`): `npm ci` con npm 11.21.3 lo
+  ejecuta sin avisar, y npm 11.13 ignora el campo. `src/_audit/install-scripts.test.ts` falla si al
+  subir esbuild no se vuelve a aprobar.
 - `chromatic` 19.0.3. TurboSnap pasa a estar activo por defecto: CI ya pasaba `--only-changed`,
   y los scripts locales `chromatic` y `chromatic:ci` pasan a TurboSnap (un build completo se pide
   con `--no-only-changed`). Un flag desconocido ahora aborta con exit 254; los del repo se parsean

@@ -281,5 +281,9 @@
     "vite-plugin-dts": "^5.1.2",
     "vitest": "^5.1.2",
     "yaml": "^2.9.1"
+  },
+  "_comment_allow_scripts": "allowScripts lo escribe y lo lee npm 11.21 (el que trae Node 24.24.0), que por defecto no ejecuta los scripts de instalación de las dependencias y avisa de cada uno sin aprobar. En el lockfile hay uno que se instala en Linux y Windows: el postinstall de esbuild (node install.js), que comprueba que el binario de su plataforma (@esbuild/<plataforma>, dependencia opcional) está y da la versión esperada, lo descarga si falta y, fuera de Windows, sustituye el lanzador JS de bin/esbuild por el binario nativo. Se aprueba para la versión exacta, igual que esbuild va exacto en devDependencies: lo escribió npx -y npm@11.21.3 install-scripts approve esbuild. Al subir esbuild, repetir ese comando (reescribe la versión); si se olvida, npm vuelve a avisar y src/_audit/install-scripts.test.ts falla. No se aprueba fsevents (opcional, solo macOS: su script es node-gyp rebuild y el paquete ya trae el binario compilado); en macOS npm avisará de él. npm 11.13 ignora el campo y ejecuta los scripts como siempre.",
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }
