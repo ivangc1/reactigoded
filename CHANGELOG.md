@@ -353,6 +353,11 @@ Los dos commits distan **24 commits**. El publish de npm salió de un árbol de 
 tag, a mano y antes del workflow de release — por eso `gitHead` en el registro dice `95c374e` y no
 el commit del tag.
 
+> **Corrección de registro (2026-12-21).** «24 commits» no sale de ninguna medida. Entre `d3f2328`
+> y `95c374e` hay **321** commits (`git rev-list --count d3f2328..95c374e`): **13** de primer
+> padre, de ellos 12 merges de PR, y **309** sin merges. El resto del párrafo se sostiene:
+> `d3f2328` es ancestro de `95c374e`.
+
 **Si vienes de npm**: no tienes que hacer nada por los renames; ya los tenías.
 
 **Si vienes del tag git**, cruzas los renames de rc.1 y hay una trampa: los imports y las props
@@ -414,6 +419,21 @@ rg "state=\"(error|success)\""
   - El contexto va **pineado** a la GitHub App de Chromatic (`integration_id: 47100`), igual que
     los otros seis van pineados a github-actions. Sin pinear, cualquier fuente con permiso de
     statuses podría publicar un `UI Tests` verde y satisfacer el check.
+
+> **Corrección de registro (2026-12-21).** Dos afirmaciones de este bloque no se sostienen sobre
+> los datos:
+> - «El contexto va **pineado** a la GitHub App de Chromatic (`integration_id: 47100`)»: falso.
+>   El ruleset 16867823 lleva `UI Tests` **sin** `integration_id`; los otros siete contextos
+>   sí van a github-actions (15368). Medido con `gh api repos/ivangc1/reactigoded/rulesets/16867823`
+>   el 2026-12-20 y el 2026-12-21. El comentario de `chromatic.yml` ya lo había corregido.
+> - «Un drift visual ya no se mergea en verde»: no se cumplió. Los PRs #146 a #149 se mergearon
+>   sin ningún status `UI Tests`: `gh api repos/ivangc1/reactigoded/commits/<sha>/statuses`
+>   devuelve 0 en los 27 commits de #146 y en las cabezas de #147, #148 y #149 (medido el
+>   2026-12-21). Que se mergearan implica el bypass de admin del ruleset; eso es inferido, porque
+>   el registro de rule suites ya no cubre agosto. No hay línea base visual aceptada de rc.3.
+>   Sí es cierto que `UI Tests` está en `required_status_checks`. Se cierra conectando la
+>   GitHub App de Chromatic y aceptando el build completo de la última rc como línea base visual
+>   de 1.0.0.
 
 ### Cambiado
 
