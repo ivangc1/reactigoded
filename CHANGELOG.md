@@ -184,6 +184,13 @@ TypeScript.
   sin `id` recibe uno generado, y el `aria-labelledby` del `<dialog>` apunta a esos elementos
   en lugar de al `div.ig-dialog-header`. Afecta a quien seleccione el texto de la cabecera por
   CSS como hijo directo o lea `aria-labelledby` esperando el id de la cabecera.
+- **`AlertDialog` no tenía descripción accesible.** El patrón APG de `alertdialog` pide
+  `aria-describedby` al elemento con el mensaje; sin él, el lector anunciaba el título al abrir
+  pero no el mensaje. `AlertDialogContent` lo apunta ahora al primer `AlertDialogBody` hijo
+  directo (le da un `id` si no trae uno); un `aria-describedby` propio gana. `Dialog` no cambia:
+  su cuerpo puede ser un formulario entero, y el patrón lo deja opcional.
+  **Contrato DOM/ARIA:** el `<dialog role="alertdialog">` gana `aria-describedby` y su
+  `AlertDialogBody` un `id` generado cuando no tenía.
 
 **Tooling y release**
 

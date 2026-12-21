@@ -524,7 +524,9 @@ en [`docs/decisions/D11-hooks-disposition.md`](docs/decisions/D11-hooks-disposit
   ESC, top-layer y `aria-modal` automáticos). `AlertDialog` aplica
   `role="alertdialog"` + `closeOnBackdrop=false` por defecto (D8). Su
   nombre accesible es el título de `DialogHeader` (el `<h2>` o el texto),
-  sin el `DialogClose` ni otros controles de la cabecera.
+  sin el `DialogClose` ni otros controles de la cabecera; el de
+  `AlertDialog` se describe además con su `AlertDialogBody`
+  (`aria-describedby`).
 - `Tooltip` inyecta `aria-describedby` en el child y un `<span role="tooltip">`
   sr-only para lectores de pantalla.
 

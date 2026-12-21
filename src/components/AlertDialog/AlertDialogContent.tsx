@@ -1,10 +1,26 @@
 "use client";
 
-import type { Ref } from "react";
-import { DialogContent, type DialogContentProps } from "@/components/Dialog";
+import {
+  Children,
+  cloneElement,
+  isValidElement,
+  useId,
+  type ReactElement,
+  type Ref,
+} from "react";
+import {
+  DialogBody,
+  DialogContent,
+  type DialogBodyProps,
+  type DialogContentProps,
+} from "@/components/Dialog";
 
 export interface AlertDialogContentProps extends DialogContentProps {
   ref?: Ref<HTMLDialogElement> | undefined;
+}
+
+function esCuerpo(nodo: unknown): nodo is ReactElement<DialogBodyProps> {
+  return isValidElement(nodo) && nodo.type === DialogBody;
 }
 
 /**
@@ -24,6 +40,12 @@ export interface AlertDialogContentProps extends DialogContentProps {
  *    click outside ablanda la intención del role. El consumer puede
  *    sobreescribir pasando `closeOnBackdrop={true}` si su caso es más
  *    suave (ej. notice no destructivo).
+ *
+ * 3. **`aria-describedby` al mensaje.** El primer `<AlertDialogBody>` hijo
+ *    directo es la descripción del alertdialog (recibe un `id` si no trae
+ *    uno): el lector anuncia el mensaje junto al título al abrir, como pide
+ *    el patrón APG. Un `aria-describedby` propio gana. `DialogContent` no lo
+ *    hace: el cuerpo de un diálogo general puede ser un formulario entero.
  *
  * `closeOnEsc` sigue `true` por defecto — ESC es ergonómico universal
  * y los SR lo anuncian como cancel implícito; no contraviene el
@@ -63,17 +85,31 @@ export function AlertDialogContent({
   closeOnBackdrop = false,
   role = "alertdialog",
   ref,
+  children,
+  "aria-describedby": describedByProp,
   ...rest
 }: AlertDialogContentProps) {
-  // `exactOptionalPropertyTypes`: spreadeamos `ref` solo si está
-  // definido para no pasar `undefined` a una prop que el target tipa
-  // como `Ref<HTMLDialogElement>` (sin `| undefined`).
+  const cuerpoId = useId();
+  const hijos = Children.toArray(children);
+  const cuerpo = describedByProp === undefined ? hijos.find(esCuerpo) : undefined;
+  const contenido =
+    cuerpo && cuerpo.props.id === undefined
+      ? hijos.map((h) => (h === cuerpo ? cloneElement(cuerpo, { id: cuerpoId }) : h))
+      : hijos;
+  const describedBy = describedByProp ?? (cuerpo ? (cuerpo.props.id ?? cuerpoId) : undefined);
+
+  // `exactOptionalPropertyTypes`: spreadeamos `ref` y `aria-describedby`
+  // solo si están definidos para no pasar `undefined` a props que el target
+  // tipa sin `| undefined`.
   return (
     <DialogContent
       {...rest}
       closeOnBackdrop={closeOnBackdrop}
       role={role}
+      {...(describedBy !== undefined ? { "aria-describedby": describedBy } : {})}
       {...(ref ? { ref } : {})}
-    />
+    >
+      {contenido}
+    </DialogContent>
   );
 }
