@@ -173,6 +173,11 @@ TypeScript.
     procedencia contra el commit del tag, y una publicada desde otro commit o a mano falla ahí.
   - Una prerelease ya no puede derivar el dist-tag `latest` (`1.0.0-latest.1` falla antes de
     instalar nada; las demás derivaciones no cambian).
+  - `check-readme-version` caza una estable que se presenta como prerelease en español. En
+    cualquier versión exige la línea `> **Estado**:` y que lo primero tras el marcador de versión
+    sea el banner, una cita `>`. En una estable, la primera palabra del Estado es `estable`, y ni
+    esa cita ni el banner dicen `pre-1.0`, «candidata», «pre-lanzamiento», «preliminar»,
+    `prerelease` o «release candidate» (`versión candidata` y `pre-lanzamiento`, en todo el README).
 
 ### Eliminado
 
