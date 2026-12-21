@@ -76,6 +76,9 @@ gzip).
 - **Stories de Card interactiva** (`Interactiva`, `Focus Visible Interactive`): su `aria-label` no
   contenía el texto visible, y axe-core 4.14 activa por defecto `label-content-name-mismatch`
   (WCAG 2.5.3). Ahora el nombre accesible sale del texto visible.
+- **Fragmentos de `styles/state` obsoletos desde un árbol sucio.** `build-state-css-fragments`
+  vacía `src/styles/state` antes de escribir; un fragmento que ya no se genera llegaba a `dist`
+  desde un checkout con restos de un build anterior (lo paraba `test:pack-files`).
 
 ### Interno (tooling; `dist` no cambia)
 
