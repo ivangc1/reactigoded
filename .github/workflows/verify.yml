@@ -229,10 +229,10 @@ jobs:
         # resuelta por npm.
         #
         # Este gate hace `npm pack` → instala el tarball en un sandbox
-        # temporal → corre `tsc --noEmit` (Bundler + NodeNext) sobre un
-        # fixture que importa desde "reactigoded" + subpaths
-        # `/server-safe` y `/cn`. Caza el flow END-TO-END que un consumer
-        # real haría tras `npm install reactigoded`.
+        # temporal → corre `tsc --noEmit` (Bundler, NodeNext y Bundler con
+        # la condición `react-server`) sobre un fixture que importa desde
+        # "reactigoded" + subpaths `/server-safe` y `/cn`. Caza el flow
+        # END-TO-END que un consumer real haría tras `npm install reactigoded`.
         #
         # Codex propuso este gate en el cruce beta.25 (MEDIUM-1).
         # Justificación retroactiva: el bug NodeNext .d.ts (259× TS2834
@@ -240,6 +240,15 @@ jobs:
         # exactamente la clase de regresión que solo emerge con pack
         # real. Este gate previene regresiones similares durante el
         # refactor Slot DS-wide upcoming en beta.27.
+        #
+        # Gate 1.0.0: el TypeScript del consumer ya NO es el del repo (hasta
+        # RC3 solo se tipaba con él, así que «TS 7.1 soportado» no lo
+        # protegía nada). Cada versión de `CONSUMER_TS_VERSIONS` es una celda
+        # con su sandbox, y otra celda repite con los peers en su suelo
+        # (React 19.0). Sin `env:` aquí a propósito: el default vive en
+        # `scripts/consumer-gates-common.mjs` y es la lista que declara la
+        # sección «TypeScript» del README (lo comprueba un test unitario);
+        # fijarla también aquí abriría una tercera copia que puede divergir.
         run: npm run test:consumer-pack
 
       - name: Lista congelada de ficheros publicados (pack-files)
@@ -308,9 +317,16 @@ jobs:
     # condición `react-server` → `dist/server-safe.js` (44). Los 53 que faltan
     # no dan error de tipos, dan error de build.
     #
-    # ⚠️ Este job NO bloquea nada hasta que su contexto se añada a
-    # `required_status_checks` del ruleset 16867823 — un job nuevo no es
-    # requerido por existir. El nombre a añadir es el de `name:` de arriba.
+    # ⚠️ Es check REQUERIDO: el `name:` de arriba está en
+    # `required_status_checks` del ruleset 16867823. Renombrar el job, o
+    # convertirlo en matriz (GitHub añade los valores de la matriz al nombre),
+    # deja el check requerido sin reportar y bloquea todos los PRs hasta que
+    # se edite el ruleset.
+    #
+    # Por eso las versiones de TypeScript del consumer (`CONSUMER_TS_VERSIONS`,
+    # default en `scripts/consumer-gates-common.mjs`) corren EN SERIE dentro
+    # de este job y no como matriz: cinco builds por versión (2 positivos,
+    # 2 negativos, sonda de tipos), reaprovechando la caché del bundler.
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -331,5 +347,5 @@ jobs:
         # otro artefacto.
         run: npm run build
 
-      - name: Consumer Next App Router (server + client + control negativo)
+      - name: Consumer Next App Router (server + client + control negativo + sonda de tipos, por versión de TS)
         run: npm run test:next-consumer

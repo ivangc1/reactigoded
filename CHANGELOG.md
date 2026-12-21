@@ -50,6 +50,14 @@ gzip).
   que ya aplica `tsc` con `noUnusedLocals`; typescript-eslint 8.76 los marca con
   `no-meaningless-void-operator`) y `rollupOptions` pasa a `rolldownOptions` (`no-deprecated` en
   Vite 8).
+- **Consumidores con TypeScript 5.9, 6.0 y 7.1, protegidos en CI.** `test:consumer-pack` tipa el
+  tarball con 5.9.3, 6.0.3 y 7.1.2 (`Bundler`, `NodeNext` y `Bundler` con la condición
+  `react-server`, una sandbox por versión) y con los peers en su suelo; `test:next-consumer` pasa a
+  Next 16.5.3 y construye con las tres versiones, con una sonda de tipos que tiene que fallar. La
+  config `react-server` afirma que la raíz es `reactigoded/server-safe` y que no trae `Dialog` ni
+  `useToast`, algo que `test:rsc-fixture` no ve (llega al `.d.ts` por `paths`, sin `exports`).
+  README: sección «TypeScript» (resoluciones soportadas, CommonJS con `Node16`, Next 16.2 frente a
+  16.3+), sin `index.cjs` y con `clsx` en los peers.
 - **Dependencias de desarrollo en su última versión estable que no exige TypeScript 7**
   (2026-12-21). Primero un refresco dentro de rango (`npm update` sin tocar rangos: entre otros vite
   8.4.5, React 19.3.1 (dev), playwright 1.66.1 y axe-core 4.14.1) y después las mayores: Vitest
