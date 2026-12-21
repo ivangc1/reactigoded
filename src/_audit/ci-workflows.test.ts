@@ -16,6 +16,7 @@
  *     lista de abajo es la que debe contener, y se comprueba con
  *     `gh api repos/ivangc1/reactigoded/rulesets/16867823 --jq '.rules[] |
  *     select(.type=="required_status_checks") | .parameters.required_status_checks[].context'`.
+ *     Y al revés: un job requerido que se salta con `if:` cuenta como éxito.
  */
 import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
@@ -32,6 +33,7 @@ interface Paso {
 }
 interface Job {
   name?: string;
+  if?: string;
   strategy?: { matrix?: Record<string, unknown> };
   steps?: Paso[];
 }
@@ -175,5 +177,20 @@ describe("checks requeridos (ruleset 16867823)", () => {
 
   it("ningún job de PR publica un check que no esté en la lista (la lista no se queda corta)", () => {
     expect([...checksDePR].filter((c) => !REQUERIDOS.includes(c)).sort()).toEqual([]);
+  });
+
+  it("ningún job que publica un check requerido se puede saltar con `if:`", () => {
+    // GitHub cuenta un job saltado por `if:` como ÉXITO del check: una
+    // ejecución saltada sobre el mismo commit podía dejar en verde un check
+    // requerido que antes había fallado. Si un job requerido tiene que
+    // elegir camino, que lo haga en un paso (como chromatic.yml).
+    const saltables = workflows
+      .filter(([, wf]) => disparaEnPR(wf))
+      .flatMap(([fichero, wf]) =>
+        Object.entries(wf.jobs ?? {})
+          .filter(([id, job]) => job.if !== undefined && nombresDeCheck(id, job).some((c) => REQUERIDOS.includes(c)))
+          .map(([id]) => `${fichero} › ${id}`),
+      );
+    expect(saltables).toEqual([]);
   });
 });

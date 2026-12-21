@@ -12,6 +12,19 @@ cambia la forma: 79 `.d.ts` pasan de `import("react")` a `import('react')` (unpl
 trae vite-plugin-dts 5.1.2) e `index.js` sale del Rolldown del lockfile refrescado (−104 B, −43 B
 gzip).
 
+### Añadido
+
+- **CI: `chromatic --skip` por etiqueta, con motivo escrito.** Política de cuota del plan gratuito
+  (5.000 snapshots/mes, unos 8 builds completos): un PR sin cambio visual lleva la etiqueta
+  `chromatic-skip` y una línea `chromatic-skip: <motivo>` en su cuerpo; Chromatic marca el commit
+  como pasado sin construir ni fotografiar nada, y `Run Chromatic`/`UI Tests` salen verdes. Sin la
+  línea, el job falla; el merge a main de ese PR también se salta; si la API de GitHub no responde,
+  se construye normal. El camino normal (TurboSnap) no cambia. Lo decide
+  `scripts/chromatic-skip.mjs`, con tests. La etiqueta y el motivo se leen al ejecutar: puestos
+  después de abrir el PR, cuentan al relanzar el job o con el siguiente push. `chromatic.yml` no se
+  dispara con eventos de etiqueta a propósito: una ejecución saltada por `if:` cuenta como éxito
+  del check requerido y podía tapar un build fallido del mismo commit.
+
 ### Cambiado
 
 - **Suelo de Node: `>=24.24.0`** (antes `>=22.22.2`). 24.24.0 es la LTS 24 del 2026-12-07, una

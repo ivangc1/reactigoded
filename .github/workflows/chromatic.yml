@@ -1,9 +1,43 @@
 name: Chromatic
 
+# ─── POLÍTICA DE CUOTA (decisión del dueño, 2026-12-21) ─────────────────
+# Plan gratuito: 5.000 snapshots/mes; un build completo son ~560 (build 621)
+# ⇒ ~8 builds completos al mes. TurboSnap (`--only-changed`) se queda siempre.
+#  • Builds completos SOLO donde aportan una línea base: el PR de
+#    dependencias/majors, el cambio a Storybook 11 y el RC4 (el build de RC4,
+#    revisado y aceptado en Chromatic, es la línea base visual de 1.0.0).
+#  • PR sin cambio visual (workflows, scripts, docs, release): etiqueta
+#    `chromatic-skip` y, en el cuerpo del PR, una línea
+#    `chromatic-skip: <qué cambia y por qué no hay cambio visual>`.
+#    El job corre `chromatic --skip`: Chromatic marca el commit como pasado
+#    sin construir ni fotografiar nada, y `UI Tests` y `Run Chromatic` salen
+#    verdes. Sin esa línea el job FALLA. El merge a main de ese PR también se
+#    salta. Lo saltado no se pierde: el siguiente build real compara contra
+#    el último build no saltado y TurboSnap cuenta los cambios desde ahí.
+#    La etiqueta y el motivo se leen al EJECUTAR el job: lo normal es ponerlos
+#    al abrir el PR; si se ponen (o se quitan) después, cuentan en la
+#    siguiente ejecución (ver `on:` abajo).
+#  • Todo lo demás: el camino de siempre (abajo, sin cambios).
+# La decisión la toma scripts/chromatic-skip.mjs (con tests).
+
 on:
   push:
     branches: [main]
   pull_request:
+    # Los tipos por defecto, escritos a propósito: SIN `labeled` ni
+    # `unlabeled`. Cada evento de etiqueta crearía otra ejecución de
+    # `Run Chromatic` (check REQUERIDO) sobre el mismo commit, y saltarla con
+    # un `if:` no es neutro: GitHub cuenta un job saltado como éxito, así que
+    # poner cualquier etiqueta después de un build fallido podía dejar el
+    # check en verde sin construir nada. La etiqueta `chromatic-skip` y el
+    # motivo se leen de la API al ejecutar (paso «Decidir el camino»):
+    #   • puestos al abrir el PR (`gh pr create --label chromatic-skip` y la
+    #     línea en el cuerpo), el primer build ya se salta;
+    #   • puestos o quitados después, se aplican relanzando el job («Re-run
+    #     jobs» en la pestaña Checks, o `gh run rerun <id>`) o con el
+    #     siguiente push. Un re-run reutiliza el payload del evento, pero la
+    #     decisión no lo lee.
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
@@ -12,6 +46,9 @@ permissions:
 jobs:
   chromatic:
     name: Run Chromatic
+    # Sin `if:` a nivel de job, a propósito: es un check requerido, y un job
+    # saltado cuenta como éxito (ver `on:` arriba). El camino lo decide un
+    # paso, que siempre deja `Run Chromatic` con el resultado real.
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -35,10 +72,32 @@ jobs:
           node-version: "24.24.0"
           cache: npm
 
+      - name: Decidir el camino (build con TurboSnap o --skip)
+        id: camino
+        # Lee etiquetas y cuerpo del PR de la API al ejecutar (no del payload:
+        # un re-run reutiliza el payload original). Solo necesita node:*.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node scripts/chromatic-skip.mjs
+
       - name: Install dependencies
         run: npm ci
 
+      - name: Chromatic --skip (PR sin cambio visual, con motivo escrito)
+        if: steps.camino.outputs.skip == 'true'
+        # Mismo entorno que el paso normal: el skip se registra para el MISMO
+        # commit y rama que habría usado el build (ver el paso de abajo).
+        env:
+          CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
+          CHROMATIC_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          CHROMATIC_BRANCH: ${{ github.head_ref || github.ref_name }}
+          CHROMATIC_SLUG: ${{ github.repository }}
+          CHROMATIC_PULL_REQUEST_SHA: ${{ github.event_name == 'pull_request' && github.sha || '' }}
+        run: npx chromatic --skip
+
       - name: Run Chromatic
+        if: steps.camino.outputs.skip != 'true'
         env:
           CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
           # Lo que la propia CLI pide cuando avisa «Please use our official
@@ -145,8 +204,8 @@ jobs:
         # ARITMÉTICA DEL PLAN GRATUITO (por qué se agota, medido):
         #   239 stories → un build completo son 560 snapshots (× modos/viewports;
         #   MEDIDO en el build 621, no estimado: mi primera cuenta dijo 239 y se
-        #   quedaba corta a la mitad). El plan incluye 5.000/mes ⇒ caben ~9
-        #   builds completos, no ~20. Y este workflow dispara en
+        #   quedaba corta a la mitad). El plan incluye 5.000/mes ⇒ caben 8
+        #   builds completos (5.000/560 = 8,9), no ~20. Y este workflow dispara en
         #   DOS eventos: cada push a una rama de PR es un build, y el merge a
         #   `main` es otro. Un PR con 3 pushes ≈ 4 builds ≈ 1.000 snapshots, o
         #   sea ~2 PRs al mes. `--only-changed` (TurboSnap) recorta, pero no en
@@ -161,7 +220,10 @@ jobs:
         #
         # Palancas reales: quitar el trigger de `push: main` (≈ mitad de gasto,
         # a costa de la línea base con la que se comparan los PRs), agrupar
-        # commits para pushear menos veces, o pagar plan.
+        # commits para pushear menos veces, o pagar plan. La que se usa es la
+        # etiqueta `chromatic-skip` con motivo escrito (política al principio
+        # del fichero): cero snapshots en los PRs sin cambio visual y en sus
+        # merges, y builds reales donde sí hay algo que comparar.
         #
         # POR QUÉ NO SE QUITA `--exit-once-uploaded` PARA QUE ESTE JOB —que SÍ
         # está pineado— acredite la comparación en vez del upload. Sería la vía
