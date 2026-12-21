@@ -233,6 +233,17 @@ desarrollo, `typescript@7.1.2` es el único TypeScript.
   `<body>`: el siguiente Tab empezaba por el principio de la página (WCAG 2.4.3). Ahora, si el botón
   que se deshabilita tiene el foco, el foco pasa al de la página actual. Siguen siendo botones
   `disabled` nativos: sin cambios de API ni de DOM.
+- **La burbuja de `Tooltip` desaparecía al llevar el puntero a ella.** Quien usa zoom tiene que mover
+  el puntero para leerla entera (WCAG 1.4.13), y se cerraba al salir del botón. Ahora el puntero
+  puede ir del botón a la burbuja y quedarse en ella. También se cerraba al pasar el puntero y
+  quitarlo aunque el botón tuviera el foco del teclado; ahora sigue abierta hasta que el foco se va.
+  Escape la cierra como antes. Mientras está abierta, la burbuja ya no deja pasar los clics a lo que
+  tapa.
+  **Contrato DOM:** el contenido de `.ig-tooltip` va dentro de un
+  `<span inert style="display: contents">`, y la burbuja pierde su `inert` y su `tabindex="-1"`; ni
+  una ni otro reciben el foco. Afecta a quien busque la burbuja por su texto (`getByText` devuelve el
+  `<span>` de dentro; la burbuja es `.ig-tooltip`, y `[data-tooltip-content]` si el texto es un
+  string) y al CSS con `.ig-tooltip > …`.
 
 **Tooling y release**
 

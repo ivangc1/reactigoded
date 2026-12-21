@@ -722,18 +722,22 @@ tema vive en `data-theme="light|dark"` aplicado a `<html>`.
 
 | Categoría | Clases |
 |---|---|
-| Wrapper | `.ig-tooltip` |
-| Placement | `.ig-tooltip-place-{top,right,bottom,left}` |
+| Burbuja | `.ig-tooltip` (en un portal, solo mientras está abierta) |
+| Placement | `.ig-tooltip-place-{top,right,bottom,left}`, también con `-start` y `-end` |
 | Variants | `.ig-tooltip-{brand,secondary,success,warning,danger,info}` |
-| Atributo | `data-tooltip="..."` (el texto va aquí, lo lee el `::before` CSS) |
-| SR | `<span class="ig-sr-only" role="tooltip">…</span>` para lectores de pantalla |
+| Atributo | `data-tooltip-content="..."` en la burbuja, si `text` es un string |
+| Contenido | `<span inert style="display: contents">` dentro de la burbuja: ni foco ni puntero |
+| SR | `<span class="ig-sr-only" role="tooltip">…</span>`, siempre en el DOM, para lectores de pantalla |
 
 > **Migración pre-1.0.0**: las clases pasaron de `ig-tooltip-{placement}` y `ig-tooltip-{variant}` a prefijos únicos `ig-tooltip-place-*` y `ig-tooltip-*` para evitar colisión semántica.
 
 ```html
-<span class="ig-tooltip ig-tooltip-place-top ig-tooltip-brand" data-tooltip="Eliminar">
-  <button aria-describedby="tt-1" aria-label="Eliminar">×</button>
-  <span id="tt-1" role="tooltip" class="ig-sr-only">Eliminar</span>
+<button aria-describedby="tt-1" aria-label="Eliminar">×</button>
+<span id="tt-1" role="tooltip" class="ig-sr-only">Eliminar</span>
+
+<!-- En el portal, mientras está abierta -->
+<span class="ig-tooltip ig-tooltip-place-top ig-tooltip-brand" data-tooltip-content="Eliminar">
+  <span inert style="display: contents">Eliminar</span>
 </span>
 ```
 

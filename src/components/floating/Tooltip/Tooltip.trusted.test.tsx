@@ -1,0 +1,125 @@
+/**
+ * Tooltip con puntero y teclado reales (WCAG 1.4.13, contenido al pasar el
+ * puntero o al recibir el foco): el puntero puede ir del botón a la burbuja sin
+ * que se cierre, la burbuja aguanta mientras siga encima el puntero o el botón
+ * tenga el foco, y Escape la quita sin mover ninguno de los dos.
+ *
+ * Es cosa de geometría y de a qué elemento le toca el puntero: happy-dom no
+ * calcula cajas ni aplica `inert`, y un evento sintético llega a la burbuja
+ * aunque el puntero no pueda.
+ */
+import type { ReactNode } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { userEvent } from "vitest/browser";
+import { Tooltip } from "./Tooltip";
+
+function Ejemplo({ text }: { text: ReactNode }) {
+  return (
+    <div style={{ padding: 120 }}>
+      <Tooltip text={text}>
+        <button type="button">Eliminar</button>
+      </Tooltip>
+      <button type="button">Otro</button>
+    </div>
+  );
+}
+
+const boton = (name: string) => screen.getByRole("button", { name });
+const burbuja = () => document.querySelector<HTMLElement>(".ig-tooltip");
+
+/** La burbuja, ya colocada encima del botón «Eliminar». */
+async function burbujaColocada(): Promise<HTMLElement> {
+  await vi.waitFor(() => {
+    expect(burbuja()?.getBoundingClientRect().bottom).toBeCloseTo(
+      boton("Eliminar").getBoundingClientRect().top - 8,
+      0,
+    );
+  });
+  return burbuja()!;
+}
+
+const centro = (el: Element) => {
+  const { left, top, width, height } = el.getBoundingClientRect();
+  return { x: left + width / 2, y: top + height / 2 };
+};
+
+/** Lleva el puntero a un punto de la ventana, haya lo que haya ahí. */
+async function apuntar({ x, y }: { x: number; y: number }): Promise<void> {
+  const { left, top } = document.body.getBoundingClientRect();
+  await userEvent.hover(document.body, {
+    position: { x: x - left, y: y - top },
+    force: true,
+  });
+}
+const FUERA = { x: 5, y: 5 };
+
+const pausa = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+describe("Tooltip: contenido al pasar el puntero o al recibir el foco", () => {
+  it("el puntero pasa del botón a la burbuja, sin prisa, y no se cierra hasta que sale de ella", async () => {
+    render(<Ejemplo text="Borra el archivo sin pasar por la papelera" />);
+    await userEvent.hover(boton("Eliminar"));
+    const globo = await burbujaColocada();
+    const { x, y } = centro(boton("Eliminar"));
+
+    // Los 8 px que hay entre los dos.
+    await apuntar({ x, y: boton("Eliminar").getBoundingClientRect().top - 4 });
+    await pausa(100);
+    expect(burbuja()).toBe(globo);
+
+    await apuntar({ x, y: centro(globo).y });
+    expect(document.elementFromPoint(x, centro(globo).y)).toBe(globo);
+    await pausa(100);
+    expect(burbuja()).toBe(globo);
+
+    // Y de vuelta al botón.
+    await apuntar({ x, y });
+    expect(burbuja()).toBe(globo);
+    await apuntar({ x, y: centro(globo).y });
+    await apuntar(FUERA);
+    await expect.poll(burbuja).toBeNull();
+  });
+
+  it("Escape la quita con el puntero encima", async () => {
+    render(<Ejemplo text="Borra el archivo sin pasar por la papelera" />);
+    await userEvent.hover(boton("Eliminar"));
+    await apuntar(centro(await burbujaColocada()));
+    expect(burbuja()).not.toBeNull();
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(burbuja).toBeNull();
+  });
+
+  it("con el foco en el botón, sigue aunque el puntero pase por encima y se vaya", async () => {
+    render(<Ejemplo text="Borra el archivo sin pasar por la papelera" />);
+    await apuntar(FUERA);
+    await userEvent.tab();
+    expect(boton("Eliminar")).toHaveFocus();
+    const globo = await burbujaColocada();
+    await apuntar(centro(boton("Eliminar")));
+    await apuntar(FUERA);
+    await pausa(100);
+    expect(burbuja()).toBe(globo);
+    await userEvent.tab();
+    await expect.poll(burbuja).toBeNull();
+  });
+
+  it("su contenido sigue sin recibir el foco ni el puntero", async () => {
+    render(
+      <Ejemplo
+        text={
+          <>
+            Ver <button type="button">ayuda</button>
+          </>
+        }
+      />,
+    );
+    await userEvent.tab();
+    const globo = await burbujaColocada();
+    const { x, y } = centro(globo.querySelector("button")!);
+    expect(document.elementFromPoint(x, y)).toBe(globo);
+    expect(globo).not.toHaveAttribute("tabindex");
+    await userEvent.tab();
+    expect(boton("Otro")).toHaveFocus();
+  });
+});
