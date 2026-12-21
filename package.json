@@ -167,7 +167,7 @@
         "dist/index.js",
         "dist/!(index|server-safe|cn).js"
       ],
-      "limit": "20 KB",
+      "limit": "25 KB",
       "gzip": true
     },
     {

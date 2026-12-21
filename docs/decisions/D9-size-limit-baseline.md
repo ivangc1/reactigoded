@@ -46,6 +46,21 @@ Razón del ratio asimétrico ESM/CJS: el `vite build` agrupa el ESM con tree-sha
 
 `state.css` standalone tiene menos headroom (10.8%) pero su tamaño es totalmente function of cardinal × prefijo × propiedad CSS (math determinístico, no scope-creep prone). Los fragmentos individuales tienen headroom normal.
 
+### Re-baseline en rc.4 (2026-12-21)
+
+| Entry | Antes | rc.4 | Presupuesto | Headroom |
+|---|---|---|---|---|
+| JS ESM (gzip) | 18.34 KB | **19.85 KB** | 20 KB → **25 KB** | 25.9% |
+
+Es la categoría 1 de «Cuándo subir un budget»: comportamiento documentado. Los 1,51 KB son las
+correcciones de accesibilidad de teclado, foco y nombres accesibles de rc.4 (`CHANGELOG`,
+«Corregido»): el Escape por capas, el nombre del `Dialog` por su título, la pausa y el foco de los
+toasts, el nombre de los pasos de `Stepper` y la burbuja de `Tooltip` que admite el puntero.
+
+Con 20 KB quedaban 0,15 KB: cualquier corrección entre la última rc y 1.0.0 habría obligado a mover
+el presupuesto en plena congelación. El resto de entradas no cambia. La de CJS desapareció con el
+build CJS.
+
 ## Budget creep policy
 
 ### Headroom target

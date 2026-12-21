@@ -80,8 +80,8 @@ bundle.
 
 Razón: `@floating-ui/react` ocupa ~17 KB gz; bundlearla duplicaba
 la dep si el consumer ya la tenía vía Radix/Headless UI/otra DS.
-Externalizarla mantiene el bundle ESM de reactigoded en ~16 KB gz
-(budget 20 KB con headroom para crecimiento, D9 beta.24).
+Externalizarla mantiene el bundle ESM de reactigoded en ~20 KB gz
+(presupuesto en CI: 25 KB, D9).
 
 ### ⚠ Riesgo pre-1.0 — qué pasa cuando FUI publique 0.28
 
