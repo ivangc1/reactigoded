@@ -180,6 +180,7 @@ export function Stepper({
     if (rawActive < 0) return 0;
     if (rawActive > lastIdx) return lastIdx;
     return rawActive;
+    // oxlint-disable-next-line react-hooks/preserve-manual-memoization -- falso positivo del port nativo de React Compiler en Oxlint 1.98: da por "mutable después" a `stepCount` (= steps.length, un número) porque `steps.map()` aparece más abajo. eslint-plugin-react-hooks 7.1.1 (y su canary de 2026-12-19) no lo marcan. Cuando Oxlint lo corrija, reportUnusedDisableDirectives obliga a quitar estas tres directivas.
   }, [rawActive, stepCount]);
 
   // D5 codex P2 round 2 (sobre `8a35b8f`) + codex P1 round 3 (sobre
@@ -295,6 +296,7 @@ export function Stepper({
     target?.focus();
   }, [clampedActive]);
 
+  // oxlint-disable-next-line react-hooks/preserve-manual-memoization -- mismo falso positivo de Oxlint 1.98 que en `clampedActive` (dep `stepCount`).
   const handleStepKeyDown = useCallback(
     (event: KeyboardEvent<HTMLElement>) => {
       if (!interactive) return;
@@ -347,6 +349,7 @@ export function Stepper({
       // ambos modos.
       setActive(nextIdx);
     },
+    // oxlint-disable-next-line react-hooks/preserve-manual-memoization -- ídem (dep `stepCount`).
     [clampedActive, interactive, setActive, stepCount],
   );
 

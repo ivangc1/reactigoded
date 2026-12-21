@@ -28,6 +28,13 @@ cambia la forma: los `.d.ts` los emite ahora `tsc` (129 de 129 semánticamente i
   después de abrir el PR, cuentan al relanzar el job o con el siguiente push. `chromatic.yml` no se
   dispara con eventos de etiqueta a propósito: una ejecución saltada por `if:` cuenta como éxito
   del check requerido y podía tapar un build fallido del mismo commit.
+- **Gate `test:lint-probes`**: `fixtures/lint-probes/` (78 sondas: 58 que deben disparar su regla
+  en su línea y 20 que deben callar) se lintea con la config del repo y se compara con su salida
+  congelada. Caza lo que `npm run lint` con 0 hallazgos no distingue: una regla apagada por error,
+  un plugin JS que pierde las suyas o un cambio de semántica al subir oxlint, oxlint-tsgolint o un
+  plugin. El día que Oxlint corrija el falso positivo de `preserve-manual-memoization`, también
+  dice qué directivas quitar de `Stepper.tsx` (hoy, 3). Corre justo después de `lint`
+  en `verify:unit` y en CI; re-sembrar (`--seed`) es un acto deliberado.
 
 ### Cambiado
 
@@ -48,10 +55,15 @@ cambia la forma: los `.d.ts` los emite ahora `tsc` (129 de 129 semánticamente i
   tsconfig.build.json → tsc-alias → clean-internal-dist → fix-dts-esm-extensions` (Vite vacía
   `dist/` al escribir). `tsc-alias` solo toca los `.d.ts`: el JS sale tal cual lo escribe Vite.
   `vite-plugin-dts` arrastraba `@volar/typescript`, con peer `typescript <7`.
-- Fuera los 8 `void _x;` (`ignoreRestSiblings` en `@typescript-eslint/no-unused-vars`, la semántica
-  que ya aplica `tsc` con `noUnusedLocals`; typescript-eslint 8.76 los marca con
-  `no-meaningless-void-operator`) y `rollupOptions` pasa a `rolldownOptions` (`no-deprecated` en
-  Vite 8).
+- **Lint: Oxlint 1.98 type-aware en lugar de ESLint + typescript-eslint.** `npm run lint` es
+  `oxlint` con `.oxlintrc.json`: las 229 reglas del perfil anterior quedan cubiertas (180
+  nativas, 42 de ellas type-aware vía `oxlint-tsgolint` sobre typescript-go 7.1.2; 3 nursery; 42
+  de los plugins JS storybook, testing-library y jest-dom) salvo 4 sin equivalente que aquí no
+  disparan (`no-dupe-args`, `no-octal`, `react-hooks/config`, `react-hooks/gating`). Una
+  directiva de supresión que ya no suprime nada es error. `eslint` sigue instalado sin ejecutarse
+  porque lo importan los plugins JS, y con TypeScript 6.0.3 sus peers se cumplen sin `overrides`:
+  sale el último, el de `eslint-plugin-jsx-a11y`, con el plugin. Fuera los 8 `void _x;`
+  (`ignoreRestSiblings`) y `rollupOptions` pasa a `rolldownOptions`.
 - **Consumidores con TypeScript 5.9, 6.0 y 7.1, protegidos en CI.** `test:consumer-pack` tipa el
   tarball con 5.9.3, 6.0.3 y 7.1.2 (`Bundler`, `NodeNext` y `Bundler` con la condición
   `react-server`, una sandbox por versión) y con los peers en su suelo; `test:next-consumer` pasa a
@@ -73,7 +85,7 @@ cambia la forma: los `.d.ts` los emite ahora `tsc` (129 de 129 semánticamente i
   Storybook 10 y salen con Storybook 11); `npm audit --omit=dev` sigue en 0. Rangos: `^` por defecto
   con el suelo en la versión probada, y exactas `typescript`, la familia Storybook y esbuild
   (razones en `_comment_dependencies`). Fuera el `overrides` de `eslint-plugin-jest-dom`: desde 5.12
-  declara peer `eslint ^10` (queda el de `eslint-plugin-jsx-a11y`).
+  declara peer `eslint ^10`.
 
 ### Corregido
 

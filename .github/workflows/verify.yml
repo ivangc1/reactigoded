@@ -72,12 +72,25 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        # ERESOLVE de devDeps (eslint 10 vs plugins peer ^9) resuelto por
-        # `overrides` en package.json (#138) → `npm ci` plano ya pasa.
+        # Sin --legacy-peer-deps y sin `overrides`: los peers de los plugins
+        # JS que carga Oxlint (eslint 10; typescript <6.1 vía
+        # @typescript-eslint/utils) los cumple el árbol del repo (TypeScript
+        # 6.0.3). Todas las celdas traen npm 11 (Node ≥ 24.24.0).
         run: npm ci
 
       - name: Lint
+        # Oxlint type-aware (oxlint-tsgolint) + plugins JS storybook,
+        # testing-library y jest-dom; config en .oxlintrc.json.
         run: npm run lint
+
+      - name: Sondas de lint (lo que el perfil de Oxlint caza, y lo que no)
+        # `npm run lint` con 0 hallazgos no distingue "código limpio" de "regla
+        # que ya no corre". Este step lintea fixtures/lint-probes/ (sondas
+        # positivas y negativas) con la config del repo y compara con su salida
+        # congelada: caza una regla apagada por error, un plugin JS que pierde
+        # las suyas y cualquier cambio de semántica tras un bump de oxlint,
+        # oxlint-tsgolint o un plugin JS. Ver scripts/check-lint-probes.mjs.
+        run: npm run test:lint-probes
 
       - name: CI cubre la cadena de verify (anti-drift, A-CI-02)
         # Este fichero reimplementa a mano la cadena de `npm run verify` para

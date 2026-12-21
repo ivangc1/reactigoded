@@ -189,7 +189,7 @@ colorido lo aplican las clases `ig-btn-*`, `ig-sidebar-item`, etc.
 
 `npm run verify` ejecuta en orden:
 
-1. `lint` (ESLint con jsx-a11y)
+1. `lint` (Oxlint type-aware con jsx-a11y)
 2. `typecheck`
 3. `test:unit` (vitest happy-dom)
 4. `test:contrast` (script CSS)
