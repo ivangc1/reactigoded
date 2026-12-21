@@ -194,3 +194,30 @@ Se rechazan, y se dicen rechazados:
   hallazgo; ya está aquí.
 
 **Este gate + el cruce A+B ES el check de promoción a estable.** No hay checklist humano adicional detrás.
+
+---
+
+## 9. Congelación entre la última rc y `1.0.0`
+
+La última rc existe para ejecutar entero, una vez, el camino que publicará `1.0.0`. Eso solo prueba algo si
+`1.0.0` sale del mismo árbol. Entre los dos tags solo pueden cambiar:
+
+- `package.json` y `package-lock.json`, **únicamente** en el campo `version`;
+- `README.md` y `CHANGELOG.md`;
+- `docs/`, para registrar el veredicto de este gate.
+
+El lock se congela como todo lo demás: refrescarlo publicaría `1.0.0` con herramientas que la rc no ejecutó.
+Por eso «todo en su última versión» (`npm outdated` vacío, salvo las excepciones escritas en `package.json`)
+se mide al cortar la rc, no al cortar `1.0.0`. Cualquier otro cambio exige otra rc o espera a `1.0.1`.
+
+Comprobación, con el bump de `1.0.0` ya commiteado y el tag de la última rc en `RC` (Git Bash):
+
+```bash
+RC=v1.0.0-rc.4
+# 1. Nada fuera de la lista: exit 0 y sin salida.
+git diff --exit-code "$RC" HEAD -- . ':!package.json' ':!package-lock.json' ':!README.md' ':!CHANGELOG.md' ':!docs'
+# 2. En package.json y en el lock, solo la versión: 3 líneas quitadas y 3 añadidas, todas `"version"`.
+git diff -U0 "$RC" HEAD -- package.json package-lock.json | grep -E '^[-+] '
+# 3. El tarball solo difiere del publicado en CHANGELOG.md, README.md y package.json.
+npm run build && npm diff --diff="reactigoded@${RC#v}" --diff=. --diff-name-only
+```
