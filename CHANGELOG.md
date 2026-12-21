@@ -218,6 +218,16 @@ desarrollo, `typescript@7.1.2` es el único TypeScript.
   **Contrato ARIA:** cambia el `aria-label` de los pasos interactivos (`"Paso 2"` →
   `"Paso 2: Pago, completado"`). Afecta a quien los busque por nombre exacto en tests o
   automatizaciones (`getByRole("button", { name: "Paso 2" })`).
+- **Los toasts de `ToastProvider` se cerraban mientras se leían, y al cerrarse perdían el foco.** La
+  cuenta atrás corría aunque el puntero estuviera sobre el toast o el foco dentro (WCAG 2.2.1), y al
+  desaparecer el toast enfocado el foco caía en `<body>`: con teclado había que empezar otra vez
+  (WCAG 2.4.3). Ahora el puntero sobre un toast, o el foco dentro, pausa las cuentas atrás de toda la
+  cola; al salir, cada una sigue con lo que le quedaba, y un toast lanzado durante la pausa empieza a
+  contar cuando acaba. Al cerrar el toast que tenía el foco (con «Cerrar», `dismiss`, `dismissAll` o
+  por `maxToasts`), el foco pasa al «Cerrar» del toast vecino si se va con teclado; si no lo hay, o
+  si se cierra con el puntero, vuelve al elemento que lo tenía antes de entrar en los toasts. Si al
+  cerrar ya se lo ha llevado otro (`onDismiss`, un diálogo que se abre), se respeta. Sin cambios de
+  API ni de DOM.
 
 **Tooling y release**
 

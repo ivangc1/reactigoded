@@ -12,7 +12,8 @@ export interface ToastOptions {
   variant?: ToastVariant | undefined;
   /**
    * Tiempo en ms hasta auto-dismiss. `0` desactiva el auto-dismiss (queda
-   * hasta que se cierre manualmente). Por defecto `5000`.
+   * hasta que se cierre manualmente). Por defecto `5000`. No corre mientras
+   * el puntero está sobre un toast o el foco está dentro.
    */
   duration?: number | undefined;
   /** Override del icono del toast. `false` lo oculta. */

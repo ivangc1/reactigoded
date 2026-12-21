@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Fragment,
   useCallback,
   useEffect,
   useId,
@@ -12,6 +13,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/utils/cn";
+import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { Toast } from "./Toast";
 import {
   ToastContext,
@@ -31,7 +33,11 @@ export type ToastPosition =
 export interface ToastProviderProps {
   /** Posición del contenedor. Por defecto `"top-right"`. */
   position?: ToastPosition | undefined;
-  /** Duración por defecto en ms. Toasts individuales pueden sobrescribirla. Por defecto `5000`. */
+  /**
+   * Duración por defecto en ms. Toasts individuales pueden sobrescribirla.
+   * Por defecto `5000`. La cuenta atrás se pausa mientras el puntero está
+   * sobre un toast o el foco está dentro.
+   */
   defaultDuration?: number | undefined;
   /**
    * Target HTMLElement para `createPortal`. Default `document.body`.
@@ -101,10 +107,55 @@ export interface ToastProviderProps {
   children?: ReactNode | undefined;
 }
 
+/** El foco, mientras está dentro de los toasts. */
+interface ToastFocus {
+  /** El toast que lo tiene. */
+  id: string;
+  /** Su posición en la cola: si se quita, pasa a ser la del siguiente. */
+  index: number;
+  /** El foco se ve (`:focus-visible`): el usuario va con teclado. */
+  keyboard: boolean;
+  /** El elemento que lo tenía antes de entrar en los toasts. */
+  from: HTMLElement | null;
+}
+
+interface ToastTimerProps {
+  id: string;
+  duration: number;
+  paused: boolean;
+  dismiss: (id: string) => void;
+}
+
+// Cierra su toast a los `duration` ms, sin contar el tiempo en pausa. Se queda
+// con la duración que había al lanzarlo; `0` o menos no lo cierra nunca.
+function ToastTimer({ id, duration, paused, dismiss }: ToastTimerProps) {
+  const remainingRef = useRef(duration > 0 ? duration : Infinity);
+  useEffect(() => {
+    if (paused || remainingRef.current === Infinity) return;
+    const start = performance.now();
+    const timer = setTimeout(() => { dismiss(id); }, remainingRef.current);
+    return () => {
+      clearTimeout(timer);
+      remainingRef.current -= performance.now() - start;
+    };
+  }, [id, paused, dismiss]);
+  return null;
+}
+
 /**
  * ToastProvider — pone `useToast()` a disposición y renderiza la cola de
  * toasts en un portal fixed con la posición elegida. Cada toast se
  * auto-dismisea a los `duration` ms (o `defaultDuration` del provider).
+ *
+ * **Pausa** (WCAG 2.2.1): mientras el puntero está sobre un toast o el foco
+ * está dentro, se paran las cuentas atrás de toda la cola; al salir, cada una
+ * sigue con lo que le quedaba.
+ *
+ * **Foco al cerrar** (WCAG 2.4.3): si desaparece el toast que tenía el foco,
+ * el foco no se pierde en `<body>`. Con teclado pasa al «Cerrar» del toast
+ * vecino; si no lo hay, o si se cerró con el puntero, vuelve al elemento que
+ * lo tenía antes de entrar en los toasts. Si al cerrar ya se lo ha llevado
+ * otro (`onDismiss`, un diálogo que se abre…), se respeta.
  *
  * **Patrón canónico (single-instance global)**: un solo provider en la
  * raíz de la app, una sola posición, una sola cola. Patrón recomendado
@@ -150,9 +201,6 @@ export function ToastProvider({
   children,
 }: ToastProviderProps) {
   const [toasts, setToasts] = useState<ToastEntry[]>([]);
-  const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(
-    new Map(),
-  );
   const idPrefix = useId();
   const seqRef = useRef(0);
   // M-11: snapshot del state para dedupe lookup síncrono. Se ACTUALIZA
@@ -162,7 +210,7 @@ export function ToastProvider({
   // fresco porque dismiss lo actualizó síncronamente.
   const toastsRef = useRef<ToastEntry[]>([]);
 
-  // M-11: side effects (ref update, onDismiss dispatch, clearTimeout)
+  // M-11: side effects (ref update, onDismiss dispatch)
   // ocurren FUERA del setter para que (a) sean síncronos respecto al
   // próximo `toast()` lookup en el mismo handler — codex P1: tras
   // `dismiss(id); toast(sameKey)`, toastsRef ya refleja el dismiss; y
@@ -170,11 +218,6 @@ export function ToastProvider({
   // se duplican. `setToasts(value)` directo (no callback) recibe el
   // next computado fuera; React coalesce el batch correctamente.
   const dismiss = useCallback((id: string) => {
-    const timer = timersRef.current.get(id);
-    if (timer) {
-      clearTimeout(timer);
-      timersRef.current.delete(id);
-    }
     const found = toastsRef.current.find((t) => t.id === id);
     if (!found) return;
     const next = toastsRef.current.filter((t) => t.id !== id);
@@ -184,8 +227,6 @@ export function ToastProvider({
   }, []);
 
   const dismissAll = useCallback(() => {
-    timersRef.current.forEach((t) => { clearTimeout(t); });
-    timersRef.current.clear();
     const all = toastsRef.current;
     toastsRef.current = [];
     all.forEach((t) => t.onDismiss?.());
@@ -219,37 +260,49 @@ export function ToastProvider({
       if (maxToasts !== undefined && next.length > maxToasts) {
         const dropCount = next.length - maxToasts;
         const dropped = next.slice(0, dropCount);
-        dropped.forEach((t) => {
-          const timer = timersRef.current.get(t.id);
-          if (timer) {
-            clearTimeout(timer);
-            timersRef.current.delete(t.id);
-          }
-          t.onDismiss?.();
-        });
+        dropped.forEach((t) => t.onDismiss?.());
         next = next.slice(dropCount);
       }
       toastsRef.current = next;
       setToasts(next);
-
-      const duration = options.duration ?? defaultDuration;
-      if (duration > 0) {
-        const timer = setTimeout(() => { dismiss(id); }, duration);
-        timersRef.current.set(id, timer);
-      }
       return id;
     },
-    [defaultDuration, dismiss, idPrefix, maxToasts, dedupeBy],
+    [idPrefix, maxToasts, dedupeBy],
   );
 
-  // Limpieza de timers al desmontar.
-  useEffect(() => {
-    const timers = timersRef.current;
-    return () => {
-      timers.forEach((t) => { clearTimeout(t); });
-      timers.clear();
-    };
-  }, []);
+  // Pausa: el toast bajo el puntero y el que tiene el foco. Cuentan solo si
+  // siguen en la cola: el navegador no avisa (`pointerleave`, `blur`) cuando
+  // se quita el nodo.
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [focusedId, setFocusedId] = useState<string | null>(null);
+  const paused = toasts.some((t) => t.id === hoveredId || t.id === focusedId);
+
+  const regionRef = useRef<HTMLDivElement>(null);
+  const focusRef = useRef<ToastFocus | null>(null);
+
+  // Recoloca el foco si se fue con su toast.
+  useIsoLayoutEffect(() => {
+    const focus = focusRef.current;
+    const region = regionRef.current;
+    if (!focus || !region) return;
+    const index = toasts.findIndex((t) => t.id === focus.id);
+    if (index >= 0) {
+      focusRef.current = { ...focus, index };
+      return;
+    }
+    // Si no está en `<body>`, ya se lo ha llevado otro.
+    if (document.activeElement === document.body) {
+      // Con el puntero, directo a donde estaba: dejarlo en el vecino pararía
+      // la cola hasta el siguiente clic y desviaría lo que se teclee.
+      const neighbour = focus.keyboard
+        ? (region.children[focus.index] ?? region.lastElementChild)
+        : null;
+      const target =
+        neighbour?.querySelector<HTMLElement>(".ig-toast-close") ?? focus.from;
+      target?.focus({ preventScroll: !focus.keyboard });
+    }
+    if (!region.contains(document.activeElement)) focusRef.current = null;
+  }, [toasts]);
 
   // SSR-safe: durante render server `document` no existe; durante el primer
   // render cliente document.body sí existe pero usar el portal ya rompería
@@ -288,19 +341,57 @@ export function ToastProvider({
 
   const containerNode = (
     <div
+      ref={regionRef}
       className={cn("ig-toast-container", `ig-toast-${position}`)}
       data-toast-container=""
+      onBlur={(e) => {
+        // No sale si va a otro control de los toasts, ni si es la ventana la
+        // que pierde el foco (ahí el elemento activo no cambia).
+        const region = e.currentTarget;
+        if (
+          region.contains(e.relatedTarget) ||
+          region.contains(document.activeElement)
+        ) {
+          return;
+        }
+        focusRef.current = null;
+        setFocusedId(null);
+      }}
     >
-      {toasts.map((t) => (
-        <Toast
-          key={t.id}
-          {...(t.variant !== undefined ? { variant: t.variant } : {})}
-          {...(t.title !== undefined ? { title: t.title } : {})}
-          {...(t.message !== undefined ? { message: t.message } : {})}
-          {...(t.icon !== undefined ? { icon: t.icon } : {})}
-          dismissible={t.dismissible ?? true}
-          onClose={() => { dismiss(t.id); }}
-        />
+      {toasts.map((t, index) => (
+        <Fragment key={t.id}>
+          <Toast
+            {...(t.variant !== undefined ? { variant: t.variant } : {})}
+            {...(t.title !== undefined ? { title: t.title } : {})}
+            {...(t.message !== undefined ? { message: t.message } : {})}
+            {...(t.icon !== undefined ? { icon: t.icon } : {})}
+            dismissible={t.dismissible ?? true}
+            onClose={() => { dismiss(t.id); }}
+            onPointerEnter={() => { setHoveredId(t.id); }}
+            onPointerLeave={() => { setHoveredId(null); }}
+            onFocus={(e) => {
+              const from = e.relatedTarget;
+              focusRef.current = {
+                id: t.id,
+                index,
+                keyboard: e.target.matches(":focus-visible"),
+                // Al pasar de un toast a otro, sigue siendo el de fuera.
+                from: focusRef.current
+                  ? focusRef.current.from
+                  : from instanceof HTMLElement
+                    ? from
+                    : null,
+              };
+              setFocusedId(t.id);
+            }}
+          />
+          <ToastTimer
+            id={t.id}
+            duration={t.duration ?? defaultDuration}
+            paused={paused}
+            dismiss={dismiss}
+          />
+        </Fragment>
       ))}
     </div>
   );

@@ -13,7 +13,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Notificación efímera. Usa `Toast` como primitivo presentational, o monta `ToastProvider` y dispara con `useToast().toast({...})`. Variants `danger`/`warning` se anuncian con `role=\"alert\"`.",
+          "Notificación efímera. Usa `Toast` como primitivo presentational, o monta `ToastProvider` y dispara con `useToast().toast({...})`. Variants `danger`/`warning` se anuncian con `role=\"alert\"`. Con `ToastProvider`, la cuenta atrás se pausa mientras el puntero está sobre un toast o el foco está dentro, y al cerrar un toast el foco no se pierde: con teclado pasa al «Cerrar» del vecino; sin vecinos, o con el puntero, vuelve a donde estaba.",
       },
     },
   },

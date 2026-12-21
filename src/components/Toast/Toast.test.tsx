@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen, fireEvent, act } from "@testing-library/react";
+import { useRef } from "react";
+import { render, screen, fireEvent, act, within } from "@testing-library/react";
 import { Toast } from "./Toast";
 import { ToastProvider } from "./ToastProvider";
 import { useToast } from "./ToastContext";
@@ -400,6 +401,164 @@ describe("ToastProvider — M-11 maxToasts + dedupeBy", () => {
     fireEvent.click(screen.getByRole("button", { name: "btn-b" }));
     expect(screen.getByText("A")).toBeInTheDocument();
     expect(screen.getByText("B")).toBeInTheDocument();
+  });
+});
+
+// WCAG 2.2.1: el usuario tiene que poder leer el toast. El temporizador se
+// pausa mientras el puntero está sobre los toasts o el foco dentro, y al
+// reanudar corre solo lo que quedaba.
+describe("ToastProvider — pausa del temporizador", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function Lanzar() {
+    const { toast } = useToast();
+    return <button onClick={() => toast({ title: "Tic" })}>lanzar</button>;
+  }
+
+  it("puntero encima: no se cierra; al salir, se cierra cuando se agota lo que quedaba", () => {
+    vi.useFakeTimers();
+    render(
+      <ToastProvider container={null} defaultDuration={1000}>
+        <Lanzar />
+      </ToastProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "lanzar" }));
+    act(() => { vi.advanceTimersByTime(600); });
+    fireEvent.pointerEnter(screen.getByText("Tic"));
+    act(() => { vi.advanceTimersByTime(5000); });
+    expect(screen.getByText("Tic")).toBeInTheDocument();
+    fireEvent.pointerLeave(screen.getByText("Tic"));
+    act(() => { vi.advanceTimersByTime(399); });
+    expect(screen.getByText("Tic")).toBeInTheDocument();
+    act(() => { vi.advanceTimersByTime(1); });
+    expect(screen.queryByText("Tic")).not.toBeInTheDocument();
+  });
+
+  it("foco dentro: no se cierra; al salir el foco, corre lo que quedaba", () => {
+    vi.useFakeTimers();
+    render(
+      <ToastProvider container={null} defaultDuration={1000}>
+        <Lanzar />
+      </ToastProvider>,
+    );
+    const lanzar = screen.getByRole("button", { name: "lanzar" });
+    fireEvent.click(lanzar);
+    act(() => { vi.advanceTimersByTime(300); });
+    const cerrar = screen.getByRole("button", { name: "Cerrar" });
+    fireEvent.focus(cerrar);
+    act(() => { vi.advanceTimersByTime(5000); });
+    expect(screen.getByText("Tic")).toBeInTheDocument();
+    fireEvent.blur(cerrar, { relatedTarget: lanzar });
+    act(() => { vi.advanceTimersByTime(699); });
+    expect(screen.getByText("Tic")).toBeInTheDocument();
+    act(() => { vi.advanceTimersByTime(1); });
+    expect(screen.queryByText("Tic")).not.toBeInTheDocument();
+  });
+
+  it("un toast lanzado durante la pausa espera a que acabe para empezar a contar", () => {
+    vi.useFakeTimers();
+    render(
+      <ToastProvider container={null} defaultDuration={1000}>
+        <Lanzar />
+      </ToastProvider>,
+    );
+    const lanzar = screen.getByRole("button", { name: "lanzar" });
+    fireEvent.click(lanzar);
+    fireEvent.pointerEnter(screen.getByText("Tic"));
+    fireEvent.click(lanzar);
+    expect(screen.getAllByText("Tic")).toHaveLength(2);
+    act(() => { vi.advanceTimersByTime(3000); });
+    expect(screen.getAllByText("Tic")).toHaveLength(2);
+    fireEvent.pointerLeave(screen.getAllByText("Tic")[0]!);
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(screen.queryByText("Tic")).not.toBeInTheDocument();
+  });
+
+  it("si se quita el toast que está bajo el puntero, los demás siguen su cuenta atrás", () => {
+    vi.useFakeTimers();
+    function LanzarDos() {
+      const { toast, dismiss } = useToast();
+      const fijoRef = useRef("");
+      return (
+        <>
+          <button
+            onClick={() => {
+              toast({ title: "Tic" });
+              fijoRef.current = toast({ title: "Fijo", duration: 0 });
+            }}
+          >
+            lanzar
+          </button>
+          <button onClick={() => { dismiss(fijoRef.current); }}>quitar</button>
+        </>
+      );
+    }
+    render(
+      <ToastProvider container={null} defaultDuration={1000}>
+        <LanzarDos />
+      </ToastProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "lanzar" }));
+    fireEvent.pointerEnter(screen.getByText("Fijo"));
+    act(() => { vi.advanceTimersByTime(5000); });
+    expect(screen.getByText("Tic")).toBeInTheDocument();
+    // El nodo desaparece sin que llegue ningún `pointerleave`.
+    fireEvent.click(screen.getByRole("button", { name: "quitar" }));
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(screen.queryByText("Tic")).not.toBeInTheDocument();
+  });
+
+  it("si la ventana pierde el foco con un toast enfocado, la pausa sigue", () => {
+    vi.useFakeTimers();
+    render(
+      <ToastProvider container={null} defaultDuration={1000}>
+        <Lanzar />
+      </ToastProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "lanzar" }));
+    const cerrar = screen.getByRole("button", { name: "Cerrar" });
+    act(() => { cerrar.focus(); });
+    // Cambiar de ventana manda `blur` sin `relatedTarget` y no cambia el
+    // elemento activo.
+    fireEvent.blur(cerrar);
+    expect(cerrar).toHaveFocus();
+    act(() => { vi.advanceTimersByTime(5000); });
+    expect(screen.getByText("Tic")).toBeInTheDocument();
+  });
+});
+
+// Lo demás del foco al cerrar, con teclado y puntero reales, está en
+// `Toast.trusted.test.tsx`.
+describe("ToastProvider — foco al cerrar", () => {
+  it("pasa al siguiente aunque la cola haya cambiado desde que entró el foco", () => {
+    function LanzarPorTitulo() {
+      const { toast } = useToast();
+      return ["A", "B", "C", "D", "E"].map((title) => (
+        <button key={title} onClick={() => toast({ title })}>
+          lanzar {title}
+        </button>
+      ));
+    }
+    const lanzar = (title: string) =>
+      fireEvent.click(screen.getByRole("button", { name: `lanzar ${title}` }));
+    const cerrarDe = (title: string) =>
+      within(
+        screen.getByText(title).closest<HTMLElement>(".ig-toast")!,
+      ).getByRole("button", { name: "Cerrar" });
+    render(
+      <ToastProvider container={null} defaultDuration={0} maxToasts={4}>
+        <LanzarPorTitulo />
+      </ToastProvider>,
+    );
+    ["A", "B", "C", "D"].forEach(lanzar);
+    act(() => { cerrarDe("B").focus(); });
+    // Entra E y `maxToasts` quita A: B pasa de la segunda posición a la primera.
+    lanzar("E");
+    expect(screen.queryByText("A")).not.toBeInTheDocument();
+    fireEvent.click(cerrarDe("B"));
+    expect(cerrarDe("C")).toHaveFocus();
   });
 });
 
