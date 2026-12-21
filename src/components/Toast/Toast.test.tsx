@@ -407,6 +407,59 @@ describe("ToastProvider — M-11 maxToasts + dedupeBy", () => {
 // WCAG 2.2.1: el usuario tiene que poder leer el toast. El temporizador se
 // pausa mientras el puntero está sobre los toasts o el foco dentro, y al
 // reanudar corre solo lo que quedaba.
+describe("ToastProvider — toast() dentro de onDismiss", () => {
+  function Cola() {
+    const { toast, dismissAll } = useToast();
+    return (
+      <>
+        <button
+          onClick={() =>
+            toast({
+              title: "borrado",
+              duration: 0,
+              onDismiss: () => toast({ title: "desde onDismiss", duration: 0 }),
+            })
+          }
+        >
+          borrar
+        </button>
+        <button onClick={() => toast({ title: "otro", duration: 0 })}>
+          otro
+        </button>
+        <button onClick={dismissAll}>vaciar</button>
+      </>
+    );
+  }
+  const titulos = () =>
+    [...document.querySelectorAll(".ig-toast-title")].map((n) => n.textContent);
+  const pulsar = (name: string) => {
+    fireEvent.click(screen.getByRole("button", { name }));
+  };
+
+  it.each(["Cerrar", "vaciar"])("se ve al cerrar con «%s»", (boton) => {
+    render(
+      <ToastProvider container={null}>
+        <Cola />
+      </ToastProvider>,
+    );
+    pulsar("borrar");
+    pulsar(boton);
+    expect(titulos()).toEqual(["desde onDismiss"]);
+  });
+
+  it("si lo quita maxToasts, entra uno solo y no se repite", () => {
+    render(
+      <ToastProvider container={null} maxToasts={2}>
+        <Cola />
+      </ToastProvider>,
+    );
+    pulsar("borrar");
+    pulsar("otro");
+    pulsar("otro");
+    expect(titulos()).toEqual(["otro", "desde onDismiss"]);
+  });
+});
+
 describe("ToastProvider — pausa del temporizador", () => {
   afterEach(() => {
     vi.useRealTimers();

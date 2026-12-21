@@ -217,20 +217,23 @@ export function ToastProvider({
   // (b) en strict mode dev (que double-invoca setters) los efectos no
   // se duplican. `setToasts(value)` directo (no callback) recibe el
   // next computado fuera; React coalesce el batch correctamente.
+  //
+  // `onDismiss` va siempre el último, con la cola ya actualizada: si lanza
+  // otro toast, su `setToasts` no lo pisa el nuestro.
   const dismiss = useCallback((id: string) => {
     const found = toastsRef.current.find((t) => t.id === id);
     if (!found) return;
     const next = toastsRef.current.filter((t) => t.id !== id);
     toastsRef.current = next;
-    found.onDismiss?.();
     setToasts(next);
+    found.onDismiss?.();
   }, []);
 
   const dismissAll = useCallback(() => {
     const all = toastsRef.current;
     toastsRef.current = [];
-    all.forEach((t) => t.onDismiss?.());
     setToasts([]);
+    all.forEach((t) => t.onDismiss?.());
   }, []);
 
   const toast = useCallback(
@@ -256,15 +259,11 @@ export function ToastProvider({
 
       // Compute next FUERA del setter (mismo razonamiento que dismiss):
       // sync update de toastsRef + side effects sin doble-invoke.
-      let next = [...toastsRef.current, entry];
-      if (maxToasts !== undefined && next.length > maxToasts) {
-        const dropCount = next.length - maxToasts;
-        const dropped = next.slice(0, dropCount);
-        dropped.forEach((t) => t.onDismiss?.());
-        next = next.slice(dropCount);
-      }
+      const next = [...toastsRef.current, entry];
+      const dropped = next.splice(0, next.length - (maxToasts ?? Infinity));
       toastsRef.current = next;
       setToasts(next);
+      dropped.forEach((t) => t.onDismiss?.());
       return id;
     },
     [idPrefix, maxToasts, dedupeBy],

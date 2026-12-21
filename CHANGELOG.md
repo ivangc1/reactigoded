@@ -8,14 +8,14 @@ versionado [SemVer](https://semver.org/lang/es/).
 ## [Unreleased]
 
 Un solo cambio de API en runtime, aditivo: la prop `getStepLabel` de `Stepper`. Otros cambios
-visibles para el consumer: los subpaths CSS declaran `types` (ver «Añadido») y correcciones de
+visibles para el consumer: los subpaths CSS declaran `types` (ver «Añadido»), correcciones de
 accesibilidad de teclado, foco y nombres accesibles, algunas con cambio del contrato ARIA o DOM,
-marcado en su entrada (ver «Corregido»). El paquete publica 173 ficheros, tantos como `rc.3`: entra
-el stub `dist/styles/css-side-effect.d.ts` y sale un `.d.ts` interno que no se podía importar (ver
-«Eliminado»). Fuera de esa prop, de esas correcciones y de su documentación, en `dist` solo cambia
-la forma: los `.d.ts` los emite ahora `tsc` (129 de 129 semánticamente idénticos a los de `rc.3`) e
-`index.js` sale del Rolldown del lockfile refrescado (−104 B, −43 B gzip). En el árbol de
-desarrollo, `typescript@7.1.2` es el único TypeScript.
+marcado en su entrada, y una en la cola de toasts (ver «Corregido»). El paquete publica 173
+ficheros, tantos como `rc.3`: entra el stub `dist/styles/css-side-effect.d.ts` y sale un `.d.ts`
+interno que no se podía importar (ver «Eliminado»). Fuera de esa prop, de esas correcciones y de su
+documentación, en `dist` solo cambia la forma: los `.d.ts` los emite ahora `tsc` (129 de 129
+semánticamente idénticos a los de `rc.3`) e `index.js` sale del Rolldown del lockfile refrescado
+(−104 B, −43 B gzip). En el árbol de desarrollo, `typescript@7.1.2` es el único TypeScript.
 
 ### Añadido
 
@@ -244,6 +244,13 @@ desarrollo, `typescript@7.1.2` es el único TypeScript.
   una ni otro reciben el foco. Afecta a quien busque la burbuja por su texto (`getByText` devuelve el
   `<span>` de dentro; la burbuja es `.ig-tooltip`, y `[data-tooltip-content]` si el texto es un
   string) y al CSS con `.ig-tooltip > …`.
+
+**Otros**
+
+- **Un `toast()` lanzado desde `onDismiss` no se veía, o agotaba la pila.** El provider llamaba a
+  `onDismiss` antes de guardar la cola nueva: al cerrar a mano, por tiempo o con `dismissAll`, el
+  toast lanzado ahí se perdía, y si el cierre venía de `maxToasts`, la llamada se repetía hasta el
+  `RangeError`. Ahora `onDismiss` corre con la cola ya actualizada. Sin cambios de API.
 
 **Tooling y release**
 
