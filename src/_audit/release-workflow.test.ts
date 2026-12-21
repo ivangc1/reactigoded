@@ -1,0 +1,327 @@
+/**
+ * release-workflow.test.ts — el camino de publicación de `release.yml`.
+ *
+ * `release.yml` solo se ejecuta de verdad al pushear un tag `v*`, que en este
+ * repo es irreversible (ruleset 16867949: los tags `v*` no se pueden borrar ni
+ * mover). Lo que se pueda comprobar ANTES de ese momento se comprueba aquí:
+ *  - que las lecturas del registro posteriores al publish tienen espera;
+ *  - que «Publicar» no deja el job en rojo por una versión que ya estaba, ni
+ *    da por buena una que no lo está, y que quien compara su contenido con el
+ *    tag —el paso siguiente— corre también por ese camino.
+ * Los pasos se ejecutan con el `run:` REAL del workflow, no con una copia: una
+ * copia del script probaría la copia.
+ */
+import { afterEach, describe, it, expect } from "vitest";
+import {
+  chmodSync,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { delimiter, dirname, join, resolve } from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { parse } from "yaml";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+
+interface Paso {
+  id?: string;
+  name?: string;
+  if?: string;
+  run?: string;
+  env?: Record<string, string>;
+  "continue-on-error"?: unknown;
+}
+interface Workflow {
+  jobs: Record<string, { steps: Paso[] } | undefined>;
+}
+
+const release = parse(readFileSync(join(root, ".github/workflows/release.yml"), "utf8")) as Workflow;
+const pasos = release.jobs["publish"]?.steps ?? [];
+
+function paso(criterio: (p: Paso) => boolean, que: string): Paso & { run: string } {
+  const p = pasos.find(criterio);
+  if (!p || typeof p.run !== "string") throw new Error(`release.yml no tiene el paso ${que}`);
+  return { ...p, run: p.run };
+}
+const porNombre = (nombre: string): Paso & { run: string } => paso((p) => p.name === nombre, `«${nombre}»`);
+
+const publicar = porNombre("Publicar");
+const verificar = porNombre("Verificar la provenance publicada");
+const registrar = porNombre("Registrar la publicación en la GitHub Release");
+
+/** Líneas que se ejecutan: sin comentarios de bash ni líneas vacías. */
+const ejecutables = (run: string): string[] =>
+  run.split("\n").map((l) => l.trim()).filter((l) => l !== "" && !l.startsWith("#"));
+
+describe("las lecturas del registro tras publicar tienen espera", () => {
+  it("el Registrar lee la versión y los dist-tags con registry-snapshot, no con `npm view` a pelo", () => {
+    const lineas = ejecutables(registrar.run);
+    expect(lineas.filter((l) => /\bnpm view\b/.test(l))).toEqual([]);
+    const llamada = registrar.run.slice(registrar.run.indexOf("node scripts/registry-snapshot.mjs"));
+    expect(llamada).toMatch(/^node scripts\/registry-snapshot\.mjs "\$VERSION"/);
+    for (const flag of [
+      '--dist-tag "$APPLIED_TAG"',
+      '--wait-for-publish "$ESPERA_REGISTRO"',
+      "--meta-out /tmp/npm-meta.json",
+      "--dist-tags-out /tmp/npm-dist-tags.json",
+    ]) {
+      expect(llamada).toContain(flag);
+    }
+    // Y el guard que decide sigue leyendo exactamente esos dos ficheros.
+    expect(registrar.run).toContain('readFileSync("/tmp/npm-meta.json"');
+    expect(registrar.run).toContain('readFileSync("/tmp/npm-dist-tags.json"');
+  });
+
+  it("espera 180 s al publicar y 0 en reconcile", () => {
+    expect(registrar.env?.["ESPERA_REGISTRO"]).toBe(
+      "${{ steps.reltag.outputs.mode == 'publish' && '180' || '0' }}",
+    );
+  });
+
+  it("las DOS invocaciones de verify-provenance esperan 180 s", () => {
+    // Invocaciones, no menciones: las notas de la Release citan el script.
+    const llamadas = pasos.filter((p) => p.run?.includes("node scripts/verify-provenance.mjs"));
+    expect(llamadas.map((p) => p.name)).toEqual([
+      "Verificar la provenance publicada",
+      "Verificar el registro durable",
+    ]);
+    for (const p of llamadas) expect(p.run).toMatch(/--wait-for-publish 180\b/);
+  });
+
+  it("todo script de node que invoca release.yml existe en el árbol", () => {
+    const scripts = [...new Set(pasos.flatMap((p) => [...(p.run ?? "").matchAll(/node (scripts\/[\w./-]+\.mjs)/g)].map((m) => m[1] ?? "")))];
+    expect(scripts.length).toBeGreaterThan(0);
+    for (const s of scripts) expect(existsSync(join(root, s)), s).toBe(true);
+  });
+});
+
+/**
+ * bash de verdad. En Linux/macOS, el del PATH. En Windows, el de Git for
+ * Windows por ruta absoluta: `bash` a secas puede resolver a otro (WSL) o a
+ * nada, según desde dónde se lance vitest. Los runners windows de GitHub y el
+ * entorno del repo traen Git for Windows; si no está, el bloque se SALTA y lo
+ * dice, en vez de pasar en vacío.
+ */
+function buscarBash(): string | null {
+  if (process.platform !== "win32") return "bash";
+  const gitBash = join(process.env["ProgramFiles"] ?? "C:\\Program Files", "Git", "bin", "bash.exe");
+  return existsSync(gitBash) ? gitBash : null;
+}
+const BASH = buscarBash();
+/** El bash de Git for Windows entiende `C:/…`; con barras invertidas habría que escapar. */
+const ruta = (p: string): string => p.replaceAll("\\", "/");
+
+// ─── «Publicar», con un npm de mentira ──────────────────────────────────
+
+const VERSION = "1.0.0-rc.4";
+interface Respuesta {
+  exit: number;
+  stdout?: string;
+  stderr?: string;
+}
+/** Lo que contesta el npm de mentira a `npm view …` y a `npm publish …`, por orden; la última se repite. */
+interface Guion {
+  view: Respuesta[];
+  publish?: Respuesta[];
+}
+
+const VISIBLE: Respuesta = { exit: 0, stdout: JSON.stringify({ version: VERSION, gitHead: "c0ffee", dist: {} }) };
+const E404: Respuesta = {
+  exit: 1,
+  stderr: `npm error code E404\nnpm error 404 No match found for version ${VERSION}\n`,
+};
+const PUBLICA: Respuesta = { exit: 0, stdout: `+ reactigoded@${VERSION}\n` };
+/** npm 11 comprueba la versión ANTES del PUT y lo dice sin código: ni `E403` ni `code`. */
+const YA_EXISTE: Respuesta = {
+  exit: 1,
+  stderr: `npm error You cannot publish over the previously published versions: ${VERSION}.\n`,
+};
+/** Un fallo de verdad (aquí, prepublishOnly). El 7 permite ver que se propaga ESE código. */
+const FALLA: Respuesta = { exit: 7, stderr: "npm error command failed: npm run verify\n" };
+
+/** El npm de mentira: anota cómo lo llaman y contesta lo que toca del guion. */
+const NPM_FALSO = `const fs = require("node:fs");
+const path = require("node:path");
+const args = process.argv.slice(2);
+const registro = path.join(__dirname, "llamadas.jsonl");
+const previas = fs.existsSync(registro) ? fs.readFileSync(registro, "utf8").split("\\n").filter(Boolean) : [];
+fs.appendFileSync(registro, JSON.stringify(args) + "\\n");
+const lista = JSON.parse(fs.readFileSync(path.join(__dirname, "guion.json"), "utf8"))[args[0]] ?? [];
+const n = previas.filter((l) => JSON.parse(l)[0] === args[0]).length;
+const r = lista[Math.min(n, lista.length - 1)] ?? { exit: 99, stderr: "npm de mentira: llamada sin guion\\n" };
+process.stdout.write(r.stdout ?? "");
+process.stderr.write(r.stderr ?? "");
+process.exitCode = r.exit;
+`;
+
+const cajas: string[] = [];
+afterEach(() => {
+  for (const c of cajas.splice(0)) rmSync(c, { recursive: true, force: true });
+});
+
+/**
+ * Un directorio con lo que los dos pasos necesitan del checkout: package.json,
+ * los dos scripts de verdad y el npm de mentira.
+ *
+ * El paso ejecuta `npm publish`. Que lo reciba el npm de mentira depende del
+ * PATH, así que hay tres redes por si eso fallara: el paquete es `private` (npm
+ * se niega a publicarlo), el registro configurado es un puerto cerrado, y
+ * `ejecutar` no arranca el paso si `npm` no resuelve al de mentira.
+ */
+function montarCaja(guion: Guion): string {
+  const dir = mkdtempSync(join(tmpdir(), "release-publicar-"));
+  cajas.push(dir);
+  mkdirSync(join(dir, "bin"));
+  mkdirSync(join(dir, "scripts"));
+  writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "reactigoded", version: VERSION, private: true }));
+  for (const s of ["registry-snapshot.mjs", "verify-provenance.mjs"]) {
+    copyFileSync(join(root, "scripts", s), join(dir, "scripts", s));
+  }
+  const falso = join(dir, "bin", "npm-falso.cjs");
+  writeFileSync(falso, NPM_FALSO);
+  writeFileSync(join(dir, "bin", "guion.json"), JSON.stringify(guion));
+  // Para bash. Con la ruta absoluta escrita: con `$0` o un shebang de node,
+  // Git Bash tendría que traducir `/c/…`, y no lo hace si el entorno trae
+  // MSYS_NO_PATHCONV.
+  writeFileSync(join(dir, "bin", "npm"), `#!/bin/sh\nexec node "${ruta(falso)}" "$@"\n`);
+  chmodSync(join(dir, "bin", "npm"), 0o755);
+  // Para node en Windows, que lanza npm vía cmd.exe, y cmd.exe busca `npm.cmd`.
+  writeFileSync(join(dir, "bin", "npm.cmd"), '@node "%~dp0npm-falso.cjs" %*\r\n');
+  return dir;
+}
+
+interface Resultado {
+  status: number | null;
+  log: string;
+  /** Los argumentos de cada llamada a npm, en orden. */
+  llamadas: string[][];
+}
+
+/** Ejecuta el `run:` de un paso en la caja como Actions: `bash -e <fichero>`. */
+function ejecutar(p: { run: string }, caja: string, env: Record<string, string>): Resultado {
+  const bin = join(caja, "bin");
+  writeFileSync(join(caja, "paso.sh"), p.run);
+  writeFileSync(
+    join(caja, "lanzar.sh"),
+    [
+      'if [ "$(command -v npm)" -ef "$1/npm" ]; then exec bash -e "$2"; fi',
+      'echo "npm no resuelve al de mentira: $(command -v npm)" >&2',
+      "exit 97",
+      "",
+    ].join("\n"),
+  );
+  // En Windows la variable puede llamarse `Path`: con las dos formas a la vez
+  // no está claro cuál gana, así que se quitan todas y se pone una.
+  const base = Object.fromEntries(Object.entries(process.env).filter(([k]) => k.toUpperCase() !== "PATH"));
+  const r = spawnSync(BASH ?? "bash", [ruta(join(caja, "lanzar.sh")), ruta(bin), ruta(join(caja, "paso.sh"))], {
+    cwd: caja,
+    encoding: "utf8",
+    env: {
+      ...base,
+      PATH: [bin, dirname(process.execPath), process.env["PATH"] ?? ""].join(delimiter),
+      npm_config_registry: "http://127.0.0.1:9/",
+      ...env,
+    },
+  });
+  const anotadas = join(bin, "llamadas.jsonl");
+  return {
+    status: r.status,
+    log: `${r.stdout}${r.stderr}`,
+    llamadas: existsSync(anotadas)
+      ? readFileSync(anotadas, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as string[])
+      : [],
+  };
+}
+
+const LECTURA_PREVIA = ["view", `reactigoded@${VERSION}`, "version"];
+const CONFIRMACION = ["view", `reactigoded@${VERSION}`, "--json"];
+const PUBLISH = ["publish", "--tag", "rc"];
+
+describe.skipIf(BASH === null)("«Publicar»: una versión que ya existe no tumba el job", { timeout: 300_000 }, () => {
+  const lanzar = (guion: Guion, espera: string): Resultado =>
+    ejecutar(publicar, montarCaja(guion), { APPLIED_TAG: "rc", ESPERA_YA_PUBLICADA: espera });
+
+  it("primer publish: una lectura, `npm publish` y nada más — sin espera", () => {
+    const r = lanzar({ view: [E404], publish: [PUBLICA] }, "5");
+    expect(r.status, r.log).toBe(0);
+    expect(r.llamadas).toEqual([LECTURA_PREVIA, PUBLISH]);
+  });
+
+  it("la versión ya es visible: no se publica y se dice", () => {
+    const r = lanzar({ view: [VISIBLE] }, "5");
+    expect(r.status, r.log).toBe(0);
+    expect(r.llamadas).toEqual([LECTURA_PREVIA]);
+    expect(r.log).toMatch(/::notice::reactigoded@1\.0\.0-rc\.4 ya existe en el registro/);
+  });
+
+  it("re-run con una réplica atrasada: npm no deja publicar encima, se confirma y se sigue", () => {
+    // La lectura previa y la primera confirmación dicen «no existe»; la
+    // segunda, 2 s después, ya la ve. Antes el job moría en el publish.
+    const r = lanzar({ view: [E404, E404, VISIBLE], publish: [YA_EXISTE] }, "60");
+    expect(r.status, r.log).toBe(0);
+    expect(r.llamadas).toEqual([LECTURA_PREVIA, PUBLISH, CONFIRMACION, CONFIRMACION]);
+    expect(r.log).toMatch(/::notice::npm publish salió con 1, pero reactigoded@1\.0\.0-rc\.4 está en el registro/);
+    expect(r.log).not.toMatch(/::error::/);
+  });
+
+  it("un publish que falla de verdad sigue fallando, con el código de npm", () => {
+    const r = lanzar({ view: [E404], publish: [FALLA] }, "0");
+    expect(r.status, r.log).toBe(7);
+    expect(r.llamadas).toEqual([LECTURA_PREVIA, PUBLISH, CONFIRMACION]);
+    expect(r.log).toMatch(/::error::npm publish falló \(exit 7\)/);
+    expect(r.log).not.toMatch(/::notice::/);
+  });
+
+  it("si el registro no contesta, no se da por publicada", () => {
+    const sinPermiso: Respuesta = { exit: 1, stderr: "npm error code E401\nnpm error 401 Unauthorized\n" };
+    const r = lanzar({ view: [E404, sinPermiso, VISIBLE], publish: [FALLA] }, "60");
+    expect(r.status, r.log).toBe(7);
+    expect(r.llamadas).toEqual([LECTURA_PREVIA, PUBLISH, CONFIRMACION]);
+  });
+
+  it("el workflow espera 180 s para confirmarlo, como en las demás lecturas", () => {
+    expect(publicar.env?.["ESPERA_YA_PUBLICADA"]).toBe("180");
+    expect(publicar.if).toBe("steps.reltag.outputs.mode == 'publish'");
+  });
+});
+
+describe("«ya existe» no es «es la de este tag»: la compara el paso siguiente", () => {
+  it("la provenance se verifica justo después de Publicar, siempre, y contra el commit del tag", () => {
+    const nombres = pasos.map((p) => p.name);
+    expect(nombres.indexOf(verificar.name)).toBe(nombres.indexOf("Publicar") + 1);
+    // Sin `if:` corre en los tres caminos de Publicar y en reconcile. Y un paso
+    // con `continue-on-error` dejaría seguir al job tras un rojo.
+    expect(verificar.if).toBeUndefined();
+    expect(pasos.filter((p) => p["continue-on-error"] !== undefined)).toEqual([]);
+    expect(verificar.env?.["TAG_COMMIT"]).toBe("${{ steps.reltag.outputs.tag_commit }}");
+    expect(verificar.run).toMatch(/node scripts\/verify-provenance\.mjs "\$VERSION"/);
+    expect(verificar.run).toMatch(/--commit "\$TAG_COMMIT"/);
+  });
+
+  // El otro caso, la versión publicada desde OTRO commit, está en
+  // `verify-provenance.test.ts` (necesita un bundle de attestations).
+  it.skipIf(BASH === null)(
+    "una versión publicada a mano pasa por «Publicar» y muere en la provenance",
+    { timeout: 300_000 },
+    () => {
+      const caja = montarCaja({ view: [VISIBLE] });
+      const previo = ejecutar(publicar, caja, { APPLIED_TAG: "rc", ESPERA_YA_PUBLICADA: "5" });
+      expect(previo.status, previo.log).toBe(0);
+      const r = ejecutar(verificar, caja, {
+        VERSION,
+        REL_TAG: `v${VERSION}`,
+        TAG_COMMIT: "c0ffee",
+        GITHUB_REPOSITORY: "ivangc1/reactigoded",
+      });
+      expect(r.status, r.log).toBe(1);
+      expect(r.log).toMatch(/no tiene attestations/);
+    },
+  );
+});

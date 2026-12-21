@@ -204,6 +204,26 @@ describe("el caso positivo: un publish por push de tag", () => {
   });
 });
 
+describe("«ya publicada» no basta: el contenido tiene que ser el del commit del tag", () => {
+  // `release.yml` sigue adelante si la versión ya está en el registro (un
+  // re-run, o un publish que falló después de escribir). Lo que impide dar por
+  // buena una publicada desde OTRO commit es esta tabla: el paso «Publicar»
+  // solo mira que exista.
+  it("publicada desde otro commit, con el resto en regla: caen gitHead y el commit atestado", () => {
+    const otro = MAIN_COMMIT;
+    const bundleDoc = withStatement((st) => {
+      const bd = st.predicate.buildDefinition;
+      bd.externalParameters.workflow.ref = `refs/tags/${RC1_TAG}`;
+      const dep = must(bd.resolvedDependencies[0], "resolvedDependencies[0]");
+      dep.uri = `git+https://github.com/ivangc1/reactigoded@refs/tags/${RC1_TAG}`;
+      dep.digest.gitCommit = otro;
+      bd.internalParameters.github.event_name = "push";
+    });
+    const rows = buildRows({ meta: { ...META, gitHead: otro }, bundleDoc, expected: EXPECTED, signatures: SIGS_OK });
+    expect(red(rows).sort()).toEqual(["attested-commit", "gitHead"]);
+  });
+});
+
 describe("verificación criptográfica real contra las claves del registro", () => {
   const npmAtt = must(
     BUNDLE.attestations.find((a) => a.predicateType.startsWith(NPM_PREDICATE_PREFIX)),
