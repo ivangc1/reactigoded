@@ -72,10 +72,11 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        # Sin --legacy-peer-deps y sin `overrides`: los peers de los plugins
-        # JS que carga Oxlint (eslint 10; typescript <6.1 vía
-        # @typescript-eslint/utils) los cumple el árbol del repo (TypeScript
-        # 6.0.3). Todas las celdas traen npm 11 (Node ≥ 24.24.0).
+        # Sin --legacy-peer-deps. El único `overrides` reconduce a TS 7.1 el
+        # peer typescript (<6.1) de @typescript-eslint/utils, que traen los
+        # plugins JS de Oxlint → ningún TypeScript 6 en el árbol. Todas las
+        # celdas traen npm 11 (Node ≥ 24.24.0), que instala ese árbol sin
+        # avisos; npm 10 (Node 22) ya no corre en ningún job.
         run: npm ci
 
       - name: Lint

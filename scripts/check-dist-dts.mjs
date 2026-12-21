@@ -39,7 +39,14 @@
 import { readdirSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
-import ts from "typescript";
+import {
+  JsxEmit,
+  ModuleKind,
+  ModuleResolutionKind,
+  ScriptTarget,
+  formatDiagnosticsWithColorAndContext,
+} from "typescript/sync";
+import { getTsApi } from "./lib/ts-api.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const distRoot = resolve(root, "dist");
@@ -80,19 +87,19 @@ const BASE = {
   // Sin los @types/* del repo: el consumer no los tiene.
   types: [],
   noEmit: true,
-  target: ts.ScriptTarget.ES2022,
+  target: ScriptTarget.ES2022,
   lib: ["lib.es2022.d.ts", "lib.dom.d.ts", "lib.dom.iterable.d.ts"],
-  jsx: ts.JsxEmit.ReactJSX,
+  jsx: JsxEmit.ReactJSX,
 };
 
 const RESOLUTIONS = [
   {
     name: "Bundler",
-    options: { module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler },
+    options: { module: ModuleKind.ESNext, moduleResolution: ModuleResolutionKind.Bundler },
   },
   {
     name: "NodeNext",
-    options: { module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext },
+    options: { module: ModuleKind.NodeNext, moduleResolution: ModuleResolutionKind.NodeNext },
   },
   {
     // T5: `Node16` es la tercera resolución que un consumer puede elegir y no
@@ -100,7 +107,7 @@ const RESOLUTIONS = [
     // —es ESM puro—, pero eso es un resultado MEDIDO, no una premisa: si algún
     // día divergen, el sitio donde se nota es aquí.
     name: "Node16",
-    options: { module: ts.ModuleKind.Node16, moduleResolution: ts.ModuleResolutionKind.Node16 },
+    options: { module: ModuleKind.Node16, moduleResolution: ModuleResolutionKind.Node16 },
   },
 ];
 
@@ -113,20 +120,26 @@ const fmtHost = {
 let totalErrors = 0;
 
 for (const res of RESOLUTIONS) {
-  const program = ts.createProgram(files, { ...BASE, ...res.options });
+  // TypeScript 7.1: un programa por resolución en el proceso `tsc --api` compartido; se libera al acabar.
+  const program = getTsApi().createProgram(files, { ...BASE, ...res.options });
   // `getSemanticDiagnostics` sin fichero = todo el programa; se suman las
-  // sintácticas porque un `.d.ts` corrupto ni siquiera parsea.
+  // sintácticas porque un `.d.ts` corrupto ni siquiera parsea, y las GLOBALES y de
+  // PROGRAMA (opciones, lib) que TS 6 dejaba fuera: un `lib` mal escrito tiene que
+  // fallar aquí con su propio mensaje, no como cientos de errores derivados.
   const diags = [
+    ...program.getProgramDiagnostics(),
+    ...program.getGlobalDiagnostics(),
     ...program.getSyntacticDiagnostics(),
     ...program.getSemanticDiagnostics(),
   ];
+  program.dispose();
   if (diags.length === 0) {
     console.log(`  ✓ ${res.name.padEnd(9)} ${String(files.length)} .d.ts sin errores`);
     continue;
   }
   totalErrors += diags.length;
   console.error(`\n✖ ${res.name}: ${String(diags.length)} error(es) en los .d.ts publicados\n`);
-  console.error(ts.formatDiagnosticsWithColorAndContext(diags, fmtHost));
+  console.error(formatDiagnosticsWithColorAndContext(diags, fmtHost));
 }
 
 if (totalErrors > 0) {

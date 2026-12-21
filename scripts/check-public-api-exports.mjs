@@ -42,7 +42,14 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
-import ts from "typescript";
+import {
+  ModuleKind,
+  ModuleResolutionKind,
+  ScriptTarget,
+  SymbolFlags,
+} from "typescript/sync";
+import { SyntaxKind, isExportSpecifier } from "typescript/ast";
+import { getTsApi } from "./lib/ts-api.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const JSON_PATH = join(root, "src/_audit/public-api-names.json");
@@ -64,53 +71,66 @@ if (faltan.length > 0) {
   process.exit(1);
 }
 
-const program = ts.createProgram(
+// TypeScript 7.1: el programa vive en el proceso `tsc --api` (instancia compartida del adaptador, cerrada al
+// salir); símbolos y checker se consultan por RPC.
+const program = getTsApi().createProgram(
   Object.values(ENTRIES).map((r) => join(root, r)),
   {
     strict: true,
     skipLibCheck: true,
     types: [],
-    module: ts.ModuleKind.ESNext,
-    moduleResolution: ts.ModuleResolutionKind.Bundler,
-    target: ts.ScriptTarget.ES2022,
+    module: ModuleKind.ESNext,
+    moduleResolution: ModuleResolutionKind.Bundler,
+    target: ScriptTarget.ES2022,
     noEmit: true,
   },
 );
-const checker = program.getTypeChecker();
+const project = program.getProject();
+const checker = project.checker;
 
-/** Un re-export declarado `export type { X }` (o `export { type X }`). */
-function esReexportSoloTipo(d) {
-  if (!ts.isExportSpecifier(d)) return false;
+/**
+ * Un re-export declarado `export type { X }` (o `export { type X }`). En 7.1
+ * las declaraciones de un símbolo son NodeHandles: el `kind` se mira sin
+ * resolver; solo un ExportSpecifier se materializa para leer su `isTypeOnly`.
+ */
+function esReexportSoloTipo(handle) {
+  if (handle.kind !== SyntaxKind.ExportSpecifier) return false;
+  const d = handle.resolve(project);
+  if (!d || !isExportSpecifier(d)) return false;
   // `d.parent` = NamedExports, `d.parent.parent` = ExportDeclaration.
   return d.isTypeOnly || d.parent.parent.isTypeOnly;
 }
 
 /**
- * ¿El símbolo tiene significado de VALOR en runtime?
+ * ¿El símbolo tiene significado de VALOR para un consumer? → "valor" | "tipo" | "roto".
  *
- * Ojo con el orden de las comprobaciones: `getAliasedSymbol` ATRAVIESA el
- * `export type`, así que un `export type { NavbarLogo }` —que borra el
- * componente del runtime— seguiría devolviendo los flags de la función
- * original y se clasificaría como valor. Medido con el control de esta misma
- * mutación: el gate la daba por buena. Por eso la marca type-only se mira
- * ANTES y gana.
+ * Ojo con el orden: `getAliasedSymbol` ATRAVIESA el `export type`, así que un
+ * `export type { NavbarLogo }` —que borra el componente del runtime— seguiría
+ * devolviendo los flags de la función original. La marca type-only de la
+ * declaración se mira ANTES y gana (medido con esa misma mutación). Después,
+ * `getSymbolFlags(sym, true)` (excludeTypeOnlyMeanings) es la primitiva del
+ * checker para "significado de valor sin pasar por un alias type-only en
+ * ningún eslabón de la cadena".
+ *
+ * "roto": alias que no resuelve. En TS 6 `getAliasedSymbol` devolvía el símbolo
+ * `unknown` —cuyos flags incluyen Property, un significado de VALOR— y un
+ * re-export roto se contaba como valor sano. Aquí es fallo explícito.
  */
-function esValor(sym) {
-  const decls = sym.declarations ?? [];
-  if (decls.length > 0 && decls.every(esReexportSoloTipo)) return false;
-  if ((sym.flags & ts.SymbolFlags.Value) !== 0) return true;
-  if ((sym.flags & ts.SymbolFlags.Alias) !== 0) {
-    try {
-      return (checker.getAliasedSymbol(sym).flags & ts.SymbolFlags.Value) !== 0;
-    } catch {
-      return false;
-    }
+function clasificar(sym) {
+  if ((sym.flags & SymbolFlags.Alias) !== 0 && checker.isUnknownSymbol(checker.getAliasedSymbol(sym))) {
+    return "roto";
   }
-  return false;
+  const decls = sym.declarations ?? [];
+  if (decls.length > 0 && decls.every(esReexportSoloTipo)) return "tipo";
+  return (checker.getSymbolFlags(sym, /* excludeTypeOnlyMeanings */ true) & SymbolFlags.Value) !== 0
+    ? "valor"
+    : "tipo";
 }
 
 /** @type {Record<string, {values: string[], types: string[]}>} */
 const actual = {};
+/** @type {{ entry: string, name: string }[]} */
+const sinResolver = [];
 for (const [entry, rel] of Object.entries(ENTRIES)) {
   const sf = program.getSourceFile(join(root, rel));
   const sym = sf ? checker.getSymbolAtLocation(sf) : undefined;
@@ -121,12 +141,23 @@ for (const [entry, rel] of Object.entries(ENTRIES)) {
   const values = [];
   const types = [];
   for (const e of checker.getExportsOfModule(sym)) {
-    (esValor(e) ? values : types).push(e.getName());
+    const clase = clasificar(e);
+    if (clase === "roto") sinResolver.push({ entry, name: e.name });
+    else (clase === "valor" ? values : types).push(e.name);
   }
   actual[entry] = { values: values.sort(), types: types.sort() };
 }
 
 const json = JSON.parse(readFileSync(JSON_PATH, "utf8"));
+
+if (SEED && sinResolver.length > 0) {
+  // Sembrar con un re-export roto congelaría un nombre que ningún consumer puede importar.
+  console.error(
+    `✖ public-api-exports: no se siembra con exports que NO resuelven (re-export roto en los .d.ts):\n` +
+      sinResolver.map(({ entry, name }) => `  − ${entry} · \`${name}\``).join("\n"),
+  );
+  process.exit(1);
+}
 
 if (SEED) {
   // Se inserta tras `componentCustomProperties` para que el JSON conserve un
@@ -158,7 +189,10 @@ if (!congelado) {
   process.exit(1);
 }
 
-const rotos = [];
+// Un export que no resuelve rompe al consumer igual que uno que falta (lo caza también test:dist-dts).
+const rotos = sinResolver.map(
+  ({ entry, name }) => `${entry} · \`${name}\` NO resuelve — re-export roto en los .d.ts publicados`,
+);
 const nuevos = [];
 
 for (const [entry, esperado] of Object.entries(congelado)) {
@@ -169,9 +203,11 @@ for (const [entry, esperado] of Object.entries(congelado)) {
   }
   const hoyValues = new Set(hoy.values);
   const hoyTypes = new Set(hoy.types);
+  // Ya reportado arriba como "NO resuelve": no repetirlo como "ya no se exporta".
+  const rotoAqui = new Set(sinResolver.filter((r) => r.entry === entry).map((r) => r.name));
 
   for (const n of esperado.values) {
-    if (hoyValues.has(n)) continue;
+    if (hoyValues.has(n) || rotoAqui.has(n)) continue;
     rotos.push(
       hoyTypes.has(n)
         ? `${entry} · \`${n}\` pasó de VALOR a solo-tipo — rompe a quien lo importaba como valor`
@@ -179,7 +215,7 @@ for (const [entry, esperado] of Object.entries(congelado)) {
     );
   }
   for (const n of esperado.types) {
-    if (hoyTypes.has(n)) continue;
+    if (hoyTypes.has(n) || rotoAqui.has(n)) continue;
     rotos.push(
       hoyValues.has(n)
         ? `${entry} · \`${n}\` pasó de tipo a VALOR — cambia su significado en \`import type\``

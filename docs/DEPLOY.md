@@ -30,6 +30,22 @@ Este script encadena:
 Tras el build, el operador (o el cron) sube `storybook-static/` al
 directorio del subdominio.
 
+### Qué sube (Storybook 11)
+
+Desde Storybook 11, `storybook-static/` incluye además:
+
+- `services/core/docgen/*.json`: los tipos, descripciones y defaults de
+  las props. El manager y las páginas Docs los piden en tiempo de
+  ejecución; si no se suben, las tablas ArgTypes/Controls se quedan solo
+  con lo que declaran las stories.
+- `services/core/story-docs/*.json`, `services/addon-docs/mdx/*.json` y
+  `manifests/` (manifiesto de componentes).
+- Ya **no** incluye `project.json`: `.storybook/main.ts` lo desactiva
+  (`core.disableProjectJson`) para que `storybook build` no se cuelgue en
+  Windows; el sitio no lo usa.
+
+Hay que subir el directorio entero, como hasta ahora.
+
 ## Riesgo conocido
 
 Si quien deploya invoca un comando distinto, la regresión B-04

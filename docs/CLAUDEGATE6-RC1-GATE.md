@@ -186,6 +186,7 @@ El bloque beta.27 cerró 25 PRs (#105-#129). Cada fila tiene un **grep/comando**
 
 - **Ejecución CI real de la matriz Windows+Node** (CI-MATRIX) y **Playwright en Chromium real** (CONTRAST-PW): este prompt solo verificó la *definición* en YAML/tsx, no la ejecución. **Si tienes acceso a CI** (`gh run view`, runner de la matriz), confirma que los 4 combos pasan verde y que Playwright corre de verdad. **Si NO**, marca ambas filas como "estático verificado / dinámico NO ejecutado" en tu informe y reclasifica §5.7 honestamente como auditoría de la *definición* + lógica de los helpers `crossOs*`, NO de su ejecución. **No marques estas filas como "regresión cerrada" sin haber corrido nada.**
 - **`eopt-classify.mjs --json`**: el flag lleva banner de cabecera, así que `JSON.parse` directo falla. Verificación robusta = modo texto (totales 11/3/8/0/0). No automatices `--json`.
+  - **Nota posterior (migración a TypeScript 7.1):** `scripts/eopt-{classify,codemod,presence-check-grep,verify-class2}.mjs` ya **no existen en `main`**: dependían de la Compiler API de TS 6 y no tenían invocador. Este prompt está anclado a `89a34cd`, donde siguen; re-ejecutarlas exige ese checkout (o `git show 8dc07b5:scripts/eopt-classify.mjs`) **con `typescript@6.0.3`**. Los totales 11/3/8/0/0 quedan congelados en el CHANGELOG (§EOPT de `1.0.0-beta.26`).
 - **Reparto histórico 271 CLASE-1 / 36 CLASE-2 de #155**: post-widening el árbol reporta CLASE 1=0, CLASE 2=0 (correcto). Los números históricos viven en el commit rojo del codemod; no re-derivables sin revertirlo.
 
 ---

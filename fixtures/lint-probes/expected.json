@@ -4,7 +4,7 @@
     "oxlint": "1.98.0",
     "oxlint-tsgolint": "7.1.2000",
     "eslint-plugin-jest-dom": "5.12.4",
-    "eslint-plugin-storybook": "10.6.11",
+    "eslint-plugin-storybook": "11.0.7",
     "eslint-plugin-testing-library": "7.16.3"
   },
   "diagnostics": [
@@ -37,6 +37,11 @@
       "file": "a11y.tsx",
       "line": 15,
       "rule": "jsx-a11y(no-noninteractive-tabindex)"
+    },
+    {
+      "file": "await-dispara.stories.tsx",
+      "line": 19,
+      "rule": "storybook(await-interactions)"
     },
     {
       "file": "await-dispara.stories.tsx",

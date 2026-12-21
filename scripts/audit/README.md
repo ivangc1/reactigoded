@@ -31,6 +31,26 @@ una del auditor; la regla es del PROCESO). Una sonda mal construida mide otra co
 3. **formas sancionadas** — `?.()`/`?? fb`/default toleran ausencia (SILENT correcto) → `assertFlagCapableRead(src)`
    rechaza esas formas cuando la celda espera FLAG.
 
+## Corpus de paridad TypeScript 6.0.3 → 7.1 (`ts-parity-corpus.mjs`)
+
+El gate se portó a la API de TypeScript 7.1. `src/_audit/fixtures/server-safe-ts-parity/corpus.json` congela,
+por entrada, el veredicto MEDIDO con el gate original (8dc07b5) sobre TypeScript 6.0.3, y
+`src/_audit/server-safe-ts-parity.test.ts` lo compara con el gate portado (regla de paridad en su cabecera).
+Es la prueba que hay que pasar antes de aceptar otra versión de `typescript`: `scripts/lib/ts-api.mjs` falla
+en voz alta con cualquier major.minor distinta de `VALIDATED_TS_MAJOR_MINOR`.
+
+- Subir TypeScript: instala la versión nueva, cambia `VALIDATED_TS_MAJOR_MINOR`, corre
+  `npx vitest run --project unit src/_audit/server-safe-ts-parity.test.ts` y `npm run verify`. Una entrada
+  que deja de cumplir la paridad es un cambio de AST o de parser JSDoc que el gate tiene que absorber antes.
+- Añadir entradas: agrégalas al JSON (`name`, `origin`, `relPath`, `content`; sin `expect`) y re-congela contra
+  un checkout de 8dc07b5 con su `node_modules` (TypeScript 6.0.3), que el script solo lee:
+
+  ```sh
+  node scripts/audit/ts-parity-corpus.mjs --freeze <checkout-de-8dc07b5>
+  ```
+
+  El script comprueba la versión (6.0.3) y el sha256 del gate original antes de medir.
+
 ## Proceso: tabla de sweep pre-push
 
 Todo PR del gate pasa un **sweep de completitud** antes del push: por cada criterio abierto/no-bloqueante,

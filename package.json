@@ -89,8 +89,6 @@
     "lint": "oxlint",
     "test:lint-probes": "node scripts/check-lint-probes.mjs",
     "typecheck": "tsc --noEmit",
-    "_comment_typecheck_native": "typecheck:native usa el compilador nativo Go (tsgo, @typescript/native-preview) — ~3.7x mas rapido que tsc (medido: 3.9s vs 14.3s en este repo, 0 errores, COINCIDE con tsc). NO es autoritativo: `typescript` sigue pineado en 6.0.x (bin tsc) porque los gates AST (check-server-safe-markers, server-safe-gate.test) y typescript-eslint necesitan la Compiler API JS que TS7.0 nativo NO expone (TS2339 createSourceFile; la API vuelve en 7.1, dev builds ya en npm@next). verify:unit/CI usa tsc TS6 como fuente de verdad; native solo acelera el loop local (verify:fast). PROMOVER a autoritativo + DROP este split cuando 7.1 publique la API y typescript-eslint la soporte (issue #10940).",
-    "typecheck:native": "tsgo --noEmit",
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "test:unit:ci": "vitest run --project unit --isolate --pool=forks",
@@ -122,8 +120,8 @@
     "_comment_build_storybook": "Genera el artefacto deployable a igoded.es con lang=es aplicado al HTML estático. NO añadir flag --output-dir aquí; el lang fix asume el default storybook-static/. Si Chromatic invoca este script, ver chromatic.config.json (apunta a build-storybook:chromatic, sin lang fix).",
     "build-storybook": "storybook build && node scripts/fix-storybook-static-lang.mjs",
     "build-storybook:chromatic": "storybook build",
-    "_comment_verify_fast": "Verify rápido para iterar local: ~5 min cold (lint+typecheck+test:unit threads). Bajan ~50s con vitest cache caliente, pero el escenario típico es cold (cambia un componente, vitest reconstruye su grafo). vs ~25-30 min de verify:unit completo (--isolate --pool=forks). Sirve para iterar local; CI sigue corriendo el verify completo tras push y caza estado compartido entre tests / mocks que se filtran / divergencias de typecheck por @types instalados pero no incluidos en compilerOptions.types. Contador CI fallos con verify:fast OK: 1 (B-05 process.env.NODE_ENV — typecheck local pasó por @types/node ambient, CI strict cazó; fix: usar `import.meta.env.DEV` patrón Slider/Pagination del DS).",
-    "verify:fast": "npm run lint && npm run typecheck:native && npm run test:unit",
+    "_comment_verify_fast": "Verify rápido para iterar local (lint+typecheck+test:unit threads): ~2 min con Oxlint y TypeScript 7.1 (100-151 s en 3 ejecuciones, Windows 11 ARM64 cargado, 2026-12-21; con ESLint y TypeScript 6 se contaban ~5 min en frío), frente a ~13,5 min de verify:unit completo (--isolate --pool=forks, build y gates de consumer) en la misma máquina. Sirve para iterar local; CI sigue corriendo el verify completo tras push y caza estado compartido entre tests / mocks que se filtran / divergencias de typecheck por @types instalados pero no incluidos en compilerOptions.types. Contador CI fallos con verify:fast OK: 1 (B-05 process.env.NODE_ENV — typecheck local pasó por @types/node ambient, CI strict cazó; fix: usar `import.meta.env.DEV` patrón Slider/Pagination del DS).",
+    "verify:fast": "npm run lint && npm run typecheck && npm run test:unit",
     "verify:unit": "node scripts/clean.mjs tsconfig.tsbuildinfo && npm run lint && npm run test:lint-probes && npm run test:ci-covers-verify && npm run typecheck && npm run test:unit:ci && npm run test:contrast && npm run test:scope-leaks && npm run test:hex-drift && npm run test:server-safe-markers && npm run build && npm run test:dist-dts && npm run test:no-dev-warns && npm run test:state-css-exclusion && npm run test:public-api && npm run test:emitted-classes && npm run test:public-api-exports && npm run test:readme-version && npm run test:publint && npm run test:rsc-fixture && npm run test:consumer-types && npm run test:consumer-types:nodenext && npm run test:consumer-pack && npm run test:pack-files",
     "verify:storybook": "npm run test:storybook",
     "verify:size": "size-limit",
@@ -220,21 +218,28 @@
       "gzip": true
     }
   ],
+  "_comment_overrides": "@typescript-eslint/utils (dependencia de eslint-plugin-storybook y eslint-plugin-testing-library, que Oxlint carga como plugins JS) declara peer typescript >=4.8.4 <6.1.0; sin override npm anida typescript@6.0.3 bajo cada plugin. Esos plugins solo usan utilidades AST y nunca cargan TypeScript (mismo resultado de Oxlint sin ningún typescript instalado), así que el override, acotado a ese paquete, los alinea con el typescript raíz (7.1.x): árbol sin TS 6. Con npm 11 (Node >=24.24.0 trae npm 11.21.3) en modo --strict-peer-deps: PASAN npm ci, npm ls --all y las actualizaciones dirigidas (npm update <paquete>, npm install -D <paquete>@<rango>, también de los dos plugins); FALLAN con ERESOLVE una resolución desde cero (sin lockfile) y un npm update sin paquetes, porque al resolver @typescript-eslint/utils de nuevo el override no alcanza el peer typescript <6.1 de @typescript-eslint/typescript-estree (en modo normal los dos terminan, y su lockfile solo tiene typescript 7.1.x y pasa npm ci --strict-peer-deps). El override es siempre el ÚLTIMO paso del lockfile: para refrescarlo entero en modo estricto o volver a añadir esos plugins, quitarlo, hacer el cambio (anidan typescript 6.0.3), volver a ponerlo y npm install --strict-peer-deps. Validar siempre con npm ci --strict-peer-deps y npm ls --all (exit 0). BORRAR cuando @typescript-eslint/utils acepte typescript 7 (check vivo: npm view @typescript-eslint/utils@latest peerDependencies.typescript).",
+  "overrides": {
+    "@typescript-eslint/utils": {
+      "typescript": "$typescript"
+    }
+  },
   "peerDependencies": {
     "@floating-ui/react": "^0.27.0",
     "clsx": "^2.1.0",
     "react": ">=19.0.0",
     "react-dom": ">=19.0.0"
   },
-  "_comment_dependencies": "Política de rangos de devDependencies: ^ por defecto, con el suelo en la versión probada (el lockfile fija la exacta y npm outdated debe salir vacío salvo las excepciones de abajo). Con tilde: oxlint-tsgolint ~7.1.x (7.1.2000 es typescript-go 7.1.2: el lint type-aware ya va en 7.1, la versión a la que pasa tsc con el cambio a TypeScript 7.1). Exactas, con su motivo: typescript en 6.0.3, la versión de los gates AST (latest es 7.1.x, que entra con su propio PR); @typescript/native-preview, build de desarrollo sin versión estable (es su latest) que sale con ese mismo cambio; la familia Storybook (storybook, @storybook/*, eslint-plugin-storybook) en 10.6.11, la última 10.x, que se sube entera de una vez porque su peer storybook ^10 no detecta un core por delante de los addons y un npm update dirigido la desalinearía (11.x llega con el cambio a TypeScript 7.1, donde se validó su docgen de servidor); y esbuild, 0.x, que minifica el JS y los CSS publicados y hace de proxy de emisión en server-safe-gate.test.ts, así que cada subida es un cambio de dist deliberado. Excepción escrita a la última versión: @types/node sigue la línea del suelo de Node (engines.node >=24.24.0), no la latest: ^24 con la última 24.x (24.19.5). Con los tipos de Node 26, una API que solo existe en Node 26 pasaría el typecheck y fallaría en la celda 24.24.0 de CI; npm outdated la lista a propósito (latest 26.x). Cambia de línea cuando cambia el suelo, y src/_audit/ci-workflows.test.ts ata las dos. Prereleases que el repo no elige (transitivas de desarrollo; ninguna llega al consumer): @polka/url 1.0.0-next.29, que pide sirv 3.0.2 (^1.0.0-next.24) desde @vitest/browser y @vitest/ui 5.1.2, y cuya latest es 0.5.0, así que no hay una estable que la sustituya; y gensync 1.0.0-beta.2, que es su latest, vía @babel/core desde el docgen de Storybook 10. peerDependencies es el contrato con el consumidor y no sigue esta política.",
+  "_comment_dependencies": "Política de rangos de devDependencies: ^ por defecto, con el suelo en la versión probada (el lockfile fija la exacta y npm outdated debe salir vacío salvo la excepción de abajo). Con tilde, por su motivo: typescript ~7.1.x (los gates AST y su guarda están validados en 7.1) y oxlint-tsgolint ~7.1.x (7.1.2000 es typescript-go 7.1.2: el lint type-aware va en la misma 7.1 que tsc). Exactas, con su motivo: la familia Storybook (storybook, @storybook/*, eslint-plugin-storybook), que se sube entera de una vez porque su peer storybook ^11 no detecta un core por delante de los addons y un npm update dirigido la desalinearía; y esbuild, 0.x, que minifica el JS y los CSS publicados y hace de proxy de emisión en server-safe-gate.test.ts, así que cada subida es un cambio de dist deliberado. Excepción escrita a la última versión: @types/node sigue la línea del suelo de Node (engines.node >=24.24.0), no la latest: ^24 con la última 24.x (24.19.5). Con los tipos de Node 26, una API que solo existe en Node 26 pasaría el typecheck y fallaría en la celda 24.24.0 de CI; npm outdated la lista a propósito (latest 26.x). Cambia de línea cuando cambia el suelo, y src/_audit/ci-workflows.test.ts ata las dos. Prerelease que el repo no elige (transitiva de desarrollo; no llega al consumer): @polka/url 1.0.0-next.29, que pide sirv 3.0.2 (^1.0.0-next.24) desde @vitest/browser y @vitest/ui 5.1.2, y cuya latest es 0.5.0, así que no hay una estable que la sustituya. peerDependencies es el contrato con el consumidor y no sigue esta política.",
+  "_comment_typescript": "typescript se queda en 7.1.x: el guard de scripts/lib/ts-api.mjs (VALIDATED_TS_MAJOR_MINOR) hace fallar los gates AST con otra major.minor. Subir a 7.2+ exige cambiar esa constante y pasar antes el corpus de paridad (npx vitest run --project unit src/_audit/server-safe-ts-parity.test.ts) y npm run verify con la versión nueva.",
   "devDependencies": {
     "@floating-ui/react": "^0.27.20",
     "@size-limit/file": "^14.3.0",
-    "@storybook/addon-a11y": "10.6.11",
-    "@storybook/addon-docs": "10.6.11",
-    "@storybook/addon-themes": "10.6.11",
-    "@storybook/addon-vitest": "10.6.11",
-    "@storybook/react-vite": "10.6.11",
+    "@storybook/addon-a11y": "11.0.7",
+    "@storybook/addon-docs": "11.0.7",
+    "@storybook/addon-themes": "11.0.7",
+    "@storybook/addon-vitest": "11.0.7",
+    "@storybook/react-vite": "11.0.7",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
@@ -243,7 +248,6 @@
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@typescript/native-preview": "7.0.0-dev.20260707.2",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/browser": "^5.1.2",
     "@vitest/browser-playwright": "^5.1.2",
@@ -254,7 +258,7 @@
     "esbuild": "0.28.2",
     "eslint": "^10.17.0",
     "eslint-plugin-jest-dom": "^5.12.4",
-    "eslint-plugin-storybook": "10.6.11",
+    "eslint-plugin-storybook": "11.0.7",
     "eslint-plugin-testing-library": "^7.16.3",
     "globals": "^17.15.0",
     "happy-dom": "^21.0.4",
@@ -267,9 +271,9 @@
     "react-dom": "^19.3.1",
     "sigstore": "^5.0.3",
     "size-limit": "^14.3.0",
-    "storybook": "10.6.11",
+    "storybook": "11.0.7",
     "tsc-alias": "^1.9.12",
-    "typescript": "6.0.3",
+    "typescript": "~7.1.2",
     "vite": "^8.4.5",
     "vitest": "^5.1.2",
     "yaml": "^2.9.1"

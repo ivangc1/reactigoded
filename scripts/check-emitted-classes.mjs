@@ -53,7 +53,9 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve, relative, join, sep } from "node:path";
-import ts from "typescript";
+import * as ts from "typescript/ast";
+import { TypeFlags } from "typescript/sync";
+import { getTsApi } from "./lib/ts-api.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -77,15 +79,21 @@ const EXCLUSIONES = new Map([
   // moleste.)
 ]);
 
+// TypeScript 7.1: el tsconfig se abre como PROYECTO CONFIGURADO en `tsc --api` (lectura, `extends`,
+// include/exclude y opciones los resuelve el compilador, igual que `tsc -p`).
 const cfgPath = join(root, "tsconfig.build.json");
-const cfg = ts.readConfigFile(cfgPath, ts.sys.readFile);
-if (cfg.error) {
-  console.error(`✖ emitted-classes: no se pudo leer ${cfgPath}`);
+const snapshot = getTsApi().createSnapshot({ openProjects: [cfgPath] });
+const project = snapshot.getConfiguredProject(cfgPath);
+const erroresConfig = project ? project.program.getConfigFileParsingDiagnostics() : [];
+if (!project || erroresConfig.length > 0) {
+  console.error(
+    `✖ emitted-classes: no se pudo abrir ${cfgPath} como proyecto` +
+      (erroresConfig.length > 0 ? ` (${erroresConfig.map((d) => `TS${String(d.code)}: ${d.text}`).join("; ")})` : ""),
+  );
   process.exit(1);
 }
-const parsed = ts.parseJsonConfigFileContent(cfg.config, ts.sys, root);
-const program = ts.createProgram(parsed.fileNames, parsed.options);
-const checker = program.getTypeChecker();
+const program = project.program;
+const checker = project.checker;
 
 /** `ig-…` que NO viene precedido de `--` (eso sería una custom property). */
 const TOKEN_CLASE = /(?<!-)\big-[a-z0-9]+(?:-[a-z0-9]+)*/g;
@@ -112,11 +120,12 @@ function cosechar(texto, sf, node) {
 function expandir(expr) {
   const salida = [];
   const visitar = (ty) => {
-    if (ty.isUnion()) {
-      ty.types.forEach(visitar);
+    // TS 7.1: `isUnionType()`/`getTypes()`/`isStringLiteralType()` (antes `isUnion()`/`types`/`isStringLiteral()`).
+    if (ty.isUnionType()) {
+      ty.getTypes().forEach(visitar);
       return;
     }
-    if (ty.isStringLiteral()) {
+    if (ty.isStringLiteralType()) {
       salida.push(ty.value);
       return;
     }
@@ -124,7 +133,7 @@ function expandir(expr) {
     // la práctica el DS los usa como "sin sufijo"; contarlos como cadena
     // vacía es lo conservador: genera el nombre BASE, que sí debe estar
     // congelado.
-    if (ty.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Null)) {
+    if (ty.flags & (TypeFlags.Undefined | TypeFlags.Null)) {
       salida.push("");
       return;
     }
@@ -136,9 +145,11 @@ function expandir(expr) {
 
 let ficherosEscaneados = 0;
 
-for (const sf of program.getSourceFiles()) {
-  if (sf.isDeclarationFile) continue;
-  if (!rutaRepo(sf.fileName).startsWith("src/")) continue;
+// Se filtra por NOMBRE antes de pedir el AST: los lib.*.d.ts y @types no se transfieren desde `tsc --api`.
+for (const fileName of program.getSourceFileNames()) {
+  if (!rutaRepo(fileName).startsWith("src/")) continue;
+  const sf = program.getSourceFile(fileName);
+  if (!sf || sf.isDeclarationFile) continue;
   ficherosEscaneados++;
 
   const visitar = (node) => {
@@ -173,7 +184,7 @@ for (const sf of program.getSourceFiles()) {
       }
       if (ok) cosechar(variantes.join("\n"), sf, node);
     }
-    ts.forEachChild(node, visitar);
+    node.forEachChild(visitar);
   };
   visitar(sf);
 }
