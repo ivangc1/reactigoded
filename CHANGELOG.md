@@ -9,12 +9,12 @@ versionado [SemVer](https://semver.org/lang/es/).
 
 Sin cambios de API en runtime. Cambios visibles para el consumer: los subpaths CSS declaran `types`
 (ver «Añadido») y correcciones de accesibilidad de teclado, foco y nombres accesibles, algunas con
-cambio del contrato ARIA o DOM, marcado en su entrada (ver «Corregido»). El paquete publica 174
-ficheros: los 173 de `rc.3` más el stub `dist/styles/css-side-effect.d.ts`. Fuera de esas
-correcciones y de su documentación, en `dist` solo cambia la forma: los `.d.ts` los emite ahora
-`tsc` (129 de 129 semánticamente idénticos a los de `rc.3`) e `index.js` sale del Rolldown del
-lockfile refrescado (−104 B, −43 B gzip). En el árbol de desarrollo, `typescript@7.1.2` es el único
-TypeScript.
+cambio del contrato ARIA o DOM, marcado en su entrada (ver «Corregido»). El paquete publica 173
+ficheros, tantos como `rc.3`: entra el stub `dist/styles/css-side-effect.d.ts` y sale un `.d.ts`
+interno que no se podía importar (ver «Eliminado»). Fuera de esas correcciones y de su
+documentación, en `dist` solo cambia la forma: los `.d.ts` los emite ahora `tsc` (129 de 129
+semánticamente idénticos a los de `rc.3`) e `index.js` sale del Rolldown del lockfile refrescado
+(−104 B, −43 B gzip). En el árbol de desarrollo, `typescript@7.1.2` es el único TypeScript.
 
 ### Añadido
 
@@ -43,7 +43,7 @@ TypeScript.
   - `docs/known-issues.md` (`A-CSS-01`) cierra la decisión que lo aplazaba a 1.1.0, y el README
     sustituye la nota de `declare module "*.css"` por la explicación de los tipos CSS.
 - **Gate `test:pack-files`**: lista congelada de lo que publica `npm pack`
-  (`scripts/pack-files.json`, 174 rutas, chunks con hash normalizados). Con `tsc` como emisor, la
+  (`scripts/pack-files.json`, 173 rutas, chunks con hash normalizados). Con `tsc` como emisor, la
   lista negra de `clean-internal-dist` es lo único que deja fuera los `.d.ts` internos; este gate
   falla si se cuela uno, si falta uno público o si se publica un fragmento CSS generado obsoleto.
   Corre al final de `verify:unit` y en CI; regenerarla es un acto deliberado (`--seed`).
@@ -236,6 +236,9 @@ TypeScript.
   `questionToken`). Sus resultados siguen congelados abajo (`1.0.0-rc.1` §`exactOptionalPropertyTypes`,
   `1.0.0-beta.26` §EOPT); para re-ejecutarlas, `git show 8dc07b5:scripts/eopt-classify.mjs` con
   `typescript@6.0.3`.
+- **`menuSelectors.ts`, de `Menu`.** Tenía el selector con el que `MenuTrigger` y `MenuItem` buscaban
+  los ítems navegables. Desde que `Menu` usa Floating UI (`1.0.0-beta.23`) no lo importaba nadie, y
+  el paquete seguía publicando su `.d.ts`, que `exports` no deja importar.
 
 ### Interno (tooling; `dist` no cambia)
 

@@ -67,7 +67,7 @@ NO defectos del `dist`):
 > (`MISSING_EXPORT`), y hacerlo antes de 1.0.0 evita meter ese cambio dentro de la 1.x. El
 > workaround de arriba ya no hace falta, y dejarlo no rompe nada. Guardas:
 > `fixtures/consumer-pack/styles.ts` en `test:consumer-pack` (sin la condición o sin el stub,
-> TS 6.0 y 7.1 dan 9 × TS2882 por config) y el stub en `scripts/pack-files.json` (174 rutas).
+> TS 6.0 y 7.1 dan 9 × TS2882 por config) y el stub en `scripts/pack-files.json` (173 rutas).
 
 **Follow-up (no bloquea rc.1)**: promover attw a gate CI con
 `--ignore-rules cjs-resolves-to-esm no-resolution` (cubre la matriz de

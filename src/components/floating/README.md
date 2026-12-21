@@ -97,7 +97,6 @@ src/components/floating/
     ├── MenuSeparator.tsx
     ├── MenuLabel.tsx
     ├── MenuContext.ts     ← internal (useMenu hook lanza si fuera de Menu)
-    ├── menuSelectors.ts
     └── Menu.{test,stories}.tsx
 ```
 
