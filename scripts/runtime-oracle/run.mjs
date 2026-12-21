@@ -9,7 +9,8 @@
  * - FAIL-LOUD, nunca skip: si workerd no está, exit 1 con instrucciones (un oráculo
  *   que "pasa" por ausencia del runtime es cobertura falsa).
  * - workerd NO va en devDependencies por defecto (~90 MB binario nativo): se resuelve
- *   vía $WORKERD_BIN, o node_modules/.bin/workerd si el repo/CI lo instala.
+ *   vía $WORKERD_BIN, o vía el paquete npm `workerd` si el repo/CI lo instala (ver
+ *   findWorkerd: el binario nativo, nunca el shim de node_modules/.bin).
  * - COMPAT_DATE está PINEADA a propósito: la compatibility date es PARTE de la premisa
  *   (un miembro puede aparecer detrás de una compat flag futura). Subirla es una
  *   decisión de catálogo, no un chore.
@@ -19,6 +20,7 @@
  */
 import { spawn } from "node:child_process";
 import { copyFileSync, existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import net from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -44,16 +46,25 @@ const CHECKS = [
   ["tableCall", (v) => v === "OK", "console.table FUNCIONA en workerd — su divergencia vive en EdgeVM (heterogeneidad por runtime)"],
 ];
 
+/**
+ * Ruta del binario NATIVO de workerd:
+ * 1. $WORKERD_BIN, si apunta a un fichero.
+ * 2. El paquete npm `workerd`, si está instalado: su export por defecto es la ruta
+ *    absoluta del binario de la plataforma (en win32-arm64, el de windows-64, que
+ *    Windows ejecuta emulado).
+ * Nunca node_modules/.bin/workerd: en Windows es un shim de shell que spawn() no
+ * lanza (ENOENT), y en POSIX es un wrapper de Node que corre workerd con
+ * execFileSync, así que el SIGTERM de main() mataría el wrapper y dejaría workerd
+ * huérfano con el puerto abierto.
+ */
 function findWorkerd() {
   const env = process.env.WORKERD_BIN;
   if (env && existsSync(env)) return env;
-  let dir = here;
-  for (let i = 0; i < 6; i++) {
-    const p = path.join(dir, "node_modules", ".bin", "workerd");
-    if (existsSync(p)) return p;
-    const parent = path.dirname(dir);
-    if (parent === dir) break;
-    dir = parent;
+  try {
+    const bin = createRequire(import.meta.url)("workerd").default;
+    if (typeof bin === "string" && existsSync(bin)) return bin;
+  } catch {
+    /* workerd no instalado, o sin binario para esta plataforma: FAIL-LOUD en main() */
   }
   return null;
 }

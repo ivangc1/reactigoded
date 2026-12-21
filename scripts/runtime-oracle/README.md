@@ -26,13 +26,19 @@ only). **Fail-loud, never skip**: if workerd is absent it exits `1` with instruc
 because the runtime is missing is false coverage.
 
 ```
-npm run oracle                              # uses node_modules/.bin/workerd if installed
+npm run oracle                              # uses the `workerd` npm package if installed
 WORKERD_BIN=/path/to/workerd npm run oracle # or point at a binary explicitly
 ```
 
 Design decisions (baked into `run.mjs`):
-- **`workerd` is NOT in `devDependencies`** (~90 MB native binary). Resolved via `$WORKERD_BIN` or
-  `node_modules/.bin/workerd` if the repo/CI installs it. Keeps `npm i` light for consumers.
+- **`workerd` is NOT in `devDependencies`** (~90 MB native binary). Resolved via `$WORKERD_BIN` or, if the
+  repo/CI installs the `workerd` npm package, via its default export (the absolute path of the native binary).
+  Never `node_modules/.bin/workerd`: on Windows it is a shell shim that `spawn()` cannot start (`ENOENT`); on
+  POSIX it is a Node wrapper that runs workerd with `execFileSync`, so killing it would orphan workerd.
+  Keeps `npm i` light for consumers.
+- **Windows on ARM64**: workerd publishes no `win32-arm64` build; the `workerd` package installs the
+  `windows-64` (x64) binary there, which Windows runs under emulation (measured: workerd `1.20261217.1`,
+  13/13 PASS).
 - **The compat date is pinned** (`2026-07-17`) as *part of the premise* — a member can appear behind a future
   compat flag; bumping it is a catalog decision, not a chore. Bumped `2026-07-01`→`2026-07-17` after measuring
   13/13 identical at both dates.
