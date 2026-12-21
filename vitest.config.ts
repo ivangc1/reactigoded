@@ -1,4 +1,4 @@
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import { playwright } from "@vitest/browser-playwright";
@@ -7,11 +7,16 @@ import { dirname, resolve } from "node:path";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-// Dos proyectos:
+// Ficheros del proyecto "trusted" (ver abajo). El proyecto "unit" los excluye:
+// happy-dom no tiene comportamiento nativo que probar con entrada de confianza.
+const TRUSTED_TESTS = "src/**/*.trusted.test.{ts,tsx}";
+
+// Tres proyectos:
 //   - "unit": tests rápidos en happy-dom para lógica de hooks/utils y render shallow.
 //   - "storybook": ejecuta los stories como tests reales en browser (Chromium
 //     vía Playwright) usando @storybook/addon-vitest. Detecta regresiones de
 //     render y corre las funciones `play()` como interaction tests + axe a11y.
+//   - "trusted": tests de componentes con entrada de CONFIANZA en Chromium.
 export default defineConfig({
   resolve: {
     alias: {
@@ -33,6 +38,7 @@ export default defineConfig({
           globals: true,
           setupFiles: ["./src/test/setup.ts"],
           include: ["src/**/*.{test,spec}.{ts,tsx}"],
+          exclude: [...configDefaults.exclude, TRUSTED_TESTS],
           css: true,
           // WSL: el arranque frío del entorno DOM pasa de 30s y vitest
           // mata workers. Subimos el hookTimeout y usamos el pool threads
@@ -66,6 +72,53 @@ export default defineConfig({
             enabled: true,
             provider: playwright(),
             headless: true,
+            instances: [{ browser: "chromium" }],
+          },
+        },
+      },
+      // Proyecto "trusted": monta componentes en Chromium real y los maneja con
+      // `userEvent` de `vitest/browser`, que con el provider de Playwright envía
+      // teclas y movimientos de puntero por CDP: eventos con `isTrusted === true`
+      // que disparan el comportamiento NATIVO del navegador (la petición de
+      // cierre de un `<dialog>` modal con Escape, la navegación secuencial con
+      // Tab, el hit-testing del puntero). Los `play()` de las stories y la suite
+      // unit no pueden verlo: `@testing-library/user-event` (también el de
+      // `storybook/test`) despacha eventos sintéticos, que el navegador nunca
+      // trata como entrada del usuario. El canario de
+      // `src/__tests__/trusted-input.trusted.test.tsx` lo demuestra.
+      {
+        plugins: [react()],
+        resolve: { alias: { "@": resolve(__dirname, "./src") } },
+        // Pre-empaquetar de entrada las dependencias que montan los tests: si
+        // Vite las descubre a mitad de ejecución, recarga la página del test y
+        // puede servir dos copias de React («Invalid hook call»).
+        optimizeDeps: {
+          include: [
+            "react",
+            "react/jsx-dev-runtime",
+            "react-dom",
+            "react-dom/client",
+            "@testing-library/react",
+            "@testing-library/user-event",
+            "@floating-ui/react",
+            "clsx",
+          ],
+        },
+        test: {
+          name: "trusted",
+          include: [TRUSTED_TESTS],
+          globals: true,
+          setupFiles: ["./src/test/setup.ts", "./src/test/setup.trusted.ts"],
+          testTimeout: 30000,
+          hookTimeout: 120000,
+          maxWorkers: 1,
+          browser: {
+            enabled: true,
+            provider: playwright(),
+            headless: true,
+            // Viewport de escritorio: los flotantes (Tooltip, Menu) se
+            // posicionan con espacio real a su alrededor.
+            viewport: { width: 1280, height: 800 },
             instances: [{ browser: "chromium" }],
           },
         },

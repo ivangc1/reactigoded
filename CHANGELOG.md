@@ -237,6 +237,14 @@ TypeScript.
   (cualquier `vitest run`, `storybook build` o `storybook dev` fuera de CI,
   si falta) y nunca lo reescribe. Dice 10.6.11 a propósito: es la primera
   versión que lo escribió aquí, no la instalada, y no se edita a mano.
+- **Tests con entrada de confianza: proyecto Vitest `trusted`** (`npm run test:trusted`,
+  ficheros `*.trusted.test.tsx`). Monta los componentes en Chromium y los maneja con `userEvent`
+  de `vitest/browser`, que pulsa teclas y mueve el puntero por CDP (`isTrusted === true`): así se
+  prueba el comportamiento nativo que los `play()` y happy-dom no ven, como la petición de cierre
+  de un `<dialog>` modal con Escape. Un canario lo garantiza: Escape de confianza cierra un
+  `<dialog>` abierto con `showModal()` y el de `@testing-library/user-event` (el de
+  `storybook/test`) no. Va en `verify:unit` tras `test:unit:ci` y en las cuatro celdas de la
+  matriz de CI (ubuntu y windows), que ahora instalan el Chromium de Playwright.
 
 ## [1.0.0-rc.3] — 2026-08-03 · **el camino de release, ejecutado entero**
 
