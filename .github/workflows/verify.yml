@@ -242,6 +242,16 @@ jobs:
         # refactor Slot DS-wide upcoming en beta.27.
         run: npm run test:consumer-pack
 
+      - name: Lista congelada de ficheros publicados (pack-files)
+        # Compara `npm pack --dry-run --json` con scripts/pack-files.json y
+        # falla en los dos sentidos: fichero publicado fuera de la lista, o
+        # fichero de la lista que ya no se publica. El emisor de `.d.ts` del
+        # build escribe también los de módulos internos; lo que impide
+        # publicarlos es clean-internal-dist.mjs, una lista negra. Esta es la
+        # lista blanca: el `.d.ts` interno nuevo que nadie añadió allí compila
+        # bien y ningún otro gate lo ve.
+        run: npm run test:pack-files
+
       - name: Bundle has no dev warns (B-07 follow-up, #151 cross-platform)
         # B-07 movió los warn dev-only de `isDev()` a `import.meta.env.DEV`
         # para que esbuild/Vite los hagan DCE en producción. Si una

@@ -14,6 +14,12 @@ gzip).
 
 ### Añadido
 
+- **Gate `test:pack-files`**: lista congelada de lo que publica `npm pack`
+  (`scripts/pack-files.json`, 173 rutas, chunks con hash normalizados). La lista negra de
+  `clean-internal-dist` es lo único que deja fuera los `.d.ts` internos que escribe el emisor de
+  declaraciones; este gate falla si se cuela uno, si falta uno público o si se publica un fragmento
+  CSS generado obsoleto. Corre al final de `verify:unit` y en CI; regenerarla es un acto deliberado
+  (`--seed`).
 - **CI: `chromatic --skip` por etiqueta, con motivo escrito.** Política de cuota del plan gratuito
   (5.000 snapshots/mes, unos 8 builds completos): un PR sin cambio visual lleva la etiqueta
   `chromatic-skip` y una línea `chromatic-skip: <motivo>` en su cuerpo; Chromatic marca el commit
