@@ -191,6 +191,17 @@ semánticamente idénticos a los de `rc.3`) e `index.js` sale del Rolldown del l
   su cuerpo puede ser un formulario entero, y el patrón lo deja opcional.
   **Contrato DOM/ARIA:** el `<dialog role="alertdialog">` gana `aria-describedby` y su
   `AlertDialogBody` un `id` generado cuando no tenía.
+- **`MenuItem active` solo se veía.** `active` («la opción elegida»: un orden, una vista) era una
+  clase de color; el lector anunciaba un `menuitem` más. Ahora un `MenuItem` con `active` definido
+  es `role="menuitemradio"` con `aria-checked` (`true` o `false`), el rol que el patrón APG de
+  menú da a una opción de un grupo excluyente. Para que el grupo se entienda, pasa `active` a todas
+  sus opciones (`active={orden === "asc"}`); un item sin `active` sigue siendo un `menuitem` de
+  acción. Se descartó `aria-current`: ARIA lo reserva para el elemento actual de un conjunto
+  (página, paso) y no como sustituto de un estado de selección.
+  **Contrato ARIA:** un `MenuItem` con `active={true}` o `active={false}` cambia de
+  `role="menuitem"` a `role="menuitemradio"` y gana `aria-checked`. Afecta a tests y selectores
+  que busquen esos items por rol (`getByRole("menuitem", …)` → `getByRole("menuitemradio", …)`) o
+  por `[role="menuitem"]`. La clase `.ig-menu-item-active` no cambia.
 
 **Tooling y release**
 

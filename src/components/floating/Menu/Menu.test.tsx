@@ -407,9 +407,9 @@ describe("MenuItem — variantes y href", () => {
     expect(screen.getByRole("menuitem", { name: /del/i })).toHaveClass(
       "ig-menu-item-danger",
     );
-    expect(screen.getByRole("menuitem", { name: /sel/i })).toHaveClass(
-      "ig-menu-item-active",
-    );
+    expect(
+      screen.getByRole("menuitemradio", { name: /sel/i, checked: true }),
+    ).toHaveClass("ig-menu-item-active");
   });
 
   it("renderiza <a> cuando recibe href", () => {
@@ -782,5 +782,63 @@ describe("MenuTrigger — asChild Slot pattern (D14 Bloque D beta.27)", () => {
       "type",
       "button",
     );
+  });
+});
+
+// `active` es «la opción elegida» de un grupo (p. ej. un orden): el estado
+// tiene que llegar al árbol de accesibilidad, no solo al color.
+describe("MenuItem active: opción elegida (menuitemradio + aria-checked)", () => {
+  it("active → menuitemradio marcado; active={false} → menuitemradio sin marcar; sin active → menuitem", () => {
+    render(
+      <Menu defaultOpen>
+        <MenuTrigger>Ordenar</MenuTrigger>
+        <MenuContent>
+          <MenuItem active={false}>Más reciente</MenuItem>
+          <MenuItem active>Más antiguo</MenuItem>
+          <MenuItem>Restablecer</MenuItem>
+        </MenuContent>
+      </Menu>,
+    );
+    const elegido = screen.getByRole("menuitemradio", { name: "Más antiguo" });
+    expect(elegido).toBeChecked();
+    expect(elegido).toHaveClass("ig-menu-item-active");
+    expect(screen.getByRole("menuitemradio", { name: "Más reciente" })).not.toBeChecked();
+    // Sin `active`, sigue siendo un menuitem de acción (getByRole lo exige).
+    expect(screen.getByRole("menuitem", { name: "Restablecer" })).toBeInTheDocument();
+  });
+
+  it("también en un MenuItem con href (<a>)", () => {
+    render(
+      <Menu defaultOpen>
+        <MenuTrigger>Vista</MenuTrigger>
+        <MenuContent>
+          <MenuItem href="#lista" active>
+            Lista
+          </MenuItem>
+          <MenuItem href="#tabla" active={false}>
+            Tabla
+          </MenuItem>
+        </MenuContent>
+      </Menu>,
+    );
+    expect(screen.getByRole("menuitemradio", { name: "Lista", checked: true }).tagName).toBe("A");
+    expect(screen.getByRole("menuitemradio", { name: "Tabla", checked: false })).toBeInTheDocument();
+  });
+
+  it("el item elegido sigue siendo activable: onClick y cierre del menú", () => {
+    const onClick = vi.fn();
+    render(
+      <Menu defaultOpen>
+        <MenuTrigger>Ordenar</MenuTrigger>
+        <MenuContent>
+          <MenuItem active onClick={onClick}>
+            Más antiguo
+          </MenuItem>
+        </MenuContent>
+      </Menu>,
+    );
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Más antiguo" }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 });

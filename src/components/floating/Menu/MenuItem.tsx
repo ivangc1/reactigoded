@@ -16,7 +16,12 @@ import { useMenu } from "./MenuContext";
 interface CommonProps {
   /** Marca el item como acción destructiva (color malum). */
   danger?: boolean | undefined;
-  /** Marca el item como seleccionado actualmente. */
+  /**
+   * Marca el item como la opción elegida de un grupo de opciones
+   * excluyentes (un orden, una vista…). Con `active` definido (`true` o
+   * `false`) el item es `role="menuitemradio"` con `aria-checked`: pásalo a
+   * todas las opciones del grupo. Sin `active` es un `menuitem` de acción.
+   */
   active?: boolean | undefined;
 }
 
@@ -79,7 +84,9 @@ function extractLabel(children: ReactNode): string {
  * de Floating UI sobre el primitive layer.
  *
  * **A11y APG menu**:
- * - `role="menuitem"`.
+ * - `role="menuitem"`; con `active` definido, `role="menuitemradio"` +
+ *   `aria-checked={active}` (la opción elegida de un grupo excluyente, no
+ *   solo un color: el estado llega al lector de pantalla).
  * - `aria-disabled="true"` salta el item en flechas Y bloquea clicks.
  * - Roving tabindex: `tabIndex={-1}` para todos.
  *
@@ -148,6 +155,13 @@ export function MenuItem({ ref, ...props }: MenuItemProps) {
   const ariaDisabled = props["aria-disabled"];
   const isAriaDisabled = ariaDisabled === true || ariaDisabled === "true";
 
+  // `active` definido → opción de un grupo excluyente (menuitemradio);
+  // `aria-current` no vale: ARIA lo reserva para «el actual de un conjunto»
+  // (página, paso), no para una selección.
+  const esOpcion = props.active !== undefined;
+  const rolDeItem = esOpcion ? "menuitemradio" : "menuitem";
+  const ariaChecked = esOpcion ? props.active === true : undefined;
+
   // tabIndex={-1} hardcoded — APG menu pattern: Tab NO navega items
   // del menu (solo arrows + typeahead). El foco entra al primer/último
   // item via `.focus()` programático invocado por useListNavigation con
@@ -209,7 +223,8 @@ export function MenuItem({ ref, ...props }: MenuItemProps) {
           onKeyDown: handleKeyDownAnchor,
         })}
         ref={refMerged}
-        role="menuitem"
+        role={rolDeItem}
+        aria-checked={ariaChecked}
         tabIndex={-1}
         className={cn(
           "ig-menu-item",
@@ -244,7 +259,8 @@ export function MenuItem({ ref, ...props }: MenuItemProps) {
       })}
       ref={refMerged}
       type={type}
-      role="menuitem"
+      role={rolDeItem}
+      aria-checked={ariaChecked}
       tabIndex={-1}
       className={cn(
         "ig-menu-item",

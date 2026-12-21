@@ -244,7 +244,7 @@ Estados se manejan en el `<input type="checkbox">` nativo (`checked`, `disabled`
 | Wrapper | `.ig-menu` |
 | Trigger | `.ig-menu-trigger` (sobre `<button>`) |
 | Menu | `.ig-menu-content` (`role="menu"`) |
-| Item | `.ig-menu-item` (`role="menuitem"`) · `.ig-menu-item-active` · `.ig-menu-item-danger` |
+| Item | `.ig-menu-item` (`role="menuitem"`) · `.ig-menu-item-active` (opción elegida: `role="menuitemradio"` + `aria-checked="true"`) · `.ig-menu-item-danger` |
 | Slots | `.ig-menu-label` · `.ig-menu-separator` |
 | Estado | `.ig-menu-open` (en wrapper) |
 | Posición | `.ig-menu-right` · `.ig-menu-up` |
@@ -255,7 +255,7 @@ Estados se manejan en el `<input type="checkbox">` nativo (`checked`, `disabled`
   <div class="ig-menu-content" role="menu">
     <div class="ig-menu-label">Cuenta</div>
     <button class="ig-menu-item" role="menuitem">Perfil</button>
-    <button class="ig-menu-item ig-menu-item-active" role="menuitem">Ajustes</button>
+    <button class="ig-menu-item ig-menu-item-active" role="menuitemradio" aria-checked="true">Ajustes</button>
     <hr class="ig-menu-separator" />
     <button class="ig-menu-item ig-menu-item-danger" role="menuitem">Cerrar sesión</button>
   </div>
