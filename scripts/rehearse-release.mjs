@@ -32,6 +32,10 @@
  * pasos lo ven con `GIT_DIR`. Si el tag ya existe en el repo, el clon lo trae,
  * y el guard fallará si no apunta a HEAD: es lo que pasaría al publicar.
  *
+ * El guard también exige que el commit esté en `main`. Aquí `main` es el
+ * `origin/main` del repo donde se lanza, tal como esté: en local, haz antes
+ * `git fetch origin`.
+ *
  * ─── Contrato ───────────────────────────────────────────────────────────
  *   node scripts/rehearse-release.mjs <versión> [--root <dir>]
  * • Exit 0: los cinco pasos pasan; escribe `tag=<dist-tag>` y
@@ -220,6 +224,10 @@ function main(argv) {
     // `update-ref` y no `git tag`: no depende de la configuración del usuario
     // (`tag.gpgsign` pediría una clave o abriría un editor).
     if (!existe) git("--git-dir", gitDir, "update-ref", `refs/tags/${tag}`, sha);
+    // Un clon --bare no trae las ramas remotas, y el guard compara con
+    // `origin/main`. Si el repo no la tiene, el clon tampoco: el guard falla.
+    const main = git("for-each-ref", "--format=%(objectname)", "refs/remotes/origin/main");
+    if (main) git("--git-dir", gitDir, "update-ref", "refs/remotes/origin/main", main);
     console.log(
       `ensayo de release.yml: ${tag} sobre ${sha.slice(0, 12)} ` +
         `(${existe ? "el tag ya existe en el repo" : "tag simulado: en el repo no se crea nada"})`,

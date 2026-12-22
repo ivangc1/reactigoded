@@ -200,6 +200,8 @@ function repo(texto = TEXTO_RELEASE) {
   const commit = (que: string): void => {
     git("add", "-A");
     git("commit", "--quiet", "--allow-empty", "-m", que);
+    // Fusionado: el guard solo deja publicar lo que está en main.
+    git("update-ref", "refs/remotes/origin/main", "HEAD");
   };
   commit("bump");
   return { dir, git, commit };
@@ -269,6 +271,28 @@ describe.skipIf(!HAY_BASH)("el ensayo, sobre un repo desechable", { timeout: 300
     expect(r.log).toMatch(/el tag ya existe en el repo/);
     expect(r.log).toMatch(/el paso `guard` de release\.yml falla/);
     expect(git("rev-parse", `v${RC}`)).toBe(antes);
+  });
+
+  it("un commit que no está en main no se publica; uno que main ya ha dejado atrás, sí", () => {
+    const { dir, git, commit } = repo();
+    commit("sin fusionar");
+    git("update-ref", "refs/remotes/origin/main", "HEAD~1");
+    const fuera = ensayar(dir);
+    expect(fuera.status, fuera.log).toBe(1);
+    expect(fuera.log).toMatch(/que no está en main/);
+    expect(fuera.log).toMatch(/el paso `guard` de release\.yml falla/);
+    // main sigue avanzando después del merge que se publica.
+    git("update-ref", "refs/remotes/origin/main", git("commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", "otro PR"));
+    const dentro = ensayar(dir);
+    expect(dentro.status, dentro.log).toBe(0);
+  });
+
+  it("si no se sabe dónde está main, no se publica", () => {
+    const { dir, git } = repo();
+    git("update-ref", "-d", "refs/remotes/origin/main");
+    const r = ensayar(dir);
+    expect(r.status, r.log).toBe(1);
+    expect(r.log).toMatch(/que no está en main/);
   });
 
   it("lanza cada paso con `bash -e`, como Actions: corta en el primer fallo, y sin `pipefail`", () => {
