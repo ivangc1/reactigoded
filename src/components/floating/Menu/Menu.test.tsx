@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { allowIncidentalConsoleError } from "@/test-utils/allowIncidentalConsoleError";
-import { useRef, useState, type ReactNode } from "react";
+import { StrictMode, useRef, useState, type ReactNode } from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { Menu } from "./Menu";
 import { MenuTrigger } from "./MenuTrigger";
@@ -8,6 +8,7 @@ import { MenuContent } from "./MenuContent";
 import { MenuItem, type MenuItemProps } from "./MenuItem";
 import { MenuSeparator } from "./MenuSeparator";
 import { MenuLabel } from "./MenuLabel";
+import { MenuGroup, type MenuGroupProps } from "./MenuGroup";
 import { useMenu } from "./MenuContext";
 
 // #28 cat 3 — floating-ui dispara un update de posición async fuera de act;
@@ -493,6 +494,99 @@ describe("MenuSeparator y MenuLabel", () => {
     expect(removedTypes).toContain("keydown");
     addSpy.mockRestore();
     removeSpy.mockRestore();
+  });
+});
+
+describe("MenuGroup", () => {
+  // En StrictMode, que registra cada etiqueta dos veces.
+  const abierto = (contenido: ReactNode) => (
+    <StrictMode>
+      <Menu defaultOpen>
+        <MenuTrigger>Ver</MenuTrigger>
+        <MenuContent>{contenido}</MenuContent>
+      </Menu>
+    </StrictMode>
+  );
+  const grupo = () => screen.getByRole("group");
+
+  it("cada grupo se llama como su MenuLabel, sin escribir ids", () => {
+    render(
+      abierto(
+        <>
+          <MenuGroup>
+            <MenuLabel>Ordenar por</MenuLabel>
+            <MenuItem active>Fecha</MenuItem>
+          </MenuGroup>
+          <MenuGroup>
+            <MenuLabel>Ver como</MenuLabel>
+            <MenuItem active>Lista</MenuItem>
+          </MenuGroup>
+        </>,
+      ),
+    );
+    expect(screen.getByRole("group", { name: "Ordenar por" })).toHaveTextContent("Fecha");
+    expect(screen.getByRole("group", { name: "Ver como" })).toHaveTextContent("Lista");
+  });
+
+  it("si la MenuLabel trae `id`, usa ese", () => {
+    render(abierto(<MenuGroup><MenuLabel id="mio">Ordenar por</MenuLabel></MenuGroup>));
+    expect(grupo()).toHaveAttribute("aria-labelledby", "mio");
+    expect(grupo()).toHaveAccessibleName("Ordenar por");
+  });
+
+  it.each<[string, string, MenuGroupProps]>([
+    ["aria-label", "Orden", { "aria-label": "Orden" }],
+    ["aria-labelledby", "De fuera", { "aria-labelledby": "fuera" }],
+    ["aria-labelledby={undefined}", "Ordenar por", { "aria-labelledby": undefined }],
+  ])("con %s en el grupo, el nombre es «%s»", (_, nombre, props) => {
+    render(
+      <>
+        <span id="fuera">De fuera</span>
+        {abierto(<MenuGroup {...props}><MenuLabel>Ordenar por</MenuLabel></MenuGroup>)}
+      </>,
+    );
+    expect(grupo()).toHaveAccessibleName(nombre);
+  });
+
+  it("la etiqueta puede aparecer e irse, y sin ella no hay aria-labelledby", () => {
+    const con = (etiqueta: ReactNode) =>
+      abierto(<MenuGroup>{etiqueta}<MenuItem>Fecha</MenuItem></MenuGroup>);
+    const { rerender } = render(con(null));
+    expect(grupo()).not.toHaveAttribute("aria-labelledby");
+    rerender(con(<MenuLabel>Ordenar por</MenuLabel>));
+    expect(grupo()).toHaveAccessibleName("Ordenar por");
+    rerender(con(null));
+    expect(grupo()).not.toHaveAttribute("aria-labelledby");
+  });
+
+  it("con dos etiquetas gana la primera; si se va, la otra", () => {
+    const con = (...nombres: string[]) =>
+      abierto(<MenuGroup>{nombres.map((n) => <MenuLabel key={n}>{n}</MenuLabel>)}</MenuGroup>);
+    const { rerender } = render(con("Primera", "Segunda"));
+    expect(grupo()).toHaveAccessibleName("Primera");
+    rerender(con("Segunda"));
+    expect(grupo()).toHaveAccessibleName("Segunda");
+    rerender(con());
+    expect(grupo()).not.toHaveAttribute("aria-labelledby");
+  });
+
+  it("una MenuLabel fuera de un grupo sigue sin id", () => {
+    render(abierto(<MenuLabel>Suelta</MenuLabel>));
+    expect(screen.getByText("Suelta")).not.toHaveAttribute("id");
+  });
+
+  it("la etiqueta suelta de un menú que vive en el grupo no da nombre al grupo", () => {
+    render(abierto(<MenuGroup>{abierto(<MenuLabel>Formatos</MenuLabel>)}</MenuGroup>));
+    expect(screen.getByText("Formatos")).toBeInTheDocument();
+    expect(grupo()).not.toHaveAttribute("aria-labelledby");
+  });
+
+  it("reenvía ref, className y data-* al elemento, y es un grupo aunque le pasen otro rol", () => {
+    const ref = { current: null as HTMLDivElement | null };
+    render(<MenuGroup ref={ref} className="mio" data-testid="g" role="none" />);
+    expect(screen.getByTestId("g")).toBe(ref.current);
+    expect(grupo()).toBe(ref.current);
+    expect(ref.current).toHaveClass("mio", { exact: true });
   });
 });
 

@@ -28,7 +28,7 @@ import { cn } from "@/utils/cn";
 import { useControllableState } from "@/hooks/useControllableState";
 import { useFloatingNode } from "@/components/floating/primitives/useFloatingNode";
 import { useLayerDismiss } from "@/components/floating/primitives/useLayerDismiss";
-import { MenuContext } from "./MenuContext";
+import { MenuContext, MenuGroupContext } from "./MenuContext";
 
 export type MenuAlign = "left" | "right";
 export type MenuDirection = "down" | "up";
@@ -52,8 +52,8 @@ export interface MenuProps extends HTMLAttributes<HTMLDivElement> {
 /**
  * Menu — menú desplegable accesible.
  *
- * Compón con `MenuTrigger`, `MenuContent`, `MenuItem`,
- * `MenuSeparator`, `MenuLabel`. Cierra con ESC, al hacer click fuera y al
+ * Compón con `MenuTrigger`, `MenuContent`, `MenuItem`, `MenuGroup`,
+ * `MenuLabel`, `MenuSeparator`. Cierra con ESC, al hacer click fuera y al
  * salir con Tab o Shift+Tab; soporta navegación con ↑/↓/Home/End/Enter/
  * Espacio + typeahead (foco por primera letra) siguiendo el patrón WAI-ARIA
  * APG menu-button.
@@ -303,9 +303,12 @@ export function Menu({
   // base) pero NO maneja content positioning ni visibility.
   return (
     <MenuContext.Provider value={ctxValue}>
-      <div ref={ref} className={cn("ig-menu", className)} {...rest}>
-        {children}
-      </div>
+      {/* Si este menú vive en un grupo de otro, sus etiquetas no son de ese grupo. */}
+      <MenuGroupContext.Provider value={null}>
+        <div ref={ref} className={cn("ig-menu", className)} {...rest}>
+          {children}
+        </div>
+      </MenuGroupContext.Provider>
     </MenuContext.Provider>
   );
 }

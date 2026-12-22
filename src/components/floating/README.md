@@ -26,7 +26,7 @@ mecánico: el component importa del primitive layer del DS.
 |---|---|---|
 | `FloatingTreeRoot` | `floating/primitives/` | Provider opt-in para cascade dismiss cross-componente. |
 | `Tooltip` | `floating/Tooltip/` | useFloating + FloatingPortal + middleware. |
-| `Menu` (+ MenuTrigger / MenuContent / MenuItem / MenuSeparator / MenuLabel) | `floating/Menu/` | Post-D2 (beta.24) full FUI primitive: portal real + floatingStyles + flip/shift. |
+| `Menu` (+ MenuTrigger / MenuContent / MenuItem / MenuGroup / MenuSeparator / MenuLabel) | `floating/Menu/` | Post-D2 (beta.24) full FUI primitive: portal real + floatingStyles + flip/shift. |
 
 ## Política para futuros components
 
@@ -94,6 +94,7 @@ src/components/floating/
     ├── MenuContent.tsx (post-D2 FloatingPortal + floatingStyles + data-attrs)
     ├── MenuTrigger.tsx
     ├── MenuItem.tsx
+    ├── MenuGroup.tsx
     ├── MenuSeparator.tsx
     ├── MenuLabel.tsx
     ├── MenuContext.ts     ← internal (useMenu hook lanza si fuera de Menu)

@@ -7,11 +7,11 @@
  * Component y el BUILD falla después. El mecanismo, medido:
  *
  *   • `tsc` resuelve los tipos por `dist/index.d.ts` (condición `default`),
- *     donde están los 97 exports.
+ *     donde están los 98 exports.
  *   • El grafo RSC del build resuelve runtime por la condición `react-server`
  *     → `dist/server-safe.js`, que solo tiene 44.
  *
- * Los 53 que faltan no dan error de tipos, dan error de build. Verde en el
+ * Los 54 que faltan no dan error de tipos, dan error de build. Verde en el
  * editor y en `npm run typecheck`, rojo tarde — y en un consumer, "tarde"
  * significa en su CI, no en el nuestro.
  *
@@ -101,7 +101,7 @@ const NEXT_VERSION = "16.5.3";
 
 /** Export que SÍ está en `dist/server-safe.js` (44 exports). */
 const SERVER_SAFE_EXPORT = "Button";
-/** Export que NO está en `dist/server-safe.js` — solo en el root (53 exports). */
+/** Export que NO está en `dist/server-safe.js` — solo en el root (54 exports). */
 const CLIENT_ONLY_EXPORT = "Accordion";
 
 // `CI: "true"` SIEMPRE, también en local. Next cambia de comportamiento según

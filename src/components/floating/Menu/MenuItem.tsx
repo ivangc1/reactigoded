@@ -19,7 +19,8 @@ interface CommonProps {
    * Marca el item como la opción elegida de un grupo de opciones
    * excluyentes (un orden, una vista…). Con `active` definido (`true` o
    * `false`) el item es `role="menuitemradio"` con `aria-checked`: pásalo a
-   * todas las opciones del grupo. Sin `active` es un `menuitem` de acción.
+   * todas las opciones del grupo, y mételas en un `MenuGroup`. Sin `active`
+   * es un `menuitem` de acción.
    */
   active?: boolean | undefined;
   /**

@@ -245,6 +245,7 @@ Estados se manejan en el `<input type="checkbox">` nativo (`checked`, `disabled`
 | Trigger | `.ig-menu-trigger` (sobre `<button>`) |
 | Menu | `.ig-menu-content` (`role="menu"`) |
 | Item | `.ig-menu-item` (`role="menuitem"`) · `.ig-menu-item-active` (opción elegida: `role="menuitemradio"` + `aria-checked="true"`) · `.ig-menu-item-danger` · `[aria-disabled="true"]` (deshabilitado; sin el atributo `disabled`, que no admite foco) |
+| Grupo | sin clase: `role="group"`, con el nombre de su etiqueta (`aria-labelledby`) |
 | Slots | `.ig-menu-label` · `.ig-menu-separator` |
 | Estado | `.ig-menu-open` (en wrapper) |
 | Posición | `.ig-menu-right` · `.ig-menu-up` |
@@ -253,9 +254,11 @@ Estados se manejan en el `<input type="checkbox">` nativo (`checked`, `disabled`
 <div class="ig-menu ig-menu-open">
   <button class="ig-menu-trigger" aria-expanded="true">Acciones</button>
   <div class="ig-menu-content" role="menu">
-    <div class="ig-menu-label">Cuenta</div>
-    <button class="ig-menu-item" role="menuitem">Perfil</button>
-    <button class="ig-menu-item ig-menu-item-active" role="menuitemradio" aria-checked="true">Ajustes</button>
+    <div role="group" aria-labelledby="vista">
+      <div class="ig-menu-label" id="vista">Ver como</div>
+      <button class="ig-menu-item ig-menu-item-active" role="menuitemradio" aria-checked="true">Lista</button>
+      <button class="ig-menu-item" role="menuitemradio" aria-checked="false">Tabla</button>
+    </div>
     <hr class="ig-menu-separator" />
     <button class="ig-menu-item ig-menu-item-danger" role="menuitem">Cerrar sesión</button>
   </div>

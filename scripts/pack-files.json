@@ -117,6 +117,7 @@
     "dist/components/floating/Menu/Menu.d.ts",
     "dist/components/floating/Menu/MenuContent.d.ts",
     "dist/components/floating/Menu/MenuContext.d.ts",
+    "dist/components/floating/Menu/MenuGroup.d.ts",
     "dist/components/floating/Menu/MenuItem.d.ts",
     "dist/components/floating/Menu/MenuLabel.d.ts",
     "dist/components/floating/Menu/MenuSeparator.d.ts",

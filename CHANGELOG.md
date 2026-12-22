@@ -11,6 +11,10 @@ versionado [SemVer](https://semver.org/lang/es/).
 
 - **`closeLabel` en `ToastProvider`**: el nombre accesible del botón de cerrar de todos sus toasts,
   para otros idiomas. Sin la prop sigue siendo «Cerrar».
+- **`MenuGroup`**: junta items de un `Menu` con `role="group"` y toma el nombre de la `MenuLabel`
+  que lleve dentro, sin escribir ids; un `aria-label` o `aria-labelledby` tuyo tiene prioridad. Mete
+  en uno cada conjunto de opciones excluyentes (`MenuItem` con `active`), como piden ARIA y el
+  patrón APG. Una `MenuLabel` fuera de un grupo sale como antes.
 
 ### Cambiado
 

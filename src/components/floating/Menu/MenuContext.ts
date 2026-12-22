@@ -1,6 +1,13 @@
 "use client";
 
-import { createContext, useContext, type CSSProperties, type RefObject } from "react";
+import {
+  createContext,
+  useContext,
+  type CSSProperties,
+  type Dispatch,
+  type RefObject,
+  type SetStateAction,
+} from "react";
 import type { FloatingContext, useInteractions } from "@floating-ui/react";
 
 export interface MenuContextValue {
@@ -65,6 +72,15 @@ export interface MenuContextValue {
 }
 
 export const MenuContext = createContext<MenuContextValue | null>(null);
+
+/**
+ * Los ids de las `MenuLabel` de un `MenuGroup`: el primero le da nombre. Una
+ * lista y no un solo id, para que al irse la primera etiqueta quede la otra.
+ * `null` fuera de un grupo.
+ */
+export const MenuGroupContext = createContext<Dispatch<
+  SetStateAction<string[]>
+> | null>(null);
 
 /**
  * Hook que expone el contexto de un `<Menu>` (open, setOpen, ids para

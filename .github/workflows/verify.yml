@@ -349,8 +349,8 @@ jobs:
     # multiplicaría por 4 el coste (~5 min por celda) sin añadir señal.
     #
     # Cierra A-RSC-01, que ninguna fixture de tipos puede cazar: `tsc` resuelve
-    # por `dist/index.d.ts` (97 exports) mientras el grafo RSC resuelve por la
-    # condición `react-server` → `dist/server-safe.js` (44). Los 53 que faltan
+    # por `dist/index.d.ts` (98 exports) mientras el grafo RSC resuelve por la
+    # condición `react-server` → `dist/server-safe.js` (44). Los 54 que faltan
     # no dan error de tipos, dan error de build.
     #
     # ⚠️ Es check REQUERIDO: el `name:` de arriba está en

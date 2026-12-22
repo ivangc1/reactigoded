@@ -3,7 +3,7 @@
  * estilos que happy-dom no tiene.
  */
 import { act, render, screen } from "@testing-library/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cdp, userEvent } from "vitest/browser";
 import { Button } from "@/components/Button";
@@ -12,14 +12,16 @@ import { contrasteDelTexto, delSistema } from "@/test/colores";
 import {
   Menu,
   MenuContent,
+  MenuGroup,
   MenuItem,
+  MenuLabel,
   MenuTrigger,
   type MenuItemProps,
   type MenuProps,
 } from "./index";
 
-/** Un item con estado PROPIO: al aparecer o irse no repinta a los demás. */
-function Suelto({ nombre, visible }: { nombre: string; visible: boolean }) {
+/** Con estado PROPIO: lo de dentro aparece o se va sin repintar lo demás. */
+function Suelto({ visible, children }: { visible: boolean; children: ReactNode }) {
   const [esta, setEsta] = useState(visible);
   useEffect(() => {
     const cambia = () => {
@@ -30,7 +32,7 @@ function Suelto({ nombre, visible }: { nombre: string; visible: boolean }) {
       window.removeEventListener("cambia", cambia);
     };
   }, [visible]);
-  return esta ? <MenuItem>{nombre}</MenuItem> : null;
+  return esta ? children : null;
 }
 
 /** `+Nombre` es un `Suelto` que aparece y `-Nombre` uno que se va. */
@@ -41,7 +43,9 @@ function MenuCon({ items }: { items: string }) {
       <MenuContent>
         {items.split(" ").map((n) =>
           /^[+-]/.test(n) ? (
-            <Suelto key={n} nombre={n.slice(1)} visible={n.startsWith("-")} />
+            <Suelto key={n} visible={n.startsWith("-")}>
+              <MenuItem>{n.slice(1)}</MenuItem>
+            </Suelto>
           ) : (
             <MenuItem key={n}>{n}</MenuItem>
           ),
@@ -65,6 +69,15 @@ async function tieneElFoco(nombre: string): Promise<void> {
   await vi.waitFor(() => {
     expect(item(nombre)).toHaveFocus();
   });
+}
+
+/** Desde el botón, pulsa cada tecla y comprueba a qué item lleva. */
+async function recorre(pasos: [tecla: string, destino: string][]): Promise<void> {
+  boton().focus();
+  for (const [tecla, destino] of pasos) {
+    await userEvent.keyboard(tecla);
+    await tieneElFoco(destino);
+  }
 }
 
 /** Abre con el teclado y baja con las flechas hasta `foco`. */
@@ -124,6 +137,55 @@ describe("Menu: los items cambian con el menú abierto", () => {
     expect(boton()).toHaveFocus();
     await userEvent.keyboard("b");
     await tieneElFoco("Bea");
+  });
+});
+
+describe("Menu: items en grupos", () => {
+  const Personas = ({ children }: { children: ReactNode }) => (
+    <Menu>
+      <MenuTrigger>Abrir</MenuTrigger>
+      <MenuContent>
+        <MenuGroup>
+          <MenuLabel>Equipo</MenuLabel>
+          <MenuItem>Ana</MenuItem>
+          <MenuItem>Bea</MenuItem>
+        </MenuGroup>
+        {children}
+        <MenuItem>Dani</MenuItem>
+      </MenuContent>
+    </Menu>
+  );
+  const invitados = (
+    <MenuGroup>
+      <MenuLabel>Invitados</MenuLabel>
+      <MenuItem>Cris</MenuItem>
+    </MenuGroup>
+  );
+
+  it("las flechas, Inicio, Fin y la letra pasan de un grupo a otro", async () => {
+    render(<Personas>{invitados}</Personas>);
+    await recorre([
+      ["{ArrowDown}", "Ana"],
+      ["{ArrowDown}", "Bea"],
+      ["{ArrowDown}", "Cris"],
+      ["{ArrowDown}", "Dani"],
+      ["{ArrowDown}", "Ana"],
+      ["{End}", "Dani"],
+      ["{ArrowUp}", "Cris"],
+      ["{Home}", "Ana"],
+      ["c", "Cris"],
+    ]);
+  });
+
+  it.each([
+    ["aparece", false, "Cris"],
+    ["se va", true, "Dani"],
+  ])("si un grupo %s con el menú abierto, la flecha sigue el orden de la página", async (_, visible, destino) => {
+    render(<Personas><Suelto visible={visible}>{invitados}</Suelto></Personas>);
+    await recorre([["{ArrowDown}", "Ana"], ["b", "Bea"]]);
+    cambianLosSueltos();
+    await userEvent.keyboard("{ArrowDown}");
+    await tieneElFoco(destino);
   });
 });
 
@@ -292,8 +354,7 @@ describe("Menu: items deshabilitados", () => {
         </MenuContent>
       </Menu>,
     );
-    boton().focus();
-    for (const [tecla, destino] of [
+    await recorre([
       ["{ArrowDown}", "Ana"],
       ["{ArrowDown}", "Bea"],
       ["{ArrowDown}", "Cris"],
@@ -302,10 +363,7 @@ describe("Menu: items deshabilitados", () => {
       ["{Home}", "Ana"],
       ["{ArrowUp}", "Cris"],
       ["a", "Ana"],
-    ] as const) {
-      await userEvent.keyboard(tecla);
-      await tieneElFoco(destino);
-    }
+    ]);
   });
 
   it.each(formas)("con %s, ni Enter, ni Espacio, ni el clic hacen nada", async (_, props) => {
