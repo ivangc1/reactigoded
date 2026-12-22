@@ -2,16 +2,22 @@
  * `igoded-reset.css` es opcional: da estilo al HTML nativo y no toca a los
  * componentes, que se ven igual con él que sin él.
  */
+import type { ComponentType } from "react";
 import { afterEach, describe, expect, it } from "vitest";
+import { composeStories } from "@storybook/react-vite";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "vitest/browser";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/floating/Menu";
+import { Sidebar, SidebarItem, SidebarNav } from "@/components/Sidebar";
 import { Slider } from "@/components/Slider";
 import { contrasteDelTexto } from "@/test/colores";
+import { conReset } from "@/test/reset";
 
 const sinTransiciones = <style>{"* { transition: none !important }"}</style>;
 
 afterEach(() => {
   delete document.documentElement.dataset["theme"];
+  conReset(true);
 });
 
 describe("con reset.css", () => {
@@ -47,4 +53,100 @@ describe("con reset.css", () => {
     expect(getComputedStyle(slider).boxShadow).toBe("none");
     expect(slider.getBoundingClientRect().height).toBe(6);
   });
+});
+
+/** Lo que el navegador le pone a un `<button>` y su clase tiene que decidir. */
+const ASPECTO = [
+  "backgroundColor",
+  "borderTopStyle",
+  "borderTopWidth",
+  "cursor",
+  "fontFamily",
+  "opacity",
+] as const;
+
+const stories = Object.values(
+  import.meta.glob<Parameters<typeof composeStories>[0]>("../components/**/*.stories.tsx", { eager: true }),
+).flatMap((modulo) => Object.values<ComponentType>(composeStories(modulo)));
+
+describe("sin reset.css", () => {
+  it.each(["en reposo", "deshabilitadas"])("las partes de todas las stories, %s, conservan su aspecto", (estado) => {
+    const cambian = new Set<string>();
+    let partes = 0;
+    for (const Story of stories) {
+      const { unmount } = render(
+        <>
+          {sinTransiciones}
+          {/* Lo pone reset.css; sin él, la página que use el DS. */}
+          <style>{"html { font-family: var(--ig-font-base) }"}</style>
+          <Story />
+        </>,
+      );
+      // El botón que abre un diálogo o un menú sin `asChild` es uno cualquiera.
+      const elementos = [
+        ...document.body.querySelectorAll('[class*="ig-"]:not([class*="ig-story"], .ig-dialog-trigger, .ig-menu-trigger)'),
+      ];
+      partes += elementos.length;
+      if (estado === "deshabilitadas") {
+        // Las estrellas de un `Rating` de solo lectura nunca se deshabilitan.
+        const controles = "button:not([aria-readonly] *), input, select, textarea";
+        for (const el of document.querySelectorAll<HTMLButtonElement>(controles)) {
+          el.disabled = true;
+          if (getComputedStyle(el).cursor !== "not-allowed") cambian.add(`${el.className} no parece deshabilitada`);
+        }
+      }
+      const aspecto = () =>
+        elementos.map((el) => {
+          const estilo = getComputedStyle(el);
+          return ASPECTO.map((propiedad) => estilo[propiedad]);
+        });
+      const con = aspecto();
+      conReset(false);
+      const sin = aspecto();
+      conReset(true);
+      elementos.forEach((el, i) => {
+        ASPECTO.forEach((propiedad, j) => {
+          if (propiedad === "fontFamily" && !el.textContent) return;
+          if (con[i]![j] !== sin[i]![j]) {
+            cambian.add(`${el.className} · ${propiedad}: ${con[i]![j]!} → ${sin[i]![j]!}`);
+          }
+        });
+      });
+      unmount();
+    }
+    expect(partes).toBeGreaterThan(1000);
+    expect([...cambian]).toEqual([]);
+  });
+});
+
+it.each([
+  ["con", true],
+  ["sin", false],
+] as const)("%s reset.css, una opción de Menu o de Sidebar es igual si es un enlace que si es un botón", (_caso, reset) => {
+  render(
+    <>
+      {sinTransiciones}
+      <Menu defaultOpen>
+        <MenuTrigger>Acciones</MenuTrigger>
+        <MenuContent aria-label="Acciones">
+          <MenuItem href="#uno">Una opción</MenuItem>
+          <MenuItem>Una opción</MenuItem>
+        </MenuContent>
+      </Menu>
+      <Sidebar>
+        <SidebarNav>
+          <SidebarItem href="#uno">Una opción</SidebarItem>
+          <SidebarItem>Una opción</SidebarItem>
+        </SidebarNav>
+      </Sidebar>
+    </>,
+  );
+  conReset(reset);
+  for (const clase of [".ig-menu-item", ".ig-sidebar-item"]) {
+    const [enlace, boton] = [...document.querySelectorAll(clase)].map((el) => {
+      const { width, height, backgroundColor, color, fontFamily, fontSize, fontWeight, textAlign } = getComputedStyle(el);
+      return { width, height, backgroundColor, color, fontFamily, fontSize, fontWeight, textAlign };
+    });
+    expect(boton, clase).toEqual(enlace);
+  }
 });

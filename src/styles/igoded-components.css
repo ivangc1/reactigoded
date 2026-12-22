@@ -5555,8 +5555,21 @@ CÓMO USAR:
   white-space: nowrap;
 }
 
+/* `reset.css` da este aspecto a cualquier botón deshabilitado, pero es opcional. */
 .ig-btn:disabled,
-.ig-btn[disabled] {
+.ig-btn[disabled],
+.ig-accordion-header:disabled,
+.ig-alert-close:disabled,
+.ig-chip:disabled,
+.ig-chip-close:disabled,
+.ig-dialog-close:disabled,
+.ig-menu-item:disabled,
+.ig-menu-trigger:disabled,
+.ig-navbar-menu-btn:disabled,
+.ig-sidebar-item:disabled,
+.ig-sidebar-toggle:disabled,
+.ig-star:disabled,
+.ig-toast-close:disabled {
   opacity: 0.5;
   cursor: not-allowed;
   pointer-events: none;
@@ -6020,7 +6033,8 @@ UI: default (usa variables de tema)
   box-shadow: var(--ig-input-ring);
 }
 
-.ig-textarea:disabled {
+.ig-textarea:disabled,
+.ig-textarea-auto:disabled {
   background-color: var(--ig-input-bg-disabled);
   color: var(--ig-input-text-disabled);
   cursor: not-allowed;
@@ -6867,6 +6881,7 @@ PARTES:
   cursor: pointer;
   opacity: 0.6;
   transition: var(--ig-transition-fast), visibility 0s;
+  font-family: inherit;
   font-size: 1.25rem;
   line-height: 1;
   color: currentColor;
@@ -7189,6 +7204,7 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
   border-radius: var(--ig-rounded-md);
   cursor: pointer;
   color: var(--ig-text-muted);
+  font-family: inherit;
   font-size: 1.25rem;
   line-height: 1;
   transition: var(--ig-transition-fast), visibility 0s;
@@ -7731,9 +7747,11 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
 .ig-tabs .ig-tabs-list .ig-tabs-trigger:is(:disabled, [aria-disabled="true"]) {
   color: var(--ig-text-disabled);
   cursor: not-allowed;
-  /* El reset aclara y encoge los botones al pasar por encima y al pulsar. */
+  /* El reset aclara y encoge los botones al pasar por encima y al pulsar, y
+     atenúa los deshabilitados. */
   filter: none;
   transform: none;
+  opacity: 1;
 }
 
 /* Y en píldoras, sin el relleno de color: el gris no se leería encima. */
@@ -8107,9 +8125,18 @@ CUÁNDO USAR:
   display: flex;
   align-items: center;
   gap: var(--ig-space-2);
+  /* Con `href` es un enlace y sin él un `<button>`, que por su cuenta mide lo que
+     su texto, lo centra y trae letra, fondo y borde del navegador. */
+  width: 100%;
   padding: var(--ig-space-2) var(--ig-space-3);
+  font-family: inherit;
   font-size: var(--ig-text-sm);
+  font-weight: inherit;
+  line-height: normal;
+  text-align: start;
   color: var(--ig-text-body);
+  background-color: transparent;
+  border: none;
   text-decoration: none;
   border-radius: var(--ig-rounded-md);
   cursor: pointer;
@@ -8279,12 +8306,14 @@ VARIANTES DE COLOR (6 colores):
   min-width: 2rem;
   height: 2rem;
   padding: 0 var(--ig-space-2);
+  font-family: inherit;
   font-size: var(--ig-text-sm);
   color: var(--ig-text-body);
   text-decoration: none;
   background-color: transparent;
   border: 1px solid var(--ig-border-subtle);
   border-radius: var(--ig-rounded-md);
+  cursor: pointer;
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
@@ -8343,6 +8372,7 @@ VARIANTES DE COLOR (6 colores):
 .ig-pagination-item:disabled,
 .ig-pagination-item.disabled {
   opacity: 0.5;
+  cursor: not-allowed;
   pointer-events: none;
 }
 
@@ -8547,6 +8577,7 @@ VARIANTES:
   border: none;
   cursor: pointer;
   color: var(--ig-text-muted);
+  font-family: inherit;
   font-size: 1.25rem;
   line-height: 1;
   opacity: 0.6;
@@ -8855,7 +8886,10 @@ CUÁNDO USAR:
 }
 
 .ig-star {
+  font-family: inherit;
   font-size: var(--ig-rating-size);
+  background: none;
+  border: none;
   /* COLOR — canal 1 (WCAG 1.4.11 AA, ≥3:1 vs --ig-bg-base con margen):
    * empty consume `--ig-text-muted` (capa semántica de foreground
    * atenuado — coincide con "estrella no seleccionada"). Pasa light
@@ -9079,6 +9113,7 @@ CUÁNDO USAR:
   align-items: center;
   gap: var(--ig-space-1);
   padding: var(--ig-chip-padding);
+  font-family: inherit;
   font-size: var(--ig-text-sm);
   font-weight: var(--ig-fw-medium);
   color: var(--ig-chip-text);
@@ -9102,6 +9137,7 @@ CUÁNDO USAR:
   border: none;
   border-radius: var(--ig-rounded-full);
   color: var(--ig-text-muted);
+  font-family: inherit;
   font-size: 1rem;
   line-height: 1;
   cursor: pointer;
@@ -9326,7 +9362,13 @@ CUÁNDO USAR:
   display: flex;
   align-items: center;
   gap: var(--ig-space-3);
+  /* Un enlace o un `<button>`, como `.ig-menu-item`. */
+  width: 100%;
   padding: var(--ig-space-2) var(--ig-space-3);
+  font: inherit;
+  text-align: start;
+  background-color: transparent;
+  border: none;
   border-radius: var(--ig-rounded-md);
   color: var(--ig-text-body);
   text-decoration: none;
@@ -9379,6 +9421,7 @@ CUÁNDO USAR:
   justify-content: center;
   width: 100%;
   padding: var(--ig-space-2);
+  font-family: inherit;
   background: none;
   border: 1px solid var(--ig-border-subtle);
   border-radius: var(--ig-rounded-md);
@@ -9538,6 +9581,7 @@ CUÁNDO USAR:
 .ig-navbar-menu-btn {
   display: none;
   padding: var(--ig-space-2);
+  font-family: inherit;
   background: none;
   border: none;
   color: var(--ig-text-body);

@@ -175,6 +175,13 @@ versionado [SemVer](https://semver.org/lang/es/).
   de `Slider` medía 18 px en vez de 6 y con el foco llevaba dos anillos. **Cambio visual:** ninguna
   regla de `reset.css` le gana ya a una clase, tampoco a las tuyas: si una clase tuya da color a un
   enlace, lo conserva con el puntero encima.
+- **Los componentes que son un `<button>` ya no necesitan `reset.css` para verse bien.** Sin él, las
+  opciones de `Menu` y de `Sidebar` y las estrellas de `Rating` salían con el fondo gris y el borde
+  del navegador; `Chip`, `Pagination` y los botones de cerrar, con su letra; y un `Chip`, una
+  cabecera de `Accordion` o una «×» deshabilitados parecían activos.
+  **Cambio visual, con y sin `reset.css`:** una opción de
+  `Menu` o de `Sidebar` se ve igual si es un enlace que si es un botón. Los botones ocupan ahora
+  todo el ancho, no solo el de su texto, y dejan la negrita; los de `Sidebar` pasan de 14 a 16 px.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 
