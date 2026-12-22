@@ -36,6 +36,7 @@ jobs:
   rehearsal:
     name: release rehearsal (npm publish --dry-run)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v7

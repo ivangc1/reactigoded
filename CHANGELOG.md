@@ -323,6 +323,8 @@ semánticamente idénticos a los de `rc.3`) e `index.js` sale del Rolldown del l
   - Los releases van de uno en uno y los que esperan no se cancelan (`concurrency` con
     `queue: max`). Dos tags seguidos del mismo canal corrían a la vez, y si el más viejo publicaba
     el último devolvía el dist-tag a su versión.
+  - Todos los jobs tienen tope de tiempo (`timeout-minutes`): 20 minutos los de `verify.yml`, 30
+    Chromatic y el ensayo, y 60 el release. Sin él, uno colgado seguía 6 horas en marcha.
   - `check-readme-version` caza una estable que se presenta como prerelease en español. En
     cualquier versión exige la línea `> **Estado**:` y que lo primero tras el marcador de versión
     sea el banner, una cita `>`. En una estable, la primera palabra del Estado es `estable`, y ni

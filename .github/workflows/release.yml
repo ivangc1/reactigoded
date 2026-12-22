@@ -69,6 +69,9 @@ jobs:
   publish:
     name: publish to npm
     runs-on: ubuntu-latest
+    # Un release colgado retendría la cola 6 horas. `verify` y las cuatro esperas
+    # del registro, de 3 minutos cada una, caben de sobra.
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v7

@@ -43,6 +43,9 @@ jobs:
     # independientemente para diagnosticar root-cause sin overlap).
     name: "unit (${{ matrix.os }}, Node ${{ matrix.node }})"
     runs-on: ${{ matrix.os }}
+    # Sin tope, GitHub deja correr un job colgado 6 horas, y su check requerido
+    # bloquea el PR mientras tanto. El más lento tarda menos de 5 minutos.
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -313,6 +316,7 @@ jobs:
   storybook:
     name: Storybook + axe (browser tests)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -360,6 +364,7 @@ jobs:
     # de este job y no como matriz: cinco builds por versión (2 positivos,
     # 2 negativos, sonda de tipos), reaprovechando la caché del bundler.
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v7
