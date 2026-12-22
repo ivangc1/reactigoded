@@ -111,6 +111,13 @@ export function Dialog({
   const setTitleIdsStable = useCallback((ids: string | null) => {
     setTitleIds(ids);
   }, []);
+  const [bodyIds, setBodyIds] = useState<readonly string[]>([]);
+  const addBody = useCallback((id: string) => {
+    setBodyIds((ids) => [...ids, id]);
+    return () => {
+      setBodyIds((ids) => ids.filter((other) => other !== id));
+    };
+  }, []);
 
   const ctx = useMemo<DialogContextValue>(
     () => ({
@@ -121,6 +128,8 @@ export function Dialog({
       setHeaderId: setHeaderIdStable,
       titleIds,
       setTitleIds: setTitleIdsStable,
+      bodyIds,
+      addBody,
     }),
     [
       openValue,
@@ -130,6 +139,8 @@ export function Dialog({
       setHeaderIdStable,
       titleIds,
       setTitleIdsStable,
+      bodyIds,
+      addBody,
     ],
   );
 

@@ -9,7 +9,7 @@
  *   • `tsc` resuelve los tipos por `dist/index.d.ts` (condición `default`),
  *     donde están los 98 exports.
  *   • El grafo RSC del build resuelve runtime por la condición `react-server`
- *     → `dist/server-safe.js`, que solo tiene 44.
+ *     → `dist/server-safe.js`, que solo tiene 43.
  *
  * Los 54 que faltan no dan error de tipos, dan error de build. Verde en el
  * editor y en `npm run typecheck`, rojo tarde — y en un consumer, "tarde"
@@ -99,7 +99,7 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 /** Pineado a propósito. Ver cabecera. */
 const NEXT_VERSION = "16.5.3";
 
-/** Export que SÍ está en `dist/server-safe.js` (44 exports). */
+/** Export que SÍ está en `dist/server-safe.js` (43 exports). */
 const SERVER_SAFE_EXPORT = "Button";
 /** Export que NO está en `dist/server-safe.js` — solo en el root (54 exports). */
 const CLIENT_ONLY_EXPORT = "Accordion";

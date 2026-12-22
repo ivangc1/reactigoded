@@ -51,7 +51,6 @@ export * from "@/components/Card/CardFooter";
 export * from "@/components/Card/CardHeader";
 export * from "@/components/Card/CardImage";
 export * from "@/components/Chip/Chip";
-export * from "@/components/Dialog/DialogBody";
 export * from "@/components/Dialog/DialogFooter";
 export * from "@/components/Divider/Divider";
 export * from "@/components/Input/ErrorText";

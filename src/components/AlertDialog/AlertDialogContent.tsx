@@ -1,26 +1,12 @@
 "use client";
 
-import {
-  Children,
-  cloneElement,
-  isValidElement,
-  useId,
-  type ReactElement,
-  type Ref,
-} from "react";
-import {
-  DialogBody,
-  DialogContent,
-  type DialogBodyProps,
-  type DialogContentProps,
-} from "@/components/Dialog";
+import type { Ref } from "react";
+import { DialogContent, type DialogContentProps } from "@/components/Dialog";
+// Deep import deliberado: ver la nota de AlertDialogClose.tsx.
+import { useDialogContextRequired } from "@/components/Dialog/DialogContext";
 
 export interface AlertDialogContentProps extends DialogContentProps {
   ref?: Ref<HTMLDialogElement> | undefined;
-}
-
-function esCuerpo(nodo: unknown): nodo is ReactElement<DialogBodyProps> {
-  return isValidElement(nodo) && nodo.type === DialogBody;
 }
 
 /**
@@ -41,11 +27,12 @@ function esCuerpo(nodo: unknown): nodo is ReactElement<DialogBodyProps> {
  *    sobreescribir pasando `closeOnBackdrop={true}` si su caso es más
  *    suave (ej. notice no destructivo).
  *
- * 3. **`aria-describedby` al mensaje.** El primer `<AlertDialogBody>` hijo
- *    directo es la descripción del alertdialog (recibe un `id` si no trae
- *    uno): el lector anuncia el mensaje junto al título al abrir, como pide
- *    el patrón APG. Un `aria-describedby` propio gana. `DialogContent` no lo
- *    hace: el cuerpo de un diálogo general puede ser un formulario entero.
+ * 3. **`aria-describedby` al mensaje.** El `<AlertDialogBody>`, vaya donde
+ *    vaya dentro del contenido, es la descripción del alertdialog (recibe un
+ *    `id` si no trae uno): el lector anuncia el mensaje junto al título al
+ *    abrir, como pide el patrón APG. Un `aria-describedby` propio gana.
+ *    `DialogContent` no lo hace: el cuerpo de un diálogo general puede ser un
+ *    formulario entero.
  *
  * `closeOnEsc` sigue `true` por defecto — ESC es ergonómico universal
  * y los SR lo anuncian como cancel implícito; no contraviene el
@@ -85,18 +72,12 @@ export function AlertDialogContent({
   closeOnBackdrop = false,
   role = "alertdialog",
   ref,
-  children,
   "aria-describedby": describedByProp,
   ...rest
 }: AlertDialogContentProps) {
-  const cuerpoId = useId();
-  const hijos = Children.toArray(children);
-  const cuerpo = describedByProp === undefined ? hijos.find(esCuerpo) : undefined;
-  const contenido =
-    cuerpo && cuerpo.props.id === undefined
-      ? hijos.map((h) => (h === cuerpo ? cloneElement(cuerpo, { id: cuerpoId }) : h))
-      : hijos;
-  const describedBy = describedByProp ?? (cuerpo ? (cuerpo.props.id ?? cuerpoId) : undefined);
+  const { bodyIds } = useDialogContextRequired();
+  const describedBy =
+    describedByProp ?? (bodyIds.length > 0 ? bodyIds.join(" ") : undefined);
 
   // `exactOptionalPropertyTypes`: spreadeamos `ref` y `aria-describedby`
   // solo si están definidos para no pasar `undefined` a props que el target
@@ -108,8 +89,6 @@ export function AlertDialogContent({
       role={role}
       {...(describedBy !== undefined ? { "aria-describedby": describedBy } : {})}
       {...(ref ? { ref } : {})}
-    >
-      {contenido}
-    </DialogContent>
+    />
   );
 }

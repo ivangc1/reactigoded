@@ -35,7 +35,6 @@ import {
   CardHeader,
   CardImage,
   Chip,
-  DialogBody,
   DialogFooter,
   Divider,
   ErrorText,
@@ -79,7 +78,6 @@ export function ServerPage(): React.ReactElement {
       <CardFooter>Footer</CardFooter>
       <CardImage src="/x.png" alt="" />
       <Chip>tag</Chip>
-      <DialogBody>Body</DialogBody>
       <DialogFooter>Footer</DialogFooter>
       <Divider />
       <ErrorText id="err">Bad</ErrorText>

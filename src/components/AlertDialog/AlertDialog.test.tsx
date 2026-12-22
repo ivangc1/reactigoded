@@ -254,7 +254,74 @@ describe("AlertDialog: descripción accesible desde AlertDialogBody", () => {
       </AlertDialog>,
     );
     expect(screen.getByRole("alertdialog")).toHaveAttribute("aria-describedby", "otra-cosa");
-    expect(screen.getByText("Mensaje")).not.toHaveAttribute("id");
+  });
+
+  it("lo encuentra aunque vaya dentro de un componente propio", () => {
+    function Mensaje() {
+      return (
+        <div>
+          <AlertDialogBody>Se cerrará la sesión.</AlertDialogBody>
+        </div>
+      );
+    }
+    render(
+      <AlertDialog defaultOpen>
+        <AlertDialogContent>
+          <Mensaje />
+        </AlertDialogContent>
+      </AlertDialog>,
+    );
+    expect(screen.getByRole("alertdialog")).toHaveAccessibleDescription("Se cerrará la sesión.");
+  });
+
+  it("deja de describirlo cuando se quita", () => {
+    const Aviso = ({ conMensaje }: { conMensaje: boolean }) => (
+      <AlertDialog defaultOpen>
+        <AlertDialogContent>
+          {conMensaje && <AlertDialogBody>Mensaje</AlertDialogBody>}
+        </AlertDialogContent>
+      </AlertDialog>
+    );
+    const { rerender } = render(<Aviso conMensaje />);
+    expect(screen.getByRole("alertdialog")).toHaveAccessibleDescription("Mensaje");
+    rerender(<Aviso conMensaje={false} />);
+    expect(screen.getByRole("alertdialog")).not.toHaveAttribute("aria-describedby");
+  });
+
+  it("el cuerpo de un diálogo que está dentro no cuenta", () => {
+    render(
+      <AlertDialog defaultOpen>
+        <AlertDialogContent data-testid="fuera">
+          <AlertDialogBody>El de fuera</AlertDialogBody>
+          <AlertDialog>
+            <AlertDialogContent>
+              <AlertDialogBody>El de dentro</AlertDialogBody>
+            </AlertDialogContent>
+          </AlertDialog>
+        </AlertDialogContent>
+      </AlertDialog>,
+    );
+    expect(screen.getByTestId("fuera")).toHaveAccessibleDescription("El de fuera");
+  });
+
+  it("al abrirse ya tiene nombre y descripción", () => {
+    const alAbrir: (string | null)[] = [];
+    const showModal = vi
+      .spyOn(HTMLDialogElement.prototype, "showModal")
+      .mockImplementation(function (this: HTMLDialogElement) {
+        alAbrir.push(this.getAttribute("aria-labelledby"), this.getAttribute("aria-describedby"));
+        this.setAttribute("open", "");
+      });
+    render(
+      <AlertDialog defaultOpen>
+        <AlertDialogContent>
+          <AlertDialogHeader id="titulo">Título</AlertDialogHeader>
+          <AlertDialogBody id="mensaje">Mensaje</AlertDialogBody>
+        </AlertDialogContent>
+      </AlertDialog>,
+    );
+    expect(alAbrir).toEqual(["titulo", "mensaje"]);
+    showModal.mockRestore();
   });
 
   it("sin AlertDialogBody no hay aria-describedby", () => {

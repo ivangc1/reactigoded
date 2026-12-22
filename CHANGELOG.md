@@ -252,6 +252,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   ejemplo de `AlertDialogContent` ponía los botones del pie sin `asChild`, con lo que salían como
   una «×» de 32 px. `field-sizing`, de lo que depende `Textarea auto`, está en Safari desde la 26.2
   y en Firefox desde la 152: el README decía Safari 17.4 y que en Firefox aún no.
+- **`AlertDialogContent` encuentra su `AlertDialogBody` esté donde esté**, también dentro de un
+  componente propio, y lo usa de descripción. Antes solo miraba entre sus hijos directos y el lector
+  de pantalla no leía el mensaje. El nombre y la descripción están ya puestos cuando el diálogo se abre.
 
 ### Eliminado
 

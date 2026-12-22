@@ -537,14 +537,14 @@ en [`docs/decisions/D11-hooks-disposition.md`](docs/decisions/D11-hooks-disposit
 - `Tooltip` inyecta `aria-describedby` en el child y un `<span role="tooltip">`
   sr-only para lectores de pantalla.
 
-### React Server Components: 44 de los 98 exports
+### React Server Components: 43 de los 98 exports
 
 Si tu app usa **Server Components** (Next.js App Router, Astro server islands, Remix), esto es lo
 primero que necesitas saber, y hasta 1.0.0 no estaba escrito en ninguna parte.
 
 El paquete declara la condición `react-server` en su `exports`. Cuando el bundler resuelve un
 import **desde un Server Component**, no te da el barrel completo: te da el subconjunto
-server-safe. Son **44 exports de los 98**. Los otros 54 —`Dialog`, `Menu`, `Tooltip`, `Toast`,
+server-safe. Son **43 exports de los 98**. Los otros 55 —`Dialog`, `Menu`, `Tooltip`, `Toast`,
 `Accordion`, `Tabs`, `Switch`, `ThemeToggle`…— no existen en ese grafo.
 
 ```tsx

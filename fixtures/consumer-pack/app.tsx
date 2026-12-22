@@ -11,7 +11,7 @@
  * Cobertura:
  *   - Root barrel: 5 componentes + 3 types (cubre primitives + compound
  *     surface + hook + cn utility).
- *   - Subpath `/server-safe`: **superficie COMPLETA** — los 44 value-exports
+ *   - Subpath `/server-safe`: **superficie COMPLETA** — los 43 value-exports
  *     importados POR NOMBRE desde el tarball (era 2/44). Un re-export caído,
  *     un exports-map a un `.d.ts` incompleto, o un `.d.ts` per-componente
  *     irresoluble (import relativo/`@/` roto, contradicción `stripInternal`)
@@ -42,7 +42,7 @@ import {
   type ButtonProps,
   type TooltipProps,
 } from "reactigoded";
-// #24 — FREEZE de la superficie server-safe: los 44 value-exports que
+// #24 — FREEZE de la superficie server-safe: los 43 value-exports que
 // `./server-safe` publica se importan POR NOMBRE desde el tarball. Si el
 // barrel cae un re-export, el exports-map apunta a un `.d.ts` incompleto, o
 // un `.d.ts` per-componente no resuelve → error de tipos AQUÍ (TS2305/TS2339),
@@ -60,7 +60,6 @@ import {
   CardHeader,
   CardImage,
   Chip,
-  DialogBody,
   DialogFooter,
   Divider,
   ErrorText,
@@ -97,12 +96,12 @@ import {
 } from "reactigoded/server-safe";
 import { cn as cnSubpath } from "reactigoded/cn";
 
-// Referencia a los 44 → fuerza a tsc a resolver el nombre de cada uno. Si
+// Referencia a los 43 → fuerza a tsc a resolver el nombre de cada uno. Si
 // alguno falta en el subpath publicado, el gate FALLA (a diferencia del
 // namespace+satisfies, que pasaba con la API incompleta).
 const _serverSafeFrozen = [
   AvatarGroup, Badge, BreadcrumbItem, ServerButton, CardBody, CardDivider,
-  CardFooter, CardHeader, CardImage, Chip, DialogBody, DialogFooter, Divider,
+  CardFooter, CardHeader, CardImage, Chip, DialogFooter, Divider,
   ErrorText, Helper, IconButton, InputAddon, InputGroup, Label, NavbarActions,
   NavbarLink, NavbarLogo, NavbarMenuButton, Progress, Radio, SidebarDivider,
   SidebarFooter, SidebarHeader, SidebarSection, Skeleton, SkeletonContainer,

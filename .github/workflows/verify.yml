@@ -350,7 +350,7 @@ jobs:
     #
     # Cierra A-RSC-01, que ninguna fixture de tipos puede cazar: `tsc` resuelve
     # por `dist/index.d.ts` (98 exports) mientras el grafo RSC resuelve por la
-    # condición `react-server` → `dist/server-safe.js` (44). Los 54 que faltan
+    # condición `react-server` → `dist/server-safe.js` (43). Los 55 que faltan
     # no dan error de tipos, dan error de build.
     #
     # ⚠️ Es check REQUERIDO: el `name:` de arriba está en
