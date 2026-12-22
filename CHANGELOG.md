@@ -15,6 +15,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   que lleve dentro, sin escribir ids; un `aria-label` o `aria-labelledby` tuyo tiene prioridad. Mete
   en uno cada conjunto de opciones excluyentes (`MenuItem` con `active`), como piden ARIA y el
   patrón APG. Una `MenuLabel` fuera de un grupo sale como antes.
+- **`headingLevel` en `Accordion`**: el nivel del encabezado que envuelve cada cabecera, de 1 a 6 (3
+  por defecto). Con `null` no hay encabezado: dentro de una navegación, o si ya lo pones tú.
 
 ### Cambiado
 
@@ -27,6 +29,14 @@ versionado [SemVer](https://semver.org/lang/es/).
   `href`. Afecta a tests con `toBeDisabled()` y a CSS con `:disabled` sobre un item. Tus otros
   manejadores (`onKeyDown`, `onPointerDown`, `onDoubleClick`…) sí se ejecutan ahora: con el
   `disabled` nativo no llegaban.
+- **Las cabeceras de `Accordion` son encabezados.** El botón de cada una va dentro de un `<h3>`,
+  como pide el APG, para que el acordeón salga al recorrer la página por encabezados con un lector
+  de pantalla. El aspecto no cambia. **Si ya envolvías `AccordionHeader` en tu propio encabezado,
+  quítalo o pasa `headingLevel={null}`**: uno dentro de otro es HTML no válido y, si la página viene
+  del servidor, React falla al hidratarla.
+  **Contrato DOM/ARIA:** `<h3 class="ig-accordion-heading">` entre `.ig-accordion-item` y
+  `.ig-accordion-header`; `ref`, `className` y las demás props siguen yendo al botón. El selector
+  `.ig-accordion-item > .ig-accordion-header` deja de casar.
 
 ### Corregido
 

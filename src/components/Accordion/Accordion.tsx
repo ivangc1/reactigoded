@@ -40,10 +40,17 @@ type MultipleProps = {
   collapsible?: never;
 };
 
-export type AccordionProps = (SingleProps | MultipleProps) &
-  Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange"> & {
-    ref?: Ref<HTMLDivElement> | undefined;
-  };
+type BaseProps = Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange"> & {
+  /**
+   * Nivel del encabezado que envuelve cada cabecera: `3` por defecto. Elige el
+   * que siga al título que tienen encima. `null` no pone encabezado: dentro de
+   * una navegación, o si ya envuelves tú la cabecera en uno.
+   */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6 | null | undefined;
+  ref?: Ref<HTMLDivElement> | undefined;
+};
+
+export type AccordionProps = (SingleProps | MultipleProps) & BaseProps;
 
 /**
  * Accordion — secciones colapsables.
@@ -53,6 +60,9 @@ export type AccordionProps = (SingleProps | MultipleProps) &
  * permite cerrarlo. Modo `"multiple"`: cualquier número.
  *
  * Soporta controlled (`value`+`onValueChange`) y uncontrolled (`defaultValue`).
+ *
+ * Cada cabecera es un encabezado (`<h3>`, o el nivel de `headingLevel`), que es
+ * como se recorre la página con un lector de pantalla.
  *
  * @example
  * <Accordion type="single" defaultValue="a" collapsible>
@@ -72,15 +82,12 @@ export function Accordion(props: AccordionProps) {
   return <AccordionSingle {...rest} baseId={baseId} />;
 }
 
-type BaseProps = Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange"> & {
-  ref?: Ref<HTMLDivElement> | undefined;
-};
-
 function AccordionSingle({
   value: valueProp,
   defaultValue = null,
   onValueChange,
   collapsible = false,
+  headingLevel = 3,
   className,
   children,
   baseId,
@@ -106,8 +113,8 @@ function AccordionSingle({
   );
 
   const ctx = useMemo(
-    () => ({ isOpen, collapsible, toggle, baseId }),
-    [isOpen, collapsible, toggle, baseId],
+    () => ({ isOpen, collapsible, toggle, headingLevel, baseId }),
+    [isOpen, collapsible, toggle, headingLevel, baseId],
   );
 
   return (
@@ -123,6 +130,7 @@ function AccordionMultiple({
   value: valueProp,
   defaultValue = [],
   onValueChange,
+  headingLevel = 3,
   className,
   children,
   baseId,
@@ -148,8 +156,8 @@ function AccordionMultiple({
   );
 
   const ctx = useMemo(
-    () => ({ isOpen, collapsible: true, toggle, baseId }),
-    [isOpen, toggle, baseId],
+    () => ({ isOpen, collapsible: true, toggle, headingLevel, baseId }),
+    [isOpen, toggle, headingLevel, baseId],
   );
 
   return (

@@ -9,6 +9,8 @@ export interface AccordionContextValue {
   collapsible: boolean;
   /** Alterna el item con ese `value` respetando el modo (single/multiple). */
   toggle: (value: string) => void;
+  /** Nivel del encabezado que envuelve cada cabecera; `null`, sin él. */
+  headingLevel: 1 | 2 | 3 | 4 | 5 | 6 | null;
   /** Prefijo único para generar `id` de header/content por item. */
   baseId: string;
 }
@@ -19,9 +21,10 @@ export const AccordionContext = createContext<AccordionContextValue | null>(
 
 /**
  * Hook que expone el contexto de un `<Accordion>` (isOpen, collapsible,
- * toggle, baseId). Lo usan internamente `AccordionItem`, `AccordionHeader` y
- * `AccordionContent`. También útil para consumers que quieran inspeccionar
- * el estado del accordion (por ejemplo, mostrar "X de Y items abiertos").
+ * toggle, headingLevel, baseId). Lo usan internamente `AccordionItem`,
+ * `AccordionHeader` y `AccordionContent`. También útil para consumers que
+ * quieran inspeccionar el estado del accordion (por ejemplo, mostrar "X de Y
+ * items abiertos").
  *
  * @example
  * function OpenCounter({ values }: { values: string[] }) {
@@ -68,7 +71,7 @@ export const AccordionItemContext =
  * function CustomHeader({ children }: { children: ReactNode }) {
  *   const { open, toggle, headerId, contentId } = useAccordionItem();
  *   return (
- *     <h3>
+ *     <h3 className="ig-accordion-heading">
  *       <button id={headerId} aria-expanded={open} aria-controls={contentId} onClick={toggle}>
  *         {children} {open ? "▾" : "▸"}
  *       </button>

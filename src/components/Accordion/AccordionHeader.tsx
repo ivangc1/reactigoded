@@ -33,8 +33,10 @@ export interface AccordionHeaderProps
  * Home/End van a extremos. Los items con `disabled` se saltan.
  *
  * Renderiza un `<button>` con `aria-expanded` y `aria-controls` apuntando al
- * panel asociado. La cabecera abierta que no se puede cerrar (`single` sin
- * `collapsible`) lleva `aria-disabled="true"` y sigue recibiendo el foco.
+ * panel asociado, dentro de un encabezado (`headingLevel` de `Accordion`); el
+ * `ref` y las props van al botón. La cabecera abierta que no se puede cerrar
+ * (`single` sin `collapsible`) lleva `aria-disabled="true"` y sigue recibiendo
+ * el foco.
  */
 export function AccordionHeader({
   className,
@@ -48,7 +50,7 @@ export function AccordionHeader({
   ref,
   ...rest
 }: AccordionHeaderProps) {
-  const { collapsible } = useAccordion();
+  const { collapsible, headingLevel } = useAccordion();
   const { open, toggle, headerId, contentId } = useAccordionItem();
   const locked = open && !collapsible;
   const internalRef = useRef<HTMLButtonElement | null>(null);
@@ -103,7 +105,7 @@ export function AccordionHeader({
     headers[nextIndex]?.focus();
   };
 
-  return (
+  const button = (
     <button
       {...rest}
       ref={setRef}
@@ -125,4 +127,7 @@ export function AccordionHeader({
       )}
     </button>
   );
+  if (headingLevel === null) return button;
+  const Heading = `h${String(headingLevel)}` as `h${typeof headingLevel}`;
+  return <Heading className="ig-accordion-heading">{button}</Heading>;
 }

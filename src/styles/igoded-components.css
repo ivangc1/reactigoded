@@ -8055,19 +8055,23 @@ QUÉ ES: Secciones colapsables de contenido (FAQs, menús plegables).
 ESTRUCTURA:
 <div class="ig-accordion">
   <div class="ig-accordion-item">
-    <button class="ig-accordion-header">
-      <span>Pregunta 1</span>
-      <span class="ig-accordion-icon">▼</span>
-    </button>
+    <h3 class="ig-accordion-heading">
+      <button class="ig-accordion-header">
+        <span>Pregunta 1</span>
+        <span class="ig-accordion-icon">▼</span>
+      </button>
+    </h3>
     <div class="ig-accordion-content">
       Respuesta 1
     </div>
   </div>
   <div class="ig-accordion-item ig-accordion-item-open">
-    <button class="ig-accordion-header">
-      <span>Pregunta 2</span>
-      <span class="ig-accordion-icon">▼</span>
-    </button>
+    <h3 class="ig-accordion-heading">
+      <button class="ig-accordion-header">
+        <span>Pregunta 2</span>
+        <span class="ig-accordion-icon">▼</span>
+      </button>
+    </h3>
     <div class="ig-accordion-content">
       Respuesta 2 (abierta por defecto)
     </div>
@@ -8090,6 +8094,13 @@ NOTA: Necesitas JS para abrir/cerrar items (togglear ig-accordion-item-open).
 
 .ig-accordion-item:last-child {
   border-bottom: none;
+}
+
+/* Es encabezado solo para el lector de pantalla: el aspecto lo pone el botón. */
+.ig-accordion-heading {
+  width: 100%;
+  margin: 0;
+  font: inherit;
 }
 
 .ig-accordion-header {

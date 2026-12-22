@@ -2,10 +2,11 @@
  * Accordion con teclado y puntero reales, su CSS y el árbol de accesibilidad de
  * Chromium.
  */
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "vitest/browser";
 import { arbolDe } from "@/test/accesibilidad";
+import { conReset } from "@/test/reset";
 import {
   Accordion,
   AccordionContent,
@@ -57,6 +58,76 @@ describe("Accordion: la cabecera abierta que no se puede cerrar", () => {
     expect(boton("Envío")).toHaveFocus();
     await userEvent.keyboard("{End}{Home}");
     expect(boton("Envío")).toHaveFocus();
+  });
+});
+
+describe("Accordion: las cabeceras son encabezados", () => {
+  afterEach(() => {
+    conReset(true);
+  });
+
+  it("el lector de pantalla recibe un encabezado de su nivel con el botón dentro", async () => {
+    render(<Preguntas headingLevel={2} />);
+    expect(await arbolDe(screen.getByRole("heading", { name: "Pago" }))).toEqual([
+      'heading "Pago" level=2',
+      'button "Pago" focusable',
+    ]);
+  });
+
+  /** Sitio, tamaño y letra de cada cabecera y de cada panel abierto. */
+  function aspecto(testId: string) {
+    const raiz = screen.getByTestId(testId);
+    const { x, y } = raiz.getBoundingClientRect();
+    return [raiz, ...raiz.querySelectorAll(".ig-accordion-header, .ig-accordion-content")].map(
+      (el) => {
+        const caja = el.getBoundingClientRect();
+        const { font, letterSpacing, color, textAlign } = getComputedStyle(el);
+        return {
+          caja: [caja.x - x, caja.y - y, caja.width, caja.height],
+          letra: [font, letterSpacing, color, textAlign],
+        };
+      },
+    );
+  }
+
+  it.each([
+    ["con reset.css", true, ""],
+    ["sin reset.css", false, ""],
+    [
+      "con el reset de Bootstrap, donde el botón hereda la letra",
+      false,
+      "h1, h3, h6 { font-weight: 500; line-height: 1.2 } button { font: inherit }",
+    ],
+  ])("el encabezado no cambia el aspecto en nada, %s", (_, reset, otroReset) => {
+    conReset(reset);
+    render(
+      <>
+        <style>{otroReset}</style>
+        <Preguntas data-testid="suelto" headingLevel={null} defaultValue="Pago" />
+        <Preguntas data-testid="h1" headingLevel={1} defaultValue="Pago" />
+        <Preguntas data-testid="h3" defaultValue="Pago" />
+        <Preguntas data-testid="h6" headingLevel={6} defaultValue="Pago" />
+      </>,
+    );
+    expect(aspecto("suelto")).toHaveLength(5);
+    for (const nivel of ["h1", "h3", "h6"]) expect(aspecto(nivel)).toEqual(aspecto("suelto"));
+  });
+
+  it("tampoco si el item es una fila flex del consumer: el botón la sigue llenando", () => {
+    const fila = { style: { display: "flex", width: 400 } };
+    render(
+      <>
+        {([null, 3] as const).map((nivel) => (
+          <Accordion key={nivel} headingLevel={nivel}>
+            <AccordionItem value="Uno" {...fila}>
+              <AccordionHeader>Uno</AccordionHeader>
+            </AccordionItem>
+          </Accordion>
+        ))}
+      </>,
+    );
+    const anchos = screen.getAllByRole("button").map((b) => b.getBoundingClientRect().width);
+    expect(anchos).toEqual([400, 400]);
   });
 });
 

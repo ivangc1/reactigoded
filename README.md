@@ -358,7 +358,7 @@ tablas detalladas y ejemplos HTML por los 32 componentes](https://igoded.es/?pat
 
 | Componente              | Clase base                | Modifiers principales                                                                  |
 |-------------------------|---------------------------|----------------------------------------------------------------------------------------|
-| `Accordion`             | `.ig-accordion`           | `-item`, `-item-open`, `-header`, `-content`, `-icon`                                  |
+| `Accordion`             | `.ig-accordion`           | `-item`, `-item-open`, `-heading`, `-header`, `-content`, `-icon`                      |
 | `Alert`                 | `.ig-alert`               | variants `-brand`/`-secondary`/`-success`/`-warning`/`-danger`/`-info`/`-neutral`, `-title`, `-description`, `-icon`, `-close` |
 | `Avatar` / `AvatarGroup`| `.ig-avatar`              | sizes `-xs`…`-xl`, `-square`, `-group`, `-status-online`/`-busy`/`-away`/`-offline`     |
 | `Badge`                 | `.ig-badge`               | variants color, sizes, `-pill`, `-dot`                                                  |

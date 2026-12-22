@@ -15,14 +15,14 @@
  * ─── Por qué sobre la EMISIÓN JS y no sobre el CSS ──────────────────────
  * La tentación es comprobar las clases del CSS shippeado. No se puede, y no
  * es opinión — está medido:
- *   • `dist/styles/**` declara ~2.600 clases `ig-*`; congeladas hay 336.
+ *   • `dist/styles/**` declara ~2.600 clases `ig-*`; congeladas hay ~340.
  *   • La exclusión de la capa utility que documenta `CSSAPI.mdx` es una lista
  *     ABIERTA (acaba en «…»), no un predicado: aplicándola al literal quedan
  *     ~1.800 clases sin cubrir, con familias enteras sin enumerar
  *     (`ig-w-*`, `ig-p-*`, `ig-rounded-*`, `ig-grid-*`…).
  *   • Y no hay discriminador estructural: **0** `@layer` en el CSS emitido, y
  *     1.696 de esas ~1.800 conviven con las congeladas en el mismo fichero.
- *     «Tener variante de estado» tampoco separa: 62 de las 336 congeladas la
+ *     «Tener variante de estado» tampoco separa: 62 de las congeladas la
  *     tienen.
  * Formularlo sobre el CSS obligaría a curar ~1.800 nombres para nada. El
  * espacio DECIDIBLE es el de emisión: lo que el JS del DS pone en un

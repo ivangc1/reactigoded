@@ -15,7 +15,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Secciones colapsables compuestas: `Accordion` + `AccordionItem` + `AccordionHeader` + `AccordionContent`. Modo `single` (uno abierto, opcionalmente `collapsible`; si no lo es, la cabecera abierta lleva `aria-disabled`) o `multiple`. Headers con `aria-expanded`/`aria-controls`, panels con `role=\"region\"`. Keyboard nav: ↑/↓ ciclan entre headers, Home/End extremos; items `disabled` se saltan.",
+          "Secciones colapsables compuestas: `Accordion` + `AccordionItem` + `AccordionHeader` + `AccordionContent`. Modo `single` (uno abierto, opcionalmente `collapsible`; si no lo es, la cabecera abierta lleva `aria-disabled`) o `multiple`. Cada cabecera es un encabezado (`<h3>`; `headingLevel` cambia el nivel o, con `null`, lo quita) con un botón dentro. Headers con `aria-expanded`/`aria-controls`, panels con `role=\"region\"`. Keyboard nav: ↑/↓ ciclan entre headers, Home/End extremos; items `disabled` se saltan.",
       },
     },
   },
@@ -30,6 +30,7 @@ const meta = {
         'Modo: `"single"` (por defecto), solo un item abierto a la vez; `"multiple"`, cualquier número de items abiertos.',
     },
     collapsible: { control: "boolean" },
+    headingLevel: { control: "select", options: [1, 2, 3, 4, 5, 6, null] },
     value: {
       description:
         'Item(s) abierto(s) (modo controlado): `string | null` con `type="single"`, `string[]` con `type="multiple"`.',

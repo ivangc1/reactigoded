@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
-import { useState } from "react";
-import { render, screen } from "@testing-library/react";
+import { createRef, useState } from "react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   Accordion,
@@ -356,6 +356,62 @@ describe("AccordionHeader: aria-disabled", () => {
     expect(boton("A")).toHaveAttribute("aria-disabled", "true");
     expect(boton("B")).toHaveAttribute("aria-disabled", "true");
   });
+});
+
+describe("Accordion: headingLevel", () => {
+  const encabezados = () => screen.queryAllByRole("heading").map((h) => h.tagName);
+
+  it("por defecto, cada cabecera es un <h3> con el botón como único contenido", () => {
+    render(basicAccordion({ testId: "acc" }));
+    expect(encabezados()).toEqual(["H3", "H3", "H3"]);
+    for (const h of screen.getAllByRole("heading")) {
+      expect(h).toHaveClass("ig-accordion-heading", { exact: true });
+      expect(h.childNodes).toHaveLength(1);
+      expect(h.firstChild).toBe(within(h).getByRole("button"));
+    }
+  });
+
+  it("vale para todo el acordeón, y null deja el botón suelto", () => {
+    const acordeon = (props: AccordionProps) => (
+      <Accordion {...props}>
+        <AccordionItem value="a">
+          <AccordionHeader>A</AccordionHeader>
+        </AccordionItem>
+        <AccordionItem value="b">
+          <AccordionHeader>B</AccordionHeader>
+        </AccordionItem>
+      </Accordion>
+    );
+    const { rerender } = render(acordeon({ headingLevel: 2 }));
+    expect(encabezados()).toEqual(["H2", "H2"]);
+    rerender(acordeon({ headingLevel: 6, type: "multiple" }));
+    expect(encabezados()).toEqual(["H6", "H6"]);
+    rerender(acordeon({ headingLevel: null }));
+    expect(encabezados()).toEqual([]);
+    expect(screen.getByRole("button", { name: "A" }).parentElement).toHaveClass(
+      "ig-accordion-item",
+    );
+  });
+
+  it.each([3, null] as const)(
+    "con headingLevel=%s, ref, className y el resto de props van al botón",
+    (headingLevel) => {
+      const ref = createRef<HTMLButtonElement>();
+      render(
+        <Accordion headingLevel={headingLevel}>
+          <AccordionItem value="a">
+            <AccordionHeader ref={ref} className="mia" data-testid="cabecera">
+              A
+            </AccordionHeader>
+          </AccordionItem>
+        </Accordion>,
+      );
+      const boton = screen.getByRole("button", { name: "A" });
+      expect(ref.current).toBe(boton);
+      expect(boton).toHaveClass("ig-accordion-header", "mia");
+      expect(screen.getByTestId("cabecera")).toBe(boton);
+    },
+  );
 });
 
 describe("useAccordion fuera de provider", () => {
