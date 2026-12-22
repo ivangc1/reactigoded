@@ -227,6 +227,29 @@ describe("ToastProvider — cola y portal", () => {
   });
 });
 
+describe("ToastProvider — closeLabel (D12 i18n)", () => {
+  function Lanzar() {
+    const { toast } = useToast();
+    return <button onClick={() => toast({ title: "Aviso" })}>lanzar</button>;
+  }
+
+  it("es el nombre del botón de todos sus toasts, y cambia en los que ya están", () => {
+    const app = (closeLabel?: string) => (
+      <ToastProvider closeLabel={closeLabel}>
+        <Lanzar />
+      </ToastProvider>
+    );
+    const { rerender } = render(app("Close"));
+    fireEvent.click(screen.getByRole("button", { name: "lanzar" }));
+    fireEvent.click(screen.getByRole("button", { name: "lanzar" }));
+    expect(screen.getAllByRole("button", { name: "Close" })).toHaveLength(2);
+    rerender(app("Fermer"));
+    expect(screen.getAllByRole("button", { name: "Fermer" })).toHaveLength(2);
+    rerender(app());
+    expect(screen.getAllByRole("button", { name: "Cerrar" })).toHaveLength(2);
+  });
+});
+
 describe("ToastProvider — quién anuncia los toasts", () => {
   function Lanzar({ variant }: { variant?: ToastVariant | undefined }) {
     const { toast } = useToast();

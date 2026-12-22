@@ -34,6 +34,7 @@ Si no, defaults ES permanentes. El cambio, si llega, es additive (los overrides 
 | Stepper (grupo) | `"Progreso"` | `aria-label` (HTML std, prop renombrada internamente a `ariaLabelOverride`) | ✅ OK |
 | Stepper (por paso, modo interactive) | `"Paso N"`, `"Paso N: etiqueta"`, con `", completado"` en los anteriores al activo | `getStepLabel` | ✅ OK (2026-12-21) |
 | Toast | `"Cerrar"` (botón close) | `closeLabel` | ✅ OK |
+| ToastProvider (en todos sus toasts) | `"Cerrar"` (botón close) | `closeLabel` | ✅ OK (2026-12-22) |
 | Avatar (status) | `"en línea"` / `"sin conexión"` / `"ocupado"` / `"ausente"` | `statusLabel` | ✅ OK |
 | SkeletonContainer | `"Cargando contenido…"` | `label` | ✅ OK |
 | Rating (grupo) | `"Puntuación"` | `aria-label` (HTML std, prop renombrada internamente a `ariaLabelOverride`) | ✅ OK |

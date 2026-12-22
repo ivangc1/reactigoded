@@ -109,6 +109,8 @@ export interface ToastProviderProps {
    * fusionan retroactivamente si `dedupeBy` cambia.
    */
   dedupeBy?: ((toast: ToastOptions) => string) | undefined;
+  /** Texto a11y para el botón de cerrar de sus toasts. Por defecto `"Cerrar"`. */
+  closeLabel?: string | undefined;
   children?: ReactNode | undefined;
 }
 
@@ -209,6 +211,7 @@ export function ToastProvider({
   container,
   maxToasts,
   dedupeBy,
+  closeLabel,
   children,
 }: ToastProviderProps) {
   const [toasts, setToasts] = useState<ToastEntry[]>([]);
@@ -378,6 +381,7 @@ export function ToastProvider({
             {...(t.message !== undefined ? { message: t.message } : {})}
             {...(t.icon !== undefined ? { icon: t.icon } : {})}
             dismissible={t.dismissible ?? true}
+            closeLabel={closeLabel}
             onClose={() => { dismiss(t.id); }}
             onPointerEnter={() => { setHoveredId(t.id); }}
             onPointerLeave={() => { setHoveredId(null); }}

@@ -7,6 +7,11 @@ versionado [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Añadido
+
+- **`closeLabel` en `ToastProvider`**: el nombre accesible del botón de cerrar de todos sus toasts,
+  para otros idiomas. Sin la prop sigue siendo «Cerrar».
+
 ### Corregido
 
 - **`ThemeToggle` no se enteraba de los cambios de `useTheme`.** Con los dos en la página,
