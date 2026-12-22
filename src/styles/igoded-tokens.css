@@ -1176,9 +1176,15 @@ CUÁNDO USAR:
   --ig-glow-danger-sm: var(--ig-glow-malum-sm);
   --ig-glow-danger: var(--ig-glow-malum);
   --ig-glow-danger-lg: var(--ig-glow-malum-lg);
-  --ig-glow-info-sm: var(--ig-glow-axis-sm);
-  --ig-glow-info: var(--ig-glow-axis);
-  --ig-glow-info-lg: var(--ig-glow-axis-lg);
+  --ig-glow-info-sm:
+    0 0 10px color-mix(in srgb, var(--ig-kobalium) 30%, transparent),
+    0 0 20px color-mix(in srgb, var(--ig-kobalium) 15%, transparent);
+  --ig-glow-info:
+    0 0 20px color-mix(in srgb, var(--ig-kobalium) 40%, transparent),
+    0 0 40px color-mix(in srgb, var(--ig-kobalium) 20%, transparent);
+  --ig-glow-info-lg:
+    0 0 30px color-mix(in srgb, var(--ig-kobalium) 60%, transparent),
+    0 0 60px color-mix(in srgb, var(--ig-kobalium) 30%, transparent);
 
   /* Aliases adicionales para brand y secondary */
   --ig-glow-brand-sm: var(--ig-glow-vitreus-sm);
@@ -1248,7 +1254,7 @@ CUÁNDO USAR:
   --ig-glass-success: var(--ig-glass-laurus);
   --ig-glass-warning: var(--ig-glass-rutilus);
   --ig-glass-danger: var(--ig-glass-malum);
-  --ig-glass-info: var(--ig-glass-axis);
+  --ig-glass-info: color-mix(in srgb, var(--ig-kobalium) 15%, transparent);
 
   /* Glass adaptativo - modo oscuro */
   --ig-glass-bg: var(--ig-glass-dark);
@@ -1404,7 +1410,7 @@ CUÁNDO USAR:
   --ig-gradient-success: var(--ig-gradient-laurus);
   --ig-gradient-warning: var(--ig-gradient-rutilus);
   --ig-gradient-danger: var(--ig-gradient-malum);
-  --ig-gradient-info: var(--ig-gradient-axis);
+  --ig-gradient-info: linear-gradient(135deg, var(--ig-kobalium), color-mix(in srgb, var(--ig-kobalium) 30%, transparent));
 }
 
 /* Links - modo oscuro por defecto */
@@ -2061,7 +2067,7 @@ CÓMO USAR:
 .ig-caret-success { caret-color: var(--ig-laurus); }
 .ig-caret-warning { caret-color: var(--ig-rutilus); }
 .ig-caret-danger { caret-color: var(--ig-malum); }
-.ig-caret-info { caret-color: var(--ig-axis); }
+.ig-caret-info { caret-color: var(--ig-kobalium); }
 .ig-caret-white { caret-color: #ffffff; }
 .ig-caret-black { caret-color: #000000; }
 
@@ -2101,7 +2107,7 @@ En navegadores antiguos, simplemente se ignora y usa el color por defecto.
 .ig-accent-success { accent-color: var(--ig-laurus); }
 .ig-accent-warning { accent-color: var(--ig-rutilus); }
 .ig-accent-danger { accent-color: var(--ig-malum); }
-.ig-accent-info { accent-color: var(--ig-axis); }
+.ig-accent-info { accent-color: var(--ig-kobalium); }
 .ig-accent-white { accent-color: #ffffff; }
 .ig-accent-black { accent-color: #000000; }
 

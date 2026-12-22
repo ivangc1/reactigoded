@@ -2109,7 +2109,7 @@ COLORES DE ESTADO:
 - ig-text-success: laurus (éxito)
 - ig-text-warning: rutilus (precaución)
 - ig-text-danger: malum (error)
-- ig-text-info: axis (información)
+- ig-text-info: kobalium (información)
 
 NEUTROS:
 - ig-text-neutral-50 a ig-text-neutral-950
@@ -2184,7 +2184,7 @@ COLORES DE ESTADO:
 - ig-bg-success: laurus (éxito)
 - ig-bg-warning: rutilus (precaución)
 - ig-bg-danger: malum (error)
-- ig-bg-info: axis (información)
+- ig-bg-info: kobalium (información)
 
 NEUTROS:
 - ig-bg-neutral-50 a ig-bg-neutral-950
@@ -2426,7 +2426,7 @@ GRADIENTES DE FONDO (6 semánticos):
 - ig-gradient-success: laurus (éxito)
 - ig-gradient-warning: rutilus (precaución)
 - ig-gradient-danger: malum (error)
-- ig-gradient-info: axis (información)
+- ig-gradient-info: kobalium (información)
 - ig-gradient-igoded: los 6 cardinales (firma Igoded)
 
 DIRECCIONES (8 × 6 colores = 48):
@@ -2976,7 +2976,7 @@ VARIANTES DE COLOR (6 colores × 3 tamaños = 18):
 - ig-glow-success-sm/success/success-lg: laurus (éxito)
 - ig-glow-warning-sm/warning/warning-lg: rutilus (precaución)
 - ig-glow-danger-sm/danger/danger-lg: malum (error)
-- ig-glow-info-sm/info/info-lg: axis (información)
+- ig-glow-info-sm/info/info-lg: kobalium (información)
 
 GLOW ANIMADO (6 colores):
 - ig-glow-pulse-brand, ig-glow-pulse-secondary, ig-glow-pulse-success
@@ -3018,7 +3018,7 @@ CUÁNDO USAR: Con moderación. Los glows cansan la vista si hay muchos.
 .ig-glow-danger { box-shadow: var(--ig-glow-danger); }
 .ig-glow-danger-lg { box-shadow: var(--ig-glow-danger-lg); }
 
-/* Info (axis) */
+/* Info (kobalium) */
 .ig-glow-info-sm { box-shadow: var(--ig-glow-info-sm); }
 .ig-glow-info { box-shadow: var(--ig-glow-info); }
 .ig-glow-info-lg { box-shadow: var(--ig-glow-info-lg); }
@@ -3053,7 +3053,7 @@ CUÁNDO USAR: Con moderación. Los glows cansan la vista si hay muchos.
 }
 @keyframes glow-pulse-info {
   0%, 100% { box-shadow: 0 0 10px color-mix(in srgb, var(--ig-kobalium) 30%, transparent); }
-  50% { box-shadow: 0 0 30px color-mix(in srgb, var(--ig-axis) 60%, transparent); }
+  50% { box-shadow: 0 0 30px color-mix(in srgb, var(--ig-kobalium) 60%, transparent); }
 }
 
 /*
@@ -3072,7 +3072,7 @@ VARIANTES DE COLOR (6):
 - ig-glass-success: con tinte laurus
 - ig-glass-warning: con tinte rutilus
 - ig-glass-danger: con tinte malum
-- ig-glass-info: con tinte axis
+- ig-glass-info: con tinte kobalium
 
 VARIANTES DE INTENSIDAD (3):
 - ig-glass-light: blur sutil (4px), fondo 60%
@@ -3182,7 +3182,7 @@ VARIANTES DE COLOR (6):
 - ig-neuo-success: fondo con tinte laurus
 - ig-neuo-warning: fondo con tinte rutilus
 - ig-neuo-danger: fondo con tinte malum
-- ig-neuo-info: fondo con tinte axis
+- ig-neuo-info: fondo con tinte kobalium
 
 CÓMO USAR:
 <div class="ig-neuo ig-neuo-raised">Card neumórfica</div>
@@ -5505,7 +5505,7 @@ Estados semánticos:
 - ig-btn-success: laurus (confirmar, completar)
 - ig-btn-warning: rutilus (precaución, revisar)
 - ig-btn-danger: malum (eliminar, cancelar destructivo)
-- ig-btn-info: axis (información, ayuda)
+- ig-btn-info: kobalium (información, ayuda)
 
 Estilos alternativos:
 - ig-btn-outline: solo borde, fondo transparente
@@ -5617,7 +5617,7 @@ CÓMO USAR:
 .ig-btn-danger:hover { filter: brightness(1.1); }
 .ig-btn-danger:active { filter: brightness(0.95); }
 
-/* Info (axis) - Información */
+/* Info (kobalium) - Información */
 .ig-btn-info {
   background-color: var(--ig-kobalium);
   color: var(--ig-text-on-kobalium);
@@ -6267,7 +6267,7 @@ VARIANTES DE COLOR (6 colores):
 - ig-checkbox-success / ig-radio-success: laurus
 - ig-checkbox-warning / ig-radio-warning: rutilus
 - ig-checkbox-danger / ig-radio-danger: malum
-- ig-checkbox-info / ig-radio-info: axis
+- ig-checkbox-info / ig-radio-info: kobalium
 
 CÓMO FUNCIONA:
 1. El label contiene el input oculto y el mark visible
@@ -6512,7 +6512,7 @@ VARIANTES DE COLOR (6 colores):
 - ig-switch-success: laurus cuando activado (por defecto)
 - ig-switch-warning: rutilus cuando activado
 - ig-switch-danger: malum cuando activado
-- ig-switch-info: axis cuando activado
+- ig-switch-info: kobalium cuando activado
 
 CÓMO FUNCIONA:
 - El input checkbox se oculta
@@ -6658,7 +6658,7 @@ VARIANTES DE COLOR (6 colores) - borde con acento:
 - ig-card-success: borde laurus
 - ig-card-warning: borde rutilus
 - ig-card-danger: borde malum
-- ig-card-info: borde axis
+- ig-card-info: borde kobalium
 
 PARTES OPCIONALES:
 - ig-card-header: cabecera con título
@@ -6821,7 +6821,7 @@ Estados semánticos:
 - ig-alert-success: laurus (confirmaciones, éxito)
 - ig-alert-warning: rutilus (advertencias, precaución)
 - ig-alert-danger: malum (errores, peligro)
-- ig-alert-info: axis (información)
+- ig-alert-info: kobalium (información)
 
 Colores de marca:
 - ig-alert-brand: vitreus (principal)
@@ -7379,7 +7379,7 @@ VARIANTES DE COLOR (6 colores):
 - ig-spinner-success: laurus
 - ig-spinner-warning: rutilus
 - ig-spinner-danger: malum
-- ig-spinner-info: axis
+- ig-spinner-info: kobalium
 
 TAMAÑOS:
 - ig-spinner-sm: pequeño (1rem)
@@ -7449,7 +7449,7 @@ VARIANTES (6 colores):
 - ig-progress-success: laurus (completado)
 - ig-progress-warning: rutilus (advertencia)
 - ig-progress-danger: malum (error)
-- ig-progress-info: axis (información)
+- ig-progress-info: kobalium (información)
 
 MODIFICADORES:
 - ig-progress-sm: más delgada
@@ -7727,7 +7727,7 @@ VARIANTES DE COLOR (6 colores):
 - ig-tabs-success: laurus
 - ig-tabs-warning: rutilus
 - ig-tabs-danger: malum
-- ig-tabs-info: axis
+- ig-tabs-info: kobalium
 
 NOTA: Necesitas JS para manejar el cambio entre tabs activos.
 */
@@ -8325,7 +8325,7 @@ VARIANTES DE COLOR (6 colores):
 - ig-pagination-success: laurus
 - ig-pagination-warning: rutilus
 - ig-pagination-danger: malum
-- ig-pagination-info: axis
+- ig-pagination-info: kobalium
 */
 
 .ig-pagination {
@@ -8650,7 +8650,7 @@ VARIANTES DE COLOR (6 colores):
 - ig-divider-success: laurus
 - ig-divider-warning: rutilus
 - ig-divider-danger: malum
-- ig-divider-info: axis
+- ig-divider-info: kobalium
 */
 
 .ig-divider {

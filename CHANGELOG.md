@@ -206,6 +206,10 @@ versionado [SemVer](https://semver.org/lang/es/).
   reserva para lo deshabilitado; ahora van en el color del texto, y ese gris queda para lo que lo
   está y para los textos de ejemplo de los campos. También se ven la barra de `Slider`, el contorno
   de `Avatar` y su punto de «sin conexión», que se perdían en el fondo.
+- **`info` es azul cobalto en todas partes.** Su color es `kobalium` desde la beta.3, pero
+  `ig-glow-info` y sus tamaños, `ig-caret-info`, `ig-accent-info` y los tokens `--ig-glass-info` y
+  `--ig-gradient-info` seguían en `axis`, el violeta de `secondary`, y `ig-glow-pulse-info` iba de
+  uno a otro en cada latido.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

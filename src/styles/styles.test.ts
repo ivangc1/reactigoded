@@ -141,6 +141,16 @@ describe("utilidades .ig-ring-*", () => {
   });
 });
 
+describe("color de `info`", () => {
+  it("es kobalium: ni sus tokens ni sus clases usan axis, que es el de `secondary`", () => {
+    // El nombre seguido de su bloque, o de su valor si es un token.
+    const partes =
+      sinComentarios(tokensCss + componentsCss).match(/[^{};]*-info\b[^{};]*(?:\{(?:[^{}]|\{[^{}]*\})*\}|:[^;]*;)/g) ?? [];
+    expect(partes.length).toBeGreaterThan(70);
+    expect(partes.filter((parte) => parte.includes("axis"))).toEqual([]);
+  });
+});
+
 describe("igoded-tokens.css — solo variables, sin selectores globales", () => {
   it("--ig-text-muted en light cumple ratio AA sobre bg-muted", () => {
     expect(tokensCss).toMatch(/--ig-text-muted:\s*#5e5667/);
