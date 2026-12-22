@@ -12,6 +12,18 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`closeLabel` en `ToastProvider`**: el nombre accesible del botón de cerrar de todos sus toasts,
   para otros idiomas. Sin la prop sigue siendo «Cerrar».
 
+### Cambiado
+
+- **Los `MenuItem` deshabilitados reciben el foco.** Las flechas, Inicio, Fin y la letra pasan por
+  ellos, como pide el patrón APG, para que quien usa teclado o lector de pantalla sepa que están; el
+  clic, Enter y Espacio no hacen nada. `disabled` vale también con `href`, y `aria-disabled` hace lo
+  mismo. El aspecto apagado ya no depende de `reset.css`, y un `Tooltip` alrededor puede decir por
+  qué.
+  **Contrato DOM:** el item sale con `aria-disabled="true"` en lugar de `disabled`, y un enlace, sin
+  `href`. Afecta a tests con `toBeDisabled()` y a CSS con `:disabled` sobre un item. Tus otros
+  manejadores (`onKeyDown`, `onPointerDown`, `onDoubleClick`…) sí se ejecutan ahora: con el
+  `disabled` nativo no llegaban.
+
 ### Corregido
 
 - **`ThemeToggle` no se enteraba de los cambios de `useTheme`.** Con los dos en la página,

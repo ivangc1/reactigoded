@@ -211,7 +211,7 @@ export const ItemDisabled: Story = {
     docs: {
       description: {
         story:
-          "`MenuItem` admite el atributo nativo `disabled` (botón) o `aria-disabled` (anchor); el keyboard nav los salta automáticamente.",
+          "Con `disabled` (o `aria-disabled`), en botón y en enlace, el item se ve apagado y no hace nada al elegirlo. Las flechas pasan por él: así quien usa teclado o lector de pantalla sabe que está. Sale como `aria-disabled=\"true\"`, sin el atributo nativo `disabled`.",
       },
     },
   },

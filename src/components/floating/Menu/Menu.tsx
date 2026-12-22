@@ -175,12 +175,16 @@ export function Menu({
   // useListNavigation: flechas ↑/↓ entre items, Home/End, wrap.
   // focusItemOnOpen="auto": al abrir por teclado, foca primer/último
   // según la tecla; al abrir por click, NO foca ningún item.
+  // disabledIndices=[]: por defecto FUI se salta los items deshabilitados, y el
+  // APG los quiere enfocables. También se saltaba los huecos de los que se
+  // fueron, pero de esos ya se encarga `alDia`.
   const listNavigation = useListNavigation(context, {
     listRef,
     activeIndex,
     onNavigate: setActiveIndex,
     loop: true,
     focusItemOnOpen: "auto",
+    disabledIndices: [],
   });
 
   // useTypeahead: focus por primera letra (APG menu). Solo aplica

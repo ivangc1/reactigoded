@@ -5,7 +5,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { Menu } from "./Menu";
 import { MenuTrigger } from "./MenuTrigger";
 import { MenuContent } from "./MenuContent";
-import { MenuItem } from "./MenuItem";
+import { MenuItem, type MenuItemProps } from "./MenuItem";
 import { MenuSeparator } from "./MenuSeparator";
 import { MenuLabel } from "./MenuLabel";
 import { useMenu } from "./MenuContext";
@@ -327,7 +327,7 @@ describe("Menu — keyboard", () => {
     expect(a).toHaveFocus();
   });
 
-  it("items disabled se saltan en la navegación", () => {
+  it("las flechas pasan por los items deshabilitados (APG: se enfocan, no se activan)", () => {
     render(
       <Menu defaultOpen>
         <MenuTrigger>Abrir</MenuTrigger>
@@ -339,17 +339,12 @@ describe("Menu — keyboard", () => {
       </Menu>,
     );
     const a = screen.getByRole("menuitem", { name: "A" });
-    const c = screen.getByRole("menuitem", { name: "C" });
     a.focus();
     fireEvent.keyDown(a, { key: "ArrowDown" });
-    expect(c).toHaveFocus();
+    expect(screen.getByRole("menuitem", { name: "B" })).toHaveFocus();
   });
 
-  it("ArrowDown desde trigger salta primer item con aria-disabled (anchor)", async () => {
-    // Regresión: trigger usaba selector más laxo que items y enfocaba el
-    // primer <a aria-disabled="true">. C-03 (RC1) delega a FUI
-    // useListNavigation, que respeta aria-disabled via `disabledIndices`
-    // o el aria-disabled del DOM (configurado automáticamente).
+  it("ArrowDown desde trigger enfoca el primer item aunque esté deshabilitado (anchor)", async () => {
     // Verificación vía spy .focus() (T-108).
     render(
       <Menu>
@@ -369,26 +364,17 @@ describe("Menu — keyboard", () => {
     fireEvent.keyDown(trigger, { key: "ArrowDown" });
     await waitFor(
       () => {
-        const focusedActive = focusSpy.mock.contexts.some((el) => {
+        const focusedBlocked = focusSpy.mock.contexts.some((el) => {
           const node = el as HTMLElement;
           return (
             node.getAttribute("role") === "menuitem" &&
-            node.textContent === "Activo"
+            node.textContent === "Bloqueado"
           );
         });
-        expect(focusedActive).toBe(true);
+        expect(focusedBlocked).toBe(true);
       },
       { timeout: 1500 },
     );
-    // Bloqueado NO debe haber recibido .focus() (FUI lo salta).
-    const focusedBlocked = focusSpy.mock.contexts.some((el) => {
-      const node = el as HTMLElement;
-      return (
-        node.getAttribute("role") === "menuitem" &&
-        node.textContent === "Bloqueado"
-      );
-    });
-    expect(focusedBlocked).toBe(false);
     focusSpy.mockRestore();
   });
 });
@@ -424,6 +410,50 @@ describe("MenuItem — variantes y href", () => {
     const item = screen.getByRole("menuitem", { name: /perfil/i });
     expect(item.tagName).toBe("A");
     expect(item).toHaveAttribute("href", "/perfil");
+  });
+});
+
+// Las teclas, el foco y el aspecto se prueban en `Menu.trusted.test.tsx`.
+describe("MenuItem deshabilitado", () => {
+  const conItem = (props: MenuItemProps) => {
+    render(
+      <Menu defaultOpen>
+        <MenuTrigger>x</MenuTrigger>
+        <MenuContent>
+          <MenuItem {...props}>Borrar</MenuItem>
+        </MenuContent>
+      </Menu>,
+    );
+    return screen.getByRole("menuitem", { name: "Borrar" });
+  };
+
+  it.each<[string, MenuItemProps]>([
+    ["disabled", { disabled: true }],
+    ["aria-disabled", { "aria-disabled": "true" }],
+    ["disabled en un enlace", { href: "/borrar", disabled: true }],
+    ["aria-disabled en un enlace", { href: "/borrar", "aria-disabled": true }],
+  ])("%s: aria-disabled, sin `disabled` nativo ni `href`, y el clic no lo activa", (_, props) => {
+    const onClick = vi.fn();
+    const item = conItem({ ...props, onClick });
+    expect(item).toHaveAttribute("aria-disabled", "true");
+    expect(item.getAttributeNames()).not.toContain("disabled");
+    expect(item.getAttributeNames()).not.toContain("href");
+    expect(item.tagName).toBe("href" in props ? "A" : "BUTTON");
+    // `false`: alguien ha llamado a `preventDefault()`.
+    expect(fireEvent.click(item)).toBe(false);
+    expect(onClick).not.toHaveBeenCalled();
+    expect(item).toBeInTheDocument();
+  });
+
+  it("disabled={false} no deja rastro y aria-disabled={false} se respeta: los dos se activan", () => {
+    const onClick = vi.fn();
+    const item = conItem({ disabled: false, onClick });
+    expect(item).not.toHaveAttribute("aria-disabled");
+    fireEvent.click(item);
+    const otro = conItem({ "aria-disabled": false, onClick });
+    expect(otro).toHaveAttribute("aria-disabled", "false");
+    fireEvent.click(otro);
+    expect(onClick).toHaveBeenCalledTimes(2);
   });
 });
 
