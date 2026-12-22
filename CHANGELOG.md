@@ -325,6 +325,8 @@ semánticamente idénticos a los de `rc.3`) e `index.js` sale del Rolldown del l
     el último devolvía el dist-tag a su versión.
   - Solo se publica lo que está en `main`, que es donde se exigen los checks. Un tag `v*` puesto en
     una rama sin fusionar se publicaba igual; ahora el job falla antes de `npm publish`.
+  - Lo que corre en un PR solo tiene permiso de lectura: el job de Chromatic podía escribir en los
+    PRs y no lo usaba.
   - Todos los jobs tienen tope de tiempo (`timeout-minutes`): 20 minutos los de `verify.yml`, 30
     Chromatic y el ensayo, y 60 el release. Sin él, uno colgado seguía 6 horas en marcha.
   - `check-readme-version` caza una estable que se presenta como prerelease en español. En

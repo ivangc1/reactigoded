@@ -41,7 +41,8 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
+  # Solo lee la etiqueta y el cuerpo del PR (scripts/chromatic-skip.mjs).
+  pull-requests: read
 
 jobs:
   chromatic:

@@ -34,12 +34,14 @@ interface Paso {
 interface Job {
   name?: string;
   if?: string;
+  permissions?: unknown;
   "timeout-minutes"?: unknown;
   strategy?: { matrix?: Record<string, unknown> };
   steps?: Paso[];
 }
 interface Workflow {
   on?: unknown;
+  permissions?: unknown;
   jobs?: Record<string, Job>;
 }
 
@@ -206,6 +208,24 @@ describe("checks requeridos (ruleset 16867823)", () => {
           .map(([id]) => `${fichero} › ${id}`),
       );
     expect(saltables).toEqual([]);
+  });
+});
+
+describe("permisos", () => {
+  it("lo que corre en un PR solo lee", () => {
+    // Un PR ejecuta código sin revisar. A los de un fork GitHub ya les da un
+    // token de solo lectura; esto cubre las ramas del propio repo.
+    const soloLee = (p: unknown): boolean =>
+      typeof p === "object" && p !== null && Object.values(p).every((v) => v === "read" || v === "none");
+    const escriben = workflows
+      .filter(([, wf]) => disparaEnPR(wf))
+      .flatMap(([fichero, wf]) => [
+        ...(soloLee(wf.permissions) ? [] : [fichero]),
+        ...Object.entries(wf.jobs ?? {})
+          .filter(([, job]) => job.permissions !== undefined && !soloLee(job.permissions))
+          .map(([id]) => `${fichero} › ${id}`),
+      ]);
+    expect(escriben).toEqual([]);
   });
 });
 
