@@ -111,7 +111,7 @@
   ],
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/build-state-css-fragments.mjs && vite build -c vite.lib.config.ts && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json && node scripts/clean-internal-dist.mjs && node scripts/fix-dts-esm-extensions.mjs",
+    "build": "node scripts/build-state-css-fragments.mjs && vite build -c vite.lib.config.ts && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json && node scripts/fix-dts-esm-extensions.mjs && node scripts/clean-internal-dist.mjs",
     "preview": "vite preview",
     "lint": "oxlint",
     "test:lint-probes": "node scripts/check-lint-probes.mjs",

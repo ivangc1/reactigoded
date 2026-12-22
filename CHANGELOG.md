@@ -267,6 +267,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 
 - **`check-public-api-exports.mjs --seed` guarda la lista nueva.** Decía «inventario sembrado», pero
   volvía a escribir encima la que ya había.
+- **El paquete ya no lleva seis `.d.ts` internos** (los contextos de `Accordion`, `Dialog`, `Menu`,
+  `Sidebar` y `Tabs`, y `useFloatingNode`), que `exports` no dejaba importar. `npm run build` deja
+  solo los que se alcanzan desde `exports`, sin una lista a mano.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

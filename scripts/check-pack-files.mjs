@@ -3,17 +3,12 @@
  * check-pack-files.mjs — lista congelada de los ficheros que publica `npm pack`.
  *
  * ─── Por qué existe ─────────────────────────────────────────────────────
- * Los `.d.ts` del tarball los emite `tsc -p tsconfig.build.json`, y tsc emite
- * TODO módulo alcanzable desde src aunque `exclude` lo saque del conjunto
- * inicial (hoy `utils/mergeDescribedBy` y `utils/useIsoLayoutEffect` llegan
- * así a dist/). Lo único que impide publicarlos es
- * scripts/clean-internal-dist.mjs, que es una LISTA NEGRA: el helper interno
- * nuevo que nadie añada allí viaja al tarball en silencio. Ningún otro gate lo
- * ve: check-dist-dts compila lo que hay (y un `.d.ts` interno compila bien),
+ * Lo que viaja en el paquete es parte de lo que se publica, y ningún otro gate
+ * lo mira entero: check-dist-dts compila los `.d.ts` que hay,
  * public-api-exports mira los exports de las entries, y las fixtures solo lo
  * que importan.
  *
- * Este gate es la LISTA BLANCA. Compara `npm pack --dry-run --json` con
+ * Compara `npm pack --dry-run --json` con
  * scripts/pack-files.json y falla en los dos sentidos:
  *   • fichero publicado que no está en la lista (fuga: un `.d.ts` interno, el
  *     residuo de un plugin, un asset que no debía viajar);
@@ -55,9 +50,9 @@ const COMO_ACTUALIZAR =
   `deja de publicarse a propósito), actualiza la lista de forma deliberada:\n\n` +
   `    npm run build && npm run test:pack-files -- --seed\n\n` +
   `y revisa el diff de ${LISTA_REL} antes de commitearlo; el CHANGELOG debe\n` +
-  `decir qué gana o pierde el tarball. Si NO es intencional: un \`.d.ts\` interno\n` +
-  `se quita en scripts/clean-internal-dist.mjs; un fichero que falta suele ser un\n` +
-  `build incompleto o un export que dejó de emitirse.`;
+  `decir qué gana o pierde el tarball. Si NO es intencional: un \`.d.ts\` de más es\n` +
+  `que uno público lo importa; un fichero que falta suele ser un build incompleto o\n` +
+  `un export que dejó de emitirse.`;
 
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 

@@ -106,7 +106,7 @@ function copyDesignSystemStyles(): PluginOption {
       // bindings, de ahí `export {}` (un default import da TS1192, que es lo
       // correcto). Se escribe aquí, dentro de `vite build`, porque
       // `emptyOutDir` vacía dist/ al empezar y los pasos posteriores (tsc,
-      // tsc-alias, clean-internal-dist, fix-dts-esm-extensions) no lo tocan.
+      // tsc-alias, fix-dts-esm-extensions, clean-internal-dist) no lo tocan.
       // Si deja de escribirse, lo cazan test:pack-files (falta un fichero de
       // la lista) y test:consumer-pack (TS2882 con 6.0/7.1).
       writeFileSync(
