@@ -25,6 +25,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   cierre un poco después, y el aviso llegaba con el diálogo ya abierto otra vez. Ahora no cuenta, ni
   llama a `onClose`. En tests, un `close` simulado sobre un diálogo abierto ya no hace nada: llama a
   su método `close()`.
+- **Los `Dialog` anidados que se abrían a la vez salían en el orden contrario.** Pasaba, por ejemplo,
+  con `defaultOpen` en los dos: el de dentro quedaba tapado por el que lo contiene, y sin responder.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

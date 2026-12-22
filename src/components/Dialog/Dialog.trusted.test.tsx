@@ -24,6 +24,7 @@ interface CuadroProps extends AlertDialogContentProps {
   nombre: string;
   Contenido?: (props: AlertDialogContentProps) => React.ReactNode;
   open?: boolean;
+  defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
 }
 
@@ -31,12 +32,13 @@ function Cuadro({
   nombre,
   Contenido = DialogContent,
   open,
+  defaultOpen,
   onOpenChange,
   children,
   ...props
 }: CuadroProps) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
       <DialogTrigger>Abrir {nombre}</DialogTrigger>
       <Contenido data-testid={nombre} {...props}>
         <DialogHeader>
@@ -116,4 +118,28 @@ it.each(MODOS)("vuelto a abrir nada más cerrarlo, sigue abierto ($modo)", async
   await esperarAbiertos("Ficha");
   expect(onOpenChange).not.toHaveBeenCalled();
   expect(onClose).not.toHaveBeenCalled();
+});
+
+it.each(MODOS)("anidados que se abren a la vez, salen en su orden ($modo)", async ({ opciones }) => {
+  const onOpenChange = vi.fn();
+  const onClose = vi.fn();
+  render(
+    <Cuadro nombre="Lista" defaultOpen>
+      <Cuadro nombre="Ficha" defaultOpen>
+        <Cuadro nombre="Aviso" defaultOpen onOpenChange={onOpenChange} onClose={onClose} />
+      </Cuadro>
+    </Cuadro>,
+    opciones,
+  );
+  await esperarAbiertos("Lista", "Ficha", "Aviso");
+  // El navegador lleva el foco al de encima; los otros quedan inertes.
+  expect(boton("Cerrar Aviso")).toHaveFocus();
+  await pulsar("Cerrar Aviso");
+  await esperarAbiertos("Lista", "Ficha");
+  await pulsar("Cerrar Ficha");
+  await esperarAbiertos("Lista");
+  await pulsar("Cerrar Lista");
+  await esperarAbiertos();
+  expect(onOpenChange.mock.calls).toEqual([[false]]);
+  expect(onClose).toHaveBeenCalledOnce();
 });

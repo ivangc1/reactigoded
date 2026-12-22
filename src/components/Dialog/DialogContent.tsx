@@ -32,6 +32,26 @@ export interface DialogContentProps
   ref?: Ref<HTMLDialogElement> | undefined;
 }
 
+/** Los diálogos abiertos, de abajo arriba. */
+const openDialogs = new Set<HTMLDialogElement>();
+
+/**
+ * Apunta uno recién abierto. Si lleva dentro otros ya abiertos, los pone encima:
+ * cuando se abren a la vez, el efecto del de dentro corre antes que el del que lo
+ * contiene, y el navegador lo deja debajo, tapado y sin responder.
+ */
+function addToTop(dialog: HTMLDialogElement): void {
+  const inside = [...openDialogs].filter((other) => dialog.contains(other));
+  openDialogs.add(dialog);
+  for (const inner of inside) {
+    // Solo así cambia de sitio. Su aviso de cierre no cuenta (ver `onClose`).
+    inner.close();
+    inner.showModal();
+    openDialogs.delete(inner);
+    openDialogs.add(inner);
+  }
+}
+
 /**
  * DialogContent — el `<dialog>` HTML nativo gestionado por el Provider
  * `Dialog`. Sale en top-layer (sobre cualquier z-index/overflow ancestro),
@@ -91,6 +111,14 @@ export function DialogContent({
     if (!dialog) return;
     if (open && !dialog.open) dialog.showModal();
     else if (!open && dialog.open) dialog.close();
+  }, [open]);
+  useEffect(() => {
+    const dialog = innerRef.current;
+    if (!dialog || !open) return;
+    addToTop(dialog);
+    return () => {
+      openDialogs.delete(dialog);
+    };
   }, [open]);
 
   // Bloquear ESC si closeOnEsc=false (el evento `cancel` precede al cierre).
