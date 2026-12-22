@@ -27,6 +27,13 @@ versionado [SemVer](https://semver.org/lang/es/).
   su método `close()`.
 - **Los `Dialog` anidados que se abrían a la vez salían en el orden contrario.** Pasaba, por ejemplo,
   con `defaultOpen` en los dos: el de dentro quedaba tapado por el que lo contiene, y sin responder.
+- **Un diálogo con `closeOnEsc={false}` se cerraba al insistir con Escape.** Chromium deja cancelar
+  el cierre una o dos veces y después cierra sin preguntar. Ahora Escape no lo cierra por mucho que
+  se pulse: deja siempre un botón para salir. Tampoco se cierran ya dos diálogos con un solo Escape,
+  que pasaba si se abrían por código, sin un clic de por medio: se cierra el de encima.
+  **Contrato DOM:** llevan `closedby="none"` ese `<dialog>` y todos los que tengan otro encima,
+  mientras lo tengan. En los demás casos se respeta el `closedby` que pongas. Como el navegador ya no
+  intenta cerrarlo, con `closeOnEsc={false}` Escape tampoco llama a `onCancel`.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

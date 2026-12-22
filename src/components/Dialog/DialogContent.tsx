@@ -25,30 +25,56 @@ export interface DialogContentProps
   backdrop?: DialogContentBackdrop | undefined;
   /** Cerrar al hacer click fuera del contenido. Por defecto `true`. */
   closeOnBackdrop?: boolean | undefined;
-  /** Permitir cerrar con la tecla ESC. Por defecto `true`. */
+  /**
+   * Cerrar con Escape. Por defecto `true`. Con `false`, Escape no lo cierra por
+   * muchas veces que se pulse, ni cierra los `Dialog` que tenga debajo, ni llama
+   * a `onCancel`: deja siempre un botón para salir.
+   */
   closeOnEsc?: boolean | undefined;
   /** Estado de carga (aplica `ig-dialog-loading`). */
   loading?: boolean | undefined;
   ref?: Ref<HTMLDialogElement> | undefined;
 }
 
-/** Los diálogos abiertos, de abajo arriba. */
-const openDialogs = new Set<HTMLDialogElement>();
+/** Los diálogos abiertos, de abajo arriba, con el `closedby` que pide cada uno. */
+const openDialogs = new Map<
+  HTMLDialogElement,
+  DialogContentProps["closedby"]
+>();
 
 /**
  * Apunta uno recién abierto. Si lleva dentro otros ya abiertos, los pone encima:
  * cuando se abren a la vez, el efecto del de dentro corre antes que el del que lo
  * contiene, y el navegador lo deja debajo, tapado y sin responder.
  */
-function addToTop(dialog: HTMLDialogElement): void {
-  const inside = [...openDialogs].filter((other) => dialog.contains(other));
-  openDialogs.add(dialog);
-  for (const inner of inside) {
+function addToTop(
+  dialog: HTMLDialogElement,
+  closedby: DialogContentProps["closedby"],
+): void {
+  const inside = [...openDialogs].filter(([other]) => dialog.contains(other));
+  openDialogs.set(dialog, closedby);
+  for (const [inner, own] of inside) {
     // Solo así cambia de sitio. Su aviso de cierre no cuenta (ver `onClose`).
     inner.close();
     inner.showModal();
     openDialogs.delete(inner);
-    openDialogs.add(inner);
+    openDialogs.set(inner, own);
+  }
+}
+
+/**
+ * Escape es cosa del de encima: los demás llevan `closedby="none"`. Sin eso,
+ * Chromium trata juntos los que se abren sin una pulsación de por medio: un solo
+ * Escape los cierra todos o, si el de encima no se deja, cierra el siguiente. No
+ * se cancela la tecla porque en el navegador hace más cosas: vacía un campo de
+ * búsqueda o cierra un popover nativo.
+ */
+function syncClosedBy(): void {
+  const top = [...openDialogs.keys()].at(-1);
+  for (const [dialog, own] of openDialogs) {
+    const closedby = dialog === top ? own : "none";
+    if (closedby) dialog.setAttribute("closedby", closedby);
+    else dialog.removeAttribute("closedby");
   }
 }
 
@@ -112,16 +138,28 @@ export function DialogContent({
     if (open && !dialog.open) dialog.showModal();
     else if (!open && dialog.open) dialog.close();
   }, [open]);
+
+  // closeOnEsc=false: `closedby="none"` y, para Safari, que no lo tiene, cancelar
+  // el evento `cancel` que precede al cierre. Solo con lo segundo no basta:
+  // Chromium deja de avisar con un `cancel` que se pueda cancelar y cierra.
+  const closedby = closeOnEsc ? rest.closedby : "none";
   useEffect(() => {
     const dialog = innerRef.current;
-    if (!dialog || !open) return;
-    addToTop(dialog);
+    if (!dialog) return;
+    if (!open) openDialogs.delete(dialog);
+    // Si ya estaba, conserva su sitio.
+    else if (openDialogs.has(dialog)) openDialogs.set(dialog, closedby);
+    else addToTop(dialog, closedby);
+    syncClosedBy();
+  }, [open, closedby]);
+  useEffect(() => {
+    const dialog = innerRef.current;
+    if (!dialog) return;
     return () => {
       openDialogs.delete(dialog);
+      syncClosedBy();
     };
-  }, [open]);
-
-  // Bloquear ESC si closeOnEsc=false (el evento `cancel` precede al cierre).
+  }, []);
   useEffect(() => {
     const dialog = innerRef.current;
     if (!dialog || closeOnEsc) return;
@@ -157,6 +195,7 @@ export function DialogContent({
       {...rest}
       ref={handleRef}
       id={contentId}
+      closedby={closedby}
       className={cn(
         "ig-dialog",
         size !== "md" && `ig-dialog-${size}`,

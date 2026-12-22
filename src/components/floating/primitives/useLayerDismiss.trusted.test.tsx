@@ -156,7 +156,7 @@ describe("Escape cierra solo la capa flotante de arriba dentro de un Dialog", ()
     });
   });
 
-  it("Dialog con closeOnEsc={false}: Escape cierra el menú y el diálogo sigue abierto con el siguiente", async () => {
+  it("Dialog con closeOnEsc={false}: Escape cierra el menú y el diálogo sigue abierto con los siguientes", async () => {
     render(<MenuEnDialogo closeOnEsc={false} />);
     const dialog = await abrirDialogo();
     await abrirMenu();
@@ -168,7 +168,7 @@ describe("Escape cierra solo la capa flotante de arriba dentro de un Dialog", ()
     expect(dialog.open).toBe(true);
     expect(screen.getByRole("button", { name: "Acciones" })).toHaveFocus();
 
-    await userEvent.keyboard("{Escape}");
+    await userEvent.keyboard("{Escape}".repeat(5));
     expect(dialog.open).toBe(true);
   });
 });

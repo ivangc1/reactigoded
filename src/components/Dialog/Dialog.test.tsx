@@ -349,6 +349,44 @@ describe("DialogContent", () => {
     expect(cancelEvent.defaultPrevented).toBe(true);
   });
 
+  it('closeOnEsc=false lleva closedby="none"; por defecto, el del consumer o ninguno', () => {
+    render(
+      <>
+        <Dialog>
+          <DialogContent data-testid="normal" />
+        </Dialog>
+        <Dialog>
+          <DialogContent data-testid="fijo" closeOnEsc={false} closedby="any" />
+        </Dialog>
+        <Dialog>
+          <DialogContent data-testid="consumer" closedby="any" />
+        </Dialog>
+      </>,
+    );
+    expect(screen.getByTestId("normal")).not.toHaveAttribute("closedby");
+    expect(screen.getByTestId("fijo")).toHaveAttribute("closedby", "none");
+    expect(screen.getByTestId("consumer")).toHaveAttribute("closedby", "any");
+  });
+
+  it('el que tiene debajo lleva closedby="none" mientras tanto, y luego recupera el suyo', () => {
+    const dialogos = (abierto: boolean) => (
+      <Dialog open onOpenChange={vi.fn()}>
+        <DialogContent data-testid="debajo" closedby="any">
+          <Dialog open={abierto} onOpenChange={vi.fn()}>
+            <DialogContent closeOnEsc={false} />
+          </Dialog>
+        </DialogContent>
+      </Dialog>
+    );
+    const { rerender } = render(dialogos(false));
+    const debajo = screen.getByTestId("debajo");
+    expect(debajo).toHaveAttribute("closedby", "any");
+    rerender(dialogos(true));
+    expect(debajo).toHaveAttribute("closedby", "none");
+    rerender(dialogos(false));
+    expect(debajo).toHaveAttribute("closedby", "any");
+  });
+
   it("forwarda ref al <dialog>", () => {
     const ref = createRef<HTMLDialogElement>();
     render(
