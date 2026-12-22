@@ -32,7 +32,7 @@ Asociado al refactor coordinado en `floating/primitives/` (B-03), también adela
 return (
   <>
     {child}
-    <span id={tooltipId} role="tooltip" className="ig-sr-only" inert>
+    <span id={tooltipId} role="tooltip" className="ig-sr-only">
       {text}
     </span>
     <FloatingNode id={nodeId}>
@@ -43,6 +43,9 @@ return (
 ```
 
 El sr-only span persistente se renderiza como sibling sin portal — sigue siendo SSR-friendly y mantiene aria-describedby estable.
+
+> **Después**: el `span` para lectores de pantalla llevaba aquí `inert`, que lo saca del árbol de
+> accesibilidad y dejaba `aria-describedby` sin texto. Se quitó: solo contiene texto plano.
 
 ## Migration guide (en CHANGELOG breaking)
 

@@ -711,7 +711,7 @@ export function Tooltip({
 
   // D-01 / M-05 (RC1): Slot pattern. Devolvemos un Fragment con:
   //   1. El child clonado (anchor del tooltip).
-  //   2. SR-only span sibling con id estable y `inert` — referente
+  //   2. SR-only span sibling con id estable y texto plano — referente
   //      permanente de aria-describedby. SSR-friendly (no portal).
   //   3. Portal flotante condicional (solo cuando isOpen).
   //
