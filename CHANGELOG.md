@@ -41,6 +41,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   el de ese diálogo, no el de los que lleve dentro.
 - **Las flechas de `Rating` paraban en los extremos.** Ahora de la última estrella pasan a la primera
   y al revés, como el ejemplo de valoración del APG y los radios del navegador.
+- **`Rating` con decimales no se podía alcanzar con el teclado.** Con una nota media, `value={3.5}`,
+  ninguna estrella era la marcada: ni entraba el foco ni se anunciaba nada. Ahora lo es la última que
+  está llena, la tercera. El valor que va al formulario no se redondea.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

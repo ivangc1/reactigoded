@@ -288,6 +288,21 @@ describe("Rating — clamp inputs inválidos (regression beta.4)", () => {
     expect(screen.getAllByRole("radio")).toHaveLength(1);
   });
 
+  it.each([
+    { value: 3.5, marcada: 3, llenas: 3 },
+    { value: 0.5, marcada: 0, llenas: 0 },
+  ])("value={$value}: se llega con Tab y dice cuál es", async ({ value, marcada, llenas }) => {
+    const { container } = render(<Rating value={value} name="nota" readOnly />);
+    const stars = screen.getAllByRole("radio");
+    expect(stars.map((s) => s.getAttribute("aria-checked") === "true")).toEqual(
+      stars.map((_, i) => i + 1 === marcada),
+    );
+    expect(container.querySelectorAll(".ig-star-filled")).toHaveLength(llenas);
+    expect(container.querySelector("input")).toHaveValue(String(value));
+    await userEvent.tab();
+    expect(stars[Math.max(marcada, 1) - 1]).toHaveFocus();
+  });
+
   it("las flechas dan la vuelta en safeMax (no en max raw)", async () => {
     const onValueChange = vi.fn();
     render(

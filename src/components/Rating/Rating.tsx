@@ -90,6 +90,8 @@ export interface RatingProps
  * **Robustez frente a inputs inválidos** (desde `1.0.0-beta.4`):
  * - `value` o `defaultValue` fuera de `[0, max]` se clampa silenciosamente.
  * - `max` no entero se redondea hacia abajo, mínimo 1.
+ * - Un valor con decimales (una nota media, `3.5`) llena y marca las estrellas
+ *   enteras: la tercera. El `<input>` de `name` lleva el valor sin redondear.
  *
  * @example
  * <Rating defaultValue={3} max={5} />
@@ -135,15 +137,17 @@ export function Rating({
     [SUPPRESS_NO_HANDLER_WARN]: readOnly,
   });
   // Si el consumer pasa value=10 con max=5, en vez de romper la a11y
-  // (focusableValue=10 → ningún radio matchea → tablist sin tab stop) lo
+  // (focusableStar=10 → ningún radio matchea → tablist sin tab stop) lo
   // clampamos al rango válido. Lo mismo si value < 0.
   const value = Math.min(Math.max(rawValue, 0), safeMax);
   const [hover, setHover] = useState<number | null>(null);
   const display = hover ?? value;
 
+  // Una nota media trae decimales (3,5): la marcada es la última estrella llena.
+  const checkedStar = Math.floor(value);
   // Roving tabindex: el "tab stop" del grupo es la estrella checked, o la
   // primera si no hay nada checked. Resto = -1.
-  const focusableValue = value > 0 ? value : 1;
+  const focusableStar = Math.max(checkedStar, 1);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, v: number) => {
     if (readOnly) return;
@@ -205,7 +209,7 @@ export function Rating({
       {Array.from({ length: safeMax }, (_, i) => {
         const v = i + 1;
         const filled = v <= display;
-        const isFocusable = v === focusableValue;
+        const isFocusable = v === focusableStar;
         // Button sin children: el glifo (★ filled / ☆ empty) lo aporta CSS
         // via `.ig-star::before { content }` controlado por la clase de
         // estado. Decisión arquitectónica del canal de forma (issue #102,
@@ -217,7 +221,7 @@ export function Rating({
             key={v}
             type="button"
             role="radio"
-            aria-checked={v === value}
+            aria-checked={v === checkedStar}
             // i18n: ES default deliberado (D12). Override: getStarLabel.
             aria-label={
               getStarLabel?.(v) ??
