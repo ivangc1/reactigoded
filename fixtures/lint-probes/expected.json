@@ -1,0 +1,317 @@
+{
+  "_doc": "Salida esperada de Oxlint sobre fixtures/lint-probes/ con la config del repo, normalizada a {file, line, rule} y ordenada. La comprueba scripts/check-lint-probes.mjs (`npm run test:lint-probes`). `seededWith` registra las versiones con que se sembró (informativo). Regenerarla es un acto deliberado: `npm run test:lint-probes -- --seed`, y revisar el diff.",
+  "seededWith": {
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.1.2000",
+    "eslint-plugin-jest-dom": "5.12.4",
+    "eslint-plugin-storybook": "10.6.11",
+    "eslint-plugin-testing-library": "7.16.3"
+  },
+  "diagnostics": [
+    {
+      "file": ".storybook/main.ts",
+      "line": 7,
+      "rule": "storybook(no-uninstalled-addons)"
+    },
+    {
+      "file": ".storybook/static/manager-runtime.js",
+      "line": 4,
+      "rule": "eslint(no-undef)"
+    },
+    {
+      "file": "a11y.tsx",
+      "line": 13,
+      "rule": "jsx-a11y(alt-text)"
+    },
+    {
+      "file": "a11y.tsx",
+      "line": 14,
+      "rule": "jsx-a11y(click-events-have-key-events)"
+    },
+    {
+      "file": "a11y.tsx",
+      "line": 14,
+      "rule": "jsx-a11y(no-static-element-interactions)"
+    },
+    {
+      "file": "a11y.tsx",
+      "line": 15,
+      "rule": "jsx-a11y(no-noninteractive-tabindex)"
+    },
+    {
+      "file": "await-dispara.stories.tsx",
+      "line": 19,
+      "rule": "typescript(no-floating-promises)"
+    },
+    {
+      "file": "await-inerte-destructuring.stories.tsx",
+      "line": 21,
+      "rule": "typescript(no-floating-promises)"
+    },
+    {
+      "file": "await-inerte-orden.stories.tsx",
+      "line": 21,
+      "rule": "typescript(no-floating-promises)"
+    },
+    {
+      "file": "pmm.tsx",
+      "line": 15,
+      "rule": "react(preserve-manual-memoization)"
+    },
+    {
+      "file": "pmm.tsx",
+      "line": 23,
+      "rule": "react(preserve-manual-memoization)"
+    },
+    {
+      "file": "pmm.tsx",
+      "line": 39,
+      "rule": "react(preserve-manual-memoization)"
+    },
+    {
+      "file": "probes.stories.tsx",
+      "line": 3,
+      "rule": "storybook(no-renderer-packages)"
+    },
+    {
+      "file": "probes.stories.tsx",
+      "line": 6,
+      "rule": "storybook(use-storybook-testing-library)"
+    },
+    {
+      "file": "probes.stories.tsx",
+      "line": 20,
+      "rule": "storybook(no-redundant-story-name)"
+    },
+    {
+      "file": "probes.stories.tsx",
+      "line": 23,
+      "rule": "jest-dom(prefer-to-have-attribute)"
+    },
+    {
+      "file": "probes.stories.tsx",
+      "line": 23,
+      "rule": "storybook(use-storybook-expect)"
+    },
+    {
+      "file": "probes.stories.tsx",
+      "line": 30,
+      "rule": "storybook(context-in-play-function)"
+    },
+    {
+      "file": "probes.test.tsx",
+      "line": 5,
+      "rule": "testing-library(no-manual-cleanup)"
+    },
+    {
+      "file": "probes.test.tsx",
+      "line": 6,
+      "rule": "testing-library(no-dom-import)"
+    },
+    {
+      "file": "probes.test.tsx",
+      "line": 12,
+      "rule": "testing-library(prefer-screen-queries)"
+    },
+    {
+      "file": "probes.test.tsx",
+      "line": 13,
+      "rule": "testing-library(render-result-naming-convention)"
+    },
+    {
+      "file": "probes.test.tsx",
+      "line": 15,
+      "rule": "testing-library(await-async-queries)"
+    },
+    {
+      "file": "probes.test.tsx",
+      "line": 17,
+      "rule": "testing-library(no-wait-for-side-effects)"
+    },
+    {
+      "file": "probes.test.tsx",
+      "line": 19,
+      "rule": "testing-library(await-async-events)"
+    },
+    {
+      "file": "probes.test.tsx",
+      "line": 19,
+      "rule": "typescript(no-floating-promises)"
+    },
+    {
+      "file": "probes.test.tsx",
+      "line": 35,
+      "rule": "jest-dom(prefer-to-have-attribute)"
+    },
+    {
+      "file": "probes.test.tsx",
+      "line": 36,
+      "rule": "jest-dom(prefer-in-document)"
+    },
+    {
+      "file": "react.tsx",
+      "line": 11,
+      "rule": "react-hooks(rules-of-hooks)"
+    },
+    {
+      "file": "react.tsx",
+      "line": 19,
+      "rule": "react(refs)"
+    },
+    {
+      "file": "react.tsx",
+      "line": 22,
+      "rule": "react(only-export-components)"
+    },
+    {
+      "file": "react.tsx",
+      "line": 28,
+      "rule": "react-hooks(exhaustive-deps)"
+    },
+    {
+      "file": "react.tsx",
+      "line": 36,
+      "rule": "react(set-state-in-effect)"
+    },
+    {
+      "file": "react.tsx",
+      "line": 42,
+      "rule": "react(purity)"
+    },
+    {
+      "file": "react.tsx",
+      "line": 48,
+      "rule": "react(immutability)"
+    },
+    {
+      "file": "react.tsx",
+      "line": 54,
+      "rule": "react(static-components)"
+    },
+    {
+      "file": "react.tsx",
+      "line": 58,
+      "rule": "react(use-memo)"
+    },
+    {
+      "file": "react.tsx",
+      "line": 58,
+      "rule": "typescript(require-await)"
+    },
+    {
+      "file": "react.tsx",
+      "line": 64,
+      "rule": "react(globals)"
+    },
+    {
+      "file": "react.tsx",
+      "line": 70,
+      "rule": "react(set-state-in-render)"
+    },
+    {
+      "file": "react.tsx",
+      "line": 79,
+      "rule": "react(error-boundaries)"
+    },
+    {
+      "file": "react.tsx",
+      "line": 96,
+      "rule": "typescript(no-misused-promises)"
+    },
+    {
+      "file": "scripts.mjs",
+      "line": 5,
+      "rule": "eslint(no-useless-assignment)"
+    },
+    {
+      "file": "scripts.mjs",
+      "line": 6,
+      "rule": "eslint(no-undef)"
+    },
+    {
+      "file": "scripts.mjs",
+      "line": 13,
+      "rule": "eslint(no-empty)"
+    },
+    {
+      "file": "scripts.mjs",
+      "line": 13,
+      "rule": "eslint(no-unused-vars)"
+    },
+    {
+      "file": "sin-default.stories.tsx",
+      "line": 2,
+      "rule": "storybook(default-exports)"
+    },
+    {
+      "file": "sin-stories.stories.tsx",
+      "line": 2,
+      "rule": "storybook(story-exports)"
+    },
+    {
+      "file": "src/components/floating/FloatingProbe.tsx",
+      "line": 12,
+      "rule": "jsx-a11y(alt-text)"
+    },
+    {
+      "file": "types.ts",
+      "line": 11,
+      "rule": "typescript(no-floating-promises)"
+    },
+    {
+      "file": "types.ts",
+      "line": 15,
+      "rule": "typescript(restrict-template-expressions)"
+    },
+    {
+      "file": "types.ts",
+      "line": 24,
+      "rule": "typescript(return-await)"
+    },
+    {
+      "file": "types.ts",
+      "line": 31,
+      "rule": "typescript(no-unsafe-member-access)"
+    },
+    {
+      "file": "types.ts",
+      "line": 37,
+      "rule": "typescript(no-generated-empty-object-type)"
+    },
+    {
+      "file": "types.ts",
+      "line": 43,
+      "rule": "typescript(no-unsafe-class-instance-assignment)"
+    },
+    {
+      "file": "types.ts",
+      "line": 49,
+      "rule": "typescript(no-unsafe-enum-assignment)"
+    },
+    {
+      "file": "types.ts",
+      "line": 52,
+      "rule": "typescript(no-unnecessary-condition)"
+    },
+    {
+      "file": "types.ts",
+      "line": 62,
+      "rule": "typescript(no-deprecated)"
+    },
+    {
+      "file": "types.ts",
+      "line": 66,
+      "rule": "typescript(ban-ts-comment)"
+    },
+    {
+      "file": "types.ts",
+      "line": 70,
+      "rule": "eslint(no-unused-vars)"
+    },
+    {
+      "file": "types.ts",
+      "line": 80,
+      "rule": "(directiva sin uso)"
+    }
+  ]
+}

@@ -661,11 +661,12 @@ cd reactigoded
 npm ci
 ```
 
-`npm ci` plano resuelve limpio, también con `--strict-peer-deps`: el
-ERESOLVE de devDeps (eslint 10 vs `eslint-plugin-jsx-a11y`, con peer
-hasta `^9`) se cierra con un `overrides` en package.json (#138; el de
-`eslint-plugin-jest-dom` sobra desde que 5.12 declara peer `^10`). Ya no
-hace falta `--legacy-peer-deps`.
+`npm ci` plano resuelve limpio, también con `--strict-peer-deps`, sin
+`--legacy-peer-deps` y sin `overrides`: los plugins JS que carga Oxlint
+(storybook, testing-library y jest-dom) admiten `eslint` 10, y el peer
+`typescript <6.1` del `@typescript-eslint/utils` que arrastran los de
+storybook y testing-library lo cumple el TypeScript del repo (6.0.3).
+`npm ls --all` sale con 0.
 
 Con npm 11.21 (el de Node 24.24.0), los scripts de instalación de las
 dependencias solo se ejecutan si `allowScripts` (en package.json) los

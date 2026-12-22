@@ -162,7 +162,8 @@ Se rechazan, y se dicen rechazados:
 - **Lectura previa obligatoria**: `CHANGELOG.md` (sección `1.0.0-rc.1`, incluidas *Limitaciones conocidas* y
   *Diferido*), `docs/server-safe-limitations.md` entero, `docs/RC1_DECISIONS.md`, `docs/POST_RC1_BACKLOG.md`.
 - **Deriva conocida sin cerrar**: `docs/RC1_GATE_REVIEW.md` (líneas 95 y 1719) documenta
-  `npm ci --legacy-peer-deps`, estado muerto desde el fix de `overrides`. Reportarla **no** cuenta como
+  `npm ci --legacy-peer-deps`, estado muerto desde el fix de `overrides` (#138; esos `overrides` de
+  plugins ESLint se retiraron después, al migrar el lint a Oxlint). Reportarla **no** cuenta como
   hallazgo; ya está aquí.
 
 **Este gate + el cruce A+B ES el check de promoción a estable.** No hay checklist humano adicional detrás.

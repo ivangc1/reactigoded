@@ -1,0 +1,435 @@
+// Oxlint — perfil equivalente al antiguo eslint.config.js (typescript-eslint 8.76
+// strictTypeChecked + react-hooks 7 + jsx-a11y + react-refresh + storybook +
+// testing-library + jest-dom). Generado con `@oxlint/migrate@1.98.0 --type-aware
+// --with-nursery` (plugins JS por defecto) y corregido a mano. fixtures/lint-probes/
+// fija una muestra de lo que caza y de lo que no (`npm run test:lint-probes`).
+//
+// - `plugins: []` + `categories.correctness: "off"`: solo corren las reglas
+//   listadas abajo, nada por defecto de Oxlint.
+// - `typeAware`: las reglas type-aware las ejecuta `oxlint-tsgolint` con el
+//   typescript-go 7.1.2 que lleva dentro, no con el `typescript` instalado. Sin el
+//   paquete instalado Oxlint aborta; no degrada en silencio.
+// - `jsPlugins` (storybook, testing-library, jest-dom) son plugins ESLint cargados
+//   por Oxlint: soporte alpha, fuera de semver. Necesitan el paquete `eslint` en
+//   node_modules (lo importa @typescript-eslint/utils), aunque ESLint ya no corre.
+// - Sin equivalente: no-dupe-args y no-octal (los ESM ya son strict) y
+//   react-hooks/config + react-hooks/gating (no hay opciones de compilador).
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [],
+  "categories": {
+    "correctness": "off"
+  },
+  "options": {
+    "typeAware": true,
+    // Más estricto que ESLint (que solo avisaba): una directiva de supresión
+    // que ya no suprime nada rompe el lint.
+    "reportUnusedDisableDirectives": "error"
+  },
+  // `builtin` (los globals de ECMAScript hasta es2026; es el default de Oxlint)
+  // se queda a propósito. El ESLint de RC3 lintaba los JS con ecmaVersion 2024
+  // y reportaba como no-undef Float16Array, Iterator, DisposableStack,
+  // AsyncDisposableStack y SuppressedError. Quitar `builtin` NO
+  // recupera eso: medido con Oxlint 1.98, su no-undef no consulta `env` para los
+  // built-ins de ECMAScript (con `builtin: false`, con env vacío o con
+  // `globals: { X: "off" }` sigue sin reportar ni `Promise`), y el lint del repo
+  // y 168 sondas de lint escritas para comprobarlo dan lo mismo con y sin él. Tampoco hace
+  // falta: los cinco existen en Node 24 (V8 13.6), el suelo de `engines`, y en
+  // los .ts no-undef está apagada (lo resuelve tsc). La sonda [NEG V39] de
+  // fixtures/lint-probes/scripts.mjs congela este comportamiento.
+  "env": {
+    "builtin": true
+  },
+  // fixtures/ tiene sus propios tsconfig (p. ej. fixtures/rsc con
+  // customConditions: ["react-server"]); scripts/runtime-oracle/vercel/ es un
+  // proyecto Vercel Edge aislado y efímero (#18). Ninguno se lintea desde aquí.
+  "ignorePatterns": ["dist", "storybook-static", "coverage", "node_modules", "playwright-report", "fixtures", "scripts/runtime-oracle/vercel"],
+  "overrides": [
+    // JS (configs y scripts): @eslint/js recommended, globals de Node.
+    {
+      "files": ["**/*.{js,mjs,cjs}"],
+      "rules": {
+        "constructor-super": "error",
+        "for-direction": "error",
+        "getter-return": "error",
+        "no-async-promise-executor": "error",
+        "no-case-declarations": "error",
+        "no-class-assign": "error",
+        "no-compare-neg-zero": "error",
+        "no-cond-assign": "error",
+        "no-const-assign": "error",
+        "no-constant-binary-expression": "error",
+        "no-constant-condition": "error",
+        "no-control-regex": "error",
+        "no-debugger": "error",
+        "no-delete-var": "error",
+        "no-dupe-class-members": "error",
+        "no-dupe-else-if": "error",
+        "no-dupe-keys": "error",
+        "no-duplicate-case": "error",
+        "no-empty": "error",
+        "no-empty-character-class": "error",
+        "no-empty-pattern": "error",
+        "no-empty-static-block": "error",
+        "no-ex-assign": "error",
+        "no-extra-boolean-cast": "error",
+        "no-fallthrough": "error",
+        "no-func-assign": "error",
+        "no-global-assign": "error",
+        "no-import-assign": "error",
+        "no-invalid-regexp": "error",
+        "no-irregular-whitespace": "error",
+        "no-loss-of-precision": "error",
+        "no-misleading-character-class": "error",
+        "no-new-native-nonconstructor": "error",
+        "no-nonoctal-decimal-escape": "error",
+        "no-obj-calls": "error",
+        "no-prototype-builtins": "error",
+        "no-redeclare": "error",
+        "no-regex-spaces": "error",
+        "no-self-assign": "error",
+        "no-setter-return": "error",
+        "no-shadow-restricted-names": "error",
+        "no-sparse-arrays": "error",
+        "no-this-before-super": "error",
+        "no-unassigned-vars": "error",
+        // no-undef y no-useless-assignment son nursery en Oxlint 1.98: activadas a
+        // propósito porque forman parte del perfil (las vigilan las sondas [J01] y
+        // [J02] de fixtures/lint-probes/scripts.mjs).
+        "no-undef": "error",
+        "no-unexpected-multiline": "error",
+        "no-unreachable": "error",
+        "no-unsafe-finally": "error",
+        "no-unsafe-negation": "error",
+        "no-unsafe-optional-chaining": "error",
+        "no-unused-labels": "error",
+        "no-unused-private-class-members": "error",
+        "no-unused-vars": "error",
+        "no-useless-assignment": "error",
+        "no-useless-backreference": "error",
+        "no-useless-catch": "error",
+        "no-useless-escape": "error",
+        "no-with": "error",
+        "preserve-caught-error": "error",
+        "require-yield": "error",
+        "use-isnan": "error",
+        "valid-typeof": "error"
+      },
+      "env": { "es2024": true, "node": true }
+    },
+    // El script del manager declara `/* global document, MutationObserver */`.
+    // Oxlint no lee los comentarios `/* global */`: los mismos globals, aquí.
+    {
+      "files": [".storybook/static/manager-runtime.js"],
+      "globals": { "document": "readonly", "MutationObserver": "readonly" }
+    },
+    // TypeScript: typescript-eslint strictTypeChecked + react-hooks (React
+    // Compiler) + jsx-a11y recommended + react-refresh, globals de navegador.
+    {
+      "files": ["**/*.{ts,tsx}"],
+      "env": { "es2024": true, "browser": true },
+      "rules": {
+        "constructor-super": "off",
+        "getter-return": "off",
+        "no-class-assign": "off",
+        "no-const-assign": "off",
+        "no-dupe-class-members": "off",
+        "no-dupe-keys": "off",
+        "no-func-assign": "off",
+        "no-import-assign": "off",
+        "no-new-native-nonconstructor": "off",
+        "no-obj-calls": "off",
+        "no-redeclare": "off",
+        "no-setter-return": "off",
+        "no-this-before-super": "off",
+        "no-undef": "off",
+        "no-unreachable": "off",
+        "no-unsafe-negation": "off",
+        "no-var": "error",
+        "no-with": "off",
+        "prefer-const": "error",
+        "prefer-rest-params": "error",
+        "prefer-spread": "error",
+        "no-array-constructor": "error",
+        "no-implied-eval": "off",
+        "no-unused-expressions": "error",
+        // `const { prop: _x, ...rest } = props` omite una prop del spread:
+        // ignoreRestSiblings da por usado `_x`, igual que tsc con noUnusedLocals.
+        "no-unused-vars": ["error", { "ignoreRestSiblings": true }],
+        "no-useless-constructor": "error",
+        "no-throw-literal": "off",
+        "prefer-promise-reject-errors": "off",
+        "require-await": "off",
+        "typescript/await-thenable": "error",
+        "typescript/ban-ts-comment": ["error", { "minimumDescriptionLength": 10 }],
+        "typescript/no-array-delete": "error",
+        "typescript/no-base-to-string": "error",
+        "typescript/no-confusing-void-expression": "error",
+        "typescript/no-deprecated": "error",
+        "typescript/no-duplicate-enum-values": "error",
+        "typescript/no-duplicate-type-constituents": "error",
+        "typescript/no-dynamic-delete": "error",
+        "typescript/no-empty-object-type": "error",
+        "typescript/no-explicit-any": "error",
+        "typescript/no-extra-non-null-assertion": "error",
+        "typescript/no-extraneous-class": "error",
+        "typescript/no-floating-promises": "error",
+        "typescript/no-for-in-array": "error",
+        "typescript/no-generated-empty-object-type": "error",
+        "typescript/no-implied-eval": "error",
+        "typescript/no-invalid-void-type": "error",
+        "typescript/no-meaningless-void-operator": "error",
+        "typescript/no-misused-new": "error",
+        "typescript/no-misused-promises": "error",
+        "typescript/no-misused-spread": "error",
+        "typescript/no-mixed-enums": "error",
+        "typescript/no-namespace": "error",
+        "typescript/no-non-null-asserted-nullish-coalescing": "error",
+        "typescript/no-non-null-asserted-optional-chain": "error",
+        "typescript/no-non-null-assertion": "error",
+        "typescript/no-redundant-type-constituents": "error",
+        "typescript/no-require-imports": "error",
+        "typescript/no-this-alias": "error",
+        "typescript/no-unnecessary-boolean-literal-compare": "error",
+        // Nursery en Oxlint 1.98; activada a propósito (forma parte de strictTypeChecked).
+        "typescript/no-unnecessary-condition": "error",
+        "typescript/no-unnecessary-template-expression": "error",
+        "typescript/no-unnecessary-type-arguments": "error",
+        "typescript/no-unnecessary-type-assertion": "error",
+        "typescript/no-unnecessary-type-constraint": "error",
+        "typescript/no-unnecessary-type-conversion": "error",
+        "typescript/no-unnecessary-type-parameters": "error",
+        "typescript/no-unsafe-argument": "error",
+        "typescript/no-unsafe-assignment": "error",
+        "typescript/no-unsafe-call": "error",
+        "typescript/no-unsafe-class-instance-assignment": "error",
+        "typescript/no-unsafe-declaration-merging": "error",
+        "typescript/no-unsafe-enum-assignment": "error",
+        "typescript/no-unsafe-enum-comparison": "error",
+        "typescript/no-unsafe-function-type": "error",
+        "typescript/no-unsafe-member-access": "error",
+        "typescript/no-unsafe-return": "error",
+        "typescript/no-unsafe-unary-minus": "error",
+        "typescript/no-useless-default-assignment": "error",
+        "typescript/no-wrapper-object-types": "error",
+        "typescript/only-throw-error": "error",
+        "typescript/prefer-as-const": "error",
+        "typescript/prefer-literal-enum-member": "error",
+        "typescript/prefer-namespace-keyword": "error",
+        "typescript/prefer-promise-reject-errors": "error",
+        "typescript/prefer-reduce-type-parameter": "error",
+        "typescript/prefer-return-this-type": "error",
+        "typescript/related-getter-setter-pairs": "error",
+        "typescript/require-await": "error",
+        "typescript/restrict-plus-operands": [
+          "error",
+          {
+            "allowAny": false,
+            "allowBoolean": false,
+            "allowNullish": false,
+            "allowNumberAndString": false,
+            "allowRegExp": false
+          }
+        ],
+        "typescript/restrict-template-expressions": [
+          "error",
+          {
+            "allowAny": false,
+            "allowBoolean": false,
+            "allowNever": false,
+            "allowNullish": false,
+            "allowNumber": false,
+            "allowRegExp": false
+          }
+        ],
+        "typescript/return-await": ["error", "error-handling-correctness-only"],
+        "typescript/triple-slash-reference": "error",
+        "typescript/unbound-method": "error",
+        "typescript/unified-signatures": "error",
+        "typescript/use-unknown-in-catch-callback-variable": "error",
+        "jsx-a11y/alt-text": "error",
+        "jsx-a11y/anchor-ambiguous-text": "off",
+        "jsx-a11y/anchor-has-content": "error",
+        "jsx-a11y/anchor-is-valid": "error",
+        "jsx-a11y/aria-activedescendant-has-tabindex": "error",
+        "jsx-a11y/aria-props": "error",
+        "jsx-a11y/aria-proptypes": "error",
+        "jsx-a11y/aria-role": "error",
+        "jsx-a11y/aria-unsupported-elements": "error",
+        "jsx-a11y/autocomplete-valid": "error",
+        "jsx-a11y/click-events-have-key-events": "error",
+        // Apagada en jsx-a11y recommended. El migrador copiaba sus opciones y
+        // `includeRoles` no existe en Oxlint: la config entera no cargaba.
+        "jsx-a11y/control-has-associated-label": "off",
+        "jsx-a11y/heading-has-content": "error",
+        "jsx-a11y/html-has-lang": "error",
+        "jsx-a11y/iframe-has-title": "error",
+        "jsx-a11y/img-redundant-alt": "error",
+        "jsx-a11y/interactive-supports-focus": [
+          "error",
+          {
+            "tabbable": ["button", "checkbox", "link", "searchbox", "spinbutton", "switch", "textbox"]
+          }
+        ],
+        "jsx-a11y/label-has-associated-control": "error",
+        "jsx-a11y/media-has-caption": "error",
+        "jsx-a11y/mouse-events-have-key-events": "error",
+        "jsx-a11y/no-access-key": "error",
+        "jsx-a11y/no-autofocus": "error",
+        "jsx-a11y/no-distracting-elements": "error",
+        "jsx-a11y/no-interactive-element-to-noninteractive-role": ["error", { "tr": ["none", "presentation"], "canvas": ["img"] }],
+        "jsx-a11y/no-noninteractive-element-interactions": [
+          "error",
+          {
+            "handlers": ["onClick", "onError", "onLoad", "onMouseDown", "onMouseUp", "onKeyPress", "onKeyDown", "onKeyUp"],
+            "alert": ["onKeyUp", "onKeyDown", "onKeyPress"],
+            "body": ["onError", "onLoad"],
+            "dialog": ["onKeyUp", "onKeyDown", "onKeyPress"],
+            "iframe": ["onError", "onLoad"],
+            "img": ["onError", "onLoad"]
+          }
+        ],
+        "jsx-a11y/no-noninteractive-element-to-interactive-role": [
+          "error",
+          {
+            "ul": ["listbox", "menu", "menubar", "radiogroup", "tablist", "tree", "treegrid"],
+            "ol": ["listbox", "menu", "menubar", "radiogroup", "tablist", "tree", "treegrid"],
+            "li": ["menuitem", "menuitemradio", "menuitemcheckbox", "option", "row", "tab", "treeitem"],
+            "table": ["grid"],
+            "td": ["gridcell"],
+            "fieldset": ["radiogroup", "presentation"]
+          }
+        ],
+        "jsx-a11y/no-noninteractive-tabindex": ["error", { "tags": [], "roles": ["tabpanel"], "allowExpressionValues": true }],
+        "jsx-a11y/no-redundant-roles": "error",
+        "jsx-a11y/no-static-element-interactions": [
+          "error",
+          {
+            "allowExpressionValues": true,
+            "handlers": ["onClick", "onMouseDown", "onMouseUp", "onKeyPress", "onKeyDown", "onKeyUp"]
+          }
+        ],
+        "jsx-a11y/role-has-required-aria-props": "error",
+        "jsx-a11y/role-supports-aria-props": "error",
+        "jsx-a11y/scope": "error",
+        "jsx-a11y/tabindex-no-positive": "error",
+        "react/rules-of-hooks": "error",
+        "react/exhaustive-deps": "warn",
+        "react/static-components": "error",
+        "react/use-memo": "error",
+        "react/preserve-manual-memoization": "error",
+        "react/incompatible-library": "warn",
+        "react/immutability": "error",
+        "react/globals": "error",
+        "react/refs": "error",
+        "react/set-state-in-effect": "error",
+        "react/error-boundaries": "error",
+        "react/purity": "error",
+        "react/set-state-in-render": "error",
+        "react/unsupported-syntax": "warn",
+        "react/only-export-components": ["warn", { "allowConstantExport": true }]
+      },
+      "plugins": ["typescript", "react", "jsx-a11y"]
+    },
+    // Storybook (preset flat/recommended de eslint-plugin-storybook). Globs con
+    // `{a,b}`: Oxlint no entiende el extglob `@(a|b)` del preset y se saltaba el
+    // override en silencio (sin reglas storybook y con rules-of-hooks activo).
+    {
+      "files": ["**/*.stories.{ts,tsx,js,jsx,mjs,cjs}", "**/*.story.{ts,tsx,js,jsx,mjs,cjs}"],
+      "rules": {
+        "storybook/await-interactions": "error",
+        "storybook/context-in-play-function": "error",
+        "storybook/default-exports": "error",
+        "storybook/hierarchy-separator": "warn",
+        "storybook/no-redundant-story-name": "warn",
+        "storybook/no-renderer-packages": "error",
+        "storybook/prefer-pascal-case": "warn",
+        "storybook/story-exports": "error",
+        "storybook/use-storybook-expect": "error",
+        "storybook/use-storybook-testing-library": "error",
+        "import/no-anonymous-default-export": "off",
+        "react/rules-of-hooks": "off"
+      },
+      "jsPlugins": ["eslint-plugin-storybook"],
+      "plugins": ["react", "import"]
+    },
+    {
+      "files": [".storybook/main.{js,cjs,mjs,ts}"],
+      "rules": { "storybook/no-uninstalled-addons": "error" },
+      "jsPlugins": ["eslint-plugin-storybook"]
+    },
+    // Tests: eslint-plugin-testing-library (preset flat/react).
+    {
+      "files": ["**/*.{test,spec}.{ts,tsx}"],
+      "rules": {
+        "testing-library/await-async-events": ["error", { "eventModule": "userEvent" }],
+        "testing-library/await-async-queries": "error",
+        "testing-library/await-async-utils": "error",
+        "testing-library/no-await-sync-events": ["error", { "eventModules": ["fire-event"] }],
+        "testing-library/no-await-sync-queries": "error",
+        "testing-library/no-container": "error",
+        "testing-library/no-debugging-utils": "warn",
+        "testing-library/no-dom-import": ["error", "react"],
+        "testing-library/no-global-regexp-flag-in-query": "error",
+        "testing-library/no-manual-cleanup": "error",
+        "testing-library/no-node-access": "error",
+        "testing-library/no-promise-in-fire-event": "error",
+        "testing-library/no-render-in-lifecycle": "error",
+        "testing-library/no-unnecessary-act": "error",
+        "testing-library/no-wait-for-multiple-assertions": "error",
+        "testing-library/no-wait-for-side-effects": "error",
+        "testing-library/no-wait-for-snapshot": "error",
+        "testing-library/prefer-find-by": "error",
+        "testing-library/prefer-presence-queries": "error",
+        "testing-library/prefer-query-by-disappearance": "error",
+        "testing-library/prefer-screen-queries": "error",
+        "testing-library/render-result-naming-convention": "error"
+      },
+      "jsPlugins": ["eslint-plugin-testing-library"]
+    },
+    // jest-dom también en stories (T-105): las play functions usan sus matchers
+    // vía storybook/test. testing-library NO se amplía a stories: sus reglas
+    // chocan con el patrón `within(canvasElement)`.
+    {
+      "files": ["**/*.{test,spec}.{ts,tsx}", "**/*.stories.tsx"],
+      "rules": {
+        "jest-dom/prefer-checked": "error",
+        "jest-dom/prefer-empty": "error",
+        "jest-dom/prefer-enabled-disabled": "error",
+        "jest-dom/prefer-focus": "error",
+        "jest-dom/prefer-in-document": "error",
+        "jest-dom/prefer-required": "error",
+        "jest-dom/prefer-to-have-attribute": "error",
+        "jest-dom/prefer-to-have-class": "error",
+        "jest-dom/prefer-to-have-style": "error",
+        "jest-dom/prefer-to-have-text-content": "error",
+        "jest-dom/prefer-to-have-value": "error"
+      },
+      "jsPlugins": ["eslint-plugin-jest-dom"]
+    },
+    // Tests: non-null asserts y métodos unbound permitidos; container.querySelector
+    // es legítimo para verificar clases del wrapper sin añadir data-testid.
+    {
+      "files": ["**/*.{test,spec}.{ts,tsx}"],
+      "rules": {
+        "testing-library/no-container": "off",
+        "testing-library/no-node-access": "off",
+        "typescript/no-non-null-assertion": "off",
+        "typescript/unbound-method": "off"
+      },
+      "jsPlugins": ["eslint-plugin-testing-library"],
+      "plugins": ["typescript"],
+      "env": { "browser": true, "node": true }
+    },
+    // Subfamilia floating/ (@floating-ui/react): `refs` no distingue leer
+    // `.current` en render (lo que quiere cazar) de pasar `refs.setReference` /
+    // `useMergeRefs(...)` como callback ref, que es el patrón canónico de
+    // Floating UI. Desacuerdo arquitectural, no caso por caso: apagada en todo
+    // floating/ y cualquier componente nuevo de la subfamilia la hereda.
+    {
+      "files": ["src/components/floating/**/*.{ts,tsx}"],
+      "rules": { "react/refs": "off" },
+      "plugins": ["react"]
+    }
+  ]
+}

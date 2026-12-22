@@ -1,0 +1,18 @@
+{
+  // El programa que oxlint-tsgolint usa para las sondas type-aware: las mismas
+  // compilerOptions que el código del DS (extends), para que las reglas vean los
+  // mismos tipos. Sin este fichero tsgolint cae a un proyecto inferido con otras
+  // opciones, y la sonda [NEG tsconfig] de types.ts empieza a disparar.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    // Las sondas de no-unused-vars dejan bindings sin usar a propósito: los
+    // reporta el lint, no tsc.
+    "noUnusedLocals": false,
+    "noUnusedParameters": false
+  },
+  // Del programa del repo entran solo los tipos que los tests necesitan:
+  // src/test/setup.ts tipa los matchers de jest-dom (sin él, cada matcher sería
+  // no-unsafe-call en probes.test.tsx) y src/_internal-env.d.ts el
+  // `import.meta.env` de los utils que importa. El lint no los visita.
+  "include": ["**/*", ".storybook/**/*", "../../src/test/setup.ts", "../../src/_internal-env.d.ts"]
+}

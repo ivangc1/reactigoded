@@ -1,0 +1,19 @@
+// Config de las sondas de lint (scripts/check-lint-probes.mjs, que la pasa con
+// `-c`). Es la del repo, tal cual, vía `extends`; NO añadir reglas aquí.
+// - Oxlint resuelve los globs de `overrides` relativos al fichero de config que
+//   los declara. Con `-c ../../.oxlintrc.json` las overrides ancladas a rutas
+//   del repo (`src/components/floating/**`, `.storybook/main.*`,
+//   `.storybook/static/manager-runtime.js`) no casarían con la fixture; con
+//   `extends` se resuelven relativas a ESTE directorio, y la fixture replica
+//   esas rutas.
+// - `extends` no hereda `ignorePatterns` (el del repo ignora `fixtures/`), y
+//   tampoco un `plugins: []`: por eso se repite aquí.
+// - El nombre NO es `.oxlintrc.json` a propósito: esa config anidada la
+//   descubriría `npm run lint`, y mandaría sobre el ignorePatterns de la raíz
+//   (la fixture se lintearía con el repo).
+// El script comprueba en cada ejecución que `--print-config` de esta config es
+// idéntico al de la raíz salvo `ignorePatterns`; si diverge, falla.
+{
+  "extends": ["../../.oxlintrc.json"],
+  "plugins": []
+}
