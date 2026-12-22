@@ -26,7 +26,7 @@ export function CardImage({
     <img
       ref={ref}
       alt={alt}
-      className={cn(top ? "ig-card-image-top" : "ig-card-image", className)}
+      className={cn("ig-card-image", top && "ig-card-image-top", className)}
       {...rest}
     />
   );

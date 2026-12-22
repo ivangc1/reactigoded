@@ -186,6 +186,10 @@ versionado [SemVer](https://semver.org/lang/es/).
   fondo y el borde se quedaban en dos rayas sueltas, salvo dentro de un `flex` o un `grid`, y su
   texto era del color de los enlaces y, sin `reset.css`, subrayado. Con `as="button"` se encogía a
   su contenido, lo centraba y sumaba un relleno de más.
+- **`CardImage` con `top` ocupa el ancho de la card.** Una imagen más pequeña se quedaba a la
+  izquierda con el resto vacío y, sin `reset.css`, una más grande se salía y se veía cortada. Lleva
+  ahora las dos clases, `ig-card-image` y `ig-card-image-top`, como ya decía la documentación del
+  CSS.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 
