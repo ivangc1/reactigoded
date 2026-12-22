@@ -10,7 +10,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 Un solo cambio de API en runtime, aditivo: la prop `getStepLabel` de `Stepper`. Otros cambios
 visibles para el consumer: los subpaths CSS declaran `types` (ver «Añadido»), correcciones de
 accesibilidad de teclado, foco y nombres accesibles, algunas con cambio del contrato ARIA o DOM,
-marcado en su entrada, y una en la cola de toasts (ver «Corregido»). El paquete publica 173
+marcado en su entrada; tres correcciones visuales, el anillo de foco, el `Chip` seleccionado y el
+alto contraste de Windows; y una en la cola de toasts (ver «Corregido»). El paquete publica 173
 ficheros, tantos como `rc.3`: entra el stub `dist/styles/css-side-effect.d.ts` y sale un `.d.ts`
 interno que no se podía importar (ver «Eliminado»). Fuera de esa prop, de esas correcciones y de su
 documentación, en `dist` solo cambia la forma: los `.d.ts` los emite ahora `tsc` (129 de 129
@@ -244,9 +245,39 @@ semánticamente idénticos a los de `rc.3`) e `index.js` sale del Rolldown del l
   una ni otro reciben el foco. Afecta a quien busque la burbuja por su texto (`getByText` devuelve el
   `<span>` de dentro; la burbuja es `.ig-tooltip`, y `[data-tooltip-content]` si el texto es un
   string) y al CSS con `.ig-tooltip > …`.
+- **El anillo de foco se distinguía poco, y en algunos controles no se veía.** Era el violeta del
+  tema al 50 %: 3,6:1 sobre la página en oscuro y 3,08:1 en claro (WCAG 1.4.11 pide 3:1), menos de
+  3:1 en claro en menús, diálogos y barra de navegación, 2:1 en los campos válidos e inválidos y nada
+  sobre un relleno de su mismo color. Ahora son dos tonos opacos: 2 px de separación con el fondo de
+  la página y 2 px del violeta del tema (el color del estado en los campos válidos e inválidos).
+  Sobre los fondos del DS da al menos 9,3:1 en oscuro y 10:1 en claro, y sobre cualquier otro color
+  uno de los dos tonos llega a 3:1. Además, las × de `Alert`, `Toast` y `Chip` ya no lo atenúan;
+  `Accordion`, que lo recortaba, lo lleva por dentro de la cabecera; `Slider`, que sin `reset.css` no
+  tenía ninguno en Firefox, lo lleva en el tirador; y ya no lo tapan la sombra de la pestaña activa
+  de `Tabs pills` (con `reset.css` no se veía ninguno) ni la de una `Card` interactiva con el puntero
+  encima.
+  **Cambio visual, sin cambios de API ni de DOM:** el anillo ocupa 4 px alrededor del control, uno
+  más que antes: un contenedor tuyo con `overflow: hidden` y menos aire que ese lo recorta. Cambian
+  los valores de `--ig-focus-ring` y `--ig-input-ring`, y `--ig-focus-ring-offset`, que no se usaba,
+  es ahora la separación; si los sobrescribes, mandan los tuyos. Con una paleta propia, mantén ≥ 9:1
+  entre `--ig-bg-base` y `--ig-axis`.
+- **Con el alto contraste de Windows (`forced-colors`) no se veía el foco ni se leían varios textos.**
+  Las reglas para ese modo iban antes que las de los componentes, que las pisaban. El foco del teclado
+  no se veía en casi ningún control; el número de la página y del paso actuales, los badges con
+  relleno y los botones deshabilitados quedaban ilegibles; `Progress` con `variant` no enseñaba la
+  barra; y no se distinguían el `Chip` seleccionado, el visto de `Checkbox` en `success`, `warning` y
+  `danger` ni el botón de `Switch` apagado. Ahora el foco es un contorno del color de realce del
+  sistema, lo seleccionado va relleno con ese color y lo que solo se distinguía por el fondo o la
+  sombra lleva borde.
+  **Cambio visual, solo con ese modo activo.**
 
 **Otros**
 
+- **Un `Chip` con `variant` se veía igual seleccionado que sin seleccionar.** El color de la variante
+  tapaba al de la selección: solo la decía `aria-pressed`, y la × se quedaba en 1,3:1. Sin `variant`
+  sí se veía, pero con el puntero encima el texto bajaba a 1,05:1 en oscuro y 1,17:1 en claro. Ahora
+  el seleccionado se rellena con el color de su variante (violeta si no tiene) y lo conserva con el
+  puntero encima.
 - **Un `toast()` lanzado desde `onDismiss` no se veía, o agotaba la pila.** El provider llamaba a
   `onDismiss` antes de guardar la cola nueva: al cerrar a mano, por tiempo o con `dismissAll`, el
   toast lanzado ahí se perdía, y si el cierre venía de `maxToasts`, la llamada se repetía hasta el

@@ -139,6 +139,14 @@ input:focus, textarea:focus, select:focus {
   box-shadow: var(--ig-input-ring);
 }
 
+/* Con colores forzados no hay sombras: el anillo es un outline del mismo tamaño. */
+@media (forced-colors: active) {
+  a:focus-visible, button:focus-visible, input:focus, textarea:focus, select:focus {
+    outline: 3px solid Highlight;
+    outline-offset: 1px;
+  }
+}
+
 input:disabled, textarea:disabled, select:disabled {
   background-color: var(--ig-input-bg-disabled);
   color: var(--ig-input-text-disabled);
