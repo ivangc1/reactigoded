@@ -451,6 +451,12 @@ Tres opciones según necesidad:
 3. **Manual**: `document.documentElement.dataset.theme = "dark"` en cualquier
    momento.
 
+Se pueden usar juntas: manda el último cambio. `<ThemeToggle />` sigue los que
+hagan `useTheme()`, tu código u otra pestaña, y es el único que guarda el tema;
+lo guardado solo decide al arrancar la página. Si no hay ningún `<ThemeToggle />`
+montado, cambia el tema con `useTheme()`: el que se monte después lo respeta y lo
+guarda, mientras que un cambio manual cede ante el tema guardado.
+
 Para evitar el flash de tema incorrecto en SSR (Next.js, Remix), inyecta un
 script blocking en `<head>` que aplique `data-theme` antes del paint:
 
@@ -486,7 +492,7 @@ JSDoc). Importables directamente desde `"reactigoded"`:
 
 | Símbolo | Para qué sirve | Return type |
 |---|---|---|
-| `useTheme()` | Lee/escribe el tema activo (`data-theme` en `<html>`). Observer con `useSyncExternalStore`, SSR-safe. | `UseThemeReturn` |
+| `useTheme()` | Lee/escribe el tema activo (`data-theme` en `<html>`). No lo guarda: eso lo hace `<ThemeToggle />`. Observer con `useSyncExternalStore`, SSR-safe. | `UseThemeReturn` |
 | `useControllableState()` | Pattern controlled/uncontrolled estándar para componentes con estado. Soporta modo `derive()` para fuentes externas (storage, MediaQuery). | `UseControllableStateReturn<T>` |
 | `useToast()` | Dispara toasts desde cualquier hijo de `<ToastProvider>`. Devuelve `{ toast, dismiss, dismissAll }`. | `UseToastReturn` |
 | `FloatingTreeRoot` | Componente. Envuelve la app si anidas Tooltips/Popovers/Menus del DS y quieres cascade dismiss. Opt-in: sin el wrapper, cada float opera independiente. | — |

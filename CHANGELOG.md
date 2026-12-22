@@ -7,6 +7,17 @@ versionado [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Corregido
+
+- **`ThemeToggle` no se enteraba de los cambios de `useTheme`.** Con los dos en la página,
+  `setTheme("light")` la dejaba en claro y el interruptor seguía en «Dark»; después de un clic
+  tampoco llegaba el cambio hecho en otra pestaña, y al montarse más tarde (unos ajustes que se
+  abren) devolvía la página al tema guardado. Ahora manda el último cambio, lo haga quien lo haga: el
+  interruptor lo sigue y, con `storageKey`, lo guarda. `useTheme` sigue sin guardar nada y
+  `onThemeChange` sigue siendo solo para la acción del usuario en el interruptor.
+  **Qué cambia:** con un `ThemeToggle` montado, un cambio de `useTheme` o de `data-theme` queda
+  guardado. Si no lo quieres, `storageKey={null}`.
+
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 
 Un solo cambio de API en runtime, aditivo: la prop `getStepLabel` de `Stepper`. Otros cambios

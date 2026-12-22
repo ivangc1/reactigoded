@@ -11,7 +11,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Toggle de tema light/dark construido sobre `Switch`. Aplica `data-theme=\"light|dark\"` al `<html>` y persiste en `localStorage` bajo `\"theme\"` por defecto. SSR-safe (no toca DOM/storage durante el primer render). Soporta modo controlado (`theme`+`onThemeChange`) o uncontrolled (`defaultTheme`).",
+          "Toggle de tema light/dark construido sobre `Switch`. Aplica `data-theme=\"light|dark\"` al `<html>` y persiste en `localStorage` bajo `\"theme\"` por defecto. Sigue a `useTheme`, a otras pestañas y a cualquiera que cambie el atributo: manda el último cambio. SSR-safe (en el servidor y al hidratar pinta `defaultTheme`). Soporta modo controlado (`theme`+`onThemeChange`) o uncontrolled (`defaultTheme`).",
       },
     },
   },

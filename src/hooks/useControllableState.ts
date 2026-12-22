@@ -76,14 +76,14 @@ export interface UseControllableStateDerivedOptions<T>
    * same-tab en browsers reales y la UI no se actualizaría tras una
    * interacción del usuario.
    *
-   * Ejemplo correcto en ThemeSwitch:
+   * Ejemplo (`ThemeToggle`: su store guarda el tema y además avisa a React):
    *
    * ```ts
-   * const [override, setOverride] = useState<Theme | null>(null);
+   * const theme = useSyncExternalStore(store.subscribe, store.get);
    *
    * useControllableState({
-   *   derive: () => override ?? stored ?? defaultTheme ?? "dark",
-   *   setDerivedValue: setOverride,
+   *   derive: () => theme,
+   *   setDerivedValue: store.set,
    * });
    * ```
    */
@@ -202,13 +202,13 @@ function isDerivedOptions<T>(
  *   onChange: onCheckedChange,
  * });
  *
- * @example // Modo derive (ThemeSwitch con useStoredTheme)
- * const stored = useStoredTheme(storageKey);
+ * @example // Modo derive (un store externo, como en ThemeToggle)
+ * const theme = useSyncExternalStore(store.subscribe, store.get);
  * const { value, setValue } = useControllableState<Theme>({
  *   value: themeProp,
- *   derive: () => stored ?? defaultTheme ?? "dark",
- *   setDerivedValue: (next) => writeStoredTheme(storageKey, next),
- *   onChange: onValueChange,
+ *   derive: () => theme,
+ *   setDerivedValue: store.set,
+ *   onChange: onThemeChange,
  * });
  *
  * @public

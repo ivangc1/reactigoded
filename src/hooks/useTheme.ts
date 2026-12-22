@@ -10,6 +10,15 @@ export interface UseThemeReturn {
   toggleTheme: () => void;
 }
 
+/**
+ * El tema de `<html data-theme>` está sin guardar: lo ha cambiado `useTheme`,
+ * que no guarda nada, y ningún `ThemeToggle` lo ha hecho aún (o no ha podido).
+ * El `ThemeToggle` que se monte entonces arranca con ese y no con el guardado.
+ *
+ * @internal
+ */
+export const hasUnsavedTheme = { current: false };
+
 const isTheme = (value: string | undefined): value is Theme =>
   value === "light" || value === "dark";
 
@@ -41,9 +50,13 @@ const getServerSnapshot = (): Theme => "dark";
  * El atributo `data-theme` de `<html>` es la única fuente de verdad: el
  * hook lo observa con un `MutationObserver` vía `useSyncExternalStore`
  * y se mantiene sincronizado con cualquier escritor (otro `useTheme`,
- * `<ThemeSwitch>`, el script anti-flash del README o código del
+ * `<ThemeToggle>`, el script anti-flash del README o código del
  * consumer). `setTheme` escribe el atributo y deja que el observer
  * propague el cambio.
+ *
+ * **No guarda nada**: eso lo hace `<ThemeToggle>`. Se pueden usar a la
+ * vez: el interruptor sigue los cambios de este hook y los guarda, esté
+ * ya montado o se monte después.
  *
  * **SSR**: en el servidor devuelve `dark` (default dark-first del DS
  * desde `1.0.0-beta.3`). Hidrata en cliente leyendo el atributo. Para
@@ -81,6 +94,7 @@ export function useTheme(): UseThemeReturn {
 
   const setTheme = useCallback((next: Theme) => {
     if (typeof document === "undefined") return;
+    hasUnsavedTheme.current = true;
     document.documentElement.dataset["theme"] = next;
   }, []);
 
