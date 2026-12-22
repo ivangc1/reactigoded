@@ -85,9 +85,9 @@ en **Fundamentos/Espaciado**.
 ## Tres tiers de tokens
 
 Los tres tiers organizan el **sistema de color**, no el conjunto entero de tokens. Conviene
-decirlo con números, porque la redacción anterior daba a entender lo segundo: de los **553**
+decirlo con números, porque la redacción anterior daba a entender lo segundo: de los **555**
 custom properties que shippea el paquete, los patrones de esta sección cubren **116**. Los
-**437** restantes son otras capas —espaciado, tipografía, animación, efectos, z-index,
+**439** restantes son otras capas —espaciado, tipografía, animación, efectos, z-index,
 contenedores, y los tokens por componente— y quedan fuera del freeze por declaración, igual
 que Tier-1 y Tier-3. Ver *Lo que estos tiers NO cubren*, más abajo.
 
@@ -116,8 +116,8 @@ o `--ig-border-subtle` en su lugar.
 
 ### Lo que estos tiers NO cubren
 
-Los tres tiers son el vocabulario del **color**. El paquete publica 553 custom properties en
-70 familias, y las 437 que caen fuera de los patrones de arriba no son un descuido: son otras
+Los tres tiers son el vocabulario del **color**. El paquete publica 555 custom properties en
+70 familias, y las 439 que caen fuera de los patrones de arriba no son un descuido: son otras
 capas del sistema. Se enumeran aquí para que la exclusión sea **declarada y no derivada del
 silencio** — un token que nadie nombra acaba siendo contrato de facto en cuanto un consumer lo
 usa:
@@ -129,17 +129,18 @@ usa:
 | Movimiento | `--ig-anim-*`, `--ig-duration-*`, `--ig-transition-*`, `--ig-ease-*` | 42 |
 | Efectos | `--ig-glow-*`, `--ig-filter-*`, `--ig-blend-*`, `--ig-clip-*`, `--ig-gradient-*`, `--ig-ring-*`, `--ig-shadow-*` | 115 |
 | Por componente | `--ig-card-*`, `--ig-input-*`, `--ig-alert-*`, … | 97 |
-| Resto | `--ig-aspect-*`, `--ig-black-alpha-*`, `--ig-white-alpha-*` y familias menores | 60 |
+| Resto | `--ig-aspect-*`, `--ig-black-alpha-*`, `--ig-white-alpha-*` y familias menores | 62 |
 
-La tabla **suma 437 exactos**: es una partición, no una muestra. Si mañana no sumara, es que
+La tabla **suma 439 exactos**: es una partición, no una muestra. Si mañana no sumara, es que
 apareció una capa nueva que nadie declaró — que es justo lo que esta sección existe para
 impedir.
 
-**Ninguna de estas capas está congelada**, con dos excepciones nombradas en el freeze: los
+**Ninguna de estas capas está congelada**, con tres excepciones nombradas en el freeze: los
 cuatro tokens de theming (`--ig-space-unit`, `--ig-font-{base,heading,mono}`), que la propia
-doc enseña a sobrescribir, y `--ig-progress-percent`, que es una custom property que el
-componente **escribe** y el CSS lee. Las dos están en `src/_audit/public-api-names.json` con
-su categoría.
+doc enseña a sobrescribir; `--ig-focus-ring-width`, el grosor del anillo de foco de todos los
+componentes (2 px, y 3 con `prefers-contrast: more`); y `--ig-progress-percent`, que es una
+custom property que el componente **escribe** y el CSS lee. Las tres están en
+`src/_audit/public-api-names.json` con su categoría.
 
 Que no estén congeladas significa exactamente esto: **pueden cambiar de nombre en una minor**.
 Si construyes sobre ellas, ánclalas tú —copia el valor a un token propio— en vez de

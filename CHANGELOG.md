@@ -19,6 +19,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   por defecto). Con `null` no hay encabezado: dentro de una navegación, o si ya lo pones tú.
 - **Clase `ig-dialog-trigger`** en `DialogTrigger` y `AlertDialogTrigger` sin `asChild`: solo les da
   el anillo de foco. **Contrato DOM:** afecta a quien compare instantáneas del DOM.
+- **Token `--ig-focus-ring-width`**: el grosor del anillo de foco de todos los componentes, 2 px (3
+  px con `prefers-contrast: more`). Se cambia en `:root`.
 
 ### Cambiado
 
@@ -152,6 +154,14 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Las utilidades `.ig-ring-*` mezclaban su color al 50 %.** En el tema claro, `brand`, `success`,
   `warning` e `info` no llegaban a 3:1 con la página (WCAG 1.4.11). Ahora llevan el color entero,
   con el mismo grosor, y todas pasan de 10:1. Se ven más intensas.
+- **`prefers-contrast: more` casi no se notaba.** Sus reglas iban antes que las de los componentes,
+  que las pisaban. Ahora, en ese modo, botones, campos, tarjetas, alertas, diálogos y menús llevan
+  un borde de 2 px que se distingue de lo que lo rodea (3:1 o más), sin perder el color de su estado
+  o su variante; todas las sombras pasan a una línea, los botones `link` se subrayan y el anillo de
+  foco mide 3 px. Con el alto contraste de Windows, que suele activar los dos modos, vuelven a verse
+  los separadores y las líneas de `Stepper`, que salían del color del fondo. **Cambio visual, solo
+  en ese modo:** esos componentes crecen 1 o 2 px por lado. Los tokens del modo pasan de `base.css`
+  y `components.css` a `tokens.css`.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

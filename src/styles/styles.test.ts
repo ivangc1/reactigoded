@@ -64,14 +64,18 @@ describe("igoded-base.css — a11y media queries y baseline global", () => {
     expect(baseCss).toMatch(/transition-duration:\s*0\.01ms\s*!important/);
   });
 
-  it("declara prefers-contrast: more con bordes reforzados", () => {
-    expect(baseCss).toMatch(/@media\s*\(prefers-contrast:\s*more\)/);
-  });
-
   it("declara forced-colors: active (Windows High Contrast Mode)", () => {
     expect(baseCss).toMatch(/@media\s*\(forced-colors:\s*active\)/);
     // Debe haber un :focus-visible con outline Highlight.
     expect(baseCss).toMatch(/:focus-visible\s*\{[\s\S]*?Highlight/);
+  });
+
+  it("no lleva clases de componentes: components.css va detrás y las pisa", () => {
+    expect(sinComentarios(baseCss)).not.toMatch(/\.ig-/);
+  });
+
+  it("no declara tokens: no llegarían a quien importa components.css sin ella", () => {
+    expect(sinComentarios(baseCss)).not.toMatch(/--ig-[\w-]+\s*:/);
   });
 
   it("scrollbar tematizada y ::selection", () => {

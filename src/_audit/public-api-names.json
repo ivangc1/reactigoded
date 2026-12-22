@@ -388,6 +388,7 @@
     "--ig-brand",
     "--ig-cinis",
     "--ig-danger",
+    "--ig-focus-ring-width",
     "--ig-font-base",
     "--ig-font-heading",
     "--ig-font-mono",

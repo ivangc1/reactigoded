@@ -5470,136 +5470,6 @@ están en igoded-state-css.css junto con los demás estados.
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-MEJORAS DE ACCESIBILIDAD: prefers-contrast EXPANDIDO
-═══════════════════════════════════════════════════════════════════════════════
-
-QUÉ ES: Estilos adicionales para usuarios que han activado el modo de alto
-contraste en su sistema operativo. Esto mejora la legibilidad para personas
-con baja visión.
-
-CUÁNDO SE ACTIVA: Automáticamente cuando el usuario tiene activada la opción
-"Aumentar contraste" en Windows, macOS o Linux.
-*/
-
-@media (prefers-contrast: more) {
-  :root {
-    /* Bordes más visibles */
-    --ig-border-default: currentColor;
-    --ig-border-subtle: currentColor;
-    
-    /* Sombras con bordes sólidos en lugar de difuminados */
-    --ig-shadow-sm: 0 1px 0 0 currentColor;
-    --ig-shadow: 0 2px 0 0 currentColor;
-    --ig-shadow-md: 0 3px 0 0 currentColor;
-    --ig-shadow-lg: 0 4px 0 0 currentColor;
-  }
-
-  /* Botones: bordes más gruesos y visibles */
-  .ig-btn {
-    border-width: 2px;
-    border-color: currentColor;
-  }
-
-  .ig-btn:focus-visible {
-    outline: 3px solid currentColor;
-    outline-offset: 2px;
-  }
-
-  /* Inputs y formularios */
-  .ig-input,
-  .ig-native-select,
-  .ig-textarea {
-    border-width: 2px;
-    border-color: currentColor;
-  }
-
-  .ig-input:focus,
-  .ig-native-select:focus,
-  .ig-textarea:focus {
-    outline: 3px solid currentColor;
-    outline-offset: 2px;
-  }
-
-  /* Cards y contenedores */
-  .ig-card {
-    border-width: 2px;
-    border-color: currentColor;
-  }
-
-  /* Alerts */
-  .ig-alert {
-    border-width: 2px;
-    border-left-width: 4px;
-  }
-
-  /* Badges */
-  .ig-badge {
-    border: 1px solid currentColor;
-  }
-
-  /* Checkboxes y radios */
-  .ig-checkbox-mark,
-  .ig-radio-mark {
-    border-width: 2px;
-  }
-
-  /* Toggle/Switch */
-  .ig-switch-track {
-    border: 2px solid currentColor;
-  }
-
-  /* Progress */
-  .ig-progress {
-    border: 1px solid currentColor;
-  }
-
-  /* Tabs */
-  .ig-tabs-trigger.ig-tabs-trigger-active {
-    border-bottom-width: 3px;
-  }
-
-  /* Links más visibles */
-  a:not(.ig-btn) {
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-
-  /* Tooltips */
-  .ig-tooltip {
-    border: 1px solid currentColor;
-  }
-
-  /* Dialog (<dialog>) */
-  .ig-dialog {
-    border: 2px solid currentColor;
-  }
-
-  /* Menu */
-  .ig-menu-content {
-    border: 2px solid currentColor;
-  }
-
-  /* Table */
-  .ig-table th,
-  .ig-table td {
-    border-width: 1px;
-    border-color: currentColor;
-  }
-
-  /* Toast */
-  .ig-toast {
-    border: 2px solid currentColor;
-  }
-
-  /* Divider más visible */
-  .ig-divider {
-    border-color: currentColor;
-    border-width: 2px;
-  }
-}
-
-/*
-═══════════════════════════════════════════════════════════════════════════════
 PARTE 5: COMPONENTES
 ═══════════════════════════════════════════════════════════════════════════════
 
@@ -6053,7 +5923,7 @@ CÓMO USAR:
   border-color: var(--ig-input-border-invalid);
   box-shadow:
     0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
-    0 0 0 calc(var(--ig-focus-ring-offset) + 2px) var(--ig-malum);
+    0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-malum);
 }
 
 .ig-input-valid,
@@ -6066,7 +5936,7 @@ CÓMO USAR:
   border-color: var(--ig-input-border-valid);
   box-shadow:
     0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
-    0 0 0 calc(var(--ig-focus-ring-offset) + 2px) var(--ig-laurus);
+    0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-laurus);
 }
 
 /*
@@ -6210,7 +6080,7 @@ SOPORTE: Chrome 123+, Edge 123+, Firefox 125+, Safari 17.4+
   border-color: var(--ig-input-border-invalid);
   box-shadow:
     0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
-    0 0 0 calc(var(--ig-focus-ring-offset) + 2px) var(--ig-malum);
+    0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-malum);
 }
 
 .ig-textarea.ig-input-valid,
@@ -6225,7 +6095,7 @@ SOPORTE: Chrome 123+, Edge 123+, Firefox 125+, Safari 17.4+
   border-color: var(--ig-input-border-valid);
   box-shadow:
     0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
-    0 0 0 calc(var(--ig-focus-ring-offset) + 2px) var(--ig-laurus);
+    0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-laurus);
 }
 
 /* Utilidades de field-sizing */
@@ -9831,7 +9701,7 @@ Con colores forzados no hay sombras: vale el contorno de `igoded-base.css`.
   ):focus-visible {
     /* El contorno coincide con el tono de fuera: si una sombra del consumer
        sustituye a la del anillo, el foco se sigue viendo. */
-    outline: 2px solid var(--ig-axis);
+    outline: var(--ig-focus-ring-width) solid var(--ig-axis);
     outline-offset: var(--ig-focus-ring-offset);
     box-shadow: var(--ig-focus-ring);
   }
@@ -9847,9 +9717,76 @@ Con colores forzados no hay sombras: vale el contorno de `igoded-base.css`.
   :where(.ig-card, .ig-dialog) > :where(.ig-tabs) > .ig-tabs-content,
   :where(.ig-card, .ig-dialog) > :where(.ig-tabs) > :where(.ig-tabs-list) > .ig-tabs-trigger
 ):focus-visible {
-  outline: 2px solid var(--ig-axis);
-  outline-offset: -2px;
+  outline: var(--ig-focus-ring-width) solid var(--ig-axis);
+  outline-offset: calc(var(--ig-focus-ring-width) * -1);
   box-shadow: none;
+}
+
+
+/*
+═══════════════════════════════════════════════════════════════════════════════
+MÁS CONTRASTE (prefers-contrast: more)
+═══════════════════════════════════════════════════════════════════════════════
+
+QUÉ ES: Bordes más gruesos para quien pide más contraste a su sistema. Aquí va el
+grosor: el color sale de los tokens, que `igoded-tokens.css` cambia en este modo, y
+así un campo inválido o una tarjeta de color conservan el suyo.
+
+POR QUÉ AQUÍ: detrás de los componentes, porque a igual especificidad gana la
+última regla. Delante de los colores forzados, que tienen que ganar: el alto
+contraste de Windows suele activar los dos.
+
+`src/styles/prefers-contrast.trusted.test.tsx` lo comprueba en Chromium.
+*/
+@media (prefers-contrast: more) {
+  .ig-btn:where(:not(.ig-btn-link)),
+  .ig-input,
+  .ig-input-addon,
+  .ig-textarea,
+  .ig-textarea-auto,
+  .ig-native-select,
+  .ig-switch-track,
+  .ig-card,
+  .ig-dialog,
+  .ig-menu-content {
+    border-style: solid;
+    border-width: 2px;
+  }
+
+  /* El lado izquierdo ya medía 4 px, con el color de la variante. */
+  .ig-alert,
+  .ig-toast,
+  .ig-card-brand,
+  .ig-card-secondary,
+  .ig-card-success,
+  .ig-card-warning,
+  .ig-card-danger,
+  .ig-card-info {
+    border-style: solid;
+    border-width: 2px 2px 2px 4px;
+  }
+
+  /* Neutro, y no el de su texto: el de un relleno suele ser el de la página, y
+     el de un botón cargando es transparente. */
+  .ig-btn:where(:not(.ig-btn-link, [class*="ig-btn-outline-"])) {
+    border-color: var(--ig-text-body);
+  }
+
+  .ig-badge,
+  .ig-progress,
+  .ig-tooltip {
+    border: 1px solid currentColor;
+  }
+
+  .ig-tabs-trigger-active {
+    border-bottom-width: 3px;
+  }
+
+  a:not(.ig-btn),
+  .ig-btn-link {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
 }
 
 

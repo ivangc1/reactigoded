@@ -14,15 +14,13 @@ QUÉ CONTIENE:
 - `@media (prefers-reduced-motion: reduce)` — animation/transition a 0.01ms
   como **garantía a11y, no opcional**. Dialog `<dialog>` tiene su propio
   override en `igoded-design.css`.
-- `@media (prefers-contrast: more)` — los bordes por defecto y sutiles toman el
-  color del texto. También pide 2px de borde en `.ig-btn`/`.ig-input`/`.ig-card`,
-  pero `igoded-components.css` va detrás y los deja en su grosor de siempre.
 - `@media (forced-colors: active)` — contorno de foco con el alto contraste de
   Windows, que quita las sombras. Los componentes tienen su propio bloque en
   `igoded-components.css`.
 
 QUÉ NO CONTIENE:
-- Tokens (`--ig-*`) → `igoded-tokens.css`.
+- Tokens (`--ig-*`), tampoco los de `prefers-contrast: more` →
+  `igoded-tokens.css`.
 - Componentes / utilities (`.ig-*`) → `igoded-components.css`.
 - Reset de HTML nativo (`h1`, `p`, `button`…) → `igoded-reset.css`.
 - Utilities pseudo-class → `igoded-state-css.css`.
@@ -86,18 +84,6 @@ html {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-}
-
-/* Alto contraste (accesibilidad) */
-@media (prefers-contrast: more) {
-  :root {
-    --ig-border-default: currentColor;
-    --ig-border-subtle: currentColor;
-  }
-
-  .ig-btn, .ig-input, .ig-card {
-    border-width: 2px;
   }
 }
 

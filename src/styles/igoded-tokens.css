@@ -2006,6 +2006,7 @@ Es crucial para accesibilidad: los usuarios de teclado necesitan ver qué tiene 
 VARIABLES:
 - focus-ring: la sombra que crea el anillo (usando box-shadow)
 - focus-ring-offset: separación entre el elemento y el anillo
+- focus-ring-width: grosor del anillo (con `prefers-contrast: more`, 3px)
 
 POR QUÉ DOS TONOS: la separación va pintada con el fondo de la página, no
 transparente. Los dos tonos son opacos y tienen ≥ 9:1 entre sí, así que sobre
@@ -2024,8 +2025,9 @@ Es un requisito de accesibilidad (WCAG).
 :root {
   --ig-focus-ring:
     0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
-    0 0 0 calc(var(--ig-focus-ring-offset) + 2px) var(--ig-axis);
+    0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-axis);
   --ig-focus-ring-offset: 2px;
+  --ig-focus-ring-width: 2px;
 }
 
 
@@ -2639,7 +2641,40 @@ Si el usuario tiene `prefers-reduced-motion: reduce` activado, el token cae a
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-O. FORCED COLORS (Windows High Contrast Mode)
+O. MÁS CONTRASTE (prefers-contrast: more)
+═══════════════════════════════════════════════════════════════════════════════
+
+QUÉ ES: Los tokens de quien pide más contraste a su sistema operativo: bordes del
+color del texto, sombras sin difuminar y anillo de foco de 3px. El grosor de los
+bordes lo pone `igoded-components.css`.
+
+Con colores forzados no se aplican, mandan los de abajo: `currentColor` borraría
+las líneas que se dibujan con un fondo.
+*/
+@media (prefers-contrast: more) and (forced-colors: none) {
+  :root,
+  [data-theme="light"],
+  [data-theme="dark"] {
+    --ig-border-subtle: currentColor;
+    --ig-border-default: currentColor;
+    --ig-border-strong: currentColor;
+    --ig-glass-border: currentColor;
+
+    --ig-shadow-sm: 0 1px 0 0 currentColor;
+    --ig-shadow: 0 2px 0 0 currentColor;
+    --ig-shadow-md: 0 3px 0 0 currentColor;
+    --ig-shadow-lg: 0 4px 0 0 currentColor;
+    --ig-shadow-xl: 0 5px 0 0 currentColor;
+    --ig-shadow-2xl: 0 6px 0 0 currentColor;
+
+    --ig-focus-ring-width: 3px;
+  }
+}
+
+
+/*
+═══════════════════════════════════════════════════════════════════════════════
+P. FORCED COLORS (Windows High Contrast Mode)
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: cuando el SO fuerza una paleta del sistema (Windows High Contrast,
