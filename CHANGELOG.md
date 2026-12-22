@@ -37,6 +37,11 @@ versionado [SemVer](https://semver.org/lang/es/).
   **Contrato DOM/ARIA:** `<h3 class="ig-accordion-heading">` entre `.ig-accordion-item` y
   `.ig-accordion-header`; `ref`, `className` y las demás props siguen yendo al botón. El selector
   `.ig-accordion-item > .ig-accordion-header` deja de casar.
+- **El panel de `Tabs` solo es parada de Tab si hace falta.** Si empieza por algo que ya se enfoca
+  (un botón, un enlace, un campo con su `<label>`), Tab va derecho a ello; si empieza por texto o
+  por una imagen, sigue parando en el panel. El `tabIndex` que pases a `TabsContent` gana; antes se
+  perdía. **Contrato DOM/ARIA:** en el primer caso el panel lleva `tabindex="-1"` y no `0`;
+  `panel.focus()` sigue funcionando.
 
 ### Corregido
 

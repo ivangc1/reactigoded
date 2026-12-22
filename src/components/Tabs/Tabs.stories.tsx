@@ -9,7 +9,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Tabs accesibles con `role=\"tablist\"`/`role=\"tab\"`/`role=\"tabpanel\"`, `aria-selected`, roving tabindex y keyboard nav (←→/↑↓ + Home/End). Soporta controlled, uncontrolled, variants, pills y orientación vertical.",
+          "Tabs accesibles con `role=\"tablist\"`/`role=\"tab\"`/`role=\"tabpanel\"`, `aria-selected`, roving tabindex y keyboard nav (←→/↑↓ + Home/End). El panel es parada de Tab solo si no empieza por algo que ya se enfoca (un botón, un campo con su `<label>`); `tabIndex` en `TabsContent` lo fija. Soporta controlled, uncontrolled, variants, pills y orientación vertical.",
       },
     },
   },

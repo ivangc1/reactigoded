@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { allowIncidentalConsoleError } from "@/test-utils/allowIncidentalConsoleError";
-import { useState } from "react";
+import { createRef, StrictMode, useState } from "react";
+import { renderToString } from "react-dom/server";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "./index";
@@ -343,6 +344,64 @@ describe("useTabs fuera de provider", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(() => render(<Boom />)).toThrow(/Tabs/);
     spy.mockRestore();
+  });
+});
+
+// Con Tab de verdad y todos los casos, en `Tabs.trusted.test.tsx`.
+describe("TabsContent — parada de Tab", () => {
+  const ficha = (
+    <StrictMode>
+      <Tabs defaultValue="a">
+        <TabsList>
+          <TabsTrigger value="a">Alpha</TabsTrigger>
+        </TabsList>
+        <TabsContent value="a">
+          <button>Guardar</button>
+        </TabsContent>
+      </Tabs>
+    </StrictMode>
+  );
+
+  it("en el servidor es parada, y se ajusta al hidratar", () => {
+    const container = document.body.appendChild(document.createElement("div"));
+    container.innerHTML = renderToString(ficha);
+    expect(screen.getByRole("tabpanel")).toHaveAttribute("tabindex", "0");
+    render(ficha, { container, hydrate: true });
+    expect(screen.getByRole("tabpanel")).toHaveAttribute("tabindex", "-1");
+  });
+
+  it("se ajusta a lo que cambia dentro sin repintar: no pide act()", async () => {
+    render(ficha);
+    const panel = screen.getByRole("tabpanel");
+    expect(panel).toHaveAttribute("tabindex", "-1");
+    panel.prepend("Hola");
+    await vi.waitFor(() => {
+      expect(panel).toHaveAttribute("tabindex", "0");
+    });
+  });
+
+  it("el ref del consumer sigue recibiendo el panel, y se respeta su cleanup", () => {
+    const limpiar = vi.fn();
+    const alMontar = vi.fn(() => limpiar);
+    const objeto = createRef<HTMLDivElement>();
+    const { rerender, unmount } = render(
+      <Tabs value="a" onValueChange={() => {}}>
+        <TabsContent value="a" ref={alMontar}>A</TabsContent>
+        <TabsContent value="b" ref={objeto} keepMounted>B</TabsContent>
+      </Tabs>,
+    );
+    expect(alMontar.mock.calls).toEqual([[screen.getByText("A")]]);
+    expect(objeto.current).toBe(screen.getByText("B"));
+    rerender(
+      <Tabs value="b" onValueChange={() => {}}>
+        <TabsContent value="a" ref={alMontar}>A</TabsContent>
+        <TabsContent value="b" ref={objeto} keepMounted>B</TabsContent>
+      </Tabs>,
+    );
+    expect(alMontar).toHaveBeenCalledTimes(1);
+    expect(limpiar).toHaveBeenCalledTimes(1);
+    unmount();
+    expect(objeto.current).toBeNull();
   });
 });
 
