@@ -14,7 +14,7 @@ import {
 import { createPortal } from "react-dom";
 import { cn } from "@/utils/cn";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
-import { Toast } from "./Toast";
+import { Toast, type ToastInternalProps } from "./Toast";
 import {
   ToastContext,
   type ToastContextValue,
@@ -151,6 +151,12 @@ function ToastTimer({ id, duration, paused, dismiss }: ToastTimerProps) {
  * ToastProvider — pone `useToast()` a disposición y renderiza la cola de
  * toasts en un portal fixed con la posición elegida. Cada toast se
  * auto-dismisea a los `duration` ms (o `defaultDuration` del provider).
+ *
+ * **Anuncio**: el contenedor es una región viva (`aria-live="polite"`) y está
+ * en la página desde el principio, también sin toasts, porque un lector de
+ * pantalla solo anuncia bien lo que entra en una región que ya conocía. Los
+ * `danger` y `warning` llevan además `role="alert"`, que interrumpe; los demás,
+ * ningún rol: en tus tests, búscalos por su texto.
  *
  * **Pausa** (WCAG 2.2.1): mientras el puntero está sobre un toast o el foco
  * está dentro, se paran las cuentas atrás de toda la cola; al salir, cada una
@@ -348,6 +354,7 @@ export function ToastProvider({
       ref={regionRef}
       className={cn("ig-toast-container", `ig-toast-${position}`)}
       data-toast-container=""
+      aria-live="polite"
       onBlur={(e) => {
         // No sale si va a otro control de los toasts, ni si es la ventana la
         // que pierde el foco (ahí el elemento activo no cambia).
@@ -365,6 +372,7 @@ export function ToastProvider({
       {toasts.map((t, index) => (
         <Fragment key={t.id}>
           <Toast
+            {...({ inLiveRegion: true } satisfies ToastInternalProps)}
             {...(t.variant !== undefined ? { variant: t.variant } : {})}
             {...(t.title !== undefined ? { title: t.title } : {})}
             {...(t.message !== undefined ? { message: t.message } : {})}

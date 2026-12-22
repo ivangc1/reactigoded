@@ -39,9 +39,9 @@ export interface AlertProps
 /**
  * Alert — mensaje de feedback con variants semánticos.
  *
- * Variants `danger`/`warning` usan `role="alert"` (anuncio assertivo);
- * el resto `role="status"` con `aria-live="polite"`. Soporta `dismissible`
- * controlado o no, icono y título.
+ * Variants `danger`/`warning` usan `role="alert"`, que ya es assertive por
+ * sí solo; el resto `role="status"` con `aria-live="polite"`. Soporta
+ * `dismissible` controlado o no, icono y título.
  *
  * @example
  * <Alert variant="success" title="Guardado">
@@ -87,7 +87,9 @@ export function Alert({
       {...rest}
       ref={ref}
       role={isAlertRole ? "alert" : "status"}
-      aria-live={isAlertRole ? "assertive" : "polite"}
+      // `role="alert"` ya es assertive: con los dos, VoiceOver de iOS lo lee dos
+      // veces.
+      aria-live={isAlertRole ? undefined : "polite"}
       className={cn("ig-alert", `ig-alert-${variant}`, className)}
     >
       {icon && (

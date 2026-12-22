@@ -44,6 +44,13 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Rating` con decimales no se podía alcanzar con el teclado.** Con una nota media, `value={3.5}`,
   ninguna estrella era la marcada: ni entraba el foco ni se anunciaba nada. Ahora lo es la última que
   está llena, la tercera. El valor que va al formulario no se redondea.
+- **Los toasts de `ToastProvider` podían quedarse sin anunciar.** Cada uno era su propia región viva
+  y entraba en la página con el texto puesto, y un lector de pantalla solo anuncia bien lo que cambia
+  en una región que ya conocía. Ahora la región es el contenedor, que está desde el principio.
+  **Contrato ARIA:** el contenedor gana `aria-live="polite"`; dentro, los toasts que eran
+  `role="status"` pierden el rol y el `aria-live`. Los `danger` y `warning` de `Toast` y de `Alert`,
+  también sueltos, siguen con `role="alert"` y pierden `aria-live="assertive"`, que VoiceOver de iOS
+  podía leer dos veces. Si en tus tests los buscas con `getByRole("status")`, búscalos por su texto.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

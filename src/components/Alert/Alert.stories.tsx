@@ -11,7 +11,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Mensaje de feedback con variants semánticos. `danger`/`warning` se anuncian como `role=\"alert\"` assertive; el resto como `role=\"status\"` polite. Opcionalmente `dismissible` con icono y título.",
+          "Mensaje de feedback con variants semánticos. `danger`/`warning` se anuncian como `role=\"alert\"`; el resto como `role=\"status\"` polite. Opcionalmente `dismissible` con icono y título.",
       },
     },
   },

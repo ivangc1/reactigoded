@@ -13,7 +13,7 @@
 import { useRef, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
-import { userEvent } from "vitest/browser";
+import { cdp, userEvent } from "vitest/browser";
 import { ToastProvider } from "./ToastProvider";
 import { useToast, type ToastOptions } from "./ToastContext";
 
@@ -52,7 +52,7 @@ const boton = (name: string) => screen.getByRole("button", { name });
 const cerrares = () => screen.getAllByRole("button", { name: "Cerrar" });
 
 const esperarToasts = (cuantos: number) =>
-  expect.poll(() => screen.queryAllByRole("status").length).toBe(cuantos);
+  expect.poll(() => screen.queryAllByText(/^Aviso/).length).toBe(cuantos);
 
 /** Espera a que haya `cuantas` cuentas atrás en marcha: en pausa, ninguna. */
 const esperarCuentasAtras = (cuantas: number) =>
@@ -84,7 +84,7 @@ describe("ToastProvider: pausa de la cuenta atrás", () => {
     await userEvent.click(boton("Lanzar"));
     await esperarCuentasAtras(1);
     pasarSegundos(40);
-    const aviso = screen.getByRole("status");
+    const aviso = screen.getByText("Aviso 1");
     await userEvent.hover(aviso);
     await esperarCuentasAtras(0);
     pasarSegundos(600);
@@ -106,7 +106,7 @@ describe("ToastProvider: pausa de la cuenta atrás", () => {
     await lanzarYEntrarConTeclado();
     await esperarCuentasAtras(0);
     pasarSegundos(600);
-    const aviso = screen.getByRole("status");
+    const aviso = screen.getByText("Aviso 1");
     await userEvent.tab({ shift: true });
     expect(boton("Siguiente")).toHaveFocus();
     await esperarCuentasAtras(1);
@@ -176,7 +176,7 @@ describe("ToastProvider: adónde va el foco al cerrar el toast que lo tenía", (
     expect(nota).toHaveValue("hola");
     await esperarCuentasAtras(1);
     pasarSegundos(60);
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    await esperarToasts(0);
   });
 
   it("si no había nada enfocado, no salta al sitio de una visita anterior", async () => {
@@ -248,4 +248,32 @@ describe("ToastProvider: adónde va el foco al cerrar el toast que lo tenía", (
     await esperarToasts(0);
     expect(screen.getByRole("textbox", { name: "Detalle" })).toHaveFocus();
   });
+});
+
+/** Las regiones vivas de esta página, tal como las recibe un lector de pantalla. */
+async function regionesVivas(): Promise<string[]> {
+  // Los tests corren en un iframe: hay que pedir el árbol del suyo.
+  const { frameTree } = await cdp().send("Page.getFrameTree");
+  const marco = frameTree.childFrames?.find((f) => f.frame.url === location.href);
+  const { nodes } = await cdp().send("Accessibility.getFullAXTree", {
+    ...(marco && { frameId: marco.frame.id }),
+  });
+  return nodes.flatMap((n) => {
+    const live = n.properties?.find((p) => p.name === "live");
+    return live ? [`${String(n.role?.value)} ${String(live.value.value)}`] : [];
+  });
+}
+
+it("el lector de pantalla ve la región antes que los toasts, y solo los alert tienen la suya", async () => {
+  render(
+    <ToastProvider>
+      <Lanzador
+        opciones={[{ variant: "success" }, { variant: "danger" }, {}]}
+      />
+    </ToastProvider>,
+  );
+  expect(await regionesVivas()).toEqual(["generic polite"]);
+  await userEvent.click(boton("Lanzar"));
+  await esperarToasts(3);
+  expect(await regionesVivas()).toEqual(["generic polite", "alert assertive"]);
 });

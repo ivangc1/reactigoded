@@ -445,9 +445,8 @@ const cases: SsrCase[] = [
   {
     name: "Toast (Provider sin toasts)",
     jsx: () => <ToastProvider />,
-    // El provider sin toasts emite solo un region/list vacío. Validamos
-    // que NO lanza.
-    expects: "",
+    // Sin toasts emite ya la región viva, vacía.
+    expects: 'aria-live="polite"',
   },
   {
     name: "Toast (instancia directa)",

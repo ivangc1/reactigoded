@@ -1,7 +1,8 @@
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi, afterEach, onTestFinished } from "vitest";
 import { useRef } from "react";
+import { renderToString } from "react-dom/server";
 import { render, screen, fireEvent, act, within } from "@testing-library/react";
-import { Toast } from "./Toast";
+import { Toast, type ToastVariant } from "./Toast";
 import { ToastProvider } from "./ToastProvider";
 import { useToast } from "./ToastContext";
 
@@ -22,15 +23,14 @@ describe("Toast — primitivo", () => {
     );
   });
 
-  it("usa role=alert y aria-live=assertive en danger/warning", () => {
-    const { rerender } = render(
-      <Toast variant="danger" title="x" data-testid="t" />,
-    );
-    expect(screen.getByTestId("t")).toHaveAttribute("role", "alert");
-    expect(screen.getByTestId("t")).toHaveAttribute("aria-live", "assertive");
-    rerender(<Toast variant="warning" title="x" data-testid="t" />);
-    expect(screen.getByTestId("t")).toHaveAttribute("role", "alert");
-  });
+  it.each(["danger", "warning"] as const)(
+    "%s usa role=alert, sin repetirlo con aria-live",
+    (variant) => {
+      render(<Toast variant={variant} title="x" />);
+      expect(screen.getByRole("alert")).toHaveClass("ig-toast");
+      expect(screen.getByRole("alert")).not.toHaveAttribute("aria-live");
+    },
+  );
 
   it("usa role=status y aria-live=polite en variants no críticos", () => {
     render(<Toast variant="success" title="x" data-testid="t" />);
@@ -225,6 +225,80 @@ describe("ToastProvider — cola y portal", () => {
       document.body,
     );
   });
+});
+
+describe("ToastProvider — quién anuncia los toasts", () => {
+  function Lanzar({ variant }: { variant?: ToastVariant | undefined }) {
+    const { toast } = useToast();
+    return (
+      <button onClick={() => toast({ title: "Aviso", variant })}>lanzar</button>
+    );
+  }
+  const contenedor = () => document.querySelector(".ig-toast-container");
+  const lanzar = () => {
+    fireEvent.click(screen.getByRole("button", { name: "lanzar" }));
+    return screen.getByText("Aviso").closest(".ig-toast");
+  };
+
+  it("el contenedor es la región viva antes de que llegue ninguno, y entran en ese nodo", () => {
+    render(
+      <ToastProvider>
+        <Lanzar />
+      </ToastProvider>,
+    );
+    const region = contenedor();
+    expect(region).toBeEmptyDOMElement();
+    expect(region).toHaveAttribute("aria-live", "polite");
+    // Un `status` siempre presente se colaría en los `getByRole` de la app.
+    expect(region).not.toHaveAttribute("role");
+    expect(lanzar()?.parentElement).toBe(region);
+  });
+
+  it("también viniendo del servidor, donde va en línea y no en un portal", () => {
+    const app = (
+      <ToastProvider>
+        <Lanzar />
+      </ToastProvider>
+    );
+    const container = document.body.appendChild(document.createElement("div"));
+    onTestFinished(() => { container.remove(); });
+    container.innerHTML = renderToString(app);
+    expect(contenedor()?.parentElement).toBe(container);
+    expect(contenedor()).toHaveAttribute("aria-live", "polite");
+    render(app, { container, hydrate: true });
+    const region = contenedor();
+    expect(region?.parentElement).toBe(document.body);
+    expect(region).toHaveAttribute("aria-live", "polite");
+    expect(lanzar()?.parentElement).toBe(region);
+  });
+
+  it.each([undefined, "neutral", "success", "info", "brand", "secondary"] as const)(
+    "variant=%s va sin rol ni aria-live: lo anuncia el contenedor",
+    (variant) => {
+      render(
+        <ToastProvider>
+          <Lanzar variant={variant} />
+        </ToastProvider>,
+      );
+      const toast = lanzar();
+      expect(toast).not.toHaveAttribute("role");
+      expect(toast).not.toHaveAttribute("aria-live");
+    },
+  );
+
+  it.each(["danger", "warning"] as const)(
+    "variant=%s se anuncia solo, con role=alert y sin aria-live",
+    (variant) => {
+      render(
+        <ToastProvider>
+          <Lanzar variant={variant} />
+        </ToastProvider>,
+      );
+      const toast = lanzar();
+      expect(toast).toHaveAttribute("role", "alert");
+      expect(toast).not.toHaveAttribute("aria-live");
+    },
+  );
 });
 
 // M-11 (gate review): maxToasts FIFO eviction + dedupeBy.

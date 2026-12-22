@@ -704,8 +704,8 @@ tema vive en `data-theme="light|dark"` aplicado a `<html>`.
 | Slots | `.ig-toast-icon` · `.ig-toast-content` · `.ig-toast-title` · `.ig-toast-message` · `.ig-toast-close` |
 
 ```html
-<div class="ig-toast-container ig-toast-bottom-right">
-  <div class="ig-toast ig-toast-success" role="status" aria-live="polite">
+<div class="ig-toast-container ig-toast-bottom-right" aria-live="polite">
+  <div class="ig-toast ig-toast-success">
     <span class="ig-toast-icon" aria-hidden="true">✓</span>
     <div class="ig-toast-content">
       <div class="ig-toast-title">Guardado</div>
@@ -715,6 +715,8 @@ tema vive en `data-theme="light|dark"` aplicado a `<html>`.
   </div>
 </div>
 ```
+
+> El contenedor es la región viva que anuncia los toasts: ponlo en la página desde el principio, aunque esté vacío. Dentro, los `danger` y `warning` llevan `role="alert"` y los demás ningún rol. Fuera, un toast suelto lleva `role="status"` y `aria-live="polite"`, o solo `role="alert"`.
 
 ---
 
