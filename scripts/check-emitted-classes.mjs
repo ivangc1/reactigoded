@@ -44,7 +44,7 @@
  *
  * ─── Contrato de invocación ─────────────────────────────────────────────
  * • Invoker: `npm run test:emitted-classes`, encadenado en `verify:unit`.
- *   Corre sobre `src` con el `tsconfig.build.json` real (137 ficheros: los que
+ *   Corre sobre `src` con el `tsconfig.build.json` real (los ficheros que
  *   entran al build, sin tests ni stories), así que NO necesita `dist/`.
  * • Fallback: ERROR (exit 1) ante un nombre emitido sin cubrir o un
  *   ensamblaje no derivable. Sin allowlist implícita: las exclusiones se

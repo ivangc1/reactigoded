@@ -6,10 +6,10 @@
  * `check-public-api-names.mjs` congela clases CSS, data-attrs y tokens. Los
  * NOMBRES DE EXPORT —lo primero que rompe un consumer— no tenían ancla:
  *
- *   • 75 de los 97 value-exports tienen ancla INCIDENTAL, porque alguna
+ *   • 75 de los 97 value-exports de entonces tenían ancla INCIDENTAL, porque alguna
  *     fixture los importa. Incidental no es contrato: depende de que a nadie
  *     se le ocurra simplificar la fixture.
- *   • Los otros 22 valores y 133 de los 142 tipos no tienen ancla ninguna.
+ *   • Los otros 22 valores y 133 de los 142 tipos no tenían ancla ninguna.
  *     155 nombres en total.
  *
  * Y está PROBADO por mutación, no inferido: retirando

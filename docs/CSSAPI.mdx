@@ -551,11 +551,11 @@ Usa el contrato del `Input` para estados:
 | Slots | `.ig-step-item` · `.ig-step-label` |
 | Connector | `.ig-step-line` · `.ig-step-line-complete` |
 
-> **Modo interactive**: cuando el componente recibe `onValueChange`,
+> **Modo interactive**: cuando el componente recibe `onActiveChange`,
 > cada `.ig-step` añade `.ig-step-interactive` y se vuelve focuseable
 > (`role="button"` + roving tabIndex). `.ig-step-interactive` es un **hook**:
 > el DS lo emite pero no lo estiliza — existe para que lo apuntes desde tu CSS. Soporta ArrowLeft/Right/Up/Down
-> + Home/End + Enter/Space. Sin `onValueChange` el Stepper es
+> + Home/End + Enter/Space. Sin `onActiveChange` el Stepper es
 > presentational (no focus, no keyboard).
 
 ```html

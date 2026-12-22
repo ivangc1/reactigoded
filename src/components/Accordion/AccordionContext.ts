@@ -20,18 +20,8 @@ export const AccordionContext = createContext<AccordionContextValue | null>(
 );
 
 /**
- * Hook que expone el contexto de un `<Accordion>` (isOpen, collapsible,
- * toggle, headingLevel, baseId). Lo usan internamente `AccordionItem`,
- * `AccordionHeader` y `AccordionContent`. También útil para consumers que
- * quieran inspeccionar el estado del accordion (por ejemplo, mostrar "X de Y
- * items abiertos").
- *
- * @example
- * function OpenCounter({ values }: { values: string[] }) {
- *   const { isOpen } = useAccordion();
- *   const openCount = values.filter(isOpen).length;
- *   return <span>{openCount}/{values.length} abiertos</span>;
- * }
+ * Hook interno que expone el contexto de un `<Accordion>` a sus piezas. No se
+ * exporta: lo que un consumer necesita saber le llega por `onValueChange`.
  *
  * @throws Error si se usa fuera de `<Accordion>`.
  */
