@@ -34,11 +34,14 @@ interface Paso {
 interface Job {
   name?: string;
   if?: string;
+  permissions?: unknown;
+  "timeout-minutes"?: unknown;
   strategy?: { matrix?: Record<string, unknown> };
   steps?: Paso[];
 }
 interface Workflow {
   on?: unknown;
+  permissions?: unknown;
   jobs?: Record<string, Job>;
 }
 
@@ -205,5 +208,41 @@ describe("checks requeridos (ruleset 16867823)", () => {
           .map(([id]) => `${fichero} › ${id}`),
       );
     expect(saltables).toEqual([]);
+  });
+});
+
+describe("permisos", () => {
+  it("lo que corre en un PR solo lee", () => {
+    // Un PR ejecuta código sin revisar. A los de un fork GitHub ya les da un
+    // token de solo lectura; esto cubre las ramas del propio repo.
+    const soloLee = (p: unknown): boolean =>
+      typeof p === "object" && p !== null && Object.values(p).every((v) => v === "read" || v === "none");
+    const escriben = workflows
+      .filter(([, wf]) => disparaEnPR(wf))
+      .flatMap(([fichero, wf]) => [
+        ...(soloLee(wf.permissions) ? [] : [fichero]),
+        ...Object.entries(wf.jobs ?? {})
+          .filter(([, job]) => job.permissions !== undefined && !soloLee(job.permissions))
+          .map(([id]) => `${fichero} › ${id}`),
+      ]);
+    expect(escriben).toEqual([]);
+  });
+});
+
+describe("tope de tiempo", () => {
+  it("todo job lo tiene, y no pasa de una hora", () => {
+    // Sin `timeout-minutes` valen las 6 horas de GitHub: un job colgado deja su
+    // check requerido «en marcha» y el PR bloqueado, y en release.yml retiene la
+    // cola. Visto el 2026-12-22: el mirror de Ubuntu, a 97 kB/s, alargó de 20
+    // segundos a 4 minutos la instalación de Chromium.
+    const sinTope = workflows.flatMap(([fichero, wf]) =>
+      Object.entries(wf.jobs ?? {})
+        .filter(([, job]) => {
+          const tope = job["timeout-minutes"];
+          return !(typeof tope === "number" && tope > 0 && tope <= 60);
+        })
+        .map(([id]) => `${fichero} › ${id}`),
+    );
+    expect(sinTope).toEqual([]);
   });
 });

@@ -69,6 +69,9 @@ jobs:
   publish:
     name: publish to npm
     runs-on: ubuntu-latest
+    # Un release colgado retendría la cola 6 horas. `verify` y las cuatro esperas
+    # del registro, de 3 minutos cada una, caben de sobra.
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -204,7 +207,14 @@ jobs:
             echo "::error::evento=$GITHUB_EVENT_NAME ref=$GITHUB_REF sha=$GITHUB_SHA no puede producir provenance de $REL_TAG@$TAG_COMMIT. npm deriva la SLSA de GITHUB_REF/GITHUB_SHA/GITHUB_WORKFLOW_REF, NO del checkout: publicar aquí firmaría el commit equivocado."
             exit 1
           fi
-          echo "evento push sobre refs/tags/$REL_TAG @ $TAG_COMMIT ✓"
+          # Y solo se publica lo que ya está en `main`, que es donde se exigen los
+          # checks: un tag puesto en una rama sin fusionar se publicaba igual. Si el
+          # tag se adelantó al merge, basta con fusionar y relanzar este job.
+          if ! git merge-base --is-ancestor "$TAG_COMMIT" refs/remotes/origin/main; then
+            echo "::error::$REL_TAG apunta a $TAG_COMMIT, que no está en main: ese commit no ha pasado los checks obligatorios. Fusiónalo con un merge commit y relanza este job."
+            exit 1
+          fi
+          echo "evento push sobre refs/tags/$REL_TAG @ $TAG_COMMIT, que está en main ✓"
 
       - name: Comprobar que el README cita la versión que se publica
         id: readme

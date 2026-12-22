@@ -323,6 +323,12 @@ semánticamente idénticos a los de `rc.3`) e `index.js` sale del Rolldown del l
   - Los releases van de uno en uno y los que esperan no se cancelan (`concurrency` con
     `queue: max`). Dos tags seguidos del mismo canal corrían a la vez, y si el más viejo publicaba
     el último devolvía el dist-tag a su versión.
+  - Solo se publica lo que está en `main`, que es donde se exigen los checks. Un tag `v*` puesto en
+    una rama sin fusionar se publicaba igual; ahora el job falla antes de `npm publish`.
+  - Lo que corre en un PR solo tiene permiso de lectura: el job de Chromatic podía escribir en los
+    PRs y no lo usaba.
+  - Todos los jobs tienen tope de tiempo (`timeout-minutes`): 20 minutos los de `verify.yml`, 30
+    Chromatic y el ensayo, y 60 el release. Sin él, uno colgado seguía 6 horas en marcha.
   - `check-readme-version` caza una estable que se presenta como prerelease en español. En
     cualquier versión exige la línea `> **Estado**:` y que lo primero tras el marcador de versión
     sea el banner, una cita `>`. En una estable, la primera palabra del Estado es `estable`, y ni
@@ -354,7 +360,7 @@ semánticamente idénticos a los de `rc.3`) e `index.js` sale del Rolldown del l
   (`esbuild@0.28.2`, escrito con `npm install-scripts approve esbuild`): `npm ci` con npm 11.21.3 lo
   ejecuta sin avisar, y npm 11.13 ignora el campo. `src/_audit/install-scripts.test.ts` falla si al
   subir esbuild no se vuelve a aprobar.
-- **Storybook 11.0.7** (los 6 paquetes `storybook`/`@storybook/*`, versión
+- **Storybook 11.0.8** (los 6 paquetes `storybook`/`@storybook/*`, versión
   exacta). Docgen de servidor (el default de 11) sobre la API nativa de
   TypeScript 7.1: fuera `typescript.reactDocgen`,
   `reactDocgenTypescriptOptions` y el `propFilter` de `.storybook/main.ts`
