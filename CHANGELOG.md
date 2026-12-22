@@ -217,6 +217,19 @@ versionado [SemVer](https://semver.org/lang/es/).
   que se distingan las variantes, y estaban sobre una pista clara (1,1:1 en el peor caso). La pista es
   ahora oscura en los dos, y la barra lleva un contorno que la separa del fondo de la página. Si
   cambiabas `--ig-progress-track` en el tema claro, comprueba que el relleno se siga distinguiendo.
+- **Lo deshabilitado se lee.** WCAG no le pide contraste, pero se quedaba en 1,8:1 en los bordes y en
+  1,9:1 en algunos textos. Ahora llega a 3:1 sobre los cinco fondos del DS, en los dos temas. **Cambio
+  visual:**
+  - Lo que tiene color propio (botones, chips de color, casillas marcadas, items de `Menu`) lo conserva
+    atenuado al 65 %, y no al 50 %. Lo dice `--ig-disabled-opacity`, también en `reset.css`.
+  - Lo neutro va en gris y sin atenuar: campos, chips sin color, `Pagination`, `SidebarToggle` y
+    `ig-btn-outline`. Una casilla sin marcar adelgaza y se rellena, y un `Switch` apagado queda hueco.
+  - El gris, `--ig-text-disabled`, sale de `--ig-neutral-500`: es más claro en el tema oscuro y más
+    oscuro en el claro. La etiqueta de `Checkbox`, `Radio` y `Switch` también lo toma; antes no
+    cambiaba.
+  - Un botón cargando se atenúa al 80 %, y el contenido de un diálogo cargando, al 70 %.
+- **La barra de `Breadcrumb` y la «×» de `Alert` se ven mejor.** Daban 1,9:1 y 3:1 en el peor caso.
+  Ahora, 3,2:1 y 4,4:1.
 - **Con el alto contraste de Windows, el texto secundario ya no parece deshabilitado.** Las fechas,
   los textos de ayuda, los pasos pendientes, las migas y las «×» salían en el gris que Windows
   reserva para lo deshabilitado; ahora van en el color del texto, y ese gris queda para lo que lo

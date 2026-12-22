@@ -282,7 +282,12 @@ it("el lector de pantalla ve la región antes que los toasts, y solo los alert t
 
 it.each(["dark", "light"])("tema %s: la «×» se ve en reposo", (tema) => {
   document.documentElement.dataset.theme = tema;
-  render(<Toast title="Guardado" onClose={() => {}} />);
+  render(
+    <>
+      <style>{"* { animation: none !important }"}</style>
+      <Toast title="Guardado" onClose={() => {}} />
+    </>,
+  );
   expect(contrasteDelTexto(screen.getByRole("button"))).toBeGreaterThanOrEqual(4.5);
   document.documentElement.removeAttribute("data-theme");
 });

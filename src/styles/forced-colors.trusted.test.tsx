@@ -19,6 +19,7 @@ import { Helper, Input } from "@/components/Input";
 import { Navbar, NavbarLink, NavbarNav } from "@/components/Navbar";
 import { Pagination } from "@/components/Pagination";
 import { Progress } from "@/components/Progress";
+import { Radio } from "@/components/Radio";
 import { Sidebar, SidebarItem, SidebarNav } from "@/components/Sidebar";
 import { Slider } from "@/components/Slider";
 import { Step, Stepper } from "@/components/Stepper";
@@ -164,11 +165,20 @@ it("el gris del sistema queda para lo deshabilitado y los textos de ejemplo", as
       </Toast>
       <Input aria-label="Nombre" placeholder="Ana" />
       <Input aria-label="Apellido" defaultValue="Ruiz" disabled />
+      <div className="deshabilitados">
+        <Chip selectable disabled>Filtro</Chip>
+        <button className="ig-pagination-item" disabled>2</button>
+        <button className="ig-sidebar-toggle" disabled>☰</button>
+        <Checkbox aria-label="Acepto" disabled />
+        <Radio aria-label="Sí" disabled />
+        <Switch aria-label="Avisos" disabled />
+        <Slider aria-label="Volumen" disabled />
+      </div>
     </>,
   );
   const gris = delSistema("GrayText");
   // La barra que separa las migas es un adorno.
-  const textos = conTexto().filter((el) => el.ariaHidden !== "true");
+  const textos = conTexto().filter((el) => el.ariaHidden !== "true" && !el.closest(".deshabilitados"));
   expect(textos.length).toBeGreaterThan(8);
   expect(textos.filter((el) => getComputedStyle(el).color === gris).map((el) => el.className)).toEqual([]);
   const [libre, deshabilitado] = [screen.getByLabelText("Nombre"), screen.getByLabelText("Apellido")];
@@ -176,4 +186,14 @@ it("el gris del sistema queda para lo deshabilitado y los textos de ejemplo", as
   expect(getComputedStyle(libre).borderTopColor).toBe(delSistema("CanvasText"));
   expect(getComputedStyle(deshabilitado).color).toBe(gris);
   expect(getComputedStyle(deshabilitado).borderTopColor).toBe(gris);
+
+  const controles = document.querySelectorAll(
+    ".deshabilitados :is(button, .ig-checkbox-mark, .ig-radio-mark, .ig-switch-track, .ig-slider)",
+  );
+  expect([...controles].map((el) => getComputedStyle(el).borderTopColor)).toEqual(Array(7).fill(gris));
+  for (const el of document.querySelectorAll(".deshabilitados button")) {
+    expect.soft(getComputedStyle(el).color, el.className).toBe(gris);
+  }
+  const tirador = getComputedStyle(document.querySelector(".ig-switch-track")!, "::after");
+  expect(tirador.backgroundColor).toBe(gris);
 });

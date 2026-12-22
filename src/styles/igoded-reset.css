@@ -123,7 +123,7 @@ button:where(:focus-visible) {
 }
 
 button:where(:disabled) {
-  opacity: 0.5;
+  opacity: var(--ig-disabled-opacity);
   pointer-events: none;
   cursor: not-allowed;
 }
@@ -162,6 +162,8 @@ input:where(:disabled), textarea:where(:disabled), select:where(:disabled) {
   background-color: var(--ig-input-bg-disabled);
   color: var(--ig-input-text-disabled);
   cursor: not-allowed;
+  /* El navegador atenúa además algunos. */
+  opacity: 1;
 }
 
 img, video {

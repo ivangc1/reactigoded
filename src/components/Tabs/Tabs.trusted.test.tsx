@@ -395,8 +395,7 @@ describe("TabsTrigger deshabilitada: recibe el foco y no se selecciona", () => {
       );
       for (const extras of screen.getAllByRole("tab", { selected: true })) {
         expect(getComputedStyle(extras).color).toBe(delSistema("var(--ig-text-disabled)"));
-        // El texto apagado se lee poco, pero tanto como en las que no lo son.
-        expect(contrasteDelTexto(extras)).toBeGreaterThan(1.9);
+        expect(contrasteDelTexto(extras)).toBeGreaterThanOrEqual(3);
       }
     });
 

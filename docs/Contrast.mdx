@@ -81,6 +81,11 @@ normal, ≥3:1 para texto grande/elementos UI). El contraste lo verifica
   `--ig-border-control`, `--ig-slider-track` y `--ig-switch-bg`; si los cambias, mantén los 3:1. axe solo
   mide texto: lo comprueba `npm run test:trusted`. Los bordes de tarjetas, tablas y separadores son
   adorno y no llegan.
+- **Deshabilitado**: WCAG no le pide contraste, pero aquí también llega a 3:1: quien no puede usar algo
+  necesita leer qué es. Lo que tiene color propio lo conserva, atenuado al 65 %
+  (`--ig-disabled-opacity`); lo neutro va en `--ig-text-disabled`, sin atenuar. `npm run test:trusted`
+  recorre las stories de todos los componentes, en ambos temas y sobre los cinco fondos, y falla si un
+  texto o el borde de un control baja de 3:1.
 - **`forced-colors: active` (alto contraste de Windows)**: los colores son los del sistema. El foco
   es un contorno `Highlight` que ocupa lo mismo que el anillo; lo seleccionado o actual va en
   `Highlight` con texto `HighlightText`; `GrayText` queda para lo deshabilitado y los textos de

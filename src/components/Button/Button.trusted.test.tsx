@@ -5,16 +5,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { Button } from "./Button";
-import { apilar, contraste, fondo } from "@/test/colores";
-
-/** Contraste del indicador con su botón, atenuados los dos por la opacidad de este. */
-const contrasteDelIndicador = (boton: HTMLElement): number => {
-  const opacidad = Number(getComputedStyle(boton).opacity);
-  const pagina = fondo(boton.parentElement!);
-  const visto = (color: string) =>
-    apilar([`rgb(${fondo(boton).join(" ")})`, color]).map((c, i) => c * opacidad + pagina[i]! * (1 - opacidad));
-  return contraste(visto(getComputedStyle(boton, "::after").borderTopColor), visto("transparent"));
-};
+import { contrasteDentro } from "@/test/colores";
 
 const VARIANTES = ["brand", "secondary", "success", "warning", "danger", "info"] as const;
 
@@ -37,7 +28,9 @@ describe("Button loading", () => {
         )}
       </>,
     );
-    const contrastes = screen.getAllByRole("button").map((el) => [el.textContent, contrasteDelIndicador(el)] as const);
+    const contrastes = screen
+      .getAllByRole("button")
+      .map((el) => [el.textContent, contrasteDentro(el, getComputedStyle(el, "::after").borderTopColor)] as const);
     expect(contrastes).toHaveLength(24);
     expect(contrastes.filter(([, valor]) => valor < 3)).toEqual([]);
   });

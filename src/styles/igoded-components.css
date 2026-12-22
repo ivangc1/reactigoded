@@ -3274,10 +3274,10 @@ ESCALA:
 
 CÓMO USAR:
 <div class="ig-opacity-50">50% visible</div>
-<button disabled class="ig-opacity-30">Deshabilitado</button>
+<button disabled class="ig-opacity-70">Deshabilitado</button>
 
 CUÁNDO USAR:
-- Elementos deshabilitados (opacity-50 o menos)
+- Elementos deshabilitados (opacity-70: con menos, hay textos que bajan de 3:1)
 - Overlays (opacity-75 sobre imágenes)
 - Efectos de fade (combinado con transition)
 - Imágenes de fondo sutiles
@@ -4219,7 +4219,7 @@ CURSORES COMUNES:
 
 CÓMO USAR:
 <button class="ig-cursor-pointer">Click me</button>
-<div class="ig-cursor-not-allowed ig-opacity-50">Deshabilitado</div>
+<div class="ig-cursor-not-allowed ig-opacity-70">Deshabilitado</div>
 <div class="ig-cursor-grab" onmousedown="this.classList.add('ig-cursor-grabbing')">
   Arrastrable
 </div>
@@ -5555,7 +5555,8 @@ CÓMO USAR:
   white-space: nowrap;
 }
 
-/* `reset.css` da este aspecto a cualquier botón deshabilitado, pero es opcional. */
+/* Deshabilitado: lo que tiene color propio lo conserva, atenuado. `reset.css` da este
+   aspecto a cualquier botón, pero es opcional. */
 .ig-btn:disabled,
 .ig-btn[disabled],
 .ig-accordion-header:disabled,
@@ -5564,15 +5565,39 @@ CÓMO USAR:
 .ig-chip-close:disabled,
 .ig-dialog-close:disabled,
 .ig-menu-item:disabled,
-.ig-menu-trigger:disabled,
 .ig-navbar-menu-btn:disabled,
+.ig-pagination-item:disabled,
+.ig-pagination-item.disabled,
 .ig-sidebar-item:disabled,
 .ig-sidebar-toggle:disabled,
 .ig-star:disabled,
 .ig-toast-close:disabled {
-  opacity: 0.5;
+  opacity: var(--ig-disabled-opacity);
   cursor: not-allowed;
   pointer-events: none;
+}
+
+/* Lo neutro va en gris y sin atenuar: su borde está justo en 3:1, y el texto
+   secundario bajaría. */
+.ig-btn-outline:where(:not(.ig-btn-loading)):disabled,
+.ig-chip:where(:not(
+  .ig-chip-brand, .ig-chip-secondary, .ig-chip-success, .ig-chip-warning, .ig-chip-danger, .ig-chip-info,
+  .ig-chip-selected, .selected
+)):disabled,
+.ig-chip-close:disabled,
+.ig-dialog-close:disabled,
+.ig-pagination-item:where(:not(.ig-pagination-active)):disabled,
+.ig-pagination-item:where(:not(.ig-pagination-active)).disabled,
+.ig-sidebar-toggle:disabled,
+.ig-star:where(:not(.ig-star-filled, .filled)):disabled,
+.ig-toast-close:disabled {
+  color: var(--ig-text-disabled);
+  opacity: 1;
+}
+
+/* `MenuTrigger` sin `asChild` es el botón del navegador, que deja el texto en 1,9:1. */
+:where(.ig-menu-trigger:disabled) {
+  color: var(--ig-text-disabled);
 }
 
 /* ─── VARIANTES DE COLOR (6 colores) ─── */
@@ -5831,9 +5856,9 @@ CÓMO USAR:
   opacity: 0;
 }
 
-/* Menos apagado que uno deshabilitado: con 0.5, el indicador no llega a 3:1. */
+/* Menos apagado que uno deshabilitado: está trabajando. */
 .ig-btn-loading:disabled {
-  opacity: 0.6;
+  opacity: 0.8;
 }
 
 .ig-btn-loading::after {
@@ -6145,6 +6170,16 @@ SOPORTE: Chrome 123+, Edge 123+, Firefox 152+, Safari 26.2+
   cursor: not-allowed;
 }
 
+/* Los campos ya van en gris. El navegador atenúa además algunos: Chromium, los
+   desplegables; Safari en iOS, todos. */
+:where(.ig-input, .ig-textarea, .ig-textarea-auto, .ig-native-select):where(:disabled) {
+  opacity: 1;
+}
+
+:where(.ig-input, .ig-textarea, .ig-textarea-auto):disabled::placeholder {
+  color: inherit;
+}
+
 /* Label */
 .ig-label {
   display: block;
@@ -6330,8 +6365,20 @@ CÓMO FUNCIONA:
   box-shadow: var(--ig-focus-ring);
 }
 
+/* Deshabilitada: marcada conserva su color, atenuado. Sin marcar no tiene, y su borde
+   está justo en 3:1: adelgaza y se rellena de gris. */
 .ig-checkbox input[type="checkbox"]:disabled + .ig-checkbox-mark {
-  opacity: 0.5;
+  opacity: var(--ig-disabled-opacity);
+}
+
+.ig-checkbox input[type="checkbox"]:disabled:not(:checked, :indeterminate) + .ig-checkbox-mark {
+  background-color: color-mix(in srgb, var(--ig-text-disabled) 25%, transparent);
+  border-width: 1px;
+  opacity: 1;
+}
+
+.ig-checkbox:has(> input:disabled) {
+  color: var(--ig-text-disabled);
   cursor: not-allowed;
 }
 
@@ -6459,8 +6506,19 @@ CÓMO FUNCIONA:
   box-shadow: var(--ig-focus-ring);
 }
 
+/* Deshabilitado, como `Checkbox`. */
 .ig-radio input[type="radio"]:disabled + .ig-radio-mark {
-  opacity: 0.5;
+  opacity: var(--ig-disabled-opacity);
+}
+
+.ig-radio input[type="radio"]:disabled:not(:checked) + .ig-radio-mark {
+  background-color: color-mix(in srgb, var(--ig-text-disabled) 25%, transparent);
+  border-width: 1px;
+  opacity: 1;
+}
+
+.ig-radio:has(> input:disabled) {
+  color: var(--ig-text-disabled);
   cursor: not-allowed;
 }
 
@@ -6577,8 +6635,26 @@ CÓMO FUNCIONA:
   box-shadow: var(--ig-focus-ring);
 }
 
+/* Deshabilitado: encendido conserva su color, atenuado; apagado se queda hueco, con
+   el tirador pequeño. */
 .ig-switch input[type="checkbox"]:disabled + .ig-switch-track {
-  opacity: 0.5;
+  opacity: var(--ig-disabled-opacity);
+}
+
+.ig-switch input[type="checkbox"]:disabled:not(:checked, :indeterminate) + .ig-switch-track {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--ig-text-disabled);
+  opacity: 1;
+}
+
+.ig-switch input[type="checkbox"]:disabled:not(:checked, :indeterminate) + .ig-switch-track::after {
+  background-color: var(--ig-text-disabled);
+  box-shadow: none;
+  transform: translateY(-50%) scale(0.7);
+}
+
+.ig-switch:has(> input:disabled) {
+  color: var(--ig-text-disabled);
   cursor: not-allowed;
 }
 
@@ -6899,7 +6975,7 @@ PARTES:
   background: none;
   border: none;
   cursor: pointer;
-  opacity: 0.6;
+  opacity: 0.8;
   transition: var(--ig-transition-fast), visibility 0s;
   font-family: inherit;
   font-size: 1.25rem;
@@ -7238,7 +7314,8 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
 /* Estado de carga dentro del dialog */
 .ig-dialog-loading {
   pointer-events: none;
-  opacity: 0.6;
+  /* Con menos, el texto secundario baja de 3:1. */
+  opacity: 0.7;
 }
 
 /* Respetar reduced motion */
@@ -8130,7 +8207,7 @@ CUÁNDO USAR:
   display: inline-block;
 }
 
-.ig-menu-trigger {
+.ig-menu-trigger:where(:not(:disabled)) {
   cursor: pointer;
 }
 
@@ -8211,7 +8288,7 @@ CUÁNDO USAR:
    brillo y la pulsación que reset.css da a cualquier botón. Sin transición: con
    el foco, la opacidad pasa de golpe del item a su contenido. */
 .ig-menu-item[aria-disabled="true"] {
-  opacity: 0.5;
+  opacity: var(--ig-disabled-opacity);
   cursor: not-allowed;
   filter: none;
   transform: none;
@@ -8222,11 +8299,11 @@ CUÁNDO USAR:
 @media (forced-colors: none) {
   .ig-menu-item[aria-disabled="true"]:where(:focus-visible) {
     opacity: 1;
-    -webkit-text-fill-color: color-mix(in srgb, currentcolor 50%, transparent);
+    -webkit-text-fill-color: color-mix(in srgb, currentcolor var(--ig-disabled-opacity), transparent);
   }
 
   :where(.ig-menu-item[aria-disabled="true"]:focus-visible) > * {
-    opacity: 0.5;
+    opacity: var(--ig-disabled-opacity);
     -webkit-text-fill-color: currentcolor;
   }
 }
@@ -8409,13 +8486,6 @@ VARIANTES DE COLOR (6 colores):
 .ig-pagination-prev,
 .ig-pagination-next {
   padding: 0 var(--ig-space-3);
-}
-
-.ig-pagination-item:disabled,
-.ig-pagination-item.disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  pointer-events: none;
 }
 
 
@@ -9080,13 +9150,15 @@ CUÁNDO USAR:
   box-shadow: var(--ig-focus-ring);
 }
 
+/* Sin atenuar: la pista está justo en 3:1. Lo que cambia es el tirador. */
 .ig-slider:disabled {
-  opacity: 0.5;
+  --ig-slider-thumb-bg: var(--ig-text-disabled);
   cursor: not-allowed;
 }
 
 .ig-slider:disabled::-webkit-slider-thumb {
   cursor: not-allowed;
+  transform: none;
 }
 
 /* Slider group con valor */
@@ -10008,9 +10080,15 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
     opacity: 1;
   }
 
+  .ig-chip:where(:not(.ig-chip-selected, .selected)):disabled,
   .ig-input:disabled,
   .ig-native-select:disabled,
-  .ig-textarea:disabled {
+  .ig-pagination-item:disabled,
+  .ig-pagination-item.disabled,
+  .ig-sidebar-toggle:disabled,
+  .ig-textarea:disabled,
+  .ig-checkbox input[type="checkbox"]:disabled:not(:checked, :indeterminate) + .ig-checkbox-mark,
+  .ig-radio input[type="radio"]:disabled:not(:checked) + .ig-radio-mark {
     border-color: GrayText;
   }
 
@@ -10025,6 +10103,10 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
 
   .ig-switch-track::after {
     background-color: CanvasText;
+  }
+
+  .ig-switch input[type="checkbox"]:disabled:not(:checked, :indeterminate) + .ig-switch-track {
+    border-color: GrayText;
   }
 
   .ig-switch input[type="checkbox"]:checked + .ig-switch-track::after,
@@ -10065,6 +10147,10 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
   .ig-table th,
   .ig-table td {
     border: 1px solid CanvasText;
+  }
+
+  .ig-slider:disabled {
+    border-color: GrayText;
   }
 
   /* Sin conexión: un punto hueco. Su gris se perdería en el fondo. */

@@ -448,7 +448,7 @@ JERARQUÍA (de más importante a menos):
 - heading: títulos, lo más destacado (usa Vitreus por defecto)
 - body: texto normal de párrafos (usa Cinis)
 - muted: texto secundario, menos importante
-- disabled: texto deshabilitado, casi invisible
+- disabled: texto deshabilitado; apagado, pero se lee (3:1 como mínimo)
 
 COLORES SOBRE FONDOS DE COLOR:
 - on-vitreus: texto que va encima de fondos Vitreus
@@ -474,7 +474,7 @@ CUÁNDO USAR:
   --ig-text-body: var(--ig-cinis);
   /* WCAG AA: 5.31 sobre bg-muted #152020 (era 4.42 con #708888) */
   --ig-text-muted: #7e9696;
-  --ig-text-disabled: #405050;
+  --ig-text-disabled: var(--ig-neutral-500);
 
   /* Textos sobre colores Igoded como FONDO (modo dark por defecto)
      En dark: los fondos de color usan variantes -nox (CLARAS, L≈82-85%)
@@ -496,7 +496,6 @@ CUÁNDO USAR:
     /* WCAG AA ≥ 4.5 sobre bg-muted (color-mix de fundus+axis al 8% =
        #eae6f1 en light tras la nueva paleta dual). #5e5667 da 5.06. */
     --ig-text-muted: #5e5667;
-    --ig-text-disabled: #a8a0b8;
 
     /* En light, los fondos de color son oscuros, texto claro */
     --ig-text-on-vitreus: var(--ig-fundus-lux);
@@ -514,7 +513,7 @@ CUÁNDO USAR:
   /* WCAG AA ≥ 4.5 sobre bg-muted (color-mix de fundus+axis al 8% =
      #eae6f1 en light tras la nueva paleta dual). #5e5667 da 5.06. */
   --ig-text-muted: #5e5667;
-  --ig-text-disabled: #a8a0b8;
+  --ig-text-disabled: var(--ig-neutral-500);
   --ig-text-on-vitreus: var(--ig-fundus-lux);
   --ig-text-on-axis: var(--ig-fundus-lux);
   --ig-text-on-rutilus: var(--ig-fundus-lux);
@@ -528,7 +527,7 @@ CUÁNDO USAR:
   --ig-text-body: var(--ig-cinis);
   /* WCAG AA: 5.31 sobre bg-muted #152020 (era 4.42 con #708888) */
   --ig-text-muted: #7e9696;
-  --ig-text-disabled: #405050;
+  --ig-text-disabled: var(--ig-neutral-500);
   --ig-text-on-vitreus: var(--ig-fundus-nox);
   --ig-text-on-axis: var(--ig-fundus-nox);
   --ig-text-on-rutilus: var(--ig-fundus-nox);
@@ -1824,7 +1823,7 @@ CUÁNDO USAR:
 
 :root {
   /* Filtros de estado */
-  --ig-filter-disabled: grayscale(100%) opacity(0.5);
+  --ig-filter-disabled: grayscale(100%) opacity(var(--ig-disabled-opacity));
   --ig-filter-hover: brightness(1.1);
   --ig-filter-loading: opacity(0.3);
 
@@ -1933,6 +1932,8 @@ ESTADOS:
 - hover: elemento cuando el ratón está encima (más brillante)
 - active: elemento mientras se hace clic (ligeramente más oscuro)
 - disabled: elemento deshabilitado (gris y transparente)
+- disabled-opacity: cuánto queda de lo deshabilitado que conserva su color, como un
+  botón. Con menos, hay textos que bajan de 3:1
 
 CÓMO USAR:
 - filter: var(--ig-state-hover) para btn:hover
@@ -1944,6 +1945,7 @@ CÓMO USAR:
   --ig-state-hover: brightness(1.1);
   --ig-state-active: brightness(0.95);
   --ig-state-disabled: var(--ig-filter-disabled);
+  --ig-disabled-opacity: 65%;
 }
 
 

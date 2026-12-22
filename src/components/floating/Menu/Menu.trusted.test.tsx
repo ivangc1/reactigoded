@@ -479,7 +479,7 @@ describe("Menu: items deshabilitados", () => {
     expect(items).toHaveLength(12);
     for (const el of items) {
       const enReposo = aspecto(el);
-      expect.soft(enReposo, el.outerHTML).toMatchObject({ opacity: "0.5", cursor: "not-allowed" });
+      expect.soft(enReposo, el.outerHTML).toMatchObject({ opacity: "0.65", cursor: "not-allowed" });
       await userEvent.hover(el);
       expect.soft(aspecto(el), el.outerHTML).toEqual(enReposo);
     }
@@ -511,10 +511,10 @@ describe("Menu: items deshabilitados", () => {
     const { opacity, boxShadow, webkitTextFillColor } = getComputedStyle(item("Borrar Supr"));
     expect(opacity).toBe("1");
     expect(boxShadow).toMatch(/^rgb\(.*rgb\(/);
-    expect(webkitTextFillColor).toMatch(/ \/ 0\.5\)$/);
+    expect(webkitTextFillColor).toMatch(/ \/ 0\.65\)$/);
     // Y una sola vez: el <kbd> no hereda además el texto a medias del item.
     const kbd = getComputedStyle(screen.getByText("Supr"));
-    expect(kbd.opacity).toBe("0.5");
+    expect(kbd.opacity).toBe("0.65");
     expect(kbd.webkitTextFillColor).toBe(kbd.color);
   });
 

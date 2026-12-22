@@ -1,9 +1,12 @@
 /**
  * Lo que deja reconocer un control llega a 3:1 con lo que lo rodea (WCAG 1.4.11),
- * en los dos temas y sobre los cinco fondos del DS. axe solo mide el texto.
+ * en los dos temas y sobre los cinco fondos del DS, también deshabilitado. axe solo
+ * mide el texto, y de lo que se puede usar.
  */
 import { afterEach, expect, it } from "vitest";
 import { render } from "@testing-library/react";
+import { Accordion, AccordionHeader, AccordionItem } from "@/components/Accordion";
+import { Button } from "@/components/Button";
 import { Checkbox } from "@/components/Checkbox";
 import { Chip } from "@/components/Chip";
 import { Input, InputAddon, InputGroup } from "@/components/Input";
@@ -15,12 +18,13 @@ import { Sidebar, SidebarToggle } from "@/components/Sidebar";
 import { Slider } from "@/components/Slider";
 import { Step, Stepper } from "@/components/Stepper";
 import { Switch } from "@/components/Switch";
+import { Tabs, TabsList, TabsTrigger } from "@/components/Tabs";
 import { Textarea } from "@/components/Textarea";
 import { Timeline, TimelineItem } from "@/components/Timeline";
-import { contrasteDentro } from "@/test/colores";
+import { contraste, fondo, pintado } from "@/test/colores";
 
 const CASOS = ["dark", "light"].flatMap((tema) =>
-  ["base", "surface", "sunken", "elevated", "muted"].map((fondo) => [tema, fondo] as const),
+  ["base", "surface", "sunken", "elevated", "muted"].map((detras) => [tema, detras] as const),
 );
 
 const VARIANTES = ["brand", "secondary", "success", "warning", "danger", "info"] as const;
@@ -39,18 +43,20 @@ const mide = (selector: string, propiedad: string, pseudo?: string) => {
     // Una línea que no se pinta también tiene color.
     const linea = /^(?:border|outline).*(?=-color$)/.exec(propiedad)?.[0];
     if (linea) expect.soft(estilo.getPropertyValue(`${linea}-style`), el.className).toBe("solid");
-    // Un pseudoelemento se pinta dentro del suyo; un borde o un relleno, dentro del padre.
-    const detras = pseudo === undefined ? el.parentElement : el;
+    // El texto y los pseudoelementos van dentro del suyo; un borde o un relleno, dentro del padre.
+    const detras = pseudo === undefined && propiedad !== "color" ? el.parentElement : el;
     if (!detras) throw new Error(`${selector} no tiene padre`);
-    expect.soft(contrasteDentro(detras, color), `${el.className}${pseudo ?? ""}`).toBeGreaterThanOrEqual(3);
+    expect
+      .soft(contraste(pintado(el, [color]), fondo(detras)), `${el.className}${pseudo ?? ""}`)
+      .toBeGreaterThanOrEqual(3);
   }
   return partes.length;
 };
 
-it.each(CASOS)("tema %s, fondo %s: se ven los bordes, las pistas y las líneas", (tema, fondo) => {
+it.each(CASOS)("tema %s, fondo %s: se ven los bordes, las pistas y las líneas", (tema, detras) => {
   document.documentElement.dataset["theme"] = tema;
   render(
-    <div style={{ backgroundColor: `var(--ig-bg-${fondo})` }}>
+    <div style={{ backgroundColor: `var(--ig-bg-${detras})` }}>
       <Input aria-label="Nombre" />
       <InputGroup>
         <Input aria-label="Precio" />
@@ -112,4 +118,93 @@ it.each(["dark", "light"])("tema %s: se ven las marcas, el tirador y hasta dónd
   expect(mide(":checked + .ig-radio-mark", "background-color", "::after")).toBe(6);
   expect(mide(".ig-switch-track", "background-color", "::after")).toBe(18);
   expect(mide(".ig-progress-bar", "background-color")).toBe(7);
+});
+
+it.each(CASOS)("tema %s, fondo %s: lo deshabilitado se lee y se ve", (tema, detras) => {
+  document.documentElement.dataset["theme"] = tema;
+  render(
+    <div style={{ backgroundColor: `var(--ig-bg-${detras})` }}>
+      <style>{"* { transition: none !important }"}</style>
+      {/* Lo que tiene color propio. */}
+      {VARIANTES.map((variant) => (
+        <div key={variant} className="de-color">
+          {(["solid", "outline", "ghost", "link"] as const).map((appearance) => (
+            <Button key={appearance} variant={variant} appearance={appearance} disabled>Dos</Button>
+          ))}
+          <Chip variant={variant} selectable disabled>Uno</Chip>
+          <Chip variant={variant} selectable selected disabled>Uno</Chip>
+          <Checkbox variant={variant} aria-label="Sí" defaultChecked disabled />
+          <Checkbox variant={variant} aria-label="En parte" indeterminate disabled />
+          <Radio variant={variant} aria-label="Sí" defaultChecked disabled />
+          <Switch variant={variant} aria-label="Sí" defaultChecked disabled />
+          <Switch variant={variant} aria-label="En parte" indeterminate disabled />
+          <div className={`ig-alert ig-alert-${variant}`}><button className="ig-alert-close" disabled>×</button></div>
+        </div>
+      ))}
+      {/* Lo neutro. */}
+      <button className="ig-btn ig-btn-outline" disabled>Dos</button>
+      <Chip selectable disabled>Uno</Chip>
+      <Checkbox disabled>Acepto</Checkbox>
+      <Radio disabled>Sí</Radio>
+      <Switch disabled>Avisos</Switch>
+      <Slider aria-label="Volumen" disabled />
+      <Input aria-label="Nombre" placeholder="Ana" disabled />
+      <Textarea aria-label="Notas" placeholder="Ninguna" disabled />
+      <NativeSelect aria-label="País" disabled />
+      {/* Sin componente: se lo da `reset.css`. */}
+      <input className="nativo" aria-label="Alias" placeholder="Ani" disabled />
+      <Pagination totalPages={2} siblingCount={0} />
+      <Sidebar><SidebarToggle disabled /></Sidebar>
+      <Accordion><AccordionItem value="uno"><AccordionHeader disabled>Uno</AccordionHeader></AccordionItem></Accordion>
+      <Tabs defaultValue="uno">
+        <TabsList aria-label="Vistas">
+          <TabsTrigger value="uno" disabled>Uno</TabsTrigger>
+          <TabsTrigger value="dos" disabled>Dos</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      {["menu-item", "sidebar-item", "navbar-menu-btn", "chip-close", "dialog-close", "toast-close", "star", "star filled"].map(
+        (clase) => <button key={clase} className={`suelto ig-${clase}`} disabled>×</button>,
+      )}
+    </div>,
+  );
+  expect(mide(".de-color button", "color")).toBe(42);
+  expect(mide(".de-color .ig-btn[class*=outline], .de-color .ig-chip", "border-top-color")).toBe(18);
+  expect(mide(".de-color :is(.ig-checkbox-mark, .ig-radio-mark, .ig-switch-track)", "background-color")).toBe(30);
+  expect(mide(".de-color :checked + .ig-checkbox-mark", "border-bottom-color", "::after")).toBe(6);
+  expect(mide(".de-color :is(.ig-radio-mark, .ig-switch-track)", "background-color", "::after")).toBe(18);
+
+  const campos = ".ig-input, .ig-textarea, .ig-native-select, .nativo";
+  const botones = ":is(.ig-btn-outline, .ig-chip, .ig-pagination-prev, .ig-sidebar-toggle):not(.de-color *)";
+  const marcas = ":not(:checked, :indeterminate) + .ig-checkbox-mark, :not(:checked) + .ig-radio-mark";
+  expect(mide(`${campos}, ${botones}`, "color")).toBe(8);
+  expect(mide(`${campos}, ${botones}, ${marcas}`, "border-top-color")).toBe(10);
+  expect(mide(".ig-input, .ig-textarea, .nativo", "color", "::placeholder")).toBe(3);
+  expect(mide(".ig-checkbox:has(:disabled), .ig-radio:has(:disabled), .ig-switch:has(:disabled)", "color")).toBe(33);
+  expect(mide(":not(:checked, :indeterminate) + .ig-switch-track", "box-shadow")).toBe(1);
+  expect(mide(":not(:checked, :indeterminate) + .ig-switch-track", "background-color", "::after")).toBe(1);
+  expect(mide(".ig-slider", "background-color")).toBe(1);
+  expect(mide(".ig-accordion-header, .ig-tabs-trigger, .suelto", "color")).toBe(11);
+});
+
+it("lo deshabilitado no parece que se pueda usar", () => {
+  render([false, true].map((disabled) => (
+    <div key={String(disabled)}>
+      <Checkbox disabled={disabled}>Acepto</Checkbox>
+      <Radio disabled={disabled}>Sí</Radio>
+      <Switch disabled={disabled}>Avisos</Switch>
+      <Slider aria-label="Volumen" disabled={disabled} />
+      <Input aria-label="Nombre" disabled={disabled} />
+      <Chip selectable disabled={disabled}>Uno</Chip>
+      <Button disabled={disabled}>Dos</Button>
+    </div>
+  )));
+  const aspecto = (el: Element) => {
+    const estilo = getComputedStyle(el);
+    return ["background-color", "border-top-width", "color", "opacity", "--ig-slider-thumb-bg"]
+      .map((propiedad) => estilo.getPropertyValue(propiedad));
+  };
+  for (const clase of ["checkbox", "checkbox-mark", "radio", "radio-mark", "switch", "switch-track", "slider", "input", "chip", "btn"]) {
+    const [libre, deshabilitado] = [...document.querySelectorAll(`.ig-${clase}`)].map(aspecto);
+    expect.soft(deshabilitado, clase).not.toEqual(libre);
+  }
 });
