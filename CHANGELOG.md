@@ -354,7 +354,7 @@ semánticamente idénticos a los de `rc.3`) e `index.js` sale del Rolldown del l
   (`esbuild@0.28.2`, escrito con `npm install-scripts approve esbuild`): `npm ci` con npm 11.21.3 lo
   ejecuta sin avisar, y npm 11.13 ignora el campo. `src/_audit/install-scripts.test.ts` falla si al
   subir esbuild no se vuelve a aprobar.
-- **Storybook 11.0.7** (los 6 paquetes `storybook`/`@storybook/*`, versión
+- **Storybook 11.0.8** (los 6 paquetes `storybook`/`@storybook/*`, versión
   exacta). Docgen de servidor (el default de 11) sobre la API nativa de
   TypeScript 7.1: fuera `typescript.reactDocgen`,
   `reactDocgenTypescriptOptions` y el `propFilter` de `.storybook/main.ts`
