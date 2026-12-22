@@ -20,9 +20,9 @@ sobre un CSS modular utility-first state-driven (`tokens` / `base` /
 
 ## Instalación
 
-<!-- readme-version: 1.0.0-rc.3 -->
+<!-- readme-version: 1.0.0-rc.4 -->
 
-> **Release candidate `1.0.0-rc.3`** — la API pública está **congelada**
+> **Release candidate `1.0.0-rc.4`** — la API pública está **congelada**
 > (§5.13, protegida por gate): cambiarla exige un bump MAJOR.
 
 ```bash
