@@ -8606,13 +8606,12 @@ VARIANTES:
   font-family: inherit;
   font-size: 1.25rem;
   line-height: 1;
-  opacity: 0.6;
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-toast-close:hover,
 .ig-toast-close:focus-visible {
-  opacity: 1;
+  color: var(--ig-text-heading);
 }
 
 

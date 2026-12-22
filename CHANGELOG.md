@@ -196,6 +196,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   que mide 8 px, y casi de su mismo color. Con contenido, el punto crece ahora hasta 24 px, lo
   centra y le da el color que se lee encima. **Cambio visual en todas las `Timeline`:** los puntos
   vacíos se mueven 1 px a la derecha, al centro de la línea.
+- **La «×» de `Toast` se ve en reposo.** Iba atenuada al 60 % y no llegaba a 3:1 de contraste en
+  ningún tema.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

@@ -14,6 +14,8 @@ import { useRef, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 import { cdp, userEvent } from "vitest/browser";
+import { contrasteDelTexto } from "@/test/colores";
+import { Toast } from "./Toast";
 import { ToastProvider } from "./ToastProvider";
 import { useToast, type ToastOptions } from "./ToastContext";
 
@@ -276,4 +278,11 @@ it("el lector de pantalla ve la región antes que los toasts, y solo los alert t
   await userEvent.click(boton("Lanzar"));
   await esperarToasts(3);
   expect(await regionesVivas()).toEqual(["generic polite", "alert assertive"]);
+});
+
+it.each(["dark", "light"])("tema %s: la «×» se ve en reposo", (tema) => {
+  document.documentElement.dataset.theme = tema;
+  render(<Toast title="Guardado" onClose={() => {}} />);
+  expect(contrasteDelTexto(screen.getByRole("button"))).toBeGreaterThanOrEqual(4.5);
+  document.documentElement.removeAttribute("data-theme");
 });
