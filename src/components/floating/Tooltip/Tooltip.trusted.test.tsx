@@ -9,9 +9,10 @@
  * aunque el puntero no pueda.
  */
 import type { ReactNode } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "vitest/browser";
+import { contrasteDelTexto } from "@/test/colores";
 import { Tooltip } from "./Tooltip";
 
 function Ejemplo({ text }: { text: ReactNode }) {
@@ -144,5 +145,32 @@ it("aparece en su sitio: su animación se suma a la posición, no la sustituye",
     expect(hueco).toBeGreaterThan(6);
     expect(hueco).toBeLessThan(8);
     expect(Number(getComputedStyle(globo).opacity)).toBeLessThan(1);
+  });
+});
+
+describe("Tooltip: el texto se lee sobre el fondo de cada variante", () => {
+  afterEach(() => {
+    delete document.documentElement.dataset["theme"];
+  });
+
+  it.each(["dark", "light"])("tema %s", async (tema) => {
+    document.documentElement.dataset["theme"] = tema;
+    const contrastes: Record<string, number> = {};
+    for (const variant of [undefined, "brand", "secondary", "success", "warning", "danger", "info"] as const) {
+      const { unmount } = render(
+        <Tooltip text="Se borra para siempre" variant={variant}>
+          <button type="button">Eliminar</button>
+        </Tooltip>,
+      );
+      await userEvent.tab();
+      await vi.waitFor(() => {
+        expect(burbuja()).toBeInTheDocument();
+      });
+      await Promise.all(burbuja()!.getAnimations().map((a) => a.finished));
+      contrastes[variant ?? "neutra"] = contrasteDelTexto(burbuja()!);
+      unmount();
+    }
+    expect(Object.entries(contrastes).filter(([, contraste]) => contraste < 4.5)).toEqual([]);
+    expect(Object.keys(contrastes)).toHaveLength(7);
   });
 });

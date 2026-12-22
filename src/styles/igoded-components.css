@@ -7644,13 +7644,14 @@ transform-origin por dirección, se usan estas clases.
   }
 }
 
-/* Variantes de color — solo el bg cambia. */
-.ig-tooltip-brand     { background-color: var(--ig-vitreus); }
-.ig-tooltip-secondary { background-color: var(--ig-axis); }
-.ig-tooltip-success   { background-color: var(--ig-laurus); }
-.ig-tooltip-warning   { background-color: var(--ig-rutilus); }
-.ig-tooltip-danger    { background-color: var(--ig-malum); }
-.ig-tooltip-info      { background-color: var(--ig-kobalium); }
+/* Variantes de color. El texto cambia con el fondo: el de la burbuja neutra no
+   se lee sobre estos en el tema oscuro. */
+.ig-tooltip-brand     { background-color: var(--ig-vitreus); color: var(--ig-text-on-vitreus); }
+.ig-tooltip-secondary { background-color: var(--ig-axis); color: var(--ig-text-on-axis); }
+.ig-tooltip-success   { background-color: var(--ig-laurus); color: var(--ig-text-on-laurus); }
+.ig-tooltip-warning   { background-color: var(--ig-rutilus); color: var(--ig-text-on-rutilus); }
+.ig-tooltip-danger    { background-color: var(--ig-malum); color: var(--ig-text-on-malum); }
+.ig-tooltip-info      { background-color: var(--ig-kobalium); color: var(--ig-text-on-kobalium); }
 
 /* Las clases .ig-tooltip-place-* quedan vacías en CSS (Floating UI
    maneja la posición vía style inline). Se mantienen como hook

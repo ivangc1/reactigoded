@@ -162,6 +162,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   los separadores y las líneas de `Stepper`, que salían del color del fondo. **Cambio visual, solo
   en ese modo:** esos componentes crecen 1 o 2 px por lado. Los tokens del modo pasan de `base.css`
   y `components.css` a `tokens.css`.
+- **El texto de los `Tooltip` de color no se leía en el tema oscuro.** Las seis variantes cambiaban
+  el fondo y dejaban el texto claro de la burbuja neutra: 1,2 a 1,4:1. Ahora cada una lleva el texto
+  que le corresponde, por encima de 4,5:1 en los dos temas.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 
