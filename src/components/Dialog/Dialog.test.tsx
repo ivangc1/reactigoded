@@ -349,6 +349,21 @@ describe("DialogContent", () => {
     expect(cancelEvent.defaultPrevented).toBe(true);
   });
 
+  it("el cancel de un <input type=file> que lleva dentro no lo cierra", () => {
+    const onCancel = vi.fn();
+    const onOpenChange = vi.fn();
+    render(
+      <Dialog defaultOpen onOpenChange={onOpenChange}>
+        <DialogContent onCancel={onCancel}>
+          <input type="file" aria-label="Fichero" />
+        </DialogContent>
+      </Dialog>,
+    );
+    fireEvent(screen.getByLabelText("Fichero"), new Event("cancel", { bubbles: true }));
+    expect(onCancel).not.toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
   it('closeOnEsc=false lleva closedby="none"; por defecto, el del consumer o ninguno', () => {
     render(
       <>

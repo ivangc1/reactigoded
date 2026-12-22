@@ -34,6 +34,11 @@ versionado [SemVer](https://semver.org/lang/es/).
   **Contrato DOM:** llevan `closedby="none"` ese `<dialog>` y todos los que tengan otro encima,
   mientras lo tengan. En los demás casos se respeta el `closedby` que pongas. Como el navegador ya no
   intenta cerrarlo, con `closeOnEsc={false}` Escape tampoco llama a `onCancel`.
+- **Escape cerraba un `Dialog` controlado aunque el padre no lo aceptara.** Si no se cambiaba `open`,
+  quedaba cerrado en la página y abierto para React. Ahora Escape lo pide por `onOpenChange`, como el
+  botón y el fondo, y hasta que no cambies `open` sigue abierto: ya se puede preguntar antes de
+  cerrar. `onOpenChange` llega ahora antes que `onClose`, y el `onCancel` de `DialogContent` es solo
+  el de ese diálogo, no el de los que lleve dentro.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

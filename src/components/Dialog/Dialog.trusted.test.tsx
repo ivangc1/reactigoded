@@ -2,7 +2,7 @@
  * Escape sobre diálogos abiertos, con teclado de confianza: a cuál llega y si lo
  * cierra lo decide el navegador, y un Escape sintético no lo dispara.
  */
-import { StrictMode } from "react";
+import { StrictMode, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "vitest/browser";
@@ -328,4 +328,117 @@ it("con closeOnEsc={false}, Escape sigue haciendo lo demás: vacía un campo de 
   await userEvent.keyboard("{Escape}");
   expect(buscar).toHaveValue("");
   await esperarAbiertos("Datos");
+});
+
+describe.each(MODOS)("controlado, si el padre no acepta el cierre ($modo)", ({ opciones }) => {
+  it("sigue abierto con cinco Escapes, y cada uno lo pide una vez", async () => {
+    const onOpenChange = vi.fn();
+    render(<Cuadro nombre="Ficha" open onOpenChange={onOpenChange} />, opciones);
+    for (let i = 1; i <= 5; i += 1) {
+      await userEvent.keyboard("{Escape}");
+      await vi.waitFor(() => {
+        expect(onOpenChange).toHaveBeenCalledTimes(i);
+      });
+      await esperarAbiertos("Ficha");
+    }
+    expect(onOpenChange.mock.calls).toEqual(Array(5).fill([false]));
+  });
+
+  it("si lo acepta más tarde, sigue abierto hasta entonces", async () => {
+    const onOpenChange = vi.fn();
+    const ficha = (open: boolean) => (
+      <Cuadro nombre="Ficha" open={open} onOpenChange={onOpenChange} />
+    );
+    const { rerender } = render(ficha(true), opciones);
+    await userEvent.keyboard("{Escape}");
+    await vi.waitFor(() => {
+      expect(onOpenChange).toHaveBeenCalledOnce();
+    });
+    await esperarAbiertos("Ficha");
+    rerender(ficha(false));
+    await esperarAbiertos();
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
+  });
+
+  function FichaConCambios({ dentro }: { dentro: boolean }) {
+    const [abierta, setAbierta] = useState(true);
+    const [pregunta, setPregunta] = useState(false);
+    const aviso = (
+      <Cuadro
+        nombre="Aviso"
+        Contenido={AlertDialogContent}
+        open={pregunta}
+        onOpenChange={setPregunta}
+      >
+        <button
+          type="button"
+          onClick={() => {
+            setPregunta(false);
+            setAbierta(false);
+          }}
+        >
+          Descartar
+        </button>
+      </Cuadro>
+    );
+    return (
+      <>
+        <Cuadro
+          nombre="Ficha"
+          open={abierta}
+          onOpenChange={() => {
+            setPregunta(true);
+          }}
+        >
+          {dentro && aviso}
+        </Cuadro>
+        {!dentro && aviso}
+      </>
+    );
+  }
+
+  it.each([
+    { sitio: "dentro de él", dentro: true },
+    { sitio: "a su lado", dentro: false },
+  ])("puede preguntar antes, con la pregunta $sitio", async ({ dentro }) => {
+    render(<FichaConCambios dentro={dentro} />, opciones);
+    // Varias vueltas: desde la segunda, el navegador cierra sin preguntar.
+    for (let i = 0; i < 4; i += 1) {
+      await userEvent.keyboard("{Escape}");
+      await esperarAbiertos("Ficha", "Aviso");
+      // El foco está en el de encima: el otro queda inerte.
+      expect(boton("Descartar")).toHaveFocus();
+      if (i === 3) break;
+      await userEvent.keyboard("{Escape}");
+      await esperarAbiertos("Ficha");
+    }
+    await pulsar("Descartar");
+    await esperarAbiertos();
+  });
+});
+
+it("onCancel es solo el del propio diálogo, y su preventDefault() evita el cierre", async () => {
+  const onCancel = vi.fn((e: React.SyntheticEvent) => {
+    e.preventDefault();
+  });
+  const onOpenChange = vi.fn();
+  render(
+    <Cuadro nombre="Ficha" onCancel={onCancel} onOpenChange={onOpenChange}>
+      <Cuadro nombre="Aviso" />
+    </Cuadro>,
+  );
+  await pulsar("Abrir Ficha");
+  await pulsar("Abrir Aviso");
+  await userEvent.keyboard("{Escape}");
+  await esperarAbiertos("Ficha");
+  expect(onCancel).not.toHaveBeenCalled();
+  // Con una pulsación de por medio, que es cuando el navegador deja cancelar.
+  await pulsar("Abrir Aviso");
+  await pulsar("Cerrar Aviso");
+  await userEvent.keyboard("{Escape}");
+  await vi.waitFor(() => {
+    expect(onCancel).toHaveBeenCalledOnce();
+  });
+  await esperarAbiertos("Ficha");
+  expect(onOpenChange.mock.calls).toEqual([[true]]);
 });

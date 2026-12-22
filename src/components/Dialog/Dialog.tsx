@@ -37,7 +37,9 @@ export interface DialogProps {
   defaultOpen?: boolean | undefined;
   /**
    * Callback cuando el estado cambia. Dispara en ambos modos:
-   * - Controlled: único mecanismo para que el consumer actualice `open`.
+   * - Controlled: único mecanismo para que el consumer actualice `open`. Si no
+   *   lo cambia, el diálogo sigue abierto, también con Escape: así se pregunta
+   *   antes de cerrar.
    * - Uncontrolled: actúa como observer.
    */
   onOpenChange?: ((open: boolean) => void) | undefined;

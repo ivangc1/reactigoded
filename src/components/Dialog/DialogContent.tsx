@@ -2,11 +2,13 @@
 
 import {
   useEffect,
+  useReducer,
   useRef,
   type DialogHTMLAttributes,
   type Ref,
 } from "react";
 import { cn } from "@/utils/cn";
+import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { useDialogContextRequired } from "./DialogContext";
 
 export type DialogContentSize = "sm" | "md" | "lg" | "xl" | "full";
@@ -28,7 +30,9 @@ export interface DialogContentProps
   /**
    * Cerrar con Escape. Por defecto `true`. Con `false`, Escape no lo cierra por
    * muchas veces que se pulse, ni cierra los `Dialog` que tenga debajo, ni llama
-   * a `onCancel`: deja siempre un botón para salir.
+   * a `onCancel`: deja siempre un botón para salir. Si solo quieres preguntar
+   * antes, déjalo en `true`, controla `open` y no lo cambies hasta tener la
+   * respuesta.
    */
   closeOnEsc?: boolean | undefined;
   /** Estado de carga (aplica `ig-dialog-loading`). */
@@ -114,6 +118,7 @@ export function DialogContent({
   // lo invoca PRIMERO y luego ejecuta su lógica de sync de state.
   onPointerDown: consumerOnPointerDown,
   onClick: consumerOnClick,
+  onCancel: consumerOnCancel,
   onClose: consumerOnClose,
   ...rest
 }: DialogContentProps) {
@@ -139,9 +144,21 @@ export function DialogContent({
     else if (!open && dialog.open) dialog.close();
   }, [open]);
 
+  // Si se insiste con Escape, Chromium cierra sin dejar cancelarlo. Si `open`
+  // sigue en `true` después de pedir el cierre, el padre no lo ha aceptado: se
+  // vuelve a abrir. Es un layout effect para ir antes que el diálogo que el padre
+  // abra para preguntar, que tiene que quedar encima.
+  const closedByBrowserRef = useRef(false);
+  const [, rerender] = useReducer((n: number) => n + 1, 0);
+  useIsoLayoutEffect(() => {
+    if (!closedByBrowserRef.current) return;
+    closedByBrowserRef.current = false;
+    const dialog = innerRef.current;
+    if (open && dialog && !dialog.open) dialog.showModal();
+  });
+
   // closeOnEsc=false: `closedby="none"` y, para Safari, que no lo tiene, cancelar
-  // el evento `cancel` que precede al cierre. Solo con lo segundo no basta:
-  // Chromium deja de avisar con un `cancel` que se pueda cancelar y cierra.
+  // el evento `cancel` que precede al cierre (en `onCancel`).
   const closedby = closeOnEsc ? rest.closedby : "none";
   useEffect(() => {
     const dialog = innerRef.current;
@@ -160,17 +177,6 @@ export function DialogContent({
       syncClosedBy();
     };
   }, []);
-  useEffect(() => {
-    const dialog = innerRef.current;
-    if (!dialog || closeOnEsc) return;
-    const onCancel = (e: Event) => {
-      e.preventDefault();
-    };
-    dialog.addEventListener("cancel", onCancel);
-    return () => {
-      dialog.removeEventListener("cancel", onCancel);
-    };
-  }, [closeOnEsc]);
 
   const handleRef = (node: HTMLDialogElement | null) => {
     innerRef.current = node;
@@ -209,6 +215,18 @@ export function DialogContent({
         ariaLabelledByFromConsumer ?? titleIds ?? headerId ?? undefined
       }
       aria-busy={loading || undefined}
+      onCancel={(e) => {
+        // Llega también el de lo que hay dentro: otro diálogo, porque React lo
+        // hace subir, o un `<input type="file">`.
+        if (e.target !== e.currentTarget) return;
+        consumerOnCancel?.(e);
+        // Si ya no se puede cancelar, lo cierra el navegador y sigue `onClose`.
+        if (e.defaultPrevented || !e.cancelable) return;
+        // Se pide el cierre al estado, como el botón y el fondo: en controlled,
+        // el padre puede no aceptarlo.
+        e.preventDefault();
+        if (closeOnEsc) setOpen(false);
+      }}
       onClose={(e) => {
         // React hace subir `onClose` por el árbol, aunque el `close` nativo no
         // burbujee: si se ha cerrado un diálogo que está dentro, no es cosa de
@@ -223,7 +241,9 @@ export function DialogContent({
         // Lo ha cerrado el navegador (Escape, `close()` a mano, un `<form
         // method="dialog">`): notifica al provider para que actualice el state
         // interno o dispare onOpenChange en controlled.
+        closedByBrowserRef.current = true;
         setOpen(false);
+        rerender();
       }}
       onPointerDown={(e) => {
         // Codex P2 sobre PR #72: chain consumer handler primero —
