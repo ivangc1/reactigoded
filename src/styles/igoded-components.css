@@ -8044,6 +8044,16 @@ NOTA: Necesitas JS para abrir/cerrar items (togglear ig-accordion-item-open).
   animation: var(--ig-anim-fade-in);
 }
 
+/* Un acordeón dentro de otro: lo cerrado sigue cerrado aunque lo de fuera esté
+   abierto. */
+.ig-accordion-item-open :where(.ig-accordion-item:not(.ig-accordion-item-open)) .ig-accordion-icon {
+  transform: none;
+}
+
+.ig-accordion-item-open :where(.ig-accordion-item:not(.ig-accordion-item-open)) .ig-accordion-content {
+  display: none;
+}
+
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════

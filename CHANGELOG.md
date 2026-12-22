@@ -190,6 +190,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   izquierda con el resto vacío y, sin `reset.css`, una más grande se salía y se veía cortada. Lleva
   ahora las dos clases, `ig-card-image` y `ig-card-image-top`, como ya decía la documentación del
   CSS.
+- **Un `Accordion` dentro de otro.** Con el de fuera abierto, las cabeceras cerradas del de dentro
+  tenían la flecha de las abiertas y, con `forceMount`, se veía su contenido.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 
