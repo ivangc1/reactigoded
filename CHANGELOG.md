@@ -7,6 +7,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
+
 Un solo cambio de API en runtime, aditivo: la prop `getStepLabel` de `Stepper`. Otros cambios
 visibles para el consumer: los subpaths CSS declaran `types` (ver «Añadido»), correcciones de
 accesibilidad de teclado, foco y nombres accesibles, algunas con cambio del contrato ARIA o DOM,
