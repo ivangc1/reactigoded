@@ -8952,6 +8952,11 @@ CUÁNDO USAR:
   appearance: none;
   width: 100%;
   height: var(--ig-slider-track-h);
+  /* Los de un campo de texto, que `reset.css` da a todo `<input>`, engordarían la
+     barra y le pondrían un anillo además del suyo al tirador. */
+  padding: 0;
+  border: none;
+  box-shadow: none;
   background: var(--ig-slider-track);
   border-radius: var(--ig-rounded-full);
   outline: none;

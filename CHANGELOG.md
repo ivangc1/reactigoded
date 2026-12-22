@@ -169,6 +169,12 @@ versionado [SemVer](https://semver.org/lang/es/).
   `link` era transparente, y en las rellenas apenas se distinguía en el tema oscuro (1,4:1). Ahora
   lleva el color del texto de su variante y pasa de 3:1 en todas. **Cambio visual:** un botón que
   carga se ve algo menos apagado que uno deshabilitado.
+- **`reset.css` ya no le cambia el aspecto a los componentes.** Un enlace con aspecto de botón
+  (`.ig-btn`) perdía el texto al pasar el puntero, con un contraste de 1:1, y una vez visitado se
+  quedaba con el color de los enlaces visitados, también en `Navbar`, `Sidebar` y `Menu`. La barra
+  de `Slider` medía 18 px en vez de 6 y con el foco llevaba dos anillos. **Cambio visual:** ninguna
+  regla de `reset.css` le gana ya a una clase, tampoco a las tuyas: si una clase tuya da color a un
+  enlace, lo conserva con el puntero encima.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

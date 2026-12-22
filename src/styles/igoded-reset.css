@@ -18,6 +18,10 @@ CUÁNDO NO IMPORTARLO:
 
 REQUIERE: `igoded-design.css` (los tokens `--ig-*` se definen ahí).
 
+NO LE GANA A NINGUNA CLASE, ni del DS ni tuya: los estados van dentro de
+`:where()`, que no suma especificidad. Con `a:hover`, un enlace con `.ig-btn`
+perdería el color de su texto al pasar el puntero.
+
 USO:
   import "reactigoded/styles/design.css";  // primero (tokens + componentes)
   import "reactigoded/styles/reset.css";   // opcional, después
@@ -66,16 +70,16 @@ a {
   transition: color var(--ig-duration-150) var(--ig-ease);
 }
 
-a:hover {
+a:where(:hover) {
   color: var(--ig-link-color-hover);
   text-shadow: var(--ig-link-glow);
 }
 
-a:visited {
+a:where(:visited) {
   color: var(--ig-link-color-visited);
 }
 
-a:focus-visible {
+a:where(:focus-visible) {
   outline: none;
   box-shadow: var(--ig-focus-ring);
 }
@@ -105,20 +109,20 @@ button {
   transition: var(--ig-transition-colors);
 }
 
-button:hover {
+button:where(:hover) {
   filter: brightness(1.1);
 }
 
-button:active {
+button:where(:active) {
   transform: scale(0.98);
 }
 
-button:focus-visible {
+button:where(:focus-visible) {
   outline: none;
   box-shadow: var(--ig-focus-ring);
 }
 
-button:disabled {
+button:where(:disabled) {
   opacity: 0.5;
   pointer-events: none;
   cursor: not-allowed;
@@ -139,7 +143,7 @@ input::placeholder, textarea::placeholder {
   color: var(--ig-input-placeholder);
 }
 
-input:focus, textarea:focus, select:focus {
+input:where(:focus), textarea:where(:focus), select:where(:focus) {
   outline: none;
   border-color: var(--ig-input-border-focus);
   box-shadow: var(--ig-input-ring);
@@ -147,13 +151,14 @@ input:focus, textarea:focus, select:focus {
 
 /* Con colores forzados no hay sombras: el anillo es un outline del mismo tamaño. */
 @media (forced-colors: active) {
-  a:focus-visible, button:focus-visible, input:focus, textarea:focus, select:focus {
+  a:where(:focus-visible), button:where(:focus-visible),
+  input:where(:focus), textarea:where(:focus), select:where(:focus) {
     outline: 3px solid Highlight;
     outline-offset: 1px;
   }
 }
 
-input:disabled, textarea:disabled, select:disabled {
+input:where(:disabled), textarea:where(:disabled), select:where(:disabled) {
   background-color: var(--ig-input-bg-disabled);
   color: var(--ig-input-text-disabled);
   cursor: not-allowed;

@@ -22,6 +22,11 @@ const componentsCss = readFileSync(
   "utf8",
 );
 
+const resetCss = readFileSync(
+  resolve(__dirname, "./igoded-reset.css"),
+  "utf8",
+);
+
 const sinComentarios = (css: string): string => css.replace(/\/\*[\s\S]*?\*\//g, "");
 
 /** Todas las hojas seguidas, sin comentarios. */
@@ -44,6 +49,19 @@ describe("igoded-design.css — meta-importer", () => {
     expect(iTokens).toBeGreaterThan(-1);
     expect(iBase).toBeGreaterThan(iTokens);
     expect(iComponents).toBeGreaterThan(iBase);
+  });
+});
+
+describe("igoded-reset.css", () => {
+  it("no le gana a ninguna clase: sus estados van dentro de `:where()`", () => {
+    const selectores = [...sinComentarios(resetCss).matchAll(/([^{}]+)\{/g)]
+      .map(([, selector = ""]) => selector.trim())
+      .filter((selector) => !selector.startsWith("@"));
+    expect(selectores.length).toBeGreaterThan(30);
+    const suman = selectores.filter((selector) =>
+      /[.#[]|(?<!:):(?!:)/.test(selector.replace(/:where\([^()]*\)/g, "")),
+    );
+    expect(suman).toEqual([]);
   });
 });
 
