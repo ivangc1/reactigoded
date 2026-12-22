@@ -320,6 +320,9 @@ semánticamente idénticos a los de `rc.3`) e `index.js` sale del Rolldown del l
     procedencia contra el commit del tag, y una publicada desde otro commit o a mano falla ahí.
   - Una prerelease ya no puede derivar el dist-tag `latest` (`1.0.0-latest.1` falla antes de
     instalar nada; las demás derivaciones no cambian).
+  - Los releases van de uno en uno y los que esperan no se cancelan (`concurrency` con
+    `queue: max`). Dos tags seguidos del mismo canal corrían a la vez, y si el más viejo publicaba
+    el último devolvía el dist-tag a su versión.
   - `check-readme-version` caza una estable que se presenta como prerelease en español. En
     cualquier versión exige la línea `> **Estado**:` y que lo primero tras el marcador de versión
     sea el banner, una cita `>`. En una estable, la primera palabra del Estado es `estable`, y ni

@@ -9,7 +9,8 @@
  *    da por buena una que no lo está, y que quien compara su contenido con el
  *    tag —el paso siguiente— corre también por ese camino;
  *  - que la derivación del dist-tag rechaza una prerelease que derivaría
- *    `latest`, sin cambiar ninguna derivación normal.
+ *    `latest`, sin cambiar ninguna derivación normal;
+ *  - que dos releases no corren a la vez.
  * Los pasos se ejecutan con el `run:` REAL del workflow, no con una copia: una
  * copia del script probaría la copia.
  */
@@ -42,6 +43,7 @@ interface Paso {
   "continue-on-error"?: unknown;
 }
 interface Workflow {
+  concurrency?: unknown;
   jobs: Record<string, { steps: Paso[] } | undefined>;
 }
 
@@ -62,6 +64,14 @@ const registrar = porNombre("Registrar la publicación en la GitHub Release");
 /** Líneas que se ejecutan: sin comentarios de bash ni líneas vacías. */
 const ejecutables = (run: string): string[] =>
   run.split("\n").map((l) => l.trim()).filter((l) => l !== "" && !l.startsWith("#"));
+
+describe("los releases van de uno en uno", () => {
+  it("un solo grupo para todos los tags, y los que esperan no se cancelan entre sí", () => {
+    // Exacto a propósito: un `group` con `${{ github.ref }}` deja correr dos
+    // tags a la vez, y sin `queue: max` el tercero cancela al segundo.
+    expect(release.concurrency).toEqual({ group: "release", queue: "max" });
+  });
+});
 
 describe("las lecturas del registro tras publicar tienen espera", () => {
   it("el Registrar lee la versión y los dist-tags con registry-snapshot, no con `npm view` a pelo", () => {

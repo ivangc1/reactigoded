@@ -54,6 +54,17 @@ permissions:
   # npm cae al flujo de token clásico y falla (no hay NPM_TOKEN).
   id-token: write
 
+# Los releases van de uno en uno. Dos tags seguidos del mismo canal (rc.4 y
+# rc.5) corrían a la vez, y si el más viejo publicaba el último devolvía el
+# dist-tag `rc` a su versión. `queue: max` hace que esperen todos: sin él, un
+# tercer tag cancela al que estaba esperando y su número de versión se pierde
+# (el tag no se puede borrar ni mover). Al que ya está en marcha no lo cancela
+# nadie. El turno es el de llegada, y GitHub no garantiza el orden de los tags
+# que llegan en el mismo push: se suben de uno en uno.
+concurrency:
+  group: release
+  queue: max
+
 jobs:
   publish:
     name: publish to npm
