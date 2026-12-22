@@ -206,8 +206,9 @@ export function Menu({
   // la primera flecha o letra se saltaba un item o no se movía. FUI solo lo
   // corrige cuando un item RECIBE el foco, así que aquí se ponen al día, antes
   // de que lea la tecla, la lista (en el orden de la página y sin huecos) y el
-  // índice del item enfocado. `flushSync` porque FUI copia `activeIndex` en un
-  // efecto y lo necesita en este mismo evento; solo corre si el puesto cambió.
+  // índice del item enfocado, o `null` si el que lo tenía se fue. `flushSync`
+  // porque FUI copia `activeIndex` en un efecto y lo necesita en este mismo
+  // evento; solo corre si el puesto cambió.
   const alDia = useMemo(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const items = listRef.current
@@ -222,8 +223,9 @@ export function Menu({
         );
       listRef.current = items.map(({ node }) => node);
       labelsRef.current = items.map(({ label }) => label);
-      const puesto = items.findIndex(({ node }) => node === e.target);
-      if (puesto === -1 || puesto === activeIndex) return;
+      const i = items.findIndex(({ node }) => node === e.target);
+      const puesto = i === -1 ? null : i;
+      if (puesto === activeIndex) return;
       flushSync(() => {
         setActiveIndex(puesto);
       });

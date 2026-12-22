@@ -127,6 +127,29 @@ describe("Menu: los items cambian con el menú abierto", () => {
     await tieneElFoco(destino);
   });
 
+  // Bea ocupa el puesto de Ana: con el índice aún ahí, la tecla no la movía.
+  it.each([
+    ["un item", "{ArrowDown}", <MenuItem key="a">Ana</MenuItem>],
+    ["un grupo", "b", <MenuGroup key="a"><MenuItem>Ana</MenuItem></MenuGroup>],
+  ])("si se va %s con el foco, lo recoge el menú, y %s lleva a Bea", async (_, tecla, seVa) => {
+    render(
+      <Menu>
+        <MenuTrigger>Abrir</MenuTrigger>
+        <MenuContent>
+          <Suelto visible>{seVa}</Suelto>
+          <MenuItem>Bea</MenuItem>
+        </MenuContent>
+      </Menu>,
+    );
+    await recorre([["{ArrowDown}", "Ana"]]);
+    cambianLosSueltos();
+    await vi.waitFor(() => {
+      expect(screen.getByRole("menu")).toHaveFocus();
+    });
+    await userEvent.keyboard(tecla);
+    await tieneElFoco("Bea");
+  });
+
   it("abierto con el ratón, con el foco en el botón, la letra lleva a su item", async () => {
     render(<MenuCon items="+Xilo Ana Bea Cris" />);
     await userEvent.click(boton());

@@ -79,11 +79,15 @@ function parseAlign(placement: string): "start" | "end" | "center" {
  *   eliminado: Menu pasa a JS-required (alineado con Tooltip/Dialog/
  *   Accordion). No mas CSS-only fallback.
  *
- * `<FloatingFocusManager modal={false} initialFocus={-1} returnFocus>`:
+ * `<FloatingFocusManager modal={false} initialFocus={-1} returnFocus
+ * restoreFocus>`:
  * - Trap inicial: `useListNavigation focusItemOnOpen:"auto"` foca primer/
  *   último item según tecla que abrió.
  * - Return: al cerrar con Escape, Shift+Tab u outside click, foco vuelve
  *   al trigger. Con Tab pasa al control siguiente.
+ * - Restore: si se va el item que tiene el foco, lo recoge el menú, y las
+ *   flechas y las letras siguen. Un control tuyo que no sea un `MenuItem` lo
+ *   recogería antes que el menú: mejor fuera de él.
  *
  * `<FloatingNode id={nodeId}>` wraps OUTSIDE portal (en el React tree)
  * para que descendants registrados en FloatingTree propaguen cascade
@@ -158,6 +162,7 @@ export function MenuContent({
       modal={false}
       initialFocus={-1}
       returnFocus
+      restoreFocus
     >
       <div
         {...getFloatingProps({ ...rest, onKeyDown: handleKeyDown })}

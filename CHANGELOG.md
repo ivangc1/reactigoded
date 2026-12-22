@@ -76,6 +76,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   `preventDefault()` en el `onKeyDown` de `MenuItem` o de `MenuContent` lo evita. Tab no cambia.
 - **El `aria-controls` de `MenuTrigger` apuntaba a un menú que no estaba.** Ahora sale solo con el
   menú abierto, con y sin `asChild`. Afecta a tests que lo busquen con el menú cerrado.
+- **`Menu`: al irse el item que tenía el foco, el teclado dejaba de responder.** El foco caía en la
+  página (por ejemplo, con `closeOnSelect={false}` y un item que se quita al pulsarlo). Ahora lo
+  recoge el menú y las flechas y las letras siguen.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 
