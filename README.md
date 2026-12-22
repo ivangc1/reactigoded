@@ -251,7 +251,9 @@ import "reactigoded/styles/all.css";
 
 > El `reset.css` se separó del `design.css` en `1.0.0-beta.1` (antes estaba
 > activo dentro de `design.css`). Si actualizas desde una beta anterior y
-> notas que tu HTML nativo perdió estilos, importa `reset.css`.
+> notas que tu HTML nativo perdió estilos, importa `reset.css`. Los
+> componentes no lo necesitan, y sus reglas pierden contra cualquier clase,
+> tuya o del DS.
 
 > ⚠️ **Breaking visual desde `1.0.0-beta.5`**: el `reset.css` ya no estiliza
 > `<button>` con la marca. Antes daba a todo `<button>` `background: vitreus`

@@ -1,0 +1,45 @@
+# D16 — Accesibilidad y aspecto: las reglas que fija la `rc.5`
+
+**Fecha**: 2026-12-22
+**Estado**: ✅ **DECIDIDO E IMPLEMENTADO** (detalle de cada pieza en el CHANGELOG de la versión que la trae)
+**Origen**: los detalles de accesibilidad y de CSS que `docs/POST_RC1_BACKLOG.md` dejaba para la auditoría final.
+Varias son decisiones que se podían tomar de otra forma. Quedan aquí para que nadie las deshaga sin saber por qué
+están, ni una auditoría las cuente como descuido.
+
+## Accesibilidad
+
+| Decisión | Por qué | Descartado |
+|---|---|---|
+| Un `MenuItem` o una pestaña deshabilitados llevan `aria-disabled="true"` y reciben el foco. El resto de controles sigue con `disabled` | El APG lo recomienda en menús y listas de pestañas: con `disabled` las flechas se los saltan y nadie sabe que existen. En un formulario se espera lo contrario | `disabled` en todos: no se pueden descubrir. `aria-disabled` en todos: obliga a anular a mano el clic y el envío en cada control |
+| `AccordionHeader` va dentro de un `<h3>`; `headingLevel` cambia el nivel o lo quita | El APG lo exige, y si hubiera que pedirlo casi nadie lo haría | Dejarlo opcional. Deducir el nivel de la página: en el servidor no se puede |
+| Con `closeOnEsc={false}` el `<dialog>` lleva `closedby="none"` | Chromium deja cancelar `cancel` una o dos veces y después cierra sin preguntar | Cancelar la tecla Escape: también vacía un campo de búsqueda y cierra un popover nativo |
+| Un `Dialog` controlado solo se cierra si el padre cambia `open`, también con Escape | Permite preguntar antes de cerrar. Antes la página y React acababan diciendo cosas distintas | Dejar que cierre el navegador y avisar después |
+| Con `ThemeToggle` y `useTheme` a la vez manda el último cambio, y `ThemeToggle` lo guarda | Es lo que ve el usuario. El tema guardado solo decide al arrancar la página | Que el guardado gane siempre: el interruptor dice una cosa y la página otra. Que guarde `useTheme`: escribiría en `localStorage` sin que nadie lo pida |
+| Los toasts de `ToastProvider` se anuncian desde su contenedor, que lleva `aria-live` y ningún rol | Un lector de pantalla solo anuncia bien lo que cambia en una región que ya conocía (técnica ARIA22 del W3C) | `role="status"` en el contenedor: se cuela en los `getByRole("status")` de la app |
+| En `Rating` el foco se mueve con la tecla; en `Stepper`, cuando el padre acepta el paso | `Rating` es un grupo de radios y hace lo que los nativos. Un paso puede estar bloqueado | Una sola regla para los dos. Lo que falta en `Stepper`, en el backlog |
+
+## Aspecto
+
+| Decisión | Por qué | Descartado |
+|---|---|---|
+| Los componentes no necesitan `reset.css`, y ninguna regla de `reset.css` le gana a una clase | Es opcional y el README recomienda no cargarlo. Sus estados van en `:where()`, que no suma especificidad | Decir que hace falta. Subir la especificidad de cada componente: también ganaría a las clases de quien lo usa |
+| El anillo de foco sale de una sola regla, después de los componentes, y es sombra y contorno a la vez | Así no lo tapa la sombra de ningún componente y, si quien usa el DS pone la suya, queda el contorno | Una regla por componente: es como estaba, y faltaba en varias. Solo contorno: no puede tener dos tonos |
+| Con `prefers-contrast: more`, las reglas ponen el grosor y los tokens, el color. Van en `tokens.css` | Un campo inválido conserva su rojo, y llega también a quien no carga `base.css` | `currentColor` en los bordes: pisaba el color del estado y, con el alto contraste de Windows, los del sistema |
+| Con colores forzados, `GrayText` es solo para lo deshabilitado y para el texto de ejemplo de los campos | Es lo que ese color significa en Windows | Usarlo para el texto secundario: parecía deshabilitado |
+| `--ig-transition-*` va solo, sin otra propiedad delante | Ya lleva la suya (`all 150ms ease`); con otra, el navegador descarta la declaración | Quitarle el `all` al token: cambia lo que se anima en quien ya lo usa |
+
+## Qué lo vigila
+
+- `src/styles/focus-ring.trusted.test.tsx` y `src/styles/reset.trusted.test.tsx` recorren las stories de todos los
+  componentes, con y sin `reset.css`. Un componente nuevo entra solo.
+- `src/styles/styles.test.ts` no deja estados fuera de `:where()` en `reset.css`, ni tokens en `base.css`, ni
+  `--ig-transition-*` combinado con otra propiedad.
+- `src/styles/forced-colors.trusted.test.tsx` y `src/styles/prefers-contrast.trusted.test.tsx`, los dos modos de
+  contraste.
+- Los tests de cada componente, su contrato ARIA y su teclado.
+
+## Cuándo revisarla
+
+- Safari publica `closedby` → sobra cancelar `cancel` en `DialogContent`.
+- Alguien oye los toasts con un lector de pantalla y no se anuncian una sola vez → la fila de `ToastProvider`.
+- Se decide qué hace `Stepper` con un padre que tarda → la fila de `Rating` y `Stepper`.
