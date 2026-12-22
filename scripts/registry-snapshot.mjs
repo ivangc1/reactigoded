@@ -4,10 +4,11 @@
  * de publicar (o que ya lo estaba), leído con espera acotada.
  *
  * ─── Por qué existe ─────────────────────────────────────────────────────
- * Publicar deja un intervalo en el que la versión existe y las réplicas de
- * lectura del registro todavía no la reflejan. Es lo que tumbó rc.2 y rc.3. El
- * paso «Registrar la publicación en la GitHub Release» de `release.yml` hacía
- * dos lecturas SIN espera:
+ * Publicar deja un intervalo en el que la versión existe y el registro todavía
+ * no la muestra, por el análisis previo de npm o por copias de lectura
+ * atrasadas (los dos, en `verify-provenance.mjs`). Es lo que tumbó rc.2 y rc.3.
+ * El paso «Registrar la publicación en la GitHub Release» de `release.yml`
+ * hacía dos lecturas SIN espera:
  *
  *     META="$(npm view "reactigoded@$VERSION" --json)"
  *     DIST_TAGS="$(npm view reactigoded dist-tags --json)"
@@ -64,8 +65,9 @@
  *   node scripts/registry-snapshot.mjs <versión> --check-exists \
  *     [--pkg reactigoded] [--wait-for-publish <segundos>]
  * • Invoker: `release.yml`. La instantánea, desde «Registrar la publicación en
- *   la GitHub Release» (180 s al publicar, 0 en reconcile); `--check-exists`,
- *   desde «Publicar» y solo si `npm publish` falla (180 s).
+ *   la GitHub Release» (600 s al publicar, 0 en reconcile); `--check-exists`,
+ *   desde «Publicar» y solo si `npm publish` falla (180 s en el primer intento,
+ *   1800 en un re-run).
  * • Exit 0: los dos ficheros escritos (coherentes o no: lo dice el log), o la
  *   versión está en el registro. Exit 1: no está, o no se pudo leer. Exit 2:
  *   uso incorrecto —falta un argumento, o `--wait-for-publish` va sin valor,
@@ -79,6 +81,7 @@ import {
   leerDelRegistro,
   limiteDePropagacion,
   reintentarMientrasPropague,
+  segundosDeEspera,
 } from "./verify-provenance.mjs";
 
 const dormirDeVerdad = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -215,15 +218,11 @@ export function parseArgs(argv) {
     const prev = argv[i - 1];
     return !(prev?.startsWith("--") && VALUE_FLAGS.has(prev.slice(2)));
   });
-  // `Number("")` es 0: una variable de entorno vacía en el workflow
-  // (`--wait-for-publish "$X"`) apagaría la espera sin decir nada. Vacío es
-  // «sin valor», y sin valor es NaN, que se rechaza.
-  const espera = flag("wait-for-publish", "0");
   return {
     version: positional[0],
     pkg: flag("pkg", "reactigoded"),
     distTag: flag("dist-tag"),
-    waitForPublish: espera === undefined || espera.trim() === "" ? Number.NaN : Number(espera),
+    waitForPublish: segundosDeEspera(flag("wait-for-publish", "0")),
     metaOut: flag("meta-out"),
     distTagsOut: flag("dist-tags-out"),
     checkExists: argv.includes("--check-exists"),

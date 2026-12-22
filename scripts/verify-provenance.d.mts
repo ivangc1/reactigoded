@@ -269,6 +269,9 @@ export interface ParsedArgs {
   asJson: boolean;
 }
 
+/** Segundos de `--wait-for-publish`; `NaN` si va sin valor o vacío. */
+export declare function segundosDeEspera(valor: string | undefined): number;
+
 /** Parseo de CLI. Las flags-con-valor están enumeradas para no confundir el
  *  valor de una flag con el argumento posicional. */
 export declare function parseArgs(argv: string[]): ParsedArgs;

@@ -69,9 +69,10 @@ jobs:
   publish:
     name: publish to npm
     runs-on: ubuntu-latest
-    # Un release colgado retendría la cola 6 horas. `verify` y las cuatro esperas
-    # del registro, de 3 minutos cada una, caben de sobra.
-    timeout-minutes: 60
+    # Un release colgado retendría la cola 6 horas. Aquí caben `verify` y las
+    # cuatro esperas del registro aunque se agoten todas: 80 minutos en un
+    # re-run. Lo comprueba `src/_audit/release-workflow.test.ts`.
+    timeout-minutes: 100
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -315,15 +316,20 @@ jobs:
         # momentos:
         #  - Antes de publicar: UNA lectura, sin espera, para no retrasar un
         #    primer publish.
-        #  - Si `npm publish` falla: aquella lectura pudo venir de una réplica
-        #    atrasada, que dice «no existe» de una versión publicada, y npm no
-        #    deja publicar encima; o el cliente falló con el publish ya
-        #    aceptado. No se interpreta el mensaje de npm (lo dice de dos
-        #    formas, y una no lleva código de error): se le pregunta al
-        #    registro, con la espera acotada de `registry-snapshot.mjs`. Si la
-        #    versión está, se sigue; si no, el job falla con el código de
-        #    `npm publish`. El precio: un fallo de verdad tarda hasta
-        #    ESPERA_YA_PUBLICADA segundos más en salir.
+        #  - Si `npm publish` falla: aquella lectura pudo decir «no existe» de
+        #    una versión publicada —una copia atrasada, o el análisis de npm
+        #    del step siguiente—, y npm no deja publicar encima; o el cliente
+        #    falló con el publish ya aceptado. No se interpreta el mensaje de
+        #    npm (lo dice de dos formas, y una no lleva código de error): se le
+        #    pregunta al registro, con la espera acotada de
+        #    `registry-snapshot.mjs`. Si la versión está, se sigue; si no, el
+        #    job falla con el código de `npm publish`. El precio: un fallo de
+        #    verdad tarda hasta ESPERA_YA_PUBLICADA segundos más en salir.
+        #
+        # Cuánto se espera ahí depende del intento. En el primero, lo normal es
+        # que el fallo sea de verdad (`verify`, permisos) y conviene verlo
+        # pronto: 180 s. En un re-run, lo normal es que la publicara el intento
+        # anterior y siga en análisis: 1800 s, como en el step siguiente.
         #
         # «YA EXISTE» NO ES «ES LA DE ESTE TAG». Aquí solo se mira que la versión
         # esté, no qué contenido tiene. Eso lo comprueba el step siguiente,
@@ -338,7 +344,7 @@ jobs:
         if: steps.reltag.outputs.mode == 'publish'
         env:
           APPLIED_TAG: ${{ steps.disttag.outputs.tag }}
-          ESPERA_YA_PUBLICADA: "180"
+          ESPERA_YA_PUBLICADA: ${{ github.run_attempt == '1' && '180' || '1800' }}
         run: |
           PKG="$(node -p "require('./package.json').version")"
           if npm view "reactigoded@$PKG" version >/dev/null 2>&1; then
@@ -363,10 +369,24 @@ jobs:
         # las claves de npm, digest del subject == tarball servido, y ref/commit
         # atestados == el tag. Corre en los dos modos: es lo que convierte el
         # modo reconcile en algo útil.
+        #
+        # LA ESPERA LARGA VA AQUÍ porque es la primera lectura tras publicar.
+        # Desde el 2026-07-28 npm analiza cada versión ANTES de mostrarla: suele
+        # tardar unos 5 minutos y en horas punta 15 o más, sin garantía. Hasta
+        # entonces da el mismo 404 que una versión que no existe, y con 180 s el
+        # job quedaría en rojo con la versión ya publicada. 1800 s es el tope, no
+        # un retraso: se pregunta cada 15 s y se sigue en cuanto aparece. En
+        # reconcile lleva tiempo publicada y bastan 180 s.
+        # https://github.blog/changelog/2026-07-28-npm-publish-time-malware-scanning-and-dual-use-metadata/
+        #
+        # SI SE AGOTA, NO HACE FALTA OTRA VERSIÓN: sigue en análisis, o npm la ha
+        # retenido para revisarla (avisa por correo). Cuando `npm view` la
+        # muestre, se relanza el job: ve que ya está publicada y hace el resto.
         env:
           REL_TAG: ${{ steps.reltag.outputs.tag }}
           TAG_COMMIT: ${{ steps.reltag.outputs.tag_commit }}
           VERSION: ${{ steps.reltag.outputs.version }}
+          ESPERA_ANALISIS: ${{ steps.reltag.outputs.mode == 'publish' && '1800' || '180' }}
         run: |
           node scripts/verify-provenance.mjs "$VERSION" \
             --tag "$REL_TAG" \
@@ -374,7 +394,7 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --workflow ".github/workflows/release.yml" \
             --event push \
-            --wait-for-publish 180
+            --wait-for-publish "$ESPERA_ANALISIS"
 
       - name: Registrar la publicación en la GitHub Release
         # ÚNICO artefacto duradero donde queda el dist-tag APLICADO.
@@ -395,11 +415,13 @@ jobs:
           TAG_COMMIT: ${{ steps.reltag.outputs.tag_commit }}
           VERSION: ${{ steps.reltag.outputs.version }}
           # Espera acotada a que el registro sea coherente con lo publicado:
-          # 180 s al publicar, 0 en reconcile. En reconcile la versión lleva
-          # tiempo publicada y un dist-tag que ya no apunta a ella es la
-          # RESPUESTA (el canal se movió), no un retraso: esperar solo
+          # 600 s al publicar, 0 en reconcile. Al publicar, el step anterior ya
+          # ha visto la versión: solo queda que conteste otra copia, y la CDN del
+          # registro las guarda hasta 5 minutos (`max-age=300`). En reconcile la
+          # versión lleva tiempo publicada y un dist-tag que ya no apunta a ella
+          # es la RESPUESTA (el canal se movió), no un retraso: esperar solo
           # aplazaría el mismo error del guard de abajo.
-          ESPERA_REGISTRO: ${{ steps.reltag.outputs.mode == 'publish' && '180' || '0' }}
+          ESPERA_REGISTRO: ${{ steps.reltag.outputs.mode == 'publish' && '600' || '0' }}
         run: |
           # Las dos lecturas del registro —la versión y sus dist-tags— con
           # espera ACOTADA hasta que `dist-tags[$APPLIED_TAG] == $VERSION`.
@@ -503,9 +525,9 @@ jobs:
         # Cierra el bucle: el registro deja de ser prosa que alguien pueda
         # contradecir sin que salte nada.
         #
-        # `--wait-for-publish 180` también aquí: esta invocación vuelve a leer
+        # `--wait-for-publish 600` también aquí: esta invocación vuelve a leer
         # del registro la versión y el bundle de attestations, y sin presupuesto
-        # una réplica atrasada la tumbaba al instante. Si la versión ya es
+        # una copia atrasada la tumbaba al instante. Si la versión ya es
         # visible no espera nada: solo acota el peor caso.
         env:
           GH_TOKEN: ${{ github.token }}
@@ -522,4 +544,4 @@ jobs:
             --workflow ".github/workflows/release.yml" \
             --event push \
             --check-release-record /tmp/rec/release-record.json \
-            --wait-for-publish 180
+            --wait-for-publish 600

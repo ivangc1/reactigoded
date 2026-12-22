@@ -309,15 +309,22 @@ semánticamente idénticos a los de `rc.3`) e `index.js` sale del Rolldown del l
     `cmd.exe /d /s /c` y una lista blanca de argumentos; el camino de Linux no cambia.
   - Las dos lecturas del registro que hace el job tras publicar (`npm view reactigoded@<versión>` y
     sus `dist-tags`) pasan por `scripts/registry-snapshot.mjs`, con una sola espera acotada para
-    las dos (180 s al publicar, 0 al reconciliar) que reintenta el `E404` y el dist-tag que aún no
+    las dos (600 s al publicar, 0 al reconciliar) que reintenta el `E404` y el dist-tag que aún no
     apunta a la versión. El script no decide: si la espera se agota, el guard de siempre falla
-    cerrado. La segunda llamada a `verify-provenance` pasa `--wait-for-publish 180`. Antes, una
-    réplica del registro con un segundo de retraso ponía el job en rojo tras publicar.
-  - Relanzar un release ya publicado no falla si la primera lectura viene de una réplica atrasada.
-    Cuando `npm publish` falla, el job pregunta al registro, con la misma espera, si la versión ya
-    está: si está, sigue; si no, sale con el código de `npm publish`. Un primer publish no espera
-    nada. Que la versión exista no la da por buena: el paso siguiente verifica siempre su
-    procedencia contra el commit del tag, y una publicada desde otro commit o a mano falla ahí.
+    cerrado. La segunda llamada a `verify-provenance` pasa `--wait-for-publish 600`. Antes, una
+    copia del registro con un segundo de retraso ponía el job en rojo tras publicar, y el registro
+    las sirve de hasta 5 minutos.
+  - La primera lectura tras publicar espera hasta 30 minutos, no 3, y lo va diciendo en el log.
+    Desde el 28 de julio de 2026 npm analiza cada versión antes de mostrarla (unos 5 minutos, 15 o
+    más en horas punta) y hasta entonces da el mismo `E404` que una versión que no existe: con 3
+    minutos, un release bien publicado podía acabar en rojo. Se sigue en cuanto aparece; si se
+    agota la espera, el mensaje dice que basta con relanzar el job, sin gastar otra versión.
+  - Relanzar un release ya publicado no falla si la primera lectura aún no ve la versión. Cuando
+    `npm publish` falla, el job pregunta al registro si la versión ya está (180 s; en un re-run,
+    los mismos 30 minutos): si está, sigue; si no, sale con el código de `npm publish`. Un primer
+    publish no espera nada. Que la versión exista no la da por buena: el paso siguiente verifica
+    siempre su procedencia contra el commit del tag, y una publicada desde otro commit o a mano
+    falla ahí.
   - Una prerelease ya no puede derivar el dist-tag `latest` (`1.0.0-latest.1` falla antes de
     instalar nada; las demás derivaciones no cambian).
   - Los releases van de uno en uno y los que esperan no se cancelan (`concurrency` con
@@ -328,7 +335,7 @@ semánticamente idénticos a los de `rc.3`) e `index.js` sale del Rolldown del l
   - Lo que corre en un PR solo tiene permiso de lectura: el job de Chromatic podía escribir en los
     PRs y no lo usaba.
   - Todos los jobs tienen tope de tiempo (`timeout-minutes`): 20 minutos los de `verify.yml`, 30
-    Chromatic y el ensayo, y 60 el release. Sin él, uno colgado seguía 6 horas en marcha.
+    Chromatic y el ensayo, y 100 el release. Sin él, uno colgado seguía 6 horas en marcha.
   - `check-readme-version` caza una estable que se presenta como prerelease en español. En
     cualquier versión exige la línea `> **Estado**:` y que lo primero tras el marcador de versión
     sea el banner, una cita `>`. En una estable, la primera palabra del Estado es `estable`, y ni
