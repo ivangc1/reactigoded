@@ -10,19 +10,35 @@ permissions:
 
 jobs:
   unit:
-    # Matriz CI (#151 beta.27): OS × Node engine min/latest.
+    # Matriz CI (#151 beta.27): OS × Node {suelo, LTS actual}.
     # Razón: los blockers de beta.24 (POSIX `rm` en clean script; attw
     # crash en Windows) eran specific-to-platform, invisibles desde
     # Linux y solo cazados manualmente por Codex en su sandbox real.
     # Esta matriz es la red de seguridad que los habría cazado
     # automáticamente.
-    #   - ubuntu-latest + Node 22.22.2: baseline (engine mínimo del
-    #     package.json, lo que se publicaba pre-#151).
-    #   - ubuntu-latest + Node 24: forward compat con Node current.
-    #   - windows-latest + Node 22.22.2 / 24: paridad de plataforma del
-    #     paquete publicado. Caza POSIX-only commands, path separator
-    #     leaks, line-ending sensitivity, shell-specific scripts.
-    # `fail-fast: false` para que un fallo en Windows-Node24 no aborte
+    #   - Node 24 = el SUELO EXACTO de `engines.node` (24.24.0), sin
+    #     check-latest: lo que se afirma es «funciona en 24.24.0», y eso
+    #     solo lo prueba 24.24.0. Subirlo es un cambio deliberado de
+    #     package.json y de este fichero a la vez (lo comprueba
+    #     `src/_audit/ci-workflows.test.ts`).
+    #   - Node 26 = la LTS actual (Lithium), FLOTANTE con check-latest:
+    #     es la celda que avisa antes que los consumers de que un 26.x
+    #     nuevo rompe algo, y recibe sola los parches de seguridad. La
+    #     versión exacta queda en el log de setup-node.
+    #   - ubuntu y windows en las dos: paridad de plataforma del paquete
+    #     publicado. Caza POSIX-only commands, path separator leaks,
+    #     line-ending sensitivity, shell-specific scripts.
+    # Node 22 salió de la matriz al subir el suelo a 24.24.0 (y con él
+    # npm 10: todas las celdas usan npm 11).
+    #
+    # ⚠️ El `name` de cada celda es un check REQUERIDO del ruleset
+    # 16867823, por eso la etiqueta es la línea (`24`, `26`) y no la
+    # versión exacta: `unit (…, Node 24)` sigue llamándose igual que
+    # antes y no cambia en cada bump de suelo. Los dos contextos
+    # `unit (…, Node 22.22.2)` desaparecen y los sustituyen
+    # `unit (…, Node 26)`: el ruleset hay que editarlo a la vez (quitar
+    # los dos de 22.22.2 y requerir los dos de 26) justo antes de fusionar.
+    # `fail-fast: false` para que un fallo en Windows-Node26 no aborte
     # los runs de ubuntu (queremos ver todas las matrices fallar/pasar
     # independientemente para diagnosticar root-cause sin overlap).
     name: "unit (${{ matrix.os }}, Node ${{ matrix.node }})"
@@ -31,7 +47,14 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        node: ["22.22.2", "24"]
+        node: ["24", "26"]
+        include:
+          - node: "24"
+            node-version: "24.24.0"
+            check-latest: false
+          - node: "26"
+            node-version: "26"
+            check-latest: true
     # Sin override de shell: todos los steps invocan `npm run ...` o
     # `npx ...`, que son cross-platform. El único step inline que
     # requería bash (`grep -cF '[reactigoded]'`) se migró a
@@ -44,7 +67,8 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v5
         with:
-          node-version: ${{ matrix.node }}
+          node-version: ${{ matrix.node-version }}
+          check-latest: ${{ matrix.check-latest }}
           cache: npm
 
       - name: Install dependencies
@@ -245,7 +269,10 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v5
         with:
-          node-version: 22.22.2
+          # El suelo exacto, igual que release.yml: `npm publish` corre este
+          # mismo `verify:storybook` en `prepublishOnly` con el Node del
+          # release, así que CI y release lo ejecutan con el mismo Node.
+          node-version: "24.24.0"
           cache: npm
 
       - name: Install dependencies
@@ -282,7 +309,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v5
         with:
-          node-version: 24
+          node-version: "24.24.0"
           cache: npm
 
       - name: Install dependencies

@@ -34,6 +34,14 @@ npm install reactigoded@rc react react-dom @floating-ui/react clsx
 > `npm install reactigoded` **a secas devuelve la beta**. Se corrige solo al
 > publicar `1.0.0` final. Ver CHANGELOG → *Limitaciones conocidas*.
 
+**Requisitos**: Node `>=24.24.0` y un proyecto ESM. El paquete es **solo
+ESM** (`"type": "module"`, sin condición `require` en `exports`): los
+bundlers y `import` lo resuelven tal cual, y desde CommonJS lo carga el
+`require()` de ESM de Node. Con un Node por debajo del suelo npm solo avisa
+(`EBADENGINE`), y si tu rango admite las versiones previas a `1.0.0` (las que
+llevan sufijo, como `-beta.26`) puede resolver en silencio a una anterior que
+sí admite tu Node: comprueba con `npm ls reactigoded` cuál tienes.
+
 Para trabajar **sobre** la librería (o probar cambios sin publicar):
 
 ```bash
@@ -603,6 +611,13 @@ ERESOLVE de devDeps (eslint 10 vs `eslint-plugin-jsx-a11y`, con peer
 hasta `^9`) se cierra con un `overrides` en package.json (#138; el de
 `eslint-plugin-jest-dom` sobra desde que 5.12 declara peer `^10`). Ya no
 hace falta `--legacy-peer-deps`.
+
+Con npm 11.21 (el de Node 24.24.0), los scripts de instalación de las
+dependencias solo se ejecutan si `allowScripts` (en package.json) los
+aprueba. El único que hace falta es el `postinstall` de esbuild, aprobado
+para su versión exacta: al subir esbuild, `npx -y npm@11.21.3
+install-scripts approve esbuild` actualiza la aprobación (lo vigila
+`src/_audit/install-scripts.test.ts`).
 
 **No afecta a los consumidores del paquete**: cuando alguien instala
 `reactigoded` como dep, solo se resuelven `peerDependencies` (`react`,

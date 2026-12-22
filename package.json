@@ -33,7 +33,7 @@
     "igoded"
   ],
   "engines": {
-    "node": ">=22.22.2"
+    "node": ">=24.24.0"
   },
   "type": "module",
   "sideEffects": [
@@ -230,7 +230,7 @@
     "react": ">=19.0.0",
     "react-dom": ">=19.0.0"
   },
-  "_comment_dependencies": "Política de rangos de devDependencies: ^ por defecto, con el suelo en la versión probada (el lockfile fija la exacta y npm outdated debe salir vacío salvo las excepciones de abajo). Exactas, con su motivo: typescript en 6.0.3, la versión de typescript-eslint y de los gates AST (latest es 7.1.x, que entra con su propio PR); @typescript/native-preview, build de desarrollo sin versión estable (es su latest) que sale con ese mismo cambio; la familia Storybook (storybook, @storybook/*, eslint-plugin-storybook) en 10.6.11, la última 10.x, que se sube entera de una vez porque su peer storybook ^10 no detecta un core por delante de los addons y un npm update dirigido la desalinearía (11.x llega con el cambio a TypeScript 7.1, donde se validó su docgen de servidor); y esbuild, 0.x, que minifica el JS y los CSS publicados y hace de proxy de emisión en server-safe-gate.test.ts, así que cada subida es un cambio de dist deliberado. Sin subir: @types/node se queda en ^26.1.2 porque pasa a seguir la línea del suelo de Node (engines.node), que sube con su propio cambio. Prereleases que el repo no elige (transitivas de desarrollo; ninguna llega al consumer): @polka/url 1.0.0-next.29, que pide sirv 3.0.2 (^1.0.0-next.24) desde @vitest/browser y @vitest/ui 5.1.2, y cuya latest es 0.5.0, así que no hay una estable que la sustituya; y gensync 1.0.0-beta.2, que es su latest, vía @babel/core desde eslint-plugin-react-hooks y el docgen de Storybook 10. peerDependencies es el contrato con el consumidor y no sigue esta política.",
+  "_comment_dependencies": "Política de rangos de devDependencies: ^ por defecto, con el suelo en la versión probada (el lockfile fija la exacta y npm outdated debe salir vacío salvo las excepciones de abajo). Exactas, con su motivo: typescript en 6.0.3, la versión de typescript-eslint y de los gates AST (latest es 7.1.x, que entra con su propio PR); @typescript/native-preview, build de desarrollo sin versión estable (es su latest) que sale con ese mismo cambio; la familia Storybook (storybook, @storybook/*, eslint-plugin-storybook) en 10.6.11, la última 10.x, que se sube entera de una vez porque su peer storybook ^10 no detecta un core por delante de los addons y un npm update dirigido la desalinearía (11.x llega con el cambio a TypeScript 7.1, donde se validó su docgen de servidor); y esbuild, 0.x, que minifica el JS y los CSS publicados y hace de proxy de emisión en server-safe-gate.test.ts, así que cada subida es un cambio de dist deliberado. Excepción escrita a la última versión: @types/node sigue la línea del suelo de Node (engines.node >=24.24.0), no la latest: ^24 con la última 24.x (24.19.5). Con los tipos de Node 26, una API que solo existe en Node 26 pasaría el typecheck y fallaría en la celda 24.24.0 de CI; npm outdated la lista a propósito (latest 26.x). Cambia de línea cuando cambia el suelo, y src/_audit/ci-workflows.test.ts ata las dos. Prereleases que el repo no elige (transitivas de desarrollo; ninguna llega al consumer): @polka/url 1.0.0-next.29, que pide sirv 3.0.2 (^1.0.0-next.24) desde @vitest/browser y @vitest/ui 5.1.2, y cuya latest es 0.5.0, así que no hay una estable que la sustituya; y gensync 1.0.0-beta.2, que es su latest, vía @babel/core desde eslint-plugin-react-hooks y el docgen de Storybook 10. peerDependencies es el contrato con el consumidor y no sigue esta política.",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@floating-ui/react": "^0.27.20",
@@ -245,7 +245,7 @@
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
     "@types/culori": "^4.0.1",
-    "@types/node": "^26.1.2",
+    "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@typescript/native-preview": "7.0.0-dev.20260707.2",
@@ -281,5 +281,9 @@
     "vite-plugin-dts": "^5.1.2",
     "vitest": "^5.1.2",
     "yaml": "^2.9.1"
+  },
+  "_comment_allow_scripts": "allowScripts lo escribe y lo lee npm 11.21 (el que trae Node 24.24.0), que por defecto no ejecuta los scripts de instalación de las dependencias y avisa de cada uno sin aprobar. En el lockfile hay uno que se instala en Linux y Windows: el postinstall de esbuild (node install.js), que comprueba que el binario de su plataforma (@esbuild/<plataforma>, dependencia opcional) está y da la versión esperada, lo descarga si falta y, fuera de Windows, sustituye el lanzador JS de bin/esbuild por el binario nativo. Se aprueba para la versión exacta, igual que esbuild va exacto en devDependencies: lo escribió npx -y npm@11.21.3 install-scripts approve esbuild. Al subir esbuild, repetir ese comando (reescribe la versión); si se olvida, npm vuelve a avisar y src/_audit/install-scripts.test.ts falla. No se aprueba fsevents (opcional, solo macOS: su script es node-gyp rebuild y el paquete ya trae el binario compilado); en macOS npm avisará de él. npm 11.13 ignora el campo y ejecuta los scripts como siempre.",
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }

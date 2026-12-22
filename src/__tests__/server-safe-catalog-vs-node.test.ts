@@ -22,13 +22,15 @@
  *
  *   A. ENGINE-MIN ANCHOR. Cada nombre de `SAFE_GLOBALS` debe resolver como
  *      binding real en el Node que ejecuta el test. `globals.nodeBuiltin`
- *      puede listar globals añadidos DESPUÉS de Node 22.22.2 (engine
- *      mínimo declarado). Como este test corre en cada celda de la matriz
- *      CI (#151, ubuntu/windows × Node 22.22/24), la celda 22.22 falla si
- *      la whitelist incluye algo que el engine mínimo NO provee — un
- *      consumer en 22.22 recibiría un falso negativo (global tratado como
- *      seguro que en realidad lanza ReferenceError). El anclaje es a 22.22,
- *      no al Node donde corre el dev.
+ *      puede listar globals añadidos DESPUÉS del engine mínimo declarado.
+ *      Como este test corre en cada celda de la matriz CI (#151,
+ *      ubuntu/windows × Node {24.24.0, 26}), la celda del suelo (24.24.0)
+ *      falla si la whitelist incluye algo que el engine mínimo NO provee — un
+ *      consumer en el suelo recibiría un falso negativo (global tratado como
+ *      seguro que en realidad lanza ReferenceError). El anclaje es al suelo,
+ *      no al Node donde corre el dev. El pin de abajo (Test E) se derivó con
+ *      el suelo anterior, 22.22.2: con el de hoy sigue siendo un subconjunto
+ *      de lo que el suelo provee, o sea más estricto (fail-closed), no menos.
  *
  *   B. DENIAL INVARIANT. Ningún `INTENTIONAL_DENY` está en `SAFE_GLOBALS`.
  *      Las denegaciones (Node los provee pero se flaggean igual) tienen que
@@ -135,8 +137,11 @@ const SAFE_GLOBALS_PIN = [
 
 /**
  * Overclaims de `globals`: nombres que `globals@17.x` lista pero Node 22.22
- * (engine floor) NO provee. Deben estar restados de SAFE_GLOBALS — si no, un
- * componente que los referencie bare petaría en un consumer sobre el floor.
+ * (el engine floor con el que se derivó la lista) NO provee. Deben estar
+ * restados de SAFE_GLOBALS — si no, un componente que los referencie bare
+ * petaría en un consumer sobre el floor. Con el suelo en 24.24.0 alguno ya
+ * existe en Node, pero restarlo sigue siendo correcto: solo añade
+ * strictness, y la stance server-safe es el edge más estricto, no Node.
  */
 const GLOBALS_OVERCLAIMS = [
   "AsyncDisposableStack",
@@ -157,9 +162,9 @@ describe("SAFE_GLOBALS whitelist vs Node runtime (#150, fail-closed)", () => {
     for (const name of SAFE_GLOBALS) {
       if (!isRuntimeGlobal(name)) absent.push(name);
     }
-    // En la celda Node 22.22 de la matriz CI, cualquier nombre listado por
-    // `globals` pero ausente en el engine mínimo aparece aquí → forzamos
-    // reclasificación antes de tagear.
+    // En la celda del suelo de la matriz CI (Node 24.24.0), cualquier nombre
+    // listado por `globals` pero ausente en el engine mínimo aparece aquí →
+    // forzamos reclasificación antes de tagear.
     expect(absent).toEqual([]);
   });
 

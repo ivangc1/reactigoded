@@ -12,8 +12,34 @@ cambia la forma: 79 `.d.ts` pasan de `import("react")` a `import('react')` (unpl
 trae vite-plugin-dts 5.1.2) e `index.js` sale del Rolldown del lockfile refrescado (−104 B, −43 B
 gzip).
 
+### Añadido
+
+- **CI: `chromatic --skip` por etiqueta, con motivo escrito.** Política de cuota del plan gratuito
+  (5.000 snapshots/mes, unos 8 builds completos): un PR sin cambio visual lleva la etiqueta
+  `chromatic-skip` y una línea `chromatic-skip: <motivo>` en su cuerpo; Chromatic marca el commit
+  como pasado sin construir ni fotografiar nada, y `Run Chromatic`/`UI Tests` salen verdes. Sin la
+  línea, el job falla; el merge a main de ese PR también se salta; si la API de GitHub no responde,
+  se construye normal. El camino normal (TurboSnap) no cambia. Lo decide
+  `scripts/chromatic-skip.mjs`, con tests. La etiqueta y el motivo se leen al ejecutar: puestos
+  después de abrir el PR, cuentan al relanzar el job o con el siguiente push. `chromatic.yml` no se
+  dispara con eventos de etiqueta a propósito: una ejecución saltada por `if:` cuenta como éxito
+  del check requerido y podía tapar un build fallido del mismo commit.
+
 ### Cambiado
 
+- **Suelo de Node: `>=24.24.0`** (antes `>=22.22.2`). 24.24.0 es la LTS 24 del 2026-12-07, una
+  release de seguridad que trae npm 11.21.3. Node 22 sale de CI: la matriz de `verify.yml` corre
+  ubuntu y windows × {24.24.0 exacto, 26 LTS flotante con `check-latest`}, y Storybook, el consumer
+  de Next, Chromatic y `release.yml` usan 24.24.0 exacto (el release tomaba el `24` que hubiera en
+  la caché del runner: rc.3 salió con 24.18.0). Los checks requeridos `unit (…, Node 22.22.2)`
+  pasan a `unit (…, Node 26)`. README: requisitos (Node y solo ESM) en la Instalación.
+  - **Para el consumer**, medido con npm 11.13.0 y 10.9.9 contra el registro real más una `1.0.0`
+    simulada con este suelo: con Node anterior a 24.24.0, `npm install reactigoded` y `^1.0.0` dan
+    la versión nueva con un aviso `EBADENGINE`, pero un rango que admite prereleases
+    (`^1.0.0-beta.26`, `^1.0.0-rc.1`) resuelve **en silencio** a la más alta que admite su Node:
+    `rc.3` en Node 22.22.2–24.23.x (medido en 22.22.2 y 24.16.0) y `rc.1` en 22.12–22.22.1.
+    Deprecar las prereleases no cambia esa elección; solo añade un `npm warn deprecated` con el
+    mensaje. Con la estable publicada: `^1.0.0` y Node `>=24.24.0`.
 - Fuera los 8 `void _x;` (`ignoreRestSiblings` en `@typescript-eslint/no-unused-vars`, la semántica
   que ya aplica `tsc` con `noUnusedLocals`; typescript-eslint 8.76 los marca con
   `no-meaningless-void-operator`) y `rollupOptions` pasa a `rolldownOptions` (`no-deprecated` en
@@ -23,16 +49,15 @@ gzip).
   8.4.5, React 19.3.1 (dev), playwright 1.66.1 y axe-core 4.14.1) y después las mayores: Vitest
   5.1.2 con `@testing-library/jest-dom` 8.0.0, happy-dom 21.0.4, size-limit 14.3.0, chromatic 19.0.3
   y esbuild 0.28.2. `npm outdated` solo lista `typescript` (latest 7.1.x) y la familia Storybook
-  (latest 11.x), que llegan con el cambio a TypeScript 7.1, y `@types/node` (latest 26.6.x), que se
-  queda en 26.1.2 porque pasa a seguir el suelo de Node con su propio cambio. Las dos prereleases
-  transitivas del lockfile, que el repo no elige (`@polka/url`, vía `sirv` de Vitest 5, y `gensync`,
-  vía `@babel/core`), quedan explicadas en `_comment_dependencies`. `npm audit` del árbol de
-  desarrollo pasa de 31 avisos a 2 moderados (`glob` y el `minimatch` que cuelga de él, que solo
-  llegan por el plugin de docgen de Storybook 10 y salen con Storybook 11); `npm audit --omit=dev`
-  sigue en 0. Rangos: `^` por defecto con el suelo en la versión probada, y exactas `typescript`, la
-  familia Storybook y esbuild (razones en `_comment_dependencies`). Fuera el `overrides` de
-  `eslint-plugin-jest-dom`: desde 5.12 declara peer `eslint ^10` (queda el de
-  `eslint-plugin-jsx-a11y`).
+  (latest 11.x), que llegan con el cambio a TypeScript 7.1, y `@types/node` (latest 26.x), que sigue
+  la línea del suelo de Node (ver «Interno»). Las dos prereleases transitivas del lockfile, que el
+  repo no elige (`@polka/url`, vía `sirv` de Vitest 5, y `gensync`, vía `@babel/core`), quedan
+  explicadas en `_comment_dependencies`. `npm audit` del árbol de desarrollo pasa de 31 avisos a 2
+  moderados (`glob` y el `minimatch` que cuelga de él, que solo llegan por el plugin de docgen de
+  Storybook 10 y salen con Storybook 11); `npm audit --omit=dev` sigue en 0. Rangos: `^` por defecto
+  con el suelo en la versión probada, y exactas `typescript`, la familia Storybook y esbuild
+  (razones en `_comment_dependencies`). Fuera el `overrides` de `eslint-plugin-jest-dom`: desde 5.12
+  declara peer `eslint ^10` (queda el de `eslint-plugin-jsx-a11y`).
 
 ### Corregido
 
@@ -44,6 +69,17 @@ gzip).
 
 ### Interno (tooling; `dist` no cambia)
 
+- **`@types/node` sigue el suelo de Node: `^24.19.5`** (antes `^26.1.2`), la última 24.x. Con los
+  tipos de Node 26, una API que solo existe en Node 26 pasaría el typecheck y fallaría en la celda
+  24.24.0 de CI. Es una excepción escrita a «todo en su última versión» (`_comment_dependencies`):
+  `npm outdated` la lista a propósito (latest 26.x). `ci-workflows.test.ts` ata su major a la de
+  `engines.node`.
+- **npm 11.21 y los scripts de instalación.** npm 11.21 (el de Node 24.24.0) no ejecuta los scripts
+  de instalación de las dependencias que `allowScripts` no aprueba, y avisa de cada uno en cada
+  `npm ci`. `package.json` aprueba el `postinstall` de esbuild para su versión exacta
+  (`esbuild@0.28.2`, escrito con `npm install-scripts approve esbuild`): `npm ci` con npm 11.21.3 lo
+  ejecuta sin avisar, y npm 11.13 ignora el campo. `src/_audit/install-scripts.test.ts` falla si al
+  subir esbuild no se vuelve a aprobar.
 - `chromatic` 19.0.3. TurboSnap pasa a estar activo por defecto: CI ya pasaba `--only-changed`,
   y los scripts locales `chromatic` y `chromatic:ci` pasan a TurboSnap (un build completo se pide
   con `--no-only-changed`). Un flag desconocido ahora aborta con exit 254; los del repo se parsean

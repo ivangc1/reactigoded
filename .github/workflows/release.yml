@@ -87,11 +87,16 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v5
         with:
-          # Node 24, NO el floor: trusted publishing exige npm >= 11.5.1 y el
-          # floor trae npm 10.9. El floor sigue verificado por la matriz de
-          # `verify.yml` (que es donde importa: compatibilidad del consumer).
-          # Aquí solo se empaqueta y sube — el artefacto es idéntico.
-          node-version: "24"
+          # El SUELO EXACTO de engines.node (24.24.0, que trae npm 11.21.3:
+          # trusted publishing exige npm >= 11.5.1, ver el paso siguiente).
+          # Exacto y no `"24"` a propósito: `"24"` toma lo que haya en la
+          # caché del runner —el rc.3 salió con 24.18.0—, así que dos tags
+          # seguidos podían publicar con Node y npm distintos. Con versión
+          # exacta, la RC4 que ensaya la 1.0.0 y la 1.0.0 se publican con el
+          # mismo Node mientras este fichero no cambie entre las dos. Subir
+          # este Node es un cambio deliberado, junto con engines.node (lo
+          # comprueba `src/_audit/ci-workflows.test.ts`).
+          node-version: "24.24.0"
           cache: npm
           # SIN `registry-url` A PROPOSITO — no es un olvido.
           # setup-node, cuando se le pasa `registry-url`, escribe en .npmrc:
