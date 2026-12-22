@@ -6310,7 +6310,8 @@ CÓMO FUNCIONA:
   display: none;
   width: 0.375rem;
   height: 0.625rem;
-  border: solid var(--ig-fundus-lux);
+  /* El fondo del tema, no blanco: es contra lo que se mide cada variante. */
+  border: solid var(--ig-bg-base);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
   margin-top: -2px;
@@ -6373,7 +6374,7 @@ CÓMO FUNCIONA:
   display: block;
   width: 0.625rem;
   height: 2px;
-  background: var(--ig-fundus-lux);
+  background: var(--ig-bg-base);
   border: 0;
   border-radius: 1px;
   transform: none;
@@ -6441,7 +6442,7 @@ CÓMO FUNCIONA:
   display: none;
   width: 0.5rem;
   height: 0.5rem;
-  background-color: var(--ig-fundus-lux);
+  background-color: var(--ig-bg-base);
   border-radius: var(--ig-rounded-full);
 }
 
@@ -6565,8 +6566,11 @@ CÓMO FUNCIONA:
   background-color: var(--ig-switch-bg-on);
 }
 
+/* Encendido, el tirador va del color del fondo: blanco, en el tema oscuro se
+   perdería sobre la pista. */
 .ig-switch input[type="checkbox"]:checked + .ig-switch-track::after {
   left: calc(100% - var(--ig-switch-thumb) - 2px);
+  background-color: var(--ig-bg-base);
 }
 
 .ig-switch input[type="checkbox"]:focus-visible + .ig-switch-track {
@@ -6608,6 +6612,7 @@ CÓMO FUNCIONA:
 
 .ig-switch input[type="checkbox"]:indeterminate + .ig-switch-track::after {
   left: calc(50% - var(--ig-switch-thumb) / 2);
+  background-color: var(--ig-bg-base);
 }
 
 .ig-switch-brand input[type="checkbox"]:indeterminate + .ig-switch-track {
@@ -7461,6 +7466,9 @@ MODIFICADORES:
   height: var(--ig-progress-h);
   background-color: var(--ig-progress-track);
   border-radius: var(--ig-rounded-full);
+  /* El relleno y la pista se distinguen entre sí, pero no los dos del fondo de la
+     página: lo que mide la barra entera lo dice su contorno. */
+  outline: 1px solid var(--ig-border-control);
   overflow: hidden;
 }
 
@@ -7483,7 +7491,8 @@ MODIFICADORES:
    texto encima — su único trabajo visual es distinguir hue. Los `-lux`
    (oscuros) en light mode tienen luminosidad y chroma demasiado bajos
    para distinguirse en una franja de 8-12 px (todos parecen "oscuro").
-   El track (`var(--ig-progress-track)`) sí es adaptativo. */
+   Por eso la pista (`var(--ig-progress-track)`) es oscura en los dos temas:
+   sobre una clara, estos colores se quedan en 1,1:1. */
 .ig-progress-brand .ig-progress-bar { background-color: var(--ig-vitreus-nox); }
 .ig-progress-secondary .ig-progress-bar { background-color: var(--ig-axis-nox); }
 .ig-progress-success .ig-progress-bar { background-color: var(--ig-laurus-nox); }
@@ -9874,7 +9883,6 @@ contraste de Windows suele activar los dos.
   }
 
   .ig-badge,
-  .ig-progress,
   .ig-tooltip {
     border: 1px solid currentColor;
   }
@@ -10022,10 +10030,6 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
   .ig-switch input[type="checkbox"]:checked + .ig-switch-track::after,
   .ig-switch input[type="checkbox"]:indeterminate + .ig-switch-track::after {
     background-color: Canvas;
-  }
-
-  .ig-progress {
-    border: 1px solid CanvasText;
   }
 
   .ig-progress .ig-progress-bar {

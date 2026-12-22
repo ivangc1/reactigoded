@@ -2288,8 +2288,9 @@ Ejemplo: --ig-alert-padding o --ig-tooltip-bg.
   --ig-spinner-w: 3px;
 
   /* === PROGRESS === */
+  /* Oscura en los dos temas, con un relleno vivo: así se ve hasta dónde llega. */
   --ig-progress-track: var(--ig-neutral-700);
-  --ig-progress-fill: var(--ig-axis);
+  --ig-progress-fill: var(--ig-axis-nox);
   --ig-progress-h: 0.5rem;
 
   /* === SKELETON === */
@@ -2371,7 +2372,6 @@ Ejemplo: --ig-alert-padding o --ig-tooltip-bg.
     --ig-tooltip-bg: var(--ig-neutral-800);
     --ig-tooltip-text: var(--ig-neutral-50);
     --ig-spinner-track: var(--ig-neutral-300);
-    --ig-progress-track: var(--ig-neutral-300);
     --ig-skeleton-base: var(--ig-neutral-200);
     --ig-skeleton-shine: var(--ig-neutral-100);
   }
@@ -2381,7 +2381,7 @@ Ejemplo: --ig-alert-padding o --ig-tooltip-bg.
   --ig-tooltip-bg: var(--ig-neutral-800);
   --ig-tooltip-text: var(--ig-neutral-50);
   --ig-spinner-track: var(--ig-neutral-300);
-  --ig-progress-track: var(--ig-neutral-300);
+  --ig-progress-track: var(--ig-neutral-700);
   --ig-skeleton-base: var(--ig-neutral-200);
   --ig-skeleton-shine: var(--ig-neutral-100);
   --ig-switch-bg: var(--ig-neutral-500);

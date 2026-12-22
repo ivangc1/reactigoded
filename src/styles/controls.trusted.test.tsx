@@ -9,6 +9,7 @@ import { Chip } from "@/components/Chip";
 import { Input, InputAddon, InputGroup } from "@/components/Input";
 import { NativeSelect } from "@/components/NativeSelect";
 import { Pagination } from "@/components/Pagination";
+import { Progress } from "@/components/Progress";
 import { Radio } from "@/components/Radio";
 import { Sidebar, SidebarToggle } from "@/components/Sidebar";
 import { Slider } from "@/components/Slider";
@@ -22,6 +23,8 @@ const CASOS = ["dark", "light"].flatMap((tema) =>
   ["base", "surface", "sunken", "elevated", "muted"].map((fondo) => [tema, fondo] as const),
 );
 
+const VARIANTES = ["brand", "secondary", "success", "warning", "danger", "info"] as const;
+
 afterEach(() => {
   delete document.documentElement.dataset["theme"];
 });
@@ -30,8 +33,12 @@ afterEach(() => {
 const mide = (selector: string, propiedad: string, pseudo?: string) => {
   const partes = document.querySelectorAll(selector);
   for (const el of partes) {
+    const estilo = getComputedStyle(el, pseudo);
     // De una sombra solo cuenta su color, que va el primero.
-    const [color = ""] = /^[a-z]+\([^)]*\)/.exec(getComputedStyle(el, pseudo).getPropertyValue(propiedad)) ?? [];
+    const [color = ""] = /^[a-z]+\([^)]*\)/.exec(estilo.getPropertyValue(propiedad)) ?? [];
+    // Una línea que no se pinta también tiene color.
+    const linea = /^(?:border|outline).*(?=-color$)/.exec(propiedad)?.[0];
+    if (linea) expect.soft(estilo.getPropertyValue(`${linea}-style`), el.className).toBe("solid");
     // Un pseudoelemento se pinta dentro del suyo; un borde o un relleno, dentro del padre.
     const detras = pseudo === undefined ? el.parentElement : el;
     if (!detras) throw new Error(`${selector} no tiene padre`);
@@ -60,6 +67,7 @@ it.each(CASOS)("tema %s, fondo %s: se ven los bordes, las pistas y las líneas",
       <Pagination totalPages={2} siblingCount={0} />
       <Switch aria-label="Avisos" />
       <Slider aria-label="Volumen" />
+      <Progress aria-label="Carga" value={50} />
       <Sidebar><SidebarToggle /></Sidebar>
       <Stepper><Step /><Step /></Stepper>
       <Stepper labeled><Step label="Datos" /><Step label="Pago" /></Stepper>
@@ -75,4 +83,33 @@ it.each(CASOS)("tema %s, fondo %s: se ven los bordes, las pistas y las líneas",
   expect(mide(".ig-step-item:not(:last-child)", "background-color", "::after")).toBe(1);
   expect(mide(".ig-timeline", "background-color", "::before")).toBe(1);
   expect(mide(".ig-step:not(.ig-step-active)", "box-shadow")).toBe(2);
+  expect(mide(".ig-progress", "outline-color")).toBe(1);
+});
+
+it.each(["dark", "light"])("tema %s: se ven las marcas, el tirador y hasta dónde llega una barra", (tema) => {
+  document.documentElement.dataset["theme"] = tema;
+  render(
+    <>
+      {VARIANTES.map((variant) => (
+        <div key={variant}>
+          <Checkbox variant={variant} aria-label="Sí" defaultChecked />
+          <Checkbox variant={variant} aria-label="En parte" indeterminate />
+          <Radio variant={variant} aria-label="Sí" defaultChecked />
+          <Switch variant={variant} aria-label="No" />
+          <Switch variant={variant} aria-label="Sí" defaultChecked />
+          <Switch variant={variant} aria-label="En parte" indeterminate />
+          <Progress variant={variant} aria-label="Carga" value={50} />
+        </div>
+      ))}
+      {/* Sin componente: el relleno sin variante. */}
+      <div className="ig-progress">
+        <div className="ig-progress-bar" />
+      </div>
+    </>,
+  );
+  expect(mide(":checked + .ig-checkbox-mark", "border-bottom-color", "::after")).toBe(6);
+  expect(mide(":indeterminate + .ig-checkbox-mark", "background-color", "::after")).toBe(6);
+  expect(mide(":checked + .ig-radio-mark", "background-color", "::after")).toBe(6);
+  expect(mide(".ig-switch-track", "background-color", "::after")).toBe(18);
+  expect(mide(".ig-progress-bar", "background-color")).toBe(7);
 });

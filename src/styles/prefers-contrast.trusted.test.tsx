@@ -170,7 +170,8 @@ it("lo que no lleva borde de 2 px también se marca más", async () => {
   expect(enlace.borderColor).toBe("rgba(0, 0, 0, 0)");
   expect(getComputedStyle(screen.getByRole("tab")).borderBottomWidth).toBe("3px");
   expect(borde(screen.getByText("Nuevo"))).toBe("1px");
-  expect(borde(screen.getByRole("progressbar"))).toBe("1px");
+  const barra = getComputedStyle(screen.getByRole("progressbar"));
+  expect([barra.outlineWidth, barra.outlineColor]).toEqual(["1px", barra.color]);
 });
 
 /** Lo que recibe el foco del teclado, con el anillo por fuera y por dentro. */

@@ -59,7 +59,7 @@ normal, ≥3:1 para texto grande/elementos UI). El contraste lo verifica
   interruptores llevan un borde de 2 px, como ya lo tienen casillas y radios. Los bordes toman el
   color del texto, salvo los que dicen algo: el rojo o verde de un campo y el color de una variante
   no cambian. El anillo de foco pasa a 3 px, las sombras a una línea sólida y la pestaña activa se
-  marca con 3 px; `Badge`, `Progress` y `Tooltip` ganan un borde de 1 px, y los enlaces y los
+  marca con 3 px; `Badge` y `Tooltip` ganan un borde de 1 px, y los enlaces y los
   botones `link` se subrayan. `npm run test:trusted` comprueba que cada borde de 2 px llega a 3:1
   sobre lo que lo rodea, en ambos temas.
 - **Anillo de foco**: lo lleva todo lo que recibe el foco del teclado, también los paneles, las
@@ -75,7 +75,9 @@ normal, ≥3:1 para texto grande/elementos UI). El contraste lo verifica
   lleve una clase del DS.
 - **Controles**: lo que deja reconocerlos llega a 3:1 (WCAG 1.4.11) sobre los cinco fondos del DS, en
   ambos temas: los bordes de campos, casillas, radios, `Chip`, `Pagination` y botones de contorno, las
-  pistas de `Slider` y de `Switch` apagado, y las líneas y los círculos de `Stepper` y `Timeline`. Salen de
+  pistas de `Slider` y de `Switch` apagado, el contorno de `Progress`, y las líneas y los círculos de
+  `Stepper` y `Timeline`. También la marca de una casilla, el tirador de un interruptor y el relleno de
+  `Progress` sobre lo que tienen detrás. Salen de
   `--ig-border-control`, `--ig-slider-track` y `--ig-switch-bg`; si los cambias, mantén los 3:1. axe solo
   mide texto: lo comprueba `npm run test:trusted`. Los bordes de tarjetas, tablas y separadores son
   adorno y no llegan.

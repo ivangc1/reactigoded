@@ -210,6 +210,13 @@ versionado [SemVer](https://semver.org/lang/es/).
   `Timeline` y el círculo de los pasos pendientes. **Cambio visual en todos los formularios.** Esos bordes salen de `--ig-border-control`:
   si cambiabas `--ig-border-default` o `--ig-border-subtle` para tus controles, cambia ahora ese. Los
   de tarjetas, tablas y separadores siguen igual.
+- **En el tema oscuro se ven la marca de `Checkbox`, el punto de `Radio` y el tirador de `Switch`.**
+  Eran casi blancos sobre un color vivo (1,45:1 en el peor caso). Ahora son del color del fondo de la
+  página, oscuros, como el texto de los botones.
+- **En el tema claro se ve hasta dónde llega `Progress`.** Usa los colores vivos en los dos temas, para
+  que se distingan las variantes, y estaban sobre una pista clara (1,1:1 en el peor caso). La pista es
+  ahora oscura en los dos, y la barra lleva un contorno que la separa del fondo de la página. Si
+  cambiabas `--ig-progress-track` en el tema claro, comprueba que el relleno se siga distinguiendo.
 - **Con el alto contraste de Windows, el texto secundario ya no parece deshabilitado.** Las fechas,
   los textos de ayuda, los pasos pendientes, las migas y las «×» salían en el gris que Windows
   reserva para lo deshabilitado; ahora van en el color del texto, y ese gris queda para lo que lo
