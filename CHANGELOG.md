@@ -68,6 +68,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   `role="status"` pierden el rol y el `aria-live`. Los `danger` y `warning` de `Toast` y de `Alert`,
   también sueltos, siguen con `role="alert"` y pierden `aria-live="assertive"`, que VoiceOver de iOS
   podía leer dos veces. Si en tus tests los buscas con `getByRole("status")`, búscalos por su texto.
+- **`Menu`: Shift+Tab dejaba el menú abierto.** Ahora lo cierra y deja el foco en su botón. Un
+  `preventDefault()` en el `onKeyDown` de `MenuItem` o de `MenuContent` lo evita. Tab no cambia.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

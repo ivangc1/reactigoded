@@ -6,7 +6,7 @@ import {
   FloatingPortal,
   useMergeRefs,
 } from "@floating-ui/react";
-import type { HTMLAttributes, Ref, RefObject } from "react";
+import type { HTMLAttributes, KeyboardEvent, Ref, RefObject } from "react";
 import { cn } from "@/utils/cn";
 import { useMenu } from "./MenuContext";
 
@@ -82,8 +82,8 @@ function parseAlign(placement: string): "start" | "end" | "center" {
  * `<FloatingFocusManager modal={false} initialFocus={-1} returnFocus>`:
  * - Trap inicial: `useListNavigation focusItemOnOpen:"auto"` foca primer/
  *   último item según tecla que abrió.
- * - Return: al cerrar (Escape / outside click / Tab fuera), foco vuelve
- *   al trigger automáticamente.
+ * - Return: al cerrar con Escape, Shift+Tab u outside click, foco vuelve
+ *   al trigger. Con Tab pasa al control siguiente.
  *
  * `<FloatingNode id={nodeId}>` wraps OUTSIDE portal (en el React tree)
  * para que descendants registrados en FloatingTree propaguen cascade
@@ -99,12 +99,15 @@ export function MenuContent({
   ref,
   container,
   style: consumerStyle,
+  onKeyDown,
   ...rest
 }: MenuContentProps) {
   const {
     menuId,
     triggerId,
     open,
+    setOpen,
+    listRef,
     setFloating,
     getFloatingProps,
     context,
@@ -131,6 +134,24 @@ export function MenuContent({
   // collision detection correcta).
   const mergedStyle = { ...consumerStyle, ...floatingStyles };
 
+  // APG: Shift+Tab sale del menú y lo cierra. FUI lleva el foco al botón y deja
+  // el menú abierto. El foco se mueve a mano: con el menú ya cerrado, el
+  // navegador lo movería desde el botón al control anterior. Solo cuenta desde
+  // un item o el propio menú: en un diálogo que viva dentro, la tecla es suya.
+  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    onKeyDown?.(e);
+    const esDelMenu =
+      e.target === e.currentTarget ||
+      listRef.current.some((item) => item === e.target);
+    if (e.key !== "Tab" || !e.shiftKey || e.defaultPrevented || !esDelMenu) {
+      return;
+    }
+    e.preventDefault();
+    const boton = context.elements.domReference;
+    if (boton instanceof HTMLElement) boton.focus();
+    setOpen(false);
+  };
+
   const inner = (
     <FloatingFocusManager
       context={context}
@@ -139,7 +160,7 @@ export function MenuContent({
       returnFocus
     >
       <div
-        {...getFloatingProps(rest)}
+        {...getFloatingProps({ ...rest, onKeyDown: handleKeyDown })}
         ref={refMerged}
         id={menuId}
         role="menu"

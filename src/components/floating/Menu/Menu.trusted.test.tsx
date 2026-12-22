@@ -3,11 +3,20 @@
  * estilos que happy-dom no tiene.
  */
 import { act, render, screen } from "@testing-library/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cdp, userEvent } from "vitest/browser";
+import { Button } from "@/components/Button";
+import { Dialog, DialogContent } from "@/components/Dialog";
 import { contrasteDelTexto, delSistema } from "@/test/colores";
-import { Menu, MenuContent, MenuItem, MenuTrigger, type MenuItemProps } from "./index";
+import {
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuTrigger,
+  type MenuItemProps,
+  type MenuProps,
+} from "./index";
 
 /** Un item con estado PROPIO: al aparecer o irse no repinta a los demás. */
 function Suelto({ nombre, visible }: { nombre: string; visible: boolean }) {
@@ -115,6 +124,134 @@ describe("Menu: los items cambian con el menú abierto", () => {
     expect(boton()).toHaveFocus();
     await userEvent.keyboard("b");
     await tieneElFoco("Bea");
+  });
+});
+
+// APG: Tab y Shift+Tab sacan el foco del menú y lo cierran.
+describe("Menu: salir con Tab", () => {
+  function Entre(props: Omit<MenuProps, "children">) {
+    return (
+      <>
+        <button>Antes</button>
+        <Menu {...props}>
+          <MenuTrigger>Abrir</MenuTrigger>
+          <MenuContent>
+            <MenuItem>Ana</MenuItem>
+            <MenuItem>Bea</MenuItem>
+          </MenuContent>
+        </Menu>
+        <button>Después</button>
+      </>
+    );
+  }
+
+  const atras = () => userEvent.tab({ shift: true });
+  const seCierra = () =>
+    vi.waitFor(() => {
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    });
+
+  it("Shift+Tab desde un item cierra el menú y deja el foco en el botón", async () => {
+    render(<Entre />);
+    await abreYBajaHasta("Bea");
+    await atras();
+    await seCierra();
+    expect(boton()).toHaveFocus();
+    await atras();
+    expect(screen.getByRole("button", { name: "Antes" })).toHaveFocus();
+  });
+
+  it("también desde el propio menú, que tiene el foco cuando el puntero sale de los items", async () => {
+    render(<Entre />);
+    await userEvent.click(boton());
+    await screen.findByRole("menu");
+    await userEvent.hover(item("Ana"));
+    await userEvent.hover(document.body);
+    await vi.waitFor(() => {
+      expect(screen.getByRole("menu")).toHaveFocus();
+    });
+    await atras();
+    await seCierra();
+    expect(boton()).toHaveFocus();
+  });
+
+  it("dentro de un Dialog y con `asChild`, cierra el menú y no el diálogo", async () => {
+    function EnDialogo() {
+      const ref = useRef<HTMLDialogElement>(null);
+      return (
+        <Dialog defaultOpen>
+          <DialogContent ref={ref} aria-label="Ficha">
+            <Menu>
+              <MenuTrigger asChild>
+                <Button>Abrir</Button>
+              </MenuTrigger>
+              <MenuContent container={ref}>
+                <MenuItem>Ana</MenuItem>
+              </MenuContent>
+            </Menu>
+          </DialogContent>
+        </Dialog>
+      );
+    }
+    render(<EnDialogo />);
+    await abreYBajaHasta("Ana");
+    await atras();
+    await seCierra();
+    expect(boton()).toHaveFocus();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("con un padre que no lo cierra, el foco sale igual al botón", async () => {
+    const onOpenChange = vi.fn();
+    render(<Entre open onOpenChange={onOpenChange} />);
+    await screen.findByRole("menu");
+    await userEvent.click(item("Bea"));
+    onOpenChange.mockClear();
+    await atras();
+    expect(boton()).toHaveFocus();
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+  });
+
+  const evita = { onKeyDown: (e: { preventDefault(): void }) => { e.preventDefault(); } };
+  it.each([
+    ["MenuItem", <MenuContent key="c"><MenuItem {...evita}>Ana</MenuItem></MenuContent>],
+    ["MenuContent", <MenuContent key="c" {...evita}><MenuItem>Ana</MenuItem></MenuContent>],
+  ])("un `preventDefault()` en el onKeyDown de %s manda", async (_, contenido) => {
+    render(<Menu><MenuTrigger>Abrir</MenuTrigger>{contenido}</Menu>);
+    boton().focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await tieneElFoco("Ana");
+    await atras();
+    expect(item("Ana")).toHaveFocus();
+  });
+
+  it("en un diálogo que vive dentro del menú, Shift+Tab es del diálogo", async () => {
+    render(
+      <Menu defaultOpen>
+        <MenuTrigger>Abrir</MenuTrigger>
+        <MenuContent>
+          <MenuItem>Ana</MenuItem>
+          <Dialog defaultOpen>
+            <DialogContent aria-label="Confirmar">
+              <button>No</button>
+              <button>Sí</button>
+            </DialogContent>
+          </Dialog>
+        </MenuContent>
+      </Menu>,
+    );
+    (await screen.findByRole("button", { name: "Sí" })).focus();
+    await atras();
+    expect(screen.getByRole("button", { name: "No" })).toHaveFocus();
+  });
+
+  it("Tab lleva al siguiente control y lo cierra", async () => {
+    render(<Entre />);
+    await abreYBajaHasta("Ana");
+    await userEvent.tab();
+    await seCierra();
+    expect(screen.getByRole("button", { name: "Después" })).toHaveFocus();
   });
 });
 

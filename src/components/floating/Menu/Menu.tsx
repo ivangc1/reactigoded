@@ -53,9 +53,10 @@ export interface MenuProps extends HTMLAttributes<HTMLDivElement> {
  * Menu — menú desplegable accesible.
  *
  * Compón con `MenuTrigger`, `MenuContent`, `MenuItem`,
- * `MenuSeparator`, `MenuLabel`. Cierra con ESC y al hacer click fuera;
- * soporta navegación con ↑/↓/Home/End/Enter/Espacio + typeahead (foco
- * por primera letra) siguiendo el patrón WAI-ARIA APG menu-button.
+ * `MenuSeparator`, `MenuLabel`. Cierra con ESC, al hacer click fuera y al
+ * salir con Tab o Shift+Tab; soporta navegación con ↑/↓/Home/End/Enter/
+ * Espacio + typeahead (foco por primera letra) siguiendo el patrón WAI-ARIA
+ * APG menu-button.
  *
  * **C-03 (RC1)**: migración a `@floating-ui/react` sobre la capa
  * `floating/primitives/` (compartida con Tooltip + futuros Popover/
