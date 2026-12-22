@@ -143,7 +143,7 @@ export default defineConfig({
       // Filename por entry: ESM `<name>.js`.
       fileName: (_format: string, entryName: string) => `${entryName}.js`,
     },
-    rollupOptions: {
+    rolldownOptions: {
       // @floating-ui/react: peer-dep externalizada desde post-RC1.
       // Razones (decisión documentada en POST_RC1_BACKLOG.md):
       //   • Tamaño: ahorra ~17 KB gz del bundle ESM (de ~31 KB → ~15 KB).

@@ -65,11 +65,9 @@ export function Accordion(props: AccordionProps) {
   const baseId = useId();
   if (props.type === "multiple") {
     const { type: _t, ...rest } = props;
-    void _t;
     return <AccordionMultiple {...rest} baseId={baseId} />;
   }
   const { type: _t, ...rest } = props;
-  void _t;
   return <AccordionSingle {...rest} baseId={baseId} />;
 }
 

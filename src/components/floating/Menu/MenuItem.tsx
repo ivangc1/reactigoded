@@ -200,8 +200,6 @@ export function MenuItem({ ref, ...props }: MenuItemProps) {
       active,
       ...anchorRest
     } = anchorProps;
-    void _omitClick;
-    void _omitKey;
 
     return (
       <a
@@ -236,8 +234,6 @@ export function MenuItem({ ref, ...props }: MenuItemProps) {
     type = "button",
     ...buttonRest
   } = buttonProps;
-  void _omitClick;
-  void _omitKey;
 
   return (
     <button

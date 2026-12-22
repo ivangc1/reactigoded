@@ -130,7 +130,7 @@ export const Interactiva: Story = {
     docs: {
       description: {
         story:
-          "Cuando `interactive` + `role=\"button\"` + `onClick` están presentes, la card activa **Enter / Space** automáticamente como un `<button>` nativo. Sigue siendo el consumer quien decide si la card se comporta como botón (tu `tabIndex={0}` y tu `aria-label`).",
+          "Cuando `interactive` + `role=\"button\"` + `onClick` están presentes, la card activa **Enter / Space** automáticamente como un `<button>` nativo. Sigue siendo el consumer quien decide si la card se comporta como botón (tu `tabIndex={0}`). El nombre accesible sale del texto visible de la card; si añades `aria-label`, tiene que contener ese texto (WCAG 2.5.3, regla axe `label-content-name-mismatch`, activa por defecto desde axe-core 4.14).",
       },
     },
   },
@@ -141,7 +141,6 @@ export const Interactiva: Story = {
       className="ig-story-card-md"
       role="button"
       tabIndex={0}
-      aria-label="Ir al detalle"
       onClick={() => {
         // demo
       }}
@@ -221,7 +220,6 @@ export const FocusVisibleInteractive: Story = {
         tabIndex={0}
         variant="brand"
         appearance="filled"
-        aria-label="Card brand activa"
         data-testid="card-focus-target"
       >
         <CardBody>Foco con Tab para ver el ring</CardBody>
