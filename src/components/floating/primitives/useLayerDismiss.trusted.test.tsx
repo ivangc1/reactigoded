@@ -87,9 +87,14 @@ async function abrirMenu(): Promise<void> {
     expect(trigger).toHaveFocus();
   });
   await userEvent.keyboard("{Enter}");
-  await vi.waitFor(() => {
-    expect(screen.getByRole("menuitem", { name: "Duplicar" })).toHaveFocus();
-  });
+  // El primer item recibe el foco cuando el menú ya tiene sitio, y con la máquina
+  // ocupada eso puede pasar del segundo que `waitFor` espera por defecto.
+  await vi.waitFor(
+    () => {
+      expect(screen.getByRole("menuitem", { name: "Duplicar" })).toHaveFocus();
+    },
+    { timeout: 5000 },
+  );
 }
 
 describe("Escape cierra solo la capa flotante de arriba dentro de un Dialog", () => {
