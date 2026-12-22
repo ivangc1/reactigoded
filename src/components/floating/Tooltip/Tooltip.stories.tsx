@@ -340,17 +340,11 @@ export const TooltipDentroDeModal: Story = {
                 </Tooltip>
               </DialogBody>
               <DialogFooter>
-                <DialogClose
-                  aria-label="Cancelar"
-                  className="ig-btn ig-btn-secondary"
-                >
-                  Cancelar
+                <DialogClose asChild>
+                  <Button variant="secondary">Cancelar</Button>
                 </DialogClose>
-                <DialogClose
-                  aria-label="Aceptar"
-                  className="ig-btn ig-btn-brand"
-                >
-                  Aceptar
+                <DialogClose asChild>
+                  <Button>Aceptar</Button>
                 </DialogClose>
               </DialogFooter>
             </DialogContent>

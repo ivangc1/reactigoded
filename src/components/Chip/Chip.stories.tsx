@@ -126,7 +126,7 @@ export const AllStates: Story = {
           <Chip variant={v as Variant} selectable selected>
             selected
           </Chip>
-          <Chip variant={v as Variant} disabled>
+          <Chip variant={v as Variant} selectable disabled>
             disabled
           </Chip>
         </>
