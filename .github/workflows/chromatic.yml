@@ -137,11 +137,10 @@ jobs:
         # este flag esté, porque el proceso ya ha salido cuando llegaría el
         # veredicto.
         #
-        # Y el «green/red on the PR» no existe hoy: la GitHub App de Chromatic
-        # NO publica ningún status en este repo — medido, `total_count=0` en los
-        # commits HEAD de los 3 PRs más recientes, y los 6 contextos requeridos
-        # del ruleset son todos de github-actions. O sea: hoy un drift visual se
-        # mergea con todo verde.
+        # Y el «green/red on the PR» no existía al escribir esto (julio de
+        # 2026): `total_count=0` en los commits HEAD de los 3 PRs más recientes,
+        # y los 6 contextos requeridos del ruleset eran todos de github-actions.
+        # O sea: un drift visual se mergeaba con todo verde.
         #
         # ESTADO. `UI Tests` corre de verdad desde el build 621 (2026-07-28,
         # «Tested 239 stories … captured 560 snapshots») y su contexto está en
@@ -187,11 +186,22 @@ jobs:
         # `integration_id` solo admite Apps ⇒ ningún id puede casar. No es un id
         # mal elegido, es imposible mientras la integración sea OAuth.
         #
-        # CONDICIÓN DE DESBLOQUEO: conectar el proyecto a la GitHub App de
-        # Chromatic (Manage → Integrations → GitHub). Cuando los statuses los
-        # firme la App, esto se cierra añadiendo `integration_id: 47100` al
-        # contexto —el id se obtiene con `gh api /apps/chromatic-com --jq .id`—
+        # CONDICIÓN DE DESBLOQUEO: que el status lo firme la GitHub App. Tenerla
+        # instalada no basta: lo está desde el 2026-07-28, hay un check-suite
+        # suyo en cada push, y `UI Tests` lo sigue firmando el usuario (medido el
+        # 2026-08-02, y el 2026-12-22 en los PRs #150 y #151). Cuando la firma
+        # sea de la App, esto se cierra añadiendo `integration_id: 47100`
+        # al contexto —el id se obtiene con `gh api /apps/chromatic-com --jq .id`—
         # y verificando que sigue llegando el status.
+        #
+        # ⚠️ PARA AUDITARLO A POSTERIORI, MIRAR EN CHROMATIC, NO EN GITHUB. Desde
+        # el 2026-10-01 GitHub borra también los statuses al pasar la retención
+        # de Actions, 90 días como mucho en un repo público: un 0 en un PR
+        # antiguo no dice que el status no llegara. El historial de builds es
+        # público y sí lo dice, también cuando un build no corrió por la cuota.
+        # Así se vio que los PRs #148 y #149 se mergearon sin comparación visual
+        # (builds 638 y 640).
+        # https://www.chromatic.com/builds?appId=69f629e00d7eb64e53c196e7
         #
         # RIESGO REAL MIENTRAS TANTO, dimensionado y no minimizado: sin pinear,
         # cualquier fuente con `statuses: write` puede publicar un `UI Tests`
