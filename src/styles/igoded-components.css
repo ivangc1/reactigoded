@@ -6675,6 +6675,22 @@ PARTES OPCIONALES:
   overflow: hidden;
 }
 
+/* Un enlace o un `<button>` que es una card se ve como una card. El `:is()`
+   repetido le gana a `a` y `button` de `reset.css` sin ganarle a ninguna clase. */
+:is(a, button):is(a, button):where(.ig-card) {
+  display: block;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  text-decoration: none;
+  text-shadow: none;
+}
+
+button:is(button):where(.ig-card) {
+  width: 100%;
+  padding: 0;
+}
+
 /* Variantes de color (borde izquierdo acentuado) */
 .ig-card-brand {
   border-left: 4px solid var(--ig-vitreus);

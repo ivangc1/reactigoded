@@ -182,6 +182,10 @@ versionado [SemVer](https://semver.org/lang/es/).
   **Cambio visual, con y sin `reset.css`:** una opción de
   `Menu` o de `Sidebar` se ve igual si es un enlace que si es un botón. Los botones ocupan ahora
   todo el ancho, no solo el de su texto, y dejan la negrita; los de `Sidebar` pasan de 14 a 16 px.
+- **Una `Card` que es un enlace o un botón se ve como una card.** Con `as="a"` no tenía caja: el
+  fondo y el borde se quedaban en dos rayas sueltas, salvo dentro de un `flex` o un `grid`, y su
+  texto era del color de los enlaces y, sin `reset.css`, subrayado. Con `as="button"` se encogía a
+  su contenido, lo centraba y sumaba un relleno de más.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

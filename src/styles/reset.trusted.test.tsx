@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { composeStories } from "@storybook/react-vite";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "vitest/browser";
+import { Card, CardBody, CardHeader } from "@/components/Card";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/floating/Menu";
 import { Sidebar, SidebarItem, SidebarNav } from "@/components/Sidebar";
 import { Slider } from "@/components/Slider";
@@ -63,6 +64,7 @@ const ASPECTO = [
   "cursor",
   "fontFamily",
   "opacity",
+  "textDecorationLine",
 ] as const;
 
 const stories = Object.values(
@@ -148,5 +150,41 @@ it.each([
       return { width, height, backgroundColor, color, fontFamily, fontSize, fontWeight, textAlign };
     });
     expect(boton, clase).toEqual(enlace);
+  }
+});
+
+it.each([
+  ["con", true],
+  ["sin", false],
+] as const)("%s reset.css, una card es igual si es un enlace o un botón que si no", async (_caso, reset) => {
+  conReset(reset);
+  const dentro = [<CardHeader key="titulo">Título</CardHeader>, <CardBody key="cuerpo">Contenido</CardBody>];
+  render(
+    <>
+      {sinTransiciones}
+      <div>
+        <Card data-testid="div">{dentro}</Card>
+      </div>
+      <div>
+        <Card as="a" href="#ficha" data-testid="a">{dentro}</Card>
+      </div>
+      <div>
+        <Card as="button" data-testid="button">{dentro}</Card>
+      </div>
+    </>,
+  );
+  const aspecto = (as: string) => {
+    const card = screen.getByTestId(as);
+    const { display, width, height, padding, color, fontSize, fontWeight, textAlign, textDecorationLine, textShadow } =
+      getComputedStyle(card);
+    const cuerpo = getComputedStyle(card.lastElementChild!).color;
+    return { display, width, height, padding, color, cuerpo, fontSize, fontWeight, textAlign, textDecorationLine, textShadow };
+  };
+  const referencia = aspecto("div");
+  expect(referencia).toMatchObject({ display: "block", textShadow: "none" });
+  for (const as of ["a", "button"]) {
+    expect(aspecto(as), as).toEqual(referencia);
+    await userEvent.hover(screen.getByTestId(as));
+    expect(aspecto(as), `${as} con el puntero encima`).toEqual(referencia);
   }
 });
