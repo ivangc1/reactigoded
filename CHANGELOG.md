@@ -90,7 +90,7 @@ TypeScript.
   tsconfig.build.json → tsc-alias → clean-internal-dist → fix-dts-esm-extensions` (Vite vacía
   `dist/` al escribir). `tsc-alias` solo toca los `.d.ts`: el JS sale tal cual lo escribe Vite.
   `vite-plugin-dts` arrastraba `@volar/typescript`, con peer `typescript <7`.
-- **Lint: Oxlint 1.98 type-aware en lugar de ESLint + typescript-eslint.** `npm run lint` es
+- **Lint: Oxlint 1.99 type-aware en lugar de ESLint + typescript-eslint.** `npm run lint` es
   `oxlint` con `.oxlintrc.json`: las 229 reglas del perfil anterior quedan cubiertas (180
   nativas, 42 de ellas type-aware vía `oxlint-tsgolint` sobre typescript-go 7.1.2; 3 nursery; 42
   de los plugins JS storybook, testing-library y jest-dom) salvo 4 sin equivalente que aquí no

@@ -1,0 +1,13 @@
+{
+  // Extensiones para trabajar en el repo con lo mismo que corre la CI.
+  "recommendations": [
+    // TypeScript 7: el servidor nativo (`tsc --lsp`), el mismo compilador que
+    // `npm run typecheck`. VS Code 1.150 sigue trayendo TypeScript 6.0.3.
+    "TypeScriptTeam.native-preview",
+    // Oxlint: arranca el `oxlint --lsp` del node_modules con .oxlintrc.json
+    // (reglas nativas, type-aware vía oxlint-tsgolint y plugins JS).
+    "oxc.oxc-vscode"
+  ],
+  // ESLint ya no es el linter del repo (ver settings.json).
+  "unwantedRecommendations": ["dbaeumer.vscode-eslint"]
+}

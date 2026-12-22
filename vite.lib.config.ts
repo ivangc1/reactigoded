@@ -182,14 +182,12 @@ export default defineConfig({
       ],
       output: {
         // B-17: garantiza que la directiva "use client" llegue al bundle
-        // publicado (dist/index.js), preservada como primera línea del
-        // chunk. Sin esto, el minifier de Rollup la
-        // puede tratar como expresión irrelevante y eliminarla.
+        // publicado (dist/index.js), como primera línea del chunk.
         // src/index.ts NO lleva la directiva desde H-09 (RC1): la llevan,
-        // uno a uno, los ficheros de componente que la necesitan. Esas
-        // directivas por módulo no sobreviven al concatenarlos en el
-        // chunk (dist/index.js sale con una sola: la de este banner), así
-        // que el banner es lo único que la deja en el dist.
+        // uno a uno, los ficheros de componente que la necesitan. Rolldown
+        // (el bundler de Vite 8) descarta esas directivas por módulo al
+        // juntarlos en un chunk, con minificador o sin él: sin este banner,
+        // dist/index.js sale sin la directiva.
         //
         // H-12 follow-up (codex P1 sobre PR #73): el banner se aplica
         // SOLO al chunk del entry `index`. El subpath `cn` (utility

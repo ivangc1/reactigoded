@@ -1,7 +1,7 @@
 {
   "_doc": "Salida esperada de Oxlint sobre fixtures/lint-probes/ con la config del repo, normalizada a {file, line, rule} y ordenada. La comprueba scripts/check-lint-probes.mjs (`npm run test:lint-probes`). `seededWith` registra las versiones con que se sembró (informativo). Regenerarla es un acto deliberado: `npm run test:lint-probes -- --seed`, y revisar el diff.",
   "seededWith": {
-    "oxlint": "1.98.0",
+    "oxlint": "1.99.0",
     "oxlint-tsgolint": "7.1.2000",
     "eslint-plugin-jest-dom": "5.12.4",
     "eslint-plugin-storybook": "11.0.7",
