@@ -52,10 +52,19 @@
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { dirname, resolve, relative, join } from "node:path";
+import { dirname, resolve, relative, join, sep } from "node:path";
 import ts from "typescript";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+/**
+ * Ruta relativa al repo en forma POSIX. El compilador da `fileName` con `/`
+ * también en Windows (`C:/…/src/X.tsx`) mientras `root` lleva `\`: comparar
+ * prefijos crudos no casaba NINGÚN fichero y el gate pasaba en vacío en el leg
+ * windows-latest («0 clases + 0 custom-props»). `relative` normaliza separadores
+ * (y mayúsculas de unidad en win32) antes de comparar.
+ */
+const rutaRepo = (fileName) => relative(root, fileName).split(sep).join("/");
 
 /**
  * Nombres que el JS emite y que NO son contrato público. Cada uno con su
@@ -92,7 +101,7 @@ const props = new Map();
 const noDerivables = [];
 
 const sitio = (sf, node) =>
-  `${relative(root, sf.fileName)}:${String(sf.getLineAndCharacterOfPosition(node.getStart()).line + 1)}`;
+  `${rutaRepo(sf.fileName)}:${String(sf.getLineAndCharacterOfPosition(node.getStart()).line + 1)}`;
 
 function cosechar(texto, sf, node) {
   for (const m of texto.matchAll(TOKEN_CLASE)) if (!clases.has(m[0])) clases.set(m[0], sitio(sf, node));
@@ -125,9 +134,12 @@ function expandir(expr) {
   return salida.includes(null) ? null : salida;
 }
 
+let ficherosEscaneados = 0;
+
 for (const sf of program.getSourceFiles()) {
   if (sf.isDeclarationFile) continue;
-  if (!sf.fileName.startsWith(join(root, "src"))) continue;
+  if (!rutaRepo(sf.fileName).startsWith("src/")) continue;
+  ficherosEscaneados++;
 
   const visitar = (node) => {
     if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
@@ -166,6 +178,17 @@ for (const sf of program.getSourceFiles()) {
   visitar(sf);
 }
 
+// Fail-closed contra el vacío: un gate que no escanea nada no acredita nada.
+// Es exactamente cómo pasó en verde el leg Windows con «0 clases».
+if (ficherosEscaneados === 0 || clases.size === 0) {
+  console.error(
+    `✖ emitted-classes: ${String(ficherosEscaneados)} fichero(s) de src/ escaneado(s) y ` +
+      `${String(clases.size)} clase(s) encontrada(s). Un gate que no ve nada no está pasando: ` +
+      `está midiendo el vacío (¿cambió la forma de las rutas del compilador o tsconfig.build.json?).`,
+  );
+  process.exit(1);
+}
+
 // ─── Comparación contra el freeze ───────────────────────────────────────
 
 const freeze = JSON.parse(readFileSync(join(root, "src/_audit/public-api-names.json"), "utf8"));
@@ -184,7 +207,7 @@ const problemas = clasesFuera.length + propsFuera.length + noDerivables.length;
 if (problemas === 0) {
   console.log(
     `✓ emitted-classes: ${String(clases.size)} clases + ${String(props.size)} custom-props emitidas ` +
-      `por JS, todas cubiertas por el freeze` +
+      `por JS en ${String(ficherosEscaneados)} ficheros de src/, todas cubiertas por el freeze` +
       (EXCLUSIONES.size > 0 ? ` (+${String(EXCLUSIONES.size)} exclusión(es) declarada(s))` : "") +
       `. 0 ensamblajes no derivables.`,
   );

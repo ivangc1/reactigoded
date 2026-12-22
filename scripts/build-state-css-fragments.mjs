@@ -25,13 +25,19 @@
  * • **Invoker**: encadenado en el script `build` de package.json.
  *   Re-emite los fragmentos cada vez que se hace build, así no se
  *   quedan stale tras regenerar state.css.
+ * • **Salida**: `src/styles/state/` es entera de este script (gitignored).
+ *   Se VACÍA al empezar: `vite.lib.config.ts` copia a dist TODO `.css` que
+ *   haya ahí, así que un fragmento que ya no se genera (p. ej. tras revertir
+ *   un cambio de state.css en local) se publicaba desde un árbol sucio. Lo
+ *   paraba `test:pack-files`, pero el build debe salir igual desde un árbol
+ *   limpio o sucio. Idempotente: dos ejecuciones dan el mismo directorio.
  * • **Entorno requerido**: PostCSS (devDep). `src/styles/igoded-state-css.css`
  *   debe existir.
  * • **Fallback / errores**: cualquier I/O error propaga (exit no-cero).
  *   Si el parser falla con un selector raro, lo agrupa en `other.css`
  *   en lugar de abortar.
  */
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import postcss from "postcss";
@@ -46,9 +52,10 @@ if (!existsSync(STATE_CSS)) {
   process.exit(1);
 }
 
-if (!existsSync(OUT_DIR)) {
-  mkdirSync(OUT_DIR, { recursive: true });
-}
+// Directorio vacío antes de escribir: sin restos de builds anteriores (ver
+// «Salida» arriba).
+rmSync(OUT_DIR, { recursive: true, force: true });
+mkdirSync(OUT_DIR, { recursive: true });
 
 // Categorías especiales que no se pueden detectar por pseudo-class
 // simple: `group-hover` usa el selector descendiente

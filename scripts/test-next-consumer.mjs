@@ -22,36 +22,62 @@
  * Eso es exactamente la mitad OPUESTA del fallo. Ninguna fixture de tipos
  * puede cazarlo: hace falta el resolver de Next de verdad.
  *
- * ─── Las cuatro celdas ──────────────────────────────────────────────────
+ * ─── Las celdas (por cada versión de TypeScript) ────────────────────────
  *   (1) Server Component + exports server-safe   → build PASA
  *   (2) "use client" + exports client-only       → build PASA
  *   (3) Server Component + export client-only    → build FALLA   ← el control
  *   (4) lo anterior, con Webpack Y con Turbopack → los dos resuelven igual
+ *   (5) "use client" + `<Accordion type="nope">` → build FALLA con TS2322
  *
  * (3) es lo que convierte esto en un gate y no en teatro: sin el control
  * negativo, el job quedaría verde aunque `server-safe` dejara de excluir nada.
+ * (5) es lo mismo para el typecheck: (1)–(4) pasarían igual con el typecheck
+ * de Next apagado o sin poder cargar TypeScript, y el gate diría «TS 7.1 OK»
+ * sin haber tipado nada. Además del TS2322, el gate exige que la versión que
+ * ESCRIBE `.next/cache/.tsbuildinfo` (la del compilador que de verdad corrió)
+ * sea la pedida.
+ *
+ * ─── Matriz de TypeScript del consumer ──────────────────────────────────
+ * `CONSUMER_TS_VERSIONS` (versiones exactas separadas por comas; default
+ * compartido con `test-consumer-pack.mjs` en `consumer-gates-common.mjs`).
+ * Antes el `typescript` del sandbox salía de `installedVersion()`, o sea se
+ * medía solo el TS del repo. Un sandbox, una instalación de Next: entre
+ * versiones solo se cambia `typescript` (`npm install --save-exact`) y se
+ * borra `.next/cache/.tsbuildinfo`, para que el que se lee después lo haya
+ * escrito ESA versión (la caché del bundler se conserva: no depende de TS).
  *
  * ─── Convenciones heredadas de `test-consumer-pack.mjs` ─────────────────
  * • Se instala el TARBALL, no `file:../..` ni `npm link`: `scripts.prepare`
  *   viaja en el manifest publicado y hace fallar ambos en el npm del floor
  *   (`SYM-1`), y `--ignore-scripts` no lo evita ahí.
  * • Sandbox en `os.tmpdir()`, nunca en el repo ni en `/mnt/c` (WSL).
- * • Versiones EXACTAS leídas de `node_modules`, no rangos: el gate debe ser
- *   determinista respecto al estado del repo, no respecto a lo que npm tenga
- *   publicado hoy.
+ * • Versiones EXACTAS, no rangos: el gate debe ser determinista respecto al
+ *   estado del repo, no respecto a lo que npm tenga publicado hoy.
+ * • `dist/` construido es precondición: sin `dist/index.d.ts` el gate muere
+ *   ANTES de `npm pack`, en vez de medir un tarball de 4 ficheros.
  * • `next` va PINEADO en este fichero. Es una dependencia externa de release
  *   rápido y breaking: un rango la metería en el camino crítico de CI sin
  *   control. Subirla es un cambio deliberado, con su PR.
  *
+ * ─── Por qué Next 16.5.3 y `nextConfig = {}` ────────────────────────────
+ * Desde 16.3.0 `next build` tipa ejecutando el `tsc` del PROYECTO
+ * (`experimental.useTypeScriptCli`, default `true`). 16.2.x usa por defecto la
+ * Compiler API JS, que TypeScript 7.x ya no publica (`lib/typescript.js`): con
+ * 16.2.12 y TS 7.1.2 los dos builds positivos morían con «TypeScript 7.1.2
+ * does not provide the compiler API required by Next.js». 16.5.3 + `{}` pasa
+ * con 5.9.3, 6.0.3 y 7.1.2 sin opt-ins experimentales.
+ *
  * ─── Contrato de invocación ─────────────────────────────────────────────
  * • Invoker: `npm run test:next-consumer`, y el job `next-consumer` de
- *   `verify.yml`. NO se encadena en `verify:unit`: instala Next y corre dos
- *   builds (~4-6 min), coste que no tiene sentido en cada verify local.
+ *   `verify.yml`. NO se encadena en `verify:unit`: instala Next y corre cinco
+ *   builds por versión de TypeScript, coste que no tiene sentido en cada
+ *   verify local. Para iterar: `CONSUMER_TS_VERSIONS=7.1.2`.
  * • Fallback: ERROR (exit 1). Si una celda no se puede evaluar, es fallo —
  *   un gate que no puede medir no está pasando.
  */
 import { execSync } from "node:child_process";
 import {
+  existsSync,
   mkdtempSync,
   mkdirSync,
   writeFileSync,
@@ -62,11 +88,16 @@ import {
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
+import {
+  assertDistBuilt,
+  consumerTsVersions,
+  tscVersionIn,
+} from "./consumer-gates-common.mjs";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** Pineado a propósito. Ver cabecera. */
-const NEXT_VERSION = "16.2.12";
+const NEXT_VERSION = "16.5.3";
 
 /** Export que SÍ está en `dist/server-safe.js` (44 exports). */
 const SERVER_SAFE_EXPORT = "Button";
@@ -119,12 +150,13 @@ function bundlerDeclarado(salida) {
 
 function build(cwd, { turbopack }) {
   const cmd = turbopack ? "npx next build --turbopack" : "npx next build --webpack";
+  const t0 = Date.now();
   try {
     const salida = run(cmd, { cwd, capture: true });
-    return { ok: true, salida };
+    return { ok: true, salida, ms: Date.now() - t0 };
   } catch (err) {
     const e = /** @type {{stdout?: string, stderr?: string}} */ (err);
-    return { ok: false, salida: `${e.stdout ?? ""}\n${e.stderr ?? ""}` };
+    return { ok: false, salida: `${e.stdout ?? ""}\n${e.stderr ?? ""}`, ms: Date.now() - t0 };
   }
 }
 
@@ -134,12 +166,48 @@ function installedVersion(name) {
   ).version;
 }
 
+/**
+ * La versión que dejó escrita el compilador que tipó el build. Es la prueba de
+ * QUIÉN tipó: el `package.json` dice qué se instaló, esto dice qué corrió.
+ */
+function versionTsBuildInfo(sandbox) {
+  const f = join(sandbox, ".next", "cache", ".tsbuildinfo");
+  if (!existsSync(f)) return null;
+  try {
+    const v = JSON.parse(readFileSync(f, "utf8")).version;
+    return typeof v === "string" ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Escribe una página, corre `fn` y la borra pase lo que pase. */
+function conPagina(app, carpeta, contenido, fn) {
+  const dir = join(app, carpeta);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "page.tsx"), contenido);
+  try {
+    return fn();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+const seg = (ms) => `${(ms / 1000).toFixed(1)}s`;
+
 let sandbox;
 let packDest;
 let exitCode = 0;
 const fallos = [];
+/** @type {{ts: string, celda: string, ms: number, ok: boolean}[]} */
+const filas = [];
+const inicio = Date.now();
 
 try {
+  // ─── 0. Precondiciones (antes de gastar un pack) ──────────────────
+  const versionesTs = consumerTsVersions();
+  assertDistBuilt(repoRoot);
+
   // ─── 1. Tarball ─────────────────────────────────────────────────
   packDest = mkdtempSync(join(tmpdir(), "reactigoded-next-pack-"));
   console.log(`\n[next-consumer 1/6] npm pack → ${packDest}`);
@@ -155,6 +223,10 @@ try {
   // ─── 2. Sandbox con la app ──────────────────────────────────────
   sandbox = mkdtempSync(join(tmpdir(), "reactigoded-next-app-"));
   console.log(`[next-consumer 2/6] sandbox: ${sandbox}`);
+  console.log(
+    `[next-consumer] TypeScript del consumer: ${versionesTs.join(", ")}` +
+      (process.env.CONSUMER_TS_VERSIONS === undefined ? " (default)" : " (CONSUMER_TS_VERSIONS)"),
+  );
 
   writeFileSync(
     join(sandbox, "package.json"),
@@ -175,7 +247,9 @@ try {
           // build. Así que sin esta línea el gate pasa en local y falla en CI
           // — un verde prestado por una auto-instalación, que es justo el tipo
           // de diferencia de entorno que este gate existe para no tener.
-          typescript: installedVersion("typescript"),
+          // `typescript` arranca en la primera versión de la lista; las
+          // siguientes se instalan encima en el paso 4.
+          typescript: versionesTs[0],
           "@types/react": installedVersion("@types/react"),
           "@types/node": installedVersion("@types/node"),
         },
@@ -213,6 +287,9 @@ try {
     ),
   );
 
+  // `{}` a propósito: desde Next 16.3 el typecheck usa el `tsc` del proyecto
+  // por defecto. Un `experimental.useTypeScriptCli` aquí ocultaría el día en
+  // que ese default cambie.
   writeFileSync(
     join(sandbox, "next.config.mjs"),
     "/** @type {import('next').NextConfig} */\nconst nextConfig = {};\nexport default nextConfig;\n",
@@ -268,88 +345,178 @@ export default function ClientPage() {
   );
 
   // ─── 3. Install ─────────────────────────────────────────────────
-  console.log(`\n[next-consumer 3/6] npm install (next@${NEXT_VERSION})`);
+  console.log(`\n[next-consumer 3/6] npm install (next@${NEXT_VERSION}, typescript@${versionesTs[0]})`);
   run("npm install --no-audit --no-fund", { cwd: sandbox });
 
-  // ─── 4. Celda positiva ──────────────────────────────────────────
-  for (const turbopack of [false, true]) {
-    const nombre = turbopack ? "Turbopack" : "Webpack";
-    console.log(`\n[next-consumer 4/6] build ${nombre} — grafos server + client`);
-    const r = build(sandbox, { turbopack });
-    const usado = bundlerDeclarado(r.salida);
-    const esperado = turbopack ? "turbopack" : "webpack";
-    if (usado !== esperado) {
-      fallos.push(
-        `${nombre}: la celda dice usar \`${esperado}\` pero Next reporta \`${usado ?? "?"}\`. ` +
-          `Una celda que no corre el bundler que anuncia no cubre nada — es el defecto que ` +
-          `tenia la primera version de este gate (Turbopack dos veces etiquetado como los dos).`,
-      );
+  for (const [i, ts] of versionesTs.entries()) {
+    const etiqueta = `TS ${ts}`;
+    // ─── 4. TypeScript del consumer ───────────────────────────────
+    if (i > 0) {
+      console.log(`\n[next-consumer 4/6] typescript@${ts} (sustituye al anterior)`);
+      try {
+        run(`npm install --no-audit --no-fund --save-exact typescript@${ts}`, { cwd: sandbox });
+      } catch (err) {
+        fallos.push(`${etiqueta}: no se pudo instalar typescript@${ts} en el sandbox: ${err instanceof Error ? err.message.split("\n")[0] : String(err)}`);
+        continue;
+      }
     }
-    if (r.ok) {
-      console.log(`  ✓ ${nombre}: compila (${usado})`);
-    } else {
-      fallos.push(
-        `${nombre}: el build de la app CORRECTA falló. Un Server Component usando solo ` +
-          `exports server-safe y una página "use client" usando exports client-only deben ` +
-          `compilar los dos.\n${r.salida.slice(-2000)}`,
-      );
+    // Solo el tsbuildinfo: la caché de webpack/Turbopack no depende de la
+    // versión de TS (SWC transpila) y borrarla cuesta un build en frío por
+    // versión. El tsbuildinfo sí, para que el que se lea luego sea de ESTA.
+    rmSync(join(sandbox, ".next", "cache", ".tsbuildinfo"), { force: true });
+    let visto;
+    try {
+      visto = tscVersionIn(sandbox, CHILD_ENV);
+    } catch (err) {
+      fallos.push(`${etiqueta}: ${err instanceof Error ? err.message.split("\n")[0] : String(err)}`);
+      continue;
     }
-  }
+    console.log(`\n[next-consumer 4/6] ${etiqueta}: tsc --version (sandbox) → ${visto}`);
+    if (visto !== ts) {
+      fallos.push(`${etiqueta}: se pidió typescript ${ts} y el sandbox ejecuta ${visto}.`);
+      continue;
+    }
 
-  // ─── 5. Control negativo ────────────────────────────────────────
-  // Server Component importando un export client-only. Bajo la condición
-  // `react-server` eso resuelve a `dist/server-safe.js`, que NO lo exporta.
-  // Si esto COMPILA, o el export map dejó de discriminar o `server-safe`
-  // empezó a incluir client-only: en ambos casos el gate debe gritar.
-  console.log(`\n[next-consumer 5/6] control negativo — Server Component + ${CLIENT_ONLY_EXPORT}`);
-  mkdirSync(join(app, "malo"), { recursive: true });
-  writeFileSync(
-    join(app, "malo", "page.tsx"),
-    `import { ${CLIENT_ONLY_EXPORT} } from "reactigoded";
+    // ─── 4. Celda positiva ────────────────────────────────────────
+    for (const turbopack of [false, true]) {
+      const nombre = turbopack ? "Turbopack" : "Webpack";
+      console.log(`\n[next-consumer 4/6] ${etiqueta} build ${nombre} — grafos server + client`);
+      const r = build(sandbox, { turbopack });
+      filas.push({ ts, celda: `positiva ${nombre}`, ms: r.ms, ok: r.ok });
+      const usado = bundlerDeclarado(r.salida);
+      const esperado = turbopack ? "turbopack" : "webpack";
+      if (usado !== esperado) {
+        fallos.push(
+          `${etiqueta} ${nombre}: la celda dice usar \`${esperado}\` pero Next reporta \`${usado ?? "?"}\`. ` +
+            `Una celda que no corre el bundler que anuncia no cubre nada — es el defecto que ` +
+            `tenia la primera version de este gate (Turbopack dos veces etiquetado como los dos).`,
+        );
+      }
+      if (r.ok) {
+        console.log(`  ✓ ${nombre}: compila (${usado}) en ${seg(r.ms)}`);
+      } else {
+        fallos.push(
+          `${etiqueta} ${nombre}: el build de la app CORRECTA falló. Un Server Component usando solo ` +
+            `exports server-safe y una página "use client" usando exports client-only deben ` +
+            `compilar los dos.\n${r.salida.slice(-2000)}`,
+        );
+      }
+    }
+    const tsbuildinfo = versionTsBuildInfo(sandbox);
+    console.log(`  · .next/cache/.tsbuildinfo → version ${tsbuildinfo ?? "(no existe)"}`);
+    if (tsbuildinfo !== ts) {
+      fallos.push(
+        `${etiqueta}: .next/cache/.tsbuildinfo dice \`${tsbuildinfo ?? "(no existe)"}\`. Si no lo escribió ` +
+          `TypeScript ${ts}, el typecheck de los builds positivos no es el que este gate dice medir.`,
+      );
+    }
+
+    // ─── 5. Control negativo ──────────────────────────────────────
+    // Server Component importando un export client-only. Bajo la condición
+    // `react-server` eso resuelve a `dist/server-safe.js`, que NO lo exporta.
+    // Si esto COMPILA, o el export map dejó de discriminar o `server-safe`
+    // empezó a incluir client-only: en ambos casos el gate debe gritar.
+    console.log(`\n[next-consumer 5/6] ${etiqueta} control negativo — Server Component + ${CLIENT_ONLY_EXPORT}`);
+    conPagina(
+      app,
+      "malo",
+      `import { ${CLIENT_ONLY_EXPORT} } from "reactigoded";
 
 export default function MalaPage() {
   return <${CLIENT_ONLY_EXPORT} type="single" />;
 }
 `,
-  );
+      () => {
+        for (const turbopack of [false, true]) {
+          const nombre = turbopack ? "Turbopack" : "Webpack";
+          const r = build(sandbox, { turbopack });
+          filas.push({
+            ts,
+            celda: `negativa ${nombre}`,
+            ms: r.ms,
+            ok: !r.ok && new RegExp(CLIENT_ONLY_EXPORT).test(r.salida),
+          });
+          if (r.ok) {
+            fallos.push(
+              `${etiqueta} ${nombre}: el CONTROL NEGATIVO compiló. Un Server Component importando ` +
+                `\`${CLIENT_ONLY_EXPORT}\` debería fallar: la condición \`react-server\` resuelve a ` +
+                `dist/server-safe.js, que no lo exporta. Que pase significa que la frontera ` +
+                `server-safe dejó de discriminar — y este gate existe justo para eso.`,
+            );
+          } else {
+            const menciona = new RegExp(CLIENT_ONLY_EXPORT).test(r.salida);
+            console.log(
+              `  ✓ ${nombre}: falla como debe${menciona ? ` (el error nombra \`${CLIENT_ONLY_EXPORT}\`)` : ""} en ${seg(r.ms)}`,
+            );
+            if (!menciona) {
+              fallos.push(
+                `${etiqueta} ${nombre}: el control negativo falló, pero el error NO menciona ` +
+                  `\`${CLIENT_ONLY_EXPORT}\`. Puede estar fallando por otra causa y dar un verde ` +
+                  `falso a este gate.\n${r.salida.slice(-1500)}`,
+              );
+            }
+          }
+        }
+      },
+    );
 
-  for (const turbopack of [false, true]) {
-    const nombre = turbopack ? "Turbopack" : "Webpack";
-    const r = build(sandbox, { turbopack });
-    if (r.ok) {
-      fallos.push(
-        `${nombre}: el CONTROL NEGATIVO compiló. Un Server Component importando ` +
-          `\`${CLIENT_ONLY_EXPORT}\` debería fallar: la condición \`react-server\` resuelve a ` +
-          `dist/server-safe.js, que no lo exporta. Que pase significa que la frontera ` +
-          `server-safe dejó de discriminar — y este gate existe justo para eso.`,
-      );
-    } else {
-      const menciona = new RegExp(CLIENT_ONLY_EXPORT).test(r.salida);
-      console.log(
-        `  ✓ ${nombre}: falla como debe${menciona ? ` (el error nombra \`${CLIENT_ONLY_EXPORT}\`)` : ""}`,
-      );
-      if (!menciona) {
-        fallos.push(
-          `${nombre}: el control negativo falló, pero el error NO menciona ` +
-            `\`${CLIENT_ONLY_EXPORT}\`. Puede estar fallando por otra causa y dar un verde ` +
-            `falso a este gate.\n${r.salida.slice(-1500)}`,
-        );
-      }
-    }
+    // ─── 5b. Sonda de tipos ───────────────────────────────────────
+    // Página cliente (compila en los dos grafos) con un error de tipos que
+    // SOLO el typecheck puede ver. Si el build pasa, el typecheck de Next no
+    // corrió o no leyó los `.d.ts` del tarball. Un bundler basta: el
+    // typecheck es el mismo `tsc` en los dos (se usa el default de Next 16).
+    console.log(`\n[next-consumer 5/6] ${etiqueta} sonda de tipos — <${CLIENT_ONLY_EXPORT} type="nope" />`);
+    conPagina(
+      app,
+      "tipo",
+      `"use client";
+
+import { ${CLIENT_ONLY_EXPORT} } from "reactigoded";
+
+export default function TipoPage() {
+  return <${CLIENT_ONLY_EXPORT} type="nope" />;
+}
+`,
+      () => {
+        const r = build(sandbox, { turbopack: true });
+        const linea = r.salida.split(/\r?\n/).find((l) => /tipo[\\/]page\.tsx.*TS2322/.test(l));
+        const ts2322 = linea !== undefined;
+        filas.push({ ts, celda: "sonda de tipos", ms: r.ms, ok: !r.ok && ts2322 });
+        if (r.ok) {
+          fallos.push(
+            `${etiqueta}: la SONDA DE TIPOS compiló. \`<${CLIENT_ONLY_EXPORT} type="nope" />\` tiene que ` +
+              `romper el typecheck de \`next build\`; si pasa, ese typecheck no está corriendo con ` +
+              `TypeScript ${ts} (o no ve los .d.ts del tarball) y el resto de celdas no prueba nada sobre tipos.`,
+          );
+        } else if (!ts2322) {
+          fallos.push(
+            `${etiqueta}: la sonda de tipos falló, pero no con TS2322 en app/tipo/page.tsx. ` +
+              `Puede estar fallando por otra causa.\n${r.salida.slice(-1500)}`,
+          );
+        } else {
+          console.log(`  ✓ falla con TS2322 en app/tipo/page.tsx (${seg(r.ms)})\n    ${linea.trim()}`);
+        }
+      },
+    );
   }
 
   // ─── 6. Veredicto ───────────────────────────────────────────────
   console.log("\n[next-consumer 6/6] veredicto");
+  for (const f of filas) {
+    console.log(`  ${f.ok ? "✓" : "✗"} TS ${f.ts.padEnd(8)} ${f.celda.padEnd(20)} ${seg(f.ms).padStart(7)}`);
+  }
   if (fallos.length > 0) {
     exitCode = 1;
     console.error(`\n✖ next-consumer: ${String(fallos.length)} celda(s) no se sostienen:\n`);
     for (const f of fallos) console.error(`  − ${f}\n`);
   } else {
     console.log(
-      `\n✓ next-consumer: Next ${NEXT_VERSION}, Webpack y Turbopack.\n` +
+      `\n✓ next-consumer: Next ${NEXT_VERSION}, Webpack y Turbopack, TypeScript ${versionesTs.join(" y ")} ` +
+        `(${seg(Date.now() - inicio)}).\n` +
         `  · Server Component + exports server-safe → compila\n` +
         `  · "use client" + exports client-only → compila\n` +
-        `  · Server Component + export client-only → falla (control negativo)\n`,
+        `  · Server Component + export client-only → falla (control negativo)\n` +
+        `  · <${CLIENT_ONLY_EXPORT} type="nope" /> → falla con TS2322 (el typecheck corre)\n`,
     );
   }
 } catch (err) {

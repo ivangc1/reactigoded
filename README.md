@@ -37,7 +37,8 @@ npm install reactigoded@rc react react-dom @floating-ui/react clsx
 **Requisitos**: Node `>=24.24.0` y un proyecto ESM. El paquete es **solo
 ESM** (`"type": "module"`, sin condición `require` en `exports`): los
 bundlers y `import` lo resuelven tal cual, y desde CommonJS lo carga el
-`require()` de ESM de Node. Con un Node por debajo del suelo npm solo avisa
+`require()` de ESM de Node (los tipos desde CommonJS, en
+[TypeScript](#typescript)). Con un Node por debajo del suelo npm solo avisa
 (`EBADENGINE`), y si tu rango admite las versiones previas a `1.0.0` (las que
 llevan sufijo, como `-beta.26`) puede resolver en silencio a una anterior que
 sí admite tu Node: comprueba con `npm ls reactigoded` cuál tienes.
@@ -127,6 +128,47 @@ del peer-dep antes de que actualicemos el rango.
 Una vez FUI llegue a `1.0.0`, este riesgo desaparece (`^1.0.0`
 permite minor bumps con backwards compat semver-standard).
 
+### TypeScript
+
+Los tipos viajan dentro del paquete (cada entry JS de `exports` declara sus
+`types`): no hay `@types/reactigoded`.
+
+**Versiones soportadas: TypeScript 5.9, 6.0 y 7.1.** Cada PR empaqueta la
+librería, la instala en un proyecto limpio y la tipa con `strict`,
+`exactOptionalPropertyTypes` y `skipLibCheck: false` usando TypeScript
+5.9.3, 6.0.3 y 7.1.2 (`test:consumer-pack`; una celda más lo repite con 7.1.2
+y los peers en su suelo: `react`/`react-dom` 19.0.0, `@types/react` 19.0,
+`@floating-ui/react` 0.27.0, `clsx` 2.1.0). Con esas tres versiones construye
+además una app Next.js App Router (`test:next-consumer`).
+
+| `moduleResolution` | 5.9.3 · 6.0.3 · 7.1.2 |
+|---|---|
+| `Bundler` (Vite, webpack, Next.js…) | ✅ en CI |
+| `NodeNext` (ESM) | ✅ en CI |
+| `Node16` (ESM) | ✅ comprobado a mano |
+| CommonJS (`.cts`) + `NodeNext` | ✅ comprobado a mano: `import type` e `import … = require()` |
+| CommonJS (`.cts`) + `Node16` | ⚠️ solo `import type` con `resolution-mode` (abajo) |
+| `Node10` / `node` | ❌ el paquete solo declara `exports` (`TS2307`); TS 7 ya no acepta la opción |
+
+**CommonJS con `Node16`.** El paquete es solo ESM. Desde un módulo CommonJS
+(probado con `.cts`) y `moduleResolution: "Node16"`, un `import type` sin
+atributo falla con `TS1541` y `require("reactigoded/cn")` con `TS1471`. Los
+tipos se importan así:
+
+```ts
+import type { ButtonProps } from "reactigoded" with { "resolution-mode": "import" };
+```
+
+Con `NodeNext` no hace falta el atributo, y también compila `require()`.
+
+**Next.js.** Desde Next 16.3, `next build` tipa con el `tsc` de tu proyecto
+y funciona con TypeScript 7.1 sin configuración (en CI: Next 16.5.3 con
+5.9.3, 6.0.3 y 7.1.2). Next 16.2.x usa por defecto la API JS del compilador,
+que TypeScript 7 ya no publica, y `next build` falla con «TypeScript 7.1.2
+does not provide the compiler API required by Next.js» (probado con
+16.2.12). En 16.2.x, activa `experimental: { useTypeScriptCli: true }` en
+`next.config` o quédate en TypeScript 6.
+
 ## CSS imports
 
 8 entradas. Lo habitual: importa solo `design.css` (+ opcionalmente `fonts.css` si quieres las tipografías Google del DS).
@@ -168,6 +210,19 @@ import "reactigoded/styles/state.css";      // ~6.5 MB sin gzip / ~700 KB gzippe
 // Atajo final: design + reset + state vía @import (sin duplicar bytes).
 import "reactigoded/styles/all.css";
 ```
+
+> **TypeScript ≥ 6 y los imports de CSS.** Desde TypeScript 6,
+> `noUncheckedSideEffectImports` vale `true` por defecto, y cada
+> `import "reactigoded/styles/….css"` da `TS2882` («Cannot find module or type
+> declarations for side-effect import») si tu proyecto no declara los módulos
+> `.css` (TypeScript 5.9 no lo comprueba). Los proyectos Vite que cargan los
+> tipos de `vite/client` y los de Next.js ya los declaran. Si tipas con `tsc`
+> sin ninguno de los dos, añade un `.d.ts` dentro del `include` de tu
+> tsconfig:
+>
+> ```ts
+> declare module "*.css";
+> ```
 
 ### Escenarios típicos
 
@@ -539,7 +594,7 @@ Targets oficiales (últimas 2 versiones de Chrome, Firefox, Safari, Edge):
 ```bash
 npm run dev              # playground (http://localhost:5173)
 npm run storybook        # docs/demos (http://localhost:6006)
-npm run build            # dist/ con index.js + index.cjs + .d.ts + styles/
+npm run build            # dist/ con index.js + .d.ts + styles/ (solo ESM)
 npm run test:unit        # vitest happy-dom (suite completa)
 npm run test:unit:ci     # como test:unit, con isolate=true + pool=forks (CI estricto)
 npm run test:contrast    # CSS estático: pares bg/color + geometría OKLCH
@@ -621,8 +676,8 @@ install-scripts approve esbuild` actualiza la aprobación (lo vigila
 
 **No afecta a los consumidores del paquete**: cuando alguien instala
 `reactigoded` como dep, solo se resuelven `peerDependencies` (`react`,
-`react-dom`, `@floating-ui/react`). Las devDependencies del repo no
-viajan al consumer.
+`react-dom`, `@floating-ui/react`, `clsx`). Las devDependencies del repo
+no viajan al consumer.
 
 ## Licencia
 
