@@ -5685,11 +5685,6 @@ CÓMO USAR:
   white-space: nowrap;
 }
 
-.ig-btn:focus-visible {
-  outline: none;
-  box-shadow: var(--ig-focus-ring);
-}
-
 .ig-btn:disabled,
 .ig-btn[disabled] {
   opacity: 0.5;
@@ -6869,10 +6864,6 @@ PARTES OPCIONALES:
 
 .ig-card-interactive:hover {
   transform: translateY(-2px);
-}
-
-/* Con el foco, no: esta sombra taparía el anillo. */
-.ig-card-interactive:hover:not(:focus-visible) {
   box-shadow: var(--ig-shadow-lg);
 }
 
@@ -7948,11 +7939,6 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
 .ig-tabs-pills .ig-tabs-trigger-active,
 .ig-tabs-pills .ig-tabs-trigger.active {
   background-color: var(--ig-bg-surface);
-}
-
-/* Con el foco, no: esta sombra taparía el anillo. */
-.ig-tabs-pills .ig-tabs-trigger-active:not(:focus-visible),
-.ig-tabs-pills .ig-tabs-trigger.active:not(:focus-visible) {
   box-shadow: var(--ig-shadow-sm);
 }
 
@@ -8134,13 +8120,6 @@ NOTA: Necesitas JS para abrir/cerrar items (togglear ig-accordion-item-open).
 /* Abierta y sin poder cerrarse: pulsarla no hace nada. */
 .ig-accordion-header[aria-disabled="true"] {
   cursor: default;
-}
-
-/* `.ig-accordion` recorta lo que se sale de él: el anillo va por dentro. */
-.ig-accordion-header:focus-visible {
-  outline: 2px solid var(--ig-axis);
-  outline-offset: -2px;
-  box-shadow: none;
 }
 
 .ig-accordion-icon {
@@ -8374,6 +8353,7 @@ ESTRUCTURA:
 .ig-breadcrumb-item {
   color: var(--ig-text-muted);
   text-decoration: none;
+  border-radius: var(--ig-rounded-sm);
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
@@ -9638,6 +9618,7 @@ CUÁNDO USAR:
   display: flex;
   align-items: center;
   gap: var(--ig-space-3);
+  border-radius: var(--ig-rounded-sm);
   font-weight: var(--ig-fw-semibold);
   color: var(--ig-text-heading);
   text-decoration: none;
@@ -9808,6 +9789,72 @@ CUÁNDO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
+98a. ANILLO DE FOCO
+═══════════════════════════════════════════════════════════════════════════════
+
+QUÉ ES: El anillo de cada parte que recibe el foco del teclado. La que falte
+enseña el contorno del navegador. Los campos y los controles que pintan otro
+elemento (casilla, tirador…) llevan el suyo en su sección.
+
+POR QUÉ AQUÍ: a igual especificidad gana la última regla, y varias partes tienen
+su propia sombra (la tarjeta elevada, el paso activo, el menú).
+
+Con colores forzados no hay sombras: vale el contorno de `igoded-base.css`.
+
+`src/styles/focus-ring.trusted.test.tsx` lo comprueba en Chromium.
+*/
+@media (forced-colors: none) {
+  :is(
+    .ig-alert-close,
+    .ig-breadcrumb-item,
+    .ig-btn,
+    .ig-card,
+    .ig-chip,
+    .ig-chip-close,
+    .ig-dialog,
+    .ig-dialog-close,
+    .ig-dialog-trigger,
+    .ig-menu-content,
+    .ig-menu-item,
+    .ig-menu-trigger,
+    .ig-navbar-link,
+    .ig-navbar-logo,
+    .ig-navbar-menu-btn,
+    .ig-pagination-item,
+    .ig-sidebar-item,
+    .ig-sidebar-toggle,
+    .ig-star,
+    .ig-step,
+    .ig-tabs-content,
+    .ig-tabs-trigger,
+    .ig-toast-close
+  ):focus-visible {
+    /* El contorno coincide con el tono de fuera: si una sombra del consumer
+       sustituye a la del anillo, el foco se sigue viendo. */
+    outline: 2px solid var(--ig-axis);
+    outline-offset: var(--ig-focus-ring-offset);
+    box-shadow: var(--ig-focus-ring);
+  }
+}
+
+/* Por fuera los recortaría lo que los contiene: el anillo va por dentro. */
+:is(
+  .ig-accordion-header,
+  .ig-dialog-body,
+  .ig-dialog-full,
+  .ig-sidebar-nav,
+  .ig-table-scroll-region,
+  :where(.ig-card, .ig-dialog) > :where(.ig-tabs) > .ig-tabs-content,
+  :where(.ig-card, .ig-dialog) > :where(.ig-tabs) > :where(.ig-tabs-list) > .ig-tabs-trigger
+):focus-visible {
+  outline: 2px solid var(--ig-axis);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+
+/*
+═══════════════════════════════════════════════════════════════════════════════
 98b. COLORES FORZADOS (alto contraste de Windows)
 ═══════════════════════════════════════════════════════════════════════════════
 
@@ -9823,8 +9870,8 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
 `src/styles/forced-colors.trusted.test.tsx` lo comprueba en Chromium.
 */
 @media (forced-colors: active) {
-  /* El anillo de foco es una sombra. Este outline ocupa lo mismo: 4 px. */
-  .ig-btn:focus-visible,
+  /* El anillo de los campos y de las marcas es una sombra. Este outline ocupa lo
+     mismo, 4 px. El del resto lo pone `igoded-base.css`, igual. */
   .ig-input:focus,
   .ig-textarea:focus,
   .ig-textarea-auto:focus,

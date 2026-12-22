@@ -102,6 +102,10 @@ export default defineConfig({
             "@testing-library/user-event",
             "@floating-ui/react",
             "clsx",
+            // Las stories, que `focus-ring.trusted.test.tsx` recorre enteras.
+            "@storybook/react-vite",
+            "storybook/test",
+            "culori",
           ],
         },
         test: {

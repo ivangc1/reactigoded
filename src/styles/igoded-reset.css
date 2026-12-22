@@ -78,6 +78,10 @@ a:visited {
 a:focus-visible {
   outline: none;
   box-shadow: var(--ig-focus-ring);
+}
+
+/* `:where()`: solo al enlace sin radio propio. */
+:where(a:focus-visible) {
   border-radius: var(--ig-rounded-sm);
 }
 

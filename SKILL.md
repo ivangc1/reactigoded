@@ -143,6 +143,8 @@ Para regenerar la tabla: `node scripts/check-component-contrast.mjs --print-perc
 - **PROHIBIDO**: `color: var(--ig-fundus-lux)` o `--ig-fundus-nox`
   hardcoded sobre un fondo cardinal adaptativo. Romperá contraste en
   uno de los temas.
+- Lo que recibe el foco del teclado lleva el anillo del DS: su clase va en la
+  regla común de `igoded-components.css` (sección 98a), no en una propia.
 - `npm run test:contrast` valida en CI.
 
 ## Tres tiers de tokens

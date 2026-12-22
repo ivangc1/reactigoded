@@ -17,6 +17,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   patrón APG. Una `MenuLabel` fuera de un grupo sale como antes.
 - **`headingLevel` en `Accordion`**: el nivel del encabezado que envuelve cada cabecera, de 1 a 6 (3
   por defecto). Con `null` no hay encabezado: dentro de una navegación, o si ya lo pones tú.
+- **Clase `ig-dialog-trigger`** en `DialogTrigger` y `AlertDialogTrigger` sin `asChild`: solo les da
+  el anillo de foco. **Contrato DOM:** afecta a quien compare instantáneas del DOM.
 
 ### Cambiado
 
@@ -138,6 +140,15 @@ versionado [SemVer](https://semver.org/lang/es/).
   `visibility` y se enfoca en el acto su `Button`, su `Input` o su pestaña, el foco no llegaba, y al
   ocultarlo los botones tardaban 150 ms más que el panel en irse. Ahora cambian a la vez que lo
   demás.
+- **Varias partes enseñaban el contorno del navegador en lugar del anillo de foco del DS**: el paso
+  interactivo de `Stepper`, una `Card` que es un botón, el panel de `Tabs`, la región con scroll de
+  `Table`, el menú abierto, un `Dialog` sin nada que enfocar y las zonas con scroll de `Dialog` y
+  `Sidebar`. Sin `reset.css`, también los enlaces y casi todos los botones que no son `Button`.
+  Ahora lo llevan todas, con o sin `reset.css`, y por dentro donde su contenedor lo recortaría. Si
+  les pones tu propia sombra, el foco se sigue viendo. Además, con `reset.css`, una `Card as="a"`,
+  un `NavbarLink` o un `SidebarItem` ya no encogen sus esquinas al recibir el foco. **Cambio visual,
+  sin cambios de API:** con el foco, el anillo sustituye a la sombra de la tarjeta elevada, del
+  menú, del diálogo y del paso activo.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

@@ -59,11 +59,17 @@ normal, ≥3:1 para texto grande/elementos UI). El contraste lo verifica
   tarjetas, menús, casillas, acordeón); las sombras de tarjetas elevadas, menús y toasts pasan a
   una línea sólida; los enlaces se subrayan; la pestaña activa se marca con 3 px; y `Badge`,
   `Switch`, `Progress`, `Tooltip` y `Toast` ganan un borde.
-- **Anillo de foco**: dos tonos opacos, 2 px de separación con el fondo de la página
-  (`--ig-bg-base`) y 2 px de `--ig-axis` (`--ig-malum` o `--ig-laurus` en los campos inválidos y
-  válidos). Tienen ≥ 9:1 entre sí, así que sobre cualquier fondo, también uno tuyo, al menos uno
-  llega a los 3:1 que pide WCAG 1.4.11. `npm run test:contrast` lo mide en ambos temas; si cambias
-  `--ig-bg-base` o `--ig-axis`, mantén esos 9:1.
+- **Anillo de foco**: lo lleva todo lo que recibe el foco del teclado, también los paneles, las
+  zonas con scroll y las tarjetas que son un botón, con y sin `reset.css`. Son dos tonos opacos:
+  2 px de separación con el fondo de la página (`--ig-bg-base`) y 2 px de `--ig-axis` (`--ig-malum`
+  o `--ig-laurus` en los campos inválidos y válidos). Tienen ≥ 9:1 entre sí, así que sobre
+  cualquier fondo, también uno tuyo, al menos uno llega a los 3:1 que pide WCAG 1.4.11.
+  `npm run test:contrast` lo mide en ambos temas; si cambias `--ig-bg-base` o `--ig-axis`, mantén
+  esos 9:1. Donde su contenedor lo recortaría (cabeceras de `Accordion`, cuerpo de `Dialog`,
+  `SidebarNav`, `Table` con `scrollable`, unas `Tabs` puestas directamente en una `Card` o un
+  `Dialog`) va por dentro, solo con `--ig-axis`. Una sombra tuya no lo borra: el tono de fuera es
+  también un contorno. `npm run test:trusted` recorre las stories y falla si le falta a algo que
+  lleve una clase del DS.
 - **`forced-colors: active` (alto contraste de Windows)**: los colores son los del sistema. El foco
   es un contorno `Highlight` que ocupa lo mismo que el anillo; lo seleccionado o actual va en
   `Highlight` con texto `HighlightText`; y badges, tooltips, diálogos y barras, que se distinguían

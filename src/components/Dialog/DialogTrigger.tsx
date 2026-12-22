@@ -1,6 +1,7 @@
 "use client";
 
 import type { ButtonHTMLAttributes, MouseEvent, Ref } from "react";
+import { cn } from "@/utils/cn";
 import { Slot } from "@/components/Slot";
 import { useDialogContextRequired } from "./DialogContext";
 
@@ -39,7 +40,7 @@ export interface DialogTriggerProps
  * Dos modos de render:
  *
  * - **Default** (`asChild=false`): renderiza un `<button>` plano que envuelve
- *   los children. Comportamiento idéntico al de 1.0.0-beta.26.
+ *   los children. Su clase, `ig-dialog-trigger`, solo le da el anillo de foco.
  *
  * - **Slot pattern** (`asChild=true`, D14): clona el child del consumer y
  *   le aplica los aria props + onClick handler. El child es renderizado
@@ -52,6 +53,7 @@ export function DialogTrigger({
   asChild = false,
   type = "button",
   onClick: consumerOnClick,
+  className,
   children,
   ref,
   ...rest
@@ -82,6 +84,7 @@ export function DialogTrigger({
         {...rest}
         ref={ref}
         type={type}
+        className={className}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={contentId}
@@ -98,6 +101,7 @@ export function DialogTrigger({
       {...rest}
       ref={ref}
       type={type}
+      className={cn("ig-dialog-trigger", className)}
       aria-haspopup="dialog"
       aria-expanded={open}
       aria-controls={contentId}
