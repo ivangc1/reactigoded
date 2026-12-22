@@ -10,9 +10,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 Un solo cambio de API en runtime, aditivo: la prop `getStepLabel` de `Stepper`. Otros cambios
 visibles para el consumer: los subpaths CSS declaran `types` (ver «Añadido»), correcciones de
 accesibilidad de teclado, foco y nombres accesibles, algunas con cambio del contrato ARIA o DOM,
-marcado en su entrada, y una de ellas visual, el anillo de foco; y una en la cola de toasts (ver
-«Corregido»). El paquete publica 173 ficheros, tantos como `rc.3`: entra el stub
-`dist/styles/css-side-effect.d.ts` y sale un `.d.ts` interno que no se podía importar (ver
+marcado en su entrada; dos correcciones visuales, el anillo de foco y el `Chip` seleccionado; y una
+en la cola de toasts (ver «Corregido»). El paquete publica 173 ficheros, tantos como `rc.3`: entra
+el stub `dist/styles/css-side-effect.d.ts` y sale un `.d.ts` interno que no se podía importar (ver
 «Eliminado»). Fuera de esa prop, de esas correcciones y de su documentación, en `dist` solo cambia
 la forma: los `.d.ts` los emite ahora `tsc` (129 de 129 semánticamente idénticos a los de `rc.3`) e
 `index.js` sale del Rolldown del lockfile refrescado (−104 B, −43 B gzip). En el árbol de
@@ -264,6 +264,11 @@ desarrollo, `typescript@7.1.2` es el único TypeScript.
 
 **Otros**
 
+- **Un `Chip` con `variant` se veía igual seleccionado que sin seleccionar.** El color de la variante
+  tapaba al de la selección: solo la decía `aria-pressed`, y la × se quedaba en 1,3:1. Sin `variant`
+  sí se veía, pero con el puntero encima el texto bajaba a 1,05:1 en oscuro y 1,17:1 en claro. Ahora
+  el seleccionado se rellena con el color de su variante (violeta si no tiene) y lo conserva con el
+  puntero encima.
 - **Un `toast()` lanzado desde `onDismiss` no se veía, o agotaba la pila.** El provider llamaba a
   `onDismiss` antes de guardar la cola nueva: al cerrar a mano, por tiempo o con `dismissAll`, el
   toast lanzado ahí se perdía, y si el cierre venía de `maxToasts`, la llamada se repetía hasta el

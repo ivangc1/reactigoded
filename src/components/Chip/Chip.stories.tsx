@@ -123,6 +123,9 @@ export const AllStates: Story = {
           <Chip variant={v as Variant} onRemove={() => {}}>
             removable
           </Chip>
+          <Chip variant={v as Variant} selectable selected>
+            selected
+          </Chip>
           <Chip variant={v as Variant} disabled>
             disabled
           </Chip>

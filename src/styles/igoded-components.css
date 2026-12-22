@@ -9391,30 +9391,9 @@ CUÁNDO USAR:
   cursor: pointer;
 }
 
-.ig-chip-selectable:hover {
+.ig-chip-selectable:where(:not(.ig-chip-selected, .selected)):hover {
   background-color: var(--ig-bg-muted);
   border-color: var(--ig-border-default);
-}
-
-.ig-chip-selected,
-.ig-chip.selected {
-  background-color: var(--ig-axis);
-  border-color: var(--ig-axis);
-  color: var(--ig-text-on-secondary);
-}
-
-.ig-chip-selected .ig-chip-close,
-.ig-chip.selected .ig-chip-close {
-  color: var(--ig-text-on-secondary);
-  opacity: 0.8;
-}
-
-.ig-chip-selected .ig-chip-close:hover,
-.ig-chip.selected .ig-chip-close:hover,
-.ig-chip-selected .ig-chip-close:focus-visible,
-.ig-chip.selected .ig-chip-close:focus-visible {
-  opacity: 1;
-  background-color: var(--ig-black-alpha-10);
 }
 
 /* Variantes de color (6 colores) */
@@ -9452,6 +9431,68 @@ CUÁNDO USAR:
   background-color: color-mix(in srgb, var(--ig-kobalium) 15%, transparent);
   border-color: var(--ig-kobalium);
   color: var(--ig-kobalium);
+}
+
+/* Seleccionado: el color de la variante, sólido (sin variante, violeta).
+   Va después de las variantes: con la misma especificidad, gana lo último. */
+.ig-chip-selected,
+.ig-chip.selected {
+  background-color: var(--ig-axis);
+  border-color: var(--ig-axis);
+  color: var(--ig-text-on-secondary);
+}
+
+.ig-chip-brand:where(.ig-chip-selected),
+.ig-chip-brand.selected {
+  background-color: var(--ig-vitreus);
+  border-color: var(--ig-vitreus);
+  color: var(--ig-text-on-brand);
+}
+
+.ig-chip-success:where(.ig-chip-selected),
+.ig-chip-success.selected {
+  background-color: var(--ig-laurus);
+  border-color: var(--ig-laurus);
+  color: var(--ig-text-on-success);
+}
+
+.ig-chip-warning:where(.ig-chip-selected),
+.ig-chip-warning.selected {
+  background-color: var(--ig-rutilus);
+  border-color: var(--ig-rutilus);
+  color: var(--ig-text-on-warning);
+}
+
+.ig-chip-danger:where(.ig-chip-selected),
+.ig-chip-danger.selected {
+  background-color: var(--ig-malum);
+  border-color: var(--ig-malum);
+  color: var(--ig-text-on-danger);
+}
+
+.ig-chip-info:where(.ig-chip-selected),
+.ig-chip-info.selected {
+  background-color: var(--ig-kobalium);
+  border-color: var(--ig-kobalium);
+  color: var(--ig-text-on-info);
+}
+
+.ig-chip-selectable:where(.ig-chip-selected, .selected):hover {
+  filter: brightness(1.1);
+}
+
+.ig-chip-selected .ig-chip-close,
+.ig-chip.selected .ig-chip-close {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.ig-chip-selected .ig-chip-close:hover,
+.ig-chip.selected .ig-chip-close:hover,
+.ig-chip-selected .ig-chip-close:focus-visible,
+.ig-chip.selected .ig-chip-close:focus-visible {
+  opacity: 1;
+  background-color: var(--ig-black-alpha-10);
 }
 
 /* Tamaños */
