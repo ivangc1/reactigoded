@@ -19,6 +19,10 @@ const meta = {
     defaultTheme: { control: "radio", options: [undefined, "light", "dark"] },
     storageKey: { control: "text" },
     attribute: { control: "text" },
+    // `label` es `ReactNode | (theme) => ReactNode`: el docgen de servidor
+    // (Storybook 11) lo clasifica como función y no infiere control. Texto es
+    // el caso editable (el JSON de antes rompía el render con `{}`).
+    label: { control: "text" },
   },
 } satisfies Meta<typeof ThemeToggle>;
 
@@ -94,6 +98,8 @@ export const LabelCustom: Story = {
     attribute: null,
     label: (theme) => (theme === "dark" ? "🌙 Modo oscuro" : "☀️ Modo claro"),
   },
+  // El arg es una función: un control de texto no puede representarla.
+  argTypes: { label: { control: false } },
 };
 
 export const Variantes: Story = {

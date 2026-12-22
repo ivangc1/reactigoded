@@ -23,6 +23,11 @@ const meta = {
     size: { control: "select", options: ["sm", "md", "lg"] },
     selectable: { control: "boolean" },
     selected: { control: "boolean" },
+    // Docgen de servidor (Storybook 11): `children` llega tipado como
+    // `ReactNode` y el control inferido sería JSON; el arg es texto.
+    children: { control: "text" },
+    // `ref` no es editable desde Controls.
+    ref: { control: false },
   },
   args: { children: "Etiqueta", size: "md" },
 } satisfies Meta<typeof Chip>;

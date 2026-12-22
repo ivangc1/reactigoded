@@ -20,6 +20,20 @@ const config: StorybookConfig = {
     name: "@storybook/react-vite",
     options: {},
   },
+  // Sin `project.json` (metadatos de Storybook para telemetría; Chromatic
+  // solo lo lee con `--storybook-build-dir`, que este repo no usa). Motivo:
+  // en Windows, `storybook build` 11.0.7 con TypeScript 7.1 se cuelga de
+  // forma intermitente cuando la caché de telemetría (dura 24 h) está fría.
+  // Sin este ajuste y con la caché fría se colgaron 6 de 15 builds en una
+  // medición y 3 de 14 en otra (Windows 11 ARM64); con él, ninguno de 23. El
+  // worker de docgen lanza `tsc --api` (API nativa de TS 7.1, proceso vivo
+  // todo el build) a la vez que el hilo principal lanza `git ls-files` para
+  // `project.json`; Windows hereda las pipes de git en tsc.exe, git termina
+  // pero su stdout nunca llega a EOF y el build no acaba. En Linux/macOS (CI)
+  // no debería pasar, porque ahí los hijos no heredan esas pipes (no medido).
+  // Quitar cuando Storybook no lance procesos desde el worker de docgen en
+  // paralelo a los del hilo principal.
+  core: { disableProjectJson: true },
   docs: {
     // ASCII evita unicode en URLs (`%C3%B3n`) que rompía bookmarks y SEO.
     // Las páginas MDX de Foundations sí están en español ("Fundamentos/...").
@@ -43,47 +57,32 @@ const config: StorybookConfig = {
     ${head ?? ""}
     <script src="/static/manager-runtime.js" defer></script>
   `,
-  typescript: {
-    // NOTA (#17): el plugin `vite:react-docgen-typescript` loguea "Skipping
-    // docgen for .storybook/preview.tsx because it is not [a component]" en el
-    // build. Es CORRECTO — preview.tsx es config, no un componente; el docgen
-    // lo salta bien. No es un defecto. El plugin acepta `exclude`, pero
-    // @storybook/react-vite NO lo expone, y parchear el plugin (minificado)
-    // desde viteFinal es cirugía frágil por un mensaje informativo benigno →
-    // se deja. Los 2 warnings REALES del build (glob `src/**/*.mdx` vacío y
-    // chunks >500KB) sí se cerraron (ver `stories` y `viteFinal`).
-    reactDocgen: "react-docgen-typescript",
-    reactDocgenTypescriptOptions: {
-      shouldExtractLiteralValuesFromEnum: true,
-      shouldRemoveUndefinedFromOptional: true,
-      // Filtra props heredadas de tipos DOM (HTMLAttributes, AriaAttributes,
-      // DOMAttributes…). Storybook Controls solo muestra props definidas en
-      // los archivos del propio package, no las decenas de props nativas
-      // como `accessKey`, `contentEditable`, `onCopy`, etc. que no aportan
-      // valor al usuario del DS.
-      propFilter: (prop) => {
-        if (!prop.parent) return true;
-        const name = prop.parent.fileName;
-        if (/node_modules/.test(name)) return false;
-        // Tipos React DOM viven en @types/react/ts5.0/ y similares — los caza
-        // node_modules. Doble seguridad: excluir props definidas en archivos
-        // cuyo `parent.name` sea HTMLAttributes / AriaAttributes / etc.
-        if (
-          prop.parent.name === "HTMLAttributes" ||
-          prop.parent.name === "AriaAttributes" ||
-          prop.parent.name === "DOMAttributes" ||
-          prop.parent.name === "ButtonHTMLAttributes" ||
-          prop.parent.name === "InputHTMLAttributes" ||
-          prop.parent.name === "TextareaHTMLAttributes" ||
-          prop.parent.name === "SelectHTMLAttributes" ||
-          prop.parent.name === "AnchorHTMLAttributes"
-        ) {
-          return false;
-        }
-        return true;
-      },
-    },
-  },
+  // Docgen (Storybook 11): server-side docgen, que es el default
+  // (`features.docgenServer`). Lee los tipos de props con el API nativo de
+  // TypeScript 7.1 (`typescript/sync`) en el servidor y los sirve al
+  // manager/Docs; en el preview ya no hay `component.__docgenInfo`.
+  //
+  // - NO hay bloque `typescript.reactDocgen*`: `reactDocgen`,
+  //   `reactDocgenTypescriptOptions` y su `propFilter` solo los lee el
+  //   builder docgen (react-docgen-typescript), deprecado en 11 y que se borra
+  //   en 12. Con `docgenServer` activo eran config muerta, y
+  //   react-docgen-typescript no funciona con TypeScript 7.x.
+  // - El `propFilter` (ocultar HTMLAttributes/AriaAttributes/DOMAttributes)
+  //   lo sustituye la heurística integrada `hideBulkProps`: oculta las props
+  //   declaradas en node_modules o .d.ts cuando un archivo o una interfaz
+  //   aporta más de 30. Comprobado sobre storybook-static: ninguna prop de
+  //   @types/react aparece en las tablas.
+  // - NO poner `typescript.docgenSpecifier`: solo hace falta si el paquete
+  //   `typescript` del proyecto no sirve para docgen (5.9/6.x o 7.1+ sí
+  //   sirven; 7.0 no). Aquí `typescript` es 7.1.x.
+  // - Los tipos opcionales salen como `T | undefined` cuando `T` ya es una
+  //   unión (`Ref<…>`, `string | string[]`). Es cosmético y no hay opción
+  //   que lo quite sin perder información: un `docgenTsconfig` sin
+  //   `strictNullChecks` lo elimina, pero también borra `| null` donde
+  //   significa algo (`storageKey={null}` en ThemeToggle).
+  // - Donde el control o la descripción inferidos empeoraban respecto a
+  //   react-docgen-typescript (Chip `children`/`ref`, ThemeToggle `label`,
+  //   Accordion, IconButton `ref`), la story declara argTypes explícitos.
   viteFinal: (config, { configType }) => {
     // SOLO en build. `viteFinal` corre en los TRES contextos (dev, test-browser y
     // build), así que mutar el config sin acotar cambia también el de

@@ -19,9 +19,29 @@ const meta = {
       },
     },
   },
+  // `AccordionProps` es una unión (single | multiple) con JSDoc distinto en
+  // cada rama; el docgen de servidor (Storybook 11) solo muestra el de una.
+  // Estas descripciones cubren los dos modos.
   argTypes: {
-    type: { control: "radio", options: ["single", "multiple"] },
+    type: {
+      control: "radio",
+      options: ["single", "multiple"],
+      description:
+        'Modo: `"single"` (por defecto), solo un item abierto a la vez; `"multiple"`, cualquier número de items abiertos.',
+    },
     collapsible: { control: "boolean" },
+    value: {
+      description:
+        'Item(s) abierto(s) (modo controlado): `string | null` con `type="single"`, `string[]` con `type="multiple"`.',
+    },
+    defaultValue: {
+      description:
+        'Item(s) abierto(s) al inicio (modo no controlado): `string | null` con `type="single"`, `string[]` con `type="multiple"`.',
+    },
+    onValueChange: {
+      description:
+        'Callback al cambiar los items abiertos: recibe `string | null` con `type="single"` y `string[]` con `type="multiple"`.',
+    },
   },
 } satisfies Meta<typeof Accordion>;
 

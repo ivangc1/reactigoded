@@ -661,12 +661,31 @@ cd reactigoded
 npm ci
 ```
 
-`npm ci` plano resuelve limpio, también con `--strict-peer-deps`, sin
-`--legacy-peer-deps` y sin `overrides`: los plugins JS que carga Oxlint
-(storybook, testing-library y jest-dom) admiten `eslint` 10, y el peer
-`typescript <6.1` del `@typescript-eslint/utils` que arrastran los de
-storybook y testing-library lo cumple el TypeScript del repo (6.0.3).
-`npm ls --all` sale con 0.
+Con npm 11 (el que traen Node 24.24.0 y 26: npm 11.21.3), `npm ci`
+instala sin avisos de peers, también con `--strict-peer-deps`, y
+`npm ls --all` sale con 0. El único `overrides` de package.json
+reconduce a TypeScript 7.1 el peer `typescript <6.1` de
+`@typescript-eslint/utils`, que arrastran los plugins JS de storybook y
+testing-library que carga Oxlint (nunca carga TypeScript): así no se
+instala ningún TypeScript 6 y `npm ls typescript --all` solo muestra
+7.1.x. Lo que hace npm 11 con ese override en modo `--strict-peer-deps`:
+
+- Pasan las actualizaciones dirigidas: `npm update <paquete>` y
+  `npm install -D <paquete>@<rango>`, también las de esos dos plugins.
+- Fallan con ERESOLVE una resolución **desde cero** (sin lockfile) y un
+  `npm update` **sin paquetes**: al resolver `@typescript-eslint/utils` de
+  nuevo, el override no alcanza el peer `typescript <6.1` de
+  `@typescript-eslint/typescript-estree`. En modo normal (sin
+  `--strict-peer-deps`) los dos terminan, y el lockfile que dejan solo
+  tiene TypeScript 7.1.x y pasa `npm ci --strict-peer-deps`.
+- El override es siempre el **último** paso del lockfile. Para refrescarlo
+  entero en modo estricto, o para volver a añadir esos plugins: quita el
+  override, haz el cambio (los plugins anidan TypeScript 6.0.3), vuelve a
+  ponerlo y ejecuta `npm install --strict-peer-deps`, que lo aplica sobre
+  el lockfile existente y retira el 6.0.3.
+
+Tras cualquier cambio del lockfile, valida con `npm ci --strict-peer-deps`
+y `npm ls --all`: los dos deben salir con 0.
 
 Con npm 11.21 (el de Node 24.24.0), los scripts de instalación de las
 dependencias solo se ejecutan si `allowScripts` (en package.json) los

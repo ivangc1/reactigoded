@@ -94,7 +94,8 @@ externo, CSP-friendly.
 
 **Caveat documentado**: Storybook upstream sigue inyectando un
 inline `<script>` con `window['FEATURES']` config en
-`index.html`. Eso es intrínseco al runtime de Storybook 10 y
+`index.html`. Eso es intrínseco al runtime de Storybook (10, y sigue
+igual en 11.0.7) y
 queda fuera del control del DS — para CSP TOTAL el consumer
 necesita o (a) `script-src 'self' 'unsafe-inline'`, o (b) un
 nonce inyectado vía proxy reverso, o (c) un PR upstream a
@@ -364,6 +365,24 @@ alcance:
 **Estado**: bump aplicado y verificado (verify completo: unit 2952 +
 storybook 239 + size-limit + `npm ci` limpio). Full TS7 (nativo como
 autoritativo) diferido; intermedia de velocidad adoptada en rama aparte.
+
+**Actualización (migración a TypeScript 7.1.2)** — el bloqueo 2 queda
+resuelto: los gates AST y sus tests corren sobre la API de 7.1
+(`typescript/ast` en proceso + `typescript/sync` contra `tsc --api`) a
+través de un único adaptador, `scripts/lib/ts-api.mjs`, con salida idéntica
+a TS 6.0.3 (detalle y las tres formas de AST que cambiaron: CHANGELOG
+`[Unreleased]`). El split de arriba se retira: `@typescript/native-preview`
+y `typecheck:native` desaparecen porque el `tsc` de `typescript@7.1.2` YA es
+el compilador nativo, y `verify:fast` vuelve a `typecheck`. El bloqueo 1
+también queda resuelto, sin esperar a `typescript-eslint`: el lint pasa a
+Oxlint type-aware (`oxlint-tsgolint`, typescript-go 7.1.2) con
+`.oxlintrc.json`, y `typescript-eslint` sale del árbol. Solo queda
+`@typescript-eslint/utils` dentro de los plugins JS de storybook y
+testing-library, alineado con `typescript@7.1.2` por un `overrides` acotado
+(ver `_comment_overrides` en package.json). Los `.d.ts` los emite `tsc`
+después de `vite build` (sin `vite-plugin-dts`). Resultado: `typescript@7.1.2`
+es el único TypeScript del árbol y es autoritativo para build, gates, lint y
+CI.
 
 ---
 

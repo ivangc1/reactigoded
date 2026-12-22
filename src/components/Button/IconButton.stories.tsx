@@ -28,6 +28,11 @@ const meta = {
     },
     loading: { control: "boolean" },
     disabled: { control: "boolean" },
+    // `IconButtonProps` redeclara `ref` sin JSDoc: el docgen de servidor
+    // (Storybook 11) toma esa declaración y deja la fila sin descripción.
+    ref: {
+      description: "Ref al `<button>` subyacente. En React 19 es prop normal.",
+    },
   },
   args: {
     "aria-label": "Favorito",

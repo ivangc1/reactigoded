@@ -9,7 +9,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 
 Sin cambios de API en runtime. Se publican los mismos 173 ficheros que en `rc.3`, y en `dist` solo
 cambia la forma: los `.d.ts` los emite ahora `tsc` (129 de 129 semánticamente idénticos a los de
-`rc.3`) e `index.js` sale del Rolldown del lockfile refrescado (−104 B, −43 B gzip).
+`rc.3`) e `index.js` sale del Rolldown del lockfile refrescado (−104 B, −43 B gzip). En el árbol de
+desarrollo, `typescript@7.1.2` es el único TypeScript.
 
 ### Añadido
 
@@ -61,9 +62,39 @@ cambia la forma: los `.d.ts` los emite ahora `tsc` (129 de 129 semánticamente i
   de los plugins JS storybook, testing-library y jest-dom) salvo 4 sin equivalente que aquí no
   disparan (`no-dupe-args`, `no-octal`, `react-hooks/config`, `react-hooks/gating`). Una
   directiva de supresión que ya no suprime nada es error. `eslint` sigue instalado sin ejecutarse
-  porque lo importan los plugins JS, y con TypeScript 6.0.3 sus peers se cumplen sin `overrides`:
-  sale el último, el de `eslint-plugin-jsx-a11y`, con el plugin. Fuera los 8 `void _x;`
-  (`ignoreRestSiblings`) y `rollupOptions` pasa a `rolldownOptions`.
+  porque lo importan los plugins JS; su `@typescript-eslint/utils` se alinea con TypeScript 7.1 con
+  un `overrides` acotado. Fuera los 8 `void _x;` (`ignoreRestSiblings`) y `rollupOptions` pasa a
+  `rolldownOptions`.
+- **Los gates AST corren sobre la API de TypeScript 7.1.** Queda resuelta la mitad de la condición
+  que en `1.0.0-rc.2` dejaba `typescript` en `6.0.3` —la de los gates—: 7.1 publica su API
+  (`typescript/ast` en proceso, `typescript/sync` contra `tsc --api`). `check-server-safe-markers`,
+  `check-dist-dts`, `check-public-api-exports`, `check-emitted-classes` y `server-safe-gate.test.ts`
+  pasan por un único adaptador, `scripts/lib/ts-api.mjs`: una instancia de `tsc --api` por proceso,
+  cerrada al salir; error `[ts-api] …` si el binario de plataforma falta; y las tres factories cuya
+  firma cambió (`createPropertyAssignment`, `createStringLiteral`, `createNumericLiteral`)
+  envueltas y con tests, porque con la firma vieja **no lanzan: construyen nodos rotos**.
+  - Salida idéntica a TS 6.0.3 en los cuatro gates y en un diferencial de 2.606 entradas
+    (todo lo que la suite le da al gate + todo `src/`). Tres formas del AST cambiaron y la suite
+    heredada no cubría ninguna; ahora hay tests con el veredicto medido en TS 6.0.3:
+    - el hueco de un array-binding (`const [, x] = …`) es un `BindingElement` sin `name`, no un
+      `OmittedExpression` (dos colectores de alias lanzaban `TypeError`);
+    - `isTypeAssertionExpression` pasa a `isTypeAssertion`: con la feature-detection de antes el
+      gate dejaba de desenvolver `<T>x` y `(<any>WebAssembly).compile(…)` pasaba en silencio;
+    - `ImportClause` ya no declara `isTypeOnly`; el gate pregunta por `phaseModifier`.
+  - **El parser JSDoc de 7.1 trata ``` como un bloque de código que dura entre líneas**: un
+    `@server-safe` en línea propia dentro de un fence del JSDoc, o tras un ``` sin cerrar (también en
+    prosa), dejaba de emitirse como tag y el fichero se saltaba sin auditar ni avisar. TS 6.0.3 lo
+    marcaba. Ahora es un near-miss y `test:server-safe-markers` falla (12 variantes con el desenlace
+    de cada versión en `server-safe-gate.test.ts`). En el diferencial de 2.606 entradas el near-miss
+    añade líneas en 79, todas marcadas o con un marker que ya lanza: ahí el CLI no lo consulta y
+    ninguna decisión cambia.
+  - `scripts/lib/ts-api.mjs` exige TypeScript 7.1.x (`VALIDATED_TS_MAJOR_MINOR`) y da un error
+    `[ts-api] …` si falta `typescript` o uno de sus subpaths, en vez del `ERR_MODULE_NOT_FOUND` crudo.
+    Aceptar otra versión pasa por el corpus de paridad `src/_audit/server-safe-ts-parity.test.ts`:
+    366 entradas con el veredicto del gate original (8dc07b5) sobre TS 6.0.3, re-congelable con
+    `node scripts/audit/ts-parity-corpus.mjs --freeze <checkout-de-8dc07b5>`.
+  - `check-public-api-exports` falla si un export **no resuelve** (antes un re-export roto contaba
+    como valor) y `check-dist-dts` suma los diagnósticos globales y de opciones.
 - **Consumidores con TypeScript 5.9, 6.0 y 7.1, protegidos en CI.** `test:consumer-pack` tipa el
   tarball con 5.9.3, 6.0.3 y 7.1.2 (`Bundler`, `NodeNext` y `Bundler` con la condición
   `react-server`, una sandbox por versión) y con los peers en su suelo; `test:next-consumer` pasa a
@@ -72,20 +103,19 @@ cambia la forma: los `.d.ts` los emite ahora `tsc` (129 de 129 semánticamente i
   `useToast`, algo que `test:rsc-fixture` no ve (llega al `.d.ts` por `paths`, sin `exports`).
   README: sección «TypeScript» (resoluciones soportadas, CommonJS con `Node16`, Next 16.2 frente a
   16.3+), sin `index.cjs` y con `clsx` en los peers.
-- **Dependencias de desarrollo en su última versión estable que no exige TypeScript 7**
-  (2026-12-21). Primero un refresco dentro de rango (`npm update` sin tocar rangos: entre otros vite
-  8.4.5, React 19.3.1 (dev), playwright 1.66.1 y axe-core 4.14.1) y después las mayores: Vitest
-  5.1.2 con `@testing-library/jest-dom` 8.0.0, happy-dom 21.0.4, size-limit 14.3.0, chromatic 19.0.3
-  y esbuild 0.28.2. `npm outdated` solo lista `typescript` (latest 7.1.x) y la familia Storybook
-  (latest 11.x), que llegan con el cambio a TypeScript 7.1, y `@types/node` (latest 26.x), que sigue
-  la línea del suelo de Node (ver «Interno»). Las dos prereleases transitivas del lockfile, que el
-  repo no elige (`@polka/url`, vía `sirv` de Vitest 5, y `gensync`, vía `@babel/core`), quedan
-  explicadas en `_comment_dependencies`. `npm audit` del árbol de desarrollo pasa de 31 avisos a 2
-  moderados (`glob` y el `minimatch` que cuelga de él, que solo llegan por el plugin de docgen de
-  Storybook 10 y salen con Storybook 11); `npm audit --omit=dev` sigue en 0. Rangos: `^` por defecto
-  con el suelo en la versión probada, y exactas `typescript`, la familia Storybook y esbuild
-  (razones en `_comment_dependencies`). Fuera el `overrides` de `eslint-plugin-jest-dom`: desde 5.12
-  declara peer `eslint ^10`.
+- **Dependencias de desarrollo en su última versión estable** (resolución del 2026-12-21).
+  Primero un refresco dentro de rango (`npm update` sin tocar rangos: entre otros vite 8.4.5, React
+  19.3.1 (dev), playwright 1.66.1 y axe-core 4.14.1) y después las mayores: Vitest 5.1.2 con
+  `@testing-library/jest-dom` 8.0.0, happy-dom 21.0.4, size-limit 14.3.0, chromatic 19.0.3 y
+  esbuild 0.28.2. La excepción es `@types/node`, que sigue la línea del suelo de Node y no la
+  última (ver «Interno»): `npm outdated` la lista a propósito. `npm audit` del árbol de desarrollo
+  pasa de 31 avisos a 0 (los dos últimos, `glob` y el `minimatch` que cuelga de él, llegaban con el
+  plugin de docgen de Storybook 10); `npm audit --omit=dev` sigue en 0. La única prerelease del
+  lockfile es transitiva y el repo no la elige (`@polka/url`, vía `sirv` de Vitest 5). Rangos: `^`
+  por defecto con el suelo en la versión probada, `~7.1.x` para `typescript` y `oxlint-tsgolint`, y
+  exactas la familia Storybook y esbuild (razones en `_comment_dependencies`).
+- Fuera `@typescript/native-preview`, `typecheck:native` y `_comment_typecheck_native`: el `tsc` de
+  `typescript@7.1.2` ya es el compilador nativo y `verify:fast` usa `typecheck`.
 
 ### Corregido
 
@@ -102,6 +132,15 @@ cambia la forma: los `.d.ts` los emite ahora `tsc` (129 de 129 semánticamente i
   vacía `src/styles/state` antes de escribir; un fragmento que ya no se genera llegaba a `dist`
   desde un checkout con restos de un build anterior (lo paraba `test:pack-files`).
 
+### Eliminado
+
+- **`scripts/eopt-{classify,codemod,presence-check-grep,verify-class2}.mjs`.** Herramientas
+  one-shot de #114/#155, sin invocador (ni `package.json` ni CI) y atadas a la API de TS 6: un
+  port mecánico a 7.1 las dejaba silenciosamente mal (`PropertySignature` usa `postfixToken`, no
+  `questionToken`). Sus resultados siguen congelados abajo (`1.0.0-rc.1` §`exactOptionalPropertyTypes`,
+  `1.0.0-beta.26` §EOPT); para re-ejecutarlas, `git show 8dc07b5:scripts/eopt-classify.mjs` con
+  `typescript@6.0.3`.
+
 ### Interno (tooling; `dist` no cambia)
 
 - **`@types/node` sigue el suelo de Node: `^24.19.5`** (antes `^26.1.2`), la última 24.x. Con los
@@ -115,17 +154,34 @@ cambia la forma: los `.d.ts` los emite ahora `tsc` (129 de 129 semánticamente i
   (`esbuild@0.28.2`, escrito con `npm install-scripts approve esbuild`): `npm ci` con npm 11.21.3 lo
   ejecuta sin avisar, y npm 11.13 ignora el campo. `src/_audit/install-scripts.test.ts` falla si al
   subir esbuild no se vuelve a aprobar.
-- `chromatic` 19.0.3. TurboSnap pasa a estar activo por defecto: CI ya pasaba `--only-changed`,
-  y los scripts locales `chromatic` y `chromatic:ci` pasan a TurboSnap (un build completo se pide
-  con `--no-only-changed`). Un flag desconocido ahora aborta con exit 254; los del repo se parsean
-  igual que en 18.
+- **Storybook 11.0.7** (los 6 paquetes `storybook`/`@storybook/*`, versión
+  exacta). Docgen de servidor (el default de 11) sobre la API nativa de
+  TypeScript 7.1: fuera `typescript.reactDocgen`,
+  `reactDocgenTypescriptOptions` y el `propFilter` de `.storybook/main.ts`
+  (config muerta con `docgenServer`); `react-docgen-typescript` y
+  `@joshwooding/vite-plugin-react-docgen-typescript` salen del árbol. La
+  heurística `hideBulkProps` oculta las props de `@types/react`.
+- Paridad Docs/Controls medida contra rc.3 (239 stories, 1744 filas): ninguna
+  prop perdida ni añadida. argTypes explícitos en Chip (`children` texto,
+  `ref` sin control), ThemeToggle (`label` texto), Accordion
+  (descripciones de los dos modos) e IconButton (`ref`). Queda cosmético:
+  `| undefined` en algunos tipos, uniones en orden de declaración y
+  defaults de texto entre comillas.
+- `chromatic` 19.0.3 (TurboSnap con Vite en Storybook 11 pide ≥ 18.13.1).
+  TurboSnap pasa a estar activo por defecto: CI ya pasaba `--only-changed`,
+  y los scripts locales `chromatic` y `chromatic:ci` pasan a TurboSnap (un
+  build completo se pide con `--no-only-changed`). Un flag desconocido
+  ahora aborta con exit 254; los del repo se parsean igual que en 18.
 - Vitest 5: jest-dom 8 tipa sus matchers como `void`, así que dos
   `forEach((x) => expect(x)…)` pasan a cuerpo con llaves
   (`no-confusing-void-expression`); `.vitest/`, donde Vitest 5 deja sus
   artefactos, entra en `.gitignore`.
-- `.storybook/storybook.lock` se versiona: Storybook 10.6.11 lo crea una vez
+- `core.disableProjectJson`: en Windows, `storybook build` con TypeScript
+  7.1 podía no terminar nunca (ver el comentario en `.storybook/main.ts`).
+- `.storybook/storybook.lock` se versiona: Storybook lo crea una vez
   (cualquier `vitest run`, `storybook build` o `storybook dev` fuera de CI,
-  si falta) y nunca lo reescribe.
+  si falta) y nunca lo reescribe. Dice 10.6.11 a propósito: es la primera
+  versión que lo escribió aquí, no la instalada, y no se edita a mano.
 
 ## [1.0.0-rc.3] — 2026-08-03 · **el camino de release, ejecutado entero**
 

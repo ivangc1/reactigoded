@@ -29,8 +29,13 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
-import ts from "typescript";
+import * as ts from "typescript/ast";
+import { JsxEmit, ScriptTarget } from "typescript/sync";
 import { transformSync } from "esbuild";
+import {
+  parseSourceFile,
+  virtualFileDiagnostics,
+} from "../../scripts/lib/ts-api.mjs";
 import {
   SAFE_GLOBALS,
   INTENTIONAL_DENY,
@@ -38,6 +43,7 @@ import {
   DYNAMIC_EVAL_SINKS,
   checkSourceFile,
   checkFileWithImports,
+  extractModuleReferences,
   resolveImportPath,
   discoverServerSafeSourceFiles,
   isContentServerSafeMarked,
@@ -50,29 +56,15 @@ import {
  * gate porque tsc los rechaza ANTES. Pincha esa dependencia en CI.
  */
 function tscDiagnosticCodes(src: string, strict = true): number[] {
-  const fileName = "layer-probe.tsx";
-  const sf = ts.createSourceFile(
-    fileName,
-    src,
-    ts.ScriptTarget.ES2022,
-    true,
-    ts.ScriptKind.TSX,
-  );
-  const host = ts.createCompilerHost({});
-  const orig = host.getSourceFile.bind(host);
-  host.getSourceFile = (name, ...rest) =>
-    name === fileName ? sf : orig(name, ...rest);
-  const program = ts.createProgram([fileName], {
+  // Fichero VIRTUAL (capa en memoria del adaptador): mismas opciones que el programa TS 6 de antes
+  // (`createCompilerHost` + `getSourceFile` parcheado), solo diagnósticos de ESTE fichero.
+  return virtualFileDiagnostics("layer-probe.tsx", src, {
     strict,
     noEmit: true,
-    jsx: ts.JsxEmit.Preserve,
-    target: ts.ScriptTarget.ES2022,
+    jsx: JsxEmit.Preserve,
+    target: ScriptTarget.ES2022,
     lib: ["lib.es2022.d.ts", "lib.dom.d.ts"],
-  }, host);
-  return ts
-    .getPreEmitDiagnostics(program)
-    .filter((d) => d.file && d.file.fileName === fileName)
-    .map((d) => d.code);
+  }).map((d) => d.code);
 }
 
 function fixture(body: string): string {
@@ -6073,11 +6065,11 @@ describe("server-safe gate — Auditoría B (re-hunt 4): ∃-quantificación de 
     const body = "\nexport const x = 1;\n";
     const tsRecognizes = (cp: number) => {
       const src = `/**${C(cp)}@server-safe */${body}`;
-      const sf = ts.createSourceFile("t.ts", src, ts.ScriptTarget.Latest, true);
+      const sf = parseSourceFile("t.ts", src);
       const tags: string[] = [];
       const walk = (n: ts.Node) => {
         for (const t of ts.getJSDocTags(n)) tags.push(t.tagName.getText(sf));
-        ts.forEachChild(n, walk);
+        n.forEachChild(walk);
       };
       walk(sf);
       return tags.includes("server-safe");
@@ -6635,7 +6627,7 @@ describe("server-safe gate — marcador M1/R14 (near-miss /* */ y //) + O2 (@int
   describe("M1/R14: @server-safe en comentario NO-JSDoc → near-miss (blast-radius fichero)", () => {
     const nm = (src: string) =>
       markerNearMissLines(
-        ts.createSourceFile("x.ts", src, ts.ScriptTarget.Latest, true),
+        parseSourceFile("x.ts", src),
       ).length > 0;
     it.each<[string, string, boolean]>([
       ["/* @server-safe */ una-estrella → near-miss", "/* @server-safe */" + body, true],
@@ -6905,7 +6897,7 @@ describe("server-safe gate — Ronda 6 (Auditoría B): 6 raíces + custodios", (
   // ---- H4 [MED] near-miss M1 con puntuación pegada · MARKER ----
   describe("H4: markerNearMissLines borde SIMÉTRICO + normalizador FIX-4 · PRED-MARKER", () => {
     const fires = (src: string) =>
-      markerNearMissLines(ts.createSourceFile("x.ts", src, ts.ScriptTarget.Latest, true)).length > 0;
+      markerNearMissLines(parseSourceFile("x.ts", src)).length > 0;
     it.each<[string, string, boolean]>([
       ["trailing colon", "/* @server-safe: props */" + B, true],
       ["trailing semicolon", "/* @server-safe; x */" + B, true],
@@ -6952,7 +6944,9 @@ describe("server-safe gate — Ronda 6 (Auditoría B): 6 raíces + custodios", (
       if (outcome === "marks") {
         expect(isContentServerSafeMarked(src, "x.ts")).toBe(true);
       } else {
-        expect(() => isContentServerSafeMarked(src, "x.ts")).toThrow();
+        // El error PROPIO del gate, no cualquier excepción: con un parser roto (p.ej. `typescript` sin API)
+        // estas filas pasaban por un TypeError y no detectaban nada.
+        expect(() => isContentServerSafeMarked(src, "x.ts")).toThrow(/\[server-safe gate\]/);
       }
     });
     it("mensaje pedagógico: per-FICHERO no per-declaración", () => {
@@ -6970,9 +6964,9 @@ describe("server-safe gate — Ronda 6 (Auditoría B): 6 raíces + custodios", (
       const singleStar = "export class K { /* @server-safe */ m(){ return performance.eventLoopUtilization(); } }";
       const doubleStar = "export class K { /** @server-safe */ m(){ return performance.eventLoopUtilization(); } }";
       expect(
-        markerNearMissLines(ts.createSourceFile("x.ts", singleStar, ts.ScriptTarget.Latest, true)).length,
+        markerNearMissLines(parseSourceFile("x.ts", singleStar)).length,
       ).toBeGreaterThan(0); // single-star → near-miss
-      expect(() => isContentServerSafeMarked(doubleStar, "x.ts")).toThrow(); // double-star → misplaced
+      expect(() => isContentServerSafeMarked(doubleStar, "x.ts")).toThrow(/\[server-safe gate\]/); // double-star → misplaced
     });
     // Multi-bloque (Δ2 anti-regresión): el fix NO cambió de oráculo a getJSDocTags (solo-último-bloque) — un
     // marker top-level seguido de OTRO JSDoc, o con un JSDoc nested benigno, sigue marcando.
@@ -7071,7 +7065,7 @@ describe("server-safe gate — Ronda 7 (Auditoría B): 4 raíces + custodios", (
     };
     const fires = (s: string) =>
       markerNearMissLines(
-        ts.createSourceFile("x.ts", s, ts.ScriptTarget.Latest, true),
+        parseSourceFile("x.ts", s),
       ).length > 0;
     it("template + marker en línea propia top-level → MARCA (no se pierde)", () => {
       expect(M("const s = `${1}`;\n/** @server-safe */\nexport const b = 2;")).toBe("MARKED");
@@ -7158,7 +7152,7 @@ describe("server-safe gate — R7 auditoría (Fable): BLOQUEO A/B + R7-D robusto
     };
     const fires = (s: string, k = "x.tsx") =>
       markerNearMissLines(
-        ts.createSourceFile(k, s, ts.ScriptTarget.Latest, true, k.endsWith("tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS),
+        parseSourceFile(k, s, k.endsWith("tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS),
       ).length > 0;
     it("INTERSECCIÓN regex + class-member double-star → misplaced (no silent)", () => {
       expect(M("const re = /a}`b/;\nexport class K { /** @server-safe */ m(){ return performance.eventLoopUtilization(); } }")).toBe("THROW");
@@ -7218,7 +7212,7 @@ describe("server-safe gate — R7 acta: asimetría documentada + corpus enumerad
     };
     const fires = (s: string, k = "x.tsx") =>
       markerNearMissLines(
-        ts.createSourceFile(k, s, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX),
+        parseSourceFile(k, s, ts.ScriptKind.TSX),
       ).length > 0;
     it("JSX single-star {/* @server-safe */} → near-miss dispara (forma idiomática React)", () => {
       expect(fires("export const E = () => <div>{/* @server-safe */}txt</div>;\nexport const x = performance.eventLoopUtilization();")).toBe(true);
@@ -8010,11 +8004,9 @@ describe("server-safe gate — R13 custodios (5 gaps post-R12)", () => {
     });
 
     it("unknown Unicode junto al token degrada a near-miss fail-loud", () => {
-      const source = ts.createSourceFile(
+      const source = parseSourceFile(
         "r13-marker-unknown.fixture.ts",
         "/** @💥server-safe */\nexport const x=1;",
-        ts.ScriptTarget.Latest,
-        true,
       );
       expect(markerNearMissLines(source)).toEqual([1]);
     });
@@ -8146,7 +8138,7 @@ describe("server-safe gate — R14 custodios (estructura + driver)", () => {
   describe("near-miss de marker en line-comment", () => {
     const lines = (source: string) =>
       markerNearMissLines(
-        ts.createSourceFile("r14-marker.ts", source, ts.ScriptTarget.Latest, true),
+        parseSourceFile("r14-marker.ts", source),
       );
 
     it("// @server-safe falla loud", () => {
@@ -8287,11 +8279,9 @@ describe("server-safe gate — R16 custodios (robustez + precisión)", () => {
 
     it("no inventa el marker con el homoglifo cirílico excluido", () => {
       const code = "/** @s\u0435rver-safe */\nexport const x=1;";
-      const source = ts.createSourceFile(
+      const source = parseSourceFile(
         "r16-marker-control.fixture.ts",
         code,
-        ts.ScriptTarget.Latest,
-        true,
       );
       expect(isContentServerSafeMarked(code, source.fileName)).toBe(false);
       expect(markerNearMissLines(source)).toEqual([]);
@@ -8390,11 +8380,9 @@ describe("server-safe gate — R16 custodios (robustez + precisión)", () => {
     it("convierte una excepción por fichero en violation y sigue el driver", () => {
       const content = `/** @server-safe */\nexport const x=window;`;
       const files = vfs({ "/repo/src/entry.ts": content });
-      const sourceFile = ts.createSourceFile(
+      const sourceFile = parseSourceFile(
         "src/entry.ts",
         content,
-        ts.ScriptTarget.Latest,
-        true,
       );
       sourceFile.getLineAndCharacterOfPosition = () => {
         throw new RangeError("R16 synthetic analyzer failure");
@@ -8487,5 +8475,104 @@ describe("server-safe gate — R16 custodios (robustez + precisión)", () => {
     it("constructor benigno proyectado no se convierte en Function", () => {
       expect(flagged(`export const x=new Map([["k",Object]]).get("k").call(null,"safe");`)).toBe(false);
     });
+  });
+});
+
+// ─── TypeScript 7.1: formas del AST que cambiaron respecto a TS 6 ─────────────────────────────────────────────
+// Cada fila lleva el VEREDICTO MEDIDO con el gate original sobre TS 6.0.3 (`checkSourceFile`, mismo input). La
+// suite heredada no contenía ninguna de estas formas: con un port mecánico, las dos primeras familias seguían en
+// verde (1992/1992) mientras el gate se rompía (huecos → TypeError en los colectores de alias) o se abría en
+// silencio (`<T>x`).
+describe("server-safe gate — TS 7.1: paridad en formas de AST cambiadas (veredicto TS 6.0.3)", () => {
+  const verdict = (code: string, rel: string) =>
+    checkSourceFile(code, rel).length > 0 ? "FLAG" : "SILENT";
+  const inComponent = (body: string) =>
+    `/** @server-safe */\nimport React, { useEffect } from "react";\nexport function C() {\n  ${body}\n  return null;\n}\n`;
+
+  // TS 6 modelaba el hueco de un array-binding-pattern como OmittedExpression; TS 7.1 como BindingElement SIN
+  // `name`. Los colectores de alias que solo saltaban `!isBindingElement` leían `e.name === undefined` →
+  // TypeError. Las filas cubren los contextos de binding y el ALINEAMIENTO POSICIONAL (`[, , WA]` liga el
+  // índice 2, que no existe → no es alias).
+  it.each<[string, string, "FLAG" | "SILENT"]>([
+    ["const + alias de global de cliente", "const [, w] = [0, window];\n  return w.location.href;", "FLAG"],
+    ["parámetro con default + alias de timer", "const f = ([, later] = [0, setTimeout]) => { later(() => window.location.href, 0); };\n  f();", "FLAG"],
+    ["patrón anidado → partial root", "const [, [, WA]] = [0, [0, WebAssembly]];\n  WA.compile(new Uint8Array());", "FLAG"],
+    ["dos huecos desplazan el índice (WA = undefined)", "const [, , WA] = [0, WebAssembly];\n  WA.compile(new Uint8Array());", "SILENT"],
+    ["rest tras hueco", "const [, ...p] = [0, performance];\n  return p.eventLoopUtilization();", "FLAG"],
+    ["alias de React vía hueco (hooks diferidos)", "const [, R] = [0, React];\n  R.useEffect(() => {}, []); return R.useRef(null);", "SILENT"],
+    ["hueco intermedio + miembro partial", "const [x0, , c] = [0, WebAssembly.compile];\n  c(new Uint8Array());", "FLAG"],
+    ["catch-clause", "try { throw [0, window]; } catch ([, w]) { return w.location.href; }", "FLAG"],
+    ["for-of", "for (const [, w] of [[0, window]]) { return w.location.href; }", "FLAG"],
+    ["assignment-destructuring", "let w; let x0;\n  [, w] = [0, window];\n  return w.location.href;", "FLAG"],
+    ["var + objeto tras hueco", "var [, { k: later }] = [0, { k: setTimeout }];\n  later(() => window.location.href, 0);", "FLAG"],
+  ])("hueco en array-binding: %s ⇒ %s (sin excepción)", (_n, body, expected) => {
+    expect(verdict(inComponent(body), "holes.fixture.tsx")).toBe(expected);
+  });
+
+  // `<T>x` (solo en .ts: en .tsx es JSX). En 7.1 el guard se llama `isTypeAssertion`; con la feature-detection
+  // antigua (`typeof ts.isTypeAssertionExpression === "function"`) el unwrap se apagaba: las filas (*) pasaban
+  // en SILENCIO (fail-open) y las (**) flaggeaban (FP). Medido mutando el port.
+  it.each<[string, string, "FLAG" | "SILENT"]>([
+    ["(*) miembro present-throws tras <any>", "export const x = (<any>WebAssembly).compile(new Uint8Array());", "FLAG"],
+    ["control: el mismo con `as any`", "export const x = (WebAssembly as any).compile(new Uint8Array());", "FLAG"],
+    ["(**) typeof de <any>window", 'export const t = typeof (<any>window) === "undefined";', "SILENT"],
+    ["(*) miembro browser-only tras <any>", "export const u = (<any>performance).eventLoopUtilization();", "FLAG"],
+    ["eval-sink tras <any>", 'export const e = (<any>eval)("1");', "FLAG"],
+    ["(**) hook diferido tras <typeof useEffect>", 'import { useEffect } from "react";\nexport function C() { (<typeof useEffect>useEffect)(() => { void window.location; }, []); return null; }', "SILENT"],
+    ["(*) destructuring de <any>WebAssembly", "const { compile } = <any>WebAssembly;\nexport const c = compile;", "FLAG"],
+    ["aserciones anidadas", "export const w = <Window>(<unknown>window);", "FLAG"],
+  ])("TypeAssertion <T>x: %s ⇒ %s", (_n, code, expected) => {
+    expect(verdict(`/** @server-safe */\n${code}\n`, "type-assertion.fixture.ts")).toBe(expected);
+  });
+
+  // Fase del import: solo `import type` se borra. TS 7.1 no declara `ImportClause.isTypeOnly`; el getter genérico
+  // del nodo remoto lee el bit 24 de la fase codificada y diría `true` para `import source` (fase 3) → un import
+  // de VALOR tratado como type-only = módulo no seguido. El gate pregunta por `phaseModifier === TypeKeyword`.
+  it("fase del import: type → type-only; defer/source/default → value (se siguen)", () => {
+    const sf = parseSourceFile(
+      "phases.fixture.ts",
+      'import type T from "./a";\nimport defer * as ns from "./b";\nimport source s from "./c";\nimport x from "./d";\nexport { T, ns, s, x };\n',
+    );
+    expect(extractModuleReferences(sf).map((r) => [r.specifier, r.kind])).toEqual([
+      ["./a", "type-only"],
+      ["./b", "value"],
+      ["./c", "value"],
+      ["./d", "value"],
+    ]);
+  });
+
+  // Bloques de código ``` en el JSDoc del marker. El parser JSDoc de 7.1 trata ``` como un bloque de código que
+  // DURA entre líneas: un `@server-safe` en línea propia dentro de un fence, o tras un ``` sin cerrar (también en
+  // prosa: "Ejemplo: ```"), ya no se emite como tag. TS 6.0.3 lo emitía en las 12 variantes de abajo (V01-V12):
+  // las 12 MARCAN, medido con el gate original (8dc07b5; también en el corpus de paridad, familia v2-fence).
+  // REGLA DE PARIDAD: lo que TS 6.0.3 marcaba, el port lo marca o lo rechaza como near-miss (el CLI falla:
+  // fail-closed); nunca lo salta en silencio. La columna 7.1 fija el desenlace exacto con el near-miss de fences
+  // (rama (c) de `markerNearMissLines`).
+  type MarkerOutcome = "marca" | "near-miss" | "salta";
+  const markerOutcome = (code: string): MarkerOutcome => {
+    if (isContentServerSafeMarked(code, "fence.fixture.ts")) return "marca";
+    return markerNearMissLines(parseSourceFile("fence.fixture.ts", code)).length > 0 ? "near-miss" : "salta";
+  };
+  it.each<[string, MarkerOutcome, MarkerOutcome, string[]]>([
+    ["V01 dentro de un fence ```ts de @example", "marca", "near-miss", ["Uso:", "@example", "```ts", "@server-safe", "```"]],
+    ["V02 dentro de un fence ``` de @example", "marca", "near-miss", ["@example", "```", "@server-safe", "```"]],
+    ["V03 dentro de un fence ``` sin @example", "marca", "near-miss", ["Uso:", "```", "@server-safe", "```"]],
+    ["V04 tras un fence cerrado", "marca", "marca", ["Uso:", "```ts", "const x = 1;", "```", "@server-safe"]],
+    ["V05 tras un fence sin cerrar", "marca", "near-miss", ["Uso:", "```ts", "@server-safe"]],
+    ["V06 un backtick suelto en la línea anterior", "marca", "marca", ["El prefijo ` se escapa.", "@server-safe"]],
+    ["V07 ``` en prosa en la línea anterior", "marca", "near-miss", ["Ejemplo: ``` (tres comillas)", "@server-safe"]],
+    ["V08 código inline equilibrado en la línea anterior", "marca", "marca", ["Usa `cn()` para unir clases.", "@server-safe"]],
+    ["V09 fence ~~~ (7.1 no lo trata como código)", "marca", "marca", ["~~~", "@server-safe", "~~~"]],
+    ["V10 antes del fence", "marca", "marca", ["@server-safe", "Uso:", "```ts", "const x = 1;", "```"]],
+    ["V11 entre dos fences cerrados", "marca", "marca", ["```", "a", "```", "@server-safe", "```", "b", "```"]],
+    ["V12 un backtick en la línea de tag anterior", "marca", "marca", ["@param x ` raro", "@server-safe"]],
+  ])("marker y fence ```, %s ⇒ TS 6.0.3 %s · 7.1 %s", (_n, ts6, port, lines) => {
+    const code = `/**\n${lines.map((l) => ` * ${l}`).join("\n")}\n */\nexport const w = window.innerWidth;\n`;
+    const got = markerOutcome(code);
+    expect(got).toBe(port);
+    // Regla de paridad: lo que TS 6.0.3 marcaba no se salta nunca en silencio.
+    if (ts6 === "marca") expect(got).not.toBe("salta");
+    // El contenido se audita igual en las dos versiones (lee `window` en top-level): FLAG.
+    expect(verdict(code, "fence.fixture.ts")).toBe("FLAG");
   });
 });

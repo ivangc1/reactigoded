@@ -184,8 +184,9 @@
  * ─── Contrato de invocación ────────────────────────────────────
  * • **Invoker**: `npm run test:server-safe-markers`, encadenado en
  *   `verify:unit`. CI lo invoca como gate.
- * • **Entorno requerido**: TypeScript devDep + source files en
- *   `src/components/` + `src/hooks/`.
+ * • **Entorno requerido**: `typescript` 7.1 (guards/enums de `typescript/ast`
+ *   en proceso; el PARSEO va por `tsc --api` vía `scripts/lib/ts-api.mjs`, una
+ *   sola instancia por proceso) + source files en `src/`.
  * • **Fallback / errores**: ERROR (exit 1) si encuentra cualquier
  *   violación. La intención del marker es "audited+enforced", no
  *   "declarative wish".
@@ -221,7 +222,18 @@ import {
   sep as pathSep,
   posix as pathPosix,
 } from "node:path";
-import ts from "typescript";
+// TypeScript 7.1: guards, enums, factory y comment-ranges son JS en proceso (`typescript/ast`, mismos nombres
+// que TS 6 salvo los renombrados: isStringLiteralLikeNode, isParameterDeclaration,
+// isMethodSignatureDeclaration, isPropertySignatureDeclaration, isTypeAssertion; forEachChild y getModifiers
+// son métodos del nodo). Parsear y las factories de firma cambiada pasan por el adaptador.
+import * as ts from "typescript/ast";
+import {
+  parseJsonConfigText,
+  parseSourceFile,
+  synthNumericLiteral,
+  synthPropertyAssignment,
+  synthStringLiteral,
+} from "./lib/ts-api.mjs";
 import globalsPkg from "globals";
 
 /**
@@ -1381,12 +1393,9 @@ function namespaceIsInstantiated(moduleDecl) {
   return body.statements.some(buildInstantiatesViaStatement);
 }
 
-/** ¿El statement lleva el modificador `export`? (robusto a la API nueva/vieja de TS). */
+/** ¿El statement lleva el modificador `export`? (`getModifiers()` es método del nodo en TS 7.1, sin decoradores). */
 function hasExportModifier(stmt) {
-  const mods =
-    ts.canHaveModifiers && ts.canHaveModifiers(stmt)
-      ? ts.getModifiers(stmt)
-      : stmt.modifiers;
+  const mods = stmt.getModifiers();
   return !!mods && mods.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
 }
 
@@ -1466,9 +1475,11 @@ function buildInstantiatesViaStatement(stmt) {
  * el lado acotado — la única forma de cerrar la CLASE, no el caso. Lo consultan
  * todos los colectores que añaden nombres de declaración al shadow-set.
  *
- * SINTÁCTICO a propósito: el gate no tiene type-checker (usa createSourceFile),
- * y el primer emit del build es `tsc -p tsconfig.build.json`, cuya semántica de
- * elisión es exactamente la que se evalúa aquí.
+ * SINTÁCTICO a propósito: el gate no tiene type-checker (solo parsea, con
+ * `parseSourceFile` de scripts/lib/ts-api.mjs). El JS publicado lo emite
+ * `vite build` (transform por fichero, `isolatedModules` +
+ * `verbatimModuleSyntax`), cuya semántica de elisión es la que se evalúa aquí;
+ * `tsc -p tsconfig.build.json` solo emite `.d.ts`.
  *
  * El trade es deliberado y consistente con el resto del gate: errar hacia FP
  * (omitir un productor de valor → flaggear código legítimo, corregible) NUNCA
@@ -1490,7 +1501,7 @@ function producesRuntimeValue(decl) {
     ts.isVariableDeclaration(decl) ||
     ts.isVariableStatement(decl) ||
     ts.isBindingElement(decl) ||
-    ts.isParameter(decl)
+    ts.isParameterDeclaration(decl)
   )
     return true;
   // `import X = …`: conservador `!isTypeOnly`. Resolver si el RHS es un miembro-TIPO
@@ -1502,6 +1513,21 @@ function producesRuntimeValue(decl) {
   if (ts.isModuleDeclaration(decl)) return namespaceIsInstantiated(decl);
   // interface, type alias, y todo lo demás type-space → NO produce valor.
   return false;
+}
+
+/**
+ * ¿HUECO de un array-binding-pattern (`const [, x] = …`, `([, x]) => …`, `for (const [, v] of …)`)?
+ * TS 6 lo modelaba como `OmittedExpression`; TS 7.1 como un `BindingElement` SIN `name` (los array
+ * LITERALS `[1, , 2]` siguen usando OmittedExpression). Un bucle sobre `pattern.elements` que solo
+ * saltaba `!isBindingElement` deja pasar el hueco en 7.1 y lee `e.name === undefined` (medido: TypeError
+ * en los colectores de alias → el fichero entero acababa como `server-safe-analysis-error`). Un hueco no
+ * liga nada ni tiene default: se salta en todos los recorridos de elementos.
+ */
+function isBindingHole(el) {
+  return (
+    ts.isOmittedExpression(el) ||
+    (ts.isBindingElement(el) && el.name === undefined)
+  );
 }
 
 function addBindingNamesFromPattern(node, names) {
@@ -1763,7 +1789,7 @@ function collectVarHoistedRecursive(node, names) {
       }
     }
   }
-  ts.forEachChild(node, (child) => collectVarHoistedRecursive(child, names));
+  node.forEachChild((child) => collectVarHoistedRecursive(child, names));
 }
 
 /**
@@ -1782,7 +1808,7 @@ function gatherFunctionVarHoisted(fnNode) {
     }
   }
   if (fnNode.body) {
-    ts.forEachChild(fnNode.body, (child) =>
+    fnNode.body.forEachChild((child) =>
       collectVarHoistedRecursive(child, names),
     );
   }
@@ -1966,7 +1992,7 @@ function reactAliasesDeclaredBy(stmt, scope) {
       const arg = node.argumentExpression
         ? unwrapErased(node.argumentExpression)
         : null;
-      if (arg && ts.isStringLiteralLike(arg)) return arg.text;
+      if (arg && ts.isStringLiteralLikeNode(arg)) return arg.text;
     }
     return null;
   };
@@ -1975,10 +2001,10 @@ function reactAliasesDeclaredBy(stmt, scope) {
     const pn = el.propertyName;
     if (!pn) return el.name.text; // shorthand `{ useEffect }`
     if (ts.isIdentifier(pn)) return pn.text; // `{ useEffect: ue }`
-    if (ts.isStringLiteralLike(pn)) return pn.text; // `{ "useEffect": ue }`
+    if (ts.isStringLiteralLikeNode(pn)) return pn.text; // `{ "useEffect": ue }`
     if (ts.isComputedPropertyName(pn)) {
       const e = unwrapErased(pn.expression); // `{ [("useEffect")]: ue }`, `{ ["useEffect" as const]: ue }`
-      if (ts.isStringLiteralLike(e)) return e.text; // literal computed
+      if (ts.isStringLiteralLikeNode(e)) return e.text; // literal computed
     }
     return null; // computed NO-literal `{ [k]: ue }` → no resoluble → fail-closed
   };
@@ -2139,6 +2165,18 @@ function purgeNonImportReactAliases(context, stmt) {
  * exempt.
  */
 /**
+ * ¿`import type …` a nivel de CLÁUSULA? Se pregunta por `phaseModifier`, no por `isTypeOnly`: en TS 6
+ * `ImportClause.isTypeOnly` ya estaba deprecado, y en TS 7.1 NO es parte del tipo `ImportClause` — solo
+ * "funciona" porque el nodo remoto expone un getter genérico que lee el bit 24 de la fase codificada
+ * (type=1, defer=2, source=3). Ese getter dice `true` también para `import source x from "…"` (3 = bits
+ * 24+25) → el gate trataría un import de VALOR como type-only y NO seguiría el módulo (fail-open). Solo la
+ * fase `type` borra el import al compilar; `defer`/`source` siguen siendo imports de valor.
+ */
+function isTypeOnlyImportClause(importClause) {
+  return importClause.phaseModifier === ts.SyntaxKind.TypeKeyword;
+}
+
+/**
  * Añade a `names` los bindings RUNTIME de un import clause, SALTANDO los
  * type-only. CRÍTICO: un `import type { X }` o `import { type X }` se BORRA al
  * compilar — NO crea un binding en runtime, así que NO sombrea el global
@@ -2150,7 +2188,7 @@ function purgeNonImportReactAliases(context, stmt) {
  * beta.27 BLOCKER-1 (workflow: erased-shadow bypass).
  */
 function addRuntimeImportBindings(importClause, names) {
-  if (!importClause || importClause.isTypeOnly) return;
+  if (!importClause || isTypeOnlyImportClause(importClause)) return;
   if (importClause.name) names.add(importClause.name.text);
   const nb = importClause.namedBindings;
   if (!nb) return;
@@ -2282,7 +2320,7 @@ function gatherMutatedNamespaceRoots(sourceFile) {
           }
         }
       }
-      ts.forEachChild(node, collectMutatorAlias);
+      node.forEachChild(collectMutatorAlias);
     };
     collectMutatorAlias(sourceFile);
   }
@@ -2320,7 +2358,7 @@ function gatherMutatedNamespaceRoots(sourceFile) {
       const key = callee.argumentExpression
         ? unwrapErased(callee.argumentExpression)
         : null;
-      if (objs.length > 0 && key && ts.isStringLiteralLike(key)) {
+      if (objs.length > 0 && key && ts.isStringLiteralLikeNode(key)) {
         return [objs, key.text];
       }
     }
@@ -2361,7 +2399,7 @@ function gatherMutatedNamespaceRoots(sourceFile) {
         for (const cand of candidatesAt(node.arguments, 0)) addReceiverRoots(cand);
       }
     }
-    ts.forEachChild(node, visit);
+    node.forEachChild(visit);
   };
   visit(sourceFile);
   return roots;
@@ -2388,7 +2426,7 @@ function gatherReactNamespaceFamily(sourceFile) {
     }
     if (stmt.moduleSpecifier.text !== "react") continue;
     const clause = stmt.importClause;
-    if (!clause || clause.isTypeOnly) continue;
+    if (!clause || isTypeOnlyImportClause(clause)) continue;
     if (clause.name) family.add(clause.name.text); // import React (default)
     const nb = clause.namedBindings;
     if (nb && ts.isNamespaceImport(nb)) family.add(nb.name.text); // import * as React
@@ -2434,7 +2472,7 @@ function gatherReactNamespaceFamily(sourceFile) {
     // = x` (codex P2). Se compone con el match estructural contra el object/array literal de abajo.
     if (ts.isObjectBindingPattern(t) || ts.isArrayBindingPattern(t)) {
       for (const e of t.elements) {
-        if (!ts.isBindingElement(e)) continue;
+        if (!ts.isBindingElement(e) || isBindingHole(e)) continue;
         if (e.initializer) enrollBinding(e.name, e.initializer); // default de ESTE elemento
         if (
           ts.isObjectBindingPattern(e.name) ||
@@ -2535,7 +2573,7 @@ function gatherReactNamespaceFamily(sourceFile) {
         // ASSIGNMENT-alias: `A = React`, `[A] = [React]`, `({a:A} = {a:React})`. El target
         // member-path (`box.r = React`) NO se enrola (alias de miembro = data-flow, residual).
         enrollBinding(node.left, node.right);
-      } else if (ts.isParameter(node)) {
+      } else if (ts.isParameterDeclaration(node)) {
         if (ts.isIdentifier(node.name)) {
           // PARAM-default identifier: `function go(A = React) { A.useEffect = sync }`.
           if (
@@ -2552,7 +2590,7 @@ function gatherReactNamespaceFamily(sourceFile) {
           enrollBinding(node.name, node.initializer);
         }
       }
-      ts.forEachChild(node, visit);
+      node.forEachChild(visit);
     };
     visit(sourceFile);
   }
@@ -2603,10 +2641,10 @@ function structuralKeyTexts(keyNode) {
   if (!keyNode) return [];
   if (ts.isComputedPropertyName(keyNode)) {
     return valueTransparentLeaves(keyNode.expression)
-      .filter((l) => ts.isStringLiteralLike(l))
+      .filter((l) => ts.isStringLiteralLikeNode(l))
       .map((l) => l.text);
   }
-  return ts.isIdentifier(keyNode) || ts.isStringLiteralLike(keyNode)
+  return ts.isIdentifier(keyNode) || ts.isStringLiteralLikeNode(keyNode)
     ? [keyNode.text]
     : [];
 }
@@ -2630,7 +2668,7 @@ function collectStructuralAliases(target, init, context, resolve, emit, enrollRe
   // independientes del init.
   if (ts.isObjectBindingPattern(t) || ts.isArrayBindingPattern(t)) {
     for (const e of t.elements) {
-      if (!ts.isBindingElement(e)) continue;
+      if (!ts.isBindingElement(e) || isBindingHole(e)) continue;
       // OBJECT-REST `const { ...WA } = WebAssembly`: WA es un (shallow copy del) root → los miembros
       // peligrosos van con él (o faltan igual) → alias del partial-root (codex P2). Solo PARTIAL
       // (enrollRest): para un timer, `{ ...later } = setTimeout` da un objeto NO invocable (TypeError
@@ -3336,7 +3374,7 @@ function hoistNestedAssignmentAliases(stmt, context) {
       childShadow = new Set([...shadowed, ...newNames]);
       childCtx = descendCtx(ctx, newNames, null);
     }
-    ts.forEachChild(node, (c) => walk(c, childShadow, childCtx));
+    node.forEachChild((c) => walk(c, childShadow, childCtx));
   };
   walk(stmt, new Set(), context);
   return out;
@@ -3381,7 +3419,7 @@ function scopeAssignmentUnion(statements, context) {
     ) {
       cap++;
     }
-    ts.forEachChild(n, countAssignNodes);
+    n.forEachChild(countAssignNodes);
   };
   for (const s of statements) countAssignNodes(s);
   let acc = new Map();
@@ -3462,7 +3500,7 @@ function gatherReactImports(sourceFile, mutatedRoots) {
     if (!ts.isStringLiteral(stmt.moduleSpecifier)) continue;
     if (stmt.moduleSpecifier.text !== "react") continue;
     const clause = stmt.importClause;
-    if (!clause || clause.isTypeOnly) continue;
+    if (!clause || isTypeOnlyImportClause(clause)) continue;
     if (clause.name) namespaces.add(clause.name.text); // default import: React
     const nb = clause.namedBindings;
     if (!nb) continue;
@@ -3895,7 +3933,7 @@ function accessedMemberKeyComplete(node) {
  */
 function foldConstString(node) {
   node = unwrapErased(node);
-  if (ts.isStringLiteralLike(node)) return node.text;
+  if (ts.isStringLiteralLikeNode(node)) return node.text;
   // FRONTERA token-unidad-vs-ENSAMBLADO (ADR §141, eje del eval-sink). SOLO se resuelve
   // una key que sea un string-literal ÚNICO — `StringLiteral` o template SIN sustitución
   // (`` `constructor` ``); ambos son `isStringLiteralLike`. Los wrappers value-transparentes
@@ -4037,7 +4075,7 @@ function stableValueDeclarations(sourceFile, name) {
         // let/var, catch binding o destructuring: no hay un valor const demostrable.
         unstableBinding = true;
       }
-    } else if (ts.isParameter(node) && bindsName(node.name)) {
+    } else if (ts.isParameterDeclaration(node) && bindsName(node.name)) {
       unstableBinding = true;
     } else if (ts.isImportDeclaration(node)) {
       const imports = new Set();
@@ -4050,7 +4088,7 @@ function stableValueDeclarations(sourceFile, name) {
     ) {
       unstableBinding = true;
     }
-    ts.forEachChild(node, visit);
+    node.forEachChild(visit);
   };
   visit(sourceFile);
   // La prueba es intencionadamente más estrecha que un resolver de scopes: cualquier binding homónimo no
@@ -4104,7 +4142,7 @@ function valueProvablyNonNullish(expr, sourceFile) {
       ts.isObjectLiteralExpression(leaf) ||
       ts.isArrayLiteralExpression(leaf) ||
       ts.isNewExpression(leaf) ||
-      ts.isStringLiteralLike(leaf) ||
+      ts.isStringLiteralLikeNode(leaf) ||
       ts.isNumericLiteral(leaf) ||
       ts.isBigIntLiteral(leaf)
     ) {
@@ -4119,7 +4157,7 @@ function valueProvablyNonNullish(expr, sourceFile) {
 
 function valueProvablyIterable(expr, sourceFile) {
   return everyStableValue(expr, sourceFile, (leaf) => {
-    if (ts.isArrayLiteralExpression(leaf) || ts.isStringLiteralLike(leaf)) {
+    if (ts.isArrayLiteralExpression(leaf) || ts.isStringLiteralLikeNode(leaf)) {
       return true;
     }
     if (ts.isNewExpression(leaf)) {
@@ -4155,7 +4193,7 @@ function fallbackProtectsConsumer(fallback, consumer, result, sourceFile) {
   if (
     (ts.isVariableDeclaration(consumer) ||
       ts.isBindingElement(consumer) ||
-      ts.isParameter(consumer)) &&
+      ts.isParameterDeclaration(consumer)) &&
     consumer.initializer === result
   ) {
     if (ts.isObjectBindingPattern(consumer.name)) {
@@ -4191,10 +4229,11 @@ function isErasedOuterExpr(node) {
     ts.isParenthesizedExpression(node) ||
     ts.isNonNullExpression(node) ||
     ts.isAsExpression(node) ||
-    (typeof ts.isSatisfiesExpression === "function" &&
-      ts.isSatisfiesExpression(node)) ||
-    (typeof ts.isTypeAssertionExpression === "function" &&
-      ts.isTypeAssertionExpression(node))
+    ts.isSatisfiesExpression(node) ||
+    // `<T>x`. En TS 7.1 el guard se llama `isTypeAssertion` (antes `isTypeAssertionExpression`). SIN
+    // feature-detection: con el `typeof … === "function"` de antes, el rename apagaba en SILENCIO el unwrap
+    // de `<T>x` (fail-open). Si vuelve a cambiar, que reviente aquí.
+    ts.isTypeAssertion(node)
   );
 }
 
@@ -5032,8 +5071,8 @@ function ownObjectFromArrayLiteral(array) {
       !element || ts.isOmittedExpression(element)
         ? []
         : [
-            ts.factory.createPropertyAssignment(
-              ts.factory.createStringLiteral(String(index)),
+            synthPropertyAssignment(
+              synthStringLiteral(String(index)),
               element,
             ),
           ],
@@ -5308,7 +5347,7 @@ function descriptorOverlayProperties(descriptors) {
     if (ts.isPropertyAssignment(p)) {
       const vals = objectLiteralMemberValues(p.initializer, "value");
       out.push(
-        ts.factory.createPropertyAssignment(
+        synthPropertyAssignment(
           p.name,
           vals.length > 0
             ? syntheticValueUnion(vals)
@@ -5316,13 +5355,13 @@ function descriptorOverlayProperties(descriptors) {
         ),
       );
     } else if (ts.isShorthandPropertyAssignment(p)) {
-      out.push(ts.factory.createPropertyAssignment(p.name, p.name));
+      out.push(synthPropertyAssignment(p.name, p.name));
     } else if (ts.isSpreadAssignment(p)) {
       // Un spread/descriptor-map opaco podría definir cualquier key → el resolver lo marca blocked.
       out.push(ts.factory.createSpreadAssignment(p.expression));
     } else if (p.name) {
       out.push(
-        ts.factory.createPropertyAssignment(p.name, syntheticObject([])),
+        synthPropertyAssignment(p.name, syntheticObject([])),
       );
     }
   }
@@ -5436,8 +5475,8 @@ function objectDefinePropertyAlternatives(
         out.push(
           syntheticObject([
             ...target.properties,
-            ts.factory.createPropertyAssignment(
-              ts.factory.createStringLiteral(key),
+            synthPropertyAssignment(
+              synthStringLiteral(key),
               value,
             ),
           ]),
@@ -5530,8 +5569,8 @@ function objectFromEntriesAlternatives(call) {
           for (const key of keys) {
             next.push([
               ...properties,
-              ts.factory.createPropertyAssignment(
-                ts.factory.createStringLiteral(key),
+              synthPropertyAssignment(
+                synthStringLiteral(key),
                 elements[1],
               ),
             ]);
@@ -6211,7 +6250,7 @@ function literalCollectionKey(expr) {
   const leaves = valueTransparentLeaves(expr).map(unwrapErased);
   if (leaves.length !== 1) return null;
   const e = leaves[0];
-  if (ts.isStringLiteralLike(e)) return `string:${e.text}`;
+  if (ts.isStringLiteralLikeNode(e)) return `string:${e.text}`;
   if (ts.isBigIntLiteral(e)) {
     return `bigint:${String(BigInt(e.text.slice(0, -1).replace(/_/g, "")))}`;
   }
@@ -6528,7 +6567,7 @@ function arrayIteratorArrayAlternatives(
         out.push(
           syntheticArray(
             elements.map((_element, index) =>
-              ts.factory.createNumericLiteral(index),
+              synthNumericLiteral(index),
             ),
           ),
         );
@@ -6537,7 +6576,7 @@ function arrayIteratorArrayAlternatives(
           syntheticArray(
             elements.map((element, index) =>
               syntheticArray([
-                ts.factory.createNumericLiteral(index),
+                synthNumericLiteral(index),
                 element,
               ]),
             ),
@@ -6633,7 +6672,7 @@ function iteratorCarrierAlternatives(expr) {
             syntheticArray(
               elements.map((element, index) =>
                 syntheticArray([
-                  ts.factory.createNumericLiteral(index),
+                  synthNumericLiteral(index),
                   element,
                 ]),
               ),
@@ -6774,8 +6813,8 @@ function structuralObjectStaticAlternatives(call) {
         out.push(
           syntheticObject(
             [...keys].map((key) =>
-              ts.factory.createPropertyAssignment(
-                ts.factory.createStringLiteral(key),
+              synthPropertyAssignment(
+                synthStringLiteral(key),
                 union,
               ),
             ),
@@ -6913,7 +6952,7 @@ function objectLiteralAlternatives(expr, allowStructuralFallback = true) {
 // NO-foldable (ensamblaje/variable) → [] (indeterminada).
 function propNameCanonical(name) {
   if (!name) return [];
-  if (ts.isIdentifier(name) || ts.isStringLiteralLike(name)) return [name.text];
+  if (ts.isIdentifier(name) || ts.isStringLiteralLikeNode(name)) return [name.text];
   // Nombre-de-propiedad literal-numérico → MISMA función que use-side (canonicalNumericKey): NumericLiteral
   // Y BigIntLiteral (`({100n:X})` es un nombre válido, canoniza a "100" como use-side; Auditoría B R5 / U2.2,
   // cierra #3 def-side). PrefixUnary(±) NO puede ser nombre directo (syntax) → solo llega vía ComputedPropertyName.
@@ -7238,7 +7277,7 @@ function constructorReceiverIsProvablyNonFunction(receiver) {
       // imposible): array/string/template/number/bigint/regex/boolean → su
       // `.constructor` ES SIEMPRE el builtin heredado (Array/String/…).
       ts.isArrayLiteralExpression(leaf) ||
-      ts.isStringLiteralLike(leaf) ||
+      ts.isStringLiteralLikeNode(leaf) ||
       ts.isTemplateExpression(leaf) ||
       ts.isNumericLiteral(leaf) ||
       ts.isBigIntLiteral(leaf) ||
@@ -7264,7 +7303,7 @@ function objectLiteralCannotOverrideConstructor(objLit) {
     if (ts.isSpreadAssignment(prop)) return false; // `...x` puede traer constructor/__proto__
     const name = prop.name;
     if (!name || ts.isComputedPropertyName(name)) return false; // computed → podría ser "constructor"
-    if (ts.isIdentifier(name) || ts.isStringLiteralLike(name)) {
+    if (ts.isIdentifier(name) || ts.isStringLiteralLikeNode(name)) {
       if (name.text === "constructor" || name.text === "__proto__") return false;
     } else if (!ts.isNumericLiteral(name)) {
       return false; // forma de nombre desconocida → fail-closed
@@ -7523,9 +7562,9 @@ function isNonReferencePosition(node, declaredNames) {
   //    es una ref runtime al binding (`{ window }` ≡ `{ window: window }`).
   if (
     (ts.isPropertyAssignment(parent) ||
-      ts.isPropertySignature(parent) ||
+      ts.isPropertySignatureDeclaration(parent) ||
       ts.isMethodDeclaration(parent) ||
-      ts.isMethodSignature(parent) ||
+      ts.isMethodSignatureDeclaration(parent) ||
       ts.isGetAccessorDeclaration(parent) ||
       ts.isSetAccessorDeclaration(parent) ||
       ts.isEnumMember(parent)) &&
@@ -7541,7 +7580,7 @@ function isNonReferencePosition(node, declaredNames) {
   //    declaran un binding local (que puede shadow el global).
   if (
     (ts.isVariableDeclaration(parent) ||
-      ts.isParameter(parent) ||
+      ts.isParameterDeclaration(parent) ||
       ts.isBindingElement(parent) ||
       ts.isFunctionDeclaration(parent) ||
       ts.isFunctionExpression(parent) ||
@@ -7586,8 +7625,8 @@ function isNonReferencePosition(node, declaredNames) {
   if (
     ts.isComputedPropertyName(parent) &&
     parent.parent &&
-    (ts.isPropertySignature(parent.parent) ||
-      ts.isMethodSignature(parent.parent) ||
+    (ts.isPropertySignatureDeclaration(parent.parent) ||
+      ts.isMethodSignatureDeclaration(parent.parent) ||
       // get/set accessor SIGNATURE de interface/type-literal (sin cuerpo) — type-space
       // erased. El accessor de CLASE lleva cuerpo → no se exime (deepest re-hunt #173).
       ((ts.isGetAccessorDeclaration(parent.parent) ||
@@ -7612,15 +7651,9 @@ function isNonReferencePosition(node, declaredNames) {
 
   // 6d. Nombre de un import-attribute (`import x from "./y.json" with { type: "json" }`,
   //     o el viejo `assert { type: "json" }`): es metadata del loader/resolver, NO una
-  //     ref runtime al global. TS lo modela como ImportAttribute.name (AssertEntry.name
-  //     en versiones previas). deepest re-hunt #173 (exotic-syntax).
-  if (
-    ((typeof ts.isImportAttribute === "function" &&
-      ts.isImportAttribute(parent)) ||
-      (typeof ts.isAssertEntry === "function" && ts.isAssertEntry(parent))) &&
-    "name" in parent &&
-    parent.name === node
-  ) {
+  //     ref runtime al global. TS lo modela como ImportAttribute.name (también para la forma
+  //     `assert {}`; el alias AssertEntry ya no existe en TS 7.1). deepest re-hunt #173 (exotic-syntax).
+  if (ts.isImportAttribute(parent) && parent.name === node) {
     return true;
   }
 
@@ -7874,10 +7907,10 @@ function loadTsconfigPaths() {
   const tsconfigPath = resolve(repoRoot, "tsconfig.json");
   const text = readFileSync(tsconfigPath, "utf8");
   // tsconfig.json admite comentarios → usar el parser de tsc, no JSON.parse.
-  const parsed = ts.parseConfigFileTextToJson(tsconfigPath, text);
+  const parsed = parseJsonConfigText(tsconfigPath, text);
   if (parsed.error) {
     throw new Error(
-      `[server-safe-gate] tsconfig.json parse error: ${ts.flattenDiagnosticMessageText(parsed.error.messageText, "\n")}`,
+      `[server-safe-gate] tsconfig.json parse error: ${parsed.error}`,
     );
   }
   const paths = parsed.config?.compilerOptions?.paths;
@@ -8575,7 +8608,7 @@ function resolveImportPath(
 function isImportPurelyTypeOnly(importDecl) {
   const ic = importDecl.importClause;
   if (!ic) return false; // side-effect import
-  if (ic.isTypeOnly === true) return true;
+  if (isTypeOnlyImportClause(ic)) return true;
   if (ic.name) return false; // default import is runtime value
   const nb = ic.namedBindings;
   if (!nb) return false;
@@ -8585,7 +8618,7 @@ function isImportPurelyTypeOnly(importDecl) {
     // —AUNQUE todos los specifiers sean inline-type (`import { type A, type B } from "./m"`)—
     // se PRESERVA como side-effect import `import "./m"` → el módulo SE EJECUTA en SSR (sus
     // reads top-level de window crashean). Solo el CLAUSE-level `import type { … }`
-    // (ic.isTypeOnly, arriba) se borra entero. Así que cualquier named-imports → SEGUIRLO.
+    // (isTypeOnlyImportClause, arriba) se borra entero. Así que cualquier named-imports → SEGUIRLO.
     // codex P1: el chequeo inline-specifier (pre-verbatim) asumía elisión y colaba un módulo
     // sucio importado solo por su tipo = BYPASS cross-módulo.
     return false;
@@ -8745,11 +8778,9 @@ function checkFileWithImports(entryAbsPath, options = {}) {
   let cached = parseCache.get(entryAbsPath);
   if (!cached) {
     const content = readFile(entryAbsPath);
-    const sourceFile = ts.createSourceFile(
+    const sourceFile = parseSourceFile(
       relPath,
       content,
-      ts.ScriptTarget.Latest,
-      /* setParentNodes */ true,
       scriptKindForPath(relPath),
     );
     cached = { sourceFile, content };
@@ -8861,11 +8892,9 @@ function checkSourceFile(
 
   const sourceFile =
     preparsedSourceFile ??
-    ts.createSourceFile(
+    parseSourceFile(
       relPath,
       content,
-      ts.ScriptTarget.Latest,
-      /* setParentNodes */ true,
       scriptKindForPath(relPath),
     );
 
@@ -9027,7 +9056,7 @@ function checkSourceFile(
       !hasClientOnlyGuard(context)
     ) {
       const litLeaves = valueSurvivalLeaves(node.arguments[0]).filter((l) =>
-        ts.isStringLiteralLike(l),
+        ts.isStringLiteralLikeNode(l),
       );
       const builtinLeaf = litLeaves.find((l) => isNodeBuiltinSpecifier(l.text));
       if (builtinLeaf) {
@@ -9430,7 +9459,7 @@ function checkSourceFile(
         (callee.name.text === "glob" || callee.name.text === "globEager")
           ? callee.name.text
           : globKey &&
-              ts.isStringLiteralLike(globKey) &&
+              ts.isStringLiteralLikeNode(globKey) &&
               (globKey.text === "glob" || globKey.text === "globEager")
             ? globKey.text
             : null;
@@ -9461,7 +9490,7 @@ function checkSourceFile(
           if (!p.name || ts.isComputedPropertyName(p.name)) return false;
           const name = ts.isIdentifier(p.name)
             ? p.name.text
-            : ts.isStringLiteralLike(p.name)
+            : ts.isStringLiteralLikeNode(p.name)
               ? p.name.text
               : null;
           if (name === null) return false;
@@ -9801,7 +9830,7 @@ function checkSourceFile(
         }
       }
       const paramNodes = new Set(node.parameters);
-      ts.forEachChild(node, (child) => {
+      node.forEachChild((child) => {
         if (child === node.body) {
           visit(child, bodyCtx);
         } else if (child === node.name && ts.isComputedPropertyName(child)) {
@@ -9826,7 +9855,7 @@ function checkSourceFile(
           // sus DECORADORES corren en la DEFINICIÓN (scope externo, antes de que exista el
           // param) → un `m(@(window.x) window)` lee el GLOBAL aunque el param se llame
           // window. Decompón: decoradores→externo, default/tipo/nombre→param (codex P1).
-          ts.forEachChild(child, (pc) =>
+          child.forEachChild((pc) =>
             visit(
               pc,
               ts.isDecorator(pc)
@@ -9884,16 +9913,16 @@ function checkSourceFile(
               return { ...classCtx, scopePartialAliases: m };
             })()
           : classCtx;
-      ts.forEachChild(node, (child) => {
+      node.forEachChild((child) => {
         const isInstanceFieldInit =
           ts.isPropertyDeclaration(child) &&
           child.initializer &&
-          !(ts.getModifiers(child) ?? []).some(
+          !(child.getModifiers() ?? []).some(
             (mo) => mo.kind === ts.SyntaxKind.StaticKeyword,
           );
         if (isInstanceFieldInit) {
           // clave computada (`[c.x]`) = EAGER → classCtx; inicializador = DIFERIDO → deferredClassCtx.
-          ts.forEachChild(child, (part) =>
+          child.forEachChild((part) =>
             visit(
               part,
               part === child.initializer ? deferredClassCtx : classCtx,
@@ -9916,7 +9945,7 @@ function checkSourceFile(
     // y el `var` NO se hoista fuera de la clase (la rama de clase corta el leak).
     if (ts.isClassStaticBlockDeclaration(node) && node.body) {
       const preloaded = gatherBlockFunctionDeclarations(node.body);
-      ts.forEachChild(node.body, (child) =>
+      node.body.forEachChild((child) =>
         collectVarHoistedRecursive(child, preloaded),
       );
       visitOrderedStatements(node.body.statements, context, preloaded);
@@ -9960,7 +9989,7 @@ function checkSourceFile(
         // (`namespace N { var window = {x:1}; … window.x … }` → window es local).
         // extractPostStatementBindings salta `var`, así que se precargan aquí
         // (espejo de gatherFunctionVarHoisted para function bodies). codex P2.
-        ts.forEachChild(node.body, (child) =>
+        node.body.forEachChild((child) =>
           collectVarHoistedRecursive(child, preloaded),
         );
         visitOrderedStatements(node.body.statements, nsCtx, preloaded);
@@ -10210,7 +10239,7 @@ function checkSourceFile(
             ]),
           };
         }
-        ts.forEachChild(node, (child) => visit(child, bodyContext));
+        node.forEachChild((child) => visit(child, bodyContext));
         return;
       }
     }
@@ -10359,7 +10388,7 @@ function checkSourceFile(
             : baseCtx;
         // El body (.statement) hereda los guards; el resto (init/condition/
         // incrementor/expression) solo el scope del for-init, sin los guards.
-        ts.forEachChild(node, (child) =>
+        node.forEachChild((child) =>
           visit(child, child === node.statement ? bodyCtx : baseCtx),
         );
         return;
@@ -10594,7 +10623,7 @@ function checkSourceFile(
           cons &&
           (((ts.isVariableDeclaration(cons) ||
             ts.isBindingElement(cons) ||
-            ts.isParameter(cons)) &&
+            ts.isParameterDeclaration(cons)) &&
             cons.initializer === r &&
             (ts.isObjectBindingPattern(cons.name) ||
               ts.isArrayBindingPattern(cons.name))) ||
@@ -10709,7 +10738,7 @@ function checkSourceFile(
         (ts.isObjectBindingPattern(node) ||
           ts.isArrayBindingPattern(node)) &&
         (ts.isVariableDeclaration(node.parent) ||
-          ts.isParameter(node.parent))
+          ts.isParameterDeclaration(node.parent))
       ) {
         // VariableDeclaration `const { compile } = WebAssembly` o PARÁMETRO con DEFAULT
         // `function run({ compile } = WebAssembly)` — el default es el root destructurado (codex P2).
@@ -11244,7 +11273,7 @@ function checkSourceFile(
       }
       const isStringArg = stringArgCandidates.some((c) =>
         valueTransparentLeaves(c).some(
-          (a) => ts.isStringLiteralLike(a) || ts.isTemplateExpression(a),
+          (a) => ts.isStringLiteralLikeNode(a) || ts.isTemplateExpression(a),
         ),
       );
       if (timerName !== null && isStringArg) {
@@ -11347,7 +11376,7 @@ function checkSourceFile(
       return;
     }
 
-    ts.forEachChild(node, (child) => visit(child, context));
+    node.forEachChild((child) => visit(child, context));
   }
 
   /**
@@ -11674,7 +11703,7 @@ function allCommentRanges(sourceFile) {
  *      `tag.parent.parent === node`. `node.jsDoc` solo está en el host real,
  *      así que cada bloque se cuenta UNA vez sin filtro.
  *
- * @param {import("typescript").SourceFile} sourceFile
+ * @param {import("typescript/ast").SourceFile} sourceFile
  * @param {string} relPath
  * @returns {boolean} true si hay `@server-safe` en un statement top-level.
  * @throws {Error} si hay `@server-safe` en posición anidada (no soportada).
@@ -11751,7 +11780,7 @@ function detectServerSafeMarker(sourceFile, relPath) {
         }
       }
     }
-    ts.forEachChild(node, visit);
+    node.forEachChild(visit);
   };
   for (const stmt of sourceFile.statements) visit(stmt);
   // EOF-orphan (Auditoría B R6 / H5): TS adjunta un JSDoc TRAILING (tras el último statement) al
@@ -11915,11 +11944,9 @@ function detectMarkerRobust(sourceFile, content, relPath) {
   if (detectServerSafeMarker(sourceFile, relPath)) return true;
   const normalized = normalizeMarkerText(content);
   if (normalized === content) return false; // perf: 2º parse solo si cambió
-  const normSF = ts.createSourceFile(
+  const normSF = parseSourceFile(
     relPath,
     normalized,
-    ts.ScriptTarget.Latest,
-    /* setParentNodes */ true,
     scriptKindForPath(relPath),
   );
   return detectServerSafeMarker(normSF, relPath);
@@ -11934,26 +11961,43 @@ function markerNeedsHygiene(sourceFile, content, relPath) {
   if (detectServerSafeMarker(sourceFile, relPath)) return false; // el parse original ya lo ve → limpio
   const normalized = normalizeMarkerText(content);
   if (normalized === content) return false;
-  const normSF = ts.createSourceFile(
+  const normSF = parseSourceFile(
     relPath,
     normalized,
-    ts.ScriptTarget.Latest,
-    /* setParentNodes */ true,
     scriptKindForPath(relPath),
   );
   return detectServerSafeMarker(normSF, relPath);
 }
 
 /**
- * NEAR-MISS del marker (Auditoría B R5 / M1 + R13/R14): (a) `@server-safe` en comentario NO-JSDoc
- * (block de una estrella o `//`),
- * o (b) JSDoc doble-star cuyo token se convierte en `@server-safe` al retirar un code-point no-ASCII desconocido
- * que el normalizador aún no clasifica. En ambos TS no emite el tag y el fichero se SALTA silenciosamente.
- * Devuelve líneas para que el CLI falle loud; la rama (b) invierte el default de categorías Unicode futuras:
- * unknown cerca del marker = near-miss, nunca des-auditar en silencio.
+ * NEAR-MISS del marker (Auditoría B R5 / M1 + R13/R14; la rama (c) llega con TypeScript 7.1):
+ * (a) `@server-safe` en comentario NO-JSDoc (block de una estrella o `//`),
+ * (b) JSDoc doble-star cuyo token se convierte en `@server-safe` al retirar un code-point no-ASCII desconocido
+ * que el normalizador aún no clasifica, o (c) JSDoc doble-star con `@server-safe` en LÍNEA PROPIA que TS no
+ * emitió como tag (hoy: dentro de un bloque ``` o tras un ``` sin cerrar). En los tres TS no emite el tag y el
+ * fichero se SALTA silenciosamente. Devuelve líneas (la del inicio del comentario) para que el CLI falle loud;
+ * las ramas (b) y (c) invierten el default ante lo desconocido: un marker que el parser deja de ver = near-miss,
+ * nunca des-auditar en silencio.
  */
 export function markerNearMissLines(sourceFile) {
   const out = [];
+  // Rama (c) (TS 7.1): el parser JSDoc de 7.1 trata ``` como bloque de código que DURA entre líneas; un
+  // `@server-safe` en línea propia dentro (o tras un ``` sin cerrar, incluso en prosa: "Ejemplo: ```") NO se
+  // emite como tag → el fichero se saltaba sin auditar. TS 6.0.3 sí lo emitía: marcaba las 12 variantes de
+  // «marker y fence» de server-safe-gate.test.ts. La regla NO reimplementa la de los fences: compara el texto con
+  // los tags que TS SÍ emitió (sus posiciones), así que cualquier otra causa futura por la que el parser deje de
+  // emitir un marker en línea propia también cae aquí (fail-closed). Los markers reales emitidos no se tocan.
+  const emitted = [];
+  const collectEmitted = (node) => {
+    for (const block of node.jsDoc ?? []) {
+      for (const tag of block.tags ?? []) {
+        if (tag.tagName.text === "server-safe") emitted.push(tag.getStart(sourceFile));
+      }
+    }
+    node.forEachChild(collectEmitted);
+  };
+  for (const stmt of sourceFile.statements) collectEmitted(stmt);
+  collectEmitted(sourceFile.endOfFileToken);
   // R7-D: enumeración por AST (robusta a templates), no scanner crudo (se desincronizaba con `${...}` → un
   // single-star tras un template no disparaba el near-miss).
   for (const r of allCommentRanges(sourceFile)) {
@@ -11970,7 +12014,11 @@ export function markerNearMissLines(sourceFile) {
       c.startsWith("/**") &&
       !token.test(c) &&
       token.test(c.replace(/\P{ASCII}/gu, ""));
-    if (singleStar || unknownUnicodeInJSDoc) {
+    const lineStartNotEmitted =
+      c.startsWith("/**") &&
+      /^[\s*/]*@server-safe(?![\w-])/m.test(c) &&
+      !emitted.some((p) => p >= r.pos && p < r.end);
+    if (singleStar || unknownUnicodeInJSDoc || lineStartNotEmitted) {
       const { line } = sourceFile.getLineAndCharacterOfPosition(r.pos);
       out.push(line + 1);
     }
@@ -11979,11 +12027,9 @@ export function markerNearMissLines(sourceFile) {
 }
 
 export function isContentServerSafeMarked(content, relPath) {
-  const sourceFile = ts.createSourceFile(
+  const sourceFile = parseSourceFile(
     relPath,
     content,
-    ts.ScriptTarget.Latest,
-    /* setParentNodes */ true,
     scriptKindForPath(relPath),
   );
   return detectMarkerRobust(sourceFile, content, relPath);
@@ -12007,11 +12053,9 @@ if (isCliEntry) {
       const content = readFileSync(filePath, "utf8");
       const relRaw = relative(repoRoot, filePath);
       const relPath = relRaw.split(pathSep).join("/");
-      const sourceFile = ts.createSourceFile(
+      const sourceFile = parseSourceFile(
         relPath,
         content,
-        ts.ScriptTarget.Latest,
-        /* setParentNodes */ true,
         scriptKindForPath(relPath),
       );
       cached = { sourceFile, content };
@@ -12044,7 +12088,7 @@ if (isCliEntry) {
         allViolations.push({
           rule: "server-safe-marker",
           file: relPath,
-          detail: `near-miss no parseable de \`@server-safe\` en la línea${plural ? "s" : ""} ${nmLines.join(", ")} — comentario no-JSDoc (\`//\` o bloque de una estrella) o token JSDoc corrompido por un carácter Unicode desconocido; TypeScript no emite el tag y este fichero se saltaría SIN auditar. Usa exactamente \`/** @server-safe */\` o quita el token si no era un marker. M1/R13/R14.`,
+          detail: `near-miss no parseable de \`@server-safe\` en la línea${plural ? "s" : ""} ${nmLines.join(", ")} — comentario no-JSDoc (\`//\` o bloque de una estrella), token JSDoc corrompido por un carácter Unicode desconocido, o marker en línea propia dentro de un bloque de código \`\`\` del JSDoc o tras un \`\`\` sin cerrar (TypeScript 7.1 trata \`\`\` como bloque de código que dura entre líneas, también en prosa); TypeScript no emite el tag y este fichero se saltaría SIN auditar. Usa exactamente \`/** @server-safe */\` en su propia línea, fuera de cualquier bloque \`\`\`, o quita el token si no era un marker. M1/R13/R14.`,
         });
       }
     }

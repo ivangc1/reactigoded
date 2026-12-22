@@ -4,7 +4,7 @@
  * el CLI no necesita types. Mantener en sync manualmente con el script.
  */
 
-import type ts from "typescript";
+import type { SourceFile } from "typescript/ast";
 
 export interface ServerSafeGateViolation {
   /** Path relativo al repoRoot del archivo analizado. */
@@ -54,7 +54,7 @@ export interface ServerSafeGateViolation {
 export declare function checkSourceFile(
   content: string,
   relPath: string,
-  preparsedSourceFile?: ts.SourceFile,
+  preparsedSourceFile?: SourceFile,
 ): ServerSafeGateViolation[];
 
 /**
@@ -96,14 +96,14 @@ export interface ModuleReference {
 }
 
 export declare function extractModuleReferences(
-  sourceFile: ts.SourceFile,
+  sourceFile: SourceFile,
 ): ModuleReference[];
 
 export interface CheckFileWithImportsOptions {
   tsconfigPaths?: Array<{ prefix: string; targetPrefix: string }>;
   readFile?: (absPath: string) => string;
   fileExists?: (absPath: string) => boolean;
-  parseCache?: Map<string, { sourceFile: ts.SourceFile; content: string }>;
+  parseCache?: Map<string, { sourceFile: SourceFile; content: string }>;
   visited?: Set<string>;
   /** Solo uso interno (recursión). No setear desde el caller. */
   chain?: string[];
@@ -213,10 +213,13 @@ export declare function isContentServerSafeMarked(
 export declare function discoverServerSafeSourceFiles(root?: string): string[];
 
 /**
- * NEAR-MISS del marker (M1/R14): líneas donde `@server-safe` aparece en un comentario NO-JSDoc (`//` o bloque
- * de una estrella) → TS no lo reconoce como tag → el fichero se salta sin auditar. Vacío si no hay near-miss.
+ * NEAR-MISS del marker (M1/R13/R14): líneas (inicio del comentario) donde `@server-safe` aparece en un
+ * comentario NO-JSDoc (`//` o bloque de una estrella), en un JSDoc cuyo token corrompe un carácter Unicode
+ * desconocido, o en línea propia de un JSDoc sin que TypeScript lo emita como tag (hoy: dentro de un bloque
+ * ``` o tras un ``` sin cerrar) → el fichero se saltaría sin auditar. El CLI solo lo consulta en ficheros NO
+ * marcados. Vacío si no hay near-miss.
  */
-export declare function markerNearMissLines(sourceFile: ts.SourceFile): number[];
+export declare function markerNearMissLines(sourceFile: SourceFile): number[];
 
 /**
  * Helpers de path cross-OS (drive letter Windows + UNC). Trabajan en forma
