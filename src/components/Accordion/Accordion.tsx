@@ -104,7 +104,10 @@ function AccordionSingle({
     [open, collapsible, setOpen],
   );
 
-  const ctx = useMemo(() => ({ isOpen, toggle, baseId }), [isOpen, toggle, baseId]);
+  const ctx = useMemo(
+    () => ({ isOpen, collapsible, toggle, baseId }),
+    [isOpen, collapsible, toggle, baseId],
+  );
 
   return (
     <AccordionContext.Provider value={ctx}>
@@ -143,7 +146,10 @@ function AccordionMultiple({
     [open, setOpen],
   );
 
-  const ctx = useMemo(() => ({ isOpen, toggle, baseId }), [isOpen, toggle, baseId]);
+  const ctx = useMemo(
+    () => ({ isOpen, collapsible: true, toggle, baseId }),
+    [isOpen, toggle, baseId],
+  );
 
   return (
     <AccordionContext.Provider value={ctx}>

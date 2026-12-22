@@ -82,6 +82,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **La referencia CSS del `Menu` citaba `.ig-menu-open`, `.ig-menu-right` y `.ig-menu-up`**,
   retiradas en la beta.24. Para dar estilo según el estado o el sitio, usa `data-state`, `data-side`
   y `data-align` en `.ig-menu-content`.
+- **`onOpenChange` de `AccordionHeader` avisaba de un cierre que no ocurría.** En `single` sin
+  `collapsible`, pulsar la cabecera abierta llamaba a `onOpenChange(false)` con el panel abierto.
+  Ahora solo se llama cuando el item cambia o, en modo controlado, cuando se pide el cambio.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

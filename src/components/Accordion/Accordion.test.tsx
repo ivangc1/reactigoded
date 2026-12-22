@@ -7,6 +7,7 @@ import {
   AccordionItem,
   AccordionHeader,
   AccordionContent,
+  type AccordionProps,
 } from "./index";
 // B-04 (RC1): useAccordion + useAccordionItem retirados del barrel.
 // Tests acceden vía path interno directo.
@@ -239,6 +240,71 @@ describe("Accordion", () => {
       .querySelectorAll(".ig-accordion-item");
     expect(items[0]).not.toHaveClass("ig-accordion-item-open");
     expect(items[1]).toHaveClass("ig-accordion-item-open");
+  });
+});
+
+describe("AccordionHeader: onOpenChange", () => {
+  const boton = (name: string) => screen.getByRole("button", { name });
+
+  function conAvisos(
+    props: AccordionProps,
+    onOpenChange: (item: string, open: boolean) => void,
+  ) {
+    return (
+      <Accordion {...props}>
+        {["A", "B"].map((v) => (
+          <AccordionItem key={v} value={v}>
+            <AccordionHeader
+              onOpenChange={(open) => {
+                onOpenChange(v, open);
+              }}
+            >
+              {v}
+            </AccordionHeader>
+            <AccordionContent>{`Contenido ${v}`}</AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
+    );
+  }
+
+  it("single sin collapsible: pulsar la cabecera abierta no avisa, porque no cambia nada", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(conAvisos({ defaultValue: "A" }, onOpenChange));
+    await user.click(boton("A"));
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    await user.click(boton("B"));
+    await user.click(boton("B"));
+    expect(onOpenChange.mock.calls).toEqual([["B", true]]);
+  });
+
+  it("controlado: avisa del cambio que se pide, aunque el padre lo rechace", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    const onValueChange = vi.fn();
+    render(conAvisos({ value: "A", onValueChange }, onOpenChange));
+    await user.click(boton("A"));
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    await user.click(boton("B"));
+    expect(onValueChange.mock.calls).toEqual([["B"]]);
+    expect(onOpenChange.mock.calls).toEqual([["B", true]]);
+    expect(boton("B")).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it.each<[string, AccordionProps]>([
+    ["single con collapsible", { collapsible: true, defaultValue: "A" }],
+    ["multiple", { type: "multiple", defaultValue: ["A"] }],
+  ])("%s: al cerrar avisa con false", async (_, props) => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(conAvisos(props, onOpenChange));
+    await user.click(boton("A"));
+    expect(onOpenChange.mock.calls).toEqual([["A", false]]);
+    expect(boton("A")).toHaveAttribute("aria-expanded", "false");
   });
 });
 

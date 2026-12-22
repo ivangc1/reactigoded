@@ -8,7 +8,7 @@ import {
   type Ref,
 } from "react";
 import { cn } from "@/utils/cn";
-import { useAccordionItem } from "./AccordionContext";
+import { useAccordion, useAccordionItem } from "./AccordionContext";
 
 export interface AccordionHeaderProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onClick"> {
@@ -18,7 +18,10 @@ export interface AccordionHeaderProps
   hideIcon?: boolean | undefined;
   /** Reemplaza el icono por defecto (▼). */
   icon?: ReactNode | undefined;
-  /** Callback al togglear (además del toggle interno). */
+  /**
+   * Callback al abrir o cerrar el item desde esta cabecera (además del toggle
+   * interno). Si el item no se puede cerrar, pulsarla no lo llama.
+   */
   onOpenChange?: ((open: boolean) => void) | undefined;
   ref?: Ref<HTMLButtonElement> | undefined;
 }
@@ -43,7 +46,9 @@ export function AccordionHeader({
   ref,
   ...rest
 }: AccordionHeaderProps) {
+  const { collapsible } = useAccordion();
   const { open, toggle, headerId, contentId } = useAccordionItem();
+  const locked = open && !collapsible;
   const internalRef = useRef<HTMLButtonElement | null>(null);
 
   const setRef = (node: HTMLButtonElement | null) => {
@@ -53,6 +58,7 @@ export function AccordionHeader({
   };
 
   const handleClick = () => {
+    if (locked) return;
     toggle();
     onOpenChange?.(!open);
   };

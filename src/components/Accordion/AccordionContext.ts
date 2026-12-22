@@ -5,6 +5,8 @@ import { createContext, useContext } from "react";
 export interface AccordionContextValue {
   /** Devuelve si el item con ese `value` está abierto. */
   isOpen: (value: string) => boolean;
+  /** Si un item abierto se cierra al pulsarlo: en `multiple`, siempre. */
+  collapsible: boolean;
   /** Alterna el item con ese `value` respetando el modo (single/multiple). */
   toggle: (value: string) => void;
   /** Prefijo único para generar `id` de header/content por item. */
@@ -16,8 +18,8 @@ export const AccordionContext = createContext<AccordionContextValue | null>(
 );
 
 /**
- * Hook que expone el contexto de un `<Accordion>` (isOpen, toggle, baseId).
- * Lo usan internamente `AccordionItem`, `AccordionHeader` y
+ * Hook que expone el contexto de un `<Accordion>` (isOpen, collapsible,
+ * toggle, baseId). Lo usan internamente `AccordionItem`, `AccordionHeader` y
  * `AccordionContent`. También útil para consumers que quieran inspeccionar
  * el estado del accordion (por ejemplo, mostrar "X de Y items abiertos").
  *
