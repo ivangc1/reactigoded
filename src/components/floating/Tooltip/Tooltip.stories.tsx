@@ -25,7 +25,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Tooltip flotante con `@floating-ui/react`: posiciona el contenedor con `autoUpdate` + middlewares `flip` / `offset` / `shift`, monta en `<FloatingPortal>` y orquesta apertura por hover/focus + dismiss (Esc, outside click) vía `useInteractions`. Para a11y siempre inyecta `aria-describedby` apuntando a un `<span role=\"tooltip\">` sr-only adyacente al trigger — la descripción queda accesible al SR incluso antes de abrir el portal visual.",
+          "Tooltip flotante con `@floating-ui/react`: posiciona el contenedor con `autoUpdate` + middlewares `flip` / `offset` / `shift`, monta en `<FloatingPortal>` y orquesta apertura por hover/focus + dismiss (Esc) vía `useInteractions`. El puntero puede pasar del trigger a la burbuja sin que se cierre, y con el foco del teclado en el trigger sigue abierta aunque el puntero se vaya (WCAG 1.4.13); su contenido va `inert`. Para a11y siempre inyecta `aria-describedby` apuntando a un `<span role=\"tooltip\">` sr-only adyacente al trigger — la descripción queda accesible al SR incluso antes de abrir el portal visual.",
       },
     },
   },
@@ -389,9 +389,10 @@ export const TooltipDentroDeModal: Story = {
       "Esta acción no se puede deshacer",
     );
 
-    // (4) Escape cierra el tooltip (cascade dismiss del FloatingTree
-    //     todavía deja el Dialog abierto — Escape sobre tooltip solo
-    //     cierra el tooltip).
+    // (4) Escape cierra el tooltip. Que el Dialog siga abierto no se puede
+    //     ver aquí: este Escape es sintético y nunca dispara la petición de
+    //     cierre del <dialog>. Lo comprueba, con teclado real,
+    //     floating/primitives/useLayerDismiss.trusted.test.tsx.
     await userEvent.keyboard("{Escape}");
     await expect(dialogEl.querySelector(".ig-tooltip")).toBeNull();
   },

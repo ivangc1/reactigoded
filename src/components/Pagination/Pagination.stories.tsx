@@ -10,7 +10,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "`<nav>` paginador con botones Anterior/Siguiente y elipsis automáticas. La página activa lleva `aria-current=\"page\"`.",
+          "`<nav>` paginador con botones Anterior/Siguiente y elipsis automáticas. La página activa lleva `aria-current=\"page\"`. En los extremos, si Anterior o Siguiente se deshabilita con el foco puesto, el foco pasa a la página actual.",
       },
     },
   },

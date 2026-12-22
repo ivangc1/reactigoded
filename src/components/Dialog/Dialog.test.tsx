@@ -718,3 +718,111 @@ describe("Dialog subcomponents", () => {
     );
   });
 });
+
+// El nombre accesible del diálogo es el TÍTULO, no la cabecera entera: el
+// `<DialogClose />` de la cabecera (aria-label "Cerrar") no puede acabar en
+// el nombre del diálogo ("Confirmar acción Cerrar").
+describe("nombre accesible del Dialog: el título de DialogHeader, sin sus controles", () => {
+  it("texto suelto + DialogClose (composición del README): nombre = el texto", () => {
+    render(
+      <Dialog defaultOpen>
+        <DialogContent>
+          <DialogHeader>
+            Confirmar acción <DialogClose />
+          </DialogHeader>
+          <DialogBody>¿Seguro?</DialogBody>
+        </DialogContent>
+      </Dialog>,
+    );
+    expect(screen.getByRole("dialog", { name: "Confirmar acción" })).toBeInTheDocument();
+    // El botón conserva su propio nombre.
+    expect(screen.getByRole("button", { name: "Cerrar" })).toBeInTheDocument();
+  });
+
+  it("<h2> + DialogClose (composición de las stories): nombre = el h2", () => {
+    render(
+      <Dialog defaultOpen>
+        <DialogContent>
+          <DialogHeader>
+            <h2>Confirmar acción</h2>
+            <DialogClose />
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>,
+    );
+    const dialog = screen.getByRole("dialog", { name: "Confirmar acción" });
+    const titulo = screen.getByRole("heading", { name: "Confirmar acción" });
+    expect(dialog).toHaveAttribute("aria-labelledby", titulo.id);
+  });
+
+  it("<h2 id> del consumer: se respeta su id", () => {
+    render(
+      <Dialog defaultOpen>
+        <DialogContent>
+          <DialogHeader>
+            <h2 id="titulo-propio">Ajustes</h2>
+            <DialogClose />
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>,
+    );
+    expect(screen.getByRole("dialog", { name: "Ajustes" })).toHaveAttribute(
+      "aria-labelledby",
+      "titulo-propio",
+    );
+  });
+
+  it("texto con interpolación + elemento no interactivo: un solo nombre, sin el botón", () => {
+    const talla = "lg";
+    render(
+      <Dialog defaultOpen>
+        <DialogContent>
+          <DialogHeader>
+            Tamaño: {talla} <strong>(beta)</strong>
+            <DialogClose />
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>,
+    );
+    expect(screen.getByRole("dialog", { name: "Tamaño: lg (beta)" })).toBeInTheDocument();
+  });
+
+  it("cabecera sin controles: la cabecera entera nombra el diálogo, sin cambiar su DOM", () => {
+    render(
+      <Dialog defaultOpen>
+        <DialogContent>
+          <DialogHeader data-testid="cabecera">Aviso</DialogHeader>
+        </DialogContent>
+      </Dialog>,
+    );
+    const cabecera = screen.getByTestId("cabecera");
+    expect(screen.getByRole("dialog", { name: "Aviso" })).toHaveAttribute(
+      "aria-labelledby",
+      cabecera.id,
+    );
+    expect(cabecera.children).toHaveLength(0);
+  });
+
+  it("cabecera solo con componentes: cae a la cabecera entera y avisa en desarrollo", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    function Titulo() {
+      return <span>Título propio</span>;
+    }
+    render(
+      <Dialog defaultOpen>
+        <DialogContent>
+          <DialogHeader data-testid="cabecera">
+            <Titulo />
+            <DialogClose />
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>,
+    );
+    expect(screen.getByRole("dialog")).toHaveAttribute(
+      "aria-labelledby",
+      screen.getByTestId("cabecera").id,
+    );
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("<DialogHeader>"));
+    warn.mockRestore();
+  });
+});

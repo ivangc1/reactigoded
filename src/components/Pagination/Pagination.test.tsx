@@ -346,6 +346,60 @@ describe("Pagination — uncontrolled state sync (B-18)", () => {
   });
 });
 
+// Que el foco no se pierda al pulsar, con teclado y puntero reales, está en
+// `Pagination.trusted.test.tsx`: happy-dom lo deja en el botón deshabilitado.
+describe("Pagination — foco cuando se deshabilita «Anterior» o «Siguiente»", () => {
+  const boton = (name: string) => screen.getByRole("button", { name });
+
+  it("controlled: pasa a la página actual cuando llega, aunque sea más tarde", () => {
+    const { rerender } = render(
+      <Pagination page={2} totalPages={3} onPageChange={() => undefined} />,
+    );
+    boton("Siguiente").focus();
+    fireEvent.click(boton("Siguiente"));
+    expect(boton("Siguiente")).toHaveFocus();
+    rerender(
+      <Pagination page={3} totalPages={3} onPageChange={() => undefined} />,
+    );
+    expect(boton("Página 3")).toHaveFocus();
+  });
+
+  it("no lo mueve si lo tiene otro elemento", () => {
+    function Harness() {
+      const [page, setPage] = useState(1);
+      return (
+        <>
+          <button
+            onClick={() => {
+              setPage(3);
+            }}
+          >
+            ir al final
+          </button>
+          <Pagination page={page} totalPages={3} onPageChange={setPage} />
+        </>
+      );
+    }
+    render(<Harness />);
+    boton("ir al final").focus();
+    fireEvent.click(boton("ir al final"));
+    expect(boton("Siguiente")).toBeDisabled();
+    expect(boton("ir al final")).toHaveFocus();
+  });
+
+  it("no lo mueve de «Siguiente» si el que se deshabilita es «Anterior»", () => {
+    const { rerender } = render(
+      <Pagination page={2} totalPages={3} onPageChange={() => undefined} />,
+    );
+    boton("Siguiente").focus();
+    rerender(
+      <Pagination page={1} totalPages={3} onPageChange={() => undefined} />,
+    );
+    expect(boton("Anterior")).toBeDisabled();
+    expect(boton("Siguiente")).toHaveFocus();
+  });
+});
+
 // Codex P2 post-audit sobre PR #19: defaultPage fuera de rango se
 // almacenaba raw en state interno y solo se clampaba en render. Si
 // totalPages aumentaba después, la UI saltaba al defaultPage stale.

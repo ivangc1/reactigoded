@@ -114,6 +114,23 @@ jobs:
         # por el workaround WSL.
         run: npm run test:unit:ci
 
+      - name: Install Playwright Chromium (tests de entrada de confianza)
+        # El proyecto Vitest `trusted` corre en Chromium real, en las cuatro
+        # celdas: el foco, el teclado y el `<dialog>` nativo son de la
+        # plataforma, y por eso se prueban en ubuntu y en windows. Las
+        # dependencias del sistema (`--with-deps`) solo hacen falta en Linux;
+        # en Windows `--with-deps` lanzaría el instalador del Media Feature
+        # Pack, que Chromium headless no necesita.
+        run: npx playwright install ${{ runner.os == 'Linux' && '--with-deps' || '' }} chromium
+
+      - name: Tests de entrada de confianza (teclado y puntero reales, Chromium)
+        # `*.trusted.test.tsx`: teclas y puntero por CDP (`isTrusted`), que
+        # disparan el comportamiento nativo que ni happy-dom ni los `play()`
+        # de las stories pueden ver (p. ej. la petición de cierre de un
+        # `<dialog>` modal con Escape). Canario en
+        # src/__tests__/trusted-input.trusted.test.tsx.
+        run: npm run test:trusted
+
       - name: Contrast guard (WCAG + OKLCH + ΔE)
         run: npm run test:contrast
 

@@ -71,7 +71,8 @@ export function DialogContent({
   onClose: consumerOnClose,
   ...rest
 }: DialogContentProps) {
-  const { open, setOpen, contentId, headerId } = useDialogContextRequired();
+  const { open, setOpen, contentId, headerId, titleIds } =
+    useDialogContextRequired();
   const innerRef = useRef<HTMLDialogElement>(null);
 
   // H-02 (RC1 gate review): drag-out parity tracking. Sin este ref,
@@ -154,7 +155,11 @@ export function DialogContent({
         loading && "ig-dialog-loading",
         className,
       )}
-      aria-labelledby={ariaLabelledByFromConsumer ?? headerId ?? undefined}
+      // Nombre accesible: el del consumer; si no, el título que separa
+      // DialogHeader de sus controles; si no, la cabecera entera.
+      aria-labelledby={
+        ariaLabelledByFromConsumer ?? titleIds ?? headerId ?? undefined
+      }
       aria-busy={loading || undefined}
       onClose={(e) => {
         // Codex P2 #86: chainear el onClose del consumer (analytics,

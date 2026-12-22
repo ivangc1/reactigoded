@@ -12,14 +12,18 @@ export interface ToastOptions {
   variant?: ToastVariant | undefined;
   /**
    * Tiempo en ms hasta auto-dismiss. `0` desactiva el auto-dismiss (queda
-   * hasta que se cierre manualmente). Por defecto `5000`.
+   * hasta que se cierre manualmente). Por defecto `5000`. No corre mientras
+   * el puntero está sobre un toast o el foco está dentro.
    */
   duration?: number | undefined;
   /** Override del icono del toast. `false` lo oculta. */
   icon?: ReactNode | false | undefined;
   /** Si el toast muestra botón "×". Por defecto `true`. */
   dismissible?: boolean | undefined;
-  /** Callback al cerrar (manual o auto). */
+  /**
+   * Callback al cerrar (manual, auto o por `maxToasts`). Corre con el toast ya
+   * fuera de la cola, así que puede lanzar otro.
+   */
   onDismiss?: (() => void) | undefined;
 }
 

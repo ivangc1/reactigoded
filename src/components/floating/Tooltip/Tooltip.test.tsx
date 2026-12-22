@@ -437,12 +437,15 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
     // spec HTML garantiza que en browsers reales (Chrome 102+, Firefox
     // 112+, Safari 15.5+) los descendants de un elemento inert no son
     // focuseables vía Tab ni programáticamente con .focus().
-    // Codex P1 follow-up: el portal flotante TAMBIÉN lleva inert.
-    // Tooltip es decoración visual por diseño (no interactivo). Si
-    // text es ReactNode con `<button>`/`<a>`, los descendants del
+    // Codex P1 follow-up: el contenido del portal flotante TAMBIÉN va
+    // inerte. Tooltip es decoración visual por diseño (no interactivo).
+    // Si text es ReactNode con `<button>`/`<a>`, los descendants del
     // portal serían tab targets visibles que rompen el flujo de
     // teclado del documento. Mismo razonamiento que el SR-only span.
-    it("portal flotante también lleva inert al abrirse (codex P1 follow-up)", async () => {
+    // El `inert` va en un span propio y no en la burbuja, que tiene que
+    // recibir el puntero (WCAG 1.4.13): con entrada real, en
+    // `Tooltip.trusted.test.tsx`.
+    it("portal flotante: el contenido va inerte; la burbuja, no (codex P1 follow-up)", async () => {
       const user = userEvent.setup();
       render(
         <Tooltip
@@ -456,10 +459,12 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
       await user.hover(screen.getByRole("button", { name: "x" }));
       const portal = document.querySelector(".ig-tooltip-place-top");
       expect(portal).not.toBeNull();
-      expect(portal?.hasAttribute("inert")).toBe(true);
+      expect(portal?.hasAttribute("inert")).toBe(false);
       // El button trap existe en el portal pero está neutralizado.
+      const contenido = portal?.querySelector(":scope > [inert]");
+      expect(contenido).not.toBeNull();
       expect(
-        portal?.querySelector('[data-testid="trap-en-portal"]'),
+        contenido?.querySelector('[data-testid="trap-en-portal"]'),
       ).not.toBeNull();
     });
 

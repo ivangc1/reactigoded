@@ -7899,10 +7899,10 @@ ESTRUCTURA (React, RC1 — D-01 / M-05 / B-03):
 
 emite (Slot pattern, sin wrapper):
   <button aria-describedby="...">×</button>
-  <span id="..." role="tooltip" class="ig-sr-only" inert>Eliminar</span>
+  <span id="..." role="tooltip" class="ig-sr-only">Eliminar</span>
   <!-- en portal cuando isOpen -->
-  <span class="ig-tooltip ig-tooltip-place-top ig-tooltip-brand" inert>
-    Eliminar
+  <span class="ig-tooltip ig-tooltip-place-top ig-tooltip-brand">
+    <span inert style="display: contents">Eliminar</span>
   </span>
 
 NOTA — breaking RC1: pre-RC1 el Tooltip envolvía todo en un
@@ -7942,7 +7942,6 @@ transform-origin por dirección, se usan estas clases.
   white-space: nowrap;
   border-radius: var(--ig-tooltip-radius);
   z-index: var(--ig-z-tooltip);
-  pointer-events: none;
   /* Suavizado de aparición. Floating UI no inyecta animation; el
      tooltip aparece/desaparece junto al mount/unmount del portal. */
   animation: ig-tooltip-fade-in var(--ig-transition-fast) ease-out;

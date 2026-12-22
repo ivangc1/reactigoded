@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
@@ -120,18 +121,43 @@ export const AbreHaciaArriba: Story = {
 };
 
 export const ItemActivo: Story = {
-  render: (args) => (
-    <div style={{ minHeight: 240 }}>
-      <Menu {...args}>
-        <MenuTrigger>Ordenar ▼</MenuTrigger>
-        <MenuContent>
-          <MenuItem>Más reciente</MenuItem>
-          <MenuItem active>Más antiguo</MenuItem>
-          <MenuItem>Alfabético</MenuItem>
-        </MenuContent>
-      </Menu>
-    </div>
-  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`active` marca la opción elegida de un grupo excluyente (aquí, el orden). Con `active` definido el item es `role=\"menuitemradio\"` con `aria-checked`, y el lector anuncia cuál está marcada: pásalo a todas las opciones del grupo, `true` a la elegida y `false` al resto. Sin `active`, el item es un `menuitem` de acción.",
+      },
+    },
+  },
+  render: (args) => {
+    function Demo() {
+      const opciones = ["Más reciente", "Más antiguo", "Alfabético"] as const;
+      const [orden, setOrden] = useState<(typeof opciones)[number]>("Más antiguo");
+      return (
+        <Menu {...args}>
+          <MenuTrigger>Ordenar ▼</MenuTrigger>
+          <MenuContent>
+            {opciones.map((opcion) => (
+              <MenuItem
+                key={opcion}
+                active={orden === opcion}
+                onClick={() => {
+                  setOrden(opcion);
+                }}
+              >
+                {opcion}
+              </MenuItem>
+            ))}
+          </MenuContent>
+        </Menu>
+      );
+    }
+    return (
+      <div style={{ minHeight: 240 }}>
+        <Demo />
+      </div>
+    );
+  },
 };
 
 export const Interaction: Story = {

@@ -244,7 +244,7 @@ Estados se manejan en el `<input type="checkbox">` nativo (`checked`, `disabled`
 | Wrapper | `.ig-menu` |
 | Trigger | `.ig-menu-trigger` (sobre `<button>`) |
 | Menu | `.ig-menu-content` (`role="menu"`) |
-| Item | `.ig-menu-item` (`role="menuitem"`) · `.ig-menu-item-active` · `.ig-menu-item-danger` |
+| Item | `.ig-menu-item` (`role="menuitem"`) · `.ig-menu-item-active` (opción elegida: `role="menuitemradio"` + `aria-checked="true"`) · `.ig-menu-item-danger` |
 | Slots | `.ig-menu-label` · `.ig-menu-separator` |
 | Estado | `.ig-menu-open` (en wrapper) |
 | Posición | `.ig-menu-right` · `.ig-menu-up` |
@@ -255,7 +255,7 @@ Estados se manejan en el `<input type="checkbox">` nativo (`checked`, `disabled`
   <div class="ig-menu-content" role="menu">
     <div class="ig-menu-label">Cuenta</div>
     <button class="ig-menu-item" role="menuitem">Perfil</button>
-    <button class="ig-menu-item ig-menu-item-active" role="menuitem">Ajustes</button>
+    <button class="ig-menu-item ig-menu-item-active" role="menuitemradio" aria-checked="true">Ajustes</button>
     <hr class="ig-menu-separator" />
     <button class="ig-menu-item ig-menu-item-danger" role="menuitem">Cerrar sesión</button>
   </div>
@@ -704,14 +704,14 @@ tema vive en `data-theme="light|dark"` aplicado a `<html>`.
 | Slots | `.ig-toast-icon` · `.ig-toast-content` · `.ig-toast-title` · `.ig-toast-message` · `.ig-toast-close` |
 
 ```html
-<div class="ig-toast-container ig-toast-bottom-right" role="region" aria-label="Notificaciones">
-  <div class="ig-toast ig-toast-success" role="status">
+<div class="ig-toast-container ig-toast-bottom-right">
+  <div class="ig-toast ig-toast-success" role="status" aria-live="polite">
     <span class="ig-toast-icon" aria-hidden="true">✓</span>
     <div class="ig-toast-content">
-      <strong class="ig-toast-title">Guardado</strong>
-      <p class="ig-toast-message">Cambios persistidos.</p>
+      <div class="ig-toast-title">Guardado</div>
+      <div class="ig-toast-message">Cambios persistidos.</div>
     </div>
-    <button class="ig-toast-close" aria-label="Cerrar">×</button>
+    <button type="button" class="ig-toast-close" aria-label="Cerrar">×</button>
   </div>
 </div>
 ```
@@ -722,18 +722,22 @@ tema vive en `data-theme="light|dark"` aplicado a `<html>`.
 
 | Categoría | Clases |
 |---|---|
-| Wrapper | `.ig-tooltip` |
-| Placement | `.ig-tooltip-place-{top,right,bottom,left}` |
+| Burbuja | `.ig-tooltip` (en un portal, solo mientras está abierta) |
+| Placement | `.ig-tooltip-place-{top,right,bottom,left}`, también con `-start` y `-end` |
 | Variants | `.ig-tooltip-{brand,secondary,success,warning,danger,info}` |
-| Atributo | `data-tooltip="..."` (el texto va aquí, lo lee el `::before` CSS) |
-| SR | `<span class="ig-sr-only" role="tooltip">…</span>` para lectores de pantalla |
+| Atributo | `data-tooltip-content="..."` en la burbuja, si `text` es un string |
+| Contenido | `<span inert style="display: contents">` dentro de la burbuja: ni foco ni puntero |
+| SR | `<span class="ig-sr-only" role="tooltip">…</span>`, siempre en el DOM, para lectores de pantalla |
 
 > **Migración pre-1.0.0**: las clases pasaron de `ig-tooltip-{placement}` y `ig-tooltip-{variant}` a prefijos únicos `ig-tooltip-place-*` y `ig-tooltip-*` para evitar colisión semántica.
 
 ```html
-<span class="ig-tooltip ig-tooltip-place-top ig-tooltip-brand" data-tooltip="Eliminar">
-  <button aria-describedby="tt-1" aria-label="Eliminar">×</button>
-  <span id="tt-1" role="tooltip" class="ig-sr-only">Eliminar</span>
+<button aria-describedby="tt-1" aria-label="Eliminar">×</button>
+<span id="tt-1" role="tooltip" class="ig-sr-only">Eliminar</span>
+
+<!-- En el portal, mientras está abierta -->
+<span class="ig-tooltip ig-tooltip-place-top ig-tooltip-brand" data-tooltip-content="Eliminar">
+  <span inert style="display: contents">Eliminar</span>
 </span>
 ```
 
@@ -752,9 +756,11 @@ El DS expone strings user-facing (a11y labels y texto visible mínimo) con **def
 | `Alert` | "Cerrar" | `closeLabel` |
 | `Chip` | "Eliminar" | `removeLabel` |
 | `DialogClose` | "Cerrar" | `aria-label` (HTML estándar) |
-| `Pagination` | "Anterior" / "Siguiente" | `prevLabel`, `nextLabel` |
+| `Pagination` | "Anterior" / "Siguiente" | `prevLabel`, `nextLabel`; si son un icono, `prevAriaLabel` y `nextAriaLabel` |
+| `Pagination` (por página) | "Página N" | `getPageLabel` |
 | `Progress` | "Cargando" / "X por ciento completado" | `loadingLabel`, `formatLabel` |
-| `Stepper` | "Progreso" | `aria-label` (HTML estándar) |
+| `Stepper` (grupo) | "Progreso" | `aria-label` (HTML estándar) |
+| `Stepper` (por paso, modo interactivo) | "Paso N" / "Paso N: etiqueta", con ", completado" en los anteriores al activo | `getStepLabel` |
 | `Toast` | "Cerrar" | `closeLabel` |
 | `Avatar` (status) | "en línea" / "sin conexión" / "ocupado" / "ausente" | `statusLabel` |
 | `SkeletonContainer` | "Cargando contenido…" | `label` |
@@ -766,8 +772,9 @@ El DS expone strings user-facing (a11y labels y texto visible mínimo) con **def
 Usa tu sistema i18n (react-intl, lingui, i18next, etc.) y pasa los strings traducidos como props:
 
 ```tsx
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Pagination } from "@igoded/reactigoded";
+import { Alert, Pagination } from "reactigoded";
 
 function MyAlert() {
   const { t } = useTranslation();
@@ -776,13 +783,15 @@ function MyAlert() {
 
 function MyPager() {
   const { t } = useTranslation();
+  const [page, setPage] = useState(1);
   return (
     <Pagination
-      page={1}
+      page={page}
+      onPageChange={setPage}
       totalPages={10}
       prevLabel={t("pagination.prev")}
       nextLabel={t("pagination.next")}
-      onChange={() => {}}
+      getPageLabel={(p) => t("pagination.page", { page: p })}
     />
   );
 }

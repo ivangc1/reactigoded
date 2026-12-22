@@ -42,7 +42,7 @@ return (
 return (
   <>
     {child}
-    <span id="..." role="tooltip" className="ig-sr-only" inert>{text}</span>
+    <span id="..." role="tooltip" className="ig-sr-only">{text}</span>
     <FloatingNode id={nodeId}>
       {isOpen && <FloatingPortal>...</FloatingPortal>}
     </FloatingNode>

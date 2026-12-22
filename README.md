@@ -80,8 +80,8 @@ bundle.
 
 Razón: `@floating-ui/react` ocupa ~17 KB gz; bundlearla duplicaba
 la dep si el consumer ya la tenía vía Radix/Headless UI/otra DS.
-Externalizarla mantiene el bundle ESM de reactigoded en ~16 KB gz
-(budget 20 KB con headroom para crecimiento, D9 beta.24).
+Externalizarla mantiene el bundle ESM de reactigoded en ~20 KB gz
+(presupuesto en CI: 25 KB, D9).
 
 ### ⚠ Riesgo pre-1.0 — qué pasa cuando FUI publique 0.28
 
@@ -522,7 +522,11 @@ en [`docs/decisions/D11-hooks-disposition.md`](docs/decisions/D11-hooks-disposit
 
 - `Dialog` / `AlertDialog` usan `<dialog>` HTML nativo (focus trap,
   ESC, top-layer y `aria-modal` automáticos). `AlertDialog` aplica
-  `role="alertdialog"` + `closeOnBackdrop=false` por defecto (D8).
+  `role="alertdialog"` + `closeOnBackdrop=false` por defecto (D8). Su
+  nombre accesible es el título de `DialogHeader` (el `<h2>` o el texto),
+  sin el `DialogClose` ni otros controles de la cabecera; el de
+  `AlertDialog` se describe además con su `AlertDialogBody`
+  (`aria-describedby`).
 - `Tooltip` inyecta `aria-describedby` en el child y un `<span role="tooltip">`
   sr-only para lectores de pantalla.
 
@@ -608,8 +612,33 @@ npm run test:unit        # vitest happy-dom (suite completa)
 npm run test:unit:ci     # como test:unit, con isolate=true + pool=forks (CI estricto)
 npm run test:contrast    # CSS estático: pares bg/color + geometría OKLCH
 npm run test:storybook   # vitest browser Chromium + axe-a11y (DOM real)
-npm run verify           # lint + typecheck + test:unit + test:contrast + build + test:storybook + verify:size
+npm run test:trusted     # vitest browser Chromium con teclado y puntero reales (*.trusted.test.tsx)
+npm run verify           # lint + typecheck + test:unit + test:trusted + test:contrast + build + test:storybook + verify:size
 ```
+
+**`test:trusted` — tests con entrada de confianza.** Los `play()` de las
+stories y la suite unit usan `@testing-library/user-event`, que despacha
+eventos sintéticos (`isTrusted === false`): los listeners de JS los ven,
+pero el navegador no ejecuta su acción nativa. Un Escape sintético no cierra
+un `<dialog>` modal, un Tab sintético no mueve el foco y un `hover` sintético
+no pasa por el hit-testing del puntero. Cuando lo que se prueba depende de
+eso (capas que se cierran con Escape, adónde va el foco, si un flotante se
+puede recorrer con el puntero), el test va en un fichero
+`*.trusted.test.tsx` junto al componente:
+
+- se monta con `render` de `@testing-library/react` y se maneja con
+  `userEvent` de `vitest/browser` (`keyboard("{Escape}")`, `tab()`,
+  `click()`, `hover()`), que con el provider de Playwright pulsa teclas y
+  mueve el puntero por CDP: el comportamiento es el del navegador;
+- corre en Chromium headless con el CSS del DS cargado
+  (`src/test/setup.trusted.ts`) y la misma política de consola que la suite
+  unit (`src/test/setup.ts`); el proyecto `unit` excluye estos ficheros;
+- `src/__tests__/trusted-input.trusted.test.tsx` es el canario: falla si la
+  entrada deja de ser de confianza.
+
+Necesita el Chromium de Playwright (`npx playwright install chromium`, el
+mismo que `test:storybook`). En CI corre en las cuatro celdas de la matriz
+(ubuntu y windows).
 
 **`test:contrast` vs `test:storybook`** — son guardrails complementarios,
 no redundantes. `test:contrast` parsea `igoded-components.css` con postcss

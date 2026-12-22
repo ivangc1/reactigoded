@@ -7,15 +7,23 @@ versionado [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
-Sin cambios de API en runtime. El único cambio visible para el consumer es de tipos: los subpaths
-CSS declaran `types` (ver «Añadido»). El paquete publica 174 ficheros: los 173 de `rc.3` más el stub
-`dist/styles/css-side-effect.d.ts`. En el resto de `dist` solo cambia la forma: los `.d.ts` los emite
-ahora `tsc` (129 de 129 semánticamente idénticos a los de `rc.3`) e `index.js` sale del Rolldown del
-lockfile refrescado (−104 B, −43 B gzip). En el árbol de desarrollo, `typescript@7.1.2` es el único
-TypeScript.
+Un solo cambio de API en runtime, aditivo: la prop `getStepLabel` de `Stepper`. Otros cambios
+visibles para el consumer: los subpaths CSS declaran `types` (ver «Añadido»), correcciones de
+accesibilidad de teclado, foco y nombres accesibles, algunas con cambio del contrato ARIA o DOM,
+marcado en su entrada, y una en la cola de toasts (ver «Corregido»). El paquete publica 173
+ficheros, tantos como `rc.3`: entra el stub `dist/styles/css-side-effect.d.ts` y sale un `.d.ts`
+interno que no se podía importar (ver «Eliminado»). Fuera de esa prop, de esas correcciones y de su
+documentación, en `dist` solo cambia la forma: los `.d.ts` los emite ahora `tsc` (129 de 129
+semánticamente idénticos a los de `rc.3`) e `index.js` sale del Rolldown del lockfile refrescado
+(−104 B, −43 B gzip). En el árbol de desarrollo, `typescript@7.1.2` es el único TypeScript.
 
 ### Añadido
 
+- **`getStepLabel` en `Stepper`**: localiza el nombre accesible de los pasos interactivos, como
+  `getPageLabel` en `Pagination` y `getStarLabel` en `Rating`. Recibe el número de paso (1-based) y
+  un objeto `{ label, completed, current }`, y sustituye el nombre entero; `label` es el texto de
+  la etiqueta visible (`undefined` sin `labeled` o si no tiene texto). Sin la prop, el nombre es el
+  de por defecto, en español. Hasta ahora ese «Paso N» no se podía traducir.
 - **Tipos para los subpaths CSS.** Los 9 `exports` CSS (las 8 entradas `reactigoded/styles/*.css` y
   el wildcard `state/*.css`) pasan de string a `{ "types": "./dist/styles/css-side-effect.d.ts",
   "default": <el mismo .css> }`. El stub es un solo fichero sin bindings (`export {}`) que escribe el
@@ -41,7 +49,7 @@ TypeScript.
   - `docs/known-issues.md` (`A-CSS-01`) cierra la decisión que lo aplazaba a 1.1.0, y el README
     sustituye la nota de `declare module "*.css"` por la explicación de los tipos CSS.
 - **Gate `test:pack-files`**: lista congelada de lo que publica `npm pack`
-  (`scripts/pack-files.json`, 174 rutas, chunks con hash normalizados). Con `tsc` como emisor, la
+  (`scripts/pack-files.json`, 173 rutas, chunks con hash normalizados). Con `tsc` como emisor, la
   lista negra de `clean-internal-dist` es lo único que deja fuera los `.d.ts` internos; este gate
   falla si se cuela uno, si falta uno público o si se publica un fragmento CSS generado obsoleto.
   Corre al final de `verify:unit` y en CI; regenerarla es un acto deliberado (`--seed`).
@@ -153,6 +161,99 @@ TypeScript.
 
 ### Corregido
 
+**Accesibilidad** (cada caso tiene un test con teclado o puntero reales en Chromium,
+`*.trusted.test.tsx`, o en la suite unit cuando basta):
+
+- **Escape dentro de un `Dialog` cerraba también el diálogo.** Con un `Menu` abierto o un `Tooltip`
+  visible dentro de un `Dialog` o un `AlertDialog`, un solo Escape cerraba la capa flotante y el
+  diálogo a la vez: Floating UI cerraba la capa sin cancelar la tecla, y el navegador ejecutaba
+  además la petición de cierre del `<dialog>`. Ahora cada Escape cierra solo la capa de arriba (el
+  menú devuelve el foco a su botón; el tooltip se oculta y el foco no se mueve) y el siguiente
+  cierra el diálogo, con o sin `FloatingTreeRoot` y también con `closeOnEsc={false}` (ahí el
+  diálogo sigue sin cerrarse con Escape). Lo hace una primitiva interna que comparten todas las
+  capas flotantes del DS, así que los `Popover`/`Combobox` futuros lo heredan. Para quien escuche
+  `keydown` por su cuenta: el Escape que cierra una capa llega ya cancelado
+  (`defaultPrevented === true`) a los listeners que corren después de Floating UI (los de
+  `window`). Sin cambios de API ni de DOM.
+- **El nombre accesible de `Dialog` y `AlertDialog` incluía los controles de la cabecera.** El
+  `aria-labelledby` del `<dialog>` apuntaba al `DialogHeader` entero, así que con
+  `<DialogClose />` dentro el lector anunciaba «Confirmar acción Cerrar». Ahora apunta al título:
+  si la cabecera tiene controles (`DialogClose`, botones, `Tooltip` u otros componentes), a sus
+  hijos directos `h1`–`h6` o, si no hay, a su texto suelto y sus elementos HTML no interactivos;
+  si no tiene controles, a la cabecera como hasta ahora. Las dos composiciones documentadas
+  (`<DialogHeader>Título <DialogClose /></DialogHeader>` y `<h2>` + `<DialogClose />`) quedan
+  bien sin tocar nada; un `aria-labelledby` propio en `DialogContent` sigue ganando. Si la
+  cabecera solo tiene componentes, se mantiene la cabecera entera y un aviso de desarrollo pide
+  el título como texto o en un `<h2>`.
+  **Contrato DOM/ARIA:** en una cabecera con controles, el texto suelto pasa a ir dentro de un
+  `<span>` con `id` (sin clase; en el flex de la cabecera ocupa el mismo hueco), un `h1`–`h6`
+  sin `id` recibe uno generado, y el `aria-labelledby` del `<dialog>` apunta a esos elementos
+  en lugar de al `div.ig-dialog-header`. Afecta a quien seleccione el texto de la cabecera por
+  CSS como hijo directo o lea `aria-labelledby` esperando el id de la cabecera.
+- **`AlertDialog` no tenía descripción accesible.** El patrón APG de `alertdialog` pide
+  `aria-describedby` al elemento con el mensaje; sin él, el lector anunciaba el título al abrir
+  pero no el mensaje. `AlertDialogContent` lo apunta ahora al primer `AlertDialogBody` hijo
+  directo (le da un `id` si no trae uno); un `aria-describedby` propio gana. `Dialog` no cambia:
+  su cuerpo puede ser un formulario entero, y el patrón lo deja opcional.
+  **Contrato DOM/ARIA:** el `<dialog role="alertdialog">` gana `aria-describedby` y su
+  `AlertDialogBody` un `id` generado cuando no tenía.
+- **`MenuItem active` solo se veía.** `active` («la opción elegida»: un orden, una vista) era una
+  clase de color; el lector anunciaba un `menuitem` más. Ahora un `MenuItem` con `active` definido
+  es `role="menuitemradio"` con `aria-checked` (`true` o `false`), el rol que el patrón APG de
+  menú da a una opción de un grupo excluyente. Para que el grupo se entienda, pasa `active` a todas
+  sus opciones (`active={orden === "asc"}`); un item sin `active` sigue siendo un `menuitem` de
+  acción. Se descartó `aria-current`: ARIA lo reserva para el elemento actual de un conjunto
+  (página, paso) y no como sustituto de un estado de selección.
+  **Contrato ARIA:** un `MenuItem` con `active={true}` o `active={false}` cambia de
+  `role="menuitem"` a `role="menuitemradio"` y gana `aria-checked`. Afecta a tests y selectores
+  que busquen esos items por rol (`getByRole("menuitem", …)` → `getByRole("menuitemradio", …)`) o
+  por `[role="menuitem"]`. La clase `.ig-menu-item-active` no cambia.
+- **Los pasos interactivos de `Stepper` no decían su etiqueta ni si estaban completados.** El
+  `aria-label="Paso N"` del botón de cada paso pisaba el ✓ y dejaba fuera la etiqueta visible: el
+  lector decía «Paso 1» donde se lee «✓ Datos». Ahora el nombre es «Paso 1: Datos, completado»: la
+  etiqueta entra cuando se ve (`labeled`; si es un nodo, su texto) y «, completado» marca los
+  pasos anteriores al activo, que sigue llevando `aria-current="step"`. El modo presentacional
+  (sin `onActiveChange` en controlled) no cambia. Para otros idiomas, `getStepLabel` (ver
+  «Añadido»).
+  **Contrato ARIA:** cambia el `aria-label` de los pasos interactivos (`"Paso 2"` →
+  `"Paso 2: Pago, completado"`). Afecta a quien los busque por nombre exacto en tests o
+  automatizaciones (`getByRole("button", { name: "Paso 2" })`).
+- **Los toasts de `ToastProvider` se cerraban mientras se leían, y al cerrarse perdían el foco.** La
+  cuenta atrás corría aunque el puntero estuviera sobre el toast o el foco dentro (WCAG 2.2.1), y al
+  desaparecer el toast enfocado el foco caía en `<body>`: con teclado había que empezar otra vez
+  (WCAG 2.4.3). Ahora el puntero sobre un toast, o el foco dentro, pausa las cuentas atrás de toda la
+  cola; al salir, cada una sigue con lo que le quedaba, y un toast lanzado durante la pausa empieza a
+  contar cuando acaba. Al cerrar el toast que tenía el foco (con «Cerrar», `dismiss`, `dismissAll` o
+  por `maxToasts`), el foco pasa al «Cerrar» del toast vecino si se va con teclado; si no lo hay, o
+  si se cierra con el puntero, vuelve al elemento que lo tenía antes de entrar en los toasts. Si al
+  cerrar ya se lo ha llevado otro (`onDismiss`, un diálogo que se abre), se respeta. Sin cambios de
+  API ni de DOM.
+- **`Pagination` perdía el foco al llegar a la primera o a la última página.** «Anterior» y
+  «Siguiente» se deshabilitan en los extremos, y el que se acababa de pulsar soltaba el foco en
+  `<body>`: el siguiente Tab empezaba por el principio de la página (WCAG 2.4.3). Ahora, si el botón
+  que se deshabilita tiene el foco, el foco pasa al de la página actual. Siguen siendo botones
+  `disabled` nativos: sin cambios de API ni de DOM.
+- **La burbuja de `Tooltip` desaparecía al llevar el puntero a ella.** Quien usa zoom tiene que mover
+  el puntero para leerla entera (WCAG 1.4.13), y se cerraba al salir del botón. Ahora el puntero
+  puede ir del botón a la burbuja y quedarse en ella. También se cerraba al pasar el puntero y
+  quitarlo aunque el botón tuviera el foco del teclado; ahora sigue abierta hasta que el foco se va.
+  Escape la cierra como antes. Mientras está abierta, la burbuja ya no deja pasar los clics a lo que
+  tapa.
+  **Contrato DOM:** el contenido de `.ig-tooltip` va dentro de un
+  `<span inert style="display: contents">`, y la burbuja pierde su `inert` y su `tabindex="-1"`; ni
+  una ni otro reciben el foco. Afecta a quien busque la burbuja por su texto (`getByText` devuelve el
+  `<span>` de dentro; la burbuja es `.ig-tooltip`, y `[data-tooltip-content]` si el texto es un
+  string) y al CSS con `.ig-tooltip > …`.
+
+**Otros**
+
+- **Un `toast()` lanzado desde `onDismiss` no se veía, o agotaba la pila.** El provider llamaba a
+  `onDismiss` antes de guardar la cola nueva: al cerrar a mano, por tiempo o con `dismissAll`, el
+  toast lanzado ahí se perdía, y si el cierre venía de `maxToasts`, la llamada se repetía hasta el
+  `RangeError`. Ahora `onDismiss` corre con la cola ya actualizada. Sin cambios de API.
+
+**Tooling y release**
+
 - **`check-emitted-classes` pasaba en vacío en Windows.** Comparaba rutas del compilador (`/`)
   con `join(root, "src")` (`\`): 0 ficheros escaneados, «0 clases», exit 0 — también en el leg
   `windows-latest` de CI. Ahora compara rutas normalizadas (348 clases + 1 custom-prop en 138
@@ -195,6 +296,9 @@ TypeScript.
   `questionToken`). Sus resultados siguen congelados abajo (`1.0.0-rc.1` §`exactOptionalPropertyTypes`,
   `1.0.0-beta.26` §EOPT); para re-ejecutarlas, `git show 8dc07b5:scripts/eopt-classify.mjs` con
   `typescript@6.0.3`.
+- **`menuSelectors.ts`, de `Menu`.** Tenía el selector con el que `MenuTrigger` y `MenuItem` buscaban
+  los ítems navegables. Desde que `Menu` usa Floating UI (`1.0.0-beta.23`) no lo importaba nadie, y
+  el paquete seguía publicando su `.d.ts`, que `exports` no deja importar.
 
 ### Interno (tooling; `dist` no cambia)
 
@@ -237,6 +341,14 @@ TypeScript.
   (cualquier `vitest run`, `storybook build` o `storybook dev` fuera de CI,
   si falta) y nunca lo reescribe. Dice 10.6.11 a propósito: es la primera
   versión que lo escribió aquí, no la instalada, y no se edita a mano.
+- **Tests con entrada de confianza: proyecto Vitest `trusted`** (`npm run test:trusted`,
+  ficheros `*.trusted.test.tsx`). Monta los componentes en Chromium y los maneja con `userEvent`
+  de `vitest/browser`, que pulsa teclas y mueve el puntero por CDP (`isTrusted === true`): así se
+  prueba el comportamiento nativo que los `play()` y happy-dom no ven, como la petición de cierre
+  de un `<dialog>` modal con Escape. Un canario lo garantiza: Escape de confianza cierra un
+  `<dialog>` abierto con `showModal()` y el de `@testing-library/user-event` (el de
+  `storybook/test`) no. Va en `verify:unit` tras `test:unit:ci` y en las cuatro celdas de la
+  matriz de CI (ubuntu y windows), que ahora instalan el Chromium de Playwright.
 
 ## [1.0.0-rc.3] — 2026-08-03 · **el camino de release, ejecutado entero**
 

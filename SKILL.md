@@ -189,15 +189,18 @@ colorido lo aplican las clases `ig-btn-*`, `ig-sidebar-item`, etc.
 
 `npm run verify` ejecuta en orden:
 
-1. `lint` (Oxlint type-aware con jsx-a11y)
+1. `lint` (Oxlint type-aware con jsx-a11y) y `test:lint-probes`
 2. `typecheck`
-3. `test:unit` (vitest happy-dom)
-4. `test:contrast` (script CSS)
-5. `build`
+3. `test:unit:ci` (vitest happy-dom) y `test:trusted` (Chromium con teclado y
+   puntero reales)
+4. `test:contrast` y el resto de scripts sobre el CSS y el código
+5. `build` y los gates de lo que se publica: `.d.ts`, nombres y clases
+   públicas, consumidores TypeScript y lista de ficheros
 6. `test:storybook` (vitest + chromium + axe-core)
 7. `verify:size` (size-limit)
 
-Cada uno es un guardrail diferente. Romper cualquiera bloquea publish.
+La lista exacta está en `package.json` (`verify:unit`). Cada uno es un guardrail
+diferente. Romper cualquiera bloquea publish.
 
 ### Scope real de `test:contrast`
 

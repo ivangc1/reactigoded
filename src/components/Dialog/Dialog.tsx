@@ -155,6 +155,10 @@ export function Dialog({
   const setHeaderIdStable = useCallback((id: string | null) => {
     setHeaderId(id);
   }, []);
+  const [titleIds, setTitleIds] = useState<string | null>(null);
+  const setTitleIdsStable = useCallback((ids: string | null) => {
+    setTitleIds(ids);
+  }, []);
 
   const ctx = useMemo<DialogContextValue>(
     () => ({
@@ -163,8 +167,18 @@ export function Dialog({
       contentId,
       headerId,
       setHeaderId: setHeaderIdStable,
+      titleIds,
+      setTitleIds: setTitleIdsStable,
     }),
-    [openValue, setOpen, contentId, headerId, setHeaderIdStable],
+    [
+      openValue,
+      setOpen,
+      contentId,
+      headerId,
+      setHeaderIdStable,
+      titleIds,
+      setTitleIdsStable,
+    ],
   );
 
   return <DialogContext.Provider value={ctx}>{children}</DialogContext.Provider>;

@@ -28,9 +28,11 @@ Si no, defaults ES permanentes. El cambio, si llega, es additive (los overrides 
 | Alert | `"Cerrar"` (botón close) | `closeLabel` | ✅ OK |
 | Chip | `"Eliminar"` (botón remove) | `removeLabel` | ✅ OK |
 | DialogClose | `"Cerrar"` (aria-label) | `aria-label` (HTML std) | ✅ OK |
-| Pagination | `"Anterior"` / `"Siguiente"` | `prevLabel`, `nextLabel` | ✅ OK |
+| Pagination | `"Anterior"` / `"Siguiente"` | `prevLabel`, `nextLabel` (con un icono, `prevAriaLabel` y `nextAriaLabel`) | ✅ OK |
+| Pagination (por página) | `"Página N"` | `getPageLabel` | ✅ OK |
 | Progress | `"Cargando"` / formato `"X por ciento completado"` | `loadingLabel`, `formatLabel` | ✅ OK |
-| Stepper | `"Progreso"` (aria-label grupo) | `aria-label` (HTML std, prop renombrada internamente a `ariaLabelOverride`) | ✅ OK |
+| Stepper (grupo) | `"Progreso"` | `aria-label` (HTML std, prop renombrada internamente a `ariaLabelOverride`) | ✅ OK |
+| Stepper (por paso, modo interactive) | `"Paso N"`, `"Paso N: etiqueta"`, con `", completado"` en los anteriores al activo | `getStepLabel` | ✅ OK (2026-12-21) |
 | Toast | `"Cerrar"` (botón close) | `closeLabel` | ✅ OK |
 | Avatar (status) | `"en línea"` / `"sin conexión"` / `"ocupado"` / `"ausente"` | `statusLabel` | ✅ OK |
 | SkeletonContainer | `"Cargando contenido…"` | `label` | ✅ OK |
@@ -46,7 +48,7 @@ Si no, defaults ES permanentes. El cambio, si llega, es additive (los overrides 
    ```ts
    // i18n: ES default deliberado (D12). Override: closeLabel.
    ```
-3. **Tabla actualizada en `docs/CSSAPI.mdx`** (sección "i18n y a11y strings") con las 11 filas + nota apuntando a D12.
+3. **Tabla actualizada en `docs/CSSAPI.mdx`** (sección "i18n y a11y strings") con las filas de este inventario + nota apuntando a D12.
 4. **Mención en el prompt de gate review futuro**: "defaults ES (D12) son deliberados, NO reportar como i18n pendiente".
 
 ## Cierra / corrige

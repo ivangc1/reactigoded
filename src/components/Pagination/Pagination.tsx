@@ -3,6 +3,7 @@
 import { useEffect, useRef, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { cn } from "@/utils/cn";
 import { useControllableState } from "@/hooks/useControllableState";
+import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { useLandmarkRegistry } from "@/utils/useLandmarkRegistry";
 
 export type PaginationVariant =
@@ -106,6 +107,11 @@ function buildPages(
  * Renderiza un `<nav>` con `aria-label`, botón "anterior", páginas (con
  * elipsis cuando hay muchas) y botón "siguiente". La página activa lleva
  * `aria-current="page"`. Cada página tiene `aria-label="Página N"`.
+ *
+ * **Foco en los extremos** (WCAG 2.4.3): en la primera y en la última página,
+ * «Anterior» o «Siguiente» queda `disabled`. Si es el botón que tenía el foco
+ * (el que se acaba de pulsar), el foco pasa al de la página actual en vez de
+ * perderse en `<body>`.
  *
  * Soporta **controlled** (`page` + `onPageChange`) y **uncontrolled**
  * (`defaultPage`, opcional `onPageChange` para reaccionar). Idéntico
@@ -224,6 +230,21 @@ export function Pagination({
   const canPrev = safeCurrent > 1;
   const canNext = safeCurrent < safeTotal;
 
+  // El navegador le quita el foco al botón que pasa a `disabled`, pero no en el
+  // acto: aquí todavía se sabe que lo tenía.
+  const prevRef = useRef<HTMLButtonElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  const currentRef = useRef<HTMLButtonElement>(null);
+  useIsoLayoutEffect(() => {
+    const focused = document.activeElement;
+    if (
+      (!canPrev && focused === prevRef.current) ||
+      (!canNext && focused === nextRef.current)
+    ) {
+      currentRef.current?.focus();
+    }
+  }, [canPrev, canNext]);
+
   const goTo = (next: number) => {
     if (next === safeCurrent) return;
     setPage(next);
@@ -241,6 +262,7 @@ export function Pagination({
       )}
     >
       <button
+        ref={prevRef}
         type="button"
         className="ig-pagination-item ig-pagination-prev"
         disabled={!canPrev}
@@ -267,6 +289,7 @@ export function Pagination({
         return (
           <button
             key={p}
+            ref={isActive ? currentRef : undefined}
             type="button"
             className={cn(
               "ig-pagination-item",
@@ -283,6 +306,7 @@ export function Pagination({
         );
       })}
       <button
+        ref={nextRef}
         type="button"
         className="ig-pagination-item ig-pagination-next"
         disabled={!canNext}

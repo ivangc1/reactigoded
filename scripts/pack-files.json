@@ -122,7 +122,6 @@
     "dist/components/floating/Menu/MenuSeparator.d.ts",
     "dist/components/floating/Menu/MenuTrigger.d.ts",
     "dist/components/floating/Menu/index.d.ts",
-    "dist/components/floating/Menu/menuSelectors.d.ts",
     "dist/components/floating/Tooltip/Tooltip.d.ts",
     "dist/components/floating/Tooltip/index.d.ts",
     "dist/components/floating/index.d.ts",

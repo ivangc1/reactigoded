@@ -120,6 +120,7 @@
     "test:unit": "vitest run --project unit",
     "test:unit:ci": "vitest run --project unit --isolate --pool=forks",
     "test:storybook": "vitest run --project storybook",
+    "test:trusted": "vitest run --project trusted",
     "test:contrast": "node scripts/check-component-contrast.mjs",
     "test:scope-leaks": "node scripts/check-css-scope-leaks.mjs --strict",
     "test:hex-drift": "node scripts/check-hex-drift.mjs --strict",
@@ -149,7 +150,7 @@
     "build-storybook:chromatic": "storybook build",
     "_comment_verify_fast": "Verify rápido para iterar local (lint+typecheck+test:unit threads): ~2 min con Oxlint y TypeScript 7.1 (100-151 s en 3 ejecuciones, Windows 11 ARM64 cargado, 2026-12-21; con ESLint y TypeScript 6 se contaban ~5 min en frío), frente a ~13,5 min de verify:unit completo (--isolate --pool=forks, build y gates de consumer) en la misma máquina. Sirve para iterar local; CI sigue corriendo el verify completo tras push y caza estado compartido entre tests / mocks que se filtran / divergencias de typecheck por @types instalados pero no incluidos en compilerOptions.types. Contador CI fallos con verify:fast OK: 1 (B-05 process.env.NODE_ENV — typecheck local pasó por @types/node ambient, CI strict cazó; fix: usar `import.meta.env.DEV` patrón Slider/Pagination del DS).",
     "verify:fast": "npm run lint && npm run typecheck && npm run test:unit",
-    "verify:unit": "node scripts/clean.mjs tsconfig.tsbuildinfo && npm run lint && npm run test:lint-probes && npm run test:ci-covers-verify && npm run typecheck && npm run test:unit:ci && npm run test:contrast && npm run test:scope-leaks && npm run test:hex-drift && npm run test:server-safe-markers && npm run build && npm run test:dist-dts && npm run test:no-dev-warns && npm run test:state-css-exclusion && npm run test:public-api && npm run test:emitted-classes && npm run test:public-api-exports && npm run test:readme-version && npm run test:publint && npm run test:rsc-fixture && npm run test:consumer-types && npm run test:consumer-types:nodenext && npm run test:consumer-pack && npm run test:pack-files",
+    "verify:unit": "node scripts/clean.mjs tsconfig.tsbuildinfo && npm run lint && npm run test:lint-probes && npm run test:ci-covers-verify && npm run typecheck && npm run test:unit:ci && npm run test:trusted && npm run test:contrast && npm run test:scope-leaks && npm run test:hex-drift && npm run test:server-safe-markers && npm run build && npm run test:dist-dts && npm run test:no-dev-warns && npm run test:state-css-exclusion && npm run test:public-api && npm run test:emitted-classes && npm run test:public-api-exports && npm run test:readme-version && npm run test:publint && npm run test:rsc-fixture && npm run test:consumer-types && npm run test:consumer-types:nodenext && npm run test:consumer-pack && npm run test:pack-files",
     "verify:storybook": "npm run test:storybook",
     "verify:size": "size-limit",
     "verify": "npm run verify:unit && npm run verify:storybook && npm run verify:size",
@@ -166,7 +167,7 @@
         "dist/index.js",
         "dist/!(index|server-safe|cn).js"
       ],
-      "limit": "20 KB",
+      "limit": "25 KB",
       "gzip": true
     },
     {

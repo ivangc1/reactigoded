@@ -208,3 +208,63 @@ describe("AlertDialog", () => {
     closeSpy.mockRestore();
   });
 });
+
+// WAI-ARIA APG (alertdialog): `aria-describedby` apunta al elemento que
+// contiene el mensaje. Ese elemento es AlertDialogBody.
+describe("AlertDialog: descripción accesible desde AlertDialogBody", () => {
+  it("el mensaje del AlertDialogBody es la descripción del alertdialog", () => {
+    render(
+      <AlertDialog defaultOpen>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <h2>Confirmar borrado</h2>
+          </AlertDialogHeader>
+          <AlertDialogBody>Esta acción no se puede deshacer.</AlertDialogBody>
+          <AlertDialogFooter>
+            <AlertDialogClose>Cancelar</AlertDialogClose>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>,
+    );
+    const alerta = screen.getByRole("alertdialog", {
+      name: "Confirmar borrado",
+      description: "Esta acción no se puede deshacer.",
+    });
+    const cuerpo = screen.getByText("Esta acción no se puede deshacer.");
+    expect(alerta).toHaveAttribute("aria-describedby", cuerpo.id);
+  });
+
+  it("respeta el id propio del AlertDialogBody", () => {
+    render(
+      <AlertDialog defaultOpen>
+        <AlertDialogContent>
+          <AlertDialogBody id="mensaje">Se borrarán 3 archivos.</AlertDialogBody>
+        </AlertDialogContent>
+      </AlertDialog>,
+    );
+    expect(screen.getByRole("alertdialog")).toHaveAttribute("aria-describedby", "mensaje");
+  });
+
+  it("un aria-describedby del consumer gana", () => {
+    render(
+      <AlertDialog defaultOpen>
+        <AlertDialogContent aria-describedby="otra-cosa">
+          <AlertDialogBody>Mensaje</AlertDialogBody>
+        </AlertDialogContent>
+      </AlertDialog>,
+    );
+    expect(screen.getByRole("alertdialog")).toHaveAttribute("aria-describedby", "otra-cosa");
+    expect(screen.getByText("Mensaje")).not.toHaveAttribute("id");
+  });
+
+  it("sin AlertDialogBody no hay aria-describedby", () => {
+    render(
+      <AlertDialog defaultOpen>
+        <AlertDialogContent>
+          <AlertDialogHeader>Solo título</AlertDialogHeader>
+        </AlertDialogContent>
+      </AlertDialog>,
+    );
+    expect(screen.getByRole("alertdialog")).not.toHaveAttribute("aria-describedby");
+  });
+});

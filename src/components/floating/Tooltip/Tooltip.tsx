@@ -67,8 +67,8 @@ import {
   autoUpdate,
   flip,
   offset,
+  safePolygon,
   shift,
-  useDismiss,
   useFloating,
   useFocus,
   useHover,
@@ -77,6 +77,7 @@ import {
 } from "@floating-ui/react";
 import { cn } from "@/utils/cn";
 import { useFloatingNode } from "../primitives/useFloatingNode";
+import { useLayerDismiss } from "../primitives/useLayerDismiss";
 
 // M-07.2 (RC1 gate review): detección de child que no forwardea ref.
 //
@@ -140,11 +141,11 @@ function getChildTypeName(type: unknown): string {
   return "custom component";
 }
 
-// Sentinel dev-only con display:contents para detectar intent del
-// usuario (hover/focus) sin depender de que el child propague handlers.
-// `display:contents` hace que el span no tenga caja propia — el child
-// se comporta como si el span no estuviera para layout.
-const DEV_SENTINEL_STYLE: CSSProperties = { display: "contents" };
+// `display:contents` hace que un span no tenga caja propia: para el layout,
+// es como si no estuviera. Lo llevan el span del contenido de la burbuja y el
+// sentinel dev-only, que detecta el intent del usuario (hover/focus) sin
+// depender de que el child propague handlers.
+const DISPLAY_CONTENTS: CSSProperties = { display: "contents" };
 
 // M-04 (RC1): los 12 placements de Floating UI. 4 sides × 3 alignments
 // (base, -start, -end). Floating UI ya posiciona vía inline styles —
@@ -299,8 +300,13 @@ export interface TooltipProps {
  * - El child recibe `aria-describedby` apuntando al span sr-only que
  *   contiene el `text`. Los lectores de pantalla siempre tienen
  *   acceso al texto (incluso cuando el portal no está montado).
- * - El portal flotante usa `role="tooltip"` (gestionado por `useRole`).
- * - `useDismiss` cierra con Escape. `outsidePress` desactivado: un
+ * - **La burbuja se puede leer sin prisa** (WCAG 1.4.13): el puntero puede ir
+ *   del child a la burbuja sin que se cierre, y si el child tiene el foco del
+ *   teclado, sigue abierta aunque el puntero pase y se vaya. Su contenido va
+ *   dentro de un `<span inert>`: no recibe ni el foco ni el puntero.
+ * - `useLayerDismiss` (el `useDismiss` de FUI que consume el Escape con el
+ *   que cierra) oculta el tooltip con Escape; dentro de un `Dialog`, ese
+ *   Escape ya no cierra también el diálogo. `outsidePress` desactivado: un
  *   tooltip hover/focus-only no puede dejarse "abierto" por error —
  *   sale del hover/focus ya cierra. Sin esto, FUI montaría un listener
  *   global de pointerdown sobre `document` mientras open, ruido sin
@@ -407,7 +413,20 @@ export function Tooltip({
     // explícito a un `nodeId?: string`. Si no hay tree, omitimos la prop.
     ...(nodeId !== undefined ? { nodeId } : {}),
     open: isOpen,
-    onOpenChange: setIsOpen,
+    onOpenChange: (open, _event, reason) => {
+      // WCAG 1.4.13: que se vaya el puntero no la cierra si el child tiene el
+      // foco del teclado. Escape, sí.
+      const focused = document.activeElement;
+      if (
+        !open &&
+        reason !== "escape-key" &&
+        focused?.matches(":focus-visible") &&
+        refs.domReference.current?.contains(focused)
+      ) {
+        return;
+      }
+      setIsOpen(open);
+    },
     placement,
     middleware: [offset(8), flip(), shift({ padding: 8 })],
     whileElementsMounted: autoUpdate,
@@ -416,6 +435,8 @@ export function Tooltip({
   const hover = useHover(context, {
     move: false,
     delay: { open: openDelay, close: closeDelay },
+    // WCAG 1.4.13: de camino a la burbuja no se cierra.
+    handleClose: safePolygon(),
   });
   const focus = useFocus(context);
   // L-01: Tooltip es hover/focus-only. `outsidePress: false` evita
@@ -425,15 +446,17 @@ export function Tooltip({
   // habilitado (estándar APG: `Escape` cierra cualquier popup).
   //
   // H-01 (RC1): con FloatingTreeRoot, `Escape` se propaga en cascada
-  // por el árbol — cierra el tooltip y también ancestros (Popover,
-  // Dialog) que estén registrados como nodos. `bubbles.escapeKey: true`
+  // por el árbol — cierra el tooltip y también los flotantes ancestros
+  // (Menu, Popover) registrados como nodos. `bubbles.escapeKey: true`
   // es REQUERIDO para activar la propagación — sin él, `useDismiss`
   // no emite el evento `dismiss` al tree y el cascade efectivamente
   // no funciona (el tooltip se cierra pero los ancestros NO se
   // enteran). Codex P1 review sobre PR #62 detectó el bug en revisión.
   // `bubbles.outsidePress` es irrelevante aquí porque outsidePress
-  // está deshabilitado entero.
-  const dismiss = useDismiss(context, {
+  // está deshabilitado entero. El `Dialog` del DS no es un nodo del
+  // árbol sino un `<dialog>` nativo: `useLayerDismiss` consume el Escape
+  // que cierra el tooltip para que no cierre también el diálogo.
+  const dismiss = useLayerDismiss(context, {
     outsidePress: false,
     bubbles: { escapeKey: true },
   });
@@ -688,7 +711,7 @@ export function Tooltip({
 
   // D-01 / M-05 (RC1): Slot pattern. Devolvemos un Fragment con:
   //   1. El child clonado (anchor del tooltip).
-  //   2. SR-only span sibling con id estable y `inert` — referente
+  //   2. SR-only span sibling con id estable y texto plano — referente
   //      permanente de aria-describedby. SSR-friendly (no portal).
   //   3. Portal flotante condicional (solo cuando isOpen).
   //
@@ -710,10 +733,11 @@ export function Tooltip({
   // "no montar el portal" (verificado: 15 tests rotos con esa firma).
   // Solo OMITIR la prop activa el default (body).
   //
-  // C-01 extendido (codex P1 follow-up): `inert` en el portal flotante
-  // neutraliza interactividad si `text` es ReactNode con `<button>`/`<a>`.
-  // Tooltip es decoración visual; nunca debe ser tab target. Para
-  // contenido interactivo usar Popover.
+  // C-01 extendido (codex P1 follow-up): `inert` neutraliza la interactividad
+  // si `text` es ReactNode con `<button>`/`<a>`: el contenido nunca debe ser
+  // tab target. Para contenido interactivo usar Popover. Va en un span propio
+  // y no en la burbuja, que entonces no recibiría el puntero; por lo mismo se
+  // quita el `tabIndex={-1}` que pone Floating UI: un clic la enfocaría.
   //
   // C-01: `data-tooltip-content` solo se setea cuando text es string
   // (serializable como atributo HTML). Para ReactNode el atributo
@@ -729,13 +753,14 @@ export function Tooltip({
           `ig-tooltip-place-${placement}`,
           variant && `ig-tooltip-${variant}`,
         )}
-        inert
         {...(typeof text === "string"
           ? { "data-tooltip-content": text }
           : {})}
-        {...getFloatingProps()}
+        {...getFloatingProps({ tabIndex: undefined })}
       >
-        {text}
+        <span inert style={DISPLAY_CONTENTS}>
+          {text}
+        </span>
       </span>
     </FloatingPortal>
   );
@@ -780,7 +805,7 @@ export function Tooltip({
   // afecta props del child final). Slot ya hizo su trabajo mergeando
   // outerSlotProps con child.props.
   const childOrSentinel = shouldWrapInDevSentinel ? (
-    <span ref={sentinelRef} style={DEV_SENTINEL_STYLE}>
+    <span ref={sentinelRef} style={DISPLAY_CONTENTS}>
       {slottedChild}
     </span>
   ) : (

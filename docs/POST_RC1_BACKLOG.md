@@ -471,3 +471,79 @@ ninguna es obviamente correcta.
 Decisión pre-1.0.0: **no cambiar el orden**, porque hacerlo sin decidir (a/b/c)
 convertiría una tensión conocida en un breaking mal fundamentado. Queda anotado
 para 1.1.0 con las tres opciones ya medidas.
+
+---
+
+## Accesibilidad: siete detalles menores, para la auditoría final
+
+**De dónde sale**: auditoría de accesibilidad de diciembre de 2026, hecha sobre
+las stories en Chromium con teclado y puntero reales y leyendo el árbol de
+accesibilidad. No se usó ningún lector de pantalla. Los hallazgos altos y medios
+van arreglados en la `rc.4` (CHANGELOG, «Accesibilidad»); estos siete son leves:
+en las pruebas, ninguno impidió completar una tarea.
+
+**Por qué no se arreglan ahora**: varios son una elección (el APG recomienda, no
+obliga) y tres tocan el DOM. Los decide la auditoría final. Los marcados con
+**[DOM]** salen más baratos antes de `1.0.0`: después, quien busque por rol o por
+selector los notaría.
+
+1. **`DialogContent closeOnEsc={false}` se cierra a la tercera Escape.** Chromium
+   deja cancelar el evento `cancel` dos veces seguidas y a la tercera lo manda sin
+   poder cancelarse, para que ninguna página atrape al usuario. La story dice que
+   solo cierra el botón. *Acción*: cancelar también el `keydown` de Escape, o
+   documentar el límite.
+2. **Accordion: las cabeceras no son encabezados [DOM].** El APG envuelve cada
+   botón en un `role="heading"` con nivel, y `AccordionHeader` es solo el botón.
+   Además, sin `collapsible`, la cabecera abierta no hace nada con Enter y no lo
+   dice (`aria-disabled="true"`). *Acción*: nivel de encabezado opcional y
+   `aria-disabled`.
+3. **Menu**: `MenuLabel` es texto suelto dentro de `role="menu"`, sin
+   `role="group"` que lo una a sus ítems [DOM]; Shift+Tab desde un ítem lleva el
+   foco al trigger con el menú aún abierto; y el `aria-controls` del trigger
+   apunta a un id que no existe mientras el menú está cerrado.
+4. **Tabs**: el `aria-controls` de las pestañas no seleccionadas apunta a paneles
+   que no están montados (salvo con `keepMounted`), y el panel es siempre una
+   parada de Tab, también cuando su contenido ya tiene dónde enfocar.
+5. **Rating**: el JSDoc dice que no dar la vuelta con las flechas es el «patrón
+   estándar APG», y el grupo de radios del APG sí la da. En modo controlado, si el
+   padre rechaza el cambio, el foco se queda en una estrella que no es la marcada
+   (`Stepper` ya lo evita). *Acción*: corregir el JSDoc o dar la vuelta, y llevar
+   el foco a la marcada.
+6. **Ítems, pestañas y cabeceras `disabled`**: las flechas se los saltan. El APG
+   prefiere que en menús y pestañas se puedan enfocar (`aria-disabled`), para que
+   se sepa que existen. En Menu y Accordion está documentado; en Tabs, no.
+7. **Toast**: cada toast es su propio `role="status"` (o `role="alert"`), que entra
+   en la página con el texto ya puesto; el contenedor no es una región viva. Que
+   se anuncie depende del lector de pantalla. *Acción*: comprobarlo con NVDA y
+   VoiceOver y, si no se anuncia, dejar una región viva fija en el contenedor
+   [DOM].
+
+---
+
+## CSS y API: cinco detalles menores, para la auditoría final
+
+**De dónde sale**: los mismos arreglos de accesibilidad de diciembre de 2026. Salieron
+por el camino, ya estaban en la `rc.3` y ninguno impide usar un componente.
+Comprobados en Chromium, salvo el 4 y el 5, que se ven leyendo el código.
+
+1. **Cuatro cosas que reciben el foco enseñan el contorno del navegador y no el
+   anillo del DS**: el paso interactivo de `Stepper`, una `Card` con
+   `role="button"`, el panel de `Tabs` y la región con scroll de `Table`. Se ve
+   bien (10,6:1 o más), pero es otro estilo. *Acción*: darles `--ig-focus-ring`.
+2. **`--ig-transition-fast` ya lleva la propiedad (`all 150ms ease`), y cinco reglas
+   le ponen otra delante.** El navegador descarta la declaración entera: la
+   burbuja de `Tooltip` no aparece con su fundido (`animation: ig-tooltip-fade-in
+   var(--ig-transition-fast) ease-out`) y no hay transición en `.ig-star` ni en
+   los `a`, `button`, `input`, `textarea` y `select` de `reset.css`. *Acción*: un
+   token solo con la duración y la curva. Al arreglarlo empiezan a moverse cosas
+   que hoy no se mueven, así que hay que volver a mirar las capturas.
+3. **Un `Input` inválido pierde el borde rojo mientras tiene el foco** (se pone
+   violeta; el anillo sí es rojo). `Textarea` y `NativeSelect` lo conservan. Es el
+   orden de dos reglas `:focus`.
+4. **`ToastProvider` no deja traducir el «Cerrar» de sus toasts.** `Toast` tiene
+   `closeLabel`, pero el provider no lo pasa, y D12 pide un override para cada
+   texto. *Acción*: prop `closeLabel` en `ToastProvider`. Es aditivo: puede ir en
+   una minor.
+5. **Las utilidades `.ig-ring-*` siguen con colores al 50 %**, como el anillo de
+   foco de antes de la `rc.4`. Si alguien las usa para marcar el foco, su
+   contraste depende del fondo.

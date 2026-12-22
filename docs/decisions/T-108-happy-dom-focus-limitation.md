@@ -56,6 +56,8 @@ El spy es **global** (sobre `HTMLElement.prototype`) para ser robusto a remount 
 
 Cobertura aceptable para RC1: el patrón APG menu queda verificado en su contrato observable; la actualización de `document.activeElement` queda diferida a e2e en 1.1+.
 
+**Actualización (antes de 1.0.0):** el efecto real ya tiene dónde probarse. El proyecto Vitest `trusted` (`npm run test:trusted`, ficheros `*.trusted.test.tsx`) monta los componentes en Chromium y los maneja con teclado y puntero de confianza; ahí `document.activeElement` y `toHaveFocus()` sí son fiables. Este patrón del spy sigue valiendo para la suite unit.
+
 ## Referencias
 
 - happy-dom focus management: `document.activeElement` no se sincroniza con `.focus()` programáticas con tabIndex transitorio.
