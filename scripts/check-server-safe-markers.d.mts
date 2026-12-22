@@ -140,7 +140,7 @@ export declare function getTsconfigPaths(): Array<{
  * Whitelist fail-closed (beta.27 BLOCKER-1). Acceso bare a cualquier global
  * AUSENTE de este set se flaggea. Derivado de `globals` (builtins ES ∪
  * globals de Node) menos `INTENTIONAL_DENY` y los overclaims de `globals`
- * no provistos por el engine mínimo (Node 22.12). Reemplaza al antiguo
+ * que Node 22.12, con el que se hizo la lista, no provee. Reemplaza al antiguo
  * `CLIENT_GLOBALS` (denylist).
  */
 export declare const SAFE_GLOBALS: ReadonlySet<string>;

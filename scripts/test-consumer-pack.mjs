@@ -71,8 +71,8 @@
  *   - Encadenado en CI como step independiente (verify.yml).
  *
  * Flags y comportamiento:
- *   - `--ignore-scripts` en `npm pack`: best-effort. En npm 10 (CI Node
- *     22.12.0) el flag NO se respeta para `pack` y el script `prepare`
+ *   - `--ignore-scripts` en `npm pack`: best-effort. En npm 10 (el de
+ *     Node 22) el flag NO se respeta para `pack` y el script `prepare`
  *     (`patch-package`) corre igual. Lo dejamos por si npm lo arregla,
  *     pero NO dependemos de ello.
  *   - `--pack-destination=<tmpdir>`: en lugar de parsear el stdout de
@@ -357,7 +357,7 @@ try {
 
   // ─── 1. npm pack ────────────────────────────────────────────────
   // `--ignore-scripts` skipea `prepublishOnly` (verify) que llamaría a
-  // este script en bucle infinito. NOTA: en npm 10 (CI Node 22.12.0)
+  // este script en bucle infinito. NOTA: en npm 10 (el de Node 22)
   // el flag NO se respeta para `pack`, y el script `prepare`
   // (`patch-package`) corre igual. Eso es OK funcionalmente
   // (patch-package es idempotente) pero rompe `npm pack --json` porque

@@ -423,10 +423,10 @@ const INTENTIONAL_DENY = new Set([
 ]);
 
 // Overclaims de `globals`: nombres que `globals@17.x` lista en `builtin`/
-// `nodeBuiltin` pero que Node 22.12.0 (engine MÍNIMO declarado) NO provee
-// como global — landearon en Node 23/24 o están flag-gated. Un componente
-// `@server-safe` que los referencie bare lanzaría ReferenceError en un
-// consumer sobre el floor. Verificado contra el runtime real de Node
+// `nodeBuiltin` pero que Node 22.12.0 (el suelo cuando se hizo la lista) NO
+// provee como global — landearon en Node 23/24 o están flag-gated. Un
+// componente `@server-safe` que los referencie bare lanzaría ReferenceError
+// donde falten. Verificado contra el runtime real de Node
 // 22.12.0; el test `server-safe-catalog-vs-node.test.ts` (Test A) corre en
 // la celda del suelo de la matriz CI (hoy 24.24.0; en Node 24.16.0 ya
 // existen 6 de estos 10, y restarlos solo añade strictness, ver abajo) y
