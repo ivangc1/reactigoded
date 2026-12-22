@@ -100,6 +100,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   normal; sigue recibiendo el foco.
 - **Las flechas de un `Accordion` entraban en el que hubiera dentro de uno de sus paneles.** Ahora
   cada uno recorre solo sus cabeceras.
+- **El `aria-controls` de las pestañas sin seleccionar apuntaba a paneles que no existen.**
+  **Contrato DOM/ARIA:** ahora lo lleva solo la seleccionada, también con `keepMounted`.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

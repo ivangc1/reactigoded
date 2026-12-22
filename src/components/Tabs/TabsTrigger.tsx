@@ -13,7 +13,8 @@ export interface TabsTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement
 
 /**
  * TabsTrigger — botón `role="tab"` dentro de `TabsList`. Incluye `aria-selected`,
- * `aria-controls` y roving tabindex (sólo el activo es focuseable directamente).
+ * `aria-controls` (sólo el activo: es el único cuyo panel existe siempre) y
+ * roving tabindex (sólo el activo es focuseable directamente).
  *
  * Keyboard:
  *   - ←/→ (horizontal) o ↑/↓ (vertical): mueve foco al sibling y lo activa.
@@ -96,7 +97,7 @@ export function TabsTrigger({
       type="button"
       id={tabId}
       aria-selected={isActive}
-      aria-controls={panelId}
+      aria-controls={isActive ? panelId : undefined}
       tabIndex={isActive || isFirstFallback ? 0 : -1}
       disabled={disabled}
       className={cn("ig-tabs-trigger", isActive && "ig-tabs-trigger-active", className)}

@@ -52,6 +52,16 @@ describe("Tabs", () => {
     expect(panel).toHaveAttribute("aria-labelledby", tab.id);
   });
 
+  it("aria-controls solo en la seleccionada: las demás apuntaban a un panel que no existe", async () => {
+    const user = userEvent.setup();
+    render(basicTabs({ defaultValue: "a" }));
+    const tabs = screen.getAllByRole("tab");
+    const controlan = () => tabs.map((t) => t.getAttribute("aria-controls"));
+    expect(controlan()).toEqual([screen.getByRole("tabpanel").id, null, null]);
+    await user.click(screen.getByRole("tab", { name: "Gamma" }));
+    expect(controlan()).toEqual([null, null, screen.getByRole("tabpanel").id]);
+  });
+
   it("muestra solo el panel del tab activo", () => {
     render(basicTabs({ defaultValue: "b" }));
     expect(screen.getByText("Contenido B")).toBeInTheDocument();
