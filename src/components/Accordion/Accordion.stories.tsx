@@ -15,7 +15,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Secciones colapsables compuestas: `Accordion` + `AccordionItem` + `AccordionHeader` + `AccordionContent`. Modo `single` (uno abierto, opcionalmente `collapsible`) o `multiple`. Headers con `aria-expanded`/`aria-controls`, panels con `role=\"region\"`. Keyboard nav: ↑/↓ ciclan entre headers, Home/End extremos; items `disabled` se saltan.",
+          "Secciones colapsables compuestas: `Accordion` + `AccordionItem` + `AccordionHeader` + `AccordionContent`. Modo `single` (uno abierto, opcionalmente `collapsible`; si no lo es, la cabecera abierta lleva `aria-disabled`) o `multiple`. Headers con `aria-expanded`/`aria-controls`, panels con `role=\"region\"`. Keyboard nav: ↑/↓ ciclan entre headers, Home/End extremos; items `disabled` se saltan.",
       },
     },
   },

@@ -33,7 +33,8 @@ export interface AccordionHeaderProps
  * Home/End van a extremos. Los items con `disabled` se saltan.
  *
  * Renderiza un `<button>` con `aria-expanded` y `aria-controls` apuntando al
- * panel asociado.
+ * panel asociado. La cabecera abierta que no se puede cerrar (`single` sin
+ * `collapsible`) lleva `aria-disabled="true"` y sigue recibiendo el foco.
  */
 export function AccordionHeader({
   className,
@@ -41,6 +42,7 @@ export function AccordionHeader({
   hideIcon = false,
   icon,
   disabled,
+  "aria-disabled": ariaDisabled,
   onOpenChange,
   onKeyDown,
   ref,
@@ -109,6 +111,7 @@ export function AccordionHeader({
       className={cn("ig-accordion-header", className)}
       aria-expanded={open}
       aria-controls={contentId}
+      aria-disabled={locked || ariaDisabled}
       disabled={disabled}
       onClick={handleClick}
       onKeyDown={handleKeyDown}

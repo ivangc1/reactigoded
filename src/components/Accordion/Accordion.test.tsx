@@ -308,6 +308,56 @@ describe("AccordionHeader: onOpenChange", () => {
   });
 });
 
+describe("AccordionHeader: aria-disabled", () => {
+  const boton = (name: string) => screen.getByRole("button", { name });
+  const conAriaDisabled = () =>
+    screen
+      .getAllByRole("button")
+      .filter((b) => b.getAttribute("aria-disabled") === "true")
+      .map((b) => b.textContent);
+
+  it("single sin collapsible: solo en la cabecera abierta, y pasa a la que se abre", async () => {
+    const user = userEvent.setup();
+    render(basicAccordion({ defaultValue: "a" }));
+    expect(conAriaDisabled()).toEqual(["Alpha▼"]);
+    // No es `disabled`: sigue recibiendo el foco.
+    expect(boton("Alpha")).toBeEnabled();
+    await user.click(boton("Beta"));
+    expect(conAriaDisabled()).toEqual(["Beta▼"]);
+  });
+
+  it.each<[string, AccordionProps]>([
+    ["single con collapsible", { collapsible: true, defaultValue: "A" }],
+    ["multiple", { type: "multiple", defaultValue: ["A"] }],
+    ["single sin ninguno abierto", {}],
+  ])("%s: en ninguna", (_, props) => {
+    render(
+      <Accordion {...props}>
+        <AccordionItem value="A">
+          <AccordionHeader>A</AccordionHeader>
+          <AccordionContent>Contenido A</AccordionContent>
+        </AccordionItem>
+      </Accordion>,
+    );
+    expect(boton("A")).not.toHaveAttribute("aria-disabled");
+  });
+
+  it("el del consumer se conserva, salvo en la que no se puede cerrar", () => {
+    render(
+      <Accordion defaultValue="A">
+        <AccordionItem value="A">
+          <AccordionHeader aria-disabled={false}>A</AccordionHeader>
+        </AccordionItem>
+        <AccordionItem value="B">
+          <AccordionHeader aria-disabled>B</AccordionHeader>
+        </AccordionItem>
+      </Accordion>,
+    );
+    expect(boton("A")).toHaveAttribute("aria-disabled", "true");
+    expect(boton("B")).toHaveAttribute("aria-disabled", "true");
+  });
+});
+
 describe("useAccordion fuera de provider", () => {
   it("useAccordion lanza error útil", () => {
     function Boom() {

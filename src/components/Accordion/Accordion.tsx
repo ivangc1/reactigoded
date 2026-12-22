@@ -22,7 +22,8 @@ type SingleProps = {
   onValueChange?: ((value: string | null) => void) | undefined;
   /**
    * Si `true`, permite cerrar el único item abierto pulsándolo de nuevo.
-   * En `false` (por defecto en single) siempre hay un item abierto.
+   * En `false` (por defecto en single) solo se cierra al abrir otro, y su
+   * cabecera lleva `aria-disabled="true"`.
    */
   collapsible?: boolean | undefined;
 };

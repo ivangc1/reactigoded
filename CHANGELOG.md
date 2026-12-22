@@ -85,6 +85,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`onOpenChange` de `AccordionHeader` avisaba de un cierre que no ocurría.** En `single` sin
   `collapsible`, pulsar la cabecera abierta llamaba a `onOpenChange(false)` con el panel abierto.
   Ahora solo se llama cuando el item cambia o, en modo controlado, cuando se pide el cambio.
+- **La cabecera de `Accordion` que no se puede cerrar no lo decía.** Es la abierta en `single` sin
+  `collapsible`. **Contrato DOM/ARIA:** lleva `aria-disabled="true"`, como pide el APG, y el cursor
+  normal; sigue recibiendo el foco.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

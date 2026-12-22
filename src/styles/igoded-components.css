@@ -8113,6 +8113,11 @@ NOTA: Necesitas JS para abrir/cerrar items (togglear ig-accordion-item-open).
   background-color: var(--ig-bg-muted);
 }
 
+/* Abierta y sin poder cerrarse: pulsarla no hace nada. */
+.ig-accordion-header[aria-disabled="true"] {
+  cursor: default;
+}
+
 /* `.ig-accordion` recorta lo que se sale de él: el anillo va por dentro. */
 .ig-accordion-header:focus-visible {
   outline: 2px solid var(--ig-axis);
