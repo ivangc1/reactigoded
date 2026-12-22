@@ -14,6 +14,7 @@
  *   - dist/components/Slot/    (barrel interno; su `.d.ts` shippeaba roto — B34-1)
  *   - dist/utils/mergeDescribedBy.*  (helper interno a11y)
  *   - dist/utils/useIsoLayoutEffect.* (helper interno SSR-safe)
+ *   - dist/utils/isShortcut.*        (helper interno de teclado)
  *   - dist/utils/useA11yWarnInput.* (helper interno a11y, capa 1.1)
  *   - dist/utils/useLandmarkRegistry.* (helper interno a11y, capa 1.2)
  *   - dist/utils/useTopLevelLandmarkCheck.* (helper interno a11y, capa 1.3)
@@ -121,6 +122,7 @@ rmDir("components/Slot");
 const INTERNAL_UTILS_PREFIXES = [
   "mergeDescribedBy.",
   "useIsoLayoutEffect.",
+  "isShortcut.",
   "useA11yWarnInput.",
   "useLandmarkRegistry.",
   "useTopLevelLandmarkCheck.",

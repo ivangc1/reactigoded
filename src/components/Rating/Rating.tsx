@@ -3,6 +3,7 @@
 import type { HTMLAttributes, Ref, KeyboardEvent } from "react";
 import { useState } from "react";
 import { cn } from "@/utils/cn";
+import { isShortcut } from "@/utils/isShortcut";
 import { mergeDescribedBy } from "@/utils/mergeDescribedBy";
 import {
   SUPPRESS_NO_HANDLER_WARN,
@@ -150,7 +151,7 @@ export function Rating({
   const focusableStar = Math.max(checkedStar, 1);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, v: number) => {
-    if (readOnly) return;
+    if (readOnly || isShortcut(event)) return;
     let next: number;
     switch (event.key) {
       case "ArrowRight":

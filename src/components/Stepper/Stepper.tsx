@@ -17,6 +17,7 @@ import {
   type Ref,
 } from "react";
 import { cn } from "@/utils/cn";
+import { isShortcut } from "@/utils/isShortcut";
 import {
   SUPPRESS_NO_HANDLER_WARN,
   useControllableState,
@@ -335,7 +336,7 @@ export function Stepper({
   // oxlint-disable-next-line react-hooks/preserve-manual-memoization -- mismo falso positivo de Oxlint 1.98 que en `clampedActive` (dep `stepCount`).
   const handleStepKeyDown = useCallback(
     (event: KeyboardEvent<HTMLElement>) => {
-      if (!interactive) return;
+      if (!interactive || isShortcut(event)) return;
       const lastIdx = stepCount - 1;
       // Codex P2 sobre PR antiguo: el cómputo de nextIdx debe partir
       // del step que TIENE FOCUS, no del `clampedActive` (la prop que

@@ -117,6 +117,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Tabs` podía empezar en una pestaña deshabilitada.** Sin `value` ni `defaultValue`, o con un
   `defaultValue` que no existe, se selecciona la primera que no lo esté; si lo están todas, la
   primera.
+- **`Rating`, `Tabs`, `Accordion` y `Stepper` se quedaban con atajos del navegador.** Con el foco en
+  uno de ellos, Alt+← no volvía a la página anterior ni Ctrl+Fin iba al final. Ahora dejan pasar las
+  flechas, Inicio y Fin que lleven Alt, Ctrl o Meta.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

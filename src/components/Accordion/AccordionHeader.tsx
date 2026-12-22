@@ -8,6 +8,7 @@ import {
   type Ref,
 } from "react";
 import { cn } from "@/utils/cn";
+import { isShortcut } from "@/utils/isShortcut";
 import { useAccordion, useAccordionItem } from "./AccordionContext";
 
 export interface AccordionHeaderProps
@@ -69,7 +70,7 @@ export function AccordionHeader({
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     onKeyDown?.(event);
-    if (event.defaultPrevented) return;
+    if (event.defaultPrevented || isShortcut(event)) return;
 
     const node = internalRef.current;
     const root = node?.closest(".ig-accordion");

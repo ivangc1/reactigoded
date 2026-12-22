@@ -2,6 +2,7 @@
 
 import type { ButtonHTMLAttributes, KeyboardEvent, Ref } from "react";
 import { cn } from "@/utils/cn";
+import { isShortcut } from "@/utils/isShortcut";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { useTabs } from "./TabsContext";
 
@@ -73,7 +74,7 @@ export function TabsTrigger({
 
   const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
     onKeyDown?.(e);
-    if (e.defaultPrevented) return;
+    if (e.defaultPrevented || isShortcut(e)) return;
 
     const next = orientation === "horizontal" ? "ArrowRight" : "ArrowDown";
     const prev = orientation === "horizontal" ? "ArrowLeft" : "ArrowUp";
