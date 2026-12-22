@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { createRef } from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Dialog } from "./Dialog";
 import { DialogContent } from "./DialogContent";
@@ -280,6 +280,55 @@ describe("DialogContent", () => {
       fireEvent.click(dialog, { target: dialog });
       expect(onOpenChange).toHaveBeenCalledWith(false);
     });
+  });
+
+  // React hace subir `onClose` por el árbol, aunque el `close` nativo no burbujee.
+  it.each([
+    [
+      "Dialog",
+      <Dialog key="d" defaultOpen>
+        <DialogContent>
+          <DialogClose>Cerrar el de dentro</DialogClose>
+        </DialogContent>
+      </Dialog>,
+    ],
+    [
+      "<dialog> de la app",
+      <dialog
+        key="n"
+        ref={(dialog) => {
+          dialog?.showModal();
+        }}
+      >
+        <button
+          type="button"
+          onClick={(e) => {
+            e.currentTarget.closest("dialog")?.close();
+          }}
+        >
+          Cerrar el de dentro
+        </button>
+      </dialog>,
+    ],
+  ])("cerrar un %s que está dentro no cierra el de fuera", async (_, dentro) => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    const onClose = vi.fn();
+    render(
+      <Dialog defaultOpen onOpenChange={onOpenChange}>
+        <DialogContent data-testid="fuera" onClose={onClose}>
+          {dentro}
+        </DialogContent>
+      </Dialog>,
+    );
+    const boton = screen.getByText("Cerrar el de dentro");
+    await user.click(boton);
+    await waitFor(() => {
+      expect(boton.closest("dialog")).not.toHaveAttribute("open");
+    });
+    expect(screen.getByTestId("fuera")).toHaveAttribute("open");
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it("closeOnEsc=false bloquea el evento cancel", () => {

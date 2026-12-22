@@ -162,6 +162,10 @@ export function DialogContent({
       }
       aria-busy={loading || undefined}
       onClose={(e) => {
+        // React hace subir `onClose` por el árbol, aunque el `close` nativo no
+        // burbujee: si se ha cerrado un diálogo que está dentro, no es cosa de
+        // este.
+        if (e.target !== e.currentTarget) return;
         // Codex P2 #86: chainear el onClose del consumer (analytics,
         // cleanup, etc.) ANTES de nuestra lógica de sync — el consumer
         // recibe el evento haya venido por sync interno o por user

@@ -17,6 +17,10 @@ versionado [SemVer](https://semver.org/lang/es/).
   `onThemeChange` sigue siendo solo para la acción del usuario en el interruptor.
   **Qué cambia:** con un `ThemeToggle` montado, un cambio de `useTheme` o de `data-theme` queda
   guardado. Si no lo quieres, `storageKey={null}`.
+- **Cerrar un `Dialog` o un `AlertDialog` cerraba también el que lo contiene.** Una confirmación
+  abierta desde un formulario se llevaba el formulario por delante, con su botón o con Escape. Ahora
+  se cierra solo la de dentro. El `onClose` de `DialogContent` tampoco se llama ya al cerrarse un
+  diálogo que está dentro, igual que el evento `close` del navegador.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 
