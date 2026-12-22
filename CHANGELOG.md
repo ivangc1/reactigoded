@@ -79,6 +79,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Menu`: al irse el item que tenía el foco, el teclado dejaba de responder.** El foco caía en la
   página (por ejemplo, con `closeOnSelect={false}` y un item que se quita al pulsarlo). Ahora lo
   recoge el menú y las flechas y las letras siguen.
+- **La referencia CSS del `Menu` citaba `.ig-menu-open`, `.ig-menu-right` y `.ig-menu-up`**,
+  retiradas en la beta.24. Para dar estilo según el estado o el sitio, usa `data-state`, `data-side`
+  y `data-align` en `.ig-menu-content`.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 
