@@ -198,6 +198,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   vacíos se mueven 1 px a la derecha, al centro de la línea.
 - **La «×» de `Toast` se ve en reposo.** Iba atenuada al 60 % y no llegaba a 3:1 de contraste en
   ningún tema.
+- **El punto de estado de `Avatar` sale entero.** El círculo del avatar lo recortaba y solo asomaba
+  una esquina; en los tamaños pequeños casi no se veía. La documentación de `rounded` decía lo
+  contrario de lo que hace: da un cuadrado con las esquinas redondeadas, y sin él es un círculo.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

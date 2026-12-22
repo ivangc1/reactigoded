@@ -17,7 +17,7 @@ const STATUS_LABEL_ES: Record<AvatarStatus, string> = {
 
 interface AvatarBase extends HTMLAttributes<HTMLDivElement> {
   size?: AvatarSize | undefined;
-  /** Cuadrado (default) → con bordes ligeramente redondeados; `rounded` lo hace círculo. */
+  /** Cuadrado con las esquinas redondeadas. Por defecto es un círculo. */
   rounded?: boolean | undefined;
   /** Punto de estado en la esquina inferior derecha. */
   status?: AvatarStatus | undefined;

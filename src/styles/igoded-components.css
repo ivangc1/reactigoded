@@ -7308,6 +7308,15 @@ ESTADOS:
   object-fit: cover;
 }
 
+/* El punto de estado asoma por el borde: aquí se recorta la imagen, no la caja. */
+.ig-avatar:has(> .ig-avatar-status) {
+  overflow: visible;
+}
+
+.ig-avatar:has(> .ig-avatar-status) img {
+  border-radius: inherit;
+}
+
 .ig-avatar-xs { width: var(--ig-avatar-xs); height: var(--ig-avatar-xs); font-size: calc(var(--ig-avatar-xs) * 0.4); }
 .ig-avatar-sm { width: var(--ig-avatar-sm); height: var(--ig-avatar-sm); font-size: calc(var(--ig-avatar-sm) * 0.4); }
 .ig-avatar-md { width: var(--ig-avatar-md); height: var(--ig-avatar-md); font-size: calc(var(--ig-avatar-md) * 0.4); }
