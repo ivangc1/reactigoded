@@ -22,6 +22,8 @@ const componentsCss = readFileSync(
   "utf8",
 );
 
+const sinComentarios = (css: string): string => css.replace(/\/\*[\s\S]*?\*\//g, "");
+
 describe("igoded-design.css — meta-importer", () => {
   it("hace @import de tokens, base y components en orden", () => {
     expect(designCss).toMatch(/@import\s+["']\.\/igoded-tokens\.css["']\s*;/);
@@ -84,18 +86,25 @@ describe("igoded-components.css — Dialog y selectores específicos del DS", ()
 });
 
 describe("tokens --ig-transition-*", () => {
-  it("van solos en `transition`: ya llevan su propiedad", () => {
+  it("van sin nada delante en `transition`: ya llevan su propiedad", () => {
     // `color var(--ig-transition-fast)` se queda en `color all 150ms ease`, y
     // el navegador descarta la declaración entera.
     const malas = readdirSync(__dirname)
       .filter((nombre) => nombre.endsWith(".css"))
       .flatMap((nombre) =>
-        readFileSync(resolve(__dirname, nombre), "utf8")
-          .replace(/\/\*[\s\S]*?\*\//g, "")
-          .split(/[;{}]/),
+        sinComentarios(readFileSync(resolve(__dirname, nombre), "utf8")).split(/[;{}]/),
       )
       .map((declaracion) => declaracion.trim())
-      .filter((d) => d.includes("var(--ig-transition-") && !/^transition:\s*var\([\w-]+\)$/.test(d));
+      .filter((d) => d.includes("var(--ig-transition-") && !/^transition:\s*var\([\w-]+\)(, visibility 0s)?$/.test(d));
+    expect(malas).toEqual([]);
+  });
+
+  it("en un componente, los que son `all` no retrasan `visibility`", () => {
+    const reglas = [...sinComentarios(componentsCss).matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+    const malas = reglas
+      .filter(([, selector]) => !/^\s*\.ig-transition(-\w+)?\s*$/.test(selector!))
+      .filter(([, , cuerpo]) => /transition:[^;]*(\ball\b|--ig-transition-(fast|normal|slow|slower)\))(?!, visibility 0s)/.test(cuerpo!))
+      .map(([, selector]) => selector!.trim());
     expect(malas).toEqual([]);
   });
 });

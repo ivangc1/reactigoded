@@ -5680,7 +5680,7 @@ CÓMO USAR:
   border-radius: var(--ig-rounded-md);
   border: 1px solid transparent;
   cursor: pointer;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
   user-select: none;
   white-space: nowrap;
 }
@@ -6028,7 +6028,7 @@ CÓMO USAR:
   background-color: var(--ig-input-bg);
   border: 1px solid var(--ig-input-border);
   border-radius: var(--ig-rounded-md);
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-input::placeholder {
@@ -6146,7 +6146,7 @@ UI: default (usa variables de tema)
   border: 1px solid var(--ig-input-border);
   border-radius: var(--ig-rounded-md);
   resize: vertical;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-textarea::placeholder {
@@ -6185,7 +6185,7 @@ SOPORTE: Chrome 123+, Edge 123+, Firefox 125+, Safari 17.4+
   border-radius: var(--ig-rounded-md);
   field-sizing: content;
   resize: none;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-textarea-auto::placeholder {
@@ -6256,7 +6256,7 @@ SOPORTE: Chrome 123+, Edge 123+, Firefox 125+, Safari 17.4+
   border-radius: var(--ig-rounded-md);
   appearance: none;
   cursor: pointer;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-native-select:focus {
@@ -6427,7 +6427,7 @@ CÓMO FUNCIONA:
   background-color: var(--ig-input-bg);
   border: 2px solid var(--ig-input-border);
   border-radius: var(--ig-rounded);
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
   flex-shrink: 0;
 }
 
@@ -6558,7 +6558,7 @@ CÓMO FUNCIONA:
   background-color: var(--ig-input-bg);
   border: 2px solid var(--ig-input-border);
   border-radius: var(--ig-rounded-full);
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
   flex-shrink: 0;
 }
 
@@ -6669,7 +6669,7 @@ CÓMO FUNCIONA:
   height: var(--ig-switch-h);
   background-color: var(--ig-switch-bg);
   border-radius: var(--ig-rounded-full);
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
   flex-shrink: 0;
 }
 
@@ -6683,7 +6683,7 @@ CÓMO FUNCIONA:
   height: var(--ig-switch-thumb);
   background-color: white;
   border-radius: var(--ig-rounded-full);
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
   box-shadow: var(--ig-shadow-sm);
 }
 
@@ -6864,7 +6864,7 @@ PARTES OPCIONALES:
 
 .ig-card-interactive {
   cursor: pointer;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-card-interactive:hover {
@@ -7009,7 +7009,7 @@ PARTES:
   border: none;
   cursor: pointer;
   opacity: 0.6;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
   font-size: 1.25rem;
   line-height: 1;
   color: currentColor;
@@ -7334,7 +7334,7 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
   color: var(--ig-text-muted);
   font-size: 1.25rem;
   line-height: 1;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-dialog-close:hover {
@@ -7854,7 +7854,7 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
   cursor: pointer;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-tabs-trigger:hover {
@@ -8124,7 +8124,7 @@ NOTA: Necesitas JS para abrir/cerrar items (togglear ig-accordion-item-open).
   border: none;
   cursor: pointer;
   text-align: left;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-accordion-header:hover {
@@ -8267,7 +8267,7 @@ CUÁNDO USAR:
   text-decoration: none;
   border-radius: var(--ig-rounded-md);
   cursor: pointer;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-menu-item:where(:not([aria-disabled="true"])):hover {
@@ -8374,7 +8374,7 @@ ESTRUCTURA:
 .ig-breadcrumb-item {
   color: var(--ig-text-muted);
   text-decoration: none;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-breadcrumb-item:hover {
@@ -8438,7 +8438,7 @@ VARIANTES DE COLOR (6 colores):
   background-color: transparent;
   border: 1px solid var(--ig-border-subtle);
   border-radius: var(--ig-rounded-md);
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-pagination-item:hover {
@@ -8703,7 +8703,7 @@ VARIANTES:
   font-size: 1.25rem;
   line-height: 1;
   opacity: 0.6;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-toast-close:hover,
@@ -8877,7 +8877,7 @@ CUÁNDO USAR:
   font-size: var(--ig-text-sm);
   font-weight: var(--ig-fw-semibold);
   flex-shrink: 0;
-  transition: var(--ig-transition-normal);
+  transition: var(--ig-transition-normal), visibility 0s;
 }
 
 /* Selector compound `.ig-step.ig-step-active` (en lugar de `.ig-step-active`
@@ -9121,7 +9121,7 @@ CUÁNDO USAR:
   border-radius: var(--ig-rounded-full);
   cursor: pointer;
   box-shadow: var(--ig-shadow-md);
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-slider::-webkit-slider-thumb:hover {
@@ -9234,7 +9234,7 @@ CUÁNDO USAR:
   border: 1px solid var(--ig-chip-border);
   border-radius: var(--ig-chip-radius);
   white-space: nowrap;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-chip-close {
@@ -9253,7 +9253,7 @@ CUÁNDO USAR:
   font-size: 1rem;
   line-height: 1;
   cursor: pointer;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-chip-close:hover {
@@ -9478,7 +9478,7 @@ CUÁNDO USAR:
   border-radius: var(--ig-rounded-md);
   color: var(--ig-text-body);
   text-decoration: none;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
   cursor: pointer;
 }
 
@@ -9532,7 +9532,7 @@ CUÁNDO USAR:
   border-radius: var(--ig-rounded-md);
   color: var(--ig-text-muted);
   cursor: pointer;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-sidebar-toggle:hover {
@@ -9661,7 +9661,7 @@ CUÁNDO USAR:
   text-decoration: none;
   font-size: var(--ig-text-sm);
   font-weight: var(--ig-fw-medium);
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-navbar-link:hover {

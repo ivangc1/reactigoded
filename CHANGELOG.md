@@ -134,6 +134,10 @@ versionado [SemVer](https://semver.org/lang/es/).
   `reset.css`, también los enlaces, botones y campos. Con `prefers-reduced-motion` sigue sin moverse
   nada. Si usas esos tokens en tu CSS, van solos: `transition: var(--ig-transition-fast)`; para una
   sola propiedad, `transition: color var(--ig-duration-150) var(--ig-ease)`.
+- **Un componente que se acababa de hacer visible no recibía el foco.** Si un panel se muestra con
+  `visibility` y se enfoca en el acto su `Button`, su `Input` o su pestaña, el foco no llegaba, y al
+  ocultarlo los botones tardaban 150 ms más que el panel en irse. Ahora cambian a la vez que lo
+  demás.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 
