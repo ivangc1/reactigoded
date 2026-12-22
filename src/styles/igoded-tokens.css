@@ -544,14 +544,9 @@ CUÁNDO USAR:
 
 QUÉ ES: Colores para bordes de elementos.
 
-ADORNO (separan sin llamar la atención: no llegan a 3:1 con el fondo):
-- subtle: apenas visible
-- default: el de cards y contenedores
-- strong: algo más visible
-
-LO QUE HAY QUE VER:
-- control: el borde de lo que se usa y las líneas que dicen algo. Llega a 3:1
-  sobre los cinco fondos (WCAG 1.4.11)
+Van en dos escalones. Los dos llegan a 3:1 sobre los cinco fondos:
+- subtle, default: adorno. Separan tarjetas, tablas y secciones
+- control, strong: a 5:1 o más. Lo que se usa destaca así entre lo que solo separa
 
 CÓMO USAR:
 Ejemplo: border: 1px solid var(--ig-border-default); para cards
@@ -559,40 +554,39 @@ Ejemplo: border-top: 1px solid var(--ig-border-subtle); para divisores
 Ejemplo: border: 1px solid var(--ig-border-control); para un campo
 
 CUÁNDO USAR:
-- subtle: divisores, separadores, bordes decorativos
+- subtle: divisores, separadores, líneas entre filas o entre pasos
 - default: cards, contenedores normales
 - strong: contenedores destacados
-- control: campos, casillas, botones de contorno, líneas entre pasos
+- control: campos, casillas, botones de contorno
 */
 
 :root {
   /* Modo oscuro */
-  --ig-border-subtle: #1f2f2f;
-  --ig-border-default: #2a3f3f;
-  --ig-border-strong: #3a5555;
-  --ig-border-control: var(--ig-neutral-500);
+  --ig-border-subtle: var(--ig-neutral-500);
+  --ig-border-default: var(--ig-neutral-500);
+  --ig-border-strong: var(--ig-neutral-400);
+  --ig-border-control: var(--ig-neutral-400);
 }
 
 @media (prefers-color-scheme: light) {
   :root {
-    --ig-border-subtle: #e8e0f0;
-    --ig-border-default: #d0c8e0;
-    --ig-border-strong: #b8a8d0;
+    --ig-border-strong: var(--ig-neutral-600);
+    --ig-border-control: var(--ig-neutral-600);
   }
 }
 
 [data-theme="light"] {
-  --ig-border-subtle: #e8e0f0;
-  --ig-border-default: #d0c8e0;
-  --ig-border-strong: #b8a8d0;
-  --ig-border-control: var(--ig-neutral-500);
+  --ig-border-subtle: var(--ig-neutral-500);
+  --ig-border-default: var(--ig-neutral-500);
+  --ig-border-strong: var(--ig-neutral-600);
+  --ig-border-control: var(--ig-neutral-600);
 }
 
 [data-theme="dark"] {
-  --ig-border-subtle: #1f2f2f;
-  --ig-border-default: #2a3f3f;
-  --ig-border-strong: #3a5555;
-  --ig-border-control: var(--ig-neutral-500);
+  --ig-border-subtle: var(--ig-neutral-500);
+  --ig-border-default: var(--ig-neutral-500);
+  --ig-border-strong: var(--ig-neutral-400);
+  --ig-border-control: var(--ig-neutral-400);
 }
 
 
@@ -1242,7 +1236,7 @@ CUÁNDO USAR:
 :root {
   /* Configuración base del glass */
   --ig-glass-blur: 12px;
-  --ig-glass-border: color-mix(in srgb, white 10%, transparent);
+  --ig-glass-border: color-mix(in srgb, white 40%, transparent);
 
   /* Fondos glass neutros */
   --ig-glass-dark: color-mix(in srgb, var(--ig-bg-base) 70%, transparent);
@@ -1270,18 +1264,18 @@ CUÁNDO USAR:
 @media (prefers-color-scheme: light) {
   :root {
     --ig-glass-bg: var(--ig-glass-light);
-    --ig-glass-border: color-mix(in srgb, black 10%, transparent);
+    --ig-glass-border: color-mix(in srgb, black 45%, transparent);
   }
 }
 
 [data-theme="light"] {
   --ig-glass-bg: var(--ig-glass-light);
-  --ig-glass-border: color-mix(in srgb, black 10%, transparent);
+  --ig-glass-border: color-mix(in srgb, black 45%, transparent);
 }
 
 [data-theme="dark"] {
   --ig-glass-bg: var(--ig-glass-dark);
-  --ig-glass-border: color-mix(in srgb, white 10%, transparent);
+  --ig-glass-border: color-mix(in srgb, white 40%, transparent);
 }
 
 
@@ -2308,7 +2302,7 @@ Ejemplo: --ig-alert-padding o --ig-tooltip-bg.
   --ig-switch-bg-on: var(--ig-axis);
 
   /* === STEPPER === */
-  --ig-stepper-line: var(--ig-border-control);
+  --ig-stepper-line: var(--ig-border-default);
   --ig-stepper-line-complete: var(--ig-laurus);
   --ig-stepper-dot-size: 2rem;
   --ig-stepper-dot-bg: var(--ig-bg-muted);
@@ -2363,7 +2357,7 @@ Ejemplo: --ig-alert-padding o --ig-tooltip-bg.
   --ig-menu-item-hover: var(--ig-bg-muted);
 
   /* === TIMELINE === */
-  --ig-timeline-line: var(--ig-border-control);
+  --ig-timeline-line: var(--ig-border-default);
   --ig-timeline-line-w: 2px;
   --ig-timeline-dot-size: 12px;
   --ig-timeline-dot-bg: var(--ig-axis);
@@ -2724,6 +2718,7 @@ REFERENCIA: WCAG 2.2 + CSS Color Adjustment Module Level 1.
     --ig-border-default: CanvasText;
     --ig-border-strong: CanvasText;
     --ig-border-control: CanvasText;
+    --ig-glass-border: CanvasText;
 
     /* Roles interactivos (links, botones primarios, info) → LinkText.
        El texto encima usa Canvas: es la pareja que el tema garantiza legible

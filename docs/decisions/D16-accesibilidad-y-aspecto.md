@@ -24,8 +24,8 @@ están, ni una auditoría las cuente como descuido.
 |---|---|---|
 | Los componentes no necesitan `reset.css`, y ninguna regla de `reset.css` le gana a una clase | Es opcional y el README recomienda no cargarlo. Sus estados van en `:where()`, que no suma especificidad | Decir que hace falta. Subir la especificidad de cada componente: también ganaría a las clases de quien lo usa |
 | El anillo de foco sale de una sola regla, después de los componentes, y es sombra y contorno a la vez | Así no lo tapa la sombra de ningún componente y, si quien usa el DS pone la suya, queda el contorno | Una regla por componente: es como estaba, y faltaba en varias. Solo contorno: no puede tener dos tonos |
-| Hay dos clases de borde: `--ig-border-control`, para lo que hay que ver, llega a 3:1 sobre los cinco fondos; `--ig-border-subtle`, `-default` y `-strong` son adorno y no llegan | El borde de un campo o de una casilla vacía es lo único que deja reconocerlos (WCAG 1.4.11), y el DS promete AA | Oscurecer `--ig-border-default`: con tarjetas y tablas igual de marcadas, los campos no destacan |
-| Lo deshabilitado también llega a 3:1. Lo que tiene color propio lo conserva, atenuado al 65 %; lo neutro va en gris y sin atenuar | WCAG lo exime, pero quien no puede usar algo necesita leer qué es. Atenuar no sirve para lo neutro: su borde está justo en 3:1 | Atenuarlo todo al 50 %, como estaba: los bordes se quedaban en 1,8:1 y los textos en 2,4:1. Todo en gris: en un botón se pierde qué variante es |
+| Los bordes van en dos escalones, los dos a 3:1 o más sobre los cinco fondos: `--ig-border-subtle` y `-default`, lo que separa; `--ig-border-control` y `-strong`, a 5:1, lo que se usa | El borde de un campo o de una casilla vacía es lo único que deja reconocerlos (WCAG 1.4.11). A las líneas que separan no se les pide, pero en el tema oscuro una tarjeta tiene casi el color del fondo | Dejar suaves las que separan: la tarjeta y las filas de una tabla no se ven. Todo en un escalón: los campos no destacan |
+| Lo deshabilitado también llega a 3:1. Lo que tiene color propio lo conserva, atenuado al 65 %; lo neutro va en gris y sin atenuar | WCAG lo exime, pero quien no puede usar algo necesita leer qué es. Atenuar no sirve para lo neutro: el texto secundario se quedaría en 2,8:1 | Atenuarlo todo al 50 %, como estaba: los bordes se quedaban en 1,8:1 y los textos en 2,4:1. Todo en gris: en un botón se pierde qué variante es |
 | `Progress` usa los colores vivos en los dos temas, sobre una pista oscura | En una franja de 8 px los colores del tema claro parecen todos iguales, y los vivos sobre una pista clara no se ven (1,1:1) | Los del tema claro sobre pista clara: se ve hasta dónde llega, pero no qué variante es |
 | Con `prefers-contrast: more`, las reglas ponen el grosor y los tokens, el color. Van en `tokens.css` | Un campo inválido conserva su rojo, y llega también a quien no carga `base.css` | `currentColor` en los bordes: pisaba el color del estado y, con el alto contraste de Windows, los del sistema |
 | Con colores forzados, `GrayText` es solo para lo deshabilitado y para el texto de ejemplo de los campos | Es lo que ese color significa en Windows | Usarlo para el texto secundario: parecía deshabilitado |
@@ -37,8 +37,9 @@ están, ni una auditoría las cuente como descuido.
   componentes, con y sin `reset.css`. Un componente nuevo entra solo.
 - `src/styles/styles.test.ts` no deja estados fuera de `:where()` en `reset.css`, ni tokens en `base.css`, ni
   `--ig-transition-*` combinado con otra propiedad.
-- `src/styles/contrast.trusted.test.tsx` también las recorre: ningún texto, ni el borde de nada que se use, baja de
-  3:1. `src/styles/controls.trusted.test.tsx` mide las marcas, las pistas y cada control deshabilitado.
+- `src/styles/contrast.trusted.test.tsx` también las recorre: ningún texto, borde ni separador baja de 3:1.
+  `src/styles/controls.trusted.test.tsx` mide los 5:1 de los controles, sus marcas y sus pistas, y cada uno
+  deshabilitado.
 - `src/styles/forced-colors.trusted.test.tsx` y `src/styles/prefers-contrast.trusted.test.tsx`, los dos modos de
   contraste.
 - Los tests de cada componente, su contrato ARIA y su teclado.

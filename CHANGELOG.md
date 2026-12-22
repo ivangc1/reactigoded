@@ -19,8 +19,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   por defecto). Con `null` no hay encabezado: dentro de una navegación, o si ya lo pones tú.
 - **Clase `ig-dialog-trigger`** en `DialogTrigger` y `AlertDialogTrigger` sin `asChild`: solo les da
   el anillo de foco. **Contrato DOM:** afecta a quien compare instantáneas del DOM.
-- **Token `--ig-border-control`**: el borde de lo que se usa (campos, casillas, `Chip`, `Pagination`,
-  botones de contorno) y las líneas de `Stepper` y `Timeline`. Llega a 3:1 sobre los fondos del DS.
+- **Token `--ig-border-control`**: el borde de lo que se usa (campos, casillas, `Chip`,
+  `Pagination`, botones de contorno). Llega a 5:1 sobre los fondos del DS.
 - **Token `--ig-focus-ring-width`**: el grosor del anillo de foco de todos los componentes, 2 px (3
   px con `prefers-contrast: more`). Se cambia en `:root`.
 
@@ -55,6 +55,14 @@ versionado [SemVer](https://semver.org/lang/es/).
   **Contrato DOM/ARIA:** `TabsTrigger disabled` lleva `aria-disabled="true"` en lugar del atributo
   `disabled`. Si las buscabas con `:disabled`, `[disabled]`, una utilidad `disabled:` o
   `toBeDisabled()`, usa `[aria-disabled="true"]`.
+
+- **Las líneas que separan llegan a 3:1.** Las de tarjetas, tablas, acordeones, menús, diálogos,
+  pestañas, `Divider`, `Stepper` y `Timeline` daban entre 1:1 y 1,7:1, y en el tema oscuro una
+  tarjeta se confundía con el fondo. **Cambio visual:** `--ig-border-subtle` y `--ig-border-default`
+  salen ahora de `--ig-neutral-500`; `--ig-border-strong` es tan fuerte como el borde de los
+  controles, y el de las tarjetas de cristal (`--ig-glass-border`) también sube. Si las prefieres
+  suaves, vuelve a poner los valores de antes: `#1f2f2f` y `#2a3f3f` en el tema oscuro, `#e8e0f0` y
+  `#d0c8e0` en el claro.
 
 ### Corregido
 
@@ -204,12 +212,12 @@ versionado [SemVer](https://semver.org/lang/es/).
   una esquina; en los tamaños pequeños casi no se veía. La documentación de `rounded` decía lo
   contrario de lo que hace: da un cuadrado con las esquinas redondeadas, y sin él es un círculo.
 - **Se ven los bordes de los controles y las pistas de `Slider` y `Switch`.** Son lo que deja
-  reconocer un campo o una casilla vacíos, un interruptor apagado y un deslizador, y daban entre 1:1 y
-  2,7:1 según el fondo. Ahora pasan de 3:1 (WCAG 1.4.11) sobre los cinco del DS, en los dos temas.
-  También los de `Chip`, `Pagination`, `SidebarToggle` y `ig-btn-outline`, las líneas de `Stepper` y
-  `Timeline` y el círculo de los pasos pendientes. **Cambio visual en todos los formularios.** Esos bordes salen de `--ig-border-control`:
-  si cambiabas `--ig-border-default` o `--ig-border-subtle` para tus controles, cambia ahora ese. Los
-  de tarjetas, tablas y separadores siguen igual.
+  reconocer un campo o una casilla vacíos, un interruptor apagado y un deslizador, y daban entre 1:1
+  y 2,7:1 según el fondo. Ahora las pistas pasan de 3:1 (WCAG 1.4.11) y los bordes, de 5:1, sobre
+  los cinco fondos del DS y en los dos temas. También los de `Chip`, `Pagination`, `SidebarToggle` y
+  `ig-btn-outline`. **Cambio visual en todos los formularios.** Esos bordes salen de
+  `--ig-border-control`: si cambiabas `--ig-border-default` o `--ig-border-subtle` para tus
+  controles, cambia ahora ese.
 - **En el tema oscuro se ven la marca de `Checkbox`, el punto de `Radio` y el tirador de `Switch`.**
   Eran casi blancos sobre un color vivo (1,45:1 en el peor caso). Ahora son del color del fondo de la
   página, oscuros, como el texto de los botones.

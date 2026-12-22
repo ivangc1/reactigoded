@@ -1,7 +1,8 @@
 /**
  * Lo que deja reconocer un control llega a 3:1 con lo que lo rodea (WCAG 1.4.11),
- * en los dos temas y sobre los cinco fondos del DS, también deshabilitado. axe solo
- * mide el texto, y de lo que se puede usar.
+ * en los dos temas y sobre los cinco fondos del DS, también deshabilitado. Su borde
+ * llega a 5:1, para que destaque entre las líneas que solo separan. axe solo mide el
+ * texto, y de lo que se puede usar.
  */
 import { afterEach, expect, it } from "vitest";
 import { render } from "@testing-library/react";
@@ -34,7 +35,7 @@ afterEach(() => {
 });
 
 /** Mide lo que `selector` pinta con `propiedad` y devuelve cuántos ha encontrado. */
-const mide = (selector: string, propiedad: string, pseudo?: string) => {
+const mide = (selector: string, propiedad: string, pseudo?: string, minimo = 3) => {
   const partes = document.querySelectorAll(selector);
   for (const el of partes) {
     const estilo = getComputedStyle(el, pseudo);
@@ -48,7 +49,7 @@ const mide = (selector: string, propiedad: string, pseudo?: string) => {
     if (!detras) throw new Error(`${selector} no tiene padre`);
     expect
       .soft(contraste(pintado(el, [color]), fondo(detras)), `${el.className}${pseudo ?? ""}`)
-      .toBeGreaterThanOrEqual(3);
+      .toBeGreaterThanOrEqual(minimo);
   }
   return partes.length;
 };
@@ -82,9 +83,9 @@ it.each(CASOS)("tema %s, fondo %s: se ven los bordes, las pistas y las líneas",
   );
   const campos = ".ig-input, .ig-input-addon, .ig-textarea, .ig-native-select, .nativo";
   const otros = ".ig-checkbox-mark, .ig-radio-mark, .ig-chip, .ig-btn-outline, .ig-sidebar-toggle";
-  expect(mide(campos, "border-top-color")).toBe(6);
-  expect(mide(otros, "border-top-color")).toBe(5);
-  expect(mide(".ig-pagination-item", "border-top-color")).toBeGreaterThan(2);
+  expect(mide(campos, "border-top-color", undefined, 5)).toBe(6);
+  expect(mide(otros, "border-top-color", undefined, 5)).toBe(5);
+  expect(mide(".ig-pagination-item:enabled", "border-top-color", undefined, 5)).toBeGreaterThan(2);
   expect(mide(".ig-switch-track, .ig-slider, .ig-step-line", "background-color")).toBe(3);
   expect(mide(".ig-step-item:not(:last-child)", "background-color", "::after")).toBe(1);
   expect(mide(".ig-timeline", "background-color", "::before")).toBe(1);

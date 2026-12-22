@@ -73,19 +73,22 @@ normal, ≥3:1 para texto grande/elementos UI). El contraste lo verifica
   `Dialog`) va por dentro, solo con `--ig-axis`. Una sombra tuya no lo borra: el tono de fuera es
   también un contorno. `npm run test:trusted` recorre las stories y falla si le falta a algo que
   lleve una clase del DS.
-- **Controles**: lo que deja reconocerlos llega a 3:1 (WCAG 1.4.11) sobre los cinco fondos del DS, en
-  ambos temas: los bordes de campos, casillas, radios, `Chip`, `Pagination` y botones de contorno, las
-  pistas de `Slider` y de `Switch` apagado, el contorno de `Progress`, y las líneas y los círculos de
-  `Stepper` y `Timeline`. También la marca de una casilla, el tirador de un interruptor y el relleno de
-  `Progress` sobre lo que tienen detrás. Salen de
-  `--ig-border-control`, `--ig-slider-track` y `--ig-switch-bg`; si los cambias, mantén los 3:1. axe solo
-  mide texto: lo comprueba `npm run test:trusted`. Los bordes de tarjetas, tablas y separadores son
-  adorno y no llegan.
+- **Controles**: lo que deja reconocerlos llega a 3:1 (WCAG 1.4.11) sobre los cinco fondos del DS,
+  en ambos temas. Los bordes de campos, casillas, radios, `Chip`, `Pagination` y botones de contorno
+  (`--ig-border-control`) llegan a 5:1, para que destaquen entre las líneas que solo separan. A 3:1
+  llegan las pistas de `Slider` y de `Switch` apagado (`--ig-slider-track` y `--ig-switch-bg`), el
+  contorno de `Progress`, y la marca de una casilla, el tirador de un interruptor y el relleno de
+  `Progress` sobre lo que tienen detrás. Si cambias esos tokens, mantén los 3:1. axe solo mide
+  texto: lo comprueba `npm run test:trusted`.
+- **Líneas que separan**: WCAG no les pide contraste, pero las de tarjetas, tablas, menús, diálogos,
+  separadores, `Stepper` y `Timeline` (`--ig-border-subtle` y `--ig-border-default`) también llegan
+  a 3:1. En el tema oscuro una tarjeta tiene casi el color del fondo (1,09:1): sin su borde no se ve
+  dónde acaba.
 - **Deshabilitado**: WCAG no le pide contraste, pero aquí también llega a 3:1: quien no puede usar algo
   necesita leer qué es. Lo que tiene color propio lo conserva, atenuado al 65 %
   (`--ig-disabled-opacity`); lo neutro va en `--ig-text-disabled`, sin atenuar. `npm run test:trusted`
   recorre las stories de todos los componentes, en ambos temas y sobre los cinco fondos, y falla si un
-  texto o el borde de un control baja de 3:1.
+  texto, un borde o un separador baja de 3:1.
 - **`forced-colors: active` (alto contraste de Windows)**: los colores son los del sistema. El foco
   es un contorno `Highlight` que ocupa lo mismo que el anillo; lo seleccionado o actual va en
   `Highlight` con texto `HighlightText`; `GrayText` queda para lo deshabilitado y los textos de

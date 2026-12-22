@@ -159,6 +159,7 @@ input:where(:focus), textarea:where(:focus), select:where(:focus) {
 }
 
 input:where(:disabled), textarea:where(:disabled), select:where(:disabled) {
+  --ig-input-border: var(--ig-text-disabled);
   background-color: var(--ig-input-bg-disabled);
   color: var(--ig-input-text-disabled);
   cursor: not-allowed;

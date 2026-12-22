@@ -5577,8 +5577,7 @@ CÓMO USAR:
   pointer-events: none;
 }
 
-/* Lo neutro va en gris y sin atenuar: su borde está justo en 3:1, y el texto
-   secundario bajaría. */
+/* Lo neutro va en gris y sin atenuar: el texto secundario bajaría de 3:1. */
 .ig-btn-outline:where(:not(.ig-btn-loading)):disabled,
 .ig-chip:where(:not(
   .ig-chip-brand, .ig-chip-secondary, .ig-chip-success, .ig-chip-warning, .ig-chip-danger, .ig-chip-info,
@@ -5591,6 +5590,7 @@ CÓMO USAR:
 .ig-sidebar-toggle:disabled,
 .ig-star:where(:not(.ig-star-filled, .filled)):disabled,
 .ig-toast-close:disabled {
+  border-color: var(--ig-text-disabled);
   color: var(--ig-text-disabled);
   opacity: 1;
 }
@@ -6173,6 +6173,7 @@ SOPORTE: Chrome 123+, Edge 123+, Firefox 152+, Safari 26.2+
 /* Los campos ya van en gris. El navegador atenúa además algunos: Chromium, los
    desplegables; Safari en iOS, todos. */
 :where(.ig-input, .ig-textarea, .ig-textarea-auto, .ig-native-select):where(:disabled) {
+  --ig-input-border: var(--ig-text-disabled);
   opacity: 1;
 }
 
@@ -6365,15 +6366,15 @@ CÓMO FUNCIONA:
   box-shadow: var(--ig-focus-ring);
 }
 
-/* Deshabilitada: marcada conserva su color, atenuado. Sin marcar no tiene, y su borde
-   está justo en 3:1: adelgaza y se rellena de gris. */
+/* Deshabilitada: marcada conserva su color, atenuado. Sin marcar no tiene: va en gris,
+   adelgaza y se rellena. */
 .ig-checkbox input[type="checkbox"]:disabled + .ig-checkbox-mark {
   opacity: var(--ig-disabled-opacity);
 }
 
 .ig-checkbox input[type="checkbox"]:disabled:not(:checked, :indeterminate) + .ig-checkbox-mark {
   background-color: color-mix(in srgb, var(--ig-text-disabled) 25%, transparent);
-  border-width: 1px;
+  border: 1px solid var(--ig-text-disabled);
   opacity: 1;
 }
 
@@ -6513,7 +6514,7 @@ CÓMO FUNCIONA:
 
 .ig-radio input[type="radio"]:disabled:not(:checked) + .ig-radio-mark {
   background-color: color-mix(in srgb, var(--ig-text-disabled) 25%, transparent);
-  border-width: 1px;
+  border: 1px solid var(--ig-text-disabled);
   opacity: 1;
 }
 
@@ -6817,6 +6818,16 @@ button:is(button):where(.ig-card) {
   border-color: var(--ig-kobalium);
 }
 
+/* Sobre un fondo tintado, las líneas de dentro suben un escalón. */
+.ig-card-brand-filled,
+.ig-card-secondary-filled,
+.ig-card-success-filled,
+.ig-card-warning-filled,
+.ig-card-danger-filled,
+.ig-card-info-filled {
+  --ig-border-subtle: var(--ig-border-strong);
+}
+
 .ig-card-bordered {
   border: 1px solid var(--ig-card-border);
 }
@@ -6831,6 +6842,7 @@ button:is(button):where(.ig-card) {
   backdrop-filter: blur(var(--ig-glass-blur));
   -webkit-backdrop-filter: blur(var(--ig-glass-blur));
   border: 1px solid var(--ig-glass-border);
+  --ig-border-subtle: var(--ig-glass-border);
 }
 
 .ig-card-interactive {
@@ -7545,7 +7557,7 @@ MODIFICADORES:
   border-radius: var(--ig-rounded-full);
   /* El relleno y la pista se distinguen entre sí, pero no los dos del fondo de la
      página: lo que mide la barra entera lo dice su contorno. */
-  outline: 1px solid var(--ig-border-control);
+  outline: 1px solid var(--ig-border-default);
   overflow: hidden;
 }
 
