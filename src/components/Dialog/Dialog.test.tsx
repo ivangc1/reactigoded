@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { createRef } from "react";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Dialog } from "./Dialog";
 import { DialogContent } from "./DialogContent";
@@ -94,7 +94,7 @@ describe("DialogContent", () => {
     closeSpy.mockRestore();
   });
 
-  it("dispara onOpenChange cuando el dialog emite el evento close", () => {
+  it("dispara onOpenChange cuando el dialog se cierra por su cuenta", () => {
     const onOpenChange = vi.fn();
     render(
       <Dialog open onOpenChange={onOpenChange}>
@@ -103,7 +103,9 @@ describe("DialogContent", () => {
         </DialogContent>
       </Dialog>,
     );
-    fireEvent(screen.getByTestId("m"), new Event("close"));
+    act(() => {
+      screen.getByTestId<HTMLDialogElement>("m").close();
+    });
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
@@ -200,7 +202,9 @@ describe("DialogContent", () => {
           </DialogContent>
         </Dialog>,
       );
-      fireEvent(screen.getByTestId("m"), new Event("close"));
+      act(() => {
+        screen.getByTestId<HTMLDialogElement>("m").close();
+      });
       expect(consumerOnClose).toHaveBeenCalledOnce();
       // Y la lógica interna sigue corriendo (setOpen → onOpenChange).
       expect(onOpenChange).toHaveBeenCalledWith(false);

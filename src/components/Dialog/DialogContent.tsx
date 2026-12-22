@@ -85,31 +85,12 @@ export function DialogContent({
   // target=dialog (no si pointerdown empezó en contenido).
   const pointerdownTargetRef = useRef<EventTarget | null>(null);
 
-  // Flag para distinguir cierres programáticos (state cambió a false
-  // externamente) de cierres user-driven (ESC, click fuera, .close()
-  // manual). Sin esto, dialog.close() en el effect dispara el evento
-  // `close` del <dialog> y eso llamaba a setOpen otra vez aunque ya
-  // estuviera en false. Patrón D5 silent: usamos setOpen(false,
-  // { silent: true }) cuando viene del evento close del <dialog>
-  // por sincronización con la prop — pero ESC/backdrop click sí
-  // deben disparar onOpenChange (son user interaction).
-  const closingFromSyncRef = useRef(false);
-
   // Sincroniza estado del Provider con el estado nativo del <dialog>.
   useEffect(() => {
     const dialog = innerRef.current;
     if (!dialog) return;
-    if (open && !dialog.open) {
-      dialog.showModal();
-    } else if (!open && dialog.open) {
-      // Marca antes de close() para que el handler `onClose` del <dialog>
-      // sepa que el cierre ya viene "consumido" por el state.
-      closingFromSyncRef.current = true;
-      dialog.close();
-    }
-    return () => {
-      closingFromSyncRef.current = false;
-    };
+    if (open && !dialog.open) dialog.showModal();
+    else if (!open && dialog.open) dialog.close();
   }, [open]);
 
   // Bloquear ESC si closeOnEsc=false (el evento `cancel` precede al cierre).
@@ -166,20 +147,15 @@ export function DialogContent({
         // burbujee: si se ha cerrado un diálogo que está dentro, no es cosa de
         // este.
         if (e.target !== e.currentTarget) return;
-        // Codex P2 #86: chainear el onClose del consumer (analytics,
-        // cleanup, etc.) ANTES de nuestra lógica de sync — el consumer
-        // recibe el evento haya venido por sync interno o por user
-        // interaction, mismo contrato que el native `<dialog>` expone.
+        // El aviso llega después del cierre, a veces bastante. Si el diálogo ya
+        // está abierto otra vez, habla de algo que ya no es verdad.
+        if (e.currentTarget.open) return;
         consumerOnClose?.(e);
-        // Si el cierre viene de sincronización con state externo, no
-        // dispares setOpen otra vez — el state ya está en false.
-        if (closingFromSyncRef.current) {
-          closingFromSyncRef.current = false;
-          return;
-        }
-        // Cierre user-driven (ESC, backdrop, .close() manual): notifica
-        // al provider para que actualice el state interno o dispare
-        // onOpenChange en controlled.
+        // Si lo ha cerrado el estado, el estado ya lo sabe.
+        if (!open) return;
+        // Lo ha cerrado el navegador (Escape, `close()` a mano, un `<form
+        // method="dialog">`): notifica al provider para que actualice el state
+        // interno o dispare onOpenChange en controlled.
         setOpen(false);
       }}
       onPointerDown={(e) => {

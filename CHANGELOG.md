@@ -21,6 +21,10 @@ versionado [SemVer](https://semver.org/lang/es/).
   abierta desde un formulario se llevaba el formulario por delante, con su botón o con Escape. Ahora
   se cierra solo la de dentro. El `onClose` de `DialogContent` tampoco se llama ya al cerrarse un
   diálogo que está dentro, igual que el evento `close` del navegador.
+- **Un `Dialog` que se volvía a abrir nada más cerrarlo se cerraba solo.** El navegador avisa del
+  cierre un poco después, y el aviso llegaba con el diálogo ya abierto otra vez. Ahora no cuenta, ni
+  llama a `onClose`. En tests, un `close` simulado sobre un diálogo abierto ya no hace nada: llama a
+  su método `close()`.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 
