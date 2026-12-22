@@ -85,8 +85,8 @@ en **Fundamentos/Espaciado**.
 ## Tres tiers de tokens
 
 Los tres tiers organizan el **sistema de color**, no el conjunto entero de tokens. Conviene
-decirlo con números, porque la redacción anterior daba a entender lo segundo: de los **555**
-custom properties que shippea el paquete, los patrones de esta sección cubren **116**. Los
+decirlo con números, porque la redacción anterior daba a entender lo segundo: de los **556**
+custom properties que shippea el paquete, los patrones de esta sección cubren **117**. Los
 **439** restantes son otras capas —espaciado, tipografía, animación, efectos, z-index,
 contenedores, y los tokens por componente— y quedan fuera del freeze por declaración, igual
 que Tier-1 y Tier-3. Ver *Lo que estos tiers NO cubren*, más abajo.
@@ -97,12 +97,12 @@ que Tier-1 y Tier-3. Ver *Lo que estos tiers NO cubren*, más abajo.
 - **Tier 2 — Semánticos**: `--ig-{cardinal}` (alias adaptativo según tema),
   `--ig-{role}` (`brand`, `secondary`, `success`, `warning`, `danger`, `info`),
   `--ig-text-on-{cardinal|role}` (cada cardinal o rol usado como **fondo** tiene su texto legible encima; `cinis` no lleva — es color de texto, no fondo), `--ig-bg-{base|surface|sunken|elevated|muted}`,
-  `--ig-text-{heading|body|muted|disabled}`, `--ig-border-{subtle|default|strong}`.
+  `--ig-text-{heading|body|muted|disabled}`, `--ig-border-{subtle|default|strong|control}`.
   Esto es lo que usan los componentes y lo que se debe usar en aplicaciones.
 
 **Freeze de API pública 1.0 (§5.13):** los tokens **Tier-2** de esta lista están congelados en `src/_audit/public-api-names.json` — renombrarlos exige bump **MAJOR** + entrada en CHANGELOG. **Tier-1** (primitivos `-lux`/`-nox`) y **Tier-3** (escalas: `-alpha-*`, `-glow`, `--ig-neutral-*`, tamaños de texto) quedan **fuera del freeze por declaración**, no por silencio: una escala conserva la libertad de perder o añadir un escalón sin major, y se estabiliza con un minor cuando se declare en el CHANGELOG. Los tokens de **componente** (`--ig-card-*`, `--ig-input-*`, …) son una capa aparte, aún sin clasificar — tampoco congelados.
-- **Tier 3 — Escalas**: `--ig-neutral-{50..950}` (universal, **no adaptativa**
-  al tema), `--ig-{cardinal}-alpha-{10|20|30|50|70}`, `--ig-glow-{cardinal|role}`
+- **Tier 3 — Escalas**: `--ig-neutral-{50..950}` (cambia de tinte con el tema, **no de
+  orden**), `--ig-{cardinal}-alpha-{10|20|30|50|70}`, `--ig-glow-{cardinal|role}`
   con sus variantes `-sm` y `-lg`, `--ig-glass-*`. Para uso ad-hoc por consumers
   que necesiten opacidades o niveles concretos.
 
@@ -110,13 +110,17 @@ que Tier-1 y Tier-3. Ver *Lo que estos tiers NO cubren*, más abajo.
   > el patrón real es `--ig-glow-{cardinal}`, con el segmento invertido. Ese patrón
   > documentado matcheaba **0** de los 33 tokens `--ig-glow-*` que se publican.
 
-`--ig-neutral-*` es escala universal: los mismos hex en dark y light. Si
-necesitas un gris adaptativo al tema, usa `--ig-text-body`, `--ig-bg-muted`
-o `--ig-border-subtle` en su lugar.
+`--ig-neutral-*` tira a teal en el tema oscuro y a violeta en el claro, pero no
+se invierte: el 100 es claro y el 900 oscuro en los dos. Si necesitas un gris que
+siga al tema, usa `--ig-text-body`, `--ig-bg-muted` o `--ig-border-subtle`.
+
+De los bordes, `subtle`, `default` y `strong` son adorno: separan tarjetas, tablas y
+secciones sin llegar a 3:1. `control` es el de lo que hay que ver (campos, casillas,
+botones de contorno, líneas entre pasos) y sí llega.
 
 ### Lo que estos tiers NO cubren
 
-Los tres tiers son el vocabulario del **color**. El paquete publica 555 custom properties en
+Los tres tiers son el vocabulario del **color**. El paquete publica 556 custom properties en
 70 familias, y las 439 que caen fuera de los patrones de arriba no son un descuido: son otras
 capas del sistema. Se enumeran aquí para que la exclusión sea **declarada y no derivada del
 silencio** — un token que nadie nombra acaba siendo contrato de facto en cuanto un consumer lo

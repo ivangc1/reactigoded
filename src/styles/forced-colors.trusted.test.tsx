@@ -171,6 +171,9 @@ it("el gris del sistema queda para lo deshabilitado y los textos de ejemplo", as
   const textos = conTexto().filter((el) => el.ariaHidden !== "true");
   expect(textos.length).toBeGreaterThan(8);
   expect(textos.filter((el) => getComputedStyle(el).color === gris).map((el) => el.className)).toEqual([]);
-  expect(getComputedStyle(screen.getByLabelText("Nombre"), "::placeholder").color).toBe(gris);
-  expect(getComputedStyle(screen.getByLabelText("Apellido")).color).toBe(gris);
+  const [libre, deshabilitado] = [screen.getByLabelText("Nombre"), screen.getByLabelText("Apellido")];
+  expect(getComputedStyle(libre, "::placeholder").color).toBe(gris);
+  expect(getComputedStyle(libre).borderTopColor).toBe(delSistema("CanvasText"));
+  expect(getComputedStyle(deshabilitado).color).toBe(gris);
+  expect(getComputedStyle(deshabilitado).borderTopColor).toBe(gris);
 });

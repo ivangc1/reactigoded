@@ -24,6 +24,7 @@ están, ni una auditoría las cuente como descuido.
 |---|---|---|
 | Los componentes no necesitan `reset.css`, y ninguna regla de `reset.css` le gana a una clase | Es opcional y el README recomienda no cargarlo. Sus estados van en `:where()`, que no suma especificidad | Decir que hace falta. Subir la especificidad de cada componente: también ganaría a las clases de quien lo usa |
 | El anillo de foco sale de una sola regla, después de los componentes, y es sombra y contorno a la vez | Así no lo tapa la sombra de ningún componente y, si quien usa el DS pone la suya, queda el contorno | Una regla por componente: es como estaba, y faltaba en varias. Solo contorno: no puede tener dos tonos |
+| Hay dos clases de borde: `--ig-border-control`, para lo que hay que ver, llega a 3:1 sobre los cinco fondos; `--ig-border-subtle`, `-default` y `-strong` son adorno y no llegan | El borde de un campo o de una casilla vacía es lo único que deja reconocerlos (WCAG 1.4.11), y el DS promete AA | Oscurecer `--ig-border-default`: con tarjetas y tablas igual de marcadas, los campos no destacan |
 | Con `prefers-contrast: more`, las reglas ponen el grosor y los tokens, el color. Van en `tokens.css` | Un campo inválido conserva su rojo, y llega también a quien no carga `base.css` | `currentColor` en los bordes: pisaba el color del estado y, con el alto contraste de Windows, los del sistema |
 | Con colores forzados, `GrayText` es solo para lo deshabilitado y para el texto de ejemplo de los campos | Es lo que ese color significa en Windows | Usarlo para el texto secundario: parecía deshabilitado |
 | `--ig-transition-*` va solo, sin otra propiedad delante | Ya lleva la suya (`all 150ms ease`); con otra, el navegador descarta la declaración | Quitarle el `all` al token: cambia lo que se anima en quien ya lo usa |
@@ -34,6 +35,7 @@ están, ni una auditoría las cuente como descuido.
   componentes, con y sin `reset.css`. Un componente nuevo entra solo.
 - `src/styles/styles.test.ts` no deja estados fuera de `:where()` en `reset.css`, ni tokens en `base.css`, ni
   `--ig-transition-*` combinado con otra propiedad.
+- `src/styles/controls.trusted.test.tsx`, los 3:1 de los controles.
 - `src/styles/forced-colors.trusted.test.tsx` y `src/styles/prefers-contrast.trusted.test.tsx`, los dos modos de
   contraste.
 - Los tests de cada componente, su contrato ARIA y su teclado.

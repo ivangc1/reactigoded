@@ -373,7 +373,7 @@ FUNDUS: El fondo base del sistema está definido en la sección 2 como:
 Los bg-* son derivados de fundus con diferentes luminosidades.
 
 NIVELES DE ELEVACIÓN (de más bajo a más alto):
-- sunken: por debajo del base (inputs, tracks de sliders, headers de tabla)
+- sunken: por debajo del base (inputs, headers de tabla)
 - base: el fondo de la página = fundus
 - surface: tarjetas, contenedores normales
 - elevated: modales, dropdowns, cosas que flotan
@@ -386,7 +386,7 @@ body { background: var(--ig-bg-base); }
 input { background: var(--ig-bg-sunken); }
 
 CUÁNDO USAR:
-- sunken: inputs, tracks de sliders, headers de tabla, nested containers
+- sunken: inputs, headers de tabla, nested containers
 - base: siempre en el body o contenedor principal
 - surface: cards, secciones, cualquier contenedor
 - elevated: modales, tooltips, dropdowns, popovers
@@ -545,20 +545,25 @@ CUÁNDO USAR:
 
 QUÉ ES: Colores para bordes de elementos.
 
-NIVELES DE INTENSIDAD:
-- subtle: apenas visible, para separar sin llamar la atención
-- default: el borde normal que usarás la mayoría de las veces
-- strong: más visible, para inputs con focus o elementos destacados
+ADORNO (separan sin llamar la atención: no llegan a 3:1 con el fondo):
+- subtle: apenas visible
+- default: el de cards y contenedores
+- strong: algo más visible
+
+LO QUE HAY QUE VER:
+- control: el borde de lo que se usa y las líneas que dicen algo. Llega a 3:1
+  sobre los cinco fondos (WCAG 1.4.11)
 
 CÓMO USAR:
 Ejemplo: border: 1px solid var(--ig-border-default); para cards
 Ejemplo: border-top: 1px solid var(--ig-border-subtle); para divisores
-Ejemplo: border-color: var(--ig-border-strong); para focus
+Ejemplo: border: 1px solid var(--ig-border-control); para un campo
 
 CUÁNDO USAR:
 - subtle: divisores, separadores, bordes decorativos
-- default: cards, inputs, contenedores normales
-- strong: focus states, elementos activos, bordes importantes
+- default: cards, contenedores normales
+- strong: contenedores destacados
+- control: campos, casillas, botones de contorno, líneas entre pasos
 */
 
 :root {
@@ -566,6 +571,7 @@ CUÁNDO USAR:
   --ig-border-subtle: #1f2f2f;
   --ig-border-default: #2a3f3f;
   --ig-border-strong: #3a5555;
+  --ig-border-control: var(--ig-neutral-500);
 }
 
 @media (prefers-color-scheme: light) {
@@ -580,12 +586,14 @@ CUÁNDO USAR:
   --ig-border-subtle: #e8e0f0;
   --ig-border-default: #d0c8e0;
   --ig-border-strong: #b8a8d0;
+  --ig-border-control: var(--ig-neutral-500);
 }
 
 [data-theme="dark"] {
   --ig-border-subtle: #1f2f2f;
   --ig-border-default: #2a3f3f;
   --ig-border-strong: #3a5555;
+  --ig-border-control: var(--ig-neutral-500);
 }
 
 
@@ -1991,7 +1999,7 @@ CUÁNDO USAR: En todos los campos de formulario (input, textarea, select).
   --ig-input-placeholder: var(--ig-text-muted);
 
   /* Bordes */
-  --ig-input-border: var(--ig-border-default);
+  --ig-input-border: var(--ig-border-control);
   --ig-input-border-focus: var(--ig-axis);
   --ig-input-border-valid: var(--ig-laurus);
   --ig-input-border-invalid: var(--ig-malum);
@@ -2292,11 +2300,12 @@ Ejemplo: --ig-alert-padding o --ig-tooltip-bg.
   --ig-switch-w: 2.75rem;
   --ig-switch-h: 1.5rem;
   --ig-switch-thumb: 1.25rem;
-  --ig-switch-bg: var(--ig-neutral-600);
+  /* No lleva borde: su pista es lo que lo deja ver. Como la del slider. */
+  --ig-switch-bg: var(--ig-neutral-500);
   --ig-switch-bg-on: var(--ig-axis);
 
   /* === STEPPER === */
-  --ig-stepper-line: var(--ig-border-subtle);
+  --ig-stepper-line: var(--ig-border-control);
   --ig-stepper-line-complete: var(--ig-laurus);
   --ig-stepper-dot-size: 2rem;
   --ig-stepper-dot-bg: var(--ig-bg-muted);
@@ -2316,7 +2325,7 @@ Ejemplo: --ig-alert-padding o --ig-tooltip-bg.
   --ig-rating-gap: var(--ig-space-1);
 
   /* === SLIDER === */
-  --ig-slider-track: var(--ig-bg-sunken);
+  --ig-slider-track: var(--ig-neutral-500);
   --ig-slider-track-h: 6px;
   --ig-slider-fill: var(--ig-axis);
   --ig-slider-thumb-size: 18px;
@@ -2325,7 +2334,7 @@ Ejemplo: --ig-alert-padding o --ig-tooltip-bg.
   /* === CHIP === */
   --ig-chip-bg: var(--ig-bg-elevated);
   --ig-chip-text: var(--ig-text-body);
-  --ig-chip-border: var(--ig-border-subtle);
+  --ig-chip-border: var(--ig-border-control);
   --ig-chip-radius: var(--ig-rounded-full);
   --ig-chip-padding: var(--ig-space-1) var(--ig-space-3);
 
@@ -2351,7 +2360,7 @@ Ejemplo: --ig-alert-padding o --ig-tooltip-bg.
   --ig-menu-item-hover: var(--ig-bg-muted);
 
   /* === TIMELINE === */
-  --ig-timeline-line: var(--ig-border-subtle);
+  --ig-timeline-line: var(--ig-border-control);
   --ig-timeline-line-w: 2px;
   --ig-timeline-dot-size: 12px;
   --ig-timeline-dot-bg: var(--ig-axis);
@@ -2365,7 +2374,6 @@ Ejemplo: --ig-alert-padding o --ig-tooltip-bg.
     --ig-progress-track: var(--ig-neutral-300);
     --ig-skeleton-base: var(--ig-neutral-200);
     --ig-skeleton-shine: var(--ig-neutral-100);
-    --ig-switch-bg: var(--ig-neutral-400);
   }
 }
 
@@ -2376,7 +2384,7 @@ Ejemplo: --ig-alert-padding o --ig-tooltip-bg.
   --ig-progress-track: var(--ig-neutral-300);
   --ig-skeleton-base: var(--ig-neutral-200);
   --ig-skeleton-shine: var(--ig-neutral-100);
-  --ig-switch-bg: var(--ig-neutral-400);
+  --ig-switch-bg: var(--ig-neutral-500);
 }
 
 [data-theme="dark"] {
@@ -2386,7 +2394,7 @@ Ejemplo: --ig-alert-padding o --ig-tooltip-bg.
   --ig-progress-track: var(--ig-neutral-700);
   --ig-skeleton-base: var(--ig-neutral-800);
   --ig-skeleton-shine: var(--ig-neutral-700);
-  --ig-switch-bg: var(--ig-neutral-600);
+  --ig-switch-bg: var(--ig-neutral-500);
 }
 
 
@@ -2664,6 +2672,7 @@ las líneas que se dibujan con un fondo.
     --ig-border-subtle: currentColor;
     --ig-border-default: currentColor;
     --ig-border-strong: currentColor;
+    --ig-border-control: currentColor;
     --ig-glass-border: currentColor;
 
     --ig-shadow-sm: 0 1px 0 0 currentColor;
@@ -2712,6 +2721,7 @@ REFERENCIA: WCAG 2.2 + CSS Color Adjustment Module Level 1.
     --ig-border-subtle: CanvasText;
     --ig-border-default: CanvasText;
     --ig-border-strong: CanvasText;
+    --ig-border-control: CanvasText;
 
     /* Roles interactivos (links, botones primarios, info) → LinkText.
        El texto encima usa Canvas: es la pareja que el tema garantiza legible

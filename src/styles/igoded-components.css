@@ -5630,12 +5630,11 @@ CÓMO USAR:
 /* Outline - Solo borde */
 .ig-btn-outline {
   background-color: transparent;
-  border-color: var(--ig-border-default);
+  border-color: var(--ig-border-control);
   color: var(--ig-text-body);
 }
 .ig-btn-outline:hover {
   background-color: var(--ig-bg-muted);
-  border-color: var(--ig-border-strong);
 }
 .ig-btn-outline:active {
   background-color: var(--ig-bg-surface);
@@ -8346,7 +8345,7 @@ VARIANTES DE COLOR (6 colores):
   color: var(--ig-text-body);
   text-decoration: none;
   background-color: transparent;
-  border: 1px solid var(--ig-border-subtle);
+  border: 1px solid var(--ig-border-control);
   border-radius: var(--ig-rounded-md);
   cursor: pointer;
   transition: var(--ig-transition-fast), visibility 0s;
@@ -8354,7 +8353,6 @@ VARIANTES DE COLOR (6 colores):
 
 .ig-pagination-item:hover {
   background-color: var(--ig-bg-muted);
-  border-color: var(--ig-border-default);
 }
 
 .ig-pagination-active {
@@ -8788,6 +8786,8 @@ CUÁNDO USAR:
   color: var(--ig-text-muted);
   font-size: var(--ig-text-sm);
   font-weight: var(--ig-fw-semibold);
+  /* El círculo de un paso pendiente: su relleno casi no se distingue del fondo. */
+  box-shadow: inset 0 0 0 2px var(--ig-stepper-line);
   flex-shrink: 0;
   transition: var(--ig-transition-normal), visibility 0s;
 }
@@ -8807,6 +8807,7 @@ CUÁNDO USAR:
 .ig-step.ig-step-complete {
   background-color: var(--ig-stepper-dot-bg-complete);
   color: var(--ig-text-on-success);
+  box-shadow: none;
 }
 
 .ig-step-line {
@@ -8842,11 +8843,11 @@ CUÁNDO USAR:
   left: calc(50% + 1rem);
   right: calc(-50% + 1rem);
   height: 2px;
-  background-color: var(--ig-border-subtle);
+  background-color: var(--ig-stepper-line);
 }
 
 .ig-step-item.ig-step-complete:not(:last-child)::after {
-  background-color: var(--ig-laurus);
+  background-color: var(--ig-stepper-line-complete);
 }
 
 .ig-step-label {
@@ -9190,7 +9191,6 @@ CUÁNDO USAR:
 
 .ig-chip-selectable:where(:not(.ig-chip-selected, .selected)):hover {
   background-color: var(--ig-bg-muted);
-  border-color: var(--ig-border-default);
 }
 
 /* Variantes de color (6 colores) */
@@ -9457,7 +9457,7 @@ CUÁNDO USAR:
   padding: var(--ig-space-2);
   font-family: inherit;
   background: none;
-  border: 1px solid var(--ig-border-subtle);
+  border: 1px solid var(--ig-border-control);
   border-radius: var(--ig-rounded-md);
   color: var(--ig-text-muted);
   cursor: pointer;

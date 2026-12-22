@@ -73,6 +73,12 @@ normal, ≥3:1 para texto grande/elementos UI). El contraste lo verifica
   `Dialog`) va por dentro, solo con `--ig-axis`. Una sombra tuya no lo borra: el tono de fuera es
   también un contorno. `npm run test:trusted` recorre las stories y falla si le falta a algo que
   lleve una clase del DS.
+- **Controles**: lo que deja reconocerlos llega a 3:1 (WCAG 1.4.11) sobre los cinco fondos del DS, en
+  ambos temas: los bordes de campos, casillas, radios, `Chip`, `Pagination` y botones de contorno, las
+  pistas de `Slider` y de `Switch` apagado, y las líneas y los círculos de `Stepper` y `Timeline`. Salen de
+  `--ig-border-control`, `--ig-slider-track` y `--ig-switch-bg`; si los cambias, mantén los 3:1. axe solo
+  mide texto: lo comprueba `npm run test:trusted`. Los bordes de tarjetas, tablas y separadores son
+  adorno y no llegan.
 - **`forced-colors: active` (alto contraste de Windows)**: los colores son los del sistema. El foco
   es un contorno `Highlight` que ocupa lo mismo que el anillo; lo seleccionado o actual va en
   `Highlight` con texto `HighlightText`; `GrayText` queda para lo deshabilitado y los textos de

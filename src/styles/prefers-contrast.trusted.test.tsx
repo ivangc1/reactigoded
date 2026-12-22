@@ -122,6 +122,12 @@ it.each(["dark", "light"])("tema %s: los bordes son de 2 px y se distinguen de l
     const contrastes = colores(el).map((color) => contrasteDentro(el.parentElement!, color));
     expect.soft(Math.min(...contrastes), nombre).toBeGreaterThanOrEqual(3);
   }
+  // El borde de un campo sin estado toma el color de su texto.
+  for (const el of document.querySelectorAll(
+    ":is(.ig-input, .ig-textarea, .ig-native-select, .ig-checkbox-mark, .ig-radio-mark):not([data-propio])",
+  )) {
+    expect.soft(colores(el)[0], el.className).toBe(getComputedStyle(el).color);
+  }
   // El prefijo o sufijo de un campo no lleva el lado que comparten.
   expect(borde(screen.getByText("€"))).toBe("2px 2px 2px 0px");
 });

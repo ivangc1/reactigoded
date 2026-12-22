@@ -382,6 +382,7 @@
     "--ig-bg-muted",
     "--ig-bg-sunken",
     "--ig-bg-surface",
+    "--ig-border-control",
     "--ig-border-default",
     "--ig-border-strong",
     "--ig-border-subtle",

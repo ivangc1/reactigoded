@@ -120,7 +120,7 @@ for (const r of ROLES) t2seed.add(`--ig-${r}`);            // --ig-{role}
 for (const c of [...CARDINALS, ...ROLES]) t2seed.add(`--ig-text-on-${c}`);
 for (const s of ["base", "surface", "sunken", "elevated", "muted"]) t2seed.add(`--ig-bg-${s}`);
 for (const s of ["heading", "body", "muted", "disabled"]) t2seed.add(`--ig-text-${s}`);
-for (const s of ["subtle", "default", "strong"]) t2seed.add(`--ig-border-${s}`);
+for (const s of ["subtle", "default", "strong", "control"]) t2seed.add(`--ig-border-${s}`);
 const tokensTier2 = [...t2seed].filter((t) => distTokens.has(t)).sort();
 // auditoría: seed \ dist (la doc promete, dist no define) — opción-3 de tokens
 const t2seedMinusDist = [...t2seed].filter((t) => !distTokens.has(t)).sort();
