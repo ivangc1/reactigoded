@@ -32,15 +32,13 @@ export interface TextareaProps
  * Textarea — `<textarea>` estilizado. `auto=true` activa auto-grow basado en
  * contenido (clase `ig-textarea-auto`).
  *
- * **Soporte de `auto`**: usa `field-sizing: content` (CSS).
- * - Chrome/Edge 123+ (mar 2024) ✅
- * - Safari 17.4+ (mar 2024) ✅
- * - Firefox: aún no (en progreso, sin ETA pública).
- *   Bugs Mozilla: #1977176 (input), #1977177 (textarea).
+ * **Soporte de `auto`**: usa `field-sizing: content` (CSS), que está en
+ * Chrome y Edge 123, Safari 26.2 y Firefox 152:
+ * https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/field-sizing
  *
- * En Firefox el textarea cae al comportamiento por defecto (`rows`) sin
- * auto-grow. Para auto-grow universal, gestiona el alto vía JS desde el
- * consumer, idealmente envuelto en un `@supports not (field-sizing: content)`.
+ * En un navegador anterior el textarea se queda en las líneas de `rows`. Si
+ * necesitas que crezca también ahí, gestiona el alto vía JS desde el consumer,
+ * idealmente envuelto en un `@supports not (field-sizing: content)`.
  *
  * Detección runtime para activar fallback JS:
  * ```js

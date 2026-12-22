@@ -71,11 +71,11 @@ function esCuerpo(nodo: unknown): nodo is ReactElement<DialogBodyProps> {
  *       Esta acción es irreversible. ¿Continuar?
  *     </AlertDialogBody>
  *     <AlertDialogFooter>
- *       <AlertDialogClose className="ig-btn ig-btn-secondary">
- *         Cancelar
+ *       <AlertDialogClose asChild>
+ *         <Button variant="secondary">Cancelar</Button>
  *       </AlertDialogClose>
- *       <AlertDialogClose className="ig-btn ig-btn-danger">
- *         Sí, borrar
+ *       <AlertDialogClose asChild>
+ *         <Button variant="danger">Sí, borrar</Button>
  *       </AlertDialogClose>
  *     </AlertDialogFooter>
  *   </AlertDialogContent>

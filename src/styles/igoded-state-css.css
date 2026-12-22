@@ -14,7 +14,7 @@ Requiere igoded-design.css para las clases base.
 CÓMO USAR:
 1. Importa igoded-design.css PRIMERO
 2. Importa este archivo DESPUÉS
-3. Usa variantes así: <div class="hover:ig-bg-brand focus:ig-ring">
+3. Usa variantes así: <div class="hover:ig-bg-brand focus:ig-outline-2">
 
 ESTADOS INCLUIDOS:
 - Interacción: hover, focus, active, focus-visible, disabled, focus-within

@@ -210,6 +210,11 @@ versionado [SemVer](https://semver.org/lang/es/).
   `ig-glow-info` y sus tamaños, `ig-caret-info`, `ig-accent-info` y los tokens `--ig-glass-info` y
   `--ig-gradient-info` seguían en `axis`, el violeta de `secondary`, y `ig-glow-pulse-info` iba de
   uno a otro en cada latido.
+- **Ejemplos que no funcionaban y navegadores que no eran.** La cabecera de `igoded-state-css.css` y
+  la de los anillos usaban clases que no existen (`focus:ig-ring`, `focus:ig-ring-secondary`), y el
+  ejemplo de `AlertDialogContent` ponía los botones del pie sin `asChild`, con lo que salían como
+  una «×» de 32 px. `field-sizing`, de lo que depende `Textarea auto`, está en Safari desde la 26.2
+  y en Firefox desde la 152: el README decía Safari 17.4 y que en Firefox aún no.
 
 ### Interno
 

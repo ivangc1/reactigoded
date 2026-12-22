@@ -603,9 +603,8 @@ Targets oficiales (últimas 2 versiones de Chrome, Firefox, Safari, Edge):
 - `<dialog>.showModal()`: 98% global ✓
 - `color-mix()`: 95% ✓
 - `backdrop-filter`: 97% ✓
-- `field-sizing` (`Textarea auto`): Chrome 123+, Safari 17.4+; **Firefox aún
-  no** — el `Textarea auto` en Firefox cae al comportamiento `rows` por
-  defecto.
+- `field-sizing` (`Textarea auto`): Chrome 123+, Safari 26.2+, Firefox 152+ ✓.
+  En uno anterior, el `Textarea auto` se queda en las líneas de `rows`.
 
 ## Scripts (dev)
 

@@ -5258,8 +5258,8 @@ FOCUS RING:
 CÓMO USAR:
 <span class="ig-sr-only">Texto solo para lectores de pantalla</span>
 
-<button class="ig-outline-none ig-ring focus:ig-ring-secondary">
-  Botón con ring personalizado en vez de outline
+<button class="ig-focus:outline-none ig-focus:ring">
+  Botón con ring en vez de outline, solo con el foco del teclado
 </button>
 */
 
@@ -6043,7 +6043,7 @@ UI: default (usa variables de tema)
 /*
 Textarea auto-creciente (field-sizing: content)
 Crece automáticamente con el contenido, sin necesidad de JavaScript.
-SOPORTE: Chrome 123+, Edge 123+, Firefox 125+, Safari 17.4+
+SOPORTE: Chrome 123+, Edge 123+, Firefox 152+, Safari 26.2+
 */
 .ig-textarea-auto {
   display: block;
