@@ -180,6 +180,31 @@ export declare function descargarAttestations(
   },
 ): Promise<unknown>;
 
+/** Cómo lanzar `npm <args>`: fichero, argumentos y si van tal cual (cmd.exe). */
+export interface InvocacionNpm {
+  file: string;
+  args: string[];
+  windowsVerbatimArguments: boolean;
+}
+
+/**
+ * Cómo se lanza `npm <args>` en una plataforma. Fuera de Windows,
+ * `npm` sin shell; en Windows, `cmd.exe /d /s /c "npm …"` con cada argumento
+ * validado contra una lista blanca sin metacaracteres de cmd.exe (lanza si
+ * alguno no cabe).
+ */
+export declare function invocacionNpm(
+  args: string[],
+  opts?: { platform?: string; env?: Record<string, string | undefined> },
+): InvocacionNpm;
+
+/**
+ * Ejecuta `npm <args>` y devuelve su stdout: el único sitio que lanza npm,
+ * compartido por todas las lecturas del registro. Un fallo se propaga con su
+ * `stderr` para que quien llama lo clasifique.
+ */
+export declare function ejecutarNpm(args: string[]): Promise<string>;
+
 export declare function leerDelRegistro(
   opts: { pkg: string; version: string; waitForPublish?: number },
   io?: {

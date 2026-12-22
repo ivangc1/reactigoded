@@ -94,8 +94,9 @@ jobs:
           # seguidos podían publicar con Node y npm distintos. Con versión
           # exacta, la RC4 que ensaya la 1.0.0 y la 1.0.0 se publican con el
           # mismo Node mientras este fichero no cambie entre las dos. Subir
-          # este Node es un cambio deliberado, junto con engines.node (lo
-          # comprueba `src/_audit/ci-workflows.test.ts`).
+          # este Node es un cambio deliberado, junto con engines.node y
+          # `release-rehearsal.yml` (lo comprueba
+          # `src/_audit/ci-workflows.test.ts`).
           node-version: "24.24.0"
           cache: npm
           # SIN `registry-url` A PROPOSITO — no es un olvido.
@@ -111,6 +112,7 @@ jobs:
           # asi que la linea no aportaba nada.
 
       - name: Comprobar npm >= 11.5.1 (mínimo de trusted publishing)
+        id: npm-minimo
         # Fail-loud explícito: si una imagen futura del runner bajara la versión
         # de npm, el publish fallaría con un error de auth confuso. Mejor morir
         # aquí diciendo exactamente por qué.
@@ -175,6 +177,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Guard de evento — solo un push de tag puede firmar provenance del tag
+        id: guard
         # EL guard de A-REL-01, y es PRE-publish a propósito: la provenance
         # queda determinada por el evento en el instante del `npm publish`, y
         # una versión de npm es INMUTABLE. Un check posterior solo puede negarse
@@ -193,6 +196,7 @@ jobs:
           echo "evento push sobre refs/tags/$REL_TAG @ $TAG_COMMIT ✓"
 
       - name: Comprobar que el README cita la versión que se publica
+        id: readme
         # Solo en modo publish, por la misma regla que el paso de dist-tag: este
         # guard valida el README del ARTEFACTO, y el workspace ya no es el árbol
         # del tag. En reconcile no se publica nada —no hay nada que guardar— y
@@ -249,6 +253,17 @@ jobs:
             echo "::error::dist-tag derivado inválido: '$TAG' (versión $PKG). Debe empezar por letra y no ser un semver. Usa un identificador alfabético (beta, rc, alpha) o publica a mano."
             exit 1
           fi
+          # Una prerelease NUNCA va a `latest`: con la derivación de arriba,
+          # `1.0.0-latest.1` deriva `latest` —su identificador se llama igual
+          # que el canal estable— y se publicaba como estable, con la GitHub
+          # Release sin `--prerelease`. Qué es prerelease lo dice SemVer: un
+          # `-` ANTES de la metadata de build (`+…`, que no cuenta). Las
+          # derivaciones normales no cambian.
+          SIN_BUILD="${PKG%%+*}"
+          if [ "$TAG" = "latest" ] && [ "$SIN_BUILD" != "${SIN_BUILD%%-*}" ]; then
+            echo "::error::la versión $PKG es una prerelease y deriva el dist-tag 'latest', que es el canal estable. Una prerelease nunca va a latest: usa otro identificador (rc, beta, alpha)."
+            exit 1
+          fi
           echo "versión $PKG → dist-tag $TAG"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
@@ -275,22 +290,49 @@ jobs:
         # IDEMPOTENTE: una versión publicada es INMUTABLE, así que si el publish
         # funcionó pero un step posterior falló, un re-run normal de Actions
         # moriría aquí y el job quedaría rojo para siempre — sin poder crear el
-        # registro duradero que falta. Se comprueba antes y se omite.
+        # registro duradero que falta. Por eso se pregunta si ya existe, en dos
+        # momentos:
+        #  - Antes de publicar: UNA lectura, sin espera, para no retrasar un
+        #    primer publish.
+        #  - Si `npm publish` falla: aquella lectura pudo venir de una réplica
+        #    atrasada, que dice «no existe» de una versión publicada, y npm no
+        #    deja publicar encima; o el cliente falló con el publish ya
+        #    aceptado. No se interpreta el mensaje de npm (lo dice de dos
+        #    formas, y una no lleva código de error): se le pregunta al
+        #    registro, con la espera acotada de `registry-snapshot.mjs`. Si la
+        #    versión está, se sigue; si no, el job falla con el código de
+        #    `npm publish`. El precio: un fallo de verdad tarda hasta
+        #    ESPERA_YA_PUBLICADA segundos más en salir.
         #
-        # Ya NO se valida aquí la attestation: eso lo hace el step siguiente con
-        # `verify-provenance.mjs`, que corre SIEMPRE (se haya publicado ahora o
-        # se esté re-verificando algo ya publicado). El guard inline anterior
-        # vivía solo en esta rama y por tanto nunca se ejecutó sobre una
-        # publicación real (A-REL-01).
+        # «YA EXISTE» NO ES «ES LA DE ESTE TAG». Aquí solo se mira que la versión
+        # esté, no qué contenido tiene. Eso lo comprueba el step siguiente,
+        # «Verificar la provenance publicada», que NO tiene `if:` y por tanto
+        # corre también por este camino: exige que el `gitHead` y el commit
+        # atestado sean los del tag, y que el digest atestado sea el del tarball
+        # que sirve el registro. Una versión publicada desde otro commit, o a
+        # mano (sin attestations), deja el job en rojo ahí, antes de escribir el
+        # registro durable. Lo fija `src/_audit/release-workflow.test.ts`: un
+        # guard que viviera en una sola rama de este step no se ejecutaría en la
+        # otra (A-REL-01).
         if: steps.reltag.outputs.mode == 'publish'
         env:
           APPLIED_TAG: ${{ steps.disttag.outputs.tag }}
+          ESPERA_YA_PUBLICADA: "180"
         run: |
           PKG="$(node -p "require('./package.json').version")"
           if npm view "reactigoded@$PKG" version >/dev/null 2>&1; then
             echo "::notice::reactigoded@$PKG ya existe en el registro — se omite el publish y se pasa a verificar su provenance."
+          elif npm publish --tag "$APPLIED_TAG"; then
+            echo "reactigoded@$PKG publicada con el dist-tag $APPLIED_TAG."
           else
-            npm publish --tag "$APPLIED_TAG"
+            ESTADO=$?
+            echo "npm publish salió con $ESTADO. ¿Estaba ya publicada reactigoded@$PKG?"
+            if node scripts/registry-snapshot.mjs "$PKG" --check-exists --wait-for-publish "$ESPERA_YA_PUBLICADA"; then
+              echo "::notice::npm publish salió con $ESTADO, pero reactigoded@$PKG está en el registro: la publicó un intento anterior, o este antes de fallar. Se pasa a verificar su provenance."
+            else
+              echo "::error::npm publish falló (exit $ESTADO) y el registro no confirma que reactigoded@$PKG exista."
+              exit "$ESTADO"
+            fi
           fi
 
       - name: Verificar la provenance publicada
@@ -331,22 +373,41 @@ jobs:
           REL_TAG: ${{ steps.reltag.outputs.tag }}
           TAG_COMMIT: ${{ steps.reltag.outputs.tag_commit }}
           VERSION: ${{ steps.reltag.outputs.version }}
+          # Espera acotada a que el registro sea coherente con lo publicado:
+          # 180 s al publicar, 0 en reconcile. En reconcile la versión lleva
+          # tiempo publicada y un dist-tag que ya no apunta a ella es la
+          # RESPUESTA (el canal se movió), no un retraso: esperar solo
+          # aplazaría el mismo error del guard de abajo.
+          ESPERA_REGISTRO: ${{ steps.reltag.outputs.mode == 'publish' && '180' || '0' }}
         run: |
-          META="$(npm view "reactigoded@$VERSION" --json)"
+          # Las dos lecturas del registro —la versión y sus dist-tags— con
+          # espera ACOTADA hasta que `dist-tags[$APPLIED_TAG] == $VERSION`.
+          # Eran dos `npm view` sin espera: la misma clase de lectura que tumbó
+          # rc.2 y rc.3 un paso antes, y aquí un dist-tags leído de una réplica
+          # atrasada es un JSON VÁLIDO que todavía no apunta a la versión nueva,
+          # así que el guard de abajo se negaba a escribir y el job quedaba rojo
+          # DESPUÉS de publicar.
+          #
+          # El script NO decide: agotada la espera, avisa y escribe lo
+          # observado, y el guard de abajo falla con su mensaje de siempre.
+          #
           # Los dist-tags que HOY apuntan a esta versión, leídos del registro.
           # El registro durable no puede AFIRMAR el dist-tag derivado por este
           # workflow sin comprobarlo (codex P1): en modo reconcile la versión
           # pudo publicarla una revisión anterior con otro tag, y la provenance
           # —que prueba paquete, commit y workflow— no dice nada del dist-tag,
           # que además es un puntero MUTABLE.
-          DIST_TAGS="$(npm view reactigoded dist-tags --json)"
+          #
           # Los dos documentos van a FICHEROS, no concatenados por stdin:
           # `npm view --json` imprime JSON pretty-printed (326 líneas para este
           # paquete), así que framing por saltos de línea es imposible — trocear
           # por "\n" deja el primer fragmento en "{" y el JSON.parse revienta en
           # CADA release. Medido: así estaba y así fallaba (codex P1).
-          printf '%s' "$META" > /tmp/npm-meta.json
-          printf '%s' "$DIST_TAGS" > /tmp/npm-dist-tags.json
+          node scripts/registry-snapshot.mjs "$VERSION" \
+            --dist-tag "$APPLIED_TAG" \
+            --wait-for-publish "$ESPERA_REGISTRO" \
+            --meta-out /tmp/npm-meta.json \
+            --dist-tags-out /tmp/npm-dist-tags.json
           node -e '
             {
               const fs = require("node:fs");
@@ -420,6 +481,11 @@ jobs:
       - name: Verificar el registro durable
         # Cierra el bucle: el registro deja de ser prosa que alguien pueda
         # contradecir sin que salte nada.
+        #
+        # `--wait-for-publish 180` también aquí: esta invocación vuelve a leer
+        # del registro la versión y el bundle de attestations, y sin presupuesto
+        # una réplica atrasada la tumbaba al instante. Si la versión ya es
+        # visible no espera nada: solo acota el peor caso.
         env:
           GH_TOKEN: ${{ github.token }}
           REL_TAG: ${{ steps.reltag.outputs.tag }}
@@ -434,4 +500,5 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --workflow ".github/workflows/release.yml" \
             --event push \
-            --check-release-record /tmp/rec/release-record.json
+            --check-release-record /tmp/rec/release-record.json \
+            --wait-for-publish 180

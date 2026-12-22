@@ -52,6 +52,9 @@
  * • `--from-dir` lee `meta.json` + `attestations.json` (+ `keys.json` si
  *   existe) de disco en vez de la red: es lo que permite testear el gate sin
  *   depender del registro.
+ * • Sin `--from-dir` lee el registro en vivo, también en Windows (npm se
+ *   lanza vía cmd.exe: ver `invocacionNpm`). Es la verificación post-hoc que
+ *   el dueño corre en su máquina contra cualquier versión publicada.
  * • Fallback: ERROR (exit 1) ante CUALQUIER fila que no se pueda afirmar.
  *   No hay allowlist ni modo permisivo — un dato que no se puede comprobar
  *   cuenta como fallo, porque el propósito del gate es justamente que nadie
@@ -272,6 +275,63 @@ export async function reintentarMientrasPropague(
 }
 
 /**
+ * Cómo se lanza `npm <args>` en una plataforma. PURA: se testea para las dos
+ * plataformas desde cualquiera de ellas.
+ *
+ * Fuera de Windows, `execFile("npm", args)` sin shell, como siempre: es el
+ * camino que ejecuta el release en ubuntu y no cambia.
+ *
+ * En Windows `npm` es `npm.cmd`, un script por lotes, y ninguna de las dos
+ * formas directas funciona (medido en Windows 11 con Node 24.16.0):
+ *  - `execFile("npm", …)` → ENOENT: sin shell no se aplica PATHEXT;
+ *  - `execFile("npm.cmd", …)` → EINVAL: desde CVE-2024-27980 Node se niega a
+ *    lanzar un `.cmd` sin shell.
+ * `shell: true` con argumentos funciona, pero Node 24 lo depreca (DEP0190)
+ * justo porque concatena los argumentos SIN escaparlos. Se hace lo mismo que
+ * hace Node por dentro con `shell: true` —`cmd.exe /d /s /c "<línea>"` con
+ * `windowsVerbatimArguments`— con la línea construida aquí y cada argumento
+ * validado contra una lista blanca sin metacaracteres de cmd.exe (ni
+ * `& | < > ^ % ! " ( )` ni espacios). Un nombre de paquete, una versión SemVer
+ * y una flag caben; cualquier otra cosa se rechaza ANTES de lanzar nada.
+ *
+ * El intérprete es `ComSpec` o `COMSPEC` (`env`, inyectable): el
+ * `process.env` real de Windows no distingue mayúsculas, pero la COPIA que
+ * recibe un worker_thread es un objeto normal, y Git Bash exporta la variable
+ * como `COMSPEC`. Sin ninguna de las dos, `cmd.exe` del PATH.
+ */
+export function invocacionNpm(args, { platform = process.platform, env = process.env } = {}) {
+  if (platform !== "win32") return { file: "npm", args: [...args], windowsVerbatimArguments: false };
+  for (const a of args) {
+    if (!/^[A-Za-z0-9@._/+~-]+$/.test(String(a))) {
+      throw new Error(`argumento no seguro para cmd.exe, no se lanza npm: ${JSON.stringify(a)}`);
+    }
+  }
+  return {
+    file: env.ComSpec || env.COMSPEC || "cmd.exe",
+    args: ["/d", "/s", "/c", `"npm ${args.join(" ")}"`],
+    windowsVerbatimArguments: true,
+  };
+}
+
+/**
+ * Ejecuta `npm <args>` y devuelve su stdout. Es el ÚNICO sitio que lanza npm:
+ * cómo se invoca se decide una vez. Un fallo se propaga tal cual (`stderr`
+ * incluido): clasificarlo es cosa de quien llama. En Windows el `stderr` de
+ * npm atraviesa cmd.exe intacto, así que la línea `npm error code E404` se
+ * clasifica igual (medido contra el registro real).
+ */
+export async function ejecutarNpm(args) {
+  const { execFileSync } = await import("node:child_process");
+  const { file, args: argv, windowsVerbatimArguments } = invocacionNpm(args);
+  return execFileSync(file, argv, {
+    encoding: "utf8",
+    maxBuffer: 32 * 1024 * 1024,
+    stdio: ["ignore", "pipe", "pipe"],
+    windowsVerbatimArguments,
+  });
+}
+
+/**
  * Lee `npm view <pkg>@<version> --json`, esperando opcionalmente a que la
  * versión sea visible. `limite` permite COMPARTIR el presupuesto con las demás
  * lecturas del registro: la espera es «este publish tiene N segundos para
@@ -285,16 +345,7 @@ export async function leerDelRegistro(opts, { dormir, ejecutar, limite } = {}) {
   // demostró frágil —dejaba pasar la llamada real al registro en unos tests y
   // no en otros, con lo que el test verde no probaba lo que decía— y además
   // esto deja el gate ejercitable sin red.
-  const correr =
-    ejecutar ??
-    (async () => {
-      const { execFileSync } = await import("node:child_process");
-      return execFileSync("npm", ["view", `${opts.pkg}@${opts.version}`, "--json"], {
-        encoding: "utf8",
-        maxBuffer: 32 * 1024 * 1024,
-        stdio: ["ignore", "pipe", "pipe"],
-      });
-    });
+  const correr = ejecutar ?? (() => ejecutarNpm(["view", `${opts.pkg}@${opts.version}`, "--json"]));
   return reintentarMientrasPropague(
     async () => {
       try {

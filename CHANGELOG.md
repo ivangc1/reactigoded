@@ -62,6 +62,14 @@ TypeScript.
   plugin. El día que Oxlint corrija el falso positivo de `preserve-manual-memoization`, también
   dice qué directivas quitar de `Stepper.tsx` (hoy, 3). Corre justo después de `lint`
   en `verify:unit` y en CI; re-sembrar (`--seed`) es un acto deliberado.
+- **CI: ensayo del release** (`release-rehearsal.yml`, solo `workflow_dispatch`, sin secretos ni
+  `id-token`). Un tag `v*` no se puede borrar ni mover, así que un fallo determinista en su run
+  quema el número de versión. `scripts/rehearse-release.mjs` lee `release.yml` del mismo commit y
+  ejecuta sus pasos `npm-minimo`, `reltag`, `guard`, `readme` y `disttag` con su `run:` y su
+  `env:`, sin copiarlos; lo que no sabe reproducir (un `id` que falta, otra expresión, otro `if:`)
+  es un fallo. El tag se simula en un clon temporal: en el repo no se crea ninguno. Después,
+  Playwright y `npm publish --dry-run` con el dist-tag derivado. Lo que no puede ensayar (OIDC,
+  procedencia y los pasos tras publicar) solo corre de verdad al publicar RC4.
 
 ### Cambiado
 
@@ -157,6 +165,27 @@ TypeScript.
 - **Fragmentos de `styles/state` obsoletos desde un árbol sucio.** `build-state-css-fragments`
   vacía `src/styles/state` antes de escribir; un fragmento que ya no se genera llegaba a `dist`
   desde un checkout con restos de un build anterior (lo paraba `test:pack-files`).
+- **Camino de release** (`release.yml` y sus scripts; nada de esto viaja en `dist`):
+  - `verify-provenance` lee el registro también en Windows (antes, `spawnSync npm ENOENT`), con
+    `cmd.exe /d /s /c` y una lista blanca de argumentos; el camino de Linux no cambia.
+  - Las dos lecturas del registro que hace el job tras publicar (`npm view reactigoded@<versión>` y
+    sus `dist-tags`) pasan por `scripts/registry-snapshot.mjs`, con una sola espera acotada para
+    las dos (180 s al publicar, 0 al reconciliar) que reintenta el `E404` y el dist-tag que aún no
+    apunta a la versión. El script no decide: si la espera se agota, el guard de siempre falla
+    cerrado. La segunda llamada a `verify-provenance` pasa `--wait-for-publish 180`. Antes, una
+    réplica del registro con un segundo de retraso ponía el job en rojo tras publicar.
+  - Relanzar un release ya publicado no falla si la primera lectura viene de una réplica atrasada.
+    Cuando `npm publish` falla, el job pregunta al registro, con la misma espera, si la versión ya
+    está: si está, sigue; si no, sale con el código de `npm publish`. Un primer publish no espera
+    nada. Que la versión exista no la da por buena: el paso siguiente verifica siempre su
+    procedencia contra el commit del tag, y una publicada desde otro commit o a mano falla ahí.
+  - Una prerelease ya no puede derivar el dist-tag `latest` (`1.0.0-latest.1` falla antes de
+    instalar nada; las demás derivaciones no cambian).
+  - `check-readme-version` caza una estable que se presenta como prerelease en español. En
+    cualquier versión exige la línea `> **Estado**:` y que lo primero tras el marcador de versión
+    sea el banner, una cita `>`. En una estable, la primera palabra del Estado es `estable`, y ni
+    esa cita ni el banner dicen `pre-1.0`, «candidata», «pre-lanzamiento», «preliminar»,
+    `prerelease` o «release candidate» (`versión candidata` y `pre-lanzamiento`, en todo el README).
 
 ### Eliminado
 
