@@ -11,25 +11,23 @@ export interface TabsContextValue {
   baseId: string;
   /** Orientación: condiciona el keyboard nav (←→ vs ↑↓). */
   orientation: "horizontal" | "vertical";
-  /**
-   * Registra un TabsTrigger al montarse. Devuelve un cleanup que lo desregistra.
-   * Si el Tabs no recibió `value`/`defaultValue`, usa el primer TabsTrigger
-   * registrado como selección inicial. Permite que el consumer omita
-   * `defaultValue` sin dejar el tablist sin tab stop accesible.
-   */
-  register: (value: string) => () => void;
+  /** Registra un TabsTrigger al montarse, y cuando se deshabilita o deja de estarlo. */
+  register: (value: string, isDisabled: boolean) => void;
+  /** Lo quita del registro al desmontarse. */
+  unregister: (value: string) => void;
   /**
    * H-26: `true` si `selected` matchea el `value` de algún TabsTrigger montado.
    * En modo controlled con `value` inválido, este flag es `false` y
-   * el primer TabsTrigger registrado entra en modo "fallback tabindex" para
-   * NO dejar el tablist sin tab stop accesible.
+   * `fallback` entra en modo "fallback tabindex" para NO dejar el tablist sin
+   * tab stop accesible.
    */
   selectedExists: boolean;
   /**
-   * H-26: `value` del primer TabsTrigger registrado. Sirve como fallback de
-   * tab stop cuando `selectedExists === false`.
+   * `value` del primer TabsTrigger que no esté deshabilitado o, si lo están
+   * todos, del primero. El que se selecciona cuando no hay otro, y el tab stop
+   * cuando `selectedExists === false`.
    */
-  firstRegistered: string | undefined;
+  fallback: string | undefined;
 }
 
 export const TabsContext = createContext<TabsContextValue | null>(null);

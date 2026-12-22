@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, beforeEach, describe, it, expect, vi, type MockInstance } from "vitest";
 import { allowIncidentalConsoleError } from "@/test-utils/allowIncidentalConsoleError";
 import { createRef, StrictMode, useState } from "react";
 import { renderToString } from "react-dom/server";
@@ -332,6 +332,60 @@ describe("Tabs — controlled inválido fallback tabIndex (H-26)", () => {
     expect(tabs[0]).toHaveAttribute("tabIndex", "-1");
     expect(tabs[1]).toHaveAttribute("tabIndex", "0");
     expect(tabs[1]).toHaveAttribute("aria-selected", "true");
+  });
+});
+
+describe("Tabs — sin selección válida, la primera que no esté deshabilitada", () => {
+  type Pestana = [value: string, props?: { disabled?: boolean; "aria-disabled"?: boolean }];
+  const conPestanas = (pestanas: Pestana[], props?: Partial<React.ComponentProps<typeof Tabs>>) => (
+    <Tabs {...props}>
+      <TabsList>
+        {pestanas.map(([value, estado]) => (
+          <TabsTrigger key={value} value={value} {...estado}>
+            {value}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
+  );
+  const elegida = () => screen.getByRole("tab", { selected: true }).textContent;
+  let warn: MockInstance<typeof console.warn>;
+  beforeEach(() => {
+    warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  });
+  afterEach(() => {
+    warn.mockRestore();
+  });
+
+  it("sin value ni defaultValue", () => {
+    render(conPestanas([["a", { disabled: true }], ["b", { "aria-disabled": true }], ["c"], ["d"]]));
+    expect(elegida()).toBe("c");
+  });
+
+  it("si lo están todas, la primera", () => {
+    render(conPestanas([["a", { disabled: true }], ["b", { disabled: true }]]));
+    expect(elegida()).toBe("a");
+  });
+
+  it("con un defaultValue que no existe", () => {
+    render(conPestanas([["a", { disabled: true }], ["b"]], { defaultValue: "x" }));
+    expect(elegida()).toBe("b");
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('Cayendo a "b"'));
+  });
+
+  it("con un value que no existe, es la parada de Tab", () => {
+    render(conPestanas([["a", { disabled: true }], ["b"]], { value: "x", onValueChange: () => {} }));
+    expect(screen.getAllByRole("tab").map((tab) => tab.tabIndex)).toEqual([-1, 0]);
+  });
+
+  it("al quitar la seleccionada, según cómo estén las demás en ese momento", () => {
+    const { rerender } = render(
+      conPestanas([["a"], ["b", { disabled: true }], ["c"], ["d"]], { defaultValue: "d" }),
+    );
+    rerender(conPestanas([["a", { disabled: true }], ["b"], ["c"], ["d"]]));
+    expect(elegida()).toBe("d");
+    rerender(conPestanas([["a", { disabled: true }], ["b"], ["c"]]));
+    expect(elegida()).toBe("b");
   });
 });
 

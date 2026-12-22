@@ -42,27 +42,34 @@ export function TabsTrigger({
     baseId,
     orientation,
     register,
+    unregister,
     selectedExists,
-    firstRegistered,
+    fallback,
   } = useTabs();
   const isActive = selected === value;
   const isDisabled = disabled || ariaDisabled === true || ariaDisabled === "true";
   const tabId = `${baseId}-tab-${value}`;
   const panelId = `${baseId}-panel-${value}`;
   // H-26: si el `selected` del Tabs no matchea ningún TabsTrigger montado
-  // (controlled con value inválido), el PRIMER TabsTrigger registrado entra
+  // (controlled con value inválido), el primero que no esté deshabilitado entra
   // en modo fallback con tabIndex=0 para mantener el tablist accesible
   // por teclado. Sin esto, todos los Tabs tendrían tabIndex=-1 y el
   // tablist quedaría sin tab stop. NO afecta a aria-selected (sigue
   // false en todos), solo al tab stop.
-  const isFirstFallback = !selectedExists && value === firstRegistered;
+  const isFallback = !selectedExists && value === fallback;
 
-  // Registra este TabsTrigger al montar; el primer TabsTrigger montado es la selección
-  // inicial cuando el consumer omite `value` y `defaultValue`. Usamos
+  // Registra este TabsTrigger al montar: de ahí sale la selección inicial
+  // cuando el consumer omite `value` y `defaultValue`. Usamos
   // useLayoutEffect (en cliente) para que el register corra ANTES del
   // primer paint y se evite el flicker "ningún tab activo" en el primer
   // frame visible. En SSR cae a noop (no hay paint que proteger).
-  useIsoLayoutEffect(() => register(value), [register, value]);
+  // Son dos efectos para que no pierda su puesto al cambiar `isDisabled`.
+  useIsoLayoutEffect(() => {
+    register(value, isDisabled);
+  }, [register, value, isDisabled]);
+  useIsoLayoutEffect(() => () => {
+    unregister(value);
+  }, [unregister, value]);
 
   const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
     onKeyDown?.(e);
@@ -113,7 +120,7 @@ export function TabsTrigger({
       aria-selected={isActive}
       aria-controls={isActive ? panelId : undefined}
       aria-disabled={isDisabled || ariaDisabled}
-      tabIndex={isActive || isFirstFallback ? 0 : -1}
+      tabIndex={isActive || isFallback ? 0 : -1}
       className={cn("ig-tabs-trigger", isActive && "ig-tabs-trigger-active", className)}
       onClick={(e) => {
         if (isDisabled) return;

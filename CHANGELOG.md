@@ -114,6 +114,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   cada uno recorre solo sus cabeceras.
 - **El `aria-controls` de las pestañas sin seleccionar apuntaba a paneles que no existen.**
   **Contrato DOM/ARIA:** ahora lo lleva solo la seleccionada, también con `keepMounted`.
+- **`Tabs` podía empezar en una pestaña deshabilitada.** Sin `value` ni `defaultValue`, o con un
+  `defaultValue` que no existe, se selecciona la primera que no lo esté; si lo están todas, la
+  primera.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 
