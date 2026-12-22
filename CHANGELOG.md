@@ -563,20 +563,20 @@ rg "state=\"(error|success)\""
     los otros seis van pineados a github-actions. Sin pinear, cualquier fuente con permiso de
     statuses podría publicar un `UI Tests` verde y satisfacer el check.
 
-> **Corrección de registro (2026-12-21).** Dos afirmaciones de este bloque no se sostienen sobre
-> los datos:
+> **Corrección de registro (2026-12-22).** Una afirmación de este bloque es falsa y otra solo se
+> cumplió a medias:
 > - «El contexto va **pineado** a la GitHub App de Chromatic (`integration_id: 47100`)»: falso.
 >   El ruleset 16867823 lleva `UI Tests` **sin** `integration_id`; los otros siete contextos
 >   sí van a github-actions (15368). Medido con `gh api repos/ivangc1/reactigoded/rulesets/16867823`
 >   el 2026-12-20 y el 2026-12-21. El comentario de `chromatic.yml` ya lo había corregido.
-> - «Un drift visual ya no se mergea en verde»: no se cumplió. Los PRs #146 a #149 se mergearon
->   sin ningún status `UI Tests`: `gh api repos/ivangc1/reactigoded/commits/<sha>/statuses`
->   devuelve 0 en los 27 commits de #146 y en las cabezas de #147, #148 y #149 (medido el
->   2026-12-21). Que se mergearan implica el bypass de admin del ruleset; eso es inferido, porque
->   el registro de rule suites ya no cubre agosto. No hay línea base visual aceptada de rc.3.
->   Sí es cierto que `UI Tests` está en `required_status_checks`. Se cierra conectando la
->   GitHub App de Chromatic y aceptando el build completo de la última rc como línea base visual
->   de 1.0.0.
+> - «Un drift visual ya no se mergea en verde»: se cumplió en los PRs #146 y #147, y no en #148 y
+>   #149. En Chromatic, los builds de los dos primeros (630 y 636) compararon 280 tests sin cambios.
+>   Los de los otros dos (638 y 640) y los de sus merges a `main` (639 y 641) no corrieron, porque la
+>   cuota del mes estaba agotada: esos dos PRs se mergearon sin comparación visual. Por eso rc.3 no
+>   tiene línea base visual; la de 1.0.0 será el build completo de la última rc, una vez aceptado.
+>   Medido el 2026-12-22 en el historial de builds de Chromatic. Los statuses de GitHub ya no sirven
+>   para verlo: desde el 2026-10-01 se borran al pasar la retención de Actions (aquí, 90 días).
+>   Sí es cierto que `UI Tests` está en `required_status_checks`.
 
 ### Cambiado
 

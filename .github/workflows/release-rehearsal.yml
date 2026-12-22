@@ -38,7 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           # Como release.yml: los tags hacen falta para que `reltag` y el guard
           # vean si `v<versión>` ya existe.
@@ -46,7 +46,7 @@ jobs:
           fetch-tags: true
 
       - name: Setup Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v7
         with:
           # El mismo Node que release.yml (lo comprueba
           # src/_audit/ci-workflows.test.ts): ensayar con otro no probaría nada.
