@@ -211,6 +211,11 @@ versionado [SemVer](https://semver.org/lang/es/).
   `--ig-gradient-info` seguían en `axis`, el violeta de `secondary`, y `ig-glow-pulse-info` iba de
   uno a otro en cada latido.
 
+### Interno
+
+- **`check-public-api-exports.mjs --seed` guarda la lista nueva.** Decía «inventario sembrado», pero
+  volvía a escribir encima la que ya había.
+
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 
 Un solo cambio de API en runtime, aditivo: la prop `getStepLabel` de `Stepper`. Otros cambios
