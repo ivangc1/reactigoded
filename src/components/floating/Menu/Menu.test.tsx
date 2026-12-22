@@ -723,6 +723,26 @@ describe("MenuTrigger — asChild Slot pattern (D14 Bloque D beta.27)", () => {
     expect(btn).toHaveAttribute("id");
   });
 
+  it.each([
+    ["por defecto", <MenuTrigger key="t">Abrir</MenuTrigger>],
+    ["asChild", <MenuTrigger key="t" asChild><button>Abrir</button></MenuTrigger>],
+  ])("%s: aria-controls apunta al menú solo mientras está abierto", (_, trigger) => {
+    render(
+      <Menu>
+        {trigger}
+        <MenuContent>
+          <MenuItem>Uno</MenuItem>
+        </MenuContent>
+      </Menu>,
+    );
+    const btn = screen.getByRole("button", { name: "Abrir" });
+    expect(btn).not.toHaveAttribute("aria-controls");
+    fireEvent.click(btn);
+    expect(btn).toHaveAttribute("aria-controls", screen.getByRole("menu").id);
+    fireEvent.click(btn);
+    expect(btn).not.toHaveAttribute("aria-controls");
+  });
+
   it("asChild + click abre el menú (FUI handlers propagados al child)", async () => {
     render(
       <Menu>

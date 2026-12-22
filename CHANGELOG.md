@@ -70,6 +70,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   podía leer dos veces. Si en tus tests los buscas con `getByRole("status")`, búscalos por su texto.
 - **`Menu`: Shift+Tab dejaba el menú abierto.** Ahora lo cierra y deja el foco en su botón. Un
   `preventDefault()` en el `onKeyDown` de `MenuItem` o de `MenuContent` lo evita. Tab no cambia.
+- **El `aria-controls` de `MenuTrigger` apuntaba a un menú que no estaba.** Ahora sale solo con el
+  menú abierto, con y sin `asChild`. Afecta a tests que lo busquen con el menú cerrado.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 
