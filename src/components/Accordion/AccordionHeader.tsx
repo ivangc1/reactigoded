@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useCallback,
   useRef,
   type ButtonHTMLAttributes,
   type KeyboardEvent,
@@ -9,6 +10,7 @@ import {
 } from "react";
 import { cn } from "@/utils/cn";
 import { isShortcut } from "@/utils/isShortcut";
+import { composeRefs } from "@/components/Slot";
 import { useAccordion, useAccordionItem } from "./AccordionContext";
 
 export interface AccordionHeaderProps
@@ -56,11 +58,10 @@ export function AccordionHeader({
   const locked = open && !collapsible;
   const internalRef = useRef<HTMLButtonElement | null>(null);
 
-  const setRef = (node: HTMLButtonElement | null) => {
-    internalRef.current = node;
-    if (typeof ref === "function") ref(node);
-    else if (ref) (ref as { current: HTMLButtonElement | null }).current = node;
-  };
+  const setRefs = useCallback(
+    (node: HTMLButtonElement | null) => composeRefs(internalRef, ref)?.(node),
+    [ref],
+  );
 
   const handleClick = () => {
     if (locked) return;
@@ -109,7 +110,7 @@ export function AccordionHeader({
   const button = (
     <button
       {...rest}
-      ref={setRef}
+      ref={setRefs}
       id={headerId}
       type="button"
       className={cn("ig-accordion-header", className)}

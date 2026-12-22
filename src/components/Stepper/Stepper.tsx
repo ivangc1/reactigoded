@@ -18,6 +18,7 @@ import {
 } from "react";
 import { cn } from "@/utils/cn";
 import { isShortcut } from "@/utils/isShortcut";
+import { composeRefs } from "@/components/Slot";
 import {
   SUPPRESS_NO_HANDLER_WARN,
   useControllableState,
@@ -405,15 +406,8 @@ export function Stepper({
   // cleanup+rewrite del ref por React, lo cual es importante en
   // Stepper porque el useEffect H-25 LEE rootRef.current y necesita
   // que esté escrito sólo en mount/unmount, no en cada render.
-  // (Checkbox y Switch usan el mismo patrón sin useCallback — invisible
-  // allí porque nunca leen el ref. Apuntado en POST_RC1_BACKLOG.md
-  // para alinear esos dos al patrón de Stepper post-RC1.)
   const setRefs = useCallback(
-    (node: HTMLDivElement | null) => {
-      rootRef.current = node;
-      if (typeof ref === "function") ref(node);
-      else if (ref) ref.current = node;
-    },
+    (node: HTMLDivElement | null) => composeRefs(rootRef, ref)?.(node),
     [ref],
   );
 

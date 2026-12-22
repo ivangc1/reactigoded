@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useReducer,
   useRef,
@@ -9,6 +10,7 @@ import {
 } from "react";
 import { cn } from "@/utils/cn";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
+import { composeRefs } from "@/components/Slot";
 import { useDialogContextRequired } from "./DialogContext";
 
 export type DialogContentSize = "sm" | "md" | "lg" | "xl" | "full";
@@ -178,11 +180,10 @@ export function DialogContent({
     };
   }, []);
 
-  const handleRef = (node: HTMLDialogElement | null) => {
-    innerRef.current = node;
-    if (typeof ref === "function") ref(node);
-    else if (ref) (ref as { current: HTMLDialogElement | null }).current = node;
-  };
+  const setRefs = useCallback(
+    (node: HTMLDialogElement | null) => composeRefs(innerRef, ref)?.(node),
+    [ref],
+  );
 
   const backdropClass =
     backdrop === "default"
@@ -199,7 +200,7 @@ export function DialogContent({
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events,jsx-a11y/no-noninteractive-element-interactions
     <dialog
       {...rest}
-      ref={handleRef}
+      ref={setRefs}
       id={contentId}
       closedby={closedby}
       className={cn(

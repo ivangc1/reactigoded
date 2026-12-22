@@ -120,6 +120,11 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Rating`, `Tabs`, `Accordion` y `Stepper` se quedaban con atajos del navegador.** Con el foco en
   uno de ellos, Alt+← no volvía a la página anterior ni Ctrl+Fin iba al final. Ahora dejan pasar las
   flechas, Inicio y Fin que lleven Alt, Ctrl o Meta.
+- **Se ejecuta la limpieza que devuelve tu `ref` (React 19).** En `Checkbox`, `Switch`, `Input`,
+  `Textarea`, `NativeSelect`, `Navbar`, `Stepper`, `AccordionHeader` y `DialogContent`, si tu `ref`
+  era una función que devolvía otra para limpiar, esa no se llamaba nunca, y a la tuya le llegaba un
+  `null` que React ya no manda en ese caso. Además, `AccordionHeader` y `DialogContent` llamaban a
+  tu `ref` en cada render; ahora, solo al montar y al desmontar.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

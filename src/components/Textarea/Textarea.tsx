@@ -9,6 +9,7 @@ import {
 import { cn } from "@/utils/cn";
 import { mergeDescribedBy } from "@/utils/mergeDescribedBy";
 import { useA11yWarnInput } from "@/utils/useA11yWarnInput";
+import { composeRefs } from "@/components/Slot";
 
 export type TextareaState = "default" | "invalid" | "valid";
 
@@ -76,11 +77,7 @@ export function Textarea({
   const internalRef = useRef<HTMLTextAreaElement>(null);
   useA11yWarnInput(internalRef, "Textarea");
   const setRefs = useCallback(
-    (el: HTMLTextAreaElement | null) => {
-      internalRef.current = el;
-      if (typeof ref === "function") ref(el);
-      else if (ref) ref.current = el;
-    },
+    (el: HTMLTextAreaElement | null) => composeRefs(internalRef, ref)?.(el),
     [ref],
   );
 
