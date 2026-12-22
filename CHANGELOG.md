@@ -192,6 +192,10 @@ versionado [SemVer](https://semver.org/lang/es/).
   CSS.
 - **Un `Accordion` dentro de otro.** Con el de fuera abierto, las cabeceras cerradas del de dentro
   tenían la flecha de las abiertas y, con `forceMount`, se veía su contenido.
+- **El número o el icono del punto de `TimelineItem` (`dotContent`) se ve.** Salía fuera del punto,
+  que mide 8 px, y casi de su mismo color. Con contenido, el punto crece ahora hasta 24 px, lo
+  centra y le da el color que se lee encima. **Cambio visual en todas las `Timeline`:** los puntos
+  vacíos se mueven 1 px a la derecha, al centro de la línea.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

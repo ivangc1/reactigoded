@@ -9654,7 +9654,7 @@ ESTRUCTURA:
 CÓMO USAR:
 1. Contenedor ig-timeline
 2. Items con ig-timeline-item
-3. Punto con ig-timeline-dot (puede tener icono)
+3. Punto con ig-timeline-dot, vacío o con un número o un icono dentro
 4. Contenido con date, title, description
 
 CUÁNDO USAR:
@@ -9673,7 +9673,7 @@ CUÁNDO USAR:
 .ig-timeline::before {
   content: '';
   position: absolute;
-  left: 5px;
+  left: calc((var(--ig-timeline-dot-size) - var(--ig-timeline-line-w)) / 2);
   top: 0;
   bottom: 0;
   width: var(--ig-timeline-line-w);
@@ -9691,21 +9691,43 @@ CUÁNDO USAR:
 
 .ig-timeline-dot {
   position: absolute;
-  left: calc(var(--ig-space-unit) * -8 - 1px);
+  left: calc(var(--ig-space-unit) * -8);
   top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: var(--ig-timeline-dot-size);
   height: var(--ig-timeline-dot-size);
   border-radius: var(--ig-rounded-full);
   background-color: var(--ig-timeline-dot-bg);
   border: 2px solid var(--ig-bg-base);
+  color: var(--ig-text-on-axis);
+  font-size: var(--ig-text-xs);
+  font-weight: var(--ig-fw-semibold);
+  line-height: 1;
 }
 
-.ig-timeline-dot-brand { background-color: var(--ig-vitreus); }
-.ig-timeline-dot-secondary { background-color: var(--ig-axis); }
-.ig-timeline-dot-success { background-color: var(--ig-laurus); }
-.ig-timeline-dot-warning { background-color: var(--ig-rutilus); }
-.ig-timeline-dot-danger { background-color: var(--ig-malum); }
-.ig-timeline-dot-info { background-color: var(--ig-kobalium); }
+/* Un número o un icono necesitan más sitio. La línea y los puntos vacíos de la
+   misma lista se centran con el que lo lleva. */
+.ig-timeline-dot:not(:empty) {
+  width: max(var(--ig-timeline-dot-size), 1.5rem);
+  height: max(var(--ig-timeline-dot-size), 1.5rem);
+}
+
+.ig-timeline:has(.ig-timeline-dot:not(:empty))::before {
+  left: calc((max(var(--ig-timeline-dot-size), 1.5rem) - var(--ig-timeline-line-w)) / 2);
+}
+
+.ig-timeline:has(.ig-timeline-dot:not(:empty)) .ig-timeline-dot:empty {
+  margin: calc((max(var(--ig-timeline-dot-size), 1.5rem) - var(--ig-timeline-dot-size)) / 2);
+}
+
+.ig-timeline-dot-brand { background-color: var(--ig-vitreus); color: var(--ig-text-on-vitreus); }
+.ig-timeline-dot-secondary { background-color: var(--ig-axis); color: var(--ig-text-on-axis); }
+.ig-timeline-dot-success { background-color: var(--ig-laurus); color: var(--ig-text-on-laurus); }
+.ig-timeline-dot-warning { background-color: var(--ig-rutilus); color: var(--ig-text-on-rutilus); }
+.ig-timeline-dot-danger { background-color: var(--ig-malum); color: var(--ig-text-on-malum); }
+.ig-timeline-dot-info { background-color: var(--ig-kobalium); color: var(--ig-text-on-kobalium); }
 
 .ig-timeline-content {
   padding-left: var(--ig-space-2);
@@ -9949,6 +9971,7 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
   /* Texto sobre un relleno: el relleno pasa a borde. */
   .ig-badge:not(.ig-badge-dot, [class*="ig-badge-outline"]),
   .ig-step.ig-step-complete,
+  .ig-timeline-dot:not(:empty),
   .ig-tooltip {
     background-color: Canvas;
     border: 1px solid CanvasText;
