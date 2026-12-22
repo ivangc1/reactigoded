@@ -84,7 +84,7 @@
   ],
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/build-state-css-fragments.mjs && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json && vite build -c vite.lib.config.ts && node scripts/clean-internal-dist.mjs && node scripts/fix-dts-esm-extensions.mjs",
+    "build": "node scripts/build-state-css-fragments.mjs && vite build -c vite.lib.config.ts && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json && node scripts/clean-internal-dist.mjs && node scripts/fix-dts-esm-extensions.mjs",
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
@@ -279,7 +279,6 @@
     "typescript": "6.0.3",
     "typescript-eslint": "^8.76.0",
     "vite": "^8.4.5",
-    "vite-plugin-dts": "^5.1.2",
     "vitest": "^5.1.2",
     "yaml": "^2.9.1"
   },

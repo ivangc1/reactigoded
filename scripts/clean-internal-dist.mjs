@@ -4,19 +4,21 @@
  * tarball. Razón: `tsc -p tsconfig.build.json` con `exclude` deja
  * fuera `src/test-utils/`, `src/stories/`, etc. del SET inicial,
  * pero si esos archivos son alcanzables desde un import del grafo
- * (por ejemplo `src/components/Card.tsx` importa `@/utils/env`),
+ * (por ejemplo `src/components/Input/Input.tsx` importa
+ * `@/utils/mergeDescribedBy`, que tsconfig.build.json excluye),
  * tsc los emite igualmente porque los necesita resolver.
  *
  * Este script es post-build y elimina:
  *   - dist/test-utils/         (helpers de test, no API pública)
  *   - dist/stories/            (matrix de stories, no API)
  *   - dist/components/Slot/    (barrel interno; su `.d.ts` shippeaba roto — B34-1)
- *   - dist/utils/env.*         (helper interno isDev())
  *   - dist/utils/mergeDescribedBy.*  (helper interno a11y)
  *   - dist/utils/useIsoLayoutEffect.* (helper interno SSR-safe)
  *   - dist/utils/useA11yWarnInput.* (helper interno a11y, capa 1.1)
  *   - dist/utils/useLandmarkRegistry.* (helper interno a11y, capa 1.2)
  *   - dist/utils/useTopLevelLandmarkCheck.* (helper interno a11y, capa 1.3)
+ *   - dist/_internal-env.*, dist/vite-env.*, dist/cn.d.ts (guardas; hoy
+ *     no se emiten — ver la razón de cada una abajo)
  *   - dist/utils/*.test.*      (por si alguno se cuela)
  *
  * Lo que sí publicamos de dist/utils/: solo `cn.{js,d.ts,...}` que
@@ -25,12 +27,18 @@
  *
  * ─── Contrato de invocación ─────────────────────────────────────
  * • **Invoker**: encadenado en el script `build` de package.json
- *   (`tsc -p tsconfig.build.json && vite build && node scripts/clean-internal-dist.mjs`).
- *   También corre via `npm run build` y como dependencia indirecta
- *   de `npm pack`/`npm publish` cuando `prepack` lo activa.
- * • **Entorno requerido**: `dist/` debe existir tras tsc + vite build.
+ *   (`vite build → tsc -p tsconfig.build.json → tsc-alias →
+ *   clean-internal-dist → fix-dts-esm-extensions`). Va DESPUÉS de tsc
+ *   porque es tsc quien emite los internos, y ANTES de
+ *   fix-dts-esm-extensions para que este resuelva los specifiers contra
+ *   los `.d.ts` que de verdad se publican. `npm pack` no construye (no
+ *   hay `prepack`); `npm publish` llega aquí vía `prepublishOnly` →
+ *   `verify` → `verify:unit` → `build`.
+ * • **Entorno requerido**: `dist/` debe existir tras vite build + tsc.
  *   Los paths que limpia son los listados arriba; si tsc deja de
- *   emitir alguno, el script lo ignora (no falla).
+ *   emitir alguno, el script lo ignora (no falla). Lo que se le escape
+ *   a esta lista negra lo caza `npm run test:pack-files` (lista blanca
+ *   de lo que publica `npm pack`).
  * • **Fallback / errores**: cross-platform via `fs.rmSync` y `unlinkSync`
  *   con `force: true`. Si un archivo no existe, no aborta. Cualquier
  *   error de I/O propaga (exit no-cero) — interrumpe el build.
@@ -101,6 +109,13 @@ rmDir("components/Slot");
 // del DS auto-suficiente — el consumer no debe consumirlos
 // directamente. Se eliminan post-build para que el tarball NO los
 // publique.
+//
+// `mergeDescribedBy.` y `useIsoLayoutEffect.` son otro caso: están en el
+// `exclude` de tsconfig.build.json, pero componentes publicados los importan
+// (Input, Switch, Tabs…), así que tsc emite su `.d.ts` igualmente. Hasta
+// rc.3 estas dos entradas no borraban nada porque los `.d.ts` publicados
+// los escribía vite-plugin-dts, que sí filtraba por include/exclude; desde
+// que los emite tsc son las que los sacan del tarball.
 const INTERNAL_UTILS_PREFIXES = [
   "mergeDescribedBy.",
   "useIsoLayoutEffect.",
@@ -110,29 +125,33 @@ const INTERNAL_UTILS_PREFIXES = [
 ];
 rmFilesByPrefix("utils", INTERNAL_UTILS_PREFIXES);
 
-// Defensa: si tsc emite por error los `.d.ts` ambient root-level
-// (`_internal-env`, `vite-env`), eliminarlos. Hoy tsc NO los emite
-// (es .d.ts → no source) pero un cambio futuro de configuración podría
-// regresar el comportamiento. Mantener el guardrail aquí es barato.
+// Guarda: los `.d.ts` ambient root-level (`_internal-env`, `vite-env`) no
+// son API y no deben viajar. Con el build actual NO dispara: tsc no copia
+// `.d.ts` de entrada a outDir. Hasta rc.3 SÍ disparaba — vite-plugin-dts
+// (`copyDtsFiles: true`) copiaba `src/_internal-env.d.ts` a dist/ y esta
+// línea lo borraba. Se mantiene aunque hoy sea no-op porque no se puede
+// demostrar muerta: basta un plugin o un paso de copia que vuelva a llevar
+// `.d.ts` de src/ a dist/. Cuesta un `readdir`. (test:pack-files también
+// lo cazaría, pero como fallo; aquí se corrige en origen.)
 rmFilesByPrefix(".", ["_internal-env.", "vite-env."]);
 
-// #159 (beta.27): `dist/cn.d.ts` huérfano. vite-plugin-dts con
-// `insertTypesEntry: true` (vite.lib.config.ts) emite un `.d.ts` entry
-// por cada vite entry — para `cn` genera `dist/cn.d.ts` con un
-// re-export trivial `export * from './utils/cn.js'`. NO está
-// referenciado por el `exports` field del package.json:
+// #159 (beta.27): `dist/cn.d.ts` huérfano. Hasta rc.3, vite-plugin-dts con
+// `insertTypesEntry: true` emitía un `.d.ts` por cada entry de Vite — para
+// `cn`, `dist/cn.d.ts` con un re-export trivial `export * from './utils/cn.js'`
+// que el `exports` field del package.json NO referencia:
 //
 //   "./cn": {
-//     "types": "./dist/utils/cn.d.ts",   ← el .d.ts real, con
-//                                          source map.
+//     "types": "./dist/utils/cn.d.ts",   ← el .d.ts real
 //     "default": "./dist/cn.js"
 //   }
 //
-// El consumer accede a tipos vía `./dist/utils/cn.d.ts` (tsc-emitted,
-// con source map para go-to-definition). `dist/cn.d.ts` es el residuo
-// del plugin sin uso. Eliminarlo deja el tarball más limpio sin
-// afectar la resolución de tipos (verificado por consumer-pack gate
-// con skipLibCheck:false en bundler + NodeNext).
+// Los tipos de `reactigoded/cn` son `dist/utils/cn.d.ts`, que tsc emite
+// desde src/utils/cn.ts (sin source map: `declarationMap` es false en
+// tsconfig.build.json). Sin el plugin nada emite ya `dist/cn.d.ts` y esta
+// guarda no dispara; se mantiene por la misma razón que la de arriba:
+// reintroducir cualquier generador de tipos por entry la reactivaría.
+// Ojo si algún día existe `src/cn.ts`: tsc emitiría un `dist/cn.d.ts`
+// legítimo y esta línea lo borraría.
 function rmFile(rel) {
   const abs = join(distDir, rel);
   if (existsSync(abs)) {

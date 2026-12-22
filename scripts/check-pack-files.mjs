@@ -3,10 +3,10 @@
  * check-pack-files.mjs — lista congelada de los ficheros que publica `npm pack`.
  *
  * ─── Por qué existe ─────────────────────────────────────────────────────
- * Los `.d.ts` del tarball los emite el build (hoy `vite-plugin-dts` con
- * tsconfig.build.json), que escribe en dist/ más declaraciones de las que se
- * publican (hoy `components/Slot/`, tres hooks internos de `utils/`,
- * `_internal-env.d.ts` y `cn.d.ts`). Lo único que impide publicarlos es
+ * Los `.d.ts` del tarball los emite `tsc -p tsconfig.build.json`, y tsc emite
+ * TODO módulo alcanzable desde src aunque `exclude` lo saque del conjunto
+ * inicial (hoy `utils/mergeDescribedBy` y `utils/useIsoLayoutEffect` llegan
+ * así a dist/). Lo único que impide publicarlos es
  * scripts/clean-internal-dist.mjs, que es una LISTA NEGRA: el helper interno
  * nuevo que nadie añada allí viaja al tarball en silencio. Ningún otro gate lo
  * ve: check-dist-dts compila lo que hay (y un `.d.ts` interno compila bien),

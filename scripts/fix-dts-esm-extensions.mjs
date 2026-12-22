@@ -3,10 +3,16 @@
  * Rewrites relative module specifiers in emitted `.d.ts` files so they are
  * valid for TypeScript consumers using `moduleResolution: "NodeNext"`.
  *
- * `tsc`/`vite-plugin-dts` emit extensionless specifiers such as
- * `export * from "./components"` while the package is ESM (`type: "module"`).
- * Bundler resolution accepts those declarations, but NodeNext requires an
- * explicit runtime-looking specifier: `./components/index.js` or `./Button.js`.
+ * `tsc` keeps relative specifiers as written in the source, and `tsc-alias`
+ * rewrites the `@/…` aliases to relative paths without an extension, so the
+ * emitted declarations contain specifiers such as `export * from "./components"`
+ * while the package is ESM (`type: "module"`). Bundler resolution accepts
+ * those declarations, but NodeNext requires an explicit runtime-looking
+ * specifier: `./components/index.js` or `./Button.js`.
+ *
+ * Only `from "…"` clauses and `import("…")` types are rewritten. tsc also
+ * keeps bare side-effect imports (`import "./x";`) in declarations; this
+ * script leaves those untouched. The library source has none today.
  */
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";

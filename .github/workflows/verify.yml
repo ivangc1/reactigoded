@@ -203,9 +203,10 @@ jobs:
         #      destructuring de props @internal que stripInternal había
         #      borrado). Codex BLOCKER 3 del gate review beta.25.
         #   2. Alias `@/...` no resueltos en .d.ts (AlertDialog/
-        #      ThemeToggle pre-B3.alias-leak). tsc emite paths sin
-        #      resolver; `tsc-alias` corre en `build` para reescribir
-        #      a relative. Este gate caza regresiones del approach.
+        #      ThemeToggle pre-B3.alias-leak). tsc emite los `@/…` tal
+        #      cual; `tsc-alias`, encadenado en `build` justo después de
+        #      tsc, los reescribe a rutas relativas en los .d.ts que se
+        #      publican. Este gate caza regresiones del approach.
         # Diferencia clave con test:rsc-fixture: `skipLibCheck: false`
         # (vs true), valida CADA .d.ts referenciado como lo haría un
         # consumer real.
@@ -254,11 +255,11 @@ jobs:
       - name: Lista congelada de ficheros publicados (pack-files)
         # Compara `npm pack --dry-run --json` con scripts/pack-files.json y
         # falla en los dos sentidos: fichero publicado fuera de la lista, o
-        # fichero de la lista que ya no se publica. El emisor de `.d.ts` del
-        # build escribe también los de módulos internos; lo que impide
-        # publicarlos es clean-internal-dist.mjs, una lista negra. Esta es la
-        # lista blanca: el `.d.ts` interno nuevo que nadie añadió allí compila
-        # bien y ningún otro gate lo ve.
+        # fichero de la lista que ya no se publica. Los `.d.ts` los emite tsc,
+        # que emite TODO lo alcanzable desde src aunque `exclude` lo saque;
+        # lo que impide publicar un helper interno es clean-internal-dist.mjs,
+        # una lista negra. Esta es la lista blanca: el `.d.ts` interno nuevo
+        # que nadie añadió allí compila bien y ningún otro gate lo ve.
         run: npm run test:pack-files
 
       - name: Bundle has no dev warns (B-07 follow-up, #151 cross-platform)

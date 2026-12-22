@@ -4,7 +4,15 @@
  * Se introdujo en `1.0.0-beta.4` para no depender del guard
  * `STORYBOOK !== "true"` que tenía `vite.config.ts`. Si Storybook cambiaba
  * esa env var en el futuro, el build de librería podía contaminar el de
- * Storybook (dts + copyDesignSystemStyles ejecutándose donde no debían).
+ * Storybook (los plugins de librería —entonces vite-plugin-dts y
+ * copyDesignSystemStyles— ejecutándose donde no debían).
+ *
+ * Esta config produce SOLO el JS y el CSS de `dist/`. Los `.d.ts` no salen
+ * de aquí: los emite `tsc -p tsconfig.build.json` DESPUÉS de `vite build`
+ * (ver `scripts.build` en package.json). El orden no es cosmético:
+ * `emptyOutDir: true` vacía `dist/` antes de escribir la salida de este
+ * build, así que lo que se emitiera antes desaparecería sin que ningún paso
+ * saliera con error.
  *
  * Uso:
  *   npm run build        → invoca esta config explícitamente
@@ -14,7 +22,6 @@
  */
 import { defineConfig, type PluginOption } from "vite";
 import react from "@vitejs/plugin-react";
-import dts, { type PluginOptions as DtsPluginOptions } from "vite-plugin-dts";
 import { transform as esbuildTransform } from "esbuild";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
@@ -90,22 +97,9 @@ function copyDesignSystemStyles(): PluginOption {
   };
 }
 
-// L-10: tipar la config del plugin con `satisfies` para que TS rechace
-// opciones inválidas (en lugar de aceptarlas y dejarlas sin efecto).
-// Histórico: probé `rollupTypes: true` (nombre v4 antiguo) y vite-plugin-dts
-// v5 lo aceptó silenciosamente sin colapsar los .d.ts — el flag correcto
-// en v5 es `bundleTypes`. Sin `satisfies`, este tipo de typo se descubre
-// solo inspeccionando dist tras el build, no en typecheck.
-const dtsOptions = {
-  tsconfigPath: "./tsconfig.build.json",
-  insertTypesEntry: true,
-  copyDtsFiles: true,
-} satisfies DtsPluginOptions;
-
 export default defineConfig({
   plugins: [
     react(),
-    dts(dtsOptions),
     copyDesignSystemStyles(),
   ],
   resolve: {
@@ -170,10 +164,12 @@ export default defineConfig({
         // B-17: garantiza que la directiva "use client" llegue al bundle
         // publicado (dist/index.js), preservada como primera línea del
         // chunk. Sin esto, el minifier de Rollup la
-        // puede tratar como expresión irrelevante y eliminarla. La
-        // directiva la añadimos también en src/index.ts para que tsc
-        // y los autodocs la vean en source, pero el banner es la única
-        // garantía cross-version de que termine en el dist.
+        // puede tratar como expresión irrelevante y eliminarla.
+        // src/index.ts NO lleva la directiva desde H-09 (RC1): la llevan,
+        // uno a uno, los ficheros de componente que la necesitan. Esas
+        // directivas por módulo no sobreviven al concatenarlos en el
+        // chunk (dist/index.js sale con una sola: la de este banner), así
+        // que el banner es lo único que la deja en el dist.
         //
         // H-12 follow-up (codex P1 sobre PR #73): el banner se aplica
         // SOLO al chunk del entry `index`. El subpath `cn` (utility
