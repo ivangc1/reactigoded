@@ -282,6 +282,9 @@ semánticamente idénticos a los de `rc.3`) e `index.js` sale del Rolldown del l
   `onDismiss` antes de guardar la cola nueva: al cerrar a mano, por tiempo o con `dismissAll`, el
   toast lanzado ahí se perdía, y si el cierre venía de `maxToasts`, la llamada se repetía hasta el
   `RangeError`. Ahora `onDismiss` corre con la cola ya actualizada. Sin cambios de API.
+- **Los ejemplos de `container` de `Tooltip` y `ToastProvider` no compilaban** (están en el JSDoc,
+  que viaja en los `.d.ts`). Ponían el `ref` en `Dialog`, que es solo el provider y no lo acepta: va
+  en `DialogContent`. El de `ToastProvider` leía además `ref.current` durante el render.
 
 **Tooling y release**
 
