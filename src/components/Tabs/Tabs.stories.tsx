@@ -83,6 +83,14 @@ export const Vertical: Story = {
 };
 
 export const ConDisabled: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Las flechas pasan por la pestaña deshabilitada: recibe el foco (`aria-disabled`, no el `disabled` nativo) y no se selecciona.",
+      },
+    },
+  },
   render: () => (
     <Tabs defaultValue="a">
       <TabsList>

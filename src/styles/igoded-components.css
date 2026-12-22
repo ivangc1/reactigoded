@@ -7808,19 +7808,16 @@ QUÉ ES: Pestañas para alternar entre secciones de contenido.
 ESTRUCTURA:
 <div class="ig-tabs">
   <div class="ig-tabs-list">
-    <button class="ig-tab ig-tab-active">Tab 1</button>
-    <button class="ig-tab">Tab 2</button>
-    <button class="ig-tab">Tab 3</button>
+    <button class="ig-tabs-trigger ig-tabs-trigger-active">Tab 1</button>
+    <button class="ig-tabs-trigger">Tab 2</button>
+    <button class="ig-tabs-trigger" aria-disabled="true">Tab 3</button>
   </div>
-  <div class="ig-tabs-content">
-    <div class="ig-tab-panel ig-tab-panel-active">Contenido 1</div>
-    <div class="ig-tab-panel">Contenido 2</div>
-    <div class="ig-tab-panel">Contenido 3</div>
-  </div>
+  <div class="ig-tabs-content ig-tabs-content-active">Contenido 1</div>
+  <div class="ig-tabs-content">Contenido 2</div>
+  <div class="ig-tabs-content">Contenido 3</div>
 </div>
 
 VARIANTES DE ESTILO:
-- ig-tabs-bordered: tabs con borde inferior
 - ig-tabs-pills: tabs como píldoras
 - ig-tabs-vertical: tabs en vertical
 
@@ -7871,9 +7868,19 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
   border-bottom-color: var(--ig-tab-border-active);
 }
 
-.ig-tabs-trigger:disabled {
+/* Con las clases de fuera, para ganar a las variantes y a las píldoras también
+   cuando la deshabilitada es la seleccionada. */
+.ig-tabs .ig-tabs-list .ig-tabs-trigger:is(:disabled, [aria-disabled="true"]) {
   color: var(--ig-text-disabled);
   cursor: not-allowed;
+  /* El reset aclara y encoge los botones al pasar por encima y al pulsar. */
+  filter: none;
+  transform: none;
+}
+
+/* Y en píldoras, sin el relleno de color: el gris no se leería encima. */
+.ig-tabs-pills .ig-tabs-list .ig-tabs-trigger-active:is(:disabled, [aria-disabled="true"]) {
+  background-color: var(--ig-bg-surface);
 }
 
 /* Variantes de color */
@@ -9873,7 +9880,9 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
     outline-offset: 1px;
   }
 
+  /* Sin esto irían en `GrayText`, que aquí es el color de las deshabilitadas. */
   .ig-tabs .ig-tabs-trigger {
+    --ig-tab-text: CanvasText;
     border-color: Canvas;
   }
 

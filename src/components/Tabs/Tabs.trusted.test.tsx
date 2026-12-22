@@ -1,15 +1,27 @@
 /**
- * Tabs con teclado y puntero reales y su CSS, en Chromium.
+ * Tabs con teclado y puntero reales, su CSS y el árbol de accesibilidad de
+ * Chromium.
  */
 import { useEffect, useState, type ReactNode } from "react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { userEvent } from "vitest/browser";
+import { cdp, userEvent } from "vitest/browser";
 import { Accordion, AccordionContent, AccordionHeader, AccordionItem } from "@/components/Accordion";
 import { Checkbox } from "@/components/Checkbox";
 import { Input, Label } from "@/components/Input";
 import { Rating } from "@/components/Rating";
-import { Tabs, TabsContent, TabsList, TabsTrigger, type TabsContentProps } from "./index";
+import { arbolDe } from "@/test/accesibilidad";
+import { contrasteDelTexto, delSistema } from "@/test/colores";
+import { conReset } from "@/test/reset";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  type TabsContentProps,
+  type TabsProps,
+  type TabsTriggerProps,
+} from "./index";
 
 const pestana = (name: string) => screen.getByRole("tab", { name });
 const boton = (name: string) => screen.getByRole("button", { name });
@@ -215,5 +227,194 @@ describe("TabsContent: el panel es parada de Tab solo si hace falta", () => {
     );
     container.hidden = false;
     expect(await tabDesdeLaPestana()).toBe("dentro");
+  });
+});
+
+/** Pestañas y paneles, con «Extras» apagada y «Envío» seleccionada. */
+function Pedido({
+  orden = ["Envío", "Extras", "Pago"],
+  apagada = { disabled: true },
+  ...props
+}: TabsProps & { orden?: string[]; apagada?: Partial<TabsTriggerProps> }) {
+  return (
+    <>
+      {/* Se mira el estado final, no el camino. */}
+      <style>{"* { transition: none !important }"}</style>
+      <a href="#antes">Antes</a>
+      <Tabs defaultValue="Envío" {...props}>
+        <TabsList aria-label="Pedido">
+          {orden.map((nombre) => (
+            <TabsTrigger key={nombre} value={nombre} {...(nombre === "Extras" ? apagada : {})}>
+              {nombre}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {orden.map((nombre) => (
+          <TabsContent key={nombre} value={nombre}>{`Texto de ${nombre}`}</TabsContent>
+        ))}
+      </Tabs>
+    </>
+  );
+}
+
+describe("TabsTrigger deshabilitada: recibe el foco y no se selecciona", () => {
+  const elegida = () => screen.getByRole("tab", { selected: true });
+
+  it.each<[string, Partial<TabsTriggerProps>]>([
+    ["disabled", { disabled: true }],
+    ["aria-disabled", { "aria-disabled": true }],
+    ["aria-disabled='true'", { "aria-disabled": "true" }],
+  ])("con %s, ni el ratón ni Enter ni Espacio la seleccionan", async (_, apagada) => {
+    const onClick = vi.fn();
+    const onValueChange = vi.fn();
+    render(<Pedido apagada={{ ...apagada, onClick }} onValueChange={onValueChange} />);
+    // Sin `force`, Playwright espera a que deje de estar deshabilitada.
+    await userEvent.click(pestana("Extras"), { force: true });
+    expect(pestana("Extras")).toHaveFocus();
+    await userEvent.keyboard("{Enter} ");
+    expect(elegida()).toBe(pestana("Envío"));
+    expect(onClick).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(await arbolDe(pestana("Extras"))).toEqual(['tab "Extras" disabled focusable focused']);
+  });
+
+  it.each([
+    ["horizontal", "{ArrowRight}", "{ArrowLeft}"],
+    ["vertical", "{ArrowDown}", "{ArrowUp}"],
+  ] as const)("en %s, las flechas pasan por ella y solo mueven el foco", async (orientation, siguiente, anterior) => {
+    const onValueChange = vi.fn();
+    const alPulsar = vi.fn();
+    render(<Pedido orientation={orientation} onValueChange={onValueChange} />);
+    pestana("Extras").addEventListener("click", alPulsar);
+    pestana("Envío").focus();
+    await userEvent.keyboard(siguiente);
+    expect(pestana("Extras")).toHaveFocus();
+    expect(elegida()).toBe(pestana("Envío"));
+    expect(alPulsar).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
+    await userEvent.keyboard(siguiente);
+    expect(pestana("Pago")).toHaveFocus();
+    expect(elegida()).toBe(pestana("Pago"));
+    await userEvent.keyboard(anterior + anterior);
+    expect(pestana("Envío")).toHaveFocus();
+    expect(elegida()).toBe(pestana("Envío"));
+    expect(onValueChange.mock.calls).toEqual([["Pago"], ["Envío"]]);
+  });
+
+  it("si el padre aún no ha cambiado el valor, la flecha de vuelta pide la que estaba", async () => {
+    const onValueChange = vi.fn();
+    render(<Pedido orden={["Envío", "Pago"]} value="Envío" onValueChange={onValueChange} />);
+    pestana("Envío").focus();
+    await userEvent.keyboard("{ArrowRight}{ArrowLeft}");
+    expect(pestana("Envío")).toHaveFocus();
+    expect(onValueChange.mock.calls).toEqual([["Pago"], ["Envío"]]);
+  });
+
+  it.each([
+    ["Home", ["Extras", "Envío", "Pago"]],
+    ["End", ["Envío", "Pago", "Extras"]],
+  ])("%s también llega a ella", async (tecla, orden) => {
+    render(<Pedido orden={orden} />);
+    pestana("Envío").focus();
+    await userEvent.keyboard(`{${tecla}}`);
+    expect(pestana("Extras")).toHaveFocus();
+    expect(elegida()).toBe(pestana("Envío"));
+  });
+
+  it.each([
+    ["delante", ["Extras", "Envío"], "{ArrowLeft}"],
+    ["detrás", ["Envío", "Extras"], "{ArrowRight}"],
+  ])("con ella %s, la lista sigue siendo una sola parada de Tab", async (_, orden, flecha) => {
+    render(<Pedido orden={orden} />);
+    pestana("Envío").focus();
+    await userEvent.keyboard(flecha);
+    expect(pestana("Extras")).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByRole("tabpanel")).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    expect(pestana("Envío")).toHaveFocus();
+    await userEvent.keyboard(flecha);
+    await userEvent.tab({ shift: true });
+    expect(screen.getByRole("link", { name: "Antes" })).toHaveFocus();
+  });
+
+  it("si se deshabilita con el foco puesto, no lo pierde", async () => {
+    const { rerender } = render(<Pedido apagada={{}} />);
+    await userEvent.click(pestana("Extras"));
+    rerender(<Pedido />);
+    expect(elegida()).toBe(pestana("Extras"));
+    // Al `disabled` nativo se lo quita el navegador en el siguiente fotograma.
+    await new Promise(requestAnimationFrame);
+    await userEvent.keyboard("{ArrowRight}");
+    expect(pestana("Pago")).toHaveFocus();
+  });
+
+  describe("su aspecto", () => {
+    const VARIANTES = [undefined, "brand", "secondary", "success", "warning", "danger", "info"] as const;
+    const forzarColores = (value: "active" | "none") =>
+      cdp().send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
+    afterEach(async () => {
+      conReset(true);
+      await forzarColores("none");
+    });
+
+    it.each([true, false])("es el mismo con y sin reset (%s), con el ratón y con el foco", async (reset) => {
+      conReset(reset);
+      render(<Pedido />);
+      const extras = pestana("Extras");
+      const aspecto = () => {
+        const { color, cursor, filter, opacity, transform } = getComputedStyle(extras);
+        return { color, cursor, filter, opacity, transform };
+      };
+      const vistos = [aspecto()];
+      await userEvent.hover(extras, { force: true });
+      expect(extras.matches(":hover")).toBe(true);
+      vistos.push(aspecto());
+      extras.addEventListener("mousedown", () => vistos.push(aspecto()));
+      await userEvent.click(extras, { force: true });
+      await userEvent.keyboard("{ArrowLeft}{ArrowRight}");
+      expect(extras.matches(":focus-visible")).toBe(true);
+      vistos.push(aspecto());
+      // Sin opacidad: atenuaría también el anillo de foco.
+      expect(vistos).toEqual(
+        Array(4).fill({
+          color: delSistema("var(--ig-text-disabled)"),
+          cursor: "not-allowed",
+          filter: "none",
+          opacity: "1",
+          transform: "none",
+        }),
+      );
+    });
+
+    it.each([false, true])("también si es la seleccionada, en todas las variantes (pills: %s)", (pills) => {
+      render(
+        VARIANTES.map((variant) => (
+          <Pedido key={variant ?? "sin"} value="Extras" onValueChange={() => {}} variant={variant} pills={pills} />
+        )),
+      );
+      for (const extras of screen.getAllByRole("tab", { selected: true })) {
+        expect(getComputedStyle(extras).color).toBe(delSistema("var(--ig-text-disabled)"));
+        // El texto apagado se lee poco, pero tanto como en las que no lo son.
+        expect(contrasteDelTexto(extras)).toBeGreaterThan(1.9);
+      }
+    });
+
+    it.each([
+      { pills: false, value: "Envío" },
+      { pills: true, value: "Envío" },
+      { pills: false, value: "Extras" },
+      { pills: true, value: "Extras" },
+    ])("con colores forzados, solo ella va en GrayText (pills: $pills, elegida: $value)", async ({ pills, value }) => {
+      await forzarColores("active");
+      render(<Pedido pills={pills} value={value} onValueChange={() => {}} />);
+      const grises = screen
+        .getAllByRole("tab")
+        .filter((tab) => getComputedStyle(tab).color === delSistema("GrayText"));
+      expect(grises).toEqual([pestana("Extras")]);
+      for (const tab of screen.getAllByRole("tab")) {
+        expect(contrasteDelTexto(tab), tab.textContent).toBeGreaterThan(4.5);
+      }
+    });
   });
 });

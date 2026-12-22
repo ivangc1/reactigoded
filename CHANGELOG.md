@@ -42,6 +42,13 @@ versionado [SemVer](https://semver.org/lang/es/).
   por una imagen, sigue parando en el panel. El `tabIndex` que pases a `TabsContent` gana; antes se
   perdía. **Contrato DOM/ARIA:** en el primer caso el panel lleva `tabindex="-1"` y no `0`;
   `panel.focus()` sigue funcionando.
+- **Las pestañas deshabilitadas de `Tabs` reciben el foco.** Las flechas, `Home` y `End` se las
+  saltaban, y con teclado o lector de pantalla no se sabía que existían. Ahora pasan por ellas sin
+  seleccionarlas; un `aria-disabled` puesto a mano vale lo mismo que `disabled`. Con `reset.css` ya
+  no se suma su opacidad y el texto se lee algo mejor, y en alto contraste solo ellas van en gris.
+  **Contrato DOM/ARIA:** `TabsTrigger disabled` lleva `aria-disabled="true"` en lugar del atributo
+  `disabled`. Si las buscabas con `:disabled`, `[disabled]`, una utilidad `disabled:` o
+  `toBeDisabled()`, usa `[aria-disabled="true"]`.
 
 ### Corregido
 
