@@ -547,3 +547,26 @@ Comprobados en Chromium, salvo el 4 y el 5, que se ven leyendo el código.
 5. **Las utilidades `.ig-ring-*` siguen con colores al 50 %**, como el anillo de
    foco de antes de la `rc.4`. Si alguien las usa para marcar el foco, su
    contraste depende del fondo.
+
+---
+
+## `prefers-contrast: more`: el refuerzo de bordes a 2 px no llega a aplicarse
+
+**De dónde sale**: al medir en Chromium los modos de contraste del sistema, en
+diciembre de 2026, comparando los estilos calculados con el modo y sin él.
+
+**Qué pasa**: el bloque del modo en `igoded-components.css` va antes que los
+componentes y pide lo mismo con la misma especificidad, así que gana el componente.
+Se queda sin efecto el grosor de 2 px de `.ig-btn`, los campos, `.ig-card`,
+`.ig-dialog` y `.ig-menu-content`, y el contorno de foco de 3 px. Lo que va por
+tokens, y lo que ningún componente vuelve a declarar, sí se aplica; está en
+`docs/Contrast.mdx`. Nada se ve peor que sin el modo: falta el refuerzo.
+
+**Por qué no se arregla ahora**: mover el bloque detrás de los componentes cambia
+medidas (1 px por lado) y colores en casi todos a la vez, y hay que decidir caso a
+caso. Con el borde en el color del texto, un campo inválido dejaría de tener el
+borde rojo que lo dice.
+
+*Acción*: mover el bloque al final, conservar los colores de estado y revisarlo con
+capturas en los dos temas. A `.ig-alert` no le basta con eso: su regla cambia el
+grosor, y la alerta no tiene más borde que el izquierdo.

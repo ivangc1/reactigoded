@@ -55,8 +55,10 @@ normal, ≥3:1 para texto grande/elementos UI). El contraste lo verifica
   reduce a `0.01ms` la duración de animaciones y transiciones para usuarios
   con motion sensitivity. Dialog `<dialog>` tiene override específico que
   cancela `animation` también.
-- **`prefers-contrast: more`**: bordes refuerzan a 2px (`.ig-btn`, `.ig-input`,
-  `.ig-card`), `currentColor` en bordes default/subtle.
+- **`prefers-contrast: more`**: los bordes por defecto y sutiles toman el color del texto (campos,
+  tarjetas, menús, casillas, acordeón); las sombras de tarjetas elevadas, menús y toasts pasan a
+  una línea sólida; los enlaces se subrayan; la pestaña activa se marca con 3 px; y `Badge`,
+  `Switch`, `Progress`, `Tooltip` y `Toast` ganan un borde.
 - **Anillo de foco**: dos tonos opacos, 2 px de separación con el fondo de la página
   (`--ig-bg-base`) y 2 px de `--ig-axis` (`--ig-malum` o `--ig-laurus` en los campos inválidos y
   válidos). Tienen ≥ 9:1 entre sí, así que sobre cualquier fondo, también uno tuyo, al menos uno

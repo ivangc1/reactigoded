@@ -282,7 +282,7 @@ infraestructura del sistema (no como opinión visual sobre tu HTML):
 | `::-webkit-scrollbar*` | Scrollbar tematizada (solo Chrome/Edge/Safari). |
 | `::selection`, `::-moz-selection` | Color de selección de texto coherente con la marca. |
 | `@media (prefers-reduced-motion: reduce)` | Reduce animation/transition a `0.01ms` para usuarios con sensibilidad al movimiento. **Garantía a11y, no opcional.** |
-| `@media (prefers-contrast: more)` | Refuerza bordes en `.ig-btn`, `.ig-input`, `.ig-card`. |
+| `@media (prefers-contrast: more)` | Los bordes por defecto y sutiles toman el color del texto. |
 | `@media (forced-colors: active)` | Compatibilidad con Windows High Contrast Mode. |
 
 **Si quieres cero globales** en una sub-zona aislada, importa solo
