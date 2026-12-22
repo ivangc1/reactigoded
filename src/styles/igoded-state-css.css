@@ -54075,7 +54075,7 @@ Variantes: hover, focus, active, focus-visible, disabled, group-hover */
    ============================================ */
 
 .ig-input.focus\:ig-ring-brand:focus { 
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ig-vitreus) 50%, transparent) !important; 
+  box-shadow: 0 0 0 3px var(--ig-vitreus) !important; 
 }
 
 .ig-input.focus\:ig-border-brand:focus { 

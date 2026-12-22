@@ -5331,46 +5331,46 @@ CÓMO USAR:
 }
 
 .ig-ring-1 {
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ig-axis) 50%, transparent);
+  box-shadow: 0 0 0 1px var(--ig-axis);
 }
 
 .ig-ring-2 {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ig-axis) 50%, transparent);
+  box-shadow: 0 0 0 2px var(--ig-axis);
 }
 
 .ig-ring-4 {
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ig-axis) 50%, transparent);
+  box-shadow: 0 0 0 4px var(--ig-axis);
 }
 
 /* Ring colors
    Colores: brand, secondary, success, warning, danger, info
    Variante: inset (hacia dentro) */
 .ig-ring-brand {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ig-vitreus) 50%, transparent);
+  box-shadow: 0 0 0 3px var(--ig-vitreus);
 }
 
 .ig-ring-secondary {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ig-axis) 50%, transparent);
+  box-shadow: 0 0 0 3px var(--ig-axis);
 }
 
 .ig-ring-success {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ig-laurus) 50%, transparent);
+  box-shadow: 0 0 0 3px var(--ig-laurus);
 }
 
 .ig-ring-warning {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ig-rutilus) 50%, transparent);
+  box-shadow: 0 0 0 3px var(--ig-rutilus);
 }
 
 .ig-ring-danger {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ig-malum) 50%, transparent);
+  box-shadow: 0 0 0 3px var(--ig-malum);
 }
 
 .ig-ring-info {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ig-kobalium) 50%, transparent);
+  box-shadow: 0 0 0 3px var(--ig-kobalium);
 }
 
 .ig-ring-inset {
-  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--ig-axis) 50%, transparent);
+  box-shadow: inset 0 0 0 3px var(--ig-axis);
 }
 
 /* Focus-visible (solo cuando el focus es por teclado) */

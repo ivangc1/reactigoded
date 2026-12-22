@@ -304,3 +304,13 @@ it.each([
   expect([...sinVer].filter((parte) => !vistas.has(parte))).toEqual([]);
   expect(vistas.size).toBeGreaterThan(25);
 });
+
+it.each(["dark", "light"])("tema %s: los anillos `.ig-ring-*` llegan a 3:1 sobre la página", (tema) => {
+  document.documentElement.dataset["theme"] = tema;
+  const contrastes = ["1", "2", "4", "inset", "brand", "secondary", "success", "warning", "danger", "info"].map((anillo) => {
+    const { container } = render(<i className={`ig-ring-${anillo}`} />);
+    const [color] = getComputedStyle(container.firstElementChild!).boxShadow.match(/^\w+\([^)]*\)/)!;
+    return [anillo, contrasteDentro(document.body, color)] as const;
+  });
+  expect(contrastes.filter(([, contraste]) => contraste < 3)).toEqual([]);
+});

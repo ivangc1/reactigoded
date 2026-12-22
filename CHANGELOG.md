@@ -149,6 +149,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   un `NavbarLink` o un `SidebarItem` ya no encogen sus esquinas al recibir el foco. **Cambio visual,
   sin cambios de API:** con el foco, el anillo sustituye a la sombra de la tarjeta elevada, del
   menú, del diálogo y del paso activo.
+- **Las utilidades `.ig-ring-*` mezclaban su color al 50 %.** En el tema claro, `brand`, `success`,
+  `warning` e `info` no llegaban a 3:1 con la página (WCAG 1.4.11). Ahora llevan el color entero,
+  con el mismo grosor, y todas pasan de 10:1. Se ven más intensas.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

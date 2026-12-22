@@ -24,6 +24,12 @@ const componentsCss = readFileSync(
 
 const sinComentarios = (css: string): string => css.replace(/\/\*[\s\S]*?\*\//g, "");
 
+/** Todas las hojas seguidas, sin comentarios. */
+const hojas = readdirSync(__dirname)
+  .filter((nombre) => nombre.endsWith(".css"))
+  .map((nombre) => sinComentarios(readFileSync(resolve(__dirname, nombre), "utf8")))
+  .join("\n");
+
 describe("igoded-design.css — meta-importer", () => {
   it("hace @import de tokens, base y components en orden", () => {
     expect(designCss).toMatch(/@import\s+["']\.\/igoded-tokens\.css["']\s*;/);
@@ -89,11 +95,8 @@ describe("tokens --ig-transition-*", () => {
   it("van sin nada delante en `transition`: ya llevan su propiedad", () => {
     // `color var(--ig-transition-fast)` se queda en `color all 150ms ease`, y
     // el navegador descarta la declaración entera.
-    const malas = readdirSync(__dirname)
-      .filter((nombre) => nombre.endsWith(".css"))
-      .flatMap((nombre) =>
-        sinComentarios(readFileSync(resolve(__dirname, nombre), "utf8")).split(/[;{}]/),
-      )
+    const malas = hojas
+      .split(/[;{}]/)
       .map((declaracion) => declaracion.trim())
       .filter((d) => d.includes("var(--ig-transition-") && !/^transition:\s*var\([\w-]+\)(, visibility 0s)?$/.test(d));
     expect(malas).toEqual([]);
@@ -106,6 +109,13 @@ describe("tokens --ig-transition-*", () => {
       .filter(([, , cuerpo]) => /transition:[^;]*(\ball\b|--ig-transition-(fast|normal|slow|slower)\))(?!, visibility 0s)/.test(cuerpo!))
       .map(([, selector]) => selector!.trim());
     expect(malas).toEqual([]);
+  });
+});
+
+describe("utilidades .ig-ring-*", () => {
+  it("llevan el color entero, también sus copias en igoded-state-css.css", () => {
+    const mezclados = hojas.split("}").filter((regla) => regla.includes("ig-ring-") && regla.includes("color-mix("));
+    expect(mezclados).toEqual([]);
   });
 });
 
