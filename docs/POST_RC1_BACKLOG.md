@@ -440,7 +440,11 @@ arreglo. Si algún día `test:coverage` pasa a gate, revisar entonces.
 
 ---
 
-## `ThemeToggle` con storage ignora a `useTheme` (tensión de diseño, no defecto)
+## `ThemeToggle` con storage ignora a `useTheme` (tensión de diseño, no defecto) ✅ resuelto en la `rc.5`
+
+**Cómo quedó**: una variante de (a). Manda el último que cambia el tema, lo haga quien lo haga, y
+`ThemeToggle` guarda ese valor. La preferencia guardada sigue ganando al default al cargar la página.
+Con `storageKey={null}` no se guarda nada.
 
 **Medido durante el cierre de SSR-01 (gate 1.0.0).** `useTheme` es API pública
 y escribe `<html data-theme>` directamente. `ThemeToggle` ya observa ese
@@ -474,7 +478,10 @@ para 1.1.0 con las tres opciones ya medidas.
 
 ---
 
-## Accesibilidad: siete detalles menores, para la auditoría final
+## Accesibilidad: siete detalles menores, para la auditoría final ✅ resueltos en la `rc.5`
+
+**Cómo quedaron**: los siete, en el CHANGELOG de la `rc.5`. Del 7 falta oír los toasts con un lector
+de pantalla real; ver *Accesibilidad: lo que la `rc.5` deja por comprobar*.
 
 **De dónde sale**: auditoría de accesibilidad de diciembre de 2026, hecha sobre
 las stories en Chromium con teclado y puntero reales y leyendo el árbol de
@@ -520,7 +527,7 @@ selector los notaría.
 
 ---
 
-## CSS y API: cinco detalles menores, para la auditoría final
+## CSS y API: cinco detalles menores, para la auditoría final ✅ resueltos en la `rc.5`
 
 **De dónde sale**: los mismos arreglos de accesibilidad de diciembre de 2026. Salieron
 por el camino, ya estaban en la `rc.3` y ninguno impide usar un componente.
@@ -550,7 +557,7 @@ Comprobados en Chromium, salvo el 4 y el 5, que se ven leyendo el código.
 
 ---
 
-## `prefers-contrast: more`: el refuerzo de bordes a 2 px no llega a aplicarse
+## `prefers-contrast: more`: el refuerzo de bordes a 2 px no llega a aplicarse ✅ resuelto en la `rc.5`
 
 **De dónde sale**: al medir en Chromium los modos de contraste del sistema, en
 diciembre de 2026, comparando los estilos calculados con el modo y sin él.
@@ -570,3 +577,55 @@ borde rojo que lo dice.
 *Acción*: mover el bloque al final, conservar los colores de estado y revisarlo con
 capturas en los dos temas. A `.ig-alert` no le basta con eso: su regla cambia el
 grosor, y la alerta no tiene más borde que el izquierdo.
+
+---
+
+## Accesibilidad: lo que la `rc.5` deja por comprobar
+
+**De dónde sale**: los arreglos de accesibilidad y de estilos de la `rc.5`. Todo se probó en Chromium
+con teclado y puntero reales, leyendo el árbol de accesibilidad y emulando los modos de contraste.
+Esa máquina no tiene otro navegador ni un lector de pantalla.
+
+**Qué falta**:
+- **Oír los toasts** con NVDA y con VoiceOver: que se anuncien una sola vez, también los `danger` y
+  `warning`, que son un `alert` dentro de una región `polite`.
+- **Firefox y Safari**. Lo más dudoso: que `Menu` recoja el foco cuando se quita el ítem que lo tenía.
+  Depende de que el navegador lance `focusout` al quitar el nodo; si no lo hace, el foco cae en la
+  página, como en la `rc.4`.
+- **El gesto de volver de Android** sobre un diálogo con `closeOnEsc={false}`.
+- **`ErrorText` lleva `role="alert"` y `aria-live="polite"`**, que se contradicen. En `Alert` y `Toast`
+  se quitó el `aria-live`; aquí eso haría que cada error interrumpiera. *Acción*: elegir después de
+  oírlo.
+
+---
+
+## `Stepper`: dos teclas seguidas con un padre que tarda
+
+**De dónde sale**: el arreglo de las flechas de `Rating` en la `rc.5`. Ya pasaba en la `rc.4`.
+
+**Qué pasa**: en modo controlado, si el padre tarda en cambiar `active` (guarda en un servidor, o usa
+`startTransition`) y se pulsan dos teclas distintas antes de que responda, como flecha derecha y Fin,
+el paso activo acaba en el último y el foco se queda en el primero al que se movió. Y una tecla que
+lleva al paso que ya está activo no mueve el foco.
+
+**Por qué no se arregla ahora**: `Stepper` espera al valor nuevo para mover el foco, a propósito: si el
+padre rechaza el paso, el foco no debe irse a él. `Rating` mueve el foco con la tecla, como los radios
+nativos, pero un paso no es un radio. Hay que decidir cuál de los dos comportamientos es el suyo.
+
+*Acción*: decidirlo. Si se queda como está, basta con no olvidar el destino pendiente mientras el foco
+siga dentro del `Stepper`.
+
+---
+
+## Lo que `reset.css` todavía cambia en los componentes
+
+**De dónde sale**: en la `rc.5` los componentes dejaron de depender de `reset.css` y al revés. Un test
+compara fondo, borde, cursor, letra, opacidad y subrayado de todas las stories con y sin él
+(`src/styles/reset.trusted.test.tsx`). Quedan diferencias que ese test no mira.
+
+- Los enlaces del DS llevan un halo al pasar por encima (`text-shadow` de `a:hover`).
+- `Pagination` va en peso 600 y `NavbarMenuButton` en 14 px y 600, que son los del `button` del reset.
+- Las estrellas de `Rating` cambian de relleno, y las tablas, las listas y `p.ig-helper` de margen.
+
+**Por qué no se tocan**: se ven bien con y sin él. *Acción*: ninguna, salvo que alguien lo eche en
+falta; entonces la clase tiene que decir su valor.
