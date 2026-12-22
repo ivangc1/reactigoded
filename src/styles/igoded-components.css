@@ -5598,194 +5598,6 @@ CUÁNDO SE ACTIVA: Automáticamente cuando el usuario tiene activada la opción
   }
 }
 
-/* Forced colors / Windows High Contrast Mode - EXPANDIDO */
-@media (forced-colors: active) {
-  /* Botones */
-  .ig-btn {
-    border: 2px solid currentColor;
-    forced-color-adjust: none;
-  }
-
-  .ig-btn:hover {
-    border-color: Highlight;
-  }
-
-  .ig-btn:disabled {
-    border-color: GrayText;
-    color: GrayText;
-  }
-
-  /* Inputs — Field/FieldText (más específico que Canvas, axe-core lo
-     valida mejor para form controls). */
-  .ig-input,
-  .ig-native-select,
-  .ig-textarea {
-    border: 2px solid currentColor;
-    background-color: Field;
-    color: FieldText;
-  }
-
-  .ig-input:focus,
-  .ig-native-select:focus,
-  .ig-textarea:focus {
-    outline: 3px solid Highlight;
-    outline-offset: 2px;
-  }
-
-  .ig-input:disabled,
-  .ig-native-select:disabled,
-  .ig-textarea:disabled {
-    border-color: GrayText;
-    color: GrayText;
-  }
-
-  /* Focus global */
-  :focus-visible {
-    outline: 3px solid Highlight;
-    outline-offset: 2px;
-  }
-
-  /* Links */
-  a {
-    color: LinkText;
-  }
-
-  a:visited {
-    color: VisitedText;
-  }
-
-  /* Cards */
-  .ig-card {
-    border: 2px solid currentColor;
-    background: Canvas;
-  }
-
-  /* Alerts */
-  .ig-alert {
-    border: 2px solid currentColor;
-    background: Canvas;
-  }
-
-  /* Badges */
-  .ig-badge {
-    border: 1px solid currentColor;
-    background: Canvas;
-  }
-
-  /* Checkbox y Radio */
-  .ig-checkbox-mark,
-  .ig-radio-mark {
-    border: 2px solid currentColor;
-    background: Canvas;
-  }
-
-  .ig-checkbox input[type="checkbox"]:checked + .ig-checkbox-mark,
-  .ig-radio input[type="radio"]:checked + .ig-radio-mark {
-    background: Highlight;
-    border-color: Highlight;
-  }
-
-  /* Toggle */
-  .ig-switch-track {
-    border: 2px solid currentColor;
-    background: Canvas;
-  }
-
-  .ig-switch input[type="checkbox"]:checked + .ig-switch-track {
-    background: Highlight;
-  }
-
-  /* Progress */
-  .ig-progress {
-    border: 1px solid currentColor;
-    background: Canvas;
-  }
-
-  .ig-progress-bar {
-    background: Highlight;
-  }
-
-  /* Table */
-  .ig-table {
-    border: 2px solid currentColor;
-  }
-
-  .ig-table th,
-  .ig-table td {
-    border: 1px solid currentColor;
-  }
-
-  .ig-table th {
-    background: Canvas;
-  }
-
-  /* Dialog (<dialog>): usa ::backdrop nativo, no clase wrapper */
-  .ig-dialog::backdrop {
-    background: rgba(0, 0, 0, 0.8);
-  }
-
-  .ig-dialog {
-    border: 2px solid currentColor;
-    background: Canvas;
-  }
-
-  /* Menu */
-  .ig-menu-content {
-    border: 2px solid currentColor;
-    background: Canvas;
-  }
-
-  .ig-menu-item:hover {
-    background: Highlight;
-    color: HighlightText;
-  }
-
-  /* Toast */
-  .ig-toast {
-    border: 2px solid currentColor;
-    background: Canvas;
-  }
-
-  /* Tabs */
-  .ig-tabs-trigger {
-    border: 1px solid transparent;
-  }
-
-  .ig-tabs-trigger.ig-tabs-trigger-active {
-    border-color: currentColor;
-    border-bottom-color: Highlight;
-  }
-
-  /* Sidebar */
-  .ig-sidebar {
-    border-right: 2px solid currentColor;
-  }
-
-  .ig-sidebar-item:hover {
-    background: Highlight;
-    color: HighlightText;
-  }
-
-  /* Navbar */
-  .ig-navbar {
-    border-bottom: 2px solid currentColor;
-  }
-
-  /* Estados activos / seleccionados — Highlight/HighlightText
-     (idem item:hover, para coherencia visual del "elemento elegido"). */
-  .ig-pagination-active,
-  .ig-step-active,
-  .ig-chip-selected,
-  .ig-chip.selected,
-  .ig-sidebar-item-active,
-  .ig-sidebar-item.active,
-  .ig-navbar-link-active {
-    color: HighlightText;
-    background: Highlight;
-    border-color: Highlight;
-  }
-}
-
 /*
 ═══════════════════════════════════════════════════════════════════════════════
 PARTE 5: COMPONENTES
@@ -9928,6 +9740,169 @@ CUÁNDO USAR:
 .ig-timeline-description {
   font-size: var(--ig-text-sm);
   color: var(--ig-text-body);
+}
+
+
+/*
+═══════════════════════════════════════════════════════════════════════════════
+98b. COLORES FORZADOS (alto contraste de Windows)
+═══════════════════════════════════════════════════════════════════════════════
+
+QUÉ ES: Lo que se pierde cuando el usuario impone su paleta. Con
+`forced-colors: active` el navegador cambia los colores por los del sistema,
+quita las sombras y pinta detrás de cada texto una placa del color del fondo.
+Los tokens (igoded-tokens.css) ya hablan en colores del sistema; aquí van el
+foco, lo seleccionado, el texto sobre un relleno y lo que se dibuja con un fondo.
+
+POR QUÉ AQUÍ: a igual especificidad gana la última regla. Este bloque estaba
+antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
+
+`src/styles/forced-colors.trusted.test.tsx` lo comprueba en Chromium.
+*/
+@media (forced-colors: active) {
+  /* El anillo de foco es una sombra. Este outline ocupa lo mismo: 4 px. */
+  .ig-btn:focus-visible,
+  .ig-input:focus,
+  .ig-textarea:focus,
+  .ig-textarea-auto:focus,
+  .ig-native-select:focus,
+  .ig-slider:focus-visible,
+  .ig-checkbox input[type="checkbox"]:focus-visible + .ig-checkbox-mark,
+  .ig-radio input[type="radio"]:focus-visible + .ig-radio-mark,
+  .ig-switch input[type="checkbox"]:focus-visible + .ig-switch-track,
+  .ig-focus\:outline-none:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 1px;
+  }
+
+  /* Lo elegido o actual, con la pareja que el sistema usa para eso. Sin
+     `forced-color-adjust`, la placa taparía el relleno justo detrás del texto. */
+  .ig-pagination .ig-pagination-active,
+  .ig-step.ig-step-active,
+  .ig-chip-selected,
+  .ig-chip.selected,
+  .ig-tabs.ig-tabs-pills .ig-tabs-trigger-active,
+  .ig-tabs.ig-tabs-pills .ig-tabs-trigger.active,
+  .ig-menu-item-active,
+  .ig-menu-item.active,
+  .ig-menu-item:hover:not(:disabled, [aria-disabled="true"]),
+  .ig-sidebar-item-active,
+  .ig-sidebar-item.active,
+  .ig-sidebar-item:hover,
+  .ig-navbar-link-active,
+  .ig-navbar-link.active,
+  .ig-navbar-link:hover {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+  }
+
+  /* El foco de la ×, sobre ese mismo relleno. */
+  .ig-chip-selected .ig-chip-close:focus-visible,
+  .ig-chip.selected .ig-chip-close:focus-visible {
+    outline: 3px solid HighlightText;
+    outline-offset: 1px;
+  }
+
+  .ig-tabs .ig-tabs-trigger {
+    border-color: Canvas;
+  }
+
+  .ig-tabs .ig-tabs-trigger-active,
+  .ig-tabs .ig-tabs-trigger.active {
+    border-color: Highlight;
+  }
+
+  /* Texto sobre un relleno: el relleno pasa a borde. */
+  .ig-badge:not(.ig-badge-dot, [class*="ig-badge-outline"]),
+  .ig-step.ig-step-complete,
+  .ig-tooltip {
+    background-color: Canvas;
+    border: 1px solid CanvasText;
+    color: CanvasText;
+  }
+
+  /* Los botones conservan el relleno: sus tokens son parejas del sistema. */
+  .ig-btn {
+    forced-color-adjust: none;
+  }
+
+  .ig-btn:hover {
+    border-color: Highlight;
+  }
+
+  .ig-btn:disabled {
+    background-color: Canvas;
+    border-color: GrayText;
+    color: GrayText;
+    opacity: 1;
+  }
+
+  .ig-btn.ig-btn-loading::after {
+    border-color: GrayText;
+    border-right-color: transparent;
+  }
+
+  .ig-input:disabled,
+  .ig-native-select:disabled,
+  .ig-textarea:disabled {
+    border-color: GrayText;
+  }
+
+  /* Marcas y barras que se dibujan con un fondo. */
+  .ig-checkbox-mark::after {
+    border-color: Canvas;
+  }
+
+  .ig-switch-track {
+    border: 2px solid CanvasText;
+  }
+
+  .ig-switch-track::after {
+    background-color: CanvasText;
+  }
+
+  .ig-switch input[type="checkbox"]:checked + .ig-switch-track::after,
+  .ig-switch input[type="checkbox"]:indeterminate + .ig-switch-track::after {
+    background-color: Canvas;
+  }
+
+  .ig-progress {
+    border: 1px solid CanvasText;
+  }
+
+  .ig-progress .ig-progress-bar {
+    background-color: Highlight;
+  }
+
+  .ig-spinner {
+    border-color: Canvas;
+    border-top-color: Highlight;
+  }
+
+  .ig-skeleton {
+    border: 1px solid GrayText;
+  }
+
+  /* Superficies que solo se separaban del fondo por la sombra o el color. */
+  .ig-dialog,
+  .ig-table {
+    border: 2px solid CanvasText;
+  }
+
+  .ig-alert,
+  .ig-toast {
+    border-top: 2px solid CanvasText;
+    border-right: 2px solid CanvasText;
+    border-bottom: 2px solid CanvasText;
+  }
+
+  .ig-card-elevated,
+  .ig-table th,
+  .ig-table td {
+    border: 1px solid CanvasText;
+  }
 }
 
 

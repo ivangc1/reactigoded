@@ -283,7 +283,7 @@ infraestructura del sistema (no como opinión visual sobre tu HTML):
 | `::selection`, `::-moz-selection` | Color de selección de texto coherente con la marca. |
 | `@media (prefers-reduced-motion: reduce)` | Reduce animation/transition a `0.01ms` para usuarios con sensibilidad al movimiento. **Garantía a11y, no opcional.** |
 | `@media (prefers-contrast: more)` | Los bordes por defecto y sutiles toman el color del texto. |
-| `@media (forced-colors: active)` | Compatibilidad con Windows High Contrast Mode. |
+| `@media (forced-colors: active)` | Contorno de foco con el alto contraste de Windows. Los componentes llevan su propio bloque en `components.css`. |
 
 **Si quieres cero globales** en una sub-zona aislada, importa solo
 `tokens.css` + `components.css` (sin `base.css`). Pierdes el baseline a11y

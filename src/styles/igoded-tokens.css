@@ -2668,16 +2668,17 @@ REFERENCIA: WCAG 2.2 + CSS Color Adjustment Module Level 1.
     --ig-border-strong: CanvasText;
 
     /* Roles interactivos (links, botones primarios, info) → LinkText.
-       El texto encima usa HighlightText para diferenciar de la prosa. */
+       El texto encima usa Canvas: es la pareja que el tema garantiza legible
+       (HighlightText solo lo es sobre Highlight). */
     --ig-vitreus: LinkText;
     --ig-axis: LinkText;
     --ig-kobalium: LinkText;
-    --ig-text-on-vitreus: HighlightText;
-    --ig-text-on-axis: HighlightText;
-    --ig-text-on-kobalium: HighlightText;
-    --ig-text-on-brand: HighlightText;
-    --ig-text-on-secondary: HighlightText;
-    --ig-text-on-info: HighlightText;
+    --ig-text-on-vitreus: Canvas;
+    --ig-text-on-axis: Canvas;
+    --ig-text-on-kobalium: Canvas;
+    --ig-text-on-brand: Canvas;
+    --ig-text-on-secondary: Canvas;
+    --ig-text-on-info: Canvas;
 
     /* Estados (success/warning/danger) → CanvasText con texto en Canvas. */
     --ig-laurus: CanvasText;

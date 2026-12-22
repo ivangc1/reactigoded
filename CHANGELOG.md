@@ -10,13 +10,13 @@ versionado [SemVer](https://semver.org/lang/es/).
 Un solo cambio de API en runtime, aditivo: la prop `getStepLabel` de `Stepper`. Otros cambios
 visibles para el consumer: los subpaths CSS declaran `types` (ver «Añadido»), correcciones de
 accesibilidad de teclado, foco y nombres accesibles, algunas con cambio del contrato ARIA o DOM,
-marcado en su entrada; dos correcciones visuales, el anillo de foco y el `Chip` seleccionado; y una
-en la cola de toasts (ver «Corregido»). El paquete publica 173 ficheros, tantos como `rc.3`: entra
-el stub `dist/styles/css-side-effect.d.ts` y sale un `.d.ts` interno que no se podía importar (ver
-«Eliminado»). Fuera de esa prop, de esas correcciones y de su documentación, en `dist` solo cambia
-la forma: los `.d.ts` los emite ahora `tsc` (129 de 129 semánticamente idénticos a los de `rc.3`) e
-`index.js` sale del Rolldown del lockfile refrescado (−104 B, −43 B gzip). En el árbol de
-desarrollo, `typescript@7.1.2` es el único TypeScript.
+marcado en su entrada; tres correcciones visuales, el anillo de foco, el `Chip` seleccionado y el
+alto contraste de Windows; y una en la cola de toasts (ver «Corregido»). El paquete publica 173
+ficheros, tantos como `rc.3`: entra el stub `dist/styles/css-side-effect.d.ts` y sale un `.d.ts`
+interno que no se podía importar (ver «Eliminado»). Fuera de esa prop, de esas correcciones y de su
+documentación, en `dist` solo cambia la forma: los `.d.ts` los emite ahora `tsc` (129 de 129
+semánticamente idénticos a los de `rc.3`) e `index.js` sale del Rolldown del lockfile refrescado
+(−104 B, −43 B gzip). En el árbol de desarrollo, `typescript@7.1.2` es el único TypeScript.
 
 ### Añadido
 
@@ -261,6 +261,15 @@ desarrollo, `typescript@7.1.2` es el único TypeScript.
   los valores de `--ig-focus-ring` y `--ig-input-ring`, y `--ig-focus-ring-offset`, que no se usaba,
   es ahora la separación; si los sobrescribes, mandan los tuyos. Con una paleta propia, mantén ≥ 9:1
   entre `--ig-bg-base` y `--ig-axis`.
+- **Con el alto contraste de Windows (`forced-colors`) no se veía el foco ni se leían varios textos.**
+  Las reglas para ese modo iban antes que las de los componentes, que las pisaban. El foco del teclado
+  no se veía en casi ningún control; el número de la página y del paso actuales, los badges con
+  relleno y los botones deshabilitados quedaban ilegibles; `Progress` con `variant` no enseñaba la
+  barra; y no se distinguían el `Chip` seleccionado, el visto de `Checkbox` en `success`, `warning` y
+  `danger` ni el botón de `Switch` apagado. Ahora el foco es un contorno del color de realce del
+  sistema, lo seleccionado va relleno con ese color y lo que solo se distinguía por el fondo o la
+  sombra lleva borde.
+  **Cambio visual, solo con ese modo activo.**
 
 **Otros**
 

@@ -39,9 +39,31 @@ export const contraste = (a: Rgb, b: Rgb): number => {
 /** Lo que se ve detrás del contenido de `el`. */
 export const fondo = (el: Element): Rgb => apilar(fondos(el));
 
-/** Contraste del texto de `el`, atenuado por su opacidad, con lo que tiene detrás. */
+/** Contraste de un color pintado dentro de `el` con lo que tiene detrás. */
+export const contrasteDentro = (el: Element, color: string): number =>
+  contraste(apilar([...fondos(el), color]), fondo(el));
+
+/** El valor de un color del sistema (`Canvas`, `Highlight`…). */
+export const delSistema = (nombre: string): string => {
+  const sonda = document.body.appendChild(document.createElement("i"));
+  sonda.style.color = nombre;
+  const { color } = getComputedStyle(sonda);
+  sonda.remove();
+  return color;
+};
+
+/**
+ * Contraste del texto de `el`, atenuado por su opacidad, con lo que tiene
+ * detrás. Con colores forzados eso es una placa del color del fondo que pinta el
+ * navegador, salvo con `forced-color-adjust: none`.
+ */
 export const contrasteDelTexto = (el: Element): number => {
-  const { color, opacity } = getComputedStyle(el);
-  const atenuado = `color-mix(in srgb, ${color} calc(${opacity} * 100%), transparent)`;
-  return contraste(apilar([...fondos(el), atenuado]), fondo(el));
+  const estilo = getComputedStyle(el);
+  const color = `color-mix(in srgb, ${estilo.color} calc(${estilo.opacity} * 100%), transparent)`;
+  const conPlaca =
+    matchMedia("(forced-colors: active)").matches &&
+    estilo.getPropertyValue("forced-color-adjust") !== "none";
+  if (!conPlaca) return contrasteDentro(el, color);
+  const placa = delSistema("Canvas");
+  return contraste(apilar([placa, color]), apilar([placa]));
 };

@@ -2,11 +2,12 @@
  * El anillo de foco en los controles del DS, con el foco del teclado. Que sus
  * dos tonos lleguen a 3:1 sobre cualquier fondo lo mide `npm run test:contrast`
  * en el CSS. Eso no basta para que se vea: aquí se comprueba que ningún control
- * lo atenúa con su opacidad, lo tapa con otra sombra o lo recorta.
+ * lo atenúa con su opacidad, lo tapa con otra sombra o lo recorta. Con colores
+ * forzados el navegador quita las sombras y el anillo tiene que ser un outline.
  */
 import { afterEach, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { userEvent } from "vitest/browser";
+import { cdp, userEvent } from "vitest/browser";
 import { Accordion, AccordionContent, AccordionHeader, AccordionItem } from "@/components/Accordion";
 import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
@@ -17,9 +18,15 @@ import { Input } from "@/components/Input";
 import { NativeSelect } from "@/components/NativeSelect";
 import { Tabs, TabsList, TabsTrigger } from "@/components/Tabs";
 import { Toast } from "@/components/Toast";
+import { contrasteDentro } from "@/test/colores";
 
-afterEach(() => {
+/** Emula la preferencia del sistema (alto contraste de Windows). */
+const forzarColores = (value: "active" | "none") =>
+  cdp().send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
+
+afterEach(async () => {
   delete document.documentElement.dataset["theme"];
+  await forzarColores("none");
 });
 
 /** Por qué no se ve entero el anillo del control enfocado. Vacío: se ve. */
@@ -27,10 +34,11 @@ function defectos(): string[] {
   const control = document.activeElement!;
   // El checkbox nativo está oculto: el anillo lo pinta la marca de al lado.
   const pintado = control.matches("[type=checkbox]") ? control.nextElementSibling! : control;
-  const { boxShadow, outlineStyle, outlineWidth, outlineOffset, outlineColor } = getComputedStyle(pintado);
+  const { boxShadow, outline, outlineStyle, outlineWidth, outlineOffset, outlineColor } = getComputedStyle(pintado);
   const conOutline = outlineStyle !== "none";
+  const anillo = conOutline ? outline : boxShadow;
   // Un color opaco se lee como `rgb(…)`; uno translúcido, como `rgba(…)` o `color(… / α)`.
-  const colores = (conOutline ? outlineColor : boxShadow).match(/\w+\([^)]*\)/g) ?? [];
+  const colores = anillo.match(/\w+\([^)]*\)/g) ?? [];
   const sobresale = conOutline
     ? parseFloat(outlineWidth) + parseFloat(outlineOffset)
     : Math.max(...[...boxShadow.matchAll(/(\d+)px(?=,|$)/g)].map((m) => Number(m[1])));
@@ -38,7 +46,11 @@ function defectos(): string[] {
 
   const lista = [];
   if (colores.length === 0 || colores.some((color) => !color.startsWith("rgb("))) {
-    lista.push(`no es un anillo opaco: ${boxShadow}`);
+    lista.push(`no es un anillo opaco: ${anillo}`);
+  }
+  // Con un solo tono, tiene que distinguirse de lo que rodea al control.
+  if (conOutline && contrasteDentro(pintado.parentElement!, outlineColor) < 3) {
+    lista.push(`se confunde con el fondo: ${anillo}`);
   }
   for (let el: Element | null = pintado; el; el = el.parentElement) {
     const { opacity, overflow } = getComputedStyle(el);
@@ -51,8 +63,13 @@ function defectos(): string[] {
   return lista;
 }
 
-it.each(["dark", "light"])("tema %s: el anillo se ve entero en todos", async (tema) => {
+it.each([
+  ["tema oscuro", "dark", "none"],
+  ["tema claro", "light", "none"],
+  ["colores forzados", "light", "active"],
+] as const)("%s: el anillo se ve entero en todos", async (_caso, tema, forzados) => {
   document.documentElement.dataset["theme"] = tema;
+  await forzarColores(forzados);
   render(
     <>
       {/* Se mira el estado final, no el camino. */}
