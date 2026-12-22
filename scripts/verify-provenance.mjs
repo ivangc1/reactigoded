@@ -201,10 +201,19 @@ export function esVersionAusente(stderr) {
  * tarda en reflejarlo; el gate leía sin margen y tumbaba el job DESPUÉS de
  * haber publicado, dejando el registro durable sin escribir.
  *
+ * Son dos retrasos distintos, y los dos dan el mismo E404:
+ *  - las copias que guarda la CDN del registro, de hasta 5 minutos (contesta
+ *    con `Cache-Control: max-age=300`, medido el 2026-12-22);
+ *  - el análisis de malware que npm hace desde el 2026-07-28 ANTES de mostrar
+ *    cada versión: unos 5 minutos, 15 o más en horas punta, sin garantía. El
+ *    registro no ofrece otra señal para distinguir «en análisis» de «no existe».
+ * Cuánto esperar lo decide quien llama: `release.yml` da más a la primera
+ * lectura tras publicar que a las siguientes.
+ *
  * La espera es OPT-IN y acotada, no un retry global:
  *  - Sin `--wait-for-publish`, un E404 falla al instante. Es lo correcto en el
- *    uso post-hoc, donde «no existe» es la respuesta verdadera y esperar dos
- *    minutos para confirmarlo solo enmascara el resultado.
+ *    uso post-hoc, donde «no existe» es la respuesta verdadera y esperar para
+ *    confirmarlo solo enmascara el resultado.
  *  - Solo se reintenta el E404. Cualquier otro fallo de `npm view` (red, auth,
  *    JSON corrupto) es terminal: reintentarlo convertiría un fallo real en un
  *    timeout, que informa peor.
@@ -230,10 +239,10 @@ export function limiteDePropagacion(waitForPublish) {
   // tampoco cerraría del todo — `1e15` segundos es finito y el bucle correría
   // igual hasta que muriese el job. Lo que acota es el INTERVALO aceptado.
   //
-  // 3600 sale de para qué existe esto: el desfase de propagación del registro
-  // se mide en segundos (el caso real fueron <2 minutos), y una espera mayor
-  // que una hora no sobreviviría al job de todas formas. No es un número
-  // mágico, es el límite de lo que el mecanismo puede afirmar que hace.
+  // 3600 sale de para qué existe esto: lo más lento que se espera es el análisis
+  // de npm, de 5 a 15 minutos o algo más, y una versión que pasada una hora no
+  // aparece necesita a una persona, no más reintentos. No es un número mágico,
+  // es el límite de lo que el mecanismo puede afirmar que hace.
   if (!Number.isFinite(espera) || espera < 0 || espera > 3600) {
     throw new Error(
       `--wait-for-publish inválido: ${String(waitForPublish)}. ` +
@@ -376,7 +385,10 @@ export async function leerDelRegistro(opts, { dormir, ejecutar, limite } = {}) {
       // tiene attestations» — un mensaje falso tapando el real.
       mensajeAgotado: () =>
         espera > 0
-          ? `${opts.pkg}@${opts.version} sigue sin aparecer en el registro tras ${espera}s de espera.`
+          ? `${opts.pkg}@${opts.version} sigue sin aparecer en el registro tras ${espera}s de espera.\n` +
+            "  Si npm aceptó el publish, puede seguir en su análisis de malware, o retenida para\n" +
+            "  revisión (npm avisa por correo). No hace falta otra versión: cuando `npm view` la\n" +
+            "  muestre, se relanza el job."
           : `${opts.pkg}@${opts.version} no está publicado (E404).`,
     },
   );
@@ -551,6 +563,16 @@ const VALUE_FLAGS = new Set([
   "dist-tag", "wait-for-publish",
 ]);
 
+/**
+ * El valor de `--wait-for-publish` en segundos, o `NaN` (que
+ * `limiteDePropagacion` rechaza) si no trae ninguno. `Number("")` es 0: una
+ * variable de entorno vacía en el workflow (`--wait-for-publish "$X"`) apagaría
+ * la espera sin decir nada, así que vacío cuenta como «sin valor».
+ */
+export function segundosDeEspera(valor) {
+  return valor === undefined || valor.trim() === "" ? Number.NaN : Number(valor);
+}
+
 export function parseArgs(argv) {
   const flag = (name, fallback = undefined) => {
     const i = argv.indexOf(`--${name}`);
@@ -575,7 +597,7 @@ export function parseArgs(argv) {
     fromDir: flag("from-dir"),
     record: flag("check-release-record"),
     distTag: flag("dist-tag"),
-    waitForPublish: Number(flag("wait-for-publish", "0")),
+    waitForPublish: segundosDeEspera(flag("wait-for-publish", "0")),
     asJson: argv.includes("--json"),
   };
 }
@@ -609,13 +631,23 @@ async function main(argv) {
   } catch (err) {
     return die(err instanceof Error ? err.message : String(err));
   }
+  // La espera puede durar minutos, y un log mudo parece un job colgado. Va a
+  // stderr: con `--json`, stdout es el documento.
+  const t0 = Date.now();
+  const pausaQueAvisa = (que) => async (ms) => {
+    console.error(
+      `[registro +${((Date.now() - t0) / 1000).toFixed(0)}s] … ${que} todavía no visible (404): ` +
+        `puede estar en el análisis de npm; nueva lectura en ${(ms / 1000).toFixed(0)} s`,
+    );
+    await new Promise((r) => setTimeout(r, ms));
+  };
 
   let meta;
   if (opts.fromDir) {
     meta = readJson(resolve(opts.fromDir, "meta.json"));
   } else {
     try {
-      meta = await leerDelRegistro(opts, { limite });
+      meta = await leerDelRegistro(opts, { limite, dormir: pausaQueAvisa(`${opts.pkg}@${opts.version}`) });
     } catch (err) {
       return die(err instanceof Error ? err.message : String(err));
     }
@@ -629,7 +661,7 @@ async function main(argv) {
     bundleDoc = readJson(resolve(opts.fromDir, "attestations.json"));
   } else {
     try {
-      bundleDoc = await descargarAttestations(attUrl, { limite });
+      bundleDoc = await descargarAttestations(attUrl, { limite, pausa: pausaQueAvisa("el bundle de attestations") });
     } catch (err) {
       return die(err instanceof Error ? err.message : String(err));
     }

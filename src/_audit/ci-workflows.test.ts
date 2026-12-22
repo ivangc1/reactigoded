@@ -230,16 +230,21 @@ describe("permisos", () => {
 });
 
 describe("tope de tiempo", () => {
-  it("todo job lo tiene, y no pasa de una hora", () => {
+  // El release espera a que npm analice la versión publicada, hasta 30 minutos
+  // por lectura. Que sus esperas caben lo comprueba `release-workflow.test.ts`.
+  const TOPE_PROPIO: Record<string, number> = { "release.yml › publish": 100 };
+
+  it("todo job lo tiene, y no pasa de una hora (el release, de 100 minutos)", () => {
     // Sin `timeout-minutes` valen las 6 horas de GitHub: un job colgado deja su
     // check requerido «en marcha» y el PR bloqueado, y en release.yml retiene la
     // cola. Visto el 2026-12-22: el mirror de Ubuntu, a 97 kB/s, alargó de 20
     // segundos a 4 minutos la instalación de Chromium.
     const sinTope = workflows.flatMap(([fichero, wf]) =>
       Object.entries(wf.jobs ?? {})
-        .filter(([, job]) => {
+        .filter(([id, job]) => {
           const tope = job["timeout-minutes"];
-          return !(typeof tope === "number" && tope > 0 && tope <= 60);
+          const maximo = TOPE_PROPIO[`${fichero} › ${id}`] ?? 60;
+          return !(typeof tope === "number" && tope > 0 && tope <= maximo);
         })
         .map(([id]) => `${fichero} › ${id}`),
     );

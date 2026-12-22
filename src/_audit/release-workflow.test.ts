@@ -44,7 +44,7 @@ interface Paso {
 }
 interface Workflow {
   concurrency?: unknown;
-  jobs: Record<string, { steps: Paso[] } | undefined>;
+  jobs: Record<string, { steps: Paso[]; "timeout-minutes"?: number } | undefined>;
 }
 
 const release = parse(readFileSync(join(root, ".github/workflows/release.yml"), "utf8")) as Workflow;
@@ -60,6 +60,7 @@ const porNombre = (nombre: string): Paso & { run: string } => paso((p) => p.name
 const publicar = porNombre("Publicar");
 const verificar = porNombre("Verificar la provenance publicada");
 const registrar = porNombre("Registrar la publicación en la GitHub Release");
+const durable = porNombre("Verificar el registro durable");
 
 /** Líneas que se ejecutan: sin comentarios de bash ni líneas vacías. */
 const ejecutables = (run: string): string[] =>
@@ -92,20 +93,48 @@ describe("las lecturas del registro tras publicar tienen espera", () => {
     expect(registrar.run).toContain('readFileSync("/tmp/npm-dist-tags.json"');
   });
 
-  it("espera 180 s al publicar y 0 en reconcile", () => {
+  it("espera 600 s al publicar y 0 en reconcile", () => {
+    // Más de los 300 s que la CDN del registro guarda una copia (`max-age=300`).
     expect(registrar.env?.["ESPERA_REGISTRO"]).toBe(
-      "${{ steps.reltag.outputs.mode == 'publish' && '180' || '0' }}",
+      "${{ steps.reltag.outputs.mode == 'publish' && '600' || '0' }}",
     );
   });
 
-  it("las DOS invocaciones de verify-provenance esperan 180 s", () => {
+  it("la primera lectura tras publicar espera 1800 s: npm analiza la versión antes de mostrarla", () => {
+    // El 2026-07-28 npm empezó a analizar cada versión antes de hacerla visible:
+    // «typically around five minutes», 15 o más en horas punta. Con 180 s, un
+    // release bien publicado podía acabar en rojo.
+    expect(verificar.run).toContain('--wait-for-publish "$ESPERA_ANALISIS"');
+    expect(verificar.env?.["ESPERA_ANALISIS"]).toBe(
+      "${{ steps.reltag.outputs.mode == 'publish' && '1800' || '180' }}",
+    );
+  });
+
+  it("las DOS invocaciones de verify-provenance tienen espera", () => {
     // Invocaciones, no menciones: las notas de la Release citan el script.
     const llamadas = pasos.filter((p) => p.run?.includes("node scripts/verify-provenance.mjs"));
     expect(llamadas.map((p) => p.name)).toEqual([
       "Verificar la provenance publicada",
       "Verificar el registro durable",
     ]);
-    for (const p of llamadas) expect(p.run).toMatch(/--wait-for-publish 180\b/);
+    expect(durable.run).toMatch(/--wait-for-publish 600\b/);
+  });
+
+  it("las cuatro esperas, agotadas una detrás de otra, caben en el tope del job", () => {
+    // Subir una espera sin subir `timeout-minutes` haría que GitHub cancelara el
+    // job a mitad de una, sin el mensaje que dice qué hacer. Los 20 minutos son
+    // para instalar y para el `verify` de `prepublishOnly`.
+    const segundos = (texto: string | undefined): number =>
+      Math.max(...[...(texto ?? "").matchAll(/\b\d{3,}\b/g)].map((m) => Number(m[0])));
+    const esperas = [
+      segundos(publicar.env?.["ESPERA_YA_PUBLICADA"]),
+      segundos(verificar.env?.["ESPERA_ANALISIS"]),
+      segundos(registrar.env?.["ESPERA_REGISTRO"]),
+      segundos(/--wait-for-publish \d+/.exec(durable.run)?.[0]),
+    ];
+    expect(esperas).toEqual([1800, 1800, 600, 600]);
+    const minutos = esperas.reduce((a, b) => a + b, 0) / 60;
+    expect(release.jobs["publish"]?.["timeout-minutes"]).toBeGreaterThanOrEqual(minutos + 20);
   });
 
   it("todo script de node que invoca release.yml existe en el árbol", () => {
@@ -299,8 +328,10 @@ describe.skipIf(BASH === null)("«Publicar»: una versión que ya existe no tumb
     expect(r.llamadas).toEqual([LECTURA_PREVIA, PUBLISH, CONFIRMACION]);
   });
 
-  it("el workflow espera 180 s para confirmarlo, como en las demás lecturas", () => {
-    expect(publicar.env?.["ESPERA_YA_PUBLICADA"]).toBe("180");
+  it("el workflow espera 180 s para confirmarlo, y 1800 en un re-run", () => {
+    // En un re-run la versión puede seguir en el análisis de npm: la publicó el
+    // intento anterior. En el primero, el fallo suele ser de verdad.
+    expect(publicar.env?.["ESPERA_YA_PUBLICADA"]).toBe("${{ github.run_attempt == '1' && '180' || '1800' }}");
     expect(publicar.if).toBe("steps.reltag.outputs.mode == 'publish'");
   });
 });
@@ -332,8 +363,28 @@ describe("«ya existe» no es «es la de este tag»: la compara el paso siguient
         REL_TAG: `v${VERSION}`,
         TAG_COMMIT: "c0ffee",
         GITHUB_REPOSITORY: "ivangc1/reactigoded",
+        ESPERA_ANALISIS: "60",
       });
       expect(r.status, r.log).toBe(1);
+      expect(r.log).toMatch(/no tiene attestations/);
+    },
+  );
+
+  it.skipIf(BASH === null)(
+    "mientras npm no la muestra, pregunta otra vez y lo dice en el log",
+    { timeout: 300_000 },
+    () => {
+      const caja = montarCaja({ view: [E404, VISIBLE] });
+      const r = ejecutar(verificar, caja, {
+        VERSION,
+        REL_TAG: `v${VERSION}`,
+        TAG_COMMIT: "c0ffee",
+        GITHUB_REPOSITORY: "ivangc1/reactigoded",
+        ESPERA_ANALISIS: "60",
+      });
+      expect(r.llamadas).toEqual([CONFIRMACION, CONFIRMACION]);
+      expect(r.log).toMatch(/reactigoded@1\.0\.0-rc\.4 todavía no visible \(404\)/);
+      // Ya la ve, y pasa a juzgarla: la de este guion no trae attestations.
       expect(r.log).toMatch(/no tiene attestations/);
     },
   );

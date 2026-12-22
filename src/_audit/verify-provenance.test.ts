@@ -546,7 +546,7 @@ describe("espera a que la versión sea visible en el registro", () => {
         { pkg: "reactigoded", version: "9.9.9", waitForPublish: 0.05 },
         { ejecutar, dormir: () => Promise.resolve() },
       ),
-    ).rejects.toThrow(/sigue sin aparecer/);
+    ).rejects.toThrow(/sigue sin aparecer[\s\S]*análisis de malware[\s\S]*No hace falta otra versión/);
     expect(estado.llamadas).toBeGreaterThan(1);
   });
 
@@ -580,7 +580,8 @@ describe("espera a que la versión sea visible en el registro", () => {
   // fijan los DOS bordes del intervalo, incluido el techo exacto.
   it.each([
     [0, "sin espera"],
-    [180, "lo que pasa release.yml"],
+    [600, "lo que pasa release.yml para las copias de la CDN del registro"],
+    [1800, "lo que pasa release.yml para el análisis de npm"],
     [3600, "el techo exacto, que debe entrar"],
   ])("acepta %s (%s)", async (valor) => {
     const ok = JSON.stringify({ gitHead: "abc" });
@@ -610,6 +611,13 @@ describe("espera a que la versión sea visible en el registro", () => {
   it("--wait-for-publish se parsea y su ausencia es 0", () => {
     expect(parseArgs(["1.2.3", "--commit", "x", "--wait-for-publish", "180"]).waitForPublish).toBe(180);
     expect(parseArgs(["1.2.3", "--commit", "x"]).waitForPublish).toBe(0);
+  });
+
+  it.each(["", " "])("--wait-for-publish vacío (%j) no es 0: se rechaza", (vacio) => {
+    // `release.yml` lo pasa en una variable, y `Number("")` es 0: una variable
+    // sin definir apagaría la espera en silencio.
+    const { waitForPublish } = parseArgs(["1.2.3", "--commit", "x", "--wait-for-publish", vacio]);
+    expect(() => limiteDePropagacion(waitForPublish)).toThrow(/wait-for-publish inválido/);
   });
 });
 
