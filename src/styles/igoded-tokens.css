@@ -2698,8 +2698,10 @@ REFERENCIA: WCAG 2.2 + CSS Color Adjustment Module Level 1.
 
     --ig-text-heading: CanvasText;
     --ig-text-body: CanvasText;
-    --ig-text-muted: GrayText;
+    /* El secundario también: `GrayText` quiere decir «deshabilitado». */
+    --ig-text-muted: CanvasText;
     --ig-text-disabled: GrayText;
+    --ig-input-placeholder: GrayText;
 
     --ig-border-subtle: CanvasText;
     --ig-border-default: CanvasText;

@@ -75,8 +75,9 @@ normal, ≥3:1 para texto grande/elementos UI). El contraste lo verifica
   lleve una clase del DS.
 - **`forced-colors: active` (alto contraste de Windows)**: los colores son los del sistema. El foco
   es un contorno `Highlight` que ocupa lo mismo que el anillo; lo seleccionado o actual va en
-  `Highlight` con texto `HighlightText`; y badges, tooltips, diálogos y barras, que se distinguían
-  por el relleno o la sombra, llevan borde. Windows suele activar a la vez `prefers-contrast: more`:
+  `Highlight` con texto `HighlightText`; `GrayText` queda para lo deshabilitado y los textos de
+  ejemplo de los campos; y badges, tooltips, avatares, diálogos y barras, que se distinguían por el
+  relleno o la sombra, llevan borde. Windows suele activar a la vez `prefers-contrast: more`:
   se suman sus grosores, pero mandan estos colores. `npm run test:trusted` lo comprueba en Chromium
   con una paleta oscura y una clara.
 - **`axe-core` en cada story**: 175+ stories pasan auditoría completa de

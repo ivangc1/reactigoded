@@ -201,6 +201,11 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **El punto de estado de `Avatar` sale entero.** El círculo del avatar lo recortaba y solo asomaba
   una esquina; en los tamaños pequeños casi no se veía. La documentación de `rounded` decía lo
   contrario de lo que hace: da un cuadrado con las esquinas redondeadas, y sin él es un círculo.
+- **Con el alto contraste de Windows, el texto secundario ya no parece deshabilitado.** Las fechas,
+  los textos de ayuda, los pasos pendientes, las migas y las «×» salían en el gris que Windows
+  reserva para lo deshabilitado; ahora van en el color del texto, y ese gris queda para lo que lo
+  está y para los textos de ejemplo de los campos. También se ven la barra de `Slider`, el contorno
+  de `Avatar` y su punto de «sin conexión», que se perdían en el fondo.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

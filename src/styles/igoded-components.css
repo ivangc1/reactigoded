@@ -9965,9 +9965,7 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
     outline-offset: 1px;
   }
 
-  /* Sin esto irían en `GrayText`, que aquí es el color de las deshabilitadas. */
   .ig-tabs .ig-tabs-trigger {
-    --ig-tab-text: CanvasText;
     border-color: Canvas;
   }
 
@@ -10056,10 +10054,18 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
     border-bottom: 2px solid CanvasText;
   }
 
+  .ig-avatar,
+  .ig-avatar-group .ig-avatar,
   .ig-card-elevated,
+  .ig-slider,
   .ig-table th,
   .ig-table td {
     border: 1px solid CanvasText;
+  }
+
+  /* Sin conexión: un punto hueco. Su gris se perdería en el fondo. */
+  .ig-avatar-status-offline {
+    border-color: CanvasText;
   }
 }
 

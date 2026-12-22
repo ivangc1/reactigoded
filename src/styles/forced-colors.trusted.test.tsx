@@ -7,19 +7,25 @@
 import { afterEach, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { cdp, userEvent } from "vitest/browser";
+import { Avatar, AvatarGroup } from "@/components/Avatar";
 import { Badge } from "@/components/Badge";
+import { Breadcrumb, BreadcrumbItem } from "@/components/Breadcrumb";
 import { Button } from "@/components/Button";
 import { Checkbox } from "@/components/Checkbox";
 import { Chip } from "@/components/Chip";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/floating/Menu";
 import { Tooltip } from "@/components/floating/Tooltip";
+import { Helper, Input } from "@/components/Input";
 import { Navbar, NavbarLink, NavbarNav } from "@/components/Navbar";
 import { Pagination } from "@/components/Pagination";
 import { Progress } from "@/components/Progress";
 import { Sidebar, SidebarItem, SidebarNav } from "@/components/Sidebar";
+import { Slider } from "@/components/Slider";
 import { Step, Stepper } from "@/components/Stepper";
 import { Switch } from "@/components/Switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/Tabs";
+import { Timeline, TimelineItem } from "@/components/Timeline";
+import { Toast } from "@/components/Toast";
 import { contraste, contrasteDelTexto, contrasteDentro, delSistema, fondo } from "@/test/colores";
 
 /** Emula las preferencias del sistema; con `""` vuelven a ser las reales. */
@@ -30,6 +36,12 @@ const emular = (forcedColors: string, colorScheme: string) =>
       { name: "prefers-color-scheme", value: colorScheme },
     ],
   });
+
+/** Los elementos de la página con texto propio. */
+const conTexto = () =>
+  [...document.body.querySelectorAll("*:not(style, script)")].filter((el) =>
+    [...el.childNodes].some((nodo) => nodo.nodeType === Node.TEXT_NODE && nodo.textContent?.trim()),
+  );
 
 afterEach(() => emular("", ""));
 
@@ -85,16 +97,19 @@ it.each(["dark", "light"])("paleta %s: se leen los textos y se distinguen los es
       <Checkbox defaultChecked variant="success" aria-label="Acepto" />
       <Switch aria-label="Avisos" />
       <Switch defaultChecked aria-label="Sonido" />
+      <Slider aria-label="Volumen" />
+      <Avatar initials="AR" status="offline" />
+      <AvatarGroup>
+        <Avatar initials="LG" />
+      </AvatarGroup>
     </>,
   );
   await userEvent.hover(screen.getByRole("button", { name: "Enviar" }));
   await screen.findByText("Envía el formulario", { selector: ".ig-tooltip *" });
 
-  const conTexto = [...document.body.querySelectorAll("*:not(style, script)")].filter((el) =>
-    [...el.childNodes].some((nodo) => nodo.nodeType === Node.TEXT_NODE && nodo.textContent?.trim()),
-  );
-  const ilegibles = conTexto.filter((el) => contrasteDelTexto(el) < 4.5);
-  expect(conTexto.length).toBeGreaterThan(20);
+  const textos = conTexto();
+  const ilegibles = textos.filter((el) => contrasteDelTexto(el) < 4.5);
+  expect(textos.length).toBeGreaterThan(20);
   expect(ilegibles.map((el) => `${el.className}: ${el.textContent}`)).toEqual([]);
 
   // Lo elegido o actual va con el relleno que el sistema usa para eso.
@@ -116,4 +131,46 @@ it.each(["dark", "light"])("paleta %s: se leen los textos y se distinguen los es
     const boton = getComputedStyle(pista, "::after").backgroundColor;
     expect.soft(contrasteDentro(pista, boton), "interruptor").toBeGreaterThan(3);
   }
+
+  // Lo que solo se separaba del fondo por su color lleva un borde.
+  const conBorde = document.querySelectorAll(".ig-slider, .ig-avatar, .ig-avatar-status-offline");
+  expect(conBorde).toHaveLength(4);
+  for (const el of conBorde) {
+    const { borderTopColor, borderTopStyle } = getComputedStyle(el);
+    expect.soft([borderTopStyle, borderTopColor], el.className).toEqual(["solid", delSistema("CanvasText")]);
+  }
+});
+
+it("el gris del sistema queda para lo deshabilitado y los textos de ejemplo", async () => {
+  await emular("active", "dark");
+  render(
+    <>
+      <Helper>Tal como sale en el DNI</Helper>
+      <Breadcrumb>
+        <BreadcrumbItem href="#inicio">Inicio</BreadcrumbItem>
+        <BreadcrumbItem current>Alta</BreadcrumbItem>
+      </Breadcrumb>
+      <Tabs defaultValue="ficha">
+        <TabsList aria-label="Vistas">
+          <TabsTrigger value="ficha">Ficha</TabsTrigger>
+          <TabsTrigger value="tabla">Tabla</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      <Timeline>
+        <TimelineItem date="15 nov" title="Alta" />
+      </Timeline>
+      <Toast title="Guardado" onClose={() => {}}>
+        Ya está
+      </Toast>
+      <Input aria-label="Nombre" placeholder="Ana" />
+      <Input aria-label="Apellido" defaultValue="Ruiz" disabled />
+    </>,
+  );
+  const gris = delSistema("GrayText");
+  // La barra que separa las migas es un adorno.
+  const textos = conTexto().filter((el) => el.ariaHidden !== "true");
+  expect(textos.length).toBeGreaterThan(8);
+  expect(textos.filter((el) => getComputedStyle(el).color === gris).map((el) => el.className)).toEqual([]);
+  expect(getComputedStyle(screen.getByLabelText("Nombre"), "::placeholder").color).toBe(gris);
+  expect(getComputedStyle(screen.getByLabelText("Apellido")).color).toBe(gris);
 });
