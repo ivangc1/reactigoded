@@ -5807,8 +5807,21 @@ CÓMO USAR:
 /* Loading state */
 .ig-btn-loading {
   position: relative;
-  color: transparent !important;
   pointer-events: none;
+  /* Esconde el texto sin tocar `color`: es el de la variante y lo usa el
+     indicador, así se distingue de su fondo en todas. */
+  -webkit-text-fill-color: transparent;
+  text-decoration-color: transparent;
+}
+
+/* Los iconos. */
+.ig-btn-loading > * {
+  opacity: 0;
+}
+
+/* Menos apagado que uno deshabilitado: con 0.5, el indicador no llega a 3:1. */
+.ig-btn-loading:disabled {
+  opacity: 0.6;
 }
 
 .ig-btn-loading::after {
@@ -5820,23 +5833,6 @@ CÓMO USAR:
   border-right-color: transparent;
   border-radius: 50%;
   animation: var(--ig-anim-spin);
-}
-
-/* Spinner colors para cada variante */
-.ig-btn-brand.ig-btn-loading::after,
-.ig-btn-secondary.ig-btn-loading::after,
-.ig-btn-success.ig-btn-loading::after,
-.ig-btn-warning.ig-btn-loading::after,
-.ig-btn-danger.ig-btn-loading::after,
-.ig-btn-info.ig-btn-loading::after {
-  border-color: var(--ig-fundus-lux);
-  border-right-color: transparent;
-}
-
-.ig-btn-outline.ig-btn-loading::after,
-.ig-btn-ghost.ig-btn-loading::after {
-  border-color: var(--ig-text-body);
-  border-right-color: transparent;
 }
 
 .ig-duration-2500 { transition-duration: 2500ms; }
@@ -9767,8 +9763,7 @@ contraste de Windows suele activar los dos.
     border-width: 2px 2px 2px 4px;
   }
 
-  /* Neutro, y no el de su texto: el de un relleno suele ser el de la página, y
-     el de un botón cargando es transparente. */
+  /* Neutro, y no el de su texto: el de un relleno suele ser el de la página. */
   .ig-btn:where(:not(.ig-btn-link, [class*="ig-btn-outline-"])) {
     border-color: var(--ig-text-body);
   }
@@ -9899,11 +9894,6 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
     border-color: GrayText;
     color: GrayText;
     opacity: 1;
-  }
-
-  .ig-btn.ig-btn-loading::after {
-    border-color: GrayText;
-    border-right-color: transparent;
   }
 
   .ig-input:disabled,

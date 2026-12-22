@@ -165,6 +165,10 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **El texto de los `Tooltip` de color no se leía en el tema oscuro.** Las seis variantes cambiaban
   el fondo y dejaban el texto claro de la burbuja neutra: 1,2 a 1,4:1. Ahora cada una lleva el texto
   que le corresponde, por encima de 4,5:1 en los dos temas.
+- **El indicador de `Button loading` no se veía en 18 de sus 24 variantes.** En `outline`, `ghost` y
+  `link` era transparente, y en las rellenas apenas se distinguía en el tema oscuro (1,4:1). Ahora
+  lleva el color del texto de su variante y pasa de 3:1 en todas. **Cambio visual:** un botón que
+  carga se ve algo menos apagado que uno deshabilitado.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

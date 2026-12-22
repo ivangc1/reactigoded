@@ -8,7 +8,7 @@ const lienzo = document.createElement("canvas").getContext("2d", { willReadFrequ
 if (!lienzo) throw new Error("Este navegador no da un contexto 2d.");
 
 /** El color que resulta de pintar unos encima de otros. */
-const apilar = (colores: string[]): Rgb => {
+export const apilar = (colores: string[]): Rgb => {
   for (const color of ["white", ...colores]) {
     lienzo.fillStyle = color;
     lienzo.fillRect(0, 0, 1, 1);
