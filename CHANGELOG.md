@@ -125,6 +125,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   era una función que devolvía otra para limpiar, esa no se llamaba nunca, y a la tuya le llegaba un
   `null` que React ya no manda en ese caso. Además, `AccordionHeader` y `DialogContent` llamaban a
   tu `ref` en cada render; ahora, solo al montar y al desmontar.
+- **Un `Input` inválido o válido perdía el color de su borde con el foco.** Pasaba a violeta, con el
+  anillo rojo o verde alrededor. Ahora lo conserva, como `Textarea` y `NativeSelect`. Sin cambios de
+  API ni de DOM.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

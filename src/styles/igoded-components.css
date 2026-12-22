@@ -6055,6 +6055,7 @@ CÓMO USAR:
 
 .ig-input-invalid:focus,
 .ig-input.error:focus {
+  border-color: var(--ig-input-border-invalid);
   box-shadow:
     0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
     0 0 0 calc(var(--ig-focus-ring-offset) + 2px) var(--ig-malum);
@@ -6067,6 +6068,7 @@ CÓMO USAR:
 
 .ig-input-valid:focus,
 .ig-input.success:focus {
+  border-color: var(--ig-input-border-valid);
   box-shadow:
     0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
     0 0 0 calc(var(--ig-focus-ring-offset) + 2px) var(--ig-laurus);
