@@ -88,6 +88,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **La cabecera de `Accordion` que no se puede cerrar no lo decía.** Es la abierta en `single` sin
   `collapsible`. **Contrato DOM/ARIA:** lleva `aria-disabled="true"`, como pide el APG, y el cursor
   normal; sigue recibiendo el foco.
+- **Las flechas de un `Accordion` entraban en el que hubiera dentro de uno de sus paneles.** Ahora
+  cada uno recorre solo sus cabeceras.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

@@ -59,3 +59,33 @@ describe("Accordion: la cabecera abierta que no se puede cerrar", () => {
     expect(boton("Envío")).toHaveFocus();
   });
 });
+
+describe("Accordion: un acordeón dentro del panel de otro", () => {
+  it("las flechas de cada uno recorren solo sus cabeceras", async () => {
+    render(
+      <Accordion defaultValue="Uno">
+        <AccordionItem value="Uno">
+          <AccordionHeader>Uno</AccordionHeader>
+          <AccordionContent>
+            <Preguntas defaultValue="Envío" />
+          </AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="Dos">
+          <AccordionHeader>Dos</AccordionHeader>
+          <AccordionContent>Texto de Dos</AccordionContent>
+        </AccordionItem>
+      </Accordion>,
+    );
+    boton("Uno").focus();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(boton("Dos")).toHaveFocus();
+    await userEvent.keyboard("{ArrowUp}");
+    expect(boton("Uno")).toHaveFocus();
+
+    boton("Datos").focus();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(boton("Envío")).toHaveFocus();
+    await userEvent.keyboard("{ArrowUp}");
+    expect(boton("Datos")).toHaveFocus();
+  });
+});

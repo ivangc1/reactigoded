@@ -73,9 +73,10 @@ export function AccordionHeader({
     const root = node?.closest(".ig-accordion");
     if (!node || !root) return;
 
+    // Un panel puede llevar otro acordeón: sus cabeceras no son de este.
     const headers = Array.from(
       root.querySelectorAll<HTMLButtonElement>(".ig-accordion-header"),
-    ).filter((el) => !el.disabled);
+    ).filter((el) => !el.disabled && el.closest(".ig-accordion") === root);
 
     const currentIndex = headers.indexOf(node);
     if (currentIndex === -1) return;
