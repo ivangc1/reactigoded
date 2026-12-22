@@ -128,6 +128,12 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Un `Input` inválido o válido perdía el color de su borde con el foco.** Pasaba a violeta, con el
   anillo rojo o verde alrededor. Ahora lo conserva, como `Textarea` y `NativeSelect`. Sin cambios de
   API ni de DOM.
+- **Cinco transiciones no se veían.** `--ig-transition-fast` ya lleva la propiedad (`all 150ms
+  ease`), y con otra delante el navegador descarta la declaración entera. Ahora la burbuja de
+  `Tooltip` aparece con un fundido, las estrellas de `Rating` cambian de color con transición y, con
+  `reset.css`, también los enlaces, botones y campos. Con `prefers-reduced-motion` sigue sin moverse
+  nada. Si usas esos tokens en tu CSS, van solos: `transition: var(--ig-transition-fast)`; para una
+  sola propiedad, `transition: color var(--ig-duration-150) var(--ig-ease)`.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

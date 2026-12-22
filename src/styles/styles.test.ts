@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
@@ -80,6 +80,23 @@ describe("igoded-components.css — Dialog y selectores específicos del DS", ()
     expect(componentsCss).toMatch(
       /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.ig-dialog\[open\][\s\S]*?animation:\s*none/,
     );
+  });
+});
+
+describe("tokens --ig-transition-*", () => {
+  it("van solos en `transition`: ya llevan su propiedad", () => {
+    // `color var(--ig-transition-fast)` se queda en `color all 150ms ease`, y
+    // el navegador descarta la declaración entera.
+    const malas = readdirSync(__dirname)
+      .filter((nombre) => nombre.endsWith(".css"))
+      .flatMap((nombre) =>
+        readFileSync(resolve(__dirname, nombre), "utf8")
+          .replace(/\/\*[\s\S]*?\*\//g, "")
+          .split(/[;{}]/),
+      )
+      .map((declaracion) => declaracion.trim())
+      .filter((d) => d.includes("var(--ig-transition-") && !/^transition:\s*var\([\w-]+\)$/.test(d));
+    expect(malas).toEqual([]);
   });
 });
 

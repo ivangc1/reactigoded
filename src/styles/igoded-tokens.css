@@ -1460,7 +1460,8 @@ CURVAS (cómo acelera/desacelera):
 - ease-out: empieza rápido, frena (algo que "llega")
 - ease-in-out: combinación de ambos
 
-TRANSICIONES PREARMADAS:
+TRANSICIONES PREARMADAS (ya llevan la propiedad: van solas; con otra delante o
+dentro de `animation`, el navegador descarta la declaración entera):
 - fast: para hovers y cosas rápidas (150ms)
 - normal: para la mayoría (300ms)
 - slow: para cosas importantes (500ms)

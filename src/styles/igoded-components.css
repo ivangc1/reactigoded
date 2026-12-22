@@ -7771,17 +7771,15 @@ transform-origin por dirección, se usan estas clases.
   z-index: var(--ig-z-tooltip);
   /* Suavizado de aparición. Floating UI no inyecta animation; el
      tooltip aparece/desaparece junto al mount/unmount del portal. */
-  animation: ig-tooltip-fade-in var(--ig-transition-fast) ease-out;
+  animation: ig-tooltip-fade-in var(--ig-duration-150) var(--ig-ease-out);
 }
 
+/* `translate` y no `transform`: Floating UI coloca la burbuja con un
+   `transform` en el estilo en línea, y el de los fotogramas lo sustituiría. */
 @keyframes ig-tooltip-fade-in {
   from {
     opacity: 0;
-    transform: translateY(2px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+    translate: 0 2px;
   }
 }
 
@@ -9030,7 +9028,7 @@ CUÁNDO USAR:
   color: var(--ig-text-muted);
   cursor: pointer;
   line-height: 1;
-  transition: color var(--ig-transition-fast);
+  transition: color var(--ig-duration-150) var(--ig-ease);
 }
 
 .ig-star::before {

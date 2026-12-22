@@ -123,3 +123,26 @@ describe("Tooltip: contenido al pasar el puntero o al recibir el foco", () => {
     expect(boton("Otro")).toHaveFocus();
   });
 });
+
+it("aparece en su sitio: su animación se suma a la posición, no la sustituye", async () => {
+  render(
+    <>
+      {/* Parada a la mitad. */}
+      <style>
+        {".ig-tooltip { animation-play-state: paused !important; animation-delay: -75ms !important }"}
+      </style>
+      <Ejemplo text="Borra el archivo sin pasar por la papelera" />
+    </>,
+  );
+  await userEvent.hover(boton("Eliminar"));
+  await vi.waitFor(() => {
+    const globo = burbuja()!;
+    const { left, right, top } = boton("Eliminar").getBoundingClientRect();
+    expect(centro(globo).x).toBeCloseTo((left + right) / 2, 0);
+    // Todavía sube los 2 px del final.
+    const hueco = top - globo.getBoundingClientRect().bottom;
+    expect(hueco).toBeGreaterThan(6);
+    expect(hueco).toBeLessThan(8);
+    expect(Number(getComputedStyle(globo).opacity)).toBeLessThan(1);
+  });
+});

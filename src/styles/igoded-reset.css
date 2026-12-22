@@ -63,7 +63,7 @@ p {
 a {
   color: var(--ig-link-color);
   text-decoration: none;
-  transition: color var(--ig-transition-fast);
+  transition: color var(--ig-duration-150) var(--ig-ease);
 }
 
 a:hover {
@@ -96,7 +96,9 @@ button {
   border-radius: var(--ig-rounded-md);
   padding: var(--ig-space-2) var(--ig-space-4);
   cursor: pointer;
-  transition: all var(--ig-transition-fast);
+  /* Solo los colores. Con `all`, lo que se acaba de hacer visible no recibe el
+     foco hasta que acaba la transición. */
+  transition: var(--ig-transition-colors);
 }
 
 button:hover {
@@ -126,7 +128,7 @@ input, textarea, select {
   color: var(--ig-input-text);
   border: 1px solid var(--ig-input-border);
   border-radius: var(--ig-rounded-md);
-  transition: all var(--ig-transition-fast);
+  transition: var(--ig-transition-colors);
 }
 
 input::placeholder, textarea::placeholder {
