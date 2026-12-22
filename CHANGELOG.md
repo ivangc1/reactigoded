@@ -39,6 +39,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   botón y el fondo, y hasta que no cambies `open` sigue abierto: ya se puede preguntar antes de
   cerrar. `onOpenChange` llega ahora antes que `onClose`, y el `onCancel` de `DialogContent` es solo
   el de ese diálogo, no el de los que lleve dentro.
+- **Las flechas de `Rating` paraban en los extremos.** Ahora de la última estrella pasan a la primera
+  y al revés, como el ejemplo de valoración del APG y los radios del navegador.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 
