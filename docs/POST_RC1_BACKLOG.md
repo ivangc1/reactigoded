@@ -360,7 +360,9 @@ alcance:
   `7.1.0-dev.*`). Entonces reevaluar si los gates AST corren sobre la API
   nativa o siguen en el puente TS6.
 - Bump `typescript@7.x` autoritativo + re-verificar `lint` / `typecheck` /
-  `build` (tsc + tsc-alias + vite-plugin-dts) / `test:server-safe-markers`.
+  `build` (entonces tsc + tsc-alias + vite-plugin-dts; desde la migración a TS 7.1 es
+  `vite build → tsc → tsc-alias → clean-internal-dist → fix-dts-esm-extensions`, sin
+  `vite-plugin-dts`) / `test:server-safe-markers`.
 
 **Estado**: bump aplicado y verificado (verify completo: unit 2952 +
 storybook 239 + size-limit + `npm ci` limpio). Full TS7 (nativo como
@@ -370,8 +372,9 @@ autoritativo) diferido; intermedia de velocidad adoptada en rama aparte.
 resuelto: los gates AST y sus tests corren sobre la API de 7.1
 (`typescript/ast` en proceso + `typescript/sync` contra `tsc --api`) a
 través de un único adaptador, `scripts/lib/ts-api.mjs`, con salida idéntica
-a TS 6.0.3 (detalle y las tres formas de AST que cambiaron: CHANGELOG
-`[Unreleased]`). El split de arriba se retira: `@typescript/native-preview`
+a TS 6.0.3 (detalle y las tres formas de AST que cambiaron: CHANGELOG,
+«Los gates AST corren sobre la API de TypeScript 7.1»). El split de arriba
+se retira: `@typescript/native-preview`
 y `typecheck:native` desaparecen porque el `tsc` de `typescript@7.1.2` YA es
 el compilador nativo, y `verify:fast` vuelve a `typecheck`. El bloqueo 1
 también queda resuelto, sin esperar a `typescript-eslint`: el lint pasa a
@@ -382,7 +385,8 @@ testing-library, alineado con `typescript@7.1.2` por un `overrides` acotado
 (ver `_comment_overrides` en package.json). Los `.d.ts` los emite `tsc`
 después de `vite build` (sin `vite-plugin-dts`). Resultado: `typescript@7.1.2`
 es el único TypeScript del árbol y es autoritativo para build, gates, lint y
-CI.
+CI. Las alternativas descartadas y cuándo revisarlas:
+`docs/decisions/D15-toolchain-typescript-7.md`.
 
 ---
 

@@ -5,6 +5,9 @@
 **Decisión**: cerrar L-10 sin activar `bundleTypes` en vite-plugin-dts
 **Commit**: ver branch `chore/dts-filter-l10`
 
+> **Actualización 2026-12-21.** `vite-plugin-dts` ya no está: los `.d.ts` los emite `tsc`
+> ([D15](D15-toolchain-typescript-7.md)). La decisión no cambia: siguen sin agruparse en un solo fichero.
+
 ## Contexto
 
 Gate review pre-RC1 marcó como LOW que el d.ts root del paquete arrastraba "91 símbolos sin filtro". Sin contexto adicional, la frase es ambigua:

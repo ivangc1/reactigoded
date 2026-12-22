@@ -3,6 +3,9 @@
 > **Objeto**: `reactigoded@1.0.0-rc.1` (npm dist-tag `rc`, tag `v1.0.0-rc.1`).
 > **Decisión que habilita**: promover a `1.0.0` estable, o rechazarlo.
 > **Formato**: dos auditores independientes, sin coordinarse entre ellos.
+>
+> **Corrección de registro (2026-12-21).** El objeto de la auditoría final es la última rc publicada
+> antes de `1.0.0`, no `rc.1`: entre las dos hay cambios en el camino de release y en las herramientas.
 
 ---
 
@@ -16,6 +19,14 @@ Este audita el paso a **estable**, y ahí cambian tres cosas a la vez:
 1. **`latest` se mueve a 1.0.0.** Hoy apunta a `1.0.0-beta.26`. Quien tenga `reactigoded` instalado a secas
    salta de `beta.26` a `1.0.0` **cruzando los renames BREAKING de rc.1** (`NavbarBrand`→`NavbarLogo`,
    `.ig-tooltip-color-*`, `.ig-input-error/success`). Nadie ha probado ese salto.
+
+   > **Corrección de registro (2026-12-21).** Medido sobre los tarballs publicados, con su integridad
+   > comprobada contra el registro: el `beta.26` de **npm** (`95c374e`) ya traía los nombres nuevos
+   > y su `dist/` es byte a byte el de `rc.1`, así que quien instaló desde npm **no** cruza los
+   > renames. Los cruza quien instaló el **tag git** `v1.0.0-beta.26` (`d3f2328`). Ver CHANGELOG
+   > `[1.0.0-rc.2]` → *Migración desde 1.0.0-beta.26*. Lo que sí cruza quien viene de npm es el
+   > suelo de Node (`>=24.24.0`): con un Node anterior y un rango de prerelease, npm le instala en
+   > silencio `rc.1` o `rc.3` en vez de `1.0.0` (CHANGELOG, «Suelo de Node: `>=24.24.0`»).
 2. **Semver deja de ser aspiracional.** Cualquier defecto en superficie pública que shippee en 1.0.0 solo se
    arregla con un **2.0.0**. No hay ventana de gracia.
 3. **`@server-safe` pasa a ser una promesa a terceros.** Su ADR del eval-sink lleva una *cláusula de
@@ -31,13 +42,17 @@ declaro»**.
 
 | | **Auditor A** | **Auditor B** |
 |---|---|---|
-| Entorno | Windows · Node 24 · PowerShell | Linux/WSL · Node 22.12 (engine floor) · bash |
+| Entorno | Windows · Node 24 · PowerShell | Linux/WSL · Node 24.24.0 (engine floor) · bash |
 | Resolución | NodeNext, drive letters, rutas UNC | Bundler, ext4, symlinks |
 | Dueño de | matriz CI, packaging del tarball, `.d.ts` bajo NodeNext | engine mínimo, gate `@server-safe`, runtime SSR/Edge |
 | Consumer sintético | Next.js App Router (RSC) | Vite + SSR manual |
 
 **Celdas no reproducibles**: si no puedes ejecutar una, **dilo explícitamente** en el informe en vez de
 omitirla. Una celda silenciada es peor que una declarada.
+
+> **Corrección de registro (2026-12-21).** La celda B decía «Node 22.12 (engine floor)». El suelo fue
+> 22.12.0 en rc.1, 22.22.2 desde rc.2 y es **24.24.0** desde la decisión del dueño del 2026-12-21
+> (`engines.node` y CI; Node 22 sale de la matriz). La auditoría cruzada final usa 24.24.0.
 
 ---
 
@@ -82,6 +97,11 @@ Nadie lo ha ejecutado. Monta un consumer real sobre `beta.26` usando las clases 
 (`NavbarBrand`, `.ig-tooltip-color-brand`, `.ig-input-error`, `state="error"`), actualiza a `1.0.0-rc.1`, y
 **mide qué se rompe y cómo de silencioso es el fallo**. Un rename de clase CSS no da error de compilación:
 da un componente sin estilo. ¿Lo avisa algo?
+
+> **Corrección de registro (2026-12-21).** La premisa vale solo para el **tag git** `v1.0.0-beta.26`
+> (`d3f2328`). El `beta.26` de npm ya traía los nombres nuevos (ver la corrección del §0.1), y el
+> CHANGELOG `[1.0.0-rc.2]` ya lo había medido. El salto que sí falta medir en 1.0.0 es el del suelo
+> de Node.
 
 ### 3.3 La cláusula de caducidad del eval-sink
 
@@ -159,6 +179,13 @@ Se rechazan, y se dicen rechazados:
 - **Estado**: `1.0.0-rc.1` publicado, API congelada (332 clases + 2 classHooks + 6 data-attrs + 37 tokens
   Tier-2), `verify` completo en verde, release automatizado por tag con Trusted Publishing (OIDC) y
   provenance firmada.
+
+  > **Corrección de registro (2026-12-21).** Las cifras del freeze son las de rc.1. Hoy
+  > `src/_audit/public-api-names.json` congela **336** clases, **2** entradas de classHooks
+  > (`ig-step-interactive` y el prefijo de los 12 `ig-tooltip-place-*`: 13 nombres), **8**
+  > data-attrs, **41** tokens Tier-2 y **1** custom property de componente (`--ig-progress-percent`),
+  > más el inventario nominal de exports por entry. Y la última versión publicada, a esa fecha, es
+  > `1.0.0-rc.3`.
 - **Lectura previa obligatoria**: `CHANGELOG.md` (sección `1.0.0-rc.1`, incluidas *Limitaciones conocidas* y
   *Diferido*), `docs/server-safe-limitations.md` entero, `docs/RC1_DECISIONS.md`, `docs/POST_RC1_BACKLOG.md`.
 - **Deriva conocida sin cerrar**: `docs/RC1_GATE_REVIEW.md` (líneas 95 y 1719) documenta
@@ -167,3 +194,30 @@ Se rechazan, y se dicen rechazados:
   hallazgo; ya está aquí.
 
 **Este gate + el cruce A+B ES el check de promoción a estable.** No hay checklist humano adicional detrás.
+
+---
+
+## 9. Congelación entre la última rc y `1.0.0`
+
+La última rc existe para ejecutar entero, una vez, el camino que publicará `1.0.0`. Eso solo prueba algo si
+`1.0.0` sale del mismo árbol. Entre los dos tags solo pueden cambiar:
+
+- `package.json` y `package-lock.json`, **únicamente** en el campo `version`;
+- `README.md` y `CHANGELOG.md`;
+- `docs/`, para registrar el veredicto de este gate.
+
+El lock se congela como todo lo demás: refrescarlo publicaría `1.0.0` con herramientas que la rc no ejecutó.
+Por eso «todo en su última versión» (`npm outdated` vacío, salvo las excepciones escritas en `package.json`)
+se mide al cortar la rc, no al cortar `1.0.0`. Cualquier otro cambio exige otra rc o espera a `1.0.1`.
+
+Comprobación, con el bump de `1.0.0` ya commiteado y el tag de la última rc en `RC` (Git Bash):
+
+```bash
+RC=v1.0.0-rc.4
+# 1. Nada fuera de la lista: exit 0 y sin salida.
+git diff --exit-code "$RC" HEAD -- . ':!package.json' ':!package-lock.json' ':!README.md' ':!CHANGELOG.md' ':!docs'
+# 2. En package.json y en el lock, solo la versión: 3 líneas quitadas y 3 añadidas, todas `"version"`.
+git diff -U0 "$RC" HEAD -- package.json package-lock.json | grep -E '^[-+] '
+# 3. El tarball solo difiere del publicado en CHANGELOG.md, README.md y package.json.
+npm run build && npm diff --diff="reactigoded@${RC#v}" --diff=. --diff-name-only
+```
