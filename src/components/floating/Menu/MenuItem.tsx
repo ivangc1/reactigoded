@@ -9,7 +9,6 @@ import type {
   ReactNode,
   Ref,
 } from "react";
-import { useRef } from "react";
 import { cn } from "@/utils/cn";
 import { useMenu } from "./MenuContext";
 
@@ -102,29 +101,12 @@ function extractLabel(children: ReactNode): string {
 export function MenuItem({ ref, ...props }: MenuItemProps) {
   const { setOpen, closeOnSelect, listRef, labelsRef, getItemProps } =
     useMenu();
-  // slotRef guarda el índice que este MenuItem ocupa actualmente en
-  // listRef. Necesario para limpiar el slot al unmount — sin esto,
-  // listRef acumula nodes detached cuando MenuContent remontea entre
-  // las ramas open?<FloatingFocusManager>:<div> (o en React StrictMode
-  // ref cycles), y useListNavigation/useTypeahead leen índices stale.
-  // (Codex P1 review sobre PR #63).
-  const slotRef = useRef<number | null>(null);
-
   // Discriminator preservado tras destructure: `"href" in props` con
   // typeof string detecta la rama AnchorItemProps.
   const isAnchor = "href" in props && typeof props.href === "string";
 
   const registerItem = (node: HTMLElement | null) => {
-    if (node === null) {
-      // Unmount/detach: liberar el slot que ocupábamos para que
-      // siguientes items puedan reciclarlo y FUI no lea node stale.
-      if (slotRef.current !== null) {
-        listRef.current[slotRef.current] = null;
-        labelsRef.current[slotRef.current] = null;
-        slotRef.current = null;
-      }
-      return;
-    }
+    if (node === null) return undefined;
     // Mount o re-mount: ¿ya registrado en algún slot?
     let idx = listRef.current.indexOf(node);
     if (idx === -1) {
@@ -136,7 +118,15 @@ export function MenuItem({ ref, ...props }: MenuItemProps) {
       listRef.current[idx] = node;
       labelsRef.current[idx] = extractLabel(props.children).trim() || null;
     }
-    slotRef.current = idx;
+    // Unmount/detach: liberar el slot para que otro item lo recicle y FUI no
+    // lea un nodo que ya no está (Codex P1 review sobre PR #63). Se busca por
+    // el nodo y no por `idx`, que caduca: Menu recoloca la lista.
+    return () => {
+      const slot = listRef.current.indexOf(node);
+      if (slot === -1) return;
+      listRef.current[slot] = null;
+      labelsRef.current[slot] = null;
+    };
   };
 
   // useMergeRefs SIEMPRE al mismo orden (Rules of Hooks). El `ref` viene

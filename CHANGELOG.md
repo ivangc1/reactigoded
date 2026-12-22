@@ -234,6 +234,10 @@ semánticamente idénticos a los de `rc.3`) e `index.js` sale del Rolldown del l
   `<body>`: el siguiente Tab empezaba por el principio de la página (WCAG 2.4.3). Ahora, si el botón
   que se deshabilita tiene el foco, el foco pasa al de la página actual. Siguen siendo botones
   `disabled` nativos: sin cambios de API ni de DOM.
+- **`Menu`: la primera flecha fallaba si los items cambiaban con el menú abierto.** Al aparecer o
+  irse un item por encima del enfocado, al irse el siguiente o al cambiar el orden, la primera
+  flecha (o letra) partía del puesto de antes: se saltaba un item o no se movía. Ahora parte siempre
+  de lo que hay en pantalla. Sin cambios de API ni de DOM.
 - **La burbuja de `Tooltip` desaparecía al llevar el puntero a ella.** Quien usa zoom tiene que mover
   el puntero para leerla entera (WCAG 1.4.13), y se cerraba al salir del botón. Ahora el puntero
   puede ir del botón a la burbuja y quedarse en ella. También se cerraba al pasar el puntero y

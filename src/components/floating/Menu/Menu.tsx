@@ -7,8 +7,10 @@ import {
   useRef,
   useState,
   type HTMLAttributes,
+  type KeyboardEvent,
   type Ref,
 } from "react";
+import { flushSync } from "react-dom";
 import {
   autoUpdate,
   flip,
@@ -194,8 +196,40 @@ export function Menu({
     },
   });
 
+  // Con el menú abierto, un item que aparece o se va (o un cambio de orden)
+  // corre el puesto de los demás, y `activeIndex` sigue señalando el de antes:
+  // la primera flecha o letra se saltaba un item o no se movía. FUI solo lo
+  // corrige cuando un item RECIBE el foco, así que aquí se ponen al día, antes
+  // de que lea la tecla, la lista (en el orden de la página y sin huecos) y el
+  // índice del item enfocado. `flushSync` porque FUI copia `activeIndex` en un
+  // efecto y lo necesita en este mismo evento; solo corre si el puesto cambió.
+  const alDia = useMemo(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const items = listRef.current
+        .flatMap((node, i) =>
+          node === null ? [] : [{ node, label: labelsRef.current[i] ?? null }],
+        )
+        .sort((a, b) =>
+          a.node.compareDocumentPosition(b.node) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+            ? -1
+            : 1,
+        );
+      listRef.current = items.map(({ node }) => node);
+      labelsRef.current = items.map(({ label }) => label);
+      const puesto = items.findIndex(({ node }) => node === e.target);
+      if (puesto === -1 || puesto === activeIndex) return;
+      flushSync(() => {
+        setActiveIndex(puesto);
+      });
+    };
+    // También en el botón: abierto con el ratón, el foco sigue ahí.
+    return { reference: { onKeyDown }, floating: { onKeyDown } };
+  }, [activeIndex]);
+
+  // `alDia` va la primera: FUI llama a los handlers en el orden de la lista.
   const { getReferenceProps, getFloatingProps, getItemProps } =
-    useInteractions([click, dismiss, role, listNavigation, typeahead]);
+    useInteractions([alDia, click, dismiss, role, listNavigation, typeahead]);
 
   // Ref callbacks explícitos en vez de pasar `refs.setReference` suelto.
   // FUI los TIPA como métodos (`setReference(node): void`) aunque los
