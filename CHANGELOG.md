@@ -234,6 +234,10 @@ semánticamente idénticos a los de `rc.3`) e `index.js` sale del Rolldown del l
   `<body>`: el siguiente Tab empezaba por el principio de la página (WCAG 2.4.3). Ahora, si el botón
   que se deshabilita tiene el foco, el foco pasa al de la página actual. Siguen siendo botones
   `disabled` nativos: sin cambios de API ni de DOM.
+- **`Menu`: la primera flecha fallaba si los items cambiaban con el menú abierto.** Al aparecer o
+  irse un item por encima del enfocado, al irse el siguiente o al cambiar el orden, la primera
+  flecha (o letra) partía del puesto de antes: se saltaba un item o no se movía. Ahora parte siempre
+  de lo que hay en pantalla. Sin cambios de API ni de DOM.
 - **La burbuja de `Tooltip` desaparecía al llevar el puntero a ella.** Quien usa zoom tiene que mover
   el puntero para leerla entera (WCAG 1.4.13), y se cerraba al salir del botón. Ahora el puntero
   puede ir del botón a la burbuja y quedarse en ella. También se cerraba al pasar el puntero y
@@ -282,6 +286,9 @@ semánticamente idénticos a los de `rc.3`) e `index.js` sale del Rolldown del l
   `onDismiss` antes de guardar la cola nueva: al cerrar a mano, por tiempo o con `dismissAll`, el
   toast lanzado ahí se perdía, y si el cierre venía de `maxToasts`, la llamada se repetía hasta el
   `RangeError`. Ahora `onDismiss` corre con la cola ya actualizada. Sin cambios de API.
+- **Los ejemplos de `container` de `Tooltip` y `ToastProvider` no compilaban** (están en el JSDoc,
+  que viaja en los `.d.ts`). Ponían el `ref` en `Dialog`, que es solo el provider y no lo acepta: va
+  en `DialogContent`. El de `ToastProvider` leía además `ref.current` durante el render.
 
 **Tooling y release**
 
@@ -313,6 +320,9 @@ semánticamente idénticos a los de `rc.3`) e `index.js` sale del Rolldown del l
     procedencia contra el commit del tag, y una publicada desde otro commit o a mano falla ahí.
   - Una prerelease ya no puede derivar el dist-tag `latest` (`1.0.0-latest.1` falla antes de
     instalar nada; las demás derivaciones no cambian).
+  - Los releases van de uno en uno y los que esperan no se cancelan (`concurrency` con
+    `queue: max`). Dos tags seguidos del mismo canal corrían a la vez, y si el más viejo publicaba
+    el último devolvía el dist-tag a su versión.
   - `check-readme-version` caza una estable que se presenta como prerelease en español. En
     cualquier versión exige la línea `> **Estado**:` y que lo primero tras el marcador de versión
     sea el banner, una cita `>`. En una estable, la primera palabra del Estado es `estable`, y ni

@@ -55,21 +55,26 @@ export interface ToastProviderProps {
    *
    * Tipo más restrictivo que `Tooltip`/`MenuContent` (`HTMLElement` solo,
    * no `RefObject`): `createPortal` de react-dom necesita el HTMLElement
-   * resuelto. El consumer pasa `ref.current` post-mount o usa
-   * `useLayoutEffect` para capturar el nodo. Floating UI (Tooltip/Menu)
-   * resuelve refs internamente; react-dom no.
+   * resuelto; Floating UI (Tooltip/Menu) resuelve refs internamente. Por eso
+   * el ejemplo guarda el nodo en un estado con un ref de callback: al montarse
+   * el dialog, ese estado provoca el render que ya lo pasa.
+   *
+   * El `ref` va en `DialogContent`, que es el `<dialog>`. `Dialog` es solo el
+   * provider: no crea DOM ni acepta `ref`.
    *
    * @example
    * ```tsx
-   * function ConfirmDialog() {
-   *   const dialogRef = useRef<HTMLDialogElement>(null);
+   * function ConfirmDialog({ open, onOpenChange }: ConfirmDialogProps) {
+   *   const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
    *   return (
-   *     <Dialog ref={dialogRef} open onClose={...}>
-   *       <DialogBody>
-   *         <ToastProvider container={dialogRef.current}>
-   *           <ConfirmFlow />
-   *         </ToastProvider>
-   *       </DialogBody>
+   *     <Dialog open={open} onOpenChange={onOpenChange}>
+   *       <DialogContent ref={setDialog}>
+   *         <DialogBody>
+   *           <ToastProvider container={dialog}>
+   *             <ConfirmFlow />
+   *           </ToastProvider>
+   *         </DialogBody>
+   *       </DialogContent>
    *     </Dialog>
    *   );
    * }

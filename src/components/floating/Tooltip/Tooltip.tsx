@@ -240,19 +240,24 @@ export interface TooltipProps {
    * `docs/decisions/C-02-modal-tooltip-portal.md`):
    *
    * ```tsx
-   * function MiPantalla() {
+   * function MiPantalla({ open, onOpenChange }: MiPantallaProps) {
    *   const dialogRef = useRef<HTMLDialogElement>(null);
    *   return (
-   *     <Dialog ref={dialogRef} open onClose={...}>
-   *       <DialogBody>
-   *         <Tooltip text="Eliminar" container={dialogRef}>
-   *           <Button>×</Button>
-   *         </Tooltip>
-   *       </DialogBody>
+   *     <Dialog open={open} onOpenChange={onOpenChange}>
+   *       <DialogContent ref={dialogRef}>
+   *         <DialogBody>
+   *           <Tooltip text="Eliminar" container={dialogRef}>
+   *             <Button>×</Button>
+   *           </Tooltip>
+   *         </DialogBody>
+   *       </DialogContent>
    *     </Dialog>
    *   );
    * }
    * ```
+   *
+   * El `ref` va en `DialogContent`, que es el `<dialog>`. `Dialog` es solo el
+   * provider: no crea DOM ni acepta `ref`.
    *
    * Acepta `HTMLElement` directo o un `RefObject` (Floating UI
    * resuelve ambos).
