@@ -185,19 +185,4 @@ describe("EOPT widening runtime invariant — undefined routes to uncontrolled",
     render(<ThemeToggle theme={undefined} />);
     expect(screen.getByRole("switch")).toBeInTheDocument();
   });
-
-  // Dialog.onClose — file-scoped CLASE 2. Cobertura runtime se omite
-  // a propósito: `onClose` está @deprecated (B-02) y la regla lint
-  // `@typescript-eslint/no-deprecated` rechaza el uso desde consumer
-  // surface. La semántica del widening
-  // (`onClose={undefined}` no rompe `isPresentationalControlled`)
-  // queda cubierta por:
-  //   1. Consumer-pack fixture `Class2_DialogOnClose` — verifica que
-  //      `<Dialog onClose={maybe}>` compila bajo EOPT post-widening
-  //      (rojo pre-widening fue TS2375 sobre onClose, ahora verde).
-  //   2. Tests existentes de Dialog en `Dialog.test.tsx` cubren la
-  //      ruta `isControlled && onOpenChange === undefined && onClose
-  //      === undefined` con `onClose` omitido — equivalente runtime
-  //      a `onClose={undefined}` tras el check `!== undefined` del
-  //      hook (la rama del discriminator se evalúa idéntica).
 });

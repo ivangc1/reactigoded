@@ -6,12 +6,6 @@ export type {
   DialogContentSize,
   DialogContentBackdrop,
 } from "./DialogContent";
-// D6 (beta.24): `DialogSize` y `DialogBackdrop` reexportados como alias
-// de los nuevos `DialogContentSize` / `DialogContentBackdrop` para
-// migración suave de consumers que tipaban los tamaños/backdrops del
-// pre-refactor. Los alias quedan en 1.x; eliminados en 2.0.
-export type { DialogContentSize as DialogSize } from "./DialogContent";
-export type { DialogContentBackdrop as DialogBackdrop } from "./DialogContent";
 export { DialogTrigger } from "./DialogTrigger";
 export type { DialogTriggerProps } from "./DialogTrigger";
 export { DialogHeader } from "./DialogHeader";

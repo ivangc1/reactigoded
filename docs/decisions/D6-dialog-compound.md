@@ -1,7 +1,8 @@
 # D6 — Dialog Full compound refactor (Provider + Content + Trigger)
 
 **Fecha**: 2026-05-17
-**Estado**: ✅ **IMPLEMENTADO en beta.24** (gate review claudegate3)
+**Estado**: ✅ **IMPLEMENTADO en beta.24** (gate review claudegate3). En la rc.5 se quitan los alias de
+transición: la prop `onClose` de `Dialog` y los tipos `DialogSize` y `DialogBackdrop`.
 **Origen**: B-06.4 decisión "Dialog open opcional + defaultOpen" + B2-PR2 scope ampliado a Full compound
 
 ## Contexto
@@ -62,7 +63,7 @@ Refactor a patrón compound canonical Radix-style — `Dialog` se convierte en *
 
 ### Reparto de responsabilidades
 
-- **`Dialog`** (Provider): wiring de state controlled/uncontrolled. Sin DOM. Solo renderiza el contexto. Acepta `open` / `defaultOpen` / `onOpenChange` + alias deprecated `onClose` (1.x compat).
+- **`Dialog`** (Provider): wiring de state controlled/uncontrolled. Sin DOM. Solo renderiza el contexto. Acepta `open` / `defaultOpen` / `onOpenChange`.
 - **`DialogContent`** (el modal real): heredas todas las props visuales antiguas de `Dialog` — `size`, `backdrop`, `closeOnBackdrop`, `closeOnEsc`, `loading`, `ref`, `className`, `onPointerDown`/`onClick` (chained). Consume `useDialogContextRequired()` para leer `open` y llamar `setOpen(false)` en eventos `close`/`backdrop`/`ESC`. H-02 drag-out parity preservado.
 - **`DialogTrigger`** (nuevo): `<button>` plano con `type="button"` + `aria-haspopup="dialog"` + `aria-controls={contentId}` + `aria-expanded={open}`. Llama `setOpen(true)` al click. Chainea consumer `onClick`.
 - **`DialogClose`** (actualizado): igual que antes, pero ahora consume `useDialogContextOptional()` para llamar `setOpen(false)`. Si vive fuera de `<Dialog>` sigue siendo un botón válido (solo no cierra nada — responsabilidad del consumer via `onClick`).
@@ -148,12 +149,12 @@ Si el compound necesita sync de `open` por prop externa que cambia (no por inter
 ## Implementación archivo por archivo
 
 - `DialogContext.ts`: extendido — añade `open`, `setOpen`, `contentId`. Exporta `useDialogContextRequired()` para sub-componentes que asumen Provider.
-- `Dialog.tsx`: reescrito — solo Provider. `useControllableState` + `SUPPRESS_NO_HANDLER_WARN` + alias `onClose` deprecated con dev-warn.
+- `Dialog.tsx`: reescrito — solo Provider. `useControllableState` + `SUPPRESS_NO_HANDLER_WARN`.
 - `DialogContent.tsx`: NUEVO — todo el `<dialog>` extraído. H-02 drag-out parity preservado.
 - `DialogTrigger.tsx`: NUEVO — `<button>` con ARIA disclosure.
 - `DialogClose.tsx`: añadido consumo de contexto (auto-close + chain `onClick` consumer).
 - `DialogHeader.tsx`: sin cambios funcionales (el contexto extendido sigue exponiendo `headerId`/`setHeaderId`).
-- `index.ts`: nuevos exports (`DialogContent`, `DialogTrigger`, `DialogContentProps`, `DialogContentSize`, `DialogContentBackdrop`) + alias backward-compat (`DialogSize` = `DialogContentSize`, `DialogBackdrop` = `DialogContentBackdrop`).
+- `index.ts`: nuevos exports (`DialogContent`, `DialogTrigger`, `DialogContentProps`, `DialogContentSize`, `DialogContentBackdrop`).
 
 ## Out of scope
 

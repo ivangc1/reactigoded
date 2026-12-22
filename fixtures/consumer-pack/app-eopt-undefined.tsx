@@ -10,12 +10,11 @@
  * - **CLASE 1 sanity** (1 prop): Tooltip.openDelay (number opcional
  *   simple, sin discriminator). Pre-widening falla; post-widening pasa.
  *
- * - **CLASE 2 (19 props, useControllableState pattern — 1 caso por
- *   componente controlado + Dialog.onClose especial)**:
+ * - **CLASE 2 (18 props, useControllableState pattern — 1 caso por
+ *   componente controlado)**:
  *   - Accordion.SingleProps × 3 (value, defaultValue, onValueChange).
  *   - Accordion.MultipleProps × 3 (value, defaultValue, onValueChange).
- *   - Dialog × 3 (open, defaultOpen, onOpenChange) + Dialog.onClose
- *     (discriminator file-scoped detectado por verifier).
+ *   - Dialog × 3 (open, defaultOpen, onOpenChange).
  *   - Alert.open, Menu.open, Sidebar.collapsed, Stepper.active,
  *     Pagination.page, Slider.onValueChange, Rating.readOnly,
  *     Tabs.value, ThemeToggle.theme.
@@ -72,7 +71,6 @@ declare const maybeSingleFn: ((value: string | null) => void) | undefined;
 declare const maybeMultiFn: ((value: string[]) => void) | undefined;
 declare const maybeOpenChangeFn: ((open: boolean) => void) | undefined;
 declare const maybeNum: number | undefined;
-declare const maybeCallback: (() => void) | undefined;
 declare const maybeSliderFn: ((value: number) => void) | undefined;
 declare const maybeTheme: Theme | undefined;
 
@@ -159,15 +157,6 @@ export const Class2_DialogDefaultOpen = (
 
 export const Class2_DialogOnOpenChange = (
   <Dialog onOpenChange={maybeOpenChangeFn}>
-    <DialogContent>x</DialogContent>
-  </Dialog>
-);
-
-// Dialog.onClose — discriminator file-scoped detectado por verifier
-// (participa en `isPresentationalControlled`, no en
-// CONTROLLED_PROP_NAMES genérico). Widening manual + test específico.
-export const Class2_DialogOnClose = (
-  <Dialog onClose={maybeCallback}>
     <DialogContent>x</DialogContent>
   </Dialog>
 );

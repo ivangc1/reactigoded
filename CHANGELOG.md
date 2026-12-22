@@ -253,6 +253,13 @@ versionado [SemVer](https://semver.org/lang/es/).
   una «×» de 32 px. `field-sizing`, de lo que depende `Textarea auto`, está en Safari desde la 26.2
   y en Firefox desde la 152: el README decía Safari 17.4 y que en Firefox aún no.
 
+### Eliminado
+
+- **`Dialog` pierde la prop `onClose`** y los tipos `DialogSize` y `DialogBackdrop`, que estaban en
+  desuso desde la beta.24. Usa `onOpenChange`, que avisa al abrir y al cerrar, y los tipos
+  `DialogContentSize` y `DialogContentBackdrop`. `onClose` en `DialogContent` es el evento del
+  `<dialog>` y sigue igual.
+
 ### Interno
 
 - **`check-public-api-exports.mjs --seed` guarda la lista nueva.** Decía «inventario sembrado», pero
