@@ -506,9 +506,11 @@ CÓMO USAR:
 <p class="ig-error-text" id="error">Este campo es obligatorio</p>
 */
 
-/* Input base. La línea sale de la talla y no de la letra: en un iPhone la letra crece, y el
+/* Los tres campos. La línea sale de la talla y no de la letra: en un iPhone la letra crece, y el
    campo mide lo mismo. */
-.ig-input {
+.ig-input,
+.ig-textarea,
+.ig-native-select {
   display: block;
   width: 100%;
   margin: 0;
@@ -523,7 +525,8 @@ CÓMO USAR:
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-.ig-input::placeholder {
+.ig-input::placeholder,
+.ig-textarea::placeholder {
   color: var(--ig-input-placeholder, var(--ig-text-muted));
 }
 
@@ -562,24 +565,9 @@ CÓMO USAR:
 
 /* Textarea */
 .ig-textarea {
-  display: block;
-  width: 100%;
-  margin: 0;
   min-height: 100px;
-  padding: var(--ig-space-2) var(--ig-space-3);
-  font-family: var(--ig-font-base);
-  font-size: max(var(--ig-text-sm), var(--ig-input-min-text-size));
   line-height: 1.5;
-  color: var(--ig-input-text, var(--ig-text-body));
-  background-color: var(--ig-input-bg, var(--ig-bg-surface));
-  border: 1px solid var(--ig-input-border, var(--ig-border-control));
-  border-radius: var(--ig-rounded-md);
   resize: vertical;
-  transition: var(--ig-transition-fast), visibility 0s;
-}
-
-.ig-textarea::placeholder {
-  color: var(--ig-input-placeholder, var(--ig-text-muted));
 }
 
 .ig-textarea:where([rows]) {
@@ -596,25 +584,13 @@ CÓMO USAR:
 
 /* NativeSelect */
 .ig-native-select {
-  display: block;
-  width: 100%;
-  margin: 0;
-  padding: var(--ig-space-2) var(--ig-space-3);
   padding-inline-end: var(--ig-space-10);
-  font-family: var(--ig-font-base);
-  font-size: max(var(--ig-text-sm), var(--ig-input-min-text-size));
-  line-height: calc(var(--ig-text-sm) * 1.5);
-  color: var(--ig-input-text, var(--ig-text-body));
-  background-color: var(--ig-input-bg, var(--ig-bg-surface));
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%23708888' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
   background-position: right var(--ig-space-2) center;
   background-repeat: no-repeat;
   background-size: 1.5em 1.5em;
-  border: 1px solid var(--ig-input-border, var(--ig-border-control));
-  border-radius: var(--ig-rounded-md);
   appearance: none;
   cursor: pointer;
-  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-native-select:where(:dir(rtl)) {
@@ -915,29 +891,37 @@ CÓMO FUNCIONA:
 3. Con :checked se estilizan el mark y el contenido
 */
 
-/* Color: el de la casilla marcada, el radio elegido y el interruptor encendido, y el de la marca,
-   el punto y el tirador, que van encima. */
+/* También el interruptor, del apartado siguiente. */
 .ig-checkbox,
 .ig-radio,
 .ig-switch {
+  /* El de la casilla marcada, el radio elegido y el interruptor encendido, y el de la marca, el
+     punto y el tirador, que van encima. */
   --ig-check-bg: var(--ig-tone, var(--ig-secondary));
   --ig-check-text: var(--ig-text-on-tone, var(--ig-text-on-secondary));
-}
-
-/* Checkbox */
-.ig-checkbox {
   position: relative;
   display: inline-flex;
   /* La línea base sale de la marca, que cambia al marcarla: la casilla saltaría. */
   vertical-align: middle;
   align-items: center;
-  gap: var(--ig-space-2);
-  min-height: 1.5rem;
   cursor: pointer;
   font-size: var(--ig-text-sm);
   color: var(--ig-text-body);
   -webkit-user-select: none;
   user-select: none;
+}
+
+.ig-checkbox:where(:has(> input:disabled)),
+.ig-radio:where(:has(> input:disabled)),
+.ig-switch:where(:has(> input:disabled)) {
+  color: var(--ig-text-disabled);
+  cursor: not-allowed;
+}
+
+.ig-checkbox,
+.ig-radio {
+  gap: var(--ig-space-2);
+  min-height: 1.5rem;
 }
 
 /* Encima de la marca y centrado con ella: 24 × 24 px donde pulsar, o más. Al llegar con
@@ -954,7 +938,8 @@ CÓMO FUNCIONA:
   cursor: inherit;
 }
 
-.ig-checkbox-mark {
+.ig-checkbox-mark,
+.ig-radio-mark {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -965,6 +950,10 @@ CÓMO FUNCIONA:
   border-radius: var(--ig-rounded);
   transition: var(--ig-transition-fast), visibility 0s;
   flex-shrink: 0;
+}
+
+.ig-radio-mark {
+  border-radius: var(--ig-rounded-full);
 }
 
 .ig-checkbox-mark::after {
@@ -978,12 +967,23 @@ CÓMO FUNCIONA:
   margin-top: -2px;
 }
 
-:where(.ig-checkbox input:is(:checked, :indeterminate)) + .ig-checkbox-mark {
+.ig-radio-mark::after {
+  content: '';
+  display: none;
+  width: calc(var(--ig-check-size, 1.125rem) * 4 / 9);
+  height: calc(var(--ig-check-size, 1.125rem) * 4 / 9);
+  background-color: var(--ig-check-text);
+  border-radius: var(--ig-rounded-full);
+}
+
+:where(.ig-checkbox input:is(:checked, :indeterminate)) + .ig-checkbox-mark,
+:where(.ig-radio input:checked) + .ig-radio-mark {
   background-color: var(--ig-check-bg);
   border-color: var(--ig-check-bg);
 }
 
-:where(.ig-checkbox input:checked) + .ig-checkbox-mark::after {
+:where(.ig-checkbox input:checked) + .ig-checkbox-mark::after,
+:where(.ig-radio input:checked) + .ig-radio-mark::after {
   display: block;
 }
 
@@ -999,91 +999,23 @@ CÓMO FUNCIONA:
   margin-top: 0;
 }
 
-:where(.ig-checkbox input):focus-visible + .ig-checkbox-mark {
-  box-shadow: var(--ig-focus-ring);
-}
-
-/* Deshabilitada: marcada conserva su color, atenuado. Sin marcar no tiene: va en gris,
-   adelgaza y se rellena. */
-:where(.ig-checkbox input:disabled) + .ig-checkbox-mark {
-  opacity: var(--ig-disabled-opacity);
-}
-
-:where(.ig-checkbox input:disabled:not(:checked, :indeterminate)) + .ig-checkbox-mark {
-  background-color: color-mix(in srgb, var(--ig-text-disabled) 25%, transparent);
-  border: 1px solid var(--ig-text-disabled);
-  opacity: 1;
-}
-
-.ig-checkbox:where(:has(> input:disabled)) {
-  color: var(--ig-text-disabled);
-  cursor: not-allowed;
-}
-
-/* Radio */
-.ig-radio {
-  position: relative;
-  display: inline-flex;
-  vertical-align: middle;
-  align-items: center;
-  gap: var(--ig-space-2);
-  min-height: 1.5rem;
-  cursor: pointer;
-  font-size: var(--ig-text-sm);
-  color: var(--ig-text-body);
-  -webkit-user-select: none;
-  user-select: none;
-}
-
-.ig-radio-mark {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--ig-check-size, 1.125rem);
-  height: var(--ig-check-size, 1.125rem);
-  background-color: var(--ig-input-bg, var(--ig-bg-surface));
-  border: 2px solid var(--ig-input-border, var(--ig-border-control));
-  border-radius: var(--ig-rounded-full);
-  transition: var(--ig-transition-fast), visibility 0s;
-  flex-shrink: 0;
-}
-
-.ig-radio-mark::after {
-  content: '';
-  display: none;
-  width: calc(var(--ig-check-size, 1.125rem) * 4 / 9);
-  height: calc(var(--ig-check-size, 1.125rem) * 4 / 9);
-  background-color: var(--ig-check-text);
-  border-radius: var(--ig-rounded-full);
-}
-
-:where(.ig-radio input:checked) + .ig-radio-mark {
-  background-color: var(--ig-check-bg);
-  border-color: var(--ig-check-bg);
-}
-
-:where(.ig-radio input:checked) + .ig-radio-mark::after {
-  display: block;
-}
-
+:where(.ig-checkbox input):focus-visible + .ig-checkbox-mark,
 :where(.ig-radio input):focus-visible + .ig-radio-mark {
   box-shadow: var(--ig-focus-ring);
 }
 
-/* Deshabilitado, como `Checkbox`. */
+/* Deshabilitados: marcados conservan su color, atenuado. Sin marcar no tienen: van en gris,
+   adelgazan y se rellenan. */
+:where(.ig-checkbox input:disabled) + .ig-checkbox-mark,
 :where(.ig-radio input:disabled) + .ig-radio-mark {
   opacity: var(--ig-disabled-opacity);
 }
 
+:where(.ig-checkbox input:disabled:not(:checked, :indeterminate)) + .ig-checkbox-mark,
 :where(.ig-radio input:disabled:not(:checked)) + .ig-radio-mark {
   background-color: color-mix(in srgb, var(--ig-text-disabled) 25%, transparent);
   border: 1px solid var(--ig-text-disabled);
   opacity: 1;
-}
-
-.ig-radio:where(:has(> input:disabled)) {
-  color: var(--ig-text-disabled);
-  cursor: not-allowed;
 }
 
 
@@ -1111,17 +1043,9 @@ CÓMO FUNCIONA:
 - :checked cambia el color y mueve el thumb
 */
 
+/* Lo demás, con la casilla y el radio, en el apartado anterior. */
 .ig-switch {
-  position: relative;
-  display: inline-flex;
-  vertical-align: middle;
-  align-items: center;
   gap: var(--ig-space-3);
-  cursor: pointer;
-  font-size: var(--ig-text-sm);
-  color: var(--ig-text-body);
-  -webkit-user-select: none;
-  user-select: none;
 }
 
 /* Encima de la pista, como en `Checkbox`. La pista queda por delante, así que deja
@@ -1192,11 +1116,6 @@ CÓMO FUNCIONA:
 
 :where(.ig-switch input):focus-visible + .ig-switch-track {
   box-shadow: var(--ig-focus-ring);
-}
-
-.ig-switch:where(:has(> input:disabled)) {
-  color: var(--ig-text-disabled);
-  cursor: not-allowed;
 }
 
 /* Con error, los tres. En los radios lo lleva su grupo, porque ARIA no lo admite en
