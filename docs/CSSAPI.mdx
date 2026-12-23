@@ -318,7 +318,7 @@ Los estados son los del `<input>`: `checked`, `disabled`, `.indeterminate` y, co
       <button class="ig-menu-item ig-menu-item-checked" role="menuitemradio" aria-checked="true">Lista</button>
       <button class="ig-menu-item" role="menuitemradio" aria-checked="false">Tabla</button>
     </div>
-    <hr class="ig-menu-separator" />
+    <div class="ig-menu-separator" role="separator"></div>
     <button class="ig-menu-item ig-menu-item-danger" role="menuitem">Cerrar sesión</button>
   </div>
 </div>
@@ -375,15 +375,15 @@ un `.ig-input-addon`.
 
 ```html
 <dialog class="ig-dialog ig-dialog-backdrop-blur" open>
-  <header class="ig-dialog-header">
+  <div class="ig-dialog-header">
     Confirmar
     <button class="ig-dialog-close" aria-label="Cerrar">×</button>
-  </header>
+  </div>
   <div class="ig-dialog-body">¿Seguro que quieres continuar?</div>
-  <footer class="ig-dialog-footer">
+  <div class="ig-dialog-footer">
     <button class="ig-btn ig-btn-secondary">Cancelar</button>
     <button class="ig-btn ig-btn-brand">Aceptar</button>
-  </footer>
+  </div>
 </dialog>
 ```
 

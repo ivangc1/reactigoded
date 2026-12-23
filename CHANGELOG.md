@@ -88,6 +88,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   componentes.
 - **Avisos de desarrollo**: un diálogo sin nombre, o que se llama también como sus botones, y un
   `MenuTrigger` con solo un icono.
+- **El README explica `asChild`**: para qué sirve, qué se puede poner dentro y cuál de los dos
+  `onClick` va primero.
 
 ### Cambiado
 
@@ -830,6 +832,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Dialog` y `AlertDialog` se pueden probar en jsdom**, el entorno habitual de Jest y Vitest:
   abrirlos lanzaba `showModal is not a function`. Si rellenabas `showModal` a mano, ya no hace
   falta.
+- **Las clases de `Dialog`, `Menu` y `Tooltip` en la documentación** son las que hay: la tabla del
+  README citaba algunas que ya no existen, y los ejemplos de HTML usaban etiquetas que los
+  componentes no pintan.
 
 ### Eliminado
 

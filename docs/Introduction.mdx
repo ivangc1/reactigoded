@@ -153,6 +153,7 @@ con su tema.
 - **Variantes**: las 6 variantes semánticas (`brand`, `secondary`, `success`, `warning`, `danger`, `info`) están alineadas en todos los componentes. Cada una mapea a un color cardinal: `brand→vitreus`, `secondary→axis`, `success→laurus`, `warning→rutilus`, `danger→malum`, `info→kobalium` (azul cobalto propio; antes alias de `axis`, separado en `1.0.0-beta.3` y reasignado de cyan H≈214° a cobalt H≈260° en `1.0.0-beta.7` para separarlo perceptualmente de `vitreus`).
 - **Tamaños**: `xs` · `sm` · `md` (default) · `lg` · `xl`. `md` no añade clase modificadora.
 - **`ref` como prop normal**: aprovechamos React 19; no hace falta `forwardRef`.
+- **`asChild`**: el componente no pinta su elemento y usa el que pongas dentro. `<DialogTrigger asChild><Button>Editar</Button></DialogTrigger>` abre un diálogo con tu botón, y `<MenuItem asChild><Link to="/ajustes">Ajustes</Link></MenuItem>` es una opción de menú con el enlace de tu router.
 - **Type-safe**: cada componente exporta su tipo `Props` y los unions de variantes/sizes para reutilizar en tu app.
 
 ---

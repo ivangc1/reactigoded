@@ -334,7 +334,7 @@ tablas detalladas y ejemplos HTML por los 32 componentes](https://igoded.es/?pat
 | `Tabs`                  | `.ig-tabs`                | variants color, `-list`, `-trigger`, `-content`, `-pills`, `-vertical`                  |
 | `Timeline`              | `.ig-timeline`            | `-item`, `-dot` (con color), `-content`, `-date`, `-title`, `-description`              |
 | `Toast`                 | `.ig-toast`               | placement `-top-left`/`-top-right`/`-bottom-left`/`-bottom-right`/`-bottom-center` …    |
-| `Tooltip`               | `.ig-tooltip`             | placement `-place-top`/`-place-bottom`/`-place-left`/`-place-right`, variants `-brand`/`-secondary`/… |
+| `Tooltip`               | `.ig-tooltip`             | variants color, `data-side` y `data-align` (el sitio en que ha quedado)                  |
 
 > Los modifiers son aditivos: una variante completa de Button es, p.ej.,
 > `<button class="ig-btn ig-btn-brand ig-btn-lg ig-btn-block">…</button>`.
@@ -412,6 +412,27 @@ que pongas dentro. Así un enlace parece un botón, o un `Button` cierra un diá
 Dentro va un solo elemento. Si es un componente tuyo, tiene que pasar al DOM las props que recibe,
 como hace el `Link` de Next.js o el de React Router. Lo admiten `Button`, `IconButton`, `Card` y los que
 abren o cierran algo (`DialogTrigger`, `DialogClose`, `MenuTrigger`…).
+
+### Tu propio elemento: `asChild`
+
+Con `asChild` el componente no pinta su elemento: le da lo suyo al que pongas dentro. Así un `Button`
+abre un diálogo, o el enlace de tu router es una opción de menú:
+
+```tsx
+<DialogTrigger asChild>
+  <Button variant="secondary">Editar</Button>
+</DialogTrigger>
+
+<MenuItem asChild>
+  <Link to="/ajustes">Ajustes</Link>
+</MenuItem>
+```
+
+- Dentro va un solo elemento, ni texto ni un fragmento.
+- Si es un componente tuyo, tiene que pasar al DOM las props que recibe, `ref` incluida, como hacen
+  `Button` y el `Link` de React Router o de Next.js.
+- Si los dos llevan `onClick`, va primero el de dentro. Con `preventDefault()` en él no pasa nada más:
+  ni corre el otro, ni se abre el diálogo.
 
 ### Tema light/dark
 
@@ -491,13 +512,10 @@ El porqué de que no haya más, en
 />
 ```
 
-- `Dialog` / `AlertDialog` usan `<dialog>` HTML nativo (focus trap,
-  ESC, top-layer y `aria-modal` automáticos). `AlertDialog` aplica
-  `role="alertdialog"` + `closeOnBackdrop=false` por defecto (D8). Su
-  nombre accesible es el título de `DialogHeader` (el `<h2>` o el texto),
-  sin el `DialogClose` ni otros controles de la cabecera; el de
-  `AlertDialog` se describe además con su `AlertDialogBody`
-  (`aria-describedby`).
+- `Dialog` y `AlertDialog` son un `<dialog>` del navegador: mientras está abierto no se puede usar lo
+  de detrás, y al cerrarlo el foco vuelve a lo que lo abrió. Se llama como el título de su cabecera (el
+  `<h2>` o el texto), o como diga tu `aria-label`. `AlertDialog` es para lo que hay que contestar
+  (`role="alertdialog"`): no se cierra al pulsar fuera, y su `AlertDialogBody` se lee al abrirlo.
 - `Tooltip` describe a lo que envuelve (`aria-describedby`), se vea o no la burbuja.
 
 ### React Server Components
@@ -568,6 +586,9 @@ expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 Los dos imitan un navegador, y de un `Dialog` les falta casi todo: Escape no lo cierra, al
 abrirse no recibe el foco (salvo con `initialFocus`) y lo de detrás se puede pulsar. Eso se prueba
 en uno de verdad, con Playwright o el modo navegador de Vitest.
+
+Con un `Menu` abierto, axe avisa de `aria-hidden-focus`. No es un fallo: son los topes con los que
+Floating UI lleva el foco del botón al menú, y nadie se queda parado en ellos.
 
 Jest no lee módulos ES: hay que decirle que traduzca la librería, y que se salte el CSS.
 
