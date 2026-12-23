@@ -52,6 +52,10 @@ export const Tallas: Story = {
   ),
 };
 
+export const Multiple: Story = {
+  args: { multiple: true, defaultValue: ["pro"] },
+};
+
 export const Error: Story = { args: { state: "invalid" } };
 
 export const Success: Story = { args: { state: "valid", defaultValue: "pro" } };

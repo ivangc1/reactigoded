@@ -603,6 +603,28 @@ CÓMO USAR:
   font-size: var(--ig-text-base);
 }
 
+/* Una lista abierta: sin flecha, y sin relleno arriba y abajo, por donde asomaría un
+   trozo de otra fila. */
+.ig-native-select:where([multiple]) {
+  padding: 0 var(--ig-space-1);
+  background-image: none;
+}
+
+/* La muestra de color, con la altura de los demás campos. El relleno de un texto la
+   dejaría en una raya. */
+.ig-input:where([type="color"]) {
+  height: 2.4375rem;
+  padding: var(--ig-space-1);
+}
+
+.ig-input-sm:where([type="color"]) {
+  height: 2rem;
+}
+
+.ig-input-lg:where([type="color"]) {
+  height: 3.125rem;
+}
+
 /* Foco, válido, inválido y deshabilitado, en los tres campos. */
 .ig-input:focus,
 .ig-textarea:focus,

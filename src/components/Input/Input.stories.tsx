@@ -24,7 +24,7 @@ const meta = {
     state: { control: "select", options: ["default", "invalid", "valid"] },
     type: {
       control: "select",
-      options: ["text", "email", "password", "number", "search", "tel", "url"],
+      options: ["text", "email", "password", "number", "search", "tel", "url", "date", "file", "color"],
     },
     disabled: { control: "boolean" },
   },
@@ -58,6 +58,10 @@ export const Estados: Story = {
 
 export const Deshabilitado: Story = {
   args: { disabled: true, defaultValue: "No editable" },
+};
+
+export const DeColor: Story = {
+  args: { type: "color", "aria-label": "Color de fondo", defaultValue: "#ff8800" },
 };
 
 export const TypeInteraction: Story = {

@@ -527,6 +527,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 - `ErrorText` respeta el `role` y el `aria-live` que le pases. Antes los pisaba.
 - **`Textarea` hace caso a `rows` también con 1, 2 y 3 líneas**; antes medían todas 100 px. Si
   pasabas `rows={3}`, ahora mide 81.
+- `<NativeSelect multiple>` ya no lleva la flecha del desplegable ni corta una fila.
+- En `<Input type="color">` se ve el color: antes era una raya de 2 px. Mide lo mismo que los demás
+  campos.
 
 ### Eliminado
 

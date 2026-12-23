@@ -26,8 +26,9 @@ export interface InputProps
 }
 
 /**
- * Input — `<input>` estilizado con tamaños y estados de validación visual.
- * Acepta cualquier `type` válido de input nativo.
+ * Input — un campo de texto, número, fecha, búsqueda, archivo o color, según su
+ * `type`. Las casillas, los radios y los rangos tienen su componente: `Checkbox`,
+ * `Radio` y `Slider`.
  *
  * Para que un lector de pantalla diga la ayuda y el error al llegar al campo, pon
  * sus `id` en `aria-describedby`, separados por un espacio.
