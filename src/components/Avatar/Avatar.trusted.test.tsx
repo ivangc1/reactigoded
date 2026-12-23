@@ -1,6 +1,7 @@
-/** El punto de estado de Avatar, tal como lo pinta Chromium. */
+/** Avatar en el navegador: su punto de estado, y la foto que falla antes de hidratar. */
 import { describe, expect, it } from "vitest";
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { Avatar, type AvatarSize } from "./index";
 
 const IMAGEN =
@@ -25,4 +26,16 @@ describe.each(["circle", "square"] as const)("Avatar %s", (shape) => {
     expect(en(imagen, 0.5, 0.5)).toBe(imagen);
     expect(en(imagen, 0.01, 0.01)).not.toBe(imagen);
   });
+});
+
+it("si la foto falla antes de hidratar, también salen las iniciales", async () => {
+  const avatar = <Avatar src="data:image/png;base64,AAAA" alt="Ana Gil" initials="AG" loading="eager" />;
+  const container = document.body.appendChild(document.createElement("div"));
+  container.innerHTML = renderToString(avatar);
+  await new Promise((resolve) => {
+    container.querySelector("img")!.addEventListener("error", resolve);
+  });
+  render(avatar, { container, hydrate: true });
+  expect(await screen.findByText("AG")).toHaveAccessibleName("Ana Gil");
+  expect(container.querySelector("img")).toBeNull();
 });

@@ -720,6 +720,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   del texto de al lado, y sin él medía 23 px de alto: ahora mide 24 px o más.
 - **El estado de un `Avatar` se lee aparte de su nombre**, también sin foto. Y con `alt` y
   `aria-label` ya no se leen los dos: gana `aria-label`.
+- **Con SSR, `Avatar` enseña las iniciales aunque la foto falle antes de hidratar.** Se quedaba el
+  icono de imagen rota.
 
 ### Eliminado
 

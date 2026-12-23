@@ -1,7 +1,7 @@
 "use client";
 
 import type { HTMLAttributes, Ref } from "react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/utils/cn";
 
 /** Talla del avatar. */
@@ -81,6 +81,20 @@ export function Avatar({
     setFailed(false);
   }
 
+  // La foto que ya había fallado antes de hidratar no avisa con `onError`.
+  const imgRef = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const img = imgRef.current;
+    if (!img?.complete || img.naturalWidth > 0) return;
+    let current = true;
+    img.decode().catch(() => {
+      if (current) setFailed(true);
+    });
+    return () => {
+      current = false;
+    };
+  }, [src]);
+
   // El nombre va en la foto o en las iniciales, y no en el `<div>`: ahí taparía el estado.
   const name = ariaLabel ?? alt;
 
@@ -97,6 +111,7 @@ export function Avatar({
     >
       {src && !failed ? (
         <img
+          ref={imgRef}
           src={src}
           alt={name}
           loading={loading}
