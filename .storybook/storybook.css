@@ -29,20 +29,8 @@
   gap: var(--ig-space-3);
 }
 
-.ig-story-row--start { align-items: flex-start; }
-.ig-story-row--end   { align-items: flex-end; }
 .ig-story-row--gap-sm { gap: var(--ig-space-2); }
 .ig-story-row--gap-lg { gap: var(--ig-space-6); }
-
-/* Una rejilla de tarjetas. */
-.ig-story-grid {
-  display: grid;
-  gap: var(--ig-space-4);
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-}
-
-.ig-story-grid--cols-2 { grid-template-columns: repeat(2, 1fr); }
-.ig-story-grid--cols-3 { grid-template-columns: repeat(3, 1fr); }
 
 /* Con hueco alrededor, para lo que se abre al lado (`Tooltip`, `Menu`). */
 .ig-story-frame {
@@ -88,23 +76,11 @@
 }
 
 /* Anchos de tarjeta, en el propio componente. */
-.ig-story-card-sm { max-width: 16rem; }
 .ig-story-card-md { max-width: 20rem; }
 .ig-story-card-lg { max-width: 24rem; }
 
-/* Un enlace que ocupa toda la card. */
+/* Un enlace que ocupa toda la tarjeta. */
 .ig-story-card-link::after { content: ""; position: absolute; inset: 0; }
-
-/* Indica visualmente "este elemento es interactivo" sin reescribir cursor
-   en cada Card.interactive demo. */
-.ig-story-clickable { cursor: pointer; }
-
-/* Wrapper para demos que necesitan altura mínima fija (Skeleton image,
-   Dropdown popover space, Modal trigger area). Sin tener que hardcodear
-   `style={{ minHeight: 240 }}` repartido. */
-.ig-story-min-h-sm { min-height: 12rem; }
-.ig-story-min-h-md { min-height: 16rem; }
-.ig-story-min-h-lg { min-height: 20rem; }
 
 /* Las páginas de docs/. Una rejilla de muestras. */
 .ig-foundation-grid {

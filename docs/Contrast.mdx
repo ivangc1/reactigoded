@@ -4,27 +4,26 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 # Contraste y accesibilidad
 
-Todos los pares texto+fondo del DS cumplen **WCAG AA** (≥4.5:1 para texto
-normal, ≥3:1 para texto grande/elementos UI). El contraste lo verifica
-`axe-core` en cada story de Storybook (las violaciones rompen la build).
+El texto llega a 4,5:1 o más sobre su fondo; los controles y el foco, a 3:1 o más. En los dos temas, y con `reset.css` o
+sin él. Es lo que pide WCAG 2.2 en su nivel AA.
 
-> El comentario histórico de "WCAG AAA" en `igoded-design.css` se corrigió a
-> AA en `1.0.0-beta.1`. La keyword en `package.json` también es `wcag-aa`.
-> Si ves "AAA" en algún sitio, es legacy.
+## Texto y fondo
 
-## Pares de texto + fondo
+El contraste de cada par, en el tema en que menos tiene:
 
 <div className="ig-foundation-grid ig-foundation-grid--lg">
   {[
-    { fg: "--ig-text-heading", bg: "--ig-bg-base", ratio: "≥7:1", role: "heading" },
-    { fg: "--ig-text-body", bg: "--ig-bg-base", ratio: "≥7:1", role: "body" },
-    { fg: "--ig-text-body", bg: "--ig-bg-surface", ratio: "≥6:1", role: "body en card" },
-    { fg: "--ig-text-muted", bg: "--ig-bg-base", ratio: "≥4.5:1", role: "muted (AA)" },
-    { fg: "--ig-text-muted", bg: "--ig-bg-muted", ratio: "≥4.5:1", role: "muted en bg-muted" },
-    { fg: "--ig-text-on-brand", bg: "--ig-brand", ratio: "≥7:1", role: "sobre brand" },
-    { fg: "--ig-text-on-success", bg: "--ig-success", ratio: "≥7:1", role: "sobre success" },
-    { fg: "--ig-text-on-warning", bg: "--ig-warning", ratio: "≥7:1", role: "sobre warning" },
-    { fg: "--ig-text-on-danger", bg: "--ig-danger", ratio: "≥7:1", role: "sobre danger" },
+    { fg: "--ig-text-heading", bg: "--ig-bg-base", ratio: 11.8 },
+    { fg: "--ig-text-body", bg: "--ig-bg-base", ratio: 11.2 },
+    { fg: "--ig-text-body", bg: "--ig-bg-surface", ratio: 10.3 },
+    { fg: "--ig-text-muted", bg: "--ig-bg-base", ratio: 5.9 },
+    { fg: "--ig-text-muted", bg: "--ig-bg-elevated", ratio: 5 },
+    { fg: "--ig-text-on-brand", bg: "--ig-brand", ratio: 11.8 },
+    { fg: "--ig-text-on-secondary", bg: "--ig-secondary", ratio: 11 },
+    { fg: "--ig-text-on-success", bg: "--ig-success", ratio: 11.7 },
+    { fg: "--ig-text-on-warning", bg: "--ig-warning", ratio: 11 },
+    { fg: "--ig-text-on-danger", bg: "--ig-danger", ratio: 10.9 },
+    { fg: "--ig-text-on-info", bg: "--ig-info", ratio: 11.3 },
   ].map((p) => (
     <div key={`${p.fg}-${p.bg}`} className="ig-foundation-contrast">
       <div
@@ -32,89 +31,77 @@ normal, ≥3:1 para texto grande/elementos UI). El contraste lo verifica
         style={{ background: `var(${p.bg})`, color: `var(${p.fg})` }}
       >
         <strong className="ig-foundation-contrast__heading">Aa</strong>
-        <span className="ig-foundation-contrast__body">
-          The quick brown fox
-        </span>
+        <span className="ig-foundation-contrast__body">Reserva confirmada</span>
       </div>
       <div className="ig-foundation-contrast__meta">
         <code>{p.fg}</code>
         <br />
-        <code>on {p.bg}</code>
+        <code>{p.bg}</code>
         <br />
-        <span className="ig-foundation-contrast__meta-note">
-          {p.ratio} · {p.role}
-        </span>
+        <span className="ig-foundation-contrast__meta-note">{p.ratio.toLocaleString("es")}:1</span>
       </div>
     </div>
   ))}
 </div>
 
-## Garantías a11y verificadas en CI
+Los fondos son cinco (`--ig-bg-base`, `surface`, `sunken`, `elevated` y `muted`), y el texto normal, el secundario y los
+seis colores se leen sobre todos.
 
-- **`prefers-reduced-motion`**: regla universal en `igoded-design.css` que
-  reduce a `0.01ms` la duración de animaciones y transiciones para usuarios
-  con motion sensitivity. Dialog `<dialog>` tiene override específico que
-  cancela `animation` también.
-- **`prefers-contrast: more`**: botones, campos, tarjetas, avisos, toasts, diálogos, menús e
-  interruptores llevan un borde de 2 px, como ya lo tienen casillas y radios. Los bordes toman el
-  color del texto, salvo los que dicen algo: el rojo o verde de un campo y el color de una variante
-  no cambian. El anillo de foco pasa a 3 px, las sombras a una línea sólida y la pestaña activa se
-  marca con 3 px; `Badge` y `Tooltip` ganan un borde de 1 px, y los enlaces y los
-  botones `link` se subrayan. `npm run test:trusted` comprueba que cada borde de 2 px llega a 3:1
-  sobre lo que lo rodea, en ambos temas.
-- **Anillo de foco**: lo lleva todo lo que recibe el foco del teclado, también los paneles, las
-  zonas con scroll y las tarjetas que son un botón, con y sin `reset.css`. Son dos tonos opacos:
-  2 px de separación con el fondo de la página (`--ig-bg-base`) y 2 px (`--ig-focus-ring-width`) de
-  `--ig-secondary` (`--ig-danger` o `--ig-success` en los campos inválidos y válidos). Tienen ≥ 9:1 entre
-  sí, así que sobre cualquier fondo, también uno tuyo, al menos uno llega a los 3:1 que pide WCAG
-  1.4.11. `npm run test:contrast` lo mide en ambos temas; si cambias `--ig-bg-base` o `--ig-secondary`,
-  mantén esos 9:1. Donde su contenedor lo recortaría (cabeceras de `Accordion`, cuerpo de `Dialog`,
-  `SidebarNav`, `Table` con `scrollable`, unas `Tabs` puestas directamente en una `Card` o un
-  `Dialog`) va por dentro, solo con `--ig-secondary`. Una sombra tuya no lo borra: el tono de fuera es
-  también un contorno. `npm run test:trusted` recorre las stories y falla si le falta a algo que
-  lleve una clase del DS.
-- **Controles**: lo que deja reconocerlos llega a 3:1 (WCAG 1.4.11) sobre los cinco fondos del DS,
-  en ambos temas. Los bordes de campos, casillas, radios, `Chip`, `Pagination` y botones de contorno
-  (`--ig-border-control`) llegan a 5:1, para que destaquen entre las líneas que solo separan. A 3:1
-  llegan las pistas de `Slider` y de `Switch` apagado (`--ig-slider-track` y `--ig-switch-bg`), el
-  contorno de `Progress`, y la marca de una casilla, el tirador de un interruptor y el relleno de
-  `Progress` sobre lo que tienen detrás. Si cambias esos tokens, mantén los 3:1. axe solo mide
-  texto: lo comprueba `npm run test:trusted`.
-- **Líneas que separan**: WCAG no les pide contraste, pero las de tarjetas, tablas, menús, diálogos,
-  separadores, `Stepper` y `Timeline` (`--ig-border-subtle` y `--ig-border-default`) también llegan
-  a 3:1. En el tema oscuro una tarjeta tiene casi el color del fondo (1,09:1): sin su borde no se ve
-  dónde acaba.
-- **Deshabilitado**: WCAG no le pide contraste, pero aquí también llega a 3:1: quien no puede usar algo
-  necesita leer qué es. Lo que tiene color propio lo conserva, atenuado al 65 %
-  (`--ig-disabled-opacity`); lo neutro va en `--ig-text-disabled`, sin atenuar. `npm run test:trusted`
-  recorre las stories de todos los componentes, en ambos temas y sobre los cinco fondos, y falla si un
-  texto, un borde o un separador baja de 3:1.
-- **`forced-colors: active` (alto contraste de Windows)**: los colores son los del sistema. El foco
-  es un contorno `Highlight` que ocupa lo mismo que el anillo; lo seleccionado o actual va en
-  `Highlight` con texto `HighlightText`; `GrayText` queda para lo deshabilitado y los textos de
-  ejemplo de los campos; y badges, tooltips, avatares, diálogos y barras, que se distinguían por el
-  relleno o la sombra, llevan borde. Windows suele activar a la vez `prefers-contrast: more`:
-  se suman sus grosores, pero mandan estos colores. `npm run test:trusted` lo comprueba en Chromium
-  con una paleta oscura y una clara.
-- **`axe-core` en cada story**: 175+ stories pasan auditoría completa de
-  a11y (incluye violaciones de contraste — las atrapa el `addon-a11y` con
-  `test: "error"`).
+## Controles y líneas
 
-## Override por consumer
+- **Lo que se usa**: los bordes de campos, casillas, radios, `Chip`, `Pagination` y botones de contorno
+  (`--ig-border-control`) llegan a 5:1, para que destaquen entre las líneas que solo separan. Las pistas de `Slider` y de un
+  `Switch` apagado, el contorno de `Progress`, la marca de una casilla y el tirador de un interruptor, a 3:1.
+- **Lo que separa**: a las líneas de tarjetas, tablas, menús, diálogos, `Stepper` y `Timeline` WCAG no les pide contraste, pero
+  también llegan a 3:1. En el tema oscuro una tarjeta tiene casi el color del fondo: sin su borde no se ve dónde acaba.
+- **Lo deshabilitado** tampoco tiene un mínimo en WCAG, pero aquí llega a 3:1: quien no puede usar algo necesita leer qué es. Lo
+  que tiene color propio lo conserva, atenuado al 65 % (`--ig-disabled-opacity`); lo neutro va en `--ig-text-disabled`, sin
+  atenuar.
 
-Si tu marca exige contrastes mayores (AAA estricto) o cambias paleta,
-sobreescribe los tokens `--ig-text-*` en `:root`:
+## El foco
+
+Lo lleva todo lo que recibe el foco del teclado, también los paneles, las zonas que se desplazan y las tarjetas que son un
+botón. Son dos tonos opacos: 2 px de separación con el fondo de la página (`--ig-bg-base`) y 2 px (`--ig-focus-ring-width`) de
+`--ig-secondary`, o de `--ig-danger` y `--ig-success` en los campos no válidos y válidos. Entre los dos hay 9:1 o más, así que
+sobre cualquier fondo, también uno tuyo, al menos uno se distingue.
+
+Donde se vería cortado (las cabeceras de `Accordion`, lo que se desplaza, unas `Tabs` dentro de una `Card`) va por dentro, solo
+con `--ig-secondary`. Una sombra tuya no lo borra: el tono de fuera es también un contorno.
+
+## Lo que pide cada persona
+
+- **Menos movimiento** (`prefers-reduced-motion`): `base.css` deja las animaciones y las transiciones sin duración, también las
+  tuyas.
+- **Más contraste** (`prefers-contrast: more`): botones, campos, tarjetas, avisos, toasts, diálogos, menús e interruptores
+  llevan un borde de 2 px del color del texto, salvo los que dicen algo con él: el rojo o el verde de un campo y el color de una
+  variante no cambian. El foco pasa a 3 px, las sombras a una línea, `Badge` y `Tooltip` ganan un borde, y los botones `link` se
+  subrayan. Los enlaces de la página, con `reset.css`.
+- **Alto contraste de Windows** (`forced-colors: active`): los colores son los del sistema. El foco y lo elegido van en
+  `Highlight`; `GrayText` queda para lo deshabilitado y los textos de ejemplo de los campos; y lo que se distinguía por el relleno
+  o la sombra (insignias, tooltips, avatares, diálogos, barras) lleva borde.
+
+## Si cambias un color
+
+Con los [dos tonos de la paleta](?path=/docs/fundamentos-design-tokens--docs), el texto que va encima se sigue leyendo. Un color de
+texto, de fondo o de borde se cambia en los dos temas:
 
 ```css
-:root {
-  /* Forzar texto muted más oscuro = mejor contraste sobre bg-muted. */
-  --ig-text-muted: #4a4452;       /* light theme */
-}
-
-[data-theme="dark"] {
-  --ig-text-muted: #9aafaf;       /* dark theme */
+:root,
+[data-theme] {
+  --ig-text-muted: light-dark(#4a4452, #9aafaf); /* tema claro, tema oscuro */
 }
 ```
 
-Mantén siempre el ratio 4.5:1 mínimo (mide con
-[contrast-ratio.com](https://contrast-ratio.com) o las DevTools de Chrome).
+Mide después: 4,5:1 para el texto, 3:1 para los controles y las líneas, y 9:1 entre `--ig-bg-base` y `--ig-secondary`, que son los dos
+tonos del foco. Las herramientas de cualquier navegador lo dicen al elegir un color.
+
+## Cómo se comprueba
+
+En cada cambio, y en los dos temas:
+
+- axe mira todas las historias de estas páginas, con sus textos ya pintados;
+- las pruebas con teclado y puntero de verdad (`npm run test:trusted`) recorren esas mismas historias y miden lo que axe no mira: el
+  foco, los controles, las líneas, lo deshabilitado, más contraste y colores forzados;
+- `npm run test:contrast` mide la paleta y los pares de las hojas de estilos.
+
+Con lectores de pantalla no hay pruebas automáticas, y con Firefox y Safari tampoco.

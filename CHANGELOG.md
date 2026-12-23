@@ -405,6 +405,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **El README, escrito de nuevo**: solo lo que hace falta para usar la librería. Es también la
   portada de igoded.es, y la página de npm lleva allí. Lo de cambiar la librería está en
   `CONTRIBUTING.md`.
+- **Las páginas de colores, contraste, espaciado y variantes de igoded.es, escritas de nuevo.**
+  Dicen qué variables son estables, y sus recetas y sus cifras las comprueba un test.
 
 ### Corregido
 
