@@ -26,9 +26,9 @@ SI SE CONTRADICEN GANA LA MÁS CONCRETA, la que decide menos cosas, estén escri
 que estén: `ig-p-4 ig-px-8 ig-ps-0`, `ig-container ig-max-w-sm`, `ig-size-8 ig-w-full`. Por eso
 el orden de esta hoja importa: una clase nueva va detrás de las que deciden lo mismo y más.
 
-LADOS: `s` y `e` son donde empieza y donde acaba el texto: en español, izquierda y derecha; con
-`dir="rtl"`, al revés. `ig-mi-*` e `ig-pi-*` son los dos a la vez, e `ig-mblock-*` e
-`ig-pblock-*`, arriba y abajo.
+LADOS: `t`, `r`, `b` y `l` son arriba, derecha, abajo e izquierda. `s` y `e`, donde empieza y
+donde acaba el texto: en español, izquierda y derecha; con `dir="rtl"`, al revés. `x` e `y`, los
+dos lados a la vez: los de la línea, o arriba y abajo.
 
 PREFIJO `ig-`: para no chocar con Tailwind, Bootstrap u otros.
 
@@ -560,7 +560,7 @@ SOPORTE: Chrome 117+, Firefox 71+, Safari 16+
 
 CÓMO USAR:
 <div class="ig-grid ig-grid-cols-3 ig-gap-4">
-  <div class="ig-col-span-2 ig-grid ig-subgrid-cols ig-gap-4">
+  <div class="ig-col-span-2 ig-grid ig-grid-cols-subgrid ig-gap-4">
     <!-- Estos hijos se alinean con las columnas del padre -->
     <div>Alineado con col 1</div>
     <div>Alineado con col 2</div>
@@ -571,8 +571,8 @@ CÓMO USAR:
   grid-template-columns: subgrid;
   grid-template-rows: subgrid;
 }
-.ig-subgrid-cols { grid-template-columns: subgrid; }
-.ig-subgrid-rows { grid-template-rows: subgrid; }
+.ig-grid-cols-subgrid { grid-template-columns: subgrid; }
+.ig-grid-rows-subgrid { grid-template-rows: subgrid; }
 
 /* Grid Template Columns */
 .ig-grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
@@ -1137,7 +1137,6 @@ CLASES:
 - ig-pb-*: padding bottom (abajo)
 - ig-pl-*: padding left (izquierda)
 - ig-ps-*, ig-pe-*: donde empieza y donde acaba el texto
-- ig-pi-*, ig-pblock-*: los dos lados de la línea, o arriba y abajo
 - ig-p-safe, ig-pt-safe…: lo que ocupa el notch (sección «SAFE AREA INSETS»)
 
 ESCALA: 0 a 24 (px, 0.5 a 3.5, y valores enteros).
@@ -1181,60 +1180,46 @@ CUÁNDO USAR: Siempre que necesites espacio dentro de un elemento.
 }
 
 /* Padding horizontal */
-.ig-px-0 { padding-left: 0; padding-right: 0; }
-.ig-px-1 { padding-left: var(--ig-space-1); padding-right: var(--ig-space-1); }
-.ig-px-2 { padding-left: var(--ig-space-2); padding-right: var(--ig-space-2); }
-.ig-px-3 { padding-left: var(--ig-space-3); padding-right: var(--ig-space-3); }
-.ig-px-4 { padding-left: var(--ig-space-4); padding-right: var(--ig-space-4); }
-.ig-px-5 { padding-left: var(--ig-space-5); padding-right: var(--ig-space-5); }
-.ig-px-6 { padding-left: var(--ig-space-6); padding-right: var(--ig-space-6); }
-.ig-px-7 { padding-left: var(--ig-space-7); padding-right: var(--ig-space-7); }
-.ig-px-8 { padding-left: var(--ig-space-8); padding-right: var(--ig-space-8); }
-.ig-px-9 { padding-left: var(--ig-space-9); padding-right: var(--ig-space-9); }
-.ig-px-10 { padding-left: var(--ig-space-10); padding-right: var(--ig-space-10); }
-.ig-px-11 { padding-left: var(--ig-space-11); padding-right: var(--ig-space-11); }
-.ig-px-12 { padding-left: var(--ig-space-12); padding-right: var(--ig-space-12); }
-.ig-px-14 { padding-left: var(--ig-space-14); padding-right: var(--ig-space-14); }
-.ig-px-16 { padding-left: var(--ig-space-16); padding-right: var(--ig-space-16); }
-.ig-px-20 { padding-left: var(--ig-space-20); padding-right: var(--ig-space-20); }
-.ig-px-24 { padding-left: var(--ig-space-24); padding-right: var(--ig-space-24); }
-.ig-pi-0 { padding-inline: 0; }
-.ig-pi-1 { padding-inline: var(--ig-space-1); }
-.ig-pi-2 { padding-inline: var(--ig-space-2); }
-.ig-pi-3 { padding-inline: var(--ig-space-3); }
-.ig-pi-4 { padding-inline: var(--ig-space-4); }
-.ig-pi-6 { padding-inline: var(--ig-space-6); }
-.ig-pi-8 { padding-inline: var(--ig-space-8); }
+.ig-px-0 { padding-inline: 0; }
+.ig-px-1 { padding-inline: var(--ig-space-1); }
+.ig-px-2 { padding-inline: var(--ig-space-2); }
+.ig-px-3 { padding-inline: var(--ig-space-3); }
+.ig-px-4 { padding-inline: var(--ig-space-4); }
+.ig-px-5 { padding-inline: var(--ig-space-5); }
+.ig-px-6 { padding-inline: var(--ig-space-6); }
+.ig-px-7 { padding-inline: var(--ig-space-7); }
+.ig-px-8 { padding-inline: var(--ig-space-8); }
+.ig-px-9 { padding-inline: var(--ig-space-9); }
+.ig-px-10 { padding-inline: var(--ig-space-10); }
+.ig-px-11 { padding-inline: var(--ig-space-11); }
+.ig-px-12 { padding-inline: var(--ig-space-12); }
+.ig-px-14 { padding-inline: var(--ig-space-14); }
+.ig-px-16 { padding-inline: var(--ig-space-16); }
+.ig-px-20 { padding-inline: var(--ig-space-20); }
+.ig-px-24 { padding-inline: var(--ig-space-24); }
 .ig-px-safe {
   padding-left: env(safe-area-inset-left, 0);
   padding-right: env(safe-area-inset-right, 0);
 }
 
 /* Padding vertical */
-.ig-py-0 { padding-top: 0; padding-bottom: 0; }
-.ig-py-1 { padding-top: var(--ig-space-1); padding-bottom: var(--ig-space-1); }
-.ig-py-2 { padding-top: var(--ig-space-2); padding-bottom: var(--ig-space-2); }
-.ig-py-3 { padding-top: var(--ig-space-3); padding-bottom: var(--ig-space-3); }
-.ig-py-4 { padding-top: var(--ig-space-4); padding-bottom: var(--ig-space-4); }
-.ig-py-5 { padding-top: var(--ig-space-5); padding-bottom: var(--ig-space-5); }
-.ig-py-6 { padding-top: var(--ig-space-6); padding-bottom: var(--ig-space-6); }
-.ig-py-7 { padding-top: var(--ig-space-7); padding-bottom: var(--ig-space-7); }
-.ig-py-8 { padding-top: var(--ig-space-8); padding-bottom: var(--ig-space-8); }
-.ig-py-9 { padding-top: var(--ig-space-9); padding-bottom: var(--ig-space-9); }
-.ig-py-10 { padding-top: var(--ig-space-10); padding-bottom: var(--ig-space-10); }
-.ig-py-11 { padding-top: var(--ig-space-11); padding-bottom: var(--ig-space-11); }
-.ig-py-12 { padding-top: var(--ig-space-12); padding-bottom: var(--ig-space-12); }
-.ig-py-14 { padding-top: var(--ig-space-14); padding-bottom: var(--ig-space-14); }
-.ig-py-16 { padding-top: var(--ig-space-16); padding-bottom: var(--ig-space-16); }
-.ig-py-20 { padding-top: var(--ig-space-20); padding-bottom: var(--ig-space-20); }
-.ig-py-24 { padding-top: var(--ig-space-24); padding-bottom: var(--ig-space-24); }
-.ig-pblock-0 { padding-block: 0; }
-.ig-pblock-1 { padding-block: var(--ig-space-1); }
-.ig-pblock-2 { padding-block: var(--ig-space-2); }
-.ig-pblock-3 { padding-block: var(--ig-space-3); }
-.ig-pblock-4 { padding-block: var(--ig-space-4); }
-.ig-pblock-6 { padding-block: var(--ig-space-6); }
-.ig-pblock-8 { padding-block: var(--ig-space-8); }
+.ig-py-0 { padding-block: 0; }
+.ig-py-1 { padding-block: var(--ig-space-1); }
+.ig-py-2 { padding-block: var(--ig-space-2); }
+.ig-py-3 { padding-block: var(--ig-space-3); }
+.ig-py-4 { padding-block: var(--ig-space-4); }
+.ig-py-5 { padding-block: var(--ig-space-5); }
+.ig-py-6 { padding-block: var(--ig-space-6); }
+.ig-py-7 { padding-block: var(--ig-space-7); }
+.ig-py-8 { padding-block: var(--ig-space-8); }
+.ig-py-9 { padding-block: var(--ig-space-9); }
+.ig-py-10 { padding-block: var(--ig-space-10); }
+.ig-py-11 { padding-block: var(--ig-space-11); }
+.ig-py-12 { padding-block: var(--ig-space-12); }
+.ig-py-14 { padding-block: var(--ig-space-14); }
+.ig-py-16 { padding-block: var(--ig-space-16); }
+.ig-py-20 { padding-block: var(--ig-space-20); }
+.ig-py-24 { padding-block: var(--ig-space-24); }
 .ig-py-safe {
   padding-top: env(safe-area-inset-top, 0);
   padding-bottom: env(safe-area-inset-bottom, 0);
@@ -1324,7 +1309,6 @@ CLASES:
 - ig-my-*: margin vertical
 - ig-mt-*, ig-mr-*, ig-mb-*, ig-ml-*: margin individual
 - ig-ms-*, ig-me-*: donde empieza y donde acaba el texto
-- ig-mi-*, ig-mblock-*: los dos lados de la línea, o arriba y abajo
 - ig-mt-safe, ig-mx-safe…: lo que ocupa el notch (sección «SAFE AREA INSETS»)
 - ig-m-auto, ig-mx-auto: centrar horizontalmente
 
@@ -1368,64 +1352,48 @@ CUÁNDO USAR:
 .ig-m-auto { margin: auto; }
 
 /* Margin horizontal */
-.ig-mx-0 { margin-left: 0; margin-right: 0; }
-.ig-mx-1 { margin-left: var(--ig-space-1); margin-right: var(--ig-space-1); }
-.ig-mx-2 { margin-left: var(--ig-space-2); margin-right: var(--ig-space-2); }
-.ig-mx-3 { margin-left: var(--ig-space-3); margin-right: var(--ig-space-3); }
-.ig-mx-4 { margin-left: var(--ig-space-4); margin-right: var(--ig-space-4); }
-.ig-mx-5 { margin-left: var(--ig-space-5); margin-right: var(--ig-space-5); }
-.ig-mx-6 { margin-left: var(--ig-space-6); margin-right: var(--ig-space-6); }
-.ig-mx-7 { margin-left: var(--ig-space-7); margin-right: var(--ig-space-7); }
-.ig-mx-8 { margin-left: var(--ig-space-8); margin-right: var(--ig-space-8); }
-.ig-mx-9 { margin-left: var(--ig-space-9); margin-right: var(--ig-space-9); }
-.ig-mx-10 { margin-left: var(--ig-space-10); margin-right: var(--ig-space-10); }
-.ig-mx-11 { margin-left: var(--ig-space-11); margin-right: var(--ig-space-11); }
-.ig-mx-12 { margin-left: var(--ig-space-12); margin-right: var(--ig-space-12); }
-.ig-mx-14 { margin-left: var(--ig-space-14); margin-right: var(--ig-space-14); }
-.ig-mx-16 { margin-left: var(--ig-space-16); margin-right: var(--ig-space-16); }
-.ig-mx-20 { margin-left: var(--ig-space-20); margin-right: var(--ig-space-20); }
-.ig-mx-24 { margin-left: var(--ig-space-24); margin-right: var(--ig-space-24); }
-.ig-mx-auto { margin-left: auto; margin-right: auto; }
-.ig-mi-0 { margin-inline: 0; }
-.ig-mi-1 { margin-inline: var(--ig-space-1); }
-.ig-mi-2 { margin-inline: var(--ig-space-2); }
-.ig-mi-3 { margin-inline: var(--ig-space-3); }
-.ig-mi-4 { margin-inline: var(--ig-space-4); }
-.ig-mi-6 { margin-inline: var(--ig-space-6); }
-.ig-mi-8 { margin-inline: var(--ig-space-8); }
-.ig-mi-auto { margin-inline: auto; }
+.ig-mx-0 { margin-inline: 0; }
+.ig-mx-1 { margin-inline: var(--ig-space-1); }
+.ig-mx-2 { margin-inline: var(--ig-space-2); }
+.ig-mx-3 { margin-inline: var(--ig-space-3); }
+.ig-mx-4 { margin-inline: var(--ig-space-4); }
+.ig-mx-5 { margin-inline: var(--ig-space-5); }
+.ig-mx-6 { margin-inline: var(--ig-space-6); }
+.ig-mx-7 { margin-inline: var(--ig-space-7); }
+.ig-mx-8 { margin-inline: var(--ig-space-8); }
+.ig-mx-9 { margin-inline: var(--ig-space-9); }
+.ig-mx-10 { margin-inline: var(--ig-space-10); }
+.ig-mx-11 { margin-inline: var(--ig-space-11); }
+.ig-mx-12 { margin-inline: var(--ig-space-12); }
+.ig-mx-14 { margin-inline: var(--ig-space-14); }
+.ig-mx-16 { margin-inline: var(--ig-space-16); }
+.ig-mx-20 { margin-inline: var(--ig-space-20); }
+.ig-mx-24 { margin-inline: var(--ig-space-24); }
+.ig-mx-auto { margin-inline: auto; }
 .ig-mx-safe {
   margin-left: env(safe-area-inset-left, 0);
   margin-right: env(safe-area-inset-right, 0);
 }
 
 /* Margin vertical */
-.ig-my-0 { margin-top: 0; margin-bottom: 0; }
-.ig-my-1 { margin-top: var(--ig-space-1); margin-bottom: var(--ig-space-1); }
-.ig-my-2 { margin-top: var(--ig-space-2); margin-bottom: var(--ig-space-2); }
-.ig-my-3 { margin-top: var(--ig-space-3); margin-bottom: var(--ig-space-3); }
-.ig-my-4 { margin-top: var(--ig-space-4); margin-bottom: var(--ig-space-4); }
-.ig-my-5 { margin-top: var(--ig-space-5); margin-bottom: var(--ig-space-5); }
-.ig-my-6 { margin-top: var(--ig-space-6); margin-bottom: var(--ig-space-6); }
-.ig-my-7 { margin-top: var(--ig-space-7); margin-bottom: var(--ig-space-7); }
-.ig-my-8 { margin-top: var(--ig-space-8); margin-bottom: var(--ig-space-8); }
-.ig-my-9 { margin-top: var(--ig-space-9); margin-bottom: var(--ig-space-9); }
-.ig-my-10 { margin-top: var(--ig-space-10); margin-bottom: var(--ig-space-10); }
-.ig-my-11 { margin-top: var(--ig-space-11); margin-bottom: var(--ig-space-11); }
-.ig-my-12 { margin-top: var(--ig-space-12); margin-bottom: var(--ig-space-12); }
-.ig-my-14 { margin-top: var(--ig-space-14); margin-bottom: var(--ig-space-14); }
-.ig-my-16 { margin-top: var(--ig-space-16); margin-bottom: var(--ig-space-16); }
-.ig-my-20 { margin-top: var(--ig-space-20); margin-bottom: var(--ig-space-20); }
-.ig-my-24 { margin-top: var(--ig-space-24); margin-bottom: var(--ig-space-24); }
-.ig-my-auto { margin-top: auto; margin-bottom: auto; }
-.ig-mblock-0 { margin-block: 0; }
-.ig-mblock-1 { margin-block: var(--ig-space-1); }
-.ig-mblock-2 { margin-block: var(--ig-space-2); }
-.ig-mblock-3 { margin-block: var(--ig-space-3); }
-.ig-mblock-4 { margin-block: var(--ig-space-4); }
-.ig-mblock-6 { margin-block: var(--ig-space-6); }
-.ig-mblock-8 { margin-block: var(--ig-space-8); }
-.ig-mblock-auto { margin-block: auto; }
+.ig-my-0 { margin-block: 0; }
+.ig-my-1 { margin-block: var(--ig-space-1); }
+.ig-my-2 { margin-block: var(--ig-space-2); }
+.ig-my-3 { margin-block: var(--ig-space-3); }
+.ig-my-4 { margin-block: var(--ig-space-4); }
+.ig-my-5 { margin-block: var(--ig-space-5); }
+.ig-my-6 { margin-block: var(--ig-space-6); }
+.ig-my-7 { margin-block: var(--ig-space-7); }
+.ig-my-8 { margin-block: var(--ig-space-8); }
+.ig-my-9 { margin-block: var(--ig-space-9); }
+.ig-my-10 { margin-block: var(--ig-space-10); }
+.ig-my-11 { margin-block: var(--ig-space-11); }
+.ig-my-12 { margin-block: var(--ig-space-12); }
+.ig-my-14 { margin-block: var(--ig-space-14); }
+.ig-my-16 { margin-block: var(--ig-space-16); }
+.ig-my-20 { margin-block: var(--ig-space-20); }
+.ig-my-24 { margin-block: var(--ig-space-24); }
+.ig-my-auto { margin-block: auto; }
 .ig-my-safe {
   margin-top: env(safe-area-inset-top, 0);
   margin-bottom: env(safe-area-inset-bottom, 0);
@@ -1689,8 +1657,6 @@ CUÁNDO USAR:
 .ig-w-min { width: min-content; }
 .ig-w-max { width: max-content; }
 .ig-w-fit { width: fit-content; }
-.ig-inline-size-full { inline-size: 100%; }
-.ig-inline-size-auto { inline-size: auto; }
 
 
 /*
@@ -1786,8 +1752,6 @@ CUÁNDO USAR:
 .ig-h-min { height: min-content; }
 .ig-h-max { height: max-content; }
 .ig-h-fit { height: fit-content; }
-.ig-block-size-full { block-size: 100%; }
-.ig-block-size-auto { block-size: auto; }
 
 
 /*
@@ -1833,7 +1797,6 @@ CUÁNDO USAR:
 .ig-min-w-min { min-width: min-content; }
 .ig-min-w-max { min-width: max-content; }
 .ig-min-w-fit { min-width: fit-content; }
-.ig-min-inline-size-0 { min-inline-size: 0; }
 
 /* Max Width */
 .ig-max-w-none { max-width: none; }
@@ -1859,7 +1822,6 @@ CUÁNDO USAR:
 .ig-max-w-screen-lg { max-width: var(--ig-screen-lg); }
 .ig-max-w-screen-xl { max-width: var(--ig-screen-xl); }
 .ig-max-w-screen-2xl { max-width: var(--ig-screen-2xl); }
-.ig-max-inline-size-full { max-inline-size: 100%; }
 
 /* Min Height */
 .ig-min-h-0 { min-height: 0; }
@@ -1868,7 +1830,6 @@ CUÁNDO USAR:
 .ig-min-h-min { min-height: min-content; }
 .ig-min-h-max { min-height: max-content; }
 .ig-min-h-fit { min-height: fit-content; }
-.ig-min-block-size-0 { min-block-size: 0; }
 
 /* Max Height */
 .ig-max-h-none { max-height: none; }
@@ -1895,7 +1856,6 @@ CUÁNDO USAR:
 .ig-max-h-96 { max-height: var(--ig-space-96); }
 .ig-max-h-full { max-height: 100%; }
 .ig-max-h-screen { max-height: 100dvh; }
-.ig-max-block-size-full { max-block-size: 100%; }
 
 
 /*
@@ -2092,11 +2052,11 @@ se parte entre líneas (inline) o entre páginas (block).
 Útil para: spans con background que se parten en varias líneas,
 para que cada línea tenga su propio padding/border-radius.
 */
-.ig-decoration-slice {
+.ig-box-decoration-slice {
   box-decoration-break: slice;
   -webkit-box-decoration-break: slice;
 }
-.ig-decoration-clone {
+.ig-box-decoration-clone {
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
@@ -2248,8 +2208,8 @@ usa ig-break-inside-avoid en ese elemento.
 .ig-columns-lg { columns: 32rem; }  /* ~512px */
 
 /* Column span (elemento que ocupa todas las columnas) */
-.ig-col-span-all { column-span: all; }
-.ig-col-span-none { column-span: none; }
+.ig-column-span-all { column-span: all; }
+.ig-column-span-none { column-span: none; }
 
 /* Column fill (cómo se distribuye el contenido) */
 .ig-column-fill-auto { column-fill: auto; }
@@ -2845,12 +2805,12 @@ CÓMO USAR:
 .ig-border-none { border-style: none; }
 
 /* Dos lados */
-.ig-border-x { border-left-width: 1px; border-right-width: 1px; border-left-style: var(--ig-border-style, solid); border-right-style: var(--ig-border-style, solid); }
-.ig-border-x-2 { border-left-width: 2px; border-right-width: 2px; border-left-style: var(--ig-border-style, solid); border-right-style: var(--ig-border-style, solid); }
-.ig-border-x-0 { border-left-width: 0; border-right-width: 0; }
-.ig-border-y { border-top-width: 1px; border-bottom-width: 1px; border-top-style: var(--ig-border-style, solid); border-bottom-style: var(--ig-border-style, solid); }
-.ig-border-y-2 { border-top-width: 2px; border-bottom-width: 2px; border-top-style: var(--ig-border-style, solid); border-bottom-style: var(--ig-border-style, solid); }
-.ig-border-y-0 { border-top-width: 0; border-bottom-width: 0; }
+.ig-border-x { border-inline-width: 1px; border-inline-style: var(--ig-border-style, solid); }
+.ig-border-x-2 { border-inline-width: 2px; border-inline-style: var(--ig-border-style, solid); }
+.ig-border-x-0 { border-inline-width: 0; }
+.ig-border-y { border-block-width: 1px; border-block-style: var(--ig-border-style, solid); }
+.ig-border-y-2 { border-block-width: 2px; border-block-style: var(--ig-border-style, solid); }
+.ig-border-y-0 { border-block-width: 0; }
 
 /* Uno */
 .ig-border-t { border-top-width: 1px; border-top-style: var(--ig-border-style, solid); }
@@ -3312,30 +3272,26 @@ CUÁNDO USAR:
 .ig-inset-auto { inset: auto; }
 
 /* Inset X (left + right) */
-.ig-inset-x-0 { left: 0; right: 0; }
-.ig-inset-x-1 { left: var(--ig-space-1); right: var(--ig-space-1); }
-.ig-inset-x-2 { left: var(--ig-space-2); right: var(--ig-space-2); }
-.ig-inset-x-3 { left: var(--ig-space-3); right: var(--ig-space-3); }
-.ig-inset-x-4 { left: var(--ig-space-4); right: var(--ig-space-4); }
-.ig-inset-x-5 { left: var(--ig-space-5); right: var(--ig-space-5); }
-.ig-inset-x-6 { left: var(--ig-space-6); right: var(--ig-space-6); }
-.ig-inset-x-8 { left: var(--ig-space-8); right: var(--ig-space-8); }
-.ig-inset-x-auto { left: auto; right: auto; }
-.ig-inset-inline-0 { inset-inline: 0; }
-.ig-inset-inline-auto { inset-inline: auto; }
+.ig-inset-x-0 { inset-inline: 0; }
+.ig-inset-x-1 { inset-inline: var(--ig-space-1); }
+.ig-inset-x-2 { inset-inline: var(--ig-space-2); }
+.ig-inset-x-3 { inset-inline: var(--ig-space-3); }
+.ig-inset-x-4 { inset-inline: var(--ig-space-4); }
+.ig-inset-x-5 { inset-inline: var(--ig-space-5); }
+.ig-inset-x-6 { inset-inline: var(--ig-space-6); }
+.ig-inset-x-8 { inset-inline: var(--ig-space-8); }
+.ig-inset-x-auto { inset-inline: auto; }
 
 /* Inset Y (top + bottom) */
-.ig-inset-y-0 { top: 0; bottom: 0; }
-.ig-inset-y-1 { top: var(--ig-space-1); bottom: var(--ig-space-1); }
-.ig-inset-y-2 { top: var(--ig-space-2); bottom: var(--ig-space-2); }
-.ig-inset-y-3 { top: var(--ig-space-3); bottom: var(--ig-space-3); }
-.ig-inset-y-4 { top: var(--ig-space-4); bottom: var(--ig-space-4); }
-.ig-inset-y-5 { top: var(--ig-space-5); bottom: var(--ig-space-5); }
-.ig-inset-y-6 { top: var(--ig-space-6); bottom: var(--ig-space-6); }
-.ig-inset-y-8 { top: var(--ig-space-8); bottom: var(--ig-space-8); }
-.ig-inset-y-auto { top: auto; bottom: auto; }
-.ig-inset-block-0 { inset-block: 0; }
-.ig-inset-block-auto { inset-block: auto; }
+.ig-inset-y-0 { inset-block: 0; }
+.ig-inset-y-1 { inset-block: var(--ig-space-1); }
+.ig-inset-y-2 { inset-block: var(--ig-space-2); }
+.ig-inset-y-3 { inset-block: var(--ig-space-3); }
+.ig-inset-y-4 { inset-block: var(--ig-space-4); }
+.ig-inset-y-5 { inset-block: var(--ig-space-5); }
+.ig-inset-y-6 { inset-block: var(--ig-space-6); }
+.ig-inset-y-8 { inset-block: var(--ig-space-8); }
+.ig-inset-y-auto { inset-block: auto; }
 
 /* Top */
 .ig-top-0 { top: 0; }
@@ -3443,10 +3399,10 @@ CUÁNDO USAR:
 .ig--left-2 { left: calc(var(--ig-space-unit) * -2); }
 
 /* Donde empieza y donde acaba el texto */
-.ig-start-0 { inset-inline-start: 0; }
-.ig-start-auto { inset-inline-start: auto; }
-.ig-end-0 { inset-inline-end: 0; }
-.ig-end-auto { inset-inline-end: auto; }
+.ig-inset-s-0 { inset-inline-start: 0; }
+.ig-inset-s-auto { inset-inline-start: auto; }
+.ig-inset-e-0 { inset-inline-end: 0; }
+.ig-inset-e-auto { inset-inline-end: auto; }
 
 
 /*
@@ -4069,7 +4025,7 @@ CONCEPTOS CLAVE:
 
 CÓMO HACER UNA FLIP CARD:
 <div class="ig-perspective-1000 ig-group">
-  <div class="ig-preserve-3d ig-transition-transform ig-duration-500 group-hover:ig-rotate-y-180 ig-relative">
+  <div class="ig-transform-3d ig-transition-transform ig-duration-500 group-hover:ig-rotate-y-180 ig-relative">
     <!-- Frente -->
     <div class="ig-backface-hidden ig-absolute ig-inset-0">
       Contenido frontal
@@ -4110,8 +4066,8 @@ NOTA: Para animaciones suaves, combina con ig-transition y ig-will-change-transf
 .ig-perspective-origin-right { perspective-origin: right; }
 
 /* Transform style */
-.ig-flat { transform-style: flat; }
-.ig-preserve-3d { transform-style: preserve-3d; }
+.ig-transform-flat { transform-style: flat; }
+.ig-transform-3d { transform-style: preserve-3d; }
 
 /* Backface visibility */
 .ig-backface-visible { backface-visibility: visible; }
@@ -5405,7 +5361,7 @@ IMPRESIÓN
 
 - ig-print-hidden: oculto solo al imprimir
 - ig-print-only: visible solo al imprimir
-- ig-break-before, ig-break-after: salto de página antes o después (`-left`, `-right`:
+- ig-break-before-page, ig-break-after-page: salto de página antes o después (`-left`, `-right`:
   hasta la siguiente página par o impar)
 - ig-break-before-avoid-page, ig-break-after-avoid-page, ig-break-inside-avoid-page: sin
   salto de página ahí. Las demás `ig-break-*` están con las columnas, porque valen también para las
@@ -5450,8 +5406,8 @@ Controla cómo responde el elemento al modo de alto contraste de Windows.
 - auto: el sistema puede modificar los colores
 - none: mantiene los colores originales (úsalo con cuidado, puede romper accesibilidad)
 */
-.ig-forced-colors-auto { forced-color-adjust: auto; }
-.ig-forced-colors-none { forced-color-adjust: none; }
+.ig-forced-color-adjust-auto { forced-color-adjust: auto; }
+.ig-forced-color-adjust-none { forced-color-adjust: none; }
 
 .ig-print-only { display: none; }
 
@@ -5459,11 +5415,11 @@ Controla cómo responde el elemento al modo de alto contraste de Windows.
   .ig-print-hidden { display: none !important; }
   .ig-print-only { display: block !important; }
 
-  .ig-break-before { break-before: page; }
+  .ig-break-before-page { break-before: page; }
   .ig-break-before-avoid-page { break-before: avoid-page; }
   .ig-break-before-left { break-before: left; }
   .ig-break-before-right { break-before: right; }
-  .ig-break-after { break-after: page; }
+  .ig-break-after-page { break-after: page; }
   .ig-break-after-avoid-page { break-after: avoid-page; }
   .ig-break-after-left { break-after: left; }
   .ig-break-after-right { break-after: right; }

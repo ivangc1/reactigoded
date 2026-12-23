@@ -193,6 +193,12 @@ it("`ig-space-x` e `ig-divide-x` separan por el lado en el que empieza el texto"
   expect([dos.marginLeft, dos.borderLeftWidth]).toEqual(["0px", "0px"]);
 });
 
+it("las de dos lados siguen al texto si va de arriba abajo", () => {
+  render(<div className="ig-px-4 ig-my-2 ig-border-x" style={{ writingMode: "vertical-rl" }}>Texto</div>);
+  const { padding, margin, borderWidth } = estilo(screen.getByText("Texto"));
+  expect(`${padding} / ${margin} / ${borderWidth}`).toBe("16px 0px / 0px 8px / 1px 0px");
+});
+
 it.each(["all", "colors", "opacity", "shadow", "transform"])("`ig-transition-%s` dura algo por sí sola", (que) => {
   render(<p className={`ig-transition-${que}`}>Texto</p>);
   expect(estilo(screen.getByText("Texto")).transitionDuration).toBe("0.15s");

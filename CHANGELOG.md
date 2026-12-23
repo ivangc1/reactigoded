@@ -68,23 +68,33 @@ las secciones que siguen.
 | --- | --- |
 | `ig-accordion-header` | `ig-accordion-trigger` |
 | `ig-avatar-rounded` | `ig-avatar-square` |
+| `ig-break-before`, `ig-break-after` | `ig-break-before-page`, `ig-break-after-page` |
 | `ig-breadcrumb-current` | `ig-breadcrumb-item ig-breadcrumb-item-active` |
 | `ig-btn-link` | `ig-btn-link-brand` (sola es del color del texto) |
 | `ig-caption-top`, `ig-caption-bottom` | `ig-table-caption ig-table-caption-top`, `…-bottom` |
 | `ig-card-{color}-filled` | `ig-card-soft-{color}` |
+| `ig-col-span-all`, `ig-col-span-none` | `ig-column-span-all`, `ig-column-span-none` |
+| `ig-decoration-slice`, `ig-decoration-clone` | `ig-box-decoration-slice`, `ig-box-decoration-clone` |
 | `ig-dialog-no-backdrop` | `ig-dialog-backdrop-none` |
 | `ig-error` | `ig-error-text` |
+| `ig-flat`, `ig-preserve-3d` | `ig-transform-flat`, `ig-transform-3d` |
 | `ig-focus:ring` con `ig-focus:outline-none` | `ig-focus-ring` |
 | `ig-font-sans`, `--ig-font-sans` | `ig-font-base`, `--ig-font-base` |
+| `ig-forced-colors-auto`, `ig-forced-colors-none` | `ig-forced-color-adjust-auto`, `ig-forced-color-adjust-none` |
 | `ig-helper` | `ig-helper-text` |
+| `ig-inline-size-full`, `ig-min-block-size-0`… | `ig-w-full`, `ig-min-h-0`… |
 | `ig-input-invalid`, `ig-input-valid` en un textarea | `ig-textarea-invalid`, `ig-textarea-valid` |
 | `ig-input-invalid`, `ig-input-valid` en un select | `ig-native-select-invalid`, `ig-native-select-valid` |
+| `ig-inset-inline-0`, `ig-inset-block-0`… | `ig-inset-x-0`, `ig-inset-y-0`… |
 | `ig-menu-item-active` | `ig-menu-item-checked` |
 | `ig-menu-separator` | `ig-menu-divider` |
 | `ig-navbar-menu-btn` | `ig-navbar-menu-button` |
 | `ig-pagination-active` | `ig-pagination-item-active` |
+| `ig-pi-4`, `ig-pblock-4`, `ig-mi-4`, `ig-mblock-4`… | `ig-px-4`, `ig-py-4`, `ig-mx-4`, `ig-my-4`… |
 | `ig-sidebar-section` | `ig-sidebar-label` |
 | `ig-star`, `ig-star-filled` | `ig-rating-star`, `ig-rating-star-filled` |
+| `ig-start-0`, `ig-end-0`… | `ig-inset-s-0`, `ig-inset-e-0`… |
+| `ig-subgrid-cols`, `ig-subgrid-rows` | `ig-grid-cols-subgrid`, `ig-grid-rows-subgrid` |
 | `ig-table-compact` | `ig-table-sm` |
 | `ig-table-scroll-region` | `ig-table-scroll-area` |
 | `ig-toast-top-right` y las otras cinco | `ig-toast-container-top-right`… |
@@ -447,6 +457,11 @@ las secciones que siguen.
   el otro, npm instalaría el paquete junto a un React 20 que nadie ha probado, sin avisar. Cuando
   salga, se prueba y se amplía. Los tipos de React (`@types/react`) van también, como opcionales,
   para que el paquete use los de tu aplicación y no los de otra del mismo repositorio.
+- **Un solo nombre para cada clase suelta.** Cuarenta y dos repetían a otra (`ig-pi-4`, a `ig-px-4`;
+  `ig-inline-size-full`, a `ig-w-full`), y otras no decían qué cambian: `ig-flat` es ahora
+  `ig-transform-flat`. Las parejas están en la tabla del principio. Las de dos lados (`ig-px-4`,
+  `ig-my-2`, `ig-inset-x-0`, `ig-border-y`…) se escriben con la propiedad lógica: en horizontal no
+  cambia nada, y en una escritura vertical siguen al texto.
 
 ### Corregido
 

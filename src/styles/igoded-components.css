@@ -5216,7 +5216,7 @@ de los componentes.
 QUÉ ES: Lo que cambia en los componentes al imprimir. El tema claro, también en una
 página oscura, lo ponen los tokens. Lo que es de la página, en `igoded-reset.css`.
 
-Las clases para mandar en la impresión (`ig-print-hidden`, `ig-break-before`…) están
+Las clases para mandar en la impresión (`ig-print-hidden`, `ig-break-before-page`…) están
 en `igoded-utilities.css`.
 */
 
