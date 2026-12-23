@@ -896,6 +896,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Una `Navbar` con `position="fixed"` podía quedar debajo de algo pegado con `--ig-z-sticky`.**
   Usa `--ig-z-fixed`.
 - **`<DialogContent aria-busy>` llega al diálogo.** Sin `loading`, se perdía.
+- **axe ya no da `aria-hidden-focus` con un `Menu` abierto** y los estilos puestos. Eran los topes
+  con los que Floating UI lleva el foco, no un fallo de tu página.
 
 ### Eliminado
 

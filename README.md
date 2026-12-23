@@ -308,8 +308,8 @@ solo trae módulos ES, y saltarse el CSS:
 jsdom y happy-dom solo imitan un navegador, y de un `Dialog` les falta casi todo: Escape no lo cierra, al abrirse el foco
 no entra y lo de detrás se puede pulsar. Eso se prueba en uno de verdad, con Playwright o con el modo navegador de Vitest.
 
-Con un `Menu` abierto, axe avisa de `aria-hidden-focus`. No es un fallo: son los topes con los que el foco pasa del botón
-al menú, y nadie se queda parado en ellos.
+Si pasas axe ahí, sin los estilos, da `aria-hidden-focus` con un `Menu` abierto. No es un fallo: son los topes con los que
+el foco pasa del botón al menú. Con los estilos puestos no lo da.
 
 En desarrollo y en las pruebas, si un componente no va a funcionar como lo has puesto (un `value` sin
 `onValueChange`, un campo sin nombre…), la consola lo dice con el prefijo `[reactigoded]`. En producción esos avisos

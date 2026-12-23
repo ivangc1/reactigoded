@@ -224,14 +224,6 @@ export const VariasOpciones: Story = {
 };
 
 export const Interaction: Story = {
-  parameters: {
-    a11y: {
-      // Los guardas de foco de Floating UI: axe los toma por controles escondidos.
-      config: {
-        rules: [{ id: "aria-hidden-focus", enabled: false }],
-      },
-    },
-  },
   render: (args) => (
     <div style={{ minHeight: 240 }}>
       <Menu {...args}>
@@ -320,12 +312,6 @@ export const HoverItemAndDanger: Story = {
         dark: { theme: "dark" },
       },
     },
-    a11y: {
-      // Los guardas de foco de Floating UI: axe los toma por controles escondidos.
-      config: {
-        rules: [{ id: "aria-hidden-focus", enabled: false }],
-      },
-    },
   },
   render: () => (
     <Menu defaultOpen>
@@ -359,12 +345,6 @@ export const AllStates: Story = {
       modes: {
         light: { theme: "light" },
         dark: { theme: "dark" },
-      },
-    },
-    a11y: {
-      // Los guardas de foco de Floating UI: axe los toma por controles escondidos.
-      config: {
-        rules: [{ id: "aria-hidden-focus", enabled: false }],
       },
     },
   },

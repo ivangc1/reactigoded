@@ -2758,6 +2758,14 @@ LOS ITEMS:
   display: inline-block;
 }
 
+/* Los topes con los que Floating UI lleva el foco del botón a la lista. Sin ancho ni
+   puntero, axe sabe lo que son; con ellos, los da por controles escondidos. */
+.ig-menu :where([data-floating-ui-focus-guard][aria-hidden]),
+:where([data-floating-ui-portal]:has(> .ig-menu-content) > [data-floating-ui-focus-guard][aria-hidden]) {
+  width: 0 !important;
+  pointer-events: none;
+}
+
 .ig-menu-content {
   /* Por encima de una cabecera fija, que es donde suele ir el botón. */
   z-index: var(--ig-z-popover);
