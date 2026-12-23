@@ -257,6 +257,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   `<Pagination prevLabel={<Flecha />} prevAriaLabel="Anterior" />` pasa a `<Pagination
   prevIcon={<Flecha />} />`.
 - `PaginationProps` no admite `children`, que se perdían sin aviso.
+- **Una sola variable para la letra del texto: `--ig-font-base`.** Salen `--ig-font-sans` y la clase
+  `ig-font-sans`, que eran lo mismo con otro nombre: al cambiar la primera, lo que llevaba la
+  segunda se quedaba en Saira.
 
 ### Corregido
 

@@ -1905,7 +1905,7 @@ QUÉ ES: Clases para controlar fuentes, tamaños, pesos y alineación de texto.
 
 FAMILIA DE FUENTE:
 - ig-font-heading: Electrolize (para títulos)
-- ig-font-sans/ig-font-base: Saira (para texto)
+- ig-font-base: Saira (para texto)
 - ig-font-mono: monoespaciada (para código)
 
 TAMAÑO:
@@ -1941,7 +1941,6 @@ CÓMO USAR:
 
 /* Familia de fuente */
 .ig-font-heading { font-family: var(--ig-font-heading); }
-.ig-font-sans { font-family: var(--ig-font-sans); }
 .ig-font-base { font-family: var(--ig-font-base); }
 .ig-font-mono { font-family: var(--ig-font-mono); }
 
