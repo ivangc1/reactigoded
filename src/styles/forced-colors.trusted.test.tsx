@@ -18,15 +18,18 @@ import { Divider } from "@/components/Divider";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/floating/Menu";
 import { Tooltip } from "@/components/floating/Tooltip";
 import { HelperText, Input } from "@/components/Input";
+import { NativeSelect } from "@/components/NativeSelect";
 import { Navbar, NavbarLink, NavbarNav } from "@/components/Navbar";
 import { Pagination } from "@/components/Pagination";
 import { Progress } from "@/components/Progress";
 import { Radio } from "@/components/Radio";
+import { Rating } from "@/components/Rating";
 import { Sidebar, SidebarItem, SidebarNav } from "@/components/Sidebar";
 import { Slider } from "@/components/Slider";
 import { Step, Stepper } from "@/components/Stepper";
 import { Switch } from "@/components/Switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/Tabs";
+import { Textarea } from "@/components/Textarea";
 import { Timeline, TimelineItem } from "@/components/Timeline";
 import { Toast } from "@/components/Toast";
 import { apilar, contraste, contrasteDelTexto, contrasteDentro, delSistema, fondo } from "@/test/colores";
@@ -151,6 +154,38 @@ it.each(["dark", "light"])("paleta %s: se leen los textos y se distinguen los es
     const { borderTopColor, borderTopStyle } = getComputedStyle(el);
     expect.soft([borderTopStyle, borderTopColor], el.className).toEqual(["solid", delSistema("CanvasText")]);
   }
+});
+
+it("un campo con error lleva una línea más, y con el foco solo su anillo", async () => {
+  await emular("active", "light");
+  const campos = (conError?: true) => (
+    <>
+      <style>{"* { transition: none !important }"}</style>
+      <Input aria-label="Nombre" aria-invalid={conError} />
+      <Textarea aria-label="Notas" aria-invalid={conError} />
+      <NativeSelect aria-label="País" aria-invalid={conError} />
+      <Checkbox aria-label="Acepto" aria-invalid={conError} />
+      <Switch aria-label="Avisos" aria-invalid={conError} />
+      <div role="radiogroup" aria-label="Plan" aria-invalid={conError}>
+        <Radio aria-label="Gratis" />
+      </div>
+      <Rating aria-label="Nota" aria-invalid={conError} />
+    </>
+  );
+  const lineas = () =>
+    [
+      ...document.querySelectorAll(
+        ".ig-input, .ig-textarea, .ig-native-select, .ig-checkbox-mark, .ig-switch-track, .ig-radio-mark, .ig-rating",
+      ),
+    ].map((el) => getComputedStyle(el).outlineStyle);
+  const { rerender } = render(campos());
+  expect(lineas()).toEqual(Array<string>(7).fill("none"));
+  rerender(campos(true));
+  expect(lineas()).toEqual(Array<string>(7).fill("solid"));
+
+  const nombre = screen.getByRole("textbox", { name: "Nombre" });
+  await userEvent.click(nombre);
+  expect(getComputedStyle(nombre).outlineWidth).toBe("3px");
 });
 
 it("los separadores se ven, también en una tarjeta de cristal o de color", async () => {

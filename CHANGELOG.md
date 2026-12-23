@@ -583,6 +583,8 @@ las secciones que siguen.
   - Un botón cargando se atenúa al 80 %, y el contenido de un diálogo cargando, al 70 %.
 - **La barra de `Breadcrumb` y la «×» de `Alert` se ven mejor.** Daban 1,9:1 y 3:1 en el peor caso.
   Ahora, 3,2:1 y 4,4:1.
+- **Con el alto contraste de Windows, un campo con error lleva una línea más.** Solo se distinguía
+  por el color del borde, y ahí todos son iguales. También las casillas, los radios y `Rating`.
 - **Con el alto contraste de Windows, el texto secundario ya no parece deshabilitado.** Las fechas,
   los textos de ayuda, los pasos pendientes, las migas y las «×» salían en el gris que Windows
   reserva para lo deshabilitado; ahora van en el color del texto, y ese gris queda para lo que lo

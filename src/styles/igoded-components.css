@@ -4762,10 +4762,11 @@ QUÉ ES: Lo que se pierde cuando el usuario impone su paleta. Con
 `forced-colors: active` el navegador cambia los colores por los del sistema,
 quita las sombras y pinta detrás de cada texto una placa del color del fondo.
 Los tokens (igoded-tokens.css) ya hablan en colores del sistema; aquí van el
-foco, lo seleccionado, el texto sobre un relleno y lo que se dibuja con un fondo.
+foco, los errores, lo seleccionado, el texto sobre un relleno y lo que se dibuja con
+un fondo.
 
-POR QUÉ AQUÍ: a igual especificidad gana la última regla. Este bloque estaba
-antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
+POR QUÉ AQUÍ: a igual especificidad gana la última regla, y estas van detrás de las
+de los componentes.
 
 `src/styles/forced-colors.trusted.test.tsx` lo comprueba en Chromium.
 */
@@ -4783,6 +4784,23 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
   .ig-switch input:focus-visible + .ig-switch-track {
     outline: 3px solid Highlight;
     outline-offset: 1px;
+  }
+
+  /* Un error se ve por el color del borde, y aquí todos son iguales: lleva una línea
+     más. El foco usa la misma propiedad, y tiene que ganar. */
+  .ig-input:is(.ig-input-invalid, [aria-invalid="true"]):not(:focus),
+  .ig-textarea:is(.ig-textarea-invalid, [aria-invalid="true"]):not(:focus),
+  .ig-native-select:is(.ig-native-select-invalid, [aria-invalid="true"]):not(:focus) {
+    outline: 1px solid;
+    outline-offset: -4px;
+  }
+
+  .ig-checkbox input[aria-invalid="true"]:not(:disabled, :focus-visible) + .ig-checkbox-mark,
+  [role="radiogroup"][aria-invalid="true"] .ig-radio input:not(:disabled, :focus-visible) + .ig-radio-mark,
+  .ig-switch input[aria-invalid="true"]:not(:disabled, :focus-visible) + .ig-switch-track,
+  .ig-rating[aria-invalid="true"] {
+    outline: 1px solid;
+    outline-offset: 2px;
   }
 
   /* Lo elegido o actual, con la pareja que el sistema usa para eso. Sin
