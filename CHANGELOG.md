@@ -384,6 +384,11 @@ versionado [SemVer](https://semver.org/lang/es/).
   texto, como hasta ahora. Cambia `current` por `active`.
 - **Un `BreadcrumbItem` sin `href` es un `<span>`** y no un `<a>` que no lleva a ningún sitio.
 - **`SidebarItem` se puede pintar en un Server Component** y ya no exige estar dentro de `Sidebar`.
+- **`NavbarMenuButton` usa `aria-expanded` y `aria-controls`** en lugar de `expanded` y
+  `controlsId`: `<NavbarMenuButton aria-expanded={open} aria-controls="menu" />`. Dentro de un
+  `DialogTrigger` o un `MenuTrigger` con `asChild` no hay que poner ninguno.
+- **`NavbarMenuButton` se llama «Menú»**, no «Abrir menú», que con el menú abierto decía lo
+  contrario.
 
 ### Corregido
 
@@ -861,6 +866,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   HTML, pon `ig-sidebar-text` en el título de `ig-sidebar-header` para que se esconda.
 - **Con la letra del navegador al 200 %, los enlaces y los botones de la `Navbar` se salían de
   ella.** Ahora la barra crece; con la letra normal mide lo mismo, `--ig-navbar-h`.
+- **En una pantalla pequeña no se podía llegar a los enlaces de la `Navbar`.** `NavbarMenuButton`
+  los saca bajo la barra mientras lleve `aria-expanded={true}`; ponlo justo delante de `NavbarNav`.
+  Una `Navbar` sin ese botón ya no los esconde.
 
 ### Eliminado
 

@@ -1,20 +1,28 @@
+import { useState } from "react";
 import { afterEach, expect, it } from "vitest";
+import { page, userEvent } from "vitest/browser";
 import { render, screen } from "@testing-library/react";
 import { Button } from "@/components/Button";
-import { Navbar, NavbarActions, NavbarLink, NavbarLogo, NavbarNav } from "./index";
+import { Dialog, DialogContent, DialogHeader, DialogTrigger } from "@/components/Dialog";
+import { Navbar, NavbarActions, NavbarLink, NavbarLogo, NavbarMenuButton, NavbarNav } from "./index";
 
-afterEach(() => {
+afterEach(async () => {
   document.documentElement.style.fontSize = "";
+  await page.viewport(1280, 800);
 });
+
+const enlaces = ["Inicio", "Productos", "Precios", "Contacto"].map((texto) => (
+  <NavbarLink key={texto} href={`#${texto}`}>
+    {texto}
+  </NavbarLink>
+));
 
 it("con la letra al 200 % la barra crece y nada se sale de ella", () => {
   render(
     <Navbar>
       <style>{"* { transition: none !important }"}</style>
       <NavbarLogo href="#inicio">Acme</NavbarLogo>
-      <NavbarNav>
-        <NavbarLink href="#precios">Precios</NavbarLink>
-      </NavbarNav>
+      <NavbarNav>{enlaces}</NavbarNav>
       <NavbarActions>
         <Button>Entrar</Button>
       </NavbarActions>
@@ -30,4 +38,75 @@ it("con la letra al 200 % la barra crece y nada se sale de ella", () => {
     expect(top).toBeGreaterThanOrEqual(caja.top);
     expect(bottom).toBeLessThanOrEqual(caja.bottom);
   }
+});
+
+function ConMenu({ position }: { position?: "sticky" | "fixed" | undefined }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Navbar position={position}>
+      <NavbarLogo href="#inicio">Acme</NavbarLogo>
+      <NavbarMenuButton aria-expanded={open} aria-controls="menu" onClick={() => { setOpen(!open); }} />
+      <NavbarNav id="menu">{enlaces}</NavbarNav>
+    </Navbar>
+  );
+}
+
+it.each([undefined, "sticky", "fixed"] as const)(
+  "en una pantalla pequeña (%s), el botón saca los enlaces bajo la barra y los guarda",
+  async (position) => {
+    await page.viewport(375, 640);
+    render(<ConMenu position={position} />);
+    const boton = screen.getByRole("button", { name: "Menú", expanded: false });
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+
+    await userEvent.click(boton);
+    const nav = screen.getByRole("navigation", { name: "Principal" }).getBoundingClientRect();
+    const barra = screen.getByRole("banner").getBoundingClientRect();
+    expect(nav.top).toBeCloseTo(barra.bottom, -1);
+    expect(nav.width).toBe(barra.width);
+    await userEvent.keyboard("{Tab}");
+    expect(screen.getByRole("link", { name: "Inicio" })).toHaveFocus();
+
+    await userEvent.click(boton);
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+  },
+);
+
+it("sin botón de menú los enlaces siguen a la vista, y a 320 px nada se sale", async () => {
+  await page.viewport(320, 640);
+  render(
+    <Navbar>
+      <NavbarLogo href="#inicio">Acme</NavbarLogo>
+      <NavbarNav>{enlaces}</NavbarNav>
+      <NavbarActions>
+        <Button>Entrar</Button>
+        <Button>Crear una cuenta</Button>
+      </NavbarActions>
+    </Navbar>,
+  );
+  expect(screen.getAllByRole("link")).toHaveLength(5);
+  const { scrollWidth, clientWidth } = screen.getByRole("banner");
+  expect(scrollWidth).toBe(clientWidth);
+});
+
+it("dentro de un DialogTrigger dice si está abierto, y no saca los enlaces de la barra", async () => {
+  await page.viewport(375, 640);
+  render(
+    <Navbar>
+      <Dialog>
+        <DialogTrigger asChild>
+          <NavbarMenuButton />
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>Secciones</DialogHeader>
+        </DialogContent>
+      </Dialog>
+      <NavbarNav>{enlaces}</NavbarNav>
+    </Navbar>,
+  );
+  const boton = screen.getByRole("button", { name: "Menú", expanded: false });
+  await userEvent.click(boton);
+  expect(boton).toHaveAttribute("aria-expanded", "true");
+  expect(boton).toHaveAttribute("aria-controls", screen.getByRole("dialog").id);
+  expect(document.querySelector(".ig-navbar-nav")).not.toBeVisible();
 });

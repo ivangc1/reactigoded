@@ -92,11 +92,16 @@ describe("Navbar", () => {
     expect(screen.getByTestId("a")).toHaveClass("ig-navbar-actions");
   });
 
-  it("NavbarMenuButton expone aria-expanded y aria-controls", () => {
-    render(<NavbarMenuButton expanded controlsId="menu" />);
-    const btn = screen.getByRole("button", { name: "Abrir menú" });
-    expect(btn).toHaveClass("ig-navbar-menu-button");
-    expect(btn).toHaveAttribute("aria-expanded", "true");
-    expect(btn).toHaveAttribute("aria-controls", "menu");
+  it("NavbarMenuButton: se llama «Menú», no envía formularios y tus atributos ganan", () => {
+    render(
+      <>
+        <NavbarMenuButton />
+        <NavbarMenuButton aria-label="Secciones" aria-expanded aria-controls="menu" type="submit" />
+      </>,
+    );
+    expect(screen.getByRole("button", { name: "Menú" })).toHaveAttribute("type", "button");
+    const tuyo = screen.getByRole("button", { name: "Secciones", expanded: true });
+    expect(tuyo).toHaveAttribute("aria-controls", "menu");
+    expect(tuyo).toHaveAttribute("type", "submit");
   });
 });

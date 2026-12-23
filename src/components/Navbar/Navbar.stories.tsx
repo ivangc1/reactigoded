@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import { useState, type ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 import {
@@ -138,20 +138,42 @@ export const Glass: Story = {
 };
 
 export const ConMenuMobile: Story = {
-  render: () => (
-    <Navbar>
-      <NavbarLogo>App</NavbarLogo>
-      <NavbarNav>
-        <NavbarLink href="#" active>
-          Inicio
-        </NavbarLink>
-        <NavbarLink href="#">Pricing</NavbarLink>
-      </NavbarNav>
-      <NavbarActions>
-        <NavbarMenuButton />
-      </NavbarActions>
-    </Navbar>
-  ),
+  globals: { viewport: { value: "mobile2" } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Hasta 768 px de ancho, `NavbarMenuButton` se ve y guarda los enlaces de `NavbarNav`, que salen bajo la barra mientras lleve `aria-expanded={true}`. Va justo delante de `NavbarNav`, para que el tabulador pase del botón a los enlaces.",
+      },
+    },
+  },
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    return (
+      <Navbar>
+        <NavbarLogo href="#">Acme</NavbarLogo>
+        <NavbarMenuButton
+          aria-expanded={open}
+          aria-controls="menu"
+          onClick={() => { setOpen(!open); }}
+        />
+        <NavbarNav id="menu" onClick={() => { setOpen(false); }}>
+          <NavbarLink href="#" active>
+            Inicio
+          </NavbarLink>
+          <NavbarLink href="#">Productos</NavbarLink>
+          <NavbarLink href="#">Precios</NavbarLink>
+        </NavbarNav>
+        <NavbarActions>
+          <Button size="sm">Entrar</Button>
+        </NavbarActions>
+      </Navbar>
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Menú" }));
+    await expect(canvas.getByRole("link", { name: "Precios" })).toBeVisible();
+  },
 };
 
 export const AllStates: Story = {
@@ -213,24 +235,10 @@ export const AllStates: Story = {
           </NavbarNav>
         </Navbar>
       </section>
-      <section aria-label="Demo Navbar mobile">
-        <Navbar aria-label="Navbar mobile menu">
-          <NavbarLogo>App</NavbarLogo>
-          <NavbarNav aria-label="Navegación mobile">
-            <NavbarLink href="#" active>
-              Inicio
-            </NavbarLink>
-            <NavbarLink href="#">Pricing</NavbarLink>
-          </NavbarNav>
-          <NavbarActions>
-            <NavbarMenuButton controlsId="navbar-mobile-menu" />
-          </NavbarActions>
-        </Navbar>
-      </section>
     </div>
   ),
   play: async ({ canvasElement }) => {
     const navbars = canvasElement.querySelectorAll(".ig-navbar");
-    await expect(navbars.length).toBe(4);
+    await expect(navbars.length).toBe(3);
   },
 };

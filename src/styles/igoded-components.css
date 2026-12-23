@@ -4159,8 +4159,9 @@ ESTRUCTURA:
     <img src="logo.svg" alt="Logo" />
     <span>App Name</span>
   </div>
-  <nav class="ig-navbar-nav">
-    <a class="ig-navbar-link ig-navbar-link-active" href="#">Inicio</a>
+  <button class="ig-navbar-menu-button" aria-label="Menú" aria-expanded="false" aria-controls="menu">☰</button>
+  <nav class="ig-navbar-nav" id="menu" aria-label="Principal">
+    <a class="ig-navbar-link ig-navbar-link-active" href="#" aria-current="page">Inicio</a>
     <a class="ig-navbar-link" href="#">Productos</a>
     <a class="ig-navbar-link" href="#">Contacto</a>
   </nav>
@@ -4175,7 +4176,8 @@ CÓMO USAR:
 2. ig-navbar-logo con logo y nombre
 3. ig-navbar-nav con links de navegación
 4. ig-navbar-actions con botones/acciones
-5. Variantes: ig-navbar-sticky, ig-navbar-glass
+5. ig-navbar-menu-button, para abrir los links en pantallas pequeñas
+6. Variantes: ig-navbar-sticky, ig-navbar-glass
 
 CUÁNDO USAR:
 - Prácticamente todas las páginas web
@@ -4184,9 +4186,11 @@ CUÁNDO USAR:
 */
 
 .ig-navbar {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--ig-space-2);
   min-height: var(--ig-navbar-h);
   padding: 0 var(--ig-space-6);
   background-color: var(--ig-navbar-bg);
@@ -4261,7 +4265,7 @@ CUÁNDO USAR:
   gap: var(--ig-space-2);
 }
 
-/* Mobile menu button (hidden by default) */
+/* Solo se ve en pantallas pequeñas. */
 .ig-navbar-menu-button {
   display: none;
   padding: var(--ig-space-2);
@@ -4282,12 +4286,45 @@ CUÁNDO USAR:
 }
 
 @media (max-width: 768px) {
-  .ig-navbar-nav {
-    display: none;
+  .ig-navbar,
+  .ig-navbar-nav,
+  .ig-navbar-actions {
+    flex-wrap: wrap;
+  }
+
+  /* Sin botón de menú, los enlaces siguen a la vista, en las filas que hagan falta. */
+  .ig-navbar:where(:not(:has(.ig-navbar-menu-button))) {
+    padding-block: var(--ig-space-2);
   }
 
   .ig-navbar-menu-button {
     display: flex;
+  }
+
+  /* Con botón de menú, los enlaces se esconden y él los saca bajo la barra. */
+  :where(.ig-navbar:has(.ig-navbar-menu-button)) .ig-navbar-nav {
+    display: none;
+  }
+
+  /* Uno con `aria-haspopup` no abre los enlaces: abre un diálogo o un menú. */
+  :where(.ig-navbar:has(.ig-navbar-menu-button[aria-expanded="true"]:not([aria-haspopup])))
+    .ig-navbar-nav {
+    position: absolute;
+    inset: 100% 0 auto;
+    z-index: var(--ig-z-dropdown);
+    display: flex;
+    flex-flow: column nowrap;
+    align-items: stretch;
+    max-height: calc(100dvh - 100%);
+    padding: var(--ig-space-3);
+    overflow-y: auto;
+    background-color: var(--ig-navbar-bg);
+    border-bottom: 1px solid var(--ig-navbar-border);
+  }
+
+  /* El sitio que sobra queda tras el logo, no a los lados del botón. */
+  :where(.ig-navbar:has(.ig-navbar-menu-button)) .ig-navbar-logo {
+    margin-inline-end: auto;
   }
 }
 

@@ -407,7 +407,8 @@ Mientras hay uno abierto con `showModal()`, la página de detrás no se desplaza
 ```html
 <header class="ig-navbar ig-navbar-sticky">
   <a class="ig-navbar-logo" href="/">Mi App</a>
-  <nav class="ig-navbar-nav" aria-label="Principal">
+  <button class="ig-navbar-menu-button" aria-label="Menú" aria-expanded="false" aria-controls="menu">☰</button>
+  <nav class="ig-navbar-nav" id="menu" aria-label="Principal">
     <a class="ig-navbar-link ig-navbar-link-active" href="/" aria-current="page">Inicio</a>
     <a class="ig-navbar-link" href="/precios">Precios</a>
   </nav>
@@ -417,6 +418,10 @@ Mientras hay uno abierto con `showModal()`, la página de detrás no se desplaza
   </div>
 </header>
 ```
+
+> Hasta 768 px de ancho se ve `.ig-navbar-menu-button`, y `.ig-navbar-nav` se esconde hasta que el botón
+> lleve `aria-expanded="true"`: entonces sale bajo la barra. Con `aria-haspopup` no sale, porque el botón
+> abre otra cosa. En una barra sin botón, los enlaces siguen a la vista.
 
 ---
 
