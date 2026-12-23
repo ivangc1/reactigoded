@@ -907,6 +907,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`<DialogContent aria-busy>` llega al diálogo.** Sin `loading`, se perdía.
 - **axe ya no da `aria-hidden-focus` con un `Menu` abierto** y los estilos puestos. Eran los topes
   con los que Floating UI lleva el foco, no un fallo de tu página.
+- **`Tooltip` en el tema oscuro**: la burbuja sin color se distingue de la página. Era casi del
+  mismo color (1,03:1) y solo se veía el texto; ahora lleva una línea alrededor, como los menús y
+  los avisos.
 
 ### Eliminado
 

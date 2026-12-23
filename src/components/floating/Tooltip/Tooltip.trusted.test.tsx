@@ -14,7 +14,7 @@ import { render, screen } from "@testing-library/react";
 import { page, userEvent } from "vitest/browser";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/Dialog";
 import { arbolDe } from "@/test/accesibilidad";
-import { contrasteDelTexto } from "@/test/colores";
+import { apilar, contraste, contrasteDelTexto, delSistema, pintado } from "@/test/colores";
 import { Tooltip } from "./Tooltip";
 
 function Ejemplo({ content }: { content: ReactNode }) {
@@ -211,14 +211,15 @@ it("dentro de un Dialog más estrecho que ella se ve entera, también mientras a
   expect(document.elementFromPoint(right - 4, alto)).toBe(globo);
 });
 
-describe("Tooltip: el texto se lee sobre el fondo de cada variante", () => {
+describe("Tooltip: en cada variante se lee el texto, y se ve dónde acaba la burbuja", () => {
   afterEach(() => {
     delete document.documentElement.dataset["theme"];
   });
 
   it.each(["dark", "light"])("tema %s", async (tema) => {
     document.documentElement.dataset["theme"] = tema;
-    const contrastes: Record<string, number> = {};
+    const textos: Record<string, number> = {};
+    const bordes: Record<string, number> = {};
     for (const variant of ["neutral", "brand", "secondary", "success", "warning", "danger", "info"] as const) {
       const { unmount } = render(
         <Tooltip content="Se borra para siempre" variant={variant}>
@@ -230,10 +231,18 @@ describe("Tooltip: el texto se lee sobre el fondo de cada variante", () => {
         expect(burbuja()).toBeInTheDocument();
       });
       await Promise.all(burbuja()!.getAnimations().map((a) => a.finished));
-      contrastes[variant] = contrasteDelTexto(burbuja()!);
+      textos[variant] = contrasteDelTexto(burbuja()!);
+      const { borderTopColor, borderTopWidth } = getComputedStyle(burbuja()!);
+      const borde = pintado(burbuja()!, borderTopWidth === "0px" ? [] : [borderTopColor]);
+      bordes[variant] = Math.min(
+        ...["base", "surface", "elevated", "muted", "sunken"].map((fondo) =>
+          contraste(borde, apilar([delSistema(`var(--ig-bg-${fondo})`)])),
+        ),
+      );
       unmount();
     }
-    expect(Object.entries(contrastes).filter(([, contraste]) => contraste < 4.5)).toEqual([]);
-    expect(Object.keys(contrastes)).toHaveLength(7);
+    expect(Object.entries(textos).filter(([, ratio]) => ratio < 4.5)).toEqual([]);
+    expect(Object.entries(bordes).filter(([, ratio]) => ratio < 3)).toEqual([]);
+    expect(Object.keys(textos)).toHaveLength(7);
   });
 });

@@ -2363,6 +2363,8 @@ ha quedado, que no siempre es donde se pidió.
   padding: var(--ig-tooltip-padding);
   background-color: var(--ig-tooltip-bg);
   color: var(--ig-tooltip-text);
+  /* En el tema oscuro, la burbuja es casi del color de la página. */
+  border: 1px solid var(--ig-border-default);
   font-size: var(--ig-text-xs);
   font-weight: var(--ig-fw-medium);
   /* En varias líneas si no cabe en una; en un móvil, a lo ancho. */
@@ -2387,12 +2389,21 @@ ha quedado, que no siempre es donde se pidió.
 
 /* Variantes de color. El texto cambia con el fondo: el de la burbuja neutra no
    se lee sobre estos en el tema oscuro. */
-.ig-tooltip-brand     { background-color: var(--ig-brand); color: var(--ig-text-on-brand); }
+.ig-tooltip-brand,
+.ig-tooltip-secondary,
+.ig-tooltip-success,
+.ig-tooltip-warning,
+.ig-tooltip-danger,
+.ig-tooltip-info {
+  border-color: transparent;
+}
+
+.ig-tooltip-brand { background-color: var(--ig-brand); color: var(--ig-text-on-brand); }
 .ig-tooltip-secondary { background-color: var(--ig-secondary); color: var(--ig-text-on-secondary); }
-.ig-tooltip-success   { background-color: var(--ig-success); color: var(--ig-text-on-success); }
-.ig-tooltip-warning   { background-color: var(--ig-warning); color: var(--ig-text-on-warning); }
-.ig-tooltip-danger    { background-color: var(--ig-danger); color: var(--ig-text-on-danger); }
-.ig-tooltip-info      { background-color: var(--ig-info); color: var(--ig-text-on-info); }
+.ig-tooltip-success { background-color: var(--ig-success); color: var(--ig-text-on-success); }
+.ig-tooltip-warning { background-color: var(--ig-warning); color: var(--ig-text-on-warning); }
+.ig-tooltip-danger { background-color: var(--ig-danger); color: var(--ig-text-on-danger); }
+.ig-tooltip-info { background-color: var(--ig-info); color: var(--ig-text-on-info); }
 
 
 /*
