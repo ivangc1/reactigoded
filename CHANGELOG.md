@@ -56,6 +56,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   que se vean con un `Dialog` abierto, pon un `ToastProvider` dentro con la ref de `DialogContent`.
 - **`variant="neutral"` en `Badge`**, para lo que no lleva color, como «Borrador». En CSS son
   `.ig-badge` y `.ig-badge-outline`, sin más clase.
+- **`Chip onSelectedChange`**, con `selectable`: recibe si hay que elegirlo o dejarlo. `<Chip
+  selectable selected={elegido} onSelectedChange={setElegido}>`.
+- **`variant="neutral"` en `Chip`**, que es lo que ya pintaba sin `variant`.
 
 ### Cambiado
 

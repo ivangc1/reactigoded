@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useRef, useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Chip } from "./Chip";
-import { MatrixGrid, type Variant } from "@/stories/_matrix";
+import { MatrixGrid, VARIANTS_LIST, type Variant } from "@/stories/_matrix";
 
 const meta = {
   title: "Componentes/Chip",
@@ -18,7 +18,7 @@ const meta = {
   argTypes: {
     variant: {
       control: "select",
-      options: ["brand", "secondary", "success", "warning", "danger", "info"],
+      options: ["neutral", "brand", "secondary", "success", "warning", "danger", "info"],
     },
     size: { control: "select", options: ["sm", "md", "lg"] },
     selectable: { control: "boolean" },
@@ -47,6 +47,7 @@ export const Variantes: Story = {
       <Chip variant="warning">Warning</Chip>
       <Chip variant="danger">Danger</Chip>
       <Chip variant="info">Info</Chip>
+      <Chip variant="neutral">Neutral</Chip>
     </div>
   ),
 };
@@ -72,29 +73,36 @@ export const ConRemove: Story = {
 };
 
 export const Seleccionable: Story = {
+  args: { children: undefined },
   render: () => {
     function Demo() {
-      const [active, setActive] = useState<string | null>("react");
-      const tags = ["react", "vue", "svelte", "solid"];
+      const [elegidos, setElegidos] = useState(["React"]);
       return (
         <div className="ig-story-row ig-story-row--gap-sm">
-          {tags.map((t) => (
+          {["React", "Vue", "Svelte", "Solid"].map((nombre) => (
             <Chip
-              key={t}
-              selectable
-              selected={active === t}
-              onClick={() => {
-                setActive(t);
-              }}
+              key={nombre}
               variant="brand"
+              selectable
+              selected={elegidos.includes(nombre)}
+              onSelectedChange={(elegido) => {
+                setElegidos((antes) => (elegido ? [...antes, nombre] : antes.filter((otro) => otro !== nombre)));
+              }}
             >
-              {t}
+              {nombre}
             </Chip>
           ))}
         </div>
       );
     }
     return <Demo />;
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Vue" }));
+    await userEvent.click(canvas.getByRole("button", { name: "React" }));
+    const elegidos = canvas.getAllByRole("button", { pressed: true });
+    await expect(elegidos.map((chip) => chip.textContent)).toEqual(["Vue"]);
   },
 };
 
@@ -113,8 +121,8 @@ export const SeleccionableConRemove: Story = {
               variant="brand"
               selectable
               selected={ciudad === elegida}
-              onClick={() => {
-                setElegida(ciudad);
+              onSelectedChange={(elegido) => {
+                setElegida(elegido ? ciudad : "");
               }}
               removeLabel={`Eliminar ${ciudad}`}
               onRemove={() => {
@@ -157,6 +165,7 @@ export const AllStates: Story = {
   },
   render: () => (
     <MatrixGrid
+      variants={["neutral", ...VARIANTS_LIST]}
       renderRow={(v) => (
         <>
           <Chip variant={v as Variant} size="sm">

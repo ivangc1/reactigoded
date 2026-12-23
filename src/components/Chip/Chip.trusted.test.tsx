@@ -6,7 +6,7 @@ import { arbolDe } from "@/test/accesibilidad";
 import { contraste, contrasteDelTexto, fondo } from "@/test/colores";
 import { Chip } from "./Chip";
 
-const VARIANTES = ["ninguna", "brand", "secondary", "success", "warning", "danger", "info"] as const;
+const VARIANTES = ["neutral", "brand", "secondary", "success", "warning", "danger", "info"] as const;
 
 /** Se mira el estado final, no el camino. */
 const sinTransiciones = <style>{"* { transition: none !important }"}</style>;
@@ -22,19 +22,16 @@ it.each(["dark", "light"])("tema %s: el seleccionado se distingue y se lee", asy
   render(
     <>
       {sinTransiciones}
-      {VARIANTES.map((nombre) => {
-        const variant = nombre === "ninguna" ? undefined : nombre;
-        return (
-          <p key={nombre}>
-            <Chip variant={variant} selectable>
-              {`Libre ${nombre}`}
-            </Chip>
-            <Chip variant={variant} selectable selected onRemove={() => {}} removeLabel={`Quitar ${nombre}`}>
-              {`Elegido ${nombre}`}
-            </Chip>
-          </p>
-        );
-      })}
+      {VARIANTES.map((nombre) => (
+        <p key={nombre}>
+          <Chip variant={nombre} selectable>
+            {`Libre ${nombre}`}
+          </Chip>
+          <Chip variant={nombre} selectable selected onRemove={() => {}} removeLabel={`Quitar ${nombre}`}>
+            {`Elegido ${nombre}`}
+          </Chip>
+        </p>
+      ))}
     </>,
   );
 
@@ -109,15 +106,12 @@ describe("un chip que se elige y además se quita", () => {
       <>
         {sinTransiciones}
         {VARIANTES.flatMap((nombre) =>
-          estados.map((estado, i) => {
-            const variant = nombre === "ninguna" ? undefined : nombre;
-            return (
-              <p key={`${nombre} ${String(i)}`}>
-                <Chip variant={variant} selectable {...estado}>Uno</Chip>
-                <Chip variant={variant} selectable {...estado} onRemove={() => {}}>Dos</Chip>
-              </p>
-            );
-          }),
+          estados.map((estado, i) => (
+            <p key={`${nombre} ${String(i)}`}>
+              <Chip variant={nombre} selectable {...estado}>Uno</Chip>
+              <Chip variant={nombre} selectable {...estado} onRemove={() => {}}>Dos</Chip>
+            </p>
+          )),
         )}
       </>,
     );

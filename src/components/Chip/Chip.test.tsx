@@ -12,6 +12,11 @@ describe("Chip", () => {
     expect(el).toHaveClass("ig-chip");
   });
 
+  it("`neutral`, por defecto, no lleva clase de color", () => {
+    render(<Chip variant="neutral">Tag</Chip>);
+    expect(screen.getByText("Tag")).toHaveClass("ig-chip", { exact: true });
+  });
+
   describe.each([
     ["brand"],
     ["secondary"],
@@ -49,6 +54,28 @@ describe("Chip", () => {
       "aria-pressed",
       "false",
     );
+  });
+
+  it.each([undefined, () => {}])("`onSelectedChange` recibe lo contrario de `selected`, salvo con `preventDefault`", async (onRemove) => {
+    const onSelectedChange = vi.fn();
+    const onClick = vi.fn();
+    const chip = (selected: boolean) => (
+      <Chip selectable selected={selected} onSelectedChange={onSelectedChange} onClick={onClick} onRemove={onRemove}>
+        Madrid
+      </Chip>
+    );
+    const { rerender } = render(chip(false));
+    await userEvent.click(screen.getByRole("button", { name: "Madrid" }));
+    rerender(chip(true));
+    await userEvent.click(screen.getByRole("button", { name: "Madrid" }));
+    expect(onSelectedChange.mock.calls).toEqual([[true], [false]]);
+
+    onClick.mockImplementation((e: React.MouseEvent) => {
+      e.preventDefault();
+    });
+    await userEvent.click(screen.getByRole("button", { name: "Madrid" }));
+    expect(onClick).toHaveBeenCalledTimes(3);
+    expect(onSelectedChange).toHaveBeenCalledTimes(2);
   });
 
   it("con `selectable` y `onRemove`, el aspecto va al chip entero y lo demás al botón que elige", () => {

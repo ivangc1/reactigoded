@@ -1,7 +1,8 @@
-import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode, Ref } from "react";
+import type { ButtonHTMLAttributes, HTMLAttributes, MouseEvent, ReactNode, Ref } from "react";
 import { cn } from "@/utils/cn";
 
 export type ChipVariant =
+  | "neutral"
   | "brand"
   | "secondary"
   | "success"
@@ -12,7 +13,7 @@ export type ChipVariant =
 export type ChipSize = "sm" | "md" | "lg";
 
 interface ChipBase {
-  /** Color. Sin él, neutro. */
+  /** Color. `neutral`, por defecto, ninguno. */
   variant?: ChipVariant | undefined;
   /** Talla. `md` por defecto. */
   size?: ChipSize | undefined;
@@ -32,12 +33,15 @@ export type ChipProps =
       selectable: true;
       /** Si está elegido. */
       selected?: boolean | undefined;
+      /** Se ha pulsado: recibe `true` si hay que elegirlo y `false` si hay que dejarlo. */
+      onSelectedChange?: ((selected: boolean) => void) | undefined;
       ref?: Ref<HTMLButtonElement> | undefined;
     } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof ChipBase | "type" | "aria-pressed">)
   | (ChipBase & {
       selectable?: false | undefined;
       disabled?: undefined;
       selected?: undefined;
+      onSelectedChange?: undefined;
       ref?: Ref<HTMLSpanElement> | undefined;
     } & Omit<HTMLAttributes<HTMLSpanElement>, keyof ChipBase>);
 
@@ -51,7 +55,7 @@ export type ChipProps =
  * @example
  * <Chip variant="info">Novela</Chip>
  * <Chip onRemove={() => quitar(id)}>Novela</Chip>
- * <Chip selectable selected={elegido} onClick={() => setElegido((v) => !v)}>
+ * <Chip selectable selected={elegido} onSelectedChange={setElegido}>
  *   Novela
  * </Chip>
  *
@@ -59,10 +63,11 @@ export type ChipProps =
  */
 export function Chip(props: ChipProps) {
   const {
-    variant,
+    variant = "neutral",
     size = "md",
     selectable,
     selected = false,
+    onSelectedChange,
     onRemove,
     removeLabel = "Eliminar",
     children,
@@ -76,7 +81,7 @@ export function Chip(props: ChipProps) {
     style,
     className: cn(
       "ig-chip",
-      variant && `ig-chip-${variant}`,
+      variant !== "neutral" && `ig-chip-${variant}`,
       size !== "md" && `ig-chip-${size}`,
       selectable && "ig-chip-selectable",
       selectable && selected && "ig-chip-selected",
@@ -99,7 +104,7 @@ export function Chip(props: ChipProps) {
     </button>
   );
 
-  if (!selectable) {
+  if (!props.selectable) {
     return (
       <span {...rest} {...aspecto} ref={ref}>
         {children}
@@ -108,9 +113,24 @@ export function Chip(props: ChipProps) {
     );
   }
 
+  const { onClick } = props;
+  const boton = {
+    ...rest,
+    ref: props.ref,
+    type: "button" as const,
+    "aria-pressed": selected,
+    // Sin nadie a quien avisar, ninguna: un Server Component no puede poner funciones.
+    onClick: onSelectedChange
+      ? (e: MouseEvent<HTMLButtonElement>) => {
+          onClick?.(e);
+          if (!e.defaultPrevented) onSelectedChange(!selected);
+        }
+      : onClick,
+  };
+
   if (!aspa) {
     return (
-      <button {...rest} {...aspecto} ref={ref} type="button" aria-pressed={selected}>
+      <button {...boton} {...aspecto}>
         {children}
       </button>
     );
@@ -118,7 +138,7 @@ export function Chip(props: ChipProps) {
 
   return (
     <span {...aspecto}>
-      <button {...rest} ref={ref} type="button" aria-pressed={selected} className="ig-chip-action">
+      <button {...boton} className="ig-chip-action">
         {children}
       </button>
       {aspa}
