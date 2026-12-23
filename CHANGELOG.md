@@ -161,6 +161,7 @@ las secciones que siguen.
   abrirse, en vez del primer control. `autoFocus` no vale para eso, porque React enfoca con el
   diálogo aún cerrado.
 - **`--ig-menu-max-height`** en `.ig-menu-content`: el alto que queda libre en la ventana.
+- **Cómo avisar de un fallo de seguridad, en privado:** está en [SECURITY.md](SECURITY.md).
 
 ### Cambiado
 

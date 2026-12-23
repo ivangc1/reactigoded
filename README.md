@@ -331,6 +331,8 @@ antiguas.
 Cómo montar el repositorio, qué hace cada script y por qué algunas cosas son como son:
 [CONTRIBUTING.md](https://github.com/ivangc1/reactigoded/blob/main/CONTRIBUTING.md).
 
+Un fallo de seguridad se cuenta en privado: [SECURITY.md](https://github.com/ivangc1/reactigoded/blob/main/SECURITY.md).
+
 ## Licencia
 
 [MIT](https://github.com/ivangc1/reactigoded/blob/main/LICENSE).
