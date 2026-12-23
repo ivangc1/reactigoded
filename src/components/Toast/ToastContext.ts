@@ -45,6 +45,8 @@ export const ToastContext = createContext<UseToastReturn | null>(null);
  * useToast — lanza toasts, y los cierra, desde cualquier componente que esté dentro
  * de un `ToastProvider`. Fuera, da un error.
  *
+ * Las funciones que da no cambian: puedes ponerlas en las dependencias de un efecto.
+ *
  * @public
  *
  * @example

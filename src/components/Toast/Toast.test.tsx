@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, onTestFinished } from "vitest";
-import { createRef, StrictMode, useRef } from "react";
+import { createRef, StrictMode, useEffect, useRef } from "react";
 import { renderToString } from "react-dom/server";
 import { render, screen, fireEvent, act, within } from "@testing-library/react";
 import { Toast, type ToastVariant } from "./Toast";
@@ -510,6 +510,31 @@ describe("ToastProvider — maxToasts y dedupeBy", () => {
     // El segundo id NO debe ser el del primero (no fue dedupe-skip).
     expect(secondId).not.toBe(firstId);
     expect(secondId).toBeTruthy();
+  });
+
+  it("con otro `dedupeBy`, `toast()` es la misma función y usa el nuevo", () => {
+    const efecto = vi.fn();
+    function Aviso() {
+      const { toast } = useToast();
+      useEffect(() => {
+        efecto();
+        toast({ title: "Del efecto", duration: 0 });
+      }, [toast]);
+      return <button onClick={() => toast({ title: "Del botón" })}>lanzar</button>;
+    }
+    const { rerender } = render(
+      <ToastProvider dedupeBy={() => "todos iguales"}>
+        <Aviso />
+      </ToastProvider>,
+    );
+    rerender(
+      <ToastProvider dedupeBy={(t) => (typeof t.title === "string" ? t.title : "")}>
+        <Aviso />
+      </ToastProvider>,
+    );
+    expect(efecto).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole("button", { name: "lanzar" }));
+    expect(screen.getByText("Del botón")).toBeInTheDocument();
   });
 
   it("dedupeBy: claves distintas no se fusionan", () => {

@@ -192,8 +192,16 @@ export function ToastProvider({
     all.forEach((t) => t.onDismiss?.());
   }, []);
 
+  // Lo último que has pasado, para que `toast()` no cambie de identidad aunque
+  // escribas `dedupeBy` en línea: repetiría los efectos que dependen de ella.
+  const latest = useRef({ maxToasts, dedupeBy });
+  useIsoLayoutEffect(() => {
+    latest.current = { maxToasts, dedupeBy };
+  });
+
   const toast = useCallback(
     (options: ToastOptions) => {
+      const { maxToasts, dedupeBy } = latest.current;
       if (dedupeBy) {
         const newKey = dedupeBy(options);
         const existing = toastsRef.current.find(
@@ -212,7 +220,7 @@ export function ToastProvider({
       dropped.forEach((t) => t.onDismiss?.());
       return id;
     },
-    [idPrefix, maxToasts, dedupeBy],
+    [idPrefix],
   );
 
   // Pausa: el toast bajo el puntero y el que tiene el foco. Cuentan solo si

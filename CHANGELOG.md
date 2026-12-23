@@ -650,6 +650,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`size` cambia el punto de `Badge`**: 6, 8 o 12 px. Antes medía siempre 8.
 - **Los textos largos en `Badge`, `Chip` y `Alert`** se parten en vez de salirse de su caja y de la
   pantalla.
+- **`toast()` no cambia de identidad.** Con `dedupeBy` escrito en línea, cada render de la app
+  repetía los efectos que dependían de ella.
 
 ### Eliminado
 
