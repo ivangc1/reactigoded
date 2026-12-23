@@ -1974,7 +1974,7 @@ TAMAÑOS:
 - ig-avatar-2xl: 5rem (80px)
 
 VARIANTES:
-- ig-avatar-rounded: esquinas redondeadas en vez de círculo
+- ig-avatar-square: cuadrado con las esquinas redondeadas, en vez de un círculo
 
 ESTADOS:
 - ig-avatar-status-online: punto verde
@@ -2020,7 +2020,7 @@ ESTADOS:
 .ig-avatar-xl { width: var(--ig-avatar-xl); height: var(--ig-avatar-xl); font-size: calc(var(--ig-avatar-xl) * 0.4); }
 .ig-avatar-2xl { width: var(--ig-avatar-2xl); height: var(--ig-avatar-2xl); font-size: calc(var(--ig-avatar-2xl) * 0.4); }
 
-.ig-avatar-rounded {
+.ig-avatar-square {
   border-radius: var(--ig-rounded-lg);
 }
 

@@ -39,7 +39,7 @@ const meta = {
       control: "select",
       options: [undefined, "online", "offline", "busy", "away"],
     },
-    rounded: { control: "boolean" },
+    shape: { control: "inline-radio", options: ["circle", "square"] },
   },
 } satisfies Meta<typeof Avatar>;
 
@@ -96,8 +96,8 @@ export const ConEstado: Story = {
   ),
 };
 
-export const Redondeado: Story = {
-  args: { initials: "JD", rounded: true, size: "lg" },
+export const Cuadrado: Story = {
+  args: { initials: "JD", shape: "square", size: "lg" },
 };
 
 export const Grupo: Story = {
@@ -137,7 +137,7 @@ export const AllStates: Story = {
           <Avatar src={demoAvatar} alt="user" size={size} />
           <Avatar initials="IG" size={size} />
           <Avatar src={demoAvatar} alt="user" size={size} status="online" />
-          <Avatar src={demoAvatar} alt="user" size={size} rounded />
+          <Avatar src={demoAvatar} alt="user" size={size} shape="square" />
           <Avatar initials="AB" size={size} status="busy" />
         </div>
       ))}

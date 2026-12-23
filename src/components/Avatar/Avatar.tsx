@@ -6,6 +6,8 @@ import { cn } from "@/utils/cn";
 
 /** Talla del avatar. */
 export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
+/** Forma: un círculo, o un cuadrado con las esquinas redondeadas. */
+export type AvatarShape = "circle" | "square";
 /** Estado de la persona. */
 export type AvatarStatus = "online" | "offline" | "busy" | "away";
 
@@ -19,8 +21,8 @@ const STATUS_LABEL: Record<AvatarStatus, string> = {
 interface AvatarBase extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
   /** Talla. Por defecto `"md"`. */
   size?: AvatarSize | undefined;
-  /** Cuadrado con las esquinas redondeadas. Por defecto es un círculo. */
-  rounded?: boolean | undefined;
+  /** Forma. Por defecto `"circle"`. */
+  shape?: AvatarShape | undefined;
   /** Punto de estado, abajo al final. */
   status?: AvatarStatus | undefined;
   /** Lo que se lee del punto de estado, entero. Por defecto, en español: «Estado: en línea». */
@@ -62,7 +64,7 @@ export function Avatar({
   alt,
   initials,
   size = "md",
-  rounded = false,
+  shape = "circle",
   status,
   statusLabel,
   loading = "lazy",
@@ -89,7 +91,7 @@ export function Avatar({
       className={cn(
         "ig-avatar",
         size !== "md" && `ig-avatar-${size}`,
-        rounded && "ig-avatar-rounded",
+        shape === "square" && "ig-avatar-square",
         className,
       )}
     >

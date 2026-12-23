@@ -64,9 +64,9 @@ describe("Avatar", () => {
     expect(screen.getByTestId("a")).toHaveClass("ig-avatar", `ig-avatar-${size}`, { exact: true });
   });
 
-  it("rounded añade ig-avatar-rounded", () => {
-    render(<Avatar initials="X" rounded data-testid="a" />);
-    expect(screen.getByTestId("a")).toHaveClass("ig-avatar-rounded");
+  it("shape=square", () => {
+    render(<Avatar initials="X" shape="square" data-testid="a" />);
+    expect(screen.getByTestId("a")).toHaveClass("ig-avatar", "ig-avatar-square", { exact: true });
   });
 
   it("`statusLabel` cambia lo que se lee del estado", () => {
@@ -95,6 +95,6 @@ describe("Avatar — AllStates regression", () => {
     const { container } = render(<Story />);
     expect(container.querySelectorAll(".ig-avatar").length).toBeGreaterThan(15);
     expect(container.querySelector(".ig-avatar-group")).not.toBeNull();
-    expect(container.querySelector(".ig-avatar-rounded")).not.toBeNull();
+    expect(container.querySelector(".ig-avatar-square")).not.toBeNull();
   });
 });

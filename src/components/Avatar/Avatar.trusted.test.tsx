@@ -7,13 +7,10 @@ const IMAGEN =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1'/%3E%3C/svg%3E";
 const TAMANOS: AvatarSize[] = ["xs", "sm", "md", "lg", "xl", "2xl"];
 
-describe.each([
-  ["redondo", false],
-  ["cuadrado", true],
-])("Avatar %s", (_forma, rounded) => {
+describe.each(["circle", "square"] as const)("Avatar %s", (shape) => {
   it.each(TAMANOS)("de tamaño %s: el punto de estado sale entero y la imagen conserva su forma", (size) => {
     const { container } = render(
-      <Avatar src={IMAGEN} alt="Ana" loading="eager" size={size} rounded={rounded} status="online" />,
+      <Avatar src={IMAGEN} alt="Ana" loading="eager" size={size} shape={shape} status="online" />,
     );
     // Lo que no se pinta no recibe el puntero.
     const en = (el: Element, x: number, y: number) => {

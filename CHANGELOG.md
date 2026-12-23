@@ -72,6 +72,7 @@ versionado [SemVer](https://semver.org/lang/es/).
   `<Button variant="danger" appearance="link">`. En CSS, `ig-btn-link-{color}`.
 - **`Avatar` admite una foto que puede faltar.** `<Avatar src={usuario.foto} alt={usuario.nombre}
   initials="AG" />` vale con `null` y `undefined`: salen las iniciales, y se lee el nombre.
+- **El tipo `AvatarShape`.**
 
 ### Cambiado
 
@@ -320,6 +321,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`alt` da nombre al `Avatar` también cuando solo se ven las iniciales**, y con él ya no hace
   falta `aria-label`. El nombre va en la foto o en las iniciales, y no en el `<div>`: si lo buscas
   en un test, `getByRole("img", { name })` vale para los dos.
+- **`<Avatar rounded>` es `<Avatar shape="square">`**, y la clase `ig-avatar-rounded`,
+  `ig-avatar-square`. Se ven igual que antes.
 
 ### Corregido
 
