@@ -712,7 +712,7 @@ CÓMO USAR:
 /* Crece con lo que se escribe: Chrome y Edge 123, Safari 26.2, Firefox 152. */
 .ig-textarea-auto {
   min-height: 2.5em;
-  max-height: 50vh;
+  max-height: 50dvh;
   field-sizing: content;
   resize: none;
 }

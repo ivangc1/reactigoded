@@ -923,6 +923,10 @@ las secciones que siguen.
   `reset.css` y las clases `hover:`, `group-hover:` y `peer-hover:`, solo valen ahora donde hay un
   puntero que pueda estar encima (`@media (hover: hover)`). Si algo tuyo solo aparece con
   `hover:ig-block`, en un móvil ya no sale.
+- **Lo que ocupa toda la pantalla cabe en un móvil.** `ig-h-screen`, `ig-min-h-screen`,
+  `ig-max-h-screen`, las dos `-screen-safe` y el `body` de `reset.css` miden lo que se ve. Antes
+  contaban también lo que tapa la barra del navegador: el final quedaba debajo, y una página corta
+  se desplazaba.
 
 ### Eliminado
 

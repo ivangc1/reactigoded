@@ -1710,7 +1710,8 @@ ALTURAS EN FRACCIONES:
 ALTURAS ESPECIALES:
 - ig-h-auto: altura automática según contenido
 - ig-h-full: 100% del padre
-- ig-h-screen: 100vh (toda la altura de la ventana)
+- ig-h-screen: 100dvh (toda la altura de la ventana; en un móvil, lo que deja la barra
+  del navegador)
 - ig-h-min, ig-h-max, ig-h-fit: según el contenido
 
 CÓMO USAR:
@@ -1780,7 +1781,7 @@ CUÁNDO USAR:
 /* Alturas especiales */
 .ig-h-auto { height: auto; }
 .ig-h-full { height: 100%; }
-.ig-h-screen { height: 100vh; }
+.ig-h-screen { height: 100dvh; }
 .ig-h-min { height: min-content; }
 .ig-h-max { height: max-content; }
 .ig-h-fit { height: fit-content; }
@@ -1862,7 +1863,7 @@ CUÁNDO USAR:
 /* Min Height */
 .ig-min-h-0 { min-height: 0; }
 .ig-min-h-full { min-height: 100%; }
-.ig-min-h-screen { min-height: 100vh; }
+.ig-min-h-screen { min-height: 100dvh; }
 .ig-min-h-min { min-height: min-content; }
 .ig-min-h-max { min-height: max-content; }
 .ig-min-h-fit { min-height: fit-content; }
@@ -1892,7 +1893,7 @@ CUÁNDO USAR:
 .ig-max-h-80 { max-height: var(--ig-space-80); }
 .ig-max-h-96 { max-height: var(--ig-space-96); }
 .ig-max-h-full { max-height: 100%; }
-.ig-max-h-screen { max-height: 100vh; }
+.ig-max-h-screen { max-height: 100dvh; }
 .ig-max-block-size-full { max-block-size: 100%; }
 
 
@@ -3504,10 +3505,10 @@ CUÁNDO USAR:
 
 /* Min-height que incluye safe areas (para full-screen) */
 .ig-min-h-screen-safe {
-  min-height: calc(100vh - env(safe-area-inset-top, 0) - env(safe-area-inset-bottom, 0));
+  min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
 }
 .ig-h-screen-safe {
-  height: calc(100vh - env(safe-area-inset-top, 0) - env(safe-area-inset-bottom, 0));
+  height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
 }
 
 

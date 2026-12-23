@@ -137,6 +137,13 @@ describe("`:hover`", () => {
   });
 });
 
+describe("lo que mide la pantalla", () => {
+  it("va en `dvh`: en un móvil, `vh` cuenta también lo que tapa la barra del navegador", () => {
+    expect(hojas.match(/\d+dvh\b/g)?.length).toBeGreaterThan(5);
+    expect(hojas.match(/\d+[ls]?vh\b/g)).toBeNull();
+  });
+});
+
 describe("lo que Safari pide con prefijo", () => {
   it("va también con él, y dice lo mismo", () => {
     let hay = 0;
