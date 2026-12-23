@@ -12,6 +12,12 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 // happy-dom no tiene comportamiento nativo que probar con entrada de confianza.
 const TRUSTED_TESTS = "src/**/*.trusted.test.{ts,tsx}";
 
+// Los límites de cada prueba y de cada espera son para lo que se cuelga, no para lo que
+// tarda: con el equipo ocupado, todo puede ir cinco veces más despacio. El de `waitFor`
+// está en `src/test/setup.ts`.
+const LIMITE = 120_000;
+const ESPERA = 20_000;
+
 // Tres proyectos:
 //   - "unit": tests rápidos en happy-dom para lógica de hooks/utils y render shallow.
 //   - "storybook": ejecuta los stories como tests reales en browser (Chromium
@@ -45,8 +51,9 @@ export default defineConfig({
           // mata workers. Subimos el hookTimeout y usamos el pool threads
           // (más ligero que forks) con singleThread como red de seguridad
           // para que ningún test file se pierda silenciosamente.
-          testTimeout: 30000,
-          hookTimeout: 120000,
+          testTimeout: LIMITE,
+          hookTimeout: LIMITE,
+          expect: { poll: { timeout: ESPERA } },
           pool: "threads",
           maxWorkers: 1,
           isolate: false,
@@ -114,8 +121,9 @@ export default defineConfig({
           include: [TRUSTED_TESTS],
           globals: true,
           setupFiles: ["./src/test/setup.ts", "./src/test/setup.trusted.ts"],
-          testTimeout: 30000,
-          hookTimeout: 120000,
+          testTimeout: LIMITE,
+          hookTimeout: LIMITE,
+          expect: { poll: { timeout: ESPERA } },
           maxWorkers: 1,
           browser: {
             enabled: true,

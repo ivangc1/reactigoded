@@ -2,7 +2,7 @@
  * Menu con teclado y puntero de CONFIANZA en Chromium: el foco, las teclas y los
  * estilos que happy-dom no tiene.
  */
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import {
   useEffect,
   useState,
@@ -79,7 +79,7 @@ const cambianLosSueltos = () => {
 };
 
 async function tieneElFoco(nombre: string): Promise<void> {
-  await vi.waitFor(() => {
+  await waitFor(() => {
     expect(item(nombre)).toHaveFocus();
   });
 }
@@ -197,7 +197,7 @@ describe("Menu: los items cambian con el menú abierto", () => {
     );
     await recorre([["{ArrowDown}", "Ana"]]);
     cambianLosSueltos();
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(screen.getByRole("menu")).toHaveFocus();
     });
     await userEvent.keyboard(tecla);
@@ -207,7 +207,7 @@ describe("Menu: los items cambian con el menú abierto", () => {
   it("abierto con el ratón, con el foco en el botón, la letra lleva a su item", async () => {
     render(<MenuCon items="+Xilo Ana Bea Cris" />);
     await userEvent.click(boton());
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(enPantalla()).toEqual(["Ana", "Bea", "Cris"]);
     });
     cambianLosSueltos();
@@ -286,7 +286,7 @@ describe("Menu: salir con Tab", () => {
 
   const atras = () => userEvent.tab({ shift: true });
   const seCierra = () =>
-    vi.waitFor(() => {
+    waitFor(() => {
       expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     });
 
@@ -306,7 +306,7 @@ describe("Menu: salir con Tab", () => {
     await screen.findByRole("menu");
     await userEvent.hover(item("Ana"));
     await userEvent.hover(document.body);
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(screen.getByRole("menu")).toHaveFocus();
     });
     await atras();
@@ -437,12 +437,12 @@ it("abierto desde una Navbar fija, se ve por encima de ella", async () => {
     </Navbar>,
   );
   const menu = await screen.findByRole("menu");
-  await vi.waitFor(() => {
+  await waitFor(() => {
     const { left, top } = menu.getBoundingClientRect();
     expect(top).toBeGreaterThan(boton().getBoundingClientRect().bottom);
-    expect(top).toBeLessThan(screen.getByRole("banner").getBoundingClientRect().bottom);
     expect(menu).toContainElement(document.elementFromPoint(left + 20, top + 2) as HTMLElement);
   });
+  expect(menu.getBoundingClientRect().top).toBeLessThan(screen.getByRole("banner").getBoundingClientRect().bottom);
 });
 
 // Colgado de `body`, el menú queda detrás del diálogo; y con `absolute`, o si el
@@ -496,7 +496,7 @@ describe("Menu: dentro de un Dialog más pequeño que él", () => {
       await userEvent.click(screen.getByRole("button", { name: "Ficha" }));
       await userEvent.click(boton());
     }
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(seTocan()).toHaveLength(8);
     });
     await userEvent.click(item("Borrar"));
@@ -540,17 +540,17 @@ describe("Menu: al elegir, el foco no se pierde", () => {
     ["teclado", async () => {
       boton().focus();
       await userEvent.keyboard("{ArrowUp}");
-      await vi.waitFor(() => { expect(item("Borrar")).toHaveFocus(); });
+      await waitFor(() => { expect(item("Borrar")).toHaveFocus(); });
       await userEvent.keyboard("{Enter}");
     }],
   ])("al cerrar el Dialog que ha abierto, vuelve al botón del menú (con %s)", async (_, elegir) => {
     render(<Archivo />);
     await elegir();
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(screen.getByRole("button", { name: "Cerrar" })).toHaveFocus();
     });
     await userEvent.keyboard("{Escape}");
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
     expect(boton()).toHaveFocus();
@@ -740,7 +740,7 @@ describe("Menu: items deshabilitados", () => {
     render(<Pasos />);
     await abreYBajaHasta("Bea");
     await userEvent.keyboard("{Enter}");
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(item("Bea")).toHaveAttribute("aria-disabled", "true");
     });
     expect(item("Bea")).toHaveFocus();
@@ -753,7 +753,7 @@ describe("Menu: items deshabilitados", () => {
     await abreYBajaHasta("Ana");
     await userEvent.keyboard("{Escape}");
     rerender(<MenuCon items="Ana Bea" />);
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(boton()).toHaveFocus();
     });
     await userEvent.keyboard("{ArrowUp}");
@@ -794,7 +794,7 @@ describe("Menu: items deshabilitados", () => {
     }
     // Tampoco se encoge mientras se pulsa, como hace el reset con los botones.
     const [transform] = await Promise.all([
-      vi.waitFor(() => {
+      waitFor(() => {
         expect(items[0]!.matches(":active")).toBe(true);
         return getComputedStyle(items[0]!).transform;
       }),

@@ -215,13 +215,13 @@ describe("la orden", () => {
     try {
       expect(clases()).toEqual(["ig-m-1"]);
       pon({ "web/a.html": "focus:ig-m-2 focus:ig-m-4" });
-      await expect.poll(clases, { timeout: 5000 }).toEqual(["ig-m-2", "ig-m-4"]);
+      await expect.poll(clases).toEqual(["ig-m-2", "ig-m-4"]);
       pon({ "web/otra/b.html": "focus:ig-m-1" });
-      await expect.poll(clases, { timeout: 5000 }).toEqual(["ig-m-1", "ig-m-2", "ig-m-4"]);
+      await expect.poll(clases).toEqual(["ig-m-1", "ig-m-2", "ig-m-4"]);
       rmSync(join(base, "web"), { recursive: true });
-      await expect.poll(() => textos.err, { timeout: 5000 }).toMatch(/\n✖ No existe .*web/);
+      await expect.poll(() => textos.err).toMatch(/\n✖ No existe .*web/);
       pon({ "web/otra/b.html": "focus:ig-m-3" });
-      await expect.poll(clases, { timeout: 5000 }).toEqual(["ig-m-3"]);
+      await expect.poll(clases).toEqual(["ig-m-3"]);
       expect(textos.err.match(/✖/g)).toHaveLength(1);
     } finally {
       para?.();

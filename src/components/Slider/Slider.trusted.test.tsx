@@ -3,7 +3,7 @@
  * y Slider enseña el que ha quedado.
  */
 import { hydrateRoot } from "react-dom/client";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { apilar, delSistema } from "@/test/colores";
@@ -54,7 +54,7 @@ it("al volver atrás, enseña el valor que repone el navegador antes de que Reac
   unmount();
   screen.getByRole<HTMLInputElement>("slider").value = "80";
   const root = hydrateRoot(servida, <Precio defaultValue={20} />);
-  await vi.waitFor(() => {
+  await waitFor(() => {
     expect(dice()).toEqual(todoDice("80"));
   });
   root.unmount();

@@ -3,8 +3,8 @@
  * el acto.
  */
 import { createElement } from "react";
-import { describe, expect, it, vi } from "vitest";
-import { render } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { render, waitFor } from "@testing-library/react";
 import { Accordion, AccordionItem, AccordionTrigger } from "@/components/Accordion";
 import { Button } from "@/components/Button";
 import { Input } from "@/components/Input";
@@ -91,7 +91,7 @@ describe("un componente dentro de algo que se oculta con `visibility`", () => {
     caja.style.visibility = "visible";
     el.focus();
     expect(el).toHaveFocus();
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(el.getAnimations({ subtree: true })).toEqual([]);
     });
 

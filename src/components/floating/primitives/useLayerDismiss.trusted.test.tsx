@@ -6,8 +6,8 @@
  * Solo se ve con entrada de confianza: cerrar el `<dialog>` es la acción por defecto
  * del `keydown` de Escape, y uno sintético (el de los `play()`) no la dispara.
  */
-import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "vitest/browser";
 import {
   Dialog,
@@ -76,18 +76,14 @@ async function abrirDialogo(): Promise<HTMLDialogElement> {
 /** Abre el menú con Enter sobre su trigger (foco al primer item). */
 async function abrirMenu(): Promise<void> {
   const trigger = screen.getByRole("button", { name: "Acciones" });
-  await vi.waitFor(() => {
+  await waitFor(() => {
     expect(trigger).toHaveFocus();
   });
   await userEvent.keyboard("{Enter}");
-  // El primer item recibe el foco cuando el menú ya tiene sitio, y con la máquina
-  // ocupada eso puede pasar del segundo que `waitFor` espera por defecto.
-  await vi.waitFor(
-    () => {
-      expect(screen.getByRole("menuitem", { name: "Duplicar" })).toHaveFocus();
-    },
-    { timeout: 5000 },
-  );
+  // El primer item recibe el foco cuando el menú ya tiene sitio.
+  await waitFor(() => {
+    expect(screen.getByRole("menuitem", { name: "Duplicar" })).toHaveFocus();
+  });
 }
 
 describe("dentro de un Dialog se cierra solo lo de arriba", () => {
@@ -97,14 +93,14 @@ describe("dentro de un Dialog se cierra solo lo de arriba", () => {
     await abrirMenu();
 
     await userEvent.keyboard("{Escape}");
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     });
     expect(dialog.open).toBe(true);
     expect(screen.getByRole("button", { name: "Acciones" })).toHaveFocus();
 
     await userEvent.keyboard("{Escape}");
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(dialog.open).toBe(false);
     });
     expect(screen.getByRole("button", { name: "Abrir diálogo" })).toHaveFocus();
@@ -118,13 +114,13 @@ describe("dentro de un Dialog se cierra solo lo de arriba", () => {
       userEvent.click(document.body, { position: { x: 5, y: 5 }, force: true });
 
     await pulsarFuera();
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     });
     expect(dialog.open).toBe(true);
 
     await pulsarFuera();
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(dialog.open).toBe(false);
     });
   });
@@ -133,20 +129,20 @@ describe("dentro de un Dialog se cierra solo lo de arriba", () => {
     render(<TooltipEnDialogo />);
     const dialog = await abrirDialogo();
     const boton = screen.getByRole("button", { name: "Eliminar permanente" });
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(boton).toHaveFocus();
       expect(document.querySelector(".ig-tooltip")).not.toBeNull();
     });
 
     await userEvent.keyboard("{Escape}");
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(document.querySelector(".ig-tooltip")).toBeNull();
     });
     expect(dialog.open).toBe(true);
     expect(boton).toHaveFocus();
 
     await userEvent.keyboard("{Escape}");
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(dialog.open).toBe(false);
     });
   });
@@ -157,7 +153,7 @@ describe("dentro de un Dialog se cierra solo lo de arriba", () => {
     await abrirMenu();
 
     await userEvent.keyboard("{Escape}");
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     });
     expect(dialog.open).toBe(true);

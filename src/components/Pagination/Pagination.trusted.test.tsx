@@ -7,7 +7,7 @@
  */
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { cdp, userEvent } from "vitest/browser";
 import { arbolDe } from "@/test/accesibilidad";
 import { conReset } from "@/test/reset";
@@ -159,7 +159,7 @@ describe("Pagination con getPageHref: las páginas son enlaces", () => {
     render(<Lista />);
     enlace("Siguiente").focus();
     await userEvent.keyboard("{Enter}");
-    await vi.waitFor(() => { expect(enlace("Página 4")).toHaveAttribute("aria-current", "page"); });
+    await waitFor(() => { expect(enlace("Página 4")).toHaveAttribute("aria-current", "page"); });
     expect(enlace("Siguiente")).not.toHaveAttribute("href");
     expect(enlace("Página 4")).toHaveFocus();
   });

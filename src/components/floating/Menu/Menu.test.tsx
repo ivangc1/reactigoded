@@ -179,19 +179,16 @@ describe("Menu — keyboard", () => {
     focusSpy.mockClear();
     fireEvent.keyDown(trigger, { key: "ArrowDown" });
     expect(trigger).toHaveAttribute("aria-expanded", "true");
-    await waitFor(
-      () => {
-        const focusedFirst = focusSpy.mock.contexts.some((el) => {
-          const node = el as HTMLElement;
-          return (
-            node.getAttribute("role") === "menuitem" &&
-            node.textContent === "Uno"
-          );
-        });
-        expect(focusedFirst).toBe(true);
-      },
-      { timeout: 1500 },
-    );
+    await waitFor(() => {
+      const focusedFirst = focusSpy.mock.contexts.some((el) => {
+        const node = el as HTMLElement;
+        return (
+          node.getAttribute("role") === "menuitem" &&
+          node.textContent === "Uno"
+        );
+      });
+      expect(focusedFirst).toBe(true);
+    });
     focusSpy.mockRestore();
   });
 
@@ -210,19 +207,16 @@ describe("Menu — keyboard", () => {
     trigger.focus();
     focusSpy.mockClear();
     fireEvent.keyDown(trigger, { key: "ArrowUp" });
-    await waitFor(
-      () => {
-        const focusedLast = focusSpy.mock.contexts.some((el) => {
-          const node = el as HTMLElement;
-          return (
-            node.getAttribute("role") === "menuitem" &&
-            node.textContent === "Dos"
-          );
-        });
-        expect(focusedLast).toBe(true);
-      },
-      { timeout: 1500 },
-    );
+    await waitFor(() => {
+      const focusedLast = focusSpy.mock.contexts.some((el) => {
+        const node = el as HTMLElement;
+        return (
+          node.getAttribute("role") === "menuitem" &&
+          node.textContent === "Dos"
+        );
+      });
+      expect(focusedLast).toBe(true);
+    });
     focusSpy.mockRestore();
   });
 
@@ -292,19 +286,16 @@ describe("Menu — keyboard", () => {
     trigger.focus();
     focusSpy.mockClear();
     fireEvent.keyDown(trigger, { key: "ArrowDown" });
-    await waitFor(
-      () => {
-        const focusedBlocked = focusSpy.mock.contexts.some((el) => {
-          const node = el as HTMLElement;
-          return (
-            node.getAttribute("role") === "menuitem" &&
-            node.textContent === "Bloqueado"
-          );
-        });
-        expect(focusedBlocked).toBe(true);
-      },
-      { timeout: 1500 },
-    );
+    await waitFor(() => {
+      const focusedBlocked = focusSpy.mock.contexts.some((el) => {
+        const node = el as HTMLElement;
+        return (
+          node.getAttribute("role") === "menuitem" &&
+          node.textContent === "Bloqueado"
+        );
+      });
+      expect(focusedBlocked).toBe(true);
+    });
     focusSpy.mockRestore();
   });
 });

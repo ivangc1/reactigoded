@@ -10,9 +10,13 @@ import { composeStories } from "@storybook/react-vite";
 import { render } from "@testing-library/react";
 import { contraste, contrasteDentro, fondo, pintado } from "@/test/colores";
 
-const stories = Object.values(
+/** Las de cada componente. */
+const STORIES = Object.entries(
   import.meta.glob<Parameters<typeof composeStories>[0]>("../components/**/*.stories.tsx", { eager: true }),
-).flatMap((modulo) => Object.values<ComponentType>(composeStories(modulo)));
+).map(([ruta, modulo]) => ({
+  componente: ruta.replace(/.*\/(.*)\.stories\.tsx$/, "$1"),
+  stories: Object.values<ComponentType>(composeStories(modulo)),
+}));
 
 /**
  * Los bordes que no se miden: los que recortan un punto o un avatar son del color de
@@ -56,39 +60,45 @@ afterEach(() => {
   delete document.documentElement.dataset["theme"];
 });
 
+/** Lo que mide `el`, y cuánto. */
+const medidas = (el: Element): [string, number][] => {
+  const { parentElement: padre } = el;
+  if (!padre || !el.checkVisibility({ opacityProperty: true })) return [];
+  const dentro = [...deTexto(el), ...deLinea(el, "::before"), ...deLinea(el, "::after")];
+  const alrededor = [...deLinea(el), ...(el.matches(SIN_MEDIR) ? [] : deBorde(el))];
+  return [
+    ...dentro.filter((c) => !transparente(c)).map((c): [string, number] => ["dentro", contrasteDentro(el, c)]),
+    ...alrededor
+      .filter((c) => !transparente(c))
+      .map((c): [string, number] => ["borde", contraste(pintado(el, [c]), fondo(padre))]),
+  ];
+};
+
 it.each(
-  ["dark", "light"].flatMap((tema) =>
-    ["base", "surface", "sunken", "elevated", "muted"].map((detras) => [tema, detras] as const),
-  ),
-)("tema %s, fondo %s: todo llega a 3:1", (tema, detras) => {
+  ["dark", "light"].flatMap((tema) => STORIES.map(({ componente, stories }) => ({ componente, tema, stories }))),
+)("$componente llega a 3:1 con el tema $tema, sobre cualquier fondo", ({ tema, stories }) => {
   document.documentElement.dataset["theme"] = tema;
   const bajos = new Set<string>();
   let medidos = 0;
   for (const Story of stories) {
-    const { baseElement, unmount } = render(
-      <div style={{ backgroundColor: `var(--ig-bg-${detras})`, padding: 8 }}>
+    const { baseElement, container, unmount } = render(
+      <>
         <style>{"* { animation: none !important; transition: none !important }"}</style>
         <Story />
-      </div>,
+      </>,
     );
-    for (const el of baseElement.querySelectorAll(":not(option, optgroup, style)")) {
-      const { parentElement: padre } = el;
-      if (!padre || !el.checkVisibility({ opacityProperty: true })) continue;
-      const dentro = [...deTexto(el), ...deLinea(el, "::before"), ...deLinea(el, "::after")];
-      const alrededor = [...deLinea(el), ...(el.matches(SIN_MEDIR) ? [] : deBorde(el))];
-      const medidas = [
-        ...dentro.filter((c) => !transparente(c)).map((c) => ["dentro", contrasteDentro(el, c)] as const),
-        ...alrededor
-          .filter((c) => !transparente(c))
-          .map((c) => ["borde", contraste(pintado(el, [c]), fondo(padre))] as const),
-      ];
-      medidos += medidas.length;
-      for (const [que, valor] of medidas) {
-        if (valor < 3) bajos.add(`${que} de ${el.localName}.${el.classList.value}: ${valor.toFixed(2)}`);
+    container.style.padding = "8px";
+    for (const detras of ["base", "surface", "sunken", "elevated", "muted"]) {
+      container.style.backgroundColor = `var(--ig-bg-${detras})`;
+      for (const el of baseElement.querySelectorAll(":not(option, optgroup, style)")) {
+        for (const [que, valor] of medidas(el)) {
+          medidos += 1;
+          if (valor < 3) bajos.add(`${que} de ${el.localName}.${el.classList.value} sobre ${detras}: ${valor.toFixed(2)}`);
+        }
       }
     }
     unmount();
   }
   expect([...bajos]).toEqual([]);
-  expect(medidos).toBeGreaterThan(1000);
+  expect(medidos).toBeGreaterThan(0);
 });

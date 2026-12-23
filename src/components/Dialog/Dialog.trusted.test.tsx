@@ -5,7 +5,7 @@
  */
 import { Fragment, StrictMode, Suspense, use, useRef, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { cdp, page, userEvent } from "vitest/browser";
 import {
   AlertDialog,
@@ -67,20 +67,17 @@ const pulsar = (name: string) => userEvent.click(boton(name));
  * que no dicen lo mismo no ha pasado todo.
  */
 const esperarAbiertos = (...nombres: string[]) =>
-  vi.waitFor(
-    () => {
-      const cuadros = screen.getAllByText(/^Abrir /).map((trigger) => ({
-        nombre: trigger.textContent.replace("Abrir ", ""),
-        enReact: trigger.getAttribute("aria-expanded") === "true",
-      }));
-      const enNavegador = cuadros.filter((c) =>
-        screen.getByTestId(c.nombre).matches(":modal"),
-      );
-      expect(enNavegador.map((c) => c.nombre)).toEqual(nombres);
-      expect(cuadros.filter((c) => c.enReact)).toEqual(enNavegador);
-    },
-    { timeout: 3000 },
-  );
+  waitFor(() => {
+    const cuadros = screen.getAllByText(/^Abrir /).map((trigger) => ({
+      nombre: trigger.textContent.replace("Abrir ", ""),
+      enReact: trigger.getAttribute("aria-expanded") === "true",
+    }));
+    const enNavegador = cuadros.filter((c) =>
+      screen.getByTestId(c.nombre).matches(":modal"),
+    );
+    expect(enNavegador.map((c) => c.nombre)).toEqual(nombres);
+    expect(cuadros.filter((c) => c.enReact)).toEqual(enNavegador);
+  });
 
 it("con dos abiertos, cada Escape cierra solo el de arriba", async () => {
   render(
@@ -115,7 +112,7 @@ it.each(MODOS)("vuelto a abrir nada más cerrarlo, sigue abierto ($modo)", async
     avisos += 1;
   });
   for (const open of [false, true, false, true]) rerender(ficha(open));
-  await vi.waitFor(() => {
+  await waitFor(() => {
     expect(avisos).toBe(2);
   });
   await esperarAbiertos("Ficha");
@@ -226,7 +223,7 @@ describe.each([
       preparar: ocuparGrupos,
       abrir: (name: string) => {
         boton(name).click();
-        return vi.waitFor(() => {
+        return waitFor(() => {
           expect(screen.getByText(name)).toHaveAttribute("aria-expanded", "true");
         });
       },
@@ -339,7 +336,7 @@ describe.each(MODOS)("controlado, si el padre no acepta el cierre ($modo)", ({ o
     render(<Cuadro nombre="Ficha" open onOpenChange={onOpenChange} />, opciones);
     for (let i = 1; i <= 5; i += 1) {
       await userEvent.keyboard("{Escape}");
-      await vi.waitFor(() => {
+      await waitFor(() => {
         expect(onOpenChange).toHaveBeenCalledTimes(i);
       });
       await esperarAbiertos("Ficha");
@@ -354,7 +351,7 @@ describe.each(MODOS)("controlado, si el padre no acepta el cierre ($modo)", ({ o
     );
     const { rerender } = render(ficha(true), opciones);
     await userEvent.keyboard("{Escape}");
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(onOpenChange).toHaveBeenCalledOnce();
     });
     await esperarAbiertos("Ficha");
@@ -456,7 +453,7 @@ describe("initialFocus", () => {
     // Tantos Escapes como hagan falta para que el navegador cierre sin preguntar.
     for (let i = 1; i <= 3; i += 1) {
       await userEvent.keyboard("{Escape}");
-      await vi.waitFor(() => {
+      await waitFor(() => {
         expect(onOpenChange).toHaveBeenCalledTimes(i);
       });
       await esperarAbiertos("Lista", "Ficha");
@@ -502,12 +499,12 @@ it("si lo que lo abrió se ha borrado, onClose puede llevar el foco a otro sitio
   render(<Lista />);
   await pulsar("Borrar Boreal");
   await userEvent.keyboard("{Escape}");
-  await vi.waitFor(() => {
+  await waitFor(() => {
     expect(boton("Borrar Boreal")).toHaveFocus();
   });
   await pulsar("Borrar Boreal");
   await pulsar("Sí, borrar");
-  await vi.waitFor(() => {
+  await waitFor(() => {
     expect(screen.getByRole("heading")).toHaveFocus();
   });
 });
@@ -542,7 +539,7 @@ describe.each(MODOS)("al cerrarse, el foco vuelve a lo que lo abrió ($modo)", (
       await pulsar("Editar");
       await esperarAbiertos("Ficha");
       await cerrar();
-      await vi.waitFor(() => {
+      await waitFor(() => {
         expect(screen.queryByTestId("Ficha")).not.toBeInTheDocument();
       });
       expect(boton("Editar")).toHaveFocus();
@@ -593,7 +590,7 @@ describe.each(MODOS)("al cerrarse, el foco vuelve a lo que lo abrió ($modo)", (
     render(<Ficha />, opciones);
     await pulsar("Abrir Ficha");
     await pulsar("Otra");
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(screen.getByTestId("Ficha")).not.toBeVisible();
     });
     await pulsar("Ayuda");
@@ -629,7 +626,7 @@ it("onCancel es solo el del propio diálogo, y su preventDefault() evita el cier
   await pulsar("Abrir Aviso");
   await pulsar("Cerrar Aviso");
   await userEvent.keyboard("{Escape}");
-  await vi.waitFor(() => {
+  await waitFor(() => {
     expect(onCancel).toHaveBeenCalledOnce();
   });
   await esperarAbiertos("Ficha");
@@ -731,7 +728,7 @@ it("con uno abierto, la página de detrás no se desplaza ni se mueve de sitio",
   await esperarAbiertos();
   expect(donde()).toEqual(antes);
   await rueda(640, 400, 300);
-  await vi.waitFor(() => {
+  await waitFor(() => {
     expect(pagina.scrollTop).toBe(500);
   });
 });
@@ -786,7 +783,7 @@ describe("caja", () => {
     // Con el pie fijo está a la vista desde el principio, y la cabecera no se va.
     expect(seToca(boton("Guardar"))).toBe(fijo);
     await rueda(160, alto / 2, 3000);
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(seToca(boton("Guardar"))).toBe(true);
       expect(seToca(screen.getByText("Condición 30"))).toBe(true);
     });

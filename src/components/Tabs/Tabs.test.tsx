@@ -558,9 +558,7 @@ describe("TabsContent — parada de Tab", () => {
     const panel = screen.getByRole("tabpanel");
     expect(panel).toHaveAttribute("tabindex", "-1");
     panel.prepend("Hola");
-    await vi.waitFor(() => {
-      expect(panel).toHaveAttribute("tabindex", "0");
-    });
+    await expect.poll(() => panel.tabIndex).toBe(0);
   });
 
   it("el ref del consumer sigue recibiendo el panel, y se respeta su cleanup", () => {
