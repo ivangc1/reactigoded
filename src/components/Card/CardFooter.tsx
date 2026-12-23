@@ -5,7 +5,9 @@ export interface CardFooterProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement> | undefined;
 }
 
-/** CardFooter — pie de una `Card`. Típicamente acciones o metadata.  *
+/**
+ * Pie de una `Card`, con una línea encima. Suele llevar las acciones.
+ *
  * @server-safe
  */
 export function CardFooter({

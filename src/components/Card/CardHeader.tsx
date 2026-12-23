@@ -5,7 +5,9 @@ export interface CardHeaderProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement> | undefined;
 }
 
-/** CardHeader — cabecera de una `Card`. Suele contener título + acciones.  *
+/**
+ * Cabecera de una `Card`, con una línea debajo. Suele llevar el título.
+ *
  * @server-safe
  */
 export function CardHeader({

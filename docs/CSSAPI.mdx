@@ -207,12 +207,10 @@ Pesan más, para que no los quites sin querer:
 </article>
 ```
 
-> **API React polimórfica**: el componente `<Card>` acepta la prop
-> `as` para renderear cualquier elemento HTML (`as="article"`,
-> `as="a"` con `href`, `as="section"`) o componente
-> (`as={Link}` para react-router/next). Las props específicas del
-> elemento subyacente se tipan automáticamente vía genéricos TS.
-> Las clases CSS son las mismas independientemente de `as`.
+> En React, `<Card asChild>` pone estas clases en tu elemento:
+> `<Card asChild><article>…</article></Card>`. Una card que se pulsa entera es un
+> enlace o un `<button>`, y `interactive` la levanta al pasar el puntero:
+> `<Card asChild interactive><a href="/curso">…</a></Card>`.
 
 ---
 

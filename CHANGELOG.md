@@ -289,6 +289,13 @@ versionado [SemVer](https://semver.org/lang/es/).
   ig-p-0 ig-border-0` que le pusieras.
 - **Un elemento con la clase `ig-btn` y `aria-disabled="true"` se ve deshabilitado y no se puede
   pulsar con el ratón.** Antes se veía y se pulsaba como los demás.
+- **`Card` usa `asChild` en vez de `as`**: `<Card as="a" href="/curso">…</Card>` pasa a ser `<Card
+  asChild><a href="/curso">…</a></Card>`. Vale cualquier elemento o componente, como el `Link` de tu
+  router.
+- **`Card interactive` es solo aspecto.** Una card que se pulsa es un `<button>` o un enlace: `<Card
+  asChild interactive><button type="button" onClick={abrir}>…</button></Card>`. Con `role="button"`
+  y `onClick` en el `<div>` ya no entra en el tabulador ni responde a Enter y Espacio.
+- **`Card` ya no añade JavaScript a la página** en un Server Component.
 
 ### Corregido
 
@@ -671,6 +678,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`hidden` esconde también los componentes y las clases del DS.** `<Button hidden>` o `<div hidden
   className="ig-flex">` se seguían viendo: una clase con `display` le gana al `hidden` del
   navegador. Con `reset.css`, tampoco se escondía un `<img hidden>`.
+- **Los controles dentro de una `Card` que se pulsaba respondían mal al teclado**: un campo no
+  admitía espacios, y Enter en un botón o un enlace pulsaba también la card.
+- **Una card que es un `<button disabled>` se veía y se levantaba como las demás.**
 
 ### Eliminado
 

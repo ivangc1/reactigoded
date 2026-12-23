@@ -295,15 +295,15 @@ it.each([
         <Card data-testid="div">{dentro}</Card>
       </div>
       <div>
-        <Card as="a" href="#ficha" data-testid="a">{dentro}</Card>
+        <Card asChild><a href="#ficha" data-testid="a">{dentro}</a></Card>
       </div>
       <div>
-        <Card as="button" data-testid="button">{dentro}</Card>
+        <Card asChild><button type="button" data-testid="button">{dentro}</button></Card>
       </div>
     </>,
   );
-  const aspecto = (as: string) => {
-    const card = screen.getByTestId(as);
+  const aspecto = (elemento: string) => {
+    const card = screen.getByTestId(elemento);
     const { display, width, height, padding, color, fontSize, fontWeight, textAlign, textDecorationLine, textShadow } =
       getComputedStyle(card);
     const cuerpo = getComputedStyle(card.lastElementChild!).color;
@@ -311,9 +311,9 @@ it.each([
   };
   const referencia = aspecto("div");
   expect(referencia).toMatchObject({ display: "block", textShadow: "none" });
-  for (const as of ["a", "button"]) {
-    expect(aspecto(as), as).toEqual(referencia);
-    await userEvent.hover(screen.getByTestId(as));
-    expect(aspecto(as), `${as} con el puntero encima`).toEqual(referencia);
+  for (const elemento of ["a", "button"]) {
+    expect(aspecto(elemento), elemento).toEqual(referencia);
+    await userEvent.hover(screen.getByTestId(elemento));
+    expect(aspecto(elemento), `${elemento} con el puntero encima`).toEqual(referencia);
   }
 });

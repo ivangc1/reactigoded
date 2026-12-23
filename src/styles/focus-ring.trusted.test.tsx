@@ -128,8 +128,8 @@ it.each([
       <Alert dismissible closeLabel="Cerrar aviso" title="Aviso" />
       <Toast onDismiss={() => {}} closeLabel="Cerrar toast" title="Toast" />
       <Chip selectable selected removeLabel="Quitar filtro" onRemove={() => {}}>Filtro</Chip>
-      <Card as="a" href="#ficha" interactive aria-label="Ficha">…</Card>
-      <Card role="button" elevated interactive onClick={() => {}}>Tarjeta que es un botón</Card>
+      <Card asChild interactive><a href="#ficha">Ficha</a></Card>
+      <Card asChild elevated interactive><button type="button">Tarjeta que es un botón</button></Card>
       <Stepper>
         <Step>Datos</Step>
         <Step>Pago</Step>
@@ -186,7 +186,7 @@ it.each([
 });
 
 it.each([
-  ["una tarjeta que es un botón", <Card key="t" role="button" interactive onClick={() => {}} style={{ boxShadow: "0 1px 4px #0003" }}>Ficha</Card>],
+  ["una tarjeta que es un botón", <Card key="t" asChild interactive style={{ boxShadow: "0 1px 4px #0003" }}><button type="button">Ficha</button></Card>],
   ["un botón", <Button key="b" style={{ boxShadow: "0 1px 4px #0003" }}>Guardar</Button>],
 ])("una sombra propia no borra el foco: %s", async (_caso, ui) => {
   render(

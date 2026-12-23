@@ -415,8 +415,8 @@ que pongas dentro. Así un enlace parece un botón, o un `Button` cierra un diá
 ```
 
 Dentro va un solo elemento. Si es un componente tuyo, tiene que pasar al DOM las props que recibe,
-como hace el `Link` de Next.js o el de React Router. Lo admiten `Button`, `IconButton` y los que abren o
-cierran algo (`DialogTrigger`, `DialogClose`, `MenuTrigger`…).
+como hace el `Link` de Next.js o el de React Router. Lo admiten `Button`, `IconButton`, `Card` y los que
+abren o cierran algo (`DialogTrigger`, `DialogClose`, `MenuTrigger`…).
 
 ### Tema light/dark
 
@@ -540,7 +540,7 @@ export default function Page() {
 
 El paquete trae un fichero por componente, y cada uno dice si necesita el navegador (`"use client"`):
 
-- Los que no tienen estado (`Button`, `Badge`, `Table`, `Progress`…) se quedan en el servidor y no
+- Los que no tienen estado (`Button`, `Card`, `Table`, `Progress`…) se quedan en el servidor y no
   añaden JavaScript a la página.
 - Los que sí (`Dialog`, `Tabs`, `Menu`…) se pintan en el servidor y se activan en el navegador, que
   solo descarga los que usa la página.

@@ -5,7 +5,9 @@ export interface CardBodyProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement> | undefined;
 }
 
-/** CardBody — cuerpo principal de una `Card`.  *
+/**
+ * Cuerpo de una `Card`.
+ *
  * @server-safe
  */
 export function CardBody({

@@ -351,6 +351,11 @@ Estos se pasan a Slot como props normales y se mergean en el cloneElement.
 llama primero al `onClick` del elemento, y el de un `Link` ya habría navegado. En un Server Component no se
 pueden pasar funciones; allí el clic lo para solo el CSS.
 
+`Card` cambia `as` por `asChild` (caso 8): eran dos formas de lo mismo, y los tipos de `as` no valían ni
+para un enlace genérico, como el de TanStack Router, ni para un envoltorio con
+`ComponentProps<typeof Card>`. Deja también de hacer de botón un `<div>`: una card que se pulsa es un
+`<button>` o un enlace, y sin ese código no necesita el navegador.
+
 Cambian además dos casos de la lista de arriba. Con `null` o `false` (caso 5 de la tabla de riesgos)
 `Slot` calla: `{condición && <Button />}` es un uso normal. Y los mensajes hablan de `asChild`, que es
 lo que se escribe, y no de `<Slot>`, que nadie ve.

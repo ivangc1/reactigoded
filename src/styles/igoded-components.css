@@ -1215,7 +1215,8 @@ VARIANTES DE ESTILO:
 - ig-card: card básica con borde
 - ig-card-elevated: con sombra en vez de borde
 - ig-card-glass: efecto glassmorphism
-- ig-card-interactive: responde al hover (para links/botones)
+- ig-card-interactive: se levanta con el puntero encima. Para una card que es
+  un enlace o un botón: <a class="ig-card ig-card-interactive" href="…">
 
 VARIANTES DE COLOR (6 colores) - borde con acento:
 <div class="ig-card ig-card-brand">...</div>
@@ -4327,6 +4328,7 @@ POR QUÉ AQUÍ: vale para partes de muchos componentes y tiene que ganar a su co
 .ig-btn:where(:disabled, [disabled], [aria-disabled="true"]),
 .ig-accordion-trigger:where(:disabled),
 .ig-alert-close:where(:disabled),
+.ig-card:where(:disabled),
 .ig-chip:where(:disabled, :has(> .ig-chip-action:disabled)),
 .ig-chip-close:where(:disabled),
 .ig-dialog-close:where(:disabled),

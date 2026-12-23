@@ -37,11 +37,12 @@ const meta = {
     docs: {
       description: {
         component:
-          "Contenedor con variantes de color, modificadores (bordered/elevated/glass/interactive) y subcomponentes `CardHeader`, `CardBody`, `CardFooter`, `CardImage`, `CardDivider`.",
+          "Una caja para agrupar contenido, con `CardHeader`, `CardBody`, `CardFooter`, `CardImage` y `CardDivider` dentro. Con `asChild` la card es tu elemento: un `<article>`, un enlace o un `<button>`.",
       },
     },
   },
   argTypes: {
+    asChild: { control: false },
     variant: {
       control: "select",
       options: [
@@ -130,70 +131,35 @@ export const Interactiva: Story = {
     docs: {
       description: {
         story:
-          "Cuando `interactive` + `role=\"button\"` + `onClick` están presentes, la card activa **Enter / Space** automáticamente como un `<button>` nativo. Sigue siendo el consumer quien decide si la card se comporta como botón (tu `tabIndex={0}`). El nombre accesible sale del texto visible de la card; si añades `aria-label`, tiene que contener ese texto (WCAG 2.5.3, regla axe `label-content-name-mismatch`, activa por defecto desde axe-core 4.14).",
-      },
-    },
-  },
-  render: () => (
-    <Card
-      interactive
-      elevated
-      className="ig-story-card-md"
-      role="button"
-      tabIndex={0}
-      onClick={() => {
-        // demo
-      }}
-    >
-      <CardBody>Click, Enter o Space para activar. Es focusable por teclado.</CardBody>
-    </Card>
-  ),
-};
-
-export const Polimorfica: Story = {
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "`Card` acepta la prop `as` para renderear cualquier elemento HTML o componente. Útil para cards semánticas (`as=\"article\"`), links nativos (`as=\"a\"`) o componentes de routing (`as={Link}` con react-router/next). Las props específicas del elemento subyacente (`href`, `to`, etc.) se tipan automáticamente vía genéricos TS.",
+          "Una card que se pulsa entera: con `asChild` es un `<button>` o un enlace, y `interactive` la levanta al pasar el puntero. Su nombre es el texto de dentro; si le pones `aria-label`, tiene que contener ese texto.",
       },
     },
   },
   render: () => (
     <div className="ig-story-stack ig-story-stack--md">
-      <Card as="article" elevated className="ig-story-card-md">
-        <CardHeader>as=&quot;article&quot;</CardHeader>
-        <CardBody>
-          Renderea un &lt;article&gt; con clase ig-card. Ideal para listas
-          de posts, recetas, productos.
-        </CardBody>
+      <Card asChild interactive elevated>
+        <button type="button">
+          <CardBody>Plan básico</CardBody>
+        </button>
       </Card>
-      <Card
-        as="a"
-        href="#polimorfica"
-        interactive
-        bordered
-        className="ig-story-card-md"
-      >
-        <CardHeader>as=&quot;a&quot; con href</CardHeader>
-        <CardBody>
-          Link nativo con apariencia de card. Activa por click + Enter/Space
-          sin necesidad de role='button' (el navegador lo hace).
-        </CardBody>
-      </Card>
-      <Card
-        as="section"
-        variant="brand"
-        appearance="filled"
-        className="ig-story-card-md"
-      >
-        <CardHeader>as=&quot;section&quot;, brand, filled</CardHeader>
-        <CardBody>
-          Cualquier elemento HTML. Las variants y modificadores siguen
-          aplicando.
-        </CardBody>
+      <Card asChild interactive variant="brand">
+        <a href="#curso">
+          <CardBody>Curso de React</CardBody>
+        </a>
       </Card>
     </div>
+  ),
+};
+
+/** Con `asChild` la card es tu elemento: aquí, un `<article>`. */
+export const ComoArticulo: Story = {
+  render: () => (
+    <Card asChild elevated className="ig-story-card-md">
+      <article>
+        <CardHeader>Tortilla de patatas</CardHeader>
+        <CardBody>Seis huevos, medio kilo de patatas y una cebolla.</CardBody>
+      </article>
+    </Card>
   ),
 };
 
@@ -214,15 +180,10 @@ export const FocusVisibleInteractive: Story = {
   },
   render: () => (
     <div style={{ display: "grid", gap: "1rem", maxWidth: 320 }}>
-      <Card
-        interactive
-        role="button"
-        tabIndex={0}
-        variant="brand"
-        appearance="filled"
-        data-testid="card-focus-target"
-      >
-        <CardBody>Foco con Tab para ver el ring</CardBody>
+      <Card asChild interactive variant="brand" appearance="filled">
+        <button type="button" data-testid="card-focus-target">
+          <CardBody>Foco con Tab para ver el ring</CardBody>
+        </button>
       </Card>
     </div>
   ),
@@ -274,8 +235,10 @@ export const AllStates: Story = {
           </Card>
         </div>
       ))}
-      <Card interactive role="button" onClick={() => {}}>
-        <CardBody>interactive</CardBody>
+      <Card asChild interactive>
+        <button type="button">
+          <CardBody>interactive</CardBody>
+        </button>
       </Card>
     </div>
   ),

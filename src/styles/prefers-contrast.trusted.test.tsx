@@ -188,8 +188,8 @@ it("subraya los enlaces del DS, y los de la página los decide la página", asyn
       <Breadcrumb>
         <BreadcrumbItem href="#inicio">Inicio</BreadcrumbItem>
       </Breadcrumb>
-      <Card as="a" href="#ficha">
-        Ficha
+      <Card asChild>
+        <a href="#ficha">Ficha</a>
       </Card>
     </>,
   );
