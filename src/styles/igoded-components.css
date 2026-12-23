@@ -2914,6 +2914,7 @@ ESTADOS:
 /* Table layout */
 .ig-table-auto { table-layout: auto; }
 .ig-table-fixed { table-layout: fixed; }
+.ig-table-fixed :where(th, td) { overflow-wrap: break-word; }
 
 .ig-table-scroll-region { overflow-x: auto; }
 
@@ -4156,6 +4157,7 @@ CUÁNDO USAR:
 
 .ig-timeline-content {
   padding-inline-start: var(--ig-space-2);
+  overflow-wrap: break-word;
 }
 
 .ig-timeline-date {

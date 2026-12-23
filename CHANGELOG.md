@@ -469,6 +469,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **La caja de `Table scrollable` se llama como su tabla,** por su `aria-label` o `aria-labelledby`:
   dos tablas eran dos zonas con el mismo nombre.
 - **La `<ol class="ig-timeline">` de la documentación ya no pinta los números.**
+- **Una palabra larga se parte si no cabe en `Timeline` ni en `Table layout="fixed"`.** Se salía de
+  la caja o pisaba la celda de al lado.
 
 ### Eliminado
 

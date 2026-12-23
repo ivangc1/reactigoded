@@ -97,3 +97,16 @@ it.each([
   });
   expect(conElDeSuFila).toEqual([false, true, true]);
 });
+
+it("con `layout=\"fixed\"`, una palabra que no cabe se parte en vez de pisar la celda de al lado", () => {
+  render(
+    <div style={{ width: 280 }}>
+      <Table layout="fixed">
+        <TableHead><TableRow><TableHeaderCell>{"larguísima".repeat(3)}</TableHeaderCell><TableHeaderCell /></TableRow></TableHead>
+        <TableBody><TableRow><TableCell>{"larguísima".repeat(3)}</TableCell><TableCell /></TableRow></TableBody>
+      </Table>
+    </div>,
+  );
+  const celdas = [...screen.getAllByRole("columnheader"), ...screen.getAllByRole("cell")];
+  expect(celdas.map(({ scrollWidth, clientWidth }) => scrollWidth > clientWidth)).toEqual([false, false, false, false]);
+});

@@ -114,3 +114,15 @@ it.each([
   });
   expect(otro).toEqual(uno);
 });
+
+it("una palabra que no cabe se parte", () => {
+  const { container } = render(
+    <div style={{ width: 280 }}>
+      <Timeline>
+        <TimelineItem title={"larguísima".repeat(6)} description={"larguísima".repeat(6)} />
+      </Timeline>
+    </div>,
+  );
+  const { scrollWidth, clientWidth } = container.firstElementChild!;
+  expect(scrollWidth).toBe(clientWidth);
+});
