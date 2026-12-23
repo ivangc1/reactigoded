@@ -271,6 +271,7 @@
     "dist/styles/state/target.css",
     "dist/styles/state/valid.css",
     "dist/utils/cn.js",
+    "dist/utils/hasContent.js",
     "dist/utils/isShortcut.js",
     "dist/utils/mergeDescribedBy.js",
     "dist/utils/useA11yWarnInput.js",

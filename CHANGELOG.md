@@ -145,6 +145,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   `ig-step-{active,complete}` en el envoltorio con etiqueta → `ig-step-item-…`. `ig-avatar-md` e
   `ig-dialog-md` desaparecen: la talla normal no lleva clase. `ig-textarea-auto`,
   `ig-stepper-labeled` e `ig-breadcrumb-item-active` se suman a su clase base en vez de sustituirla.
+- **`Divider`: `orientation="vertical"` en vez de `vertical`**, como en `Tabs`, y
+  `variant="neutral"` en vez de `"default"`, como en `Alert` y `Toast`. En HTML, las clases se
+  suman: `ig-divider ig-divider-vertical`, `ig-divider ig-divider-with-text`.
 
 ### Corregido
 
@@ -363,6 +366,10 @@ versionado [SemVer](https://semver.org/lang/es/).
   cambiaba el valor de `rem`. Ahora va en `body`.
 - `TableCaption` tiene su clase, `ig-table-caption`: el título sale alineado con la tabla, con aire
   y en su color. Antes salía centrado, pegado a la cabecera y con el color de la página.
+- **`Divider dashed` solo era discontinuo en horizontal.** En vertical se quedaba en un punto, y con
+  texto pintaba una línea de más y dejaba continuas las de los lados. Además, `<Divider>{hay &&
+  "o"}</Divider>` sin nada que pintar es una línea entera, y el vertical admite
+  `role="presentation"` si solo es un adorno.
 
 ### Eliminado
 

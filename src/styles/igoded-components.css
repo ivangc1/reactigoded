@@ -3051,80 +3051,37 @@ VARIANTES:
 91. DIVIDER
 ═══════════════════════════════════════════════════════════════════════════════
 
-QUÉ ES: Líneas separadoras para dividir contenido.
+La línea es un borde, que se imprime y se ve con colores forzados sin ayuda.
 
-ESTRUCTURA:
 <hr class="ig-divider" />
-
-<div class="ig-divider-with-text">
-  <span>o continúa con</span>
-</div>
-
-VARIANTES DE ESTILO:
-- ig-divider: línea horizontal simple
-- ig-divider-vertical: línea vertical
-- ig-divider-dashed: línea discontinua
-- ig-divider-with-text: línea con texto en el centro
-
-VARIANTES DE COLOR (6 colores):
-- ig-divider-brand: vitreus
-- ig-divider-secondary: axis
-- ig-divider-success: laurus
-- ig-divider-warning: rutilus
-- ig-divider-danger: malum
-- ig-divider-info: kobalium
+<hr class="ig-divider ig-divider-brand ig-divider-dashed" />
+<span class="ig-divider ig-divider-vertical" role="separator" aria-orientation="vertical"></span>
+<div class="ig-divider ig-divider-with-text">o</div>
 */
 
 .ig-divider {
-  height: 1px;
-  border: none;
-  background-color: var(--ig-border-subtle);
+  height: 0;
   margin: var(--ig-space-4) 0;
+  border: 0 solid var(--ig-border-subtle);
+  border-top-width: 1px;
 }
-
-/* Con `.ig-divider`: en la línea con texto, el color es del texto. */
-.ig-divider-brand:where(.ig-divider) { background-color: var(--ig-brand); }
-.ig-divider-secondary:where(.ig-divider) { background-color: var(--ig-secondary); }
-.ig-divider-success:where(.ig-divider) { background-color: var(--ig-success); }
-.ig-divider-warning:where(.ig-divider) { background-color: var(--ig-warning); }
-.ig-divider-danger:where(.ig-divider) { background-color: var(--ig-danger); }
-.ig-divider-info:where(.ig-divider) { background-color: var(--ig-info); }
 
 .ig-divider-vertical {
   display: inline-block;
-  width: 1px;
+  width: 0;
   height: 1em;
-  background-color: var(--ig-border-subtle);
   margin: 0 var(--ig-space-2);
+  border-width: 0;
+  border-inline-start-width: 1px;
   vertical-align: middle;
 }
-
-/* Vertical con color */
-.ig-divider-brand:where(.ig-divider-vertical) { background-color: var(--ig-brand); }
-.ig-divider-secondary:where(.ig-divider-vertical) { background-color: var(--ig-secondary); }
-.ig-divider-success:where(.ig-divider-vertical) { background-color: var(--ig-success); }
-.ig-divider-warning:where(.ig-divider-vertical) { background-color: var(--ig-warning); }
-.ig-divider-danger:where(.ig-divider-vertical) { background-color: var(--ig-danger); }
-.ig-divider-info:where(.ig-divider-vertical) { background-color: var(--ig-info); }
-
-.ig-divider-dashed {
-  background: none;
-  border-top: 1px dashed var(--ig-border-subtle);
-}
-
-/* Dashed con color */
-.ig-divider-brand:where(.ig-divider-dashed) { border-top-color: var(--ig-brand); }
-.ig-divider-secondary:where(.ig-divider-dashed) { border-top-color: var(--ig-secondary); }
-.ig-divider-success:where(.ig-divider-dashed) { border-top-color: var(--ig-success); }
-.ig-divider-warning:where(.ig-divider-dashed) { border-top-color: var(--ig-warning); }
-.ig-divider-danger:where(.ig-divider-dashed) { border-top-color: var(--ig-danger); }
-.ig-divider-info:where(.ig-divider-dashed) { border-top-color: var(--ig-info); }
 
 .ig-divider-with-text {
   display: flex;
   align-items: center;
   gap: var(--ig-space-3);
-  margin: var(--ig-space-4) 0;
+  height: auto;
+  border-width: 0;
   color: var(--ig-text-muted);
   font-size: var(--ig-text-sm);
 }
@@ -3133,22 +3090,22 @@ VARIANTES DE COLOR (6 colores):
 .ig-divider-with-text::after {
   content: '';
   flex: 1;
-  height: 1px;
-  background-color: var(--ig-border-subtle);
+  border-top: 1px var(--ig-border-subtle);
+  border-top-style: inherit;
 }
 
-/* With-text con color: el TEXTO recibe el accent de la variante,
-   las líneas se quedan en --ig-border-subtle (igual que el divider sin
-   variante). Patrón Material UI: las líneas son siempre sutiles, el
-   color semántico vive en el texto. Pintar las líneas brillantes y el
-   texto neutro hace que la atención vaya a las líneas, no al label, que
-   es lo opuesto de lo que se quiere comunicar. */
-.ig-divider-brand:where(.ig-divider-with-text) { color: var(--ig-brand); }
-.ig-divider-secondary:where(.ig-divider-with-text) { color: var(--ig-secondary); }
-.ig-divider-success:where(.ig-divider-with-text) { color: var(--ig-success); }
-.ig-divider-warning:where(.ig-divider-with-text) { color: var(--ig-warning); }
-.ig-divider-danger:where(.ig-divider-with-text) { color: var(--ig-danger); }
-.ig-divider-info:where(.ig-divider-with-text) { color: var(--ig-info); }
+.ig-divider-dashed {
+  border-style: dashed;
+}
+
+/* El color es el de la línea. Con texto es el del texto, y las líneas se quedan
+   como están: si brillan ellas, se miran antes que lo que dice. */
+.ig-divider-brand { border-color: var(--ig-brand); color: var(--ig-brand); }
+.ig-divider-secondary { border-color: var(--ig-secondary); color: var(--ig-secondary); }
+.ig-divider-success { border-color: var(--ig-success); color: var(--ig-success); }
+.ig-divider-warning { border-color: var(--ig-warning); color: var(--ig-warning); }
+.ig-divider-danger { border-color: var(--ig-danger); color: var(--ig-danger); }
+.ig-divider-info { border-color: var(--ig-info); color: var(--ig-info); }
 
 
 /*
@@ -4592,9 +4549,6 @@ en `igoded-utilities.css`.
   .ig-card-divider,
   .ig-checkbox-mark,
   .ig-chip,
-  .ig-divider,
-  .ig-divider-vertical,
-  .ig-divider-with-text,
   .ig-progress,
   .ig-radio-mark,
   .ig-slider,

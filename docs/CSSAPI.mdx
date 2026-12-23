@@ -253,15 +253,15 @@ Estados se manejan en el `<input type="checkbox">` nativo (`checked`, `disabled`
 
 | Categoría | Clases |
 |---|---|
-| Wrapper | `.ig-divider` (sobre `<hr>`) o `.ig-divider-with-text` (sobre `<div>`) |
+| Línea | `.ig-divider` |
+| Forma | `.ig-divider-vertical` · `.ig-divider-with-text` · `.ig-divider-dashed` |
 | Variants | `.ig-divider-{brand,secondary,success,warning,danger,info}` |
-| Modifiers | `.ig-divider-dashed` · `.ig-divider-vertical` |
 
 ```html
 <hr class="ig-divider" />
 <hr class="ig-divider ig-divider-brand ig-divider-dashed" />
-<div class="ig-divider-with-text" role="separator">OR</div>
-<span class="ig-divider ig-divider-vertical" aria-hidden="true"></span>
+<span class="ig-divider ig-divider-vertical" role="separator" aria-orientation="vertical"></span>
+<div class="ig-divider ig-divider-with-text">o</div>
 ```
 
 ---

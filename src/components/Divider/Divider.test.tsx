@@ -10,20 +10,27 @@ describe("Divider", () => {
     expect(el).toHaveClass("ig-divider");
   });
 
-  it("vertical renderiza <span> con role=separator y aria-orientation", () => {
-    render(<Divider vertical data-testid="d" />);
+  it("vertical es un <span role=separator> que se puede volver decorativo", () => {
+    const { rerender } = render(<Divider orientation="vertical" data-testid="d" />);
     const el = screen.getByTestId("d");
     expect(el.tagName).toBe("SPAN");
-    expect(el).toHaveClass("ig-divider-vertical");
+    expect(el).toHaveClass("ig-divider", "ig-divider-vertical");
     expect(el).toHaveAttribute("role", "separator");
     expect(el).toHaveAttribute("aria-orientation", "vertical");
+
+    rerender(<Divider orientation="vertical" role="presentation" data-testid="d" />);
+    expect(el).toHaveAttribute("role", "presentation");
   });
 
-  it("con children usa modo with-text", () => {
-    render(<Divider>ó</Divider>);
+  it("con texto es un <div>, y sin nada que pintar sigue siendo un <hr>", () => {
+    const { container, rerender } = render(<Divider>ó</Divider>);
     const el = screen.getByText("ó");
     expect(el.tagName).toBe("DIV");
-    expect(el).toHaveClass("ig-divider-with-text");
+    expect(el).toHaveClass("ig-divider", "ig-divider-with-text");
+
+    rerender(<Divider>{false}</Divider>);
+    expect(container.querySelector("hr")).toHaveClass("ig-divider");
+    expect(container.querySelector("div.ig-divider")).toBeNull();
   });
 
   describe.each([

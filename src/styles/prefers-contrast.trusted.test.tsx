@@ -10,10 +10,9 @@ import { Alert } from "@/components/Alert";
 import { Badge } from "@/components/Badge";
 import { Breadcrumb, BreadcrumbItem } from "@/components/Breadcrumb";
 import { Button } from "@/components/Button";
-import { Card } from "@/components/Card";
+import { Card, CardDivider } from "@/components/Card";
 import { Checkbox } from "@/components/Checkbox";
 import { Dialog, DialogContent } from "@/components/Dialog";
-import { Divider } from "@/components/Divider";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/floating/Menu";
 import { Input, InputAddon, InputGroup } from "@/components/Input";
 import { NativeSelect } from "@/components/NativeSelect";
@@ -269,7 +268,7 @@ it("con colores forzados a la vez (el alto contraste de Windows) mandan los forz
       {enfocables}
       <Button disabled>Borrar</Button>
       <Card elevated data-testid="elevada" />
-      <Divider />
+      <CardDivider />
     </>,
   );
   await userEvent.tab();
