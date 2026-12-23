@@ -15,8 +15,10 @@ import {
 import { createPortal } from "react-dom";
 import { cn } from "@/utils/cn";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
+import { subscribeOpenDialogs } from "@/components/Dialog/openDialogs";
 import { Toast, type ToastInternalProps } from "./Toast";
 import { ToastContext, type ToastOptions, type UseToastReturn } from "./ToastContext";
+import { createHost, placeHost } from "./toastHost";
 
 export type ToastPosition =
   | "top-right"
@@ -32,20 +34,9 @@ export interface ToastProviderProps {
   /** Lo que duran los que no dicen `duration`, en ms. `5000` por defecto. */
   defaultDuration?: number | undefined;
   /**
-   * Dónde se pintan. Por defecto, y con `null`, en `document.body`.
-   *
-   * Un `Dialog` abierto tapa lo que no lleva dentro, también los toasts. Pon un
-   * `ToastProvider` dentro y dale la `ref` de `DialogContent`:
-   *
-   * ```tsx
-   * const dialogRef = useRef<HTMLDialogElement>(null);
-   *
-   * <DialogContent ref={dialogRef}>
-   *   <ToastProvider container={dialogRef}>
-   *     <DialogBody>…</DialogBody>
-   *   </ToastProvider>
-   * </DialogContent>
-   * ```
+   * Dónde se pintan. Por defecto, y con `null`, en `document.body` y, mientras haya un
+   * `Dialog` abierto, dentro de él: por encima, y se pueden pulsar. Solo hace falta en un
+   * shadow root o en un `<dialog>` que no sea del DS.
    */
   container?: HTMLElement | RefObject<HTMLElement | null> | null | undefined;
   /**
@@ -123,7 +114,8 @@ function showOnEnter(toast: HTMLDivElement | null) {
 
 /**
  * ToastProvider — la cola de toasts. Ponlo en la raíz de tu app y lánzalos desde
- * cualquier componente con `useToast()`. Se cierran solos a los `duration` ms.
+ * cualquier componente con `useToast()`. Se cierran solos a los `duration` ms. Con
+ * un `Dialog` abierto, salen por encima de él.
  *
  * **Anuncio**: el contenedor es una región viva (`aria-live="polite"`) y está
  * en la página desde el principio, también sin toasts, porque un lector de
@@ -259,11 +251,24 @@ export function ToastProvider({
 
   // En el servidor y al hidratar no hay portal: se pinta aquí mismo. Una ref se
   // mira otra vez con todo ya montado, que es cuando tiene su nodo.
+  const [host] = useState(createHost);
   const portalTarget = useSyncExternalStore(
     noSubscription,
-    () => (container && "current" in container ? container.current : container) ?? document.body,
+    () => (container && "current" in container ? container.current : container) ?? host,
     () => null,
   );
+  useIsoLayoutEffect(() => {
+    if (!host || portalTarget !== host) return;
+    const place = () => {
+      if (!placeHost(host)) setHoveredId(null);
+    };
+    place();
+    const unsubscribe = subscribeOpenDialogs(place);
+    return () => {
+      unsubscribe();
+      host.remove();
+    };
+  }, [host, portalTarget]);
 
   const value = useMemo<UseToastReturn>(
     () => ({ toast, dismiss, dismissAll }),

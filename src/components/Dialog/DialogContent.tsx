@@ -85,10 +85,10 @@ function isOnBackdrop(e: MouseEvent<HTMLDialogElement>): boolean {
 /**
  * Lo que para `loading`. El ratón no llega (`pointer-events: none`), pero Enter y
  * Espacio también son clics, y Enter en un campo envía el formulario. Lo de otro
- * diálogo abierto encima, desde dentro de este, es cosa suya.
+ * diálogo abierto encima, desde dentro de este, es cosa suya, y los toasts también.
  */
 function block(e: SyntheticEvent<HTMLDialogElement>): void {
-  if ((e.target as Element).closest("dialog") !== e.currentTarget) return;
+  if ((e.target as Element).closest("dialog, .ig-toast-container") !== e.currentTarget) return;
   e.preventDefault();
   e.stopPropagation();
 }

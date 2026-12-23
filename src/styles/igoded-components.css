@@ -3175,6 +3175,13 @@ VARIANTES (6 colores; sin ninguno, gris):
 
 .ig-toast-container {
   position: fixed;
+  /* Encima de un diálogo es un `popover`, y el navegador le da sitio, marco y fondo. */
+  inset: auto;
+  margin: 0;
+  border: none;
+  background: none;
+  /* Está dentro de él, que puede llevar el texto centrado. */
+  text-align: start;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -3226,6 +3233,7 @@ VARIANTES (6 colores; sin ninguno, gris):
   border-radius: var(--ig-rounded-lg);
   box-shadow: var(--ig-shadow-lg);
   border-inline-start: 4px solid var(--ig-border-default);
+  color: var(--ig-text-body);
   animation: var(--ig-anim-slide-up);
 }
 

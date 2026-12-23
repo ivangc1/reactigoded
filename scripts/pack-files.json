@@ -188,6 +188,7 @@
     "dist/components/Toast/ToastProvider.d.ts",
     "dist/components/Toast/ToastProvider.js",
     "dist/components/Toast/index.d.ts",
+    "dist/components/Toast/toastHost.js",
     "dist/components/floating/Menu/Menu.d.ts",
     "dist/components/floating/Menu/Menu.js",
     "dist/components/floating/Menu/MenuContent.d.ts",

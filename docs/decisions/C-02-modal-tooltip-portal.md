@@ -20,7 +20,11 @@ Se reabrió por lo tercero de la lista de abajo y porque el patrón manual no ll
 contexto. El diálogo aparece con un fundido y sin moverse: con una animación de `transform`, mientras
 dura, es él quien coloca y recorta lo `fixed` de dentro.
 
-Los toasts no usan este contexto: su `ToastProvider` está fuera del diálogo.
+Los toasts no pueden usar este contexto, porque su `ToastProvider` está fuera del diálogo. Se
+enteran de cuál es el de encima por `src/components/Dialog/openDialogs.ts` y se mudan a él. Van en la
+capa de arriba del navegador (`popover="manual"`), que el diálogo no recorta ni atenúa. Se muda el
+nodo entero, y no el portal: así son los mismos, con su foco y su cuenta atrás. Con `container` se
+quedan donde diga.
 
 Lo que sigue es la decisión anterior.
 

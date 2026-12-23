@@ -52,8 +52,7 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Tabs` y `Accordion` admiten un `value` de tu propio tipo:** con `useState<"perfil" | "pagos">`,
   `onValueChange={setTab}` compila sin un `as`. Con `defaultValue`, `<Tabs<Seccion>
   defaultValue="perfil">`.
-- **`container` de `ToastProvider` admite una `RefObject`**, como `Tooltip` y `MenuContent`: para
-  que se vean con un `Dialog` abierto, pon un `ToastProvider` dentro con la ref de `DialogContent`.
+- **`container` de `ToastProvider` admite una `RefObject`**, como `Tooltip` y `MenuContent`.
 - **`variant="neutral"` en `Badge`**, para lo que no lleva color, como «Borrador». En CSS son
   `.ig-badge` y `.ig-badge-outline`, sin más clase.
 - **`Chip onSelectedChange`**, con `selectable`: recibe si hay que elegirlo o dejarlo. `<Chip
@@ -835,6 +834,10 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Las clases de `Dialog`, `Menu` y `Tooltip` en la documentación** son las que hay: la tabla del
   README citaba algunas que ya no existen, y los ejemplos de HTML usaban etiquetas que los
   componentes no pintan.
+- **Los toasts se ven y se pueden pulsar con un `Dialog` abierto.** Quedaban detrás del diálogo, y
+  un lector de pantalla no los anunciaba. Los que ya había pasan al diálogo y vuelven a la página al
+  cerrarlo, sin perder el foco ni empezar de nuevo su cuenta atrás. Si le das un `container`, se
+  quedan en él.
 
 ### Eliminado
 

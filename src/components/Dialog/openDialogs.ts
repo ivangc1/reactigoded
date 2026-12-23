@@ -23,8 +23,8 @@ const openDialogs = new Map<HTMLDialogElement, OpenDialog>();
 const listeners = new Set<() => void>();
 
 /**
- * Avisa cada vez que se abre o se cierra uno, y devuelve cómo dejar de escuchar:
- * `useSyncExternalStore(subscribeOpenDialogs, topDialog, () => null)`.
+ * Avisa cada vez que se abre o se cierra uno, y devuelve cómo dejar de escuchar. Al
+ * cerrarse avisa antes: lo que se haya metido en él (los toasts) sale a tiempo.
  *
  * @internal
  */
@@ -136,13 +136,13 @@ export function closeDialog(dialog: HTMLDialogElement): void {
   const entry = openDialogs.get(dialog);
   if (!entry) return;
   openDialogs.delete(dialog);
+  sync();
   if (dialog.open) hide(dialog);
   for (const opener of entry.openers) {
     const focused = document.activeElement;
     if (focused && focused !== document.body && !dialog.contains(focused)) break;
     if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
   }
-  sync();
 }
 
 /**
