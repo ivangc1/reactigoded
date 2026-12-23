@@ -619,12 +619,10 @@ scripts/
   `.d.ts.map` colgaría apuntando a `src` ausente (#23).
 - **`sideEffects: ["**/*.css"]`** — bundlers tree-shake JS pero conservan
   CSS imports.
-- **`console.error` legítimos de `tabbable`** — `tabbable` es dep
-  transitiva de `@floating-ui/react` (vía `Tooltip` y `Menu`). Para focus management sobre nodos sin
-  tabIndex válido, emite `console.error` del propio upstream. **No
-  es bug del DS** — viene del ecosistema Floating UI. El gate de CI
-  `bundle-no-dev-warns` filtra solo el prefijo `[reactigoded]` para
-  no confundir esos errors legítimos con regresiones nuestras.
+- **Avisos de desarrollo** — si un componente no va a funcionar como lo has
+  puesto (un `value` sin `onValueChange`, un campo sin nombre…), la consola lo
+  dice con el prefijo `[reactigoded]`, también en tus tests. En producción no
+  viajan: los quita tu bundler (`process.env.NODE_ENV`).
 
 ## Desarrollo
 

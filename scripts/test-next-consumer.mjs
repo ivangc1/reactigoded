@@ -20,7 +20,7 @@
  *       en el servidor, el hijo llega ya convertido en su etiqueta.
  *   (3) Una página con solo componentes de servidor no carga en el navegador
  *       nada de los de cliente. Es lo que se pierde si `dist/` vuelve a ser un
- *       solo fichero.
+ *       solo fichero. Y en ninguna queda un aviso de desarrollo.
  * Y con uno de los dos, porque no depende del bundler:
  *   (4) `<Accordion type="nope">` → FALLA con TS2322: sin esta sonda, (1)
  *       pasaría igual con el typecheck de Next apagado. Además, la versión que
@@ -212,13 +212,13 @@ function diferencias(sandbox) {
   return { fuera, lineas: cliente.length };
 }
 
-/** De los ficheros JS que carga una página, los que traen componentes de cliente. */
-function jsDeCliente(sandbox, pagina) {
+/** De los ficheros JS que carga una página, los que traen alguno de esos textos. */
+function jsCon(sandbox, pagina, textos) {
   const chunks = new Set(htmlDe(sandbox, pagina).match(/static\/chunks\/[\w./~%()[\]-]+?\.js/g));
   if (chunks.size === 0) throw new Error(`la página \`${pagina}\` no carga ningún JS: no se puede medir`);
   return [...chunks].filter((c) => {
     const js = readFileSync(join(sandbox, ".next", decodeURIComponent(c)), "utf8");
-    return DE_CLIENTE.some((clase) => js.includes(clase));
+    return textos.some((t) => js.includes(t));
   });
 }
 
@@ -450,8 +450,8 @@ export default function Page() {
         console.log(`  ✓ \`import *\` desde el servidor trae los ${String(NOMBRES.length)} exports`);
       }
 
-      const sobra = jsDeCliente(sandbox, "index");
-      const llega = jsDeCliente(sandbox, "servidor");
+      const sobra = jsCon(sandbox, "index", DE_CLIENTE);
+      const llega = jsCon(sandbox, "servidor", DE_CLIENTE);
       filas.push({ ts, celda: `JS justo ${bundler}`, ms: 0, ok: sobra.length === 0 && llega.length > 0 });
       if (sobra.length > 0) {
         fallos.push(
@@ -462,6 +462,12 @@ export default function Page() {
         fallos.push(`${donde}: no encuentro ${DE_CLIENTE.join(", ")} en el JS de \`/servidor\`: la medida no vale.`);
       } else {
         console.log("  ✓ una página con solo componentes de servidor no carga los de cliente");
+      }
+
+      const avisos = jsCon(sandbox, "servidor", ["[reactigoded]"]);
+      filas.push({ ts, celda: `sin avisos ${bundler}`, ms: 0, ok: avisos.length === 0 });
+      if (avisos.length > 0) {
+        fallos.push(`${donde}: los avisos de desarrollo llegan a la app publicada (${avisos.join(", ")}).`);
       }
     }
     const tsbuildinfo = versionTsBuildInfo(sandbox);

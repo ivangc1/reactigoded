@@ -118,6 +118,12 @@ function copyDesignSystemStyles(): PluginOption {
 }
 
 export default defineConfig({
+  // En `src` los avisos de desarrollo van detrás de `import.meta.env.DEV`. Al
+  // construir la librería eso vale `false` y se perderían todos: se publica la
+  // condición que entiende cualquier bundler, y decide el de quien la instala.
+  define: {
+    "import.meta.env.DEV": 'process.env.NODE_ENV !== "production"',
+  },
   plugins: [
     react(),
     copyDesignSystemStyles(),

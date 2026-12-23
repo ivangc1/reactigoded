@@ -282,6 +282,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Switch` se restablece con su formulario**, también para un lector de pantalla: se quedaba
   anunciando el estado de antes. Ya no escribe `aria-checked`, que en un `<input>` sobra: en un test
   usa `toBeChecked()`.
+- **Los avisos de desarrollo llegan a tu app.** Los que promete la ayuda (`[reactigoded] …`, por
+  ejemplo un `value` sin `onValueChange` o un campo sin nombre) se perdían al construir la librería.
+  Ahora salen en desarrollo y en los tests; en producción no viajan.
 
 ### Eliminado
 

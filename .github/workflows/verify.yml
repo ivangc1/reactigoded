@@ -59,10 +59,7 @@ jobs:
             node-version: "26"
             check-latest: true
     # Sin override de shell: todos los steps invocan `npm run ...` o
-    # `npx ...`, que son cross-platform. El único step inline que
-    # requería bash (`grep -cF '[reactigoded]'`) se migró a
-    # `node scripts/check-no-dev-warns.mjs` — cierra el cabo del
-    # shell-dependency sin necesidad de `defaults.run.shell: bash`.
+    # `npx ...`, que funcionan igual en Linux y en Windows.
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -281,18 +278,7 @@ jobs:
         # entero lo que viaja en el paquete.
         run: npm run test:pack-files
 
-      - name: Bundle has no dev warns (B-07 follow-up, #151 cross-platform)
-        # B-07 movió los warn dev-only de `isDev()` a `import.meta.env.DEV`
-        # para que esbuild/Vite los hagan DCE en producción. Si una
-        # regresión introduce un `console.warn` que no respeta el guard,
-        # llegaría al bundle publicado. Este gate lo caza directamente.
-        #
-        # Implementación: script Node (cross-platform genuino, sin
-        # dependencia de `shell: bash` ni `grep -cF` POSIX). Mismo
-        # razonamiento que clean.mjs (rm POSIX → Node fs/promises) que
-        # cerró el blocker beta.24 BLOCKER 1. Ver scripts/check-no-dev-
-        # warns.mjs para el historial completo (post-RC1 prefix refine,
-        # #151 migración a Node).
+      - name: Avisos de desarrollo (en desarrollo salen, en producción no)
         run: npm run test:no-dev-warns
 
       - name: Size budgets

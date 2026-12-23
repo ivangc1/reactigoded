@@ -101,7 +101,7 @@ needs a single concrete element (e.g., <Button>, <a>, <button>).
 Replace <>...</> with a single element wrapper.
 ```
 
-En prod, el mensaje no se emite (DCE via `import.meta.env.DEV`). El Fragment se ignora silenciosamente — Slot devuelve `null`. Rationale: error temprano > magia de "auto-unwrap Fragment a su único child" que crea ambigüedad cuando el Fragment tiene 0 ó 2+ children.
+En prod, el mensaje no se emite (lo quita el bundler de la app). El Fragment se ignora silenciosamente — Slot devuelve `null`. Rationale: error temprano > magia de "auto-unwrap Fragment a su único child" que crea ambigüedad cuando el Fragment tiene 0 ó 2+ children.
 
 Mismo patrón que Radix Slot.
 

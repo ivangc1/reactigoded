@@ -12,8 +12,11 @@ import { buildSync } from "esbuild";
 
 const root = resolve(import.meta.dirname, "../..");
 
-/** @returns {string} */
-export function jsPublicado() {
+/**
+ * @param {"production" | "development"} modo el `NODE_ENV` con que construye la app.
+ * @returns {string}
+ */
+export function jsPublicado(modo = "production") {
   if (!existsSync(join(root, "dist/index.js"))) {
     throw new Error("no existe dist/index.js. Este gate corre DESPUÉS de `npm run build`.");
   }
@@ -25,6 +28,7 @@ export function jsPublicado() {
     packages: "external",
     minify: true,
     legalComments: "none",
+    define: { "process.env.NODE_ENV": JSON.stringify(modo) },
     write: false,
   }).outputFiles[0].text;
 }
