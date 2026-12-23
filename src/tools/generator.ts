@@ -1,6 +1,6 @@
 /**
  * De un nombre de clase, su CSS. `md:hover:ig-shadow-lg` es `ig-shadow-lg`, la de `igoded-utilities.css`, con dos
- * prefijos: desde 768 px de ancho y con el puntero encima.
+ * prefijos: desde 48rem de ancho y con el puntero encima.
  *
  * No hay una lista de todas las posibles, que con dos prefijos ya serían millones: cada una se hace cuando se pide. Lo
  * usan el plugin de PostCSS y la orden `reactigoded`, con las clases que encuentran en un proyecto, y la construcción
@@ -64,7 +64,7 @@ function compareRanks(a: number[], b: number[]): number {
 /** Con los números por su valor: `[@media(width>=900px)]` va antes que `[@media(width>=1100px)]`. */
 const { compare: compareText } = new Intl.Collator("en", { numeric: true });
 
-/** Los anchos de una escala de los tokens: `{ sm: "640px", … }`. */
+/** Los anchos de una escala de los tokens: `{ sm: "40rem", … }`. */
 function widths(tokens: Map<string, string>, family: string): Record<string, string> {
   const start = `--ig-${family}-`;
   const own = [...tokens].filter(([name, value]) => name.startsWith(start) && isWidth(value));

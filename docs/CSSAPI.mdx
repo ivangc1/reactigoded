@@ -502,8 +502,8 @@ Mientras hay uno abierto con `showModal()`, la página de detrás no se desplaza
 </header>
 ```
 
-> Hasta 768 px de ancho se ve `.ig-navbar-menu-button`, y `.ig-navbar-nav` se esconde hasta que el botón
-> lleve `aria-expanded="true"`: entonces sale bajo la barra. Con `aria-haspopup` no sale, porque el botón
+> Por debajo de 48rem de ancho (768 px) se ve `.ig-navbar-menu-button`, y `.ig-navbar-nav` se esconde hasta que el
+> botón lleve `aria-expanded="true"`: entonces sale bajo la barra. Con `aria-haspopup` no sale, porque el botón
 > abre otra cosa. En una barra sin botón, los enlaces siguen a la vista.
 >
 > `.ig-navbar-fixed` no ocupa sitio y tapa lo primero de la página: dale al contenido
@@ -1195,7 +1195,7 @@ Son estas, y si dos se contradicen gana la que se carga después, así que cárg
 
 | Prefijo | Cuándo |
 |---|---|
-| `sm:`, `md:`, `lg:`, `xl:`, `2xl:` | La pantalla mide de ancho 640, 768, 1024, 1280 o 1536 px, o más |
+| `sm:`, `md:`, `lg:`, `xl:`, `2xl:` | La pantalla mide de ancho 40, 48, 64, 80 o 96 rem, o más: 640, 768, 1024, 1280 y 1536 px, o alguno más si quien mira ha agrandado la letra de su navegador |
 | `@3xs:`, `@2xs:`, `@xs:`, `@sm:`, `@md:`, `@lg:`, `@xl:`, `@2xl:`, `@3xl:`, `@4xl:`, `@5xl:`, `@6xl:`, `@7xl:` | El `ig-@container` más cercano mide 16, 18, 20, 24, 28, 32, 36, 42, 48, 56, 64, 72 u 80 rem, o más |
 | `max-md:`, `@max-md:` | Mide menos. Vale con todos |
 | `min-[900px]:`, `max-[900px]:`, `@min-[30rem]:`, `@max-[30rem]:` | Con otra medida, en `px`, `rem` o `em` |

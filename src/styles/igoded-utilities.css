@@ -259,24 +259,24 @@ CÓMO USAR:
   padding-right: var(--ig-space-4);
 }
 
-@media (min-width: 640px) {
-  .ig-container { max-width: 640px; }
+@media (width >= 40rem) {
+  .ig-container { max-width: var(--ig-screen-sm); }
 }
 
-@media (min-width: 768px) {
-  .ig-container { max-width: 768px; }
+@media (width >= 48rem) {
+  .ig-container { max-width: var(--ig-screen-md); }
 }
 
-@media (min-width: 1024px) {
-  .ig-container { max-width: 1024px; }
+@media (width >= 64rem) {
+  .ig-container { max-width: var(--ig-screen-lg); }
 }
 
-@media (min-width: 1280px) {
-  .ig-container { max-width: 1280px; }
+@media (width >= 80rem) {
+  .ig-container { max-width: var(--ig-screen-xl); }
 }
 
-@media (min-width: 1536px) {
-  .ig-container { max-width: 1536px; }
+@media (width >= 96rem) {
+  .ig-container { max-width: var(--ig-screen-2xl); }
 }
 
 .ig-container-prose {
@@ -6692,14 +6692,14 @@ tu hoja, porque depende de tu diseño:
   <div class="mi-ficha">…</div>
 </div>
 
-@container (min-width: 448px) {
+@container (width >= 28rem) {
   .mi-ficha { flex-direction: row; }
 }
 
 - ig-@container: mide el ancho
 - ig-@container-normal: deja de medir
 - ig-@container/card, /hero, /main, /modal, /sidebar, /widget: además le ponen nombre,
-  para `@container card (min-width: …)`
+  para `@container card (width >= …)`
 */
 
 /* Contenedores nombrados */

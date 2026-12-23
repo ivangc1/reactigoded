@@ -8,10 +8,10 @@ const SALAS = [
 
 export function ListaDeSalas() {
   return (
-    // Una columna; dos desde 640 px de ancho de pantalla y tres desde 1024.
+    // Una columna; dos desde 40rem de ancho de pantalla (640 px) y tres desde 64rem.
     <ul className="ig-m-0 ig-p-0 ig-list-none ig-grid ig-gap-4 sm:ig-grid-cols-2 lg:ig-grid-cols-3">
       {SALAS.map(({ nombre, personas, libre }) => (
-        // Cada tarjeta mira su propio ancho: si pasa de 384 px, todo en una línea.
+        // Cada tarjeta mira su propio ancho: desde 24rem (384 px), todo en una línea.
         <li key={nombre} className="ig-@container">
           <a
             href={`#${nombre}`}

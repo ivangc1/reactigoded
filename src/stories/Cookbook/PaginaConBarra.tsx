@@ -9,7 +9,7 @@ import {
   SidebarToggle,
 } from "@/index";
 
-const PEQUENA = "(max-width: 768px)";
+const PEQUENA = "(width < 48rem)"; // como `max-md:`
 
 function seguirElAncho(avisar: () => void) {
   const media = matchMedia(PEQUENA);

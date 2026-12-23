@@ -45,7 +45,7 @@ describe("de una clase, su CSS", () => {
   it("conserva las reglas `@` que ya tenía", () => {
     expect(css("md:ig-ancho")).toBe(
       [
-        "@media (width >= 768px) {",
+        "@media (width >= 48rem) {",
         "  .md\\:ig-ancho { width: 100%; }",
         "  @media print {",
         "    .md\\:ig-ancho { width: auto; }",

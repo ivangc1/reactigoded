@@ -580,6 +580,10 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   (`--ig-transition-fast`…), a las animaciones de entrada, a las clases `ig-transition-*` e
   `ig-delay-*`, a los diálogos y a los botones: muchos tenían el número escrito. Lo que un botón se
   oscurece al pulsarlo es `--ig-filter-active`, nueva, con su clase `ig-filter-active`.
+- **Los anchos de pantalla se miden en `rem`.** `md:` y los demás prefijos, `ig-container`, `Navbar`
+  y `--ig-screen-*` cambian en los mismos anchos de antes, y con una ventana más ancha para quien ha
+  agrandado la letra de su navegador, al que le cabe menos. En tu CSS, lo mismo que `md:` es `@media
+  (width >= 48rem)`.
 
 ### Corregido
 
@@ -1110,6 +1114,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - **Con más contraste, el anillo de foco a tu medida llega a toda la página.** En los trozos con
   otro tema, `--ig-focus-ring-width` volvía a 3 px. Con colores forzados, el anillo pasa también a 3
   px.
+- **Con 768 px justos de ancho, `Navbar` ya no se pliega.** Lo hacía en un ancho que para `md:` y
+  para `ig-container` es ya el de una pantalla mediana.
 
 ### Eliminado
 

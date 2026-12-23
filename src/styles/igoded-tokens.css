@@ -1307,15 +1307,18 @@ CÓMO USAR:
 QUÉ ES: Puntos de ruptura para diseño responsive.
 Son los anchos de pantalla donde el diseño cambia.
 
-LOS BREAKPOINTS (igual que Tailwind):
+LOS BREAKPOINTS (igual que Tailwind), con la letra del navegador a 16px:
 - sm: 640px (móviles grandes, landscape)
 - md: 768px (tablets portrait)
 - lg: 1024px (tablets landscape, laptops pequeños)
 - xl: 1280px (laptops, desktops)
 - 2xl: 1536px (desktops grandes)
 
+POR QUÉ EN REM: a quien agranda la letra de su navegador le cabe menos, y le llega antes el
+diseño de una pantalla pequeña.
+
 CÓMO USAR: como ancho (`max-width: var(--ig-screen-md)`, o la clase `ig-max-w-screen-md`).
-Una variable no vale en `@media`: ahí va la medida, `@media (min-width: 768px)`.
+Una variable no vale en `@media`: ahí va la medida, `@media (width >= 48rem)`.
 
 CUÁNDO USAR:
 - sm: ajustes para móviles grandes
@@ -1326,11 +1329,11 @@ CUÁNDO USAR:
 */
 
 :root {
-  --ig-screen-sm: 640px;
-  --ig-screen-md: 768px;
-  --ig-screen-lg: 1024px;
-  --ig-screen-xl: 1280px;
-  --ig-screen-2xl: 1536px;
+  --ig-screen-sm: 40rem;
+  --ig-screen-md: 48rem;
+  --ig-screen-lg: 64rem;
+  --ig-screen-xl: 80rem;
+  --ig-screen-2xl: 96rem;
 }
 
 

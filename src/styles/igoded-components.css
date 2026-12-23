@@ -3643,7 +3643,7 @@ CUÁNDO USAR:
   display: none;
 }
 
-@media (max-width: 768px) {
+@media (width < 48rem) {
   .ig-navbar,
   .ig-navbar-nav,
   .ig-navbar-actions {

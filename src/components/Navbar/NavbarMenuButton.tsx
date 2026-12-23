@@ -8,10 +8,10 @@ export interface NavbarMenuButtonProps
 }
 
 /**
- * NavbarMenuButton — el botón del menú en pantallas pequeñas; por encima de 768 px
- * no se ve. En una barra que lo lleva, `NavbarNav` se esconde por debajo de ese
- * ancho y sale bajo la barra mientras el botón tenga `aria-expanded={true}`. Sin él,
- * los enlaces siguen a la vista.
+ * NavbarMenuButton — el botón del menú en pantallas pequeñas; desde 48rem de ancho
+ * (768 px) no se ve. En una barra que lo lleva, `NavbarNav` se esconde por debajo de
+ * ese ancho y sale bajo la barra mientras el botón tenga `aria-expanded={true}`. Sin
+ * él, los enlaces siguen a la vista.
  *
  * Ponlo justo delante de `NavbarNav`: así el tabulador pasa del botón a los enlaces.
  * Se llama «Menú»; si cambias el `☰` por un texto, se llama como el texto.
