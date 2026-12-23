@@ -892,6 +892,7 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`--ig-sidebar-item-active` no hacía nada.** Ahora es el color del `SidebarItem` en el que estás.
 - **Una `Navbar` con `position="fixed"` podía quedar debajo de algo pegado con `--ig-z-sticky`.**
   Usa `--ig-z-fixed`.
+- **`<DialogContent aria-busy>` llega al diálogo.** Sin `loading`, se perdía.
 
 ### Eliminado
 

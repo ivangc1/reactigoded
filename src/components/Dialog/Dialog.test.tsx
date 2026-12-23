@@ -654,15 +654,16 @@ describe("Dialog subcomponents", () => {
     expect(dialog).toHaveAttribute("aria-busy", "true");
   });
 
-  it("loading=false NO aplica aria-busy", () => {
-    render(
-      <Dialog open={false} onOpenChange={vi.fn()}>
-        <DialogContent data-testid="m">
-          <DialogBody>x</DialogBody>
-        </DialogContent>
-      </Dialog>,
+  it("sin loading, aria-busy es el que ponga la app", () => {
+    const dialogo = (busy?: boolean) => (
+      <Dialog>
+        <DialogContent aria-busy={busy} data-testid="m" />
+      </Dialog>
     );
+    const { rerender } = render(dialogo());
     expect(screen.getByTestId("m")).not.toHaveAttribute("aria-busy");
+    rerender(dialogo(true));
+    expect(screen.getByTestId("m")).toHaveAttribute("aria-busy", "true");
   });
 
   it("lo de dentro se monta al abrir y se quita al cerrar; con keepMounted, se queda", () => {
