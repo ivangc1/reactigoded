@@ -6,8 +6,7 @@ IGODED BASE — globales mínimos del DS (a11y + scrollbar + selección)
 QUÉ CONTIENE:
 - `*, *::before, *::after { box-sizing: border-box }` — necesario para que
   los componentes con padding+border calculen su tamaño correctamente.
-- Comportamientos `html`: `scroll-behavior`, `scrollbar-gutter`, `accent-color`,
-  `caret-color`. Son configuración del sistema, no opinión visual sobre el
+- Comportamientos `html`: `scrollbar-gutter`, `accent-color`, `caret-color`. Son configuración del sistema, no opinión visual sobre el
   contenido HTML.
 - Scrollbar tematizada (`::-webkit-scrollbar*`) — solo Chromium/WebKit.
 - `::selection` / `::-moz-selection` — color de selección coherente con tema.
@@ -40,7 +39,6 @@ USO:
 
 /* Comportamiento base del documento */
 html {
-  scroll-behavior: smooth;
   scrollbar-gutter: stable;
   accent-color: var(--ig-secondary);
   caret-color: var(--ig-secondary);

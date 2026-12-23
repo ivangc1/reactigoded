@@ -8,6 +8,7 @@ import { cdp, userEvent } from "vitest/browser";
 import { Accordion, AccordionHeader, AccordionItem } from "@/components/Accordion";
 import { Alert } from "@/components/Alert";
 import { Badge } from "@/components/Badge";
+import { Breadcrumb, BreadcrumbItem } from "@/components/Breadcrumb";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { Checkbox } from "@/components/Checkbox";
@@ -172,6 +173,27 @@ it("lo que no lleva borde de 2 px también se marca más", async () => {
   expect(borde(screen.getByText("Nuevo"))).toBe("1px");
   const barra = getComputedStyle(screen.getByRole("progressbar"));
   expect([barra.outlineWidth, barra.outlineColor]).toEqual(["1px", barra.color]);
+});
+
+it("subraya los enlaces del DS, y los de la página los decide la página", async () => {
+  await emular("more", "none");
+  render(
+    <>
+      {sinTransiciones}
+      <style>{".mio { text-decoration: none }"}</style>
+      <a href="#mio" className="mio">
+        Mío
+      </a>
+      <Breadcrumb>
+        <BreadcrumbItem href="#inicio">Inicio</BreadcrumbItem>
+      </Breadcrumb>
+      <Card as="a" href="#ficha">
+        Ficha
+      </Card>
+    </>,
+  );
+  const subrayado = (name: string) => getComputedStyle(screen.getByRole("link", { name })).textDecorationLine;
+  expect(["Mío", "Inicio", "Ficha"].map(subrayado)).toEqual(["none", "underline", "none"]);
 });
 
 /** Lo que recibe el foco del teclado, con el anillo por fuera y por dentro. */

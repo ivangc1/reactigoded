@@ -122,6 +122,7 @@ CÓMO FUNCIONAN EN LOS MODOS:
 - Modo light: usa variantes -lux (colores oscuros sobre fondo claro)
 - Modo dark: usa variantes -nox (colores claros sobre fondo oscuro)
 - `--ig-vitreus`, sin sufijo, es el tono del modo activo
+- Al imprimir: el modo light, también con `data-theme="dark"`
 
 CÓMO USAR: en tu CSS, por su papel (`--ig-brand`, `--ig-success`…, sección 8). La paleta es
 donde se cambia un color. Tu marca, en los dos modos:
@@ -221,8 +222,9 @@ ESPECIFICACIONES TÉCNICAS:
   --ig-kobalium: var(--ig-kobalium-nox);
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: light), print {
   :root {
+    color-scheme: light;
     --ig-fundus: var(--ig-fundus-lux);
     --ig-vitreus: var(--ig-vitreus-lux);
     --ig-axis: var(--ig-axis-lux);
@@ -246,16 +248,18 @@ ESPECIFICACIONES TÉCNICAS:
   --ig-kobalium: var(--ig-kobalium-lux);
 }
 
-[data-theme="dark"] {
-  color-scheme: dark;
-  --ig-fundus: var(--ig-fundus-nox);
-  --ig-vitreus: var(--ig-vitreus-nox);
-  --ig-axis: var(--ig-axis-nox);
-  --ig-cinis: var(--ig-cinis-nox);
-  --ig-rutilus: var(--ig-rutilus-nox);
-  --ig-laurus: var(--ig-laurus-nox);
-  --ig-malum: var(--ig-malum-nox);
-  --ig-kobalium: var(--ig-kobalium-nox);
+@media not print {
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --ig-fundus: var(--ig-fundus-nox);
+    --ig-vitreus: var(--ig-vitreus-nox);
+    --ig-axis: var(--ig-axis-nox);
+    --ig-cinis: var(--ig-cinis-nox);
+    --ig-rutilus: var(--ig-rutilus-nox);
+    --ig-laurus: var(--ig-laurus-nox);
+    --ig-malum: var(--ig-malum-nox);
+    --ig-kobalium: var(--ig-kobalium-nox);
+  }
 }
 
 
@@ -335,7 +339,7 @@ CUÁNDO USAR:
   --ig-bg-muted:    color-mix(in oklch, var(--ig-fundus-nox), var(--ig-axis-nox) 4%);
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: light), print {
   :root {
     --ig-bg-base:     var(--ig-fundus-lux);
     /* En light el fundus-lux ya es casi blanco (#faf9fc); mezclar con
@@ -358,12 +362,14 @@ CUÁNDO USAR:
   --ig-bg-muted:    color-mix(in oklch, var(--ig-fundus-lux), var(--ig-axis-lux) 8%);
 }
 
-[data-theme="dark"] {
-  --ig-bg-base:     var(--ig-fundus-nox);
-  --ig-bg-surface:  color-mix(in oklch, var(--ig-fundus-nox), white 5%);
-  --ig-bg-sunken:   color-mix(in oklch, var(--ig-fundus-nox), black 20%);
-  --ig-bg-elevated: color-mix(in oklch, var(--ig-fundus-nox), white 8%);
-  --ig-bg-muted:    color-mix(in oklch, var(--ig-fundus-nox), var(--ig-axis-nox) 4%);
+@media not print {
+  [data-theme="dark"] {
+    --ig-bg-base:     var(--ig-fundus-nox);
+    --ig-bg-surface:  color-mix(in oklch, var(--ig-fundus-nox), white 5%);
+    --ig-bg-sunken:   color-mix(in oklch, var(--ig-fundus-nox), black 20%);
+    --ig-bg-elevated: color-mix(in oklch, var(--ig-fundus-nox), white 8%);
+    --ig-bg-muted:    color-mix(in oklch, var(--ig-fundus-nox), var(--ig-axis-nox) 4%);
+  }
 }
 
 
@@ -417,7 +423,7 @@ CUÁNDO USAR:
   --ig-text-on-kobalium: var(--ig-fundus-nox);
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: light), print {
   :root {
     --ig-text-heading: var(--ig-brand);
     --ig-text-body: var(--ig-cinis);
@@ -450,18 +456,20 @@ CUÁNDO USAR:
   --ig-text-on-kobalium: var(--ig-fundus-lux);
 }
 
-[data-theme="dark"] {
-  --ig-text-heading: var(--ig-brand);
-  --ig-text-body: var(--ig-cinis);
-  /* WCAG AA: 5.31 sobre bg-muted #152020 (era 4.42 con #708888) */
-  --ig-text-muted: #7e9696;
-  --ig-text-disabled: var(--ig-neutral-500);
-  --ig-text-on-vitreus: var(--ig-fundus-nox);
-  --ig-text-on-axis: var(--ig-fundus-nox);
-  --ig-text-on-rutilus: var(--ig-fundus-nox);
-  --ig-text-on-laurus: var(--ig-fundus-nox);
-  --ig-text-on-malum: var(--ig-fundus-nox);
-  --ig-text-on-kobalium: var(--ig-fundus-nox);
+@media not print {
+  [data-theme="dark"] {
+    --ig-text-heading: var(--ig-brand);
+    --ig-text-body: var(--ig-cinis);
+    /* WCAG AA: 5.31 sobre bg-muted #152020 (era 4.42 con #708888) */
+    --ig-text-muted: #7e9696;
+    --ig-text-disabled: var(--ig-neutral-500);
+    --ig-text-on-vitreus: var(--ig-fundus-nox);
+    --ig-text-on-axis: var(--ig-fundus-nox);
+    --ig-text-on-rutilus: var(--ig-fundus-nox);
+    --ig-text-on-laurus: var(--ig-fundus-nox);
+    --ig-text-on-malum: var(--ig-fundus-nox);
+    --ig-text-on-kobalium: var(--ig-fundus-nox);
+  }
 }
 
 
@@ -496,7 +504,7 @@ CUÁNDO USAR:
   --ig-border-control: var(--ig-neutral-400);
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: light), print {
   :root {
     --ig-border-strong: var(--ig-neutral-600);
     --ig-border-control: var(--ig-neutral-600);
@@ -510,11 +518,13 @@ CUÁNDO USAR:
   --ig-border-control: var(--ig-neutral-600);
 }
 
-[data-theme="dark"] {
-  --ig-border-subtle: var(--ig-neutral-500);
-  --ig-border-default: var(--ig-neutral-500);
-  --ig-border-strong: var(--ig-neutral-400);
-  --ig-border-control: var(--ig-neutral-400);
+@media not print {
+  [data-theme="dark"] {
+    --ig-border-subtle: var(--ig-neutral-500);
+    --ig-border-default: var(--ig-neutral-500);
+    --ig-border-strong: var(--ig-neutral-400);
+    --ig-border-control: var(--ig-neutral-400);
+  }
 }
 
 
@@ -606,7 +616,7 @@ los fondos semánticos (bg-base, bg-surface, etc.).
   --ig-neutral-950: #080c0c;
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: light), print {
   :root {
     /* Modo claro: tintados con toque violeta sutil */
     --ig-neutral-50: #faf8fc;
@@ -637,18 +647,20 @@ los fondos semánticos (bg-base, bg-surface, etc.).
   --ig-neutral-950: #0a0810;
 }
 
-[data-theme="dark"] {
-  --ig-neutral-50: #f0f5f5;
-  --ig-neutral-100: #e0eaea;
-  --ig-neutral-200: #c0d5d5;
-  --ig-neutral-300: #98b8b8;
-  --ig-neutral-400: #709898;
-  --ig-neutral-500: #507878;
-  --ig-neutral-600: #3a5858;
-  --ig-neutral-700: #2a4040;
-  --ig-neutral-800: #1a2828;
-  --ig-neutral-900: #101818;
-  --ig-neutral-950: #080c0c;
+@media not print {
+  [data-theme="dark"] {
+    --ig-neutral-50: #f0f5f5;
+    --ig-neutral-100: #e0eaea;
+    --ig-neutral-200: #c0d5d5;
+    --ig-neutral-300: #98b8b8;
+    --ig-neutral-400: #709898;
+    --ig-neutral-500: #507878;
+    --ig-neutral-600: #3a5858;
+    --ig-neutral-700: #2a4040;
+    --ig-neutral-800: #1a2828;
+    --ig-neutral-900: #101818;
+    --ig-neutral-950: #080c0c;
+  }
 }
 
 
@@ -940,7 +952,7 @@ CÓMO USAR:
   --ig-shadow-inner: inset 0 2px 4px color-mix(in srgb, var(--ig-brand) 20%, transparent);
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: light), print {
   :root {
     /* Modo claro: tintadas con Axis (indigo) */
     --ig-shadow-sm:
@@ -983,24 +995,26 @@ CÓMO USAR:
   --ig-shadow-inner: inset 0 2px 4px color-mix(in srgb, var(--ig-secondary) 10%, transparent);
 }
 
-[data-theme="dark"] {
-  --ig-shadow-sm:
-    0 1px 2px color-mix(in srgb, var(--ig-brand) 15%, transparent),
-    0 1px 3px color-mix(in srgb, var(--ig-brand) 25%, transparent);
-  --ig-shadow:
-    0 1px 3px color-mix(in srgb, var(--ig-brand) 20%, transparent),
-    0 1px 2px color-mix(in srgb, var(--ig-brand) 25%, transparent);
-  --ig-shadow-md:
-    0 4px 6px color-mix(in srgb, var(--ig-brand) 20%, transparent),
-    0 2px 4px color-mix(in srgb, var(--ig-brand) 25%, transparent);
-  --ig-shadow-lg:
-    0 10px 15px color-mix(in srgb, var(--ig-brand) 25%, transparent),
-    0 4px 6px color-mix(in srgb, var(--ig-brand) 20%, transparent);
-  --ig-shadow-xl:
-    0 20px 25px color-mix(in srgb, var(--ig-brand) 30%, transparent),
-    0 8px 10px color-mix(in srgb, var(--ig-brand) 25%, transparent);
-  --ig-shadow-2xl: 0 25px 50px color-mix(in srgb, var(--ig-brand) 35%, transparent);
-  --ig-shadow-inner: inset 0 2px 4px color-mix(in srgb, var(--ig-brand) 20%, transparent);
+@media not print {
+  [data-theme="dark"] {
+    --ig-shadow-sm:
+      0 1px 2px color-mix(in srgb, var(--ig-brand) 15%, transparent),
+      0 1px 3px color-mix(in srgb, var(--ig-brand) 25%, transparent);
+    --ig-shadow:
+      0 1px 3px color-mix(in srgb, var(--ig-brand) 20%, transparent),
+      0 1px 2px color-mix(in srgb, var(--ig-brand) 25%, transparent);
+    --ig-shadow-md:
+      0 4px 6px color-mix(in srgb, var(--ig-brand) 20%, transparent),
+      0 2px 4px color-mix(in srgb, var(--ig-brand) 25%, transparent);
+    --ig-shadow-lg:
+      0 10px 15px color-mix(in srgb, var(--ig-brand) 25%, transparent),
+      0 4px 6px color-mix(in srgb, var(--ig-brand) 20%, transparent);
+    --ig-shadow-xl:
+      0 20px 25px color-mix(in srgb, var(--ig-brand) 30%, transparent),
+      0 8px 10px color-mix(in srgb, var(--ig-brand) 25%, transparent);
+    --ig-shadow-2xl: 0 25px 50px color-mix(in srgb, var(--ig-brand) 35%, transparent);
+    --ig-shadow-inner: inset 0 2px 4px color-mix(in srgb, var(--ig-brand) 20%, transparent);
+  }
 }
 
 
@@ -1153,7 +1167,7 @@ CUÁNDO USAR:
   --ig-glass-bg: var(--ig-glass-dark);
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: light), print {
   :root {
     --ig-glass-bg: var(--ig-glass-light);
     --ig-glass-border: color-mix(in srgb, black 45%, transparent);
@@ -1165,9 +1179,11 @@ CUÁNDO USAR:
   --ig-glass-border: color-mix(in srgb, black 45%, transparent);
 }
 
-[data-theme="dark"] {
-  --ig-glass-bg: var(--ig-glass-dark);
-  --ig-glass-border: color-mix(in srgb, white 40%, transparent);
+@media not print {
+  [data-theme="dark"] {
+    --ig-glass-bg: var(--ig-glass-dark);
+    --ig-glass-border: color-mix(in srgb, white 40%, transparent);
+  }
 }
 
 
@@ -1216,7 +1232,7 @@ CUÁNDO USAR:
     inset -4px -4px 8px var(--ig-neuo-shadow-light);
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: light), print {
   :root {
     --ig-neuo-bg: #e8e0f0;
     --ig-neuo-shadow-dark: color-mix(in srgb, #b4aac8 50%, transparent);
@@ -1244,17 +1260,19 @@ CUÁNDO USAR:
     inset -4px -4px 8px var(--ig-neuo-shadow-light);
 }
 
-[data-theme="dark"] {
-  --ig-neuo-bg: #152020;
-  --ig-neuo-shadow-dark: var(--ig-black-alpha-50);
-  --ig-neuo-shadow-light: color-mix(in srgb, #283c3c 50%, transparent);
+@media not print {
+  [data-theme="dark"] {
+    --ig-neuo-bg: #152020;
+    --ig-neuo-shadow-dark: var(--ig-black-alpha-50);
+    --ig-neuo-shadow-light: color-mix(in srgb, #283c3c 50%, transparent);
 
-  --ig-neuo-raised:
-    6px 6px 12px var(--ig-neuo-shadow-dark),
-    -6px -6px 12px var(--ig-neuo-shadow-light);
-  --ig-neuo-pressed:
-    inset 4px 4px 8px var(--ig-neuo-shadow-dark),
-    inset -4px -4px 8px var(--ig-neuo-shadow-light);
+    --ig-neuo-raised:
+      6px 6px 12px var(--ig-neuo-shadow-dark),
+      -6px -6px 12px var(--ig-neuo-shadow-light);
+    --ig-neuo-pressed:
+      inset 4px 4px 8px var(--ig-neuo-shadow-dark),
+      inset -4px -4px 8px var(--ig-neuo-shadow-light);
+  }
 }
 
 
@@ -1304,7 +1322,7 @@ CUÁNDO USAR:
   --ig-link-color-visited: #b8879a;
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: light), print {
   :root {
     --ig-link-color: var(--ig-secondary);
     --ig-link-color-hover: var(--ig-secondary);
@@ -1320,11 +1338,13 @@ CUÁNDO USAR:
   --ig-link-color-visited: #6b5b8a;
 }
 
-[data-theme="dark"] {
-  --ig-link-color: var(--ig-secondary);
-  --ig-link-color-hover: var(--ig-brand);
-  --ig-link-glow: 0 0 8px color-mix(in srgb, var(--ig-brand) 60%, transparent);
-  --ig-link-color-visited: #b8879a;
+@media not print {
+  [data-theme="dark"] {
+    --ig-link-color: var(--ig-secondary);
+    --ig-link-color-hover: var(--ig-brand);
+    --ig-link-glow: 0 0 8px color-mix(in srgb, var(--ig-brand) 60%, transparent);
+    --ig-link-color-visited: #b8879a;
+  }
 }
 
 
@@ -1959,7 +1979,7 @@ Cambia las variables para personalizar.
   --ig-scrollbar-thumb-hover: var(--ig-neutral-500);
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: light), print {
   :root {
     --ig-scrollbar-thumb: var(--ig-neutral-400);
     --ig-scrollbar-thumb-hover: var(--ig-neutral-500);
@@ -1971,9 +1991,11 @@ Cambia las variables para personalizar.
   --ig-scrollbar-thumb-hover: var(--ig-neutral-500);
 }
 
-[data-theme="dark"] {
-  --ig-scrollbar-thumb: var(--ig-neutral-600);
-  --ig-scrollbar-thumb-hover: var(--ig-neutral-500);
+@media not print {
+  [data-theme="dark"] {
+    --ig-scrollbar-thumb: var(--ig-neutral-600);
+    --ig-scrollbar-thumb-hover: var(--ig-neutral-500);
+  }
 }
 
 
@@ -2193,7 +2215,7 @@ Ejemplo: --ig-alert-padding o --ig-tooltip-bg.
   --ig-timeline-dot-bg: var(--ig-secondary);
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: light), print {
   :root {
     --ig-tooltip-bg: var(--ig-neutral-800);
     --ig-tooltip-text: var(--ig-neutral-50);
@@ -2213,14 +2235,16 @@ Ejemplo: --ig-alert-padding o --ig-tooltip-bg.
   --ig-switch-bg: var(--ig-neutral-500);
 }
 
-[data-theme="dark"] {
-  --ig-tooltip-bg: var(--ig-neutral-900);
-  --ig-tooltip-text: var(--ig-neutral-100);
-  --ig-spinner-track: var(--ig-neutral-700);
-  --ig-progress-track: var(--ig-neutral-700);
-  --ig-skeleton-base: var(--ig-neutral-800);
-  --ig-skeleton-shine: var(--ig-neutral-700);
-  --ig-switch-bg: var(--ig-neutral-500);
+@media not print {
+  [data-theme="dark"] {
+    --ig-tooltip-bg: var(--ig-neutral-900);
+    --ig-tooltip-text: var(--ig-neutral-100);
+    --ig-spinner-track: var(--ig-neutral-700);
+    --ig-progress-track: var(--ig-neutral-700);
+    --ig-skeleton-base: var(--ig-neutral-800);
+    --ig-skeleton-shine: var(--ig-neutral-700);
+    --ig-switch-bg: var(--ig-neutral-500);
+  }
 }
 
 

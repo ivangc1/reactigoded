@@ -4415,7 +4415,7 @@ contraste de Windows suele activar los dos.
     border-bottom-width: 3px;
   }
 
-  a:not(.ig-btn),
+  a:where([class^="ig-"], [class*=" ig-"]):not(.ig-btn, .ig-card),
   .ig-btn-link {
     text-decoration: underline;
     text-underline-offset: 2px;
@@ -4622,70 +4622,51 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
 99. ESTILOS DE IMPRESIÓN
 ═══════════════════════════════════════════════════════════════════════════════
 
-QUÉ ES: Estilos optimizados para cuando el usuario imprime la página.
-
-INCLUYE:
-- Fondo blanco y texto negro para ahorrar tinta
-- Muestra URLs de links para que se vean impresos
-- Oculta elementos interactivos (botones, nav, modales)
-- Evita que el contenido se corte entre páginas
+QUÉ ES: Lo que cambia en los componentes al imprimir. El tema claro, también en una
+página oscura, lo ponen los tokens. Lo que es de la página, en `igoded-reset.css`.
 
 Las clases para mandar en la impresión (`ig-print-hidden`, `ig-break-before`…) están
 en `igoded-utilities.css`.
 */
 
 @media print {
-  /* Reseteo básico para impresión */
-  *,
-  *::before,
-  *::after {
-    background: transparent !important;
-    color: #000 !important;
-    box-shadow: none !important;
-    text-shadow: none !important;
+  /* El navegador no imprime los fondos. Estos dicen algo: salen siempre. */
+  .ig-avatar,
+  .ig-avatar-status,
+  .ig-badge,
+  .ig-card-divider,
+  .ig-checkbox-mark,
+  .ig-chip,
+  .ig-divider,
+  .ig-divider-vertical,
+  .ig-divider-with-text,
+  .ig-progress,
+  .ig-radio-mark,
+  .ig-slider,
+  .ig-step,
+  .ig-step-item,
+  .ig-step-line,
+  .ig-switch-track,
+  .ig-tabs-trigger-active,
+  .ig-timeline {
+    print-color-adjust: exact;
   }
 
-  body {
-    font-size: 12pt;
-    line-height: 1.5;
-  }
-
-  /* Mostrar URLs de links */
-  a[href]::after {
-    content: " (" attr(href) ")";
-    font-size: 0.8em;
-    color: #666 !important;
-  }
-
-  a[href^="#"]::after,
-  a[href^="javascript:"]::after {
-    content: "";
-  }
-
-  /* Ocultar elementos interactivos */
-  nav,
+  /* Solo sirven en pantalla. */
+  .ig-alert-close,
+  .ig-breadcrumb,
   .ig-btn,
+  .ig-chip-close,
   .ig-dialog,
+  .ig-dialog-trigger,
   .ig-menu-content,
-  .ig-sidebar,
+  .ig-menu-trigger,
   .ig-navbar,
+  .ig-pagination,
+  .ig-sidebar,
+  .ig-spinner,
   .ig-toast,
-  .ig-spinner {
+  .ig-tooltip {
     display: none !important;
-  }
-
-  /* Evitar cortes en elementos importantes */
-  h1, h2, h3, h4, h5, h6, img, figure, table, pre, blockquote {
-    break-inside: avoid;
-  }
-
-  /* Mantener headings con su contenido */
-  h1, h2, h3, h4, h5, h6 {
-    break-after: avoid;
-  }
-
-  /* Imágenes no más anchas que la página */
-  img {
-    max-width: 100% !important;
   }
 }

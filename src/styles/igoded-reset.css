@@ -84,6 +84,13 @@ a:where(:focus-visible) {
   box-shadow: var(--ig-focus-ring);
 }
 
+@media (prefers-contrast: more) {
+  a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
 /* `:where()`: solo al enlace sin radio propio. */
 :where(a:focus-visible) {
   border-radius: var(--ig-rounded-sm);
@@ -241,4 +248,21 @@ th {
 ::selection {
   background-color: var(--ig-selection-bg);
   color: var(--ig-selection-text);
+}
+
+/* En papel, la dirección de cada enlace, y sin cortar entre dos páginas lo que va junto. */
+@media print {
+  a:where([href^="http"])::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    color: var(--ig-text-muted);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    break-after: avoid;
+  }
+
+  h1, h2, h3, h4, h5, h6, img, figure, table, pre, blockquote {
+    break-inside: avoid;
+  }
 }

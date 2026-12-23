@@ -234,7 +234,7 @@ infraestructura del sistema (no como opinión visual sobre tu HTML):
 | Selector / @-rule | Qué hace |
 |---|---|
 | `*, *::before, *::after { box-sizing: border-box }` | Necesario para que padding+border de los componentes calcule el tamaño correcto. |
-| `html { scroll-behavior, scrollbar-gutter, accent-color, caret-color }` | Suaviza scroll, reserva gutter de scrollbar, fija color de focus en checkboxes/radios nativos y caret de inputs. |
+| `html { scrollbar-gutter, accent-color, caret-color }` | Reserva el hueco de la barra de desplazamiento, y da color a los controles nativos y al cursor de los campos. |
 | `::-webkit-scrollbar*` | Scrollbar tematizada (solo Chrome/Edge/Safari). |
 | `::selection`, `::-moz-selection` | El texto seleccionado, en `--ig-secondary` al 30 %. |
 | `@media (prefers-reduced-motion: reduce)` | Reduce animation/transition a `0.01ms` para usuarios con sensibilidad al movimiento. **Garantía a11y, no opcional.** |

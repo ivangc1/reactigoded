@@ -125,6 +125,15 @@ versionado [SemVer](https://semver.org/lang/es/).
   que se elige mide de alto lo mismo que los demás; `Helper`, `ErrorText`, `Table` y `Slider` no
   dejan margen alrededor: el hueco lo pone quien los coloca. `DialogTrigger` y `MenuTrigger` sin
   `asChild` dejan de ser el botón gris del navegador, y solo `Button` se encoge un poco al pulsarlo.
+- **`design.css` ya no cambia tu página, solo sus componentes.** Al imprimir ponía todo en negro y
+  sin fondo, escondía cualquier `<nav>` y añadía su dirección a cada enlace; con `prefers-contrast:
+  more` subrayaba todos los enlaces, y en pantalla suavizaba cualquier desplazamiento, también el de
+  un router al cambiar de página. La dirección de los enlaces en papel y el subrayado con más
+  contraste pasan a `reset.css`. Si quieres el desplazamiento suave: `html { scroll-behavior:
+  smooth; }`. **Al imprimir, los componentes salen con los colores del tema claro,** también en una
+  página oscura, y conservan su fondo los que no se entienden sin él: `Avatar`, `Badge`, `Checkbox`,
+  `Chip`, `Divider`, `Progress`, `Radio`, `Slider`, `Stepper`, `Switch`, `Timeline` y la pestaña
+  elegida. Tampoco salen ya los botones de cerrar ni los `Tooltip`.
 
 ### Corregido
 
