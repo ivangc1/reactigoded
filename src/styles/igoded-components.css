@@ -4221,7 +4221,7 @@ CUÁNDO USAR:
   position: fixed;
   top: 0;
   inset-inline: 0;
-  z-index: var(--ig-z-sticky);
+  z-index: var(--ig-z-fixed);
 }
 
 .ig-navbar-glass {

@@ -5,26 +5,20 @@ export type NavbarPosition = "sticky" | "fixed";
 
 export interface NavbarProps extends HTMLAttributes<HTMLElement> {
   /**
-   * Posición del navbar.
-   * - `"sticky"`: pegado en top mientras scrolleas dentro de su contenedor.
-   * - `"fixed"`: anclado en top fuera del flujo (overlay).
-   *
-   * Antes existían dos booleans `sticky` y `fixed`; eran mutuamente
-   * excluyentes solo en docs. Ahora la elección es una sola prop con
-   * unión discriminada — el typing impide pasar ambas a la vez.
+   * Para que se quede arriba al bajar por la página. Con `"sticky"` ocupa su sitio.
+   * Con `"fixed"` no ocupa ninguno y tapa lo primero de la página: dale al contenido
+   * `padding-top: var(--ig-navbar-h)`.
    */
   position?: NavbarPosition | undefined;
-  /** Estilo glassmorphism (fondo translúcido + blur). */
+  /** Fondo de cristal, que deja ver desenfocado lo que pasa por debajo. */
   glass?: boolean | undefined;
   ref?: Ref<HTMLElement> | undefined;
 }
 
 /**
- * Navbar — barra de navegación horizontal superior (`<header>`).
- *
- * Compón con `NavbarLogo`, `NavbarNav`, `NavbarLink` y `NavbarActions`.
- * `position` controla el comportamiento sticky/fixed; `glass` se puede
- * combinar con cualquier `position`.
+ * Navbar — la barra de arriba de la página (`<header>`), con `NavbarLogo`,
+ * `NavbarNav`, `NavbarLink` y `NavbarActions`. En una pantalla pequeña, los enlaces
+ * se abren con un `NavbarMenuButton`.
  *
  * `<header>` es el `banner` de la página, y solo puede haber uno: si pones
  * más de una (una galería, por ejemplo), envuelve cada una en
@@ -40,28 +34,21 @@ export interface NavbarProps extends HTMLAttributes<HTMLElement> {
  *     <NavbarLink href="/precios">Precios</NavbarLink>
  *   </NavbarNav>
  *   <NavbarActions>
- *     <Button appearance="ghost">Login</Button>
- *     <Button variant="brand">Sign Up</Button>
+ *     <Button appearance="ghost">Entrar</Button>
+ *     <Button variant="brand">Crear cuenta</Button>
  *   </NavbarActions>
  * </Navbar>
  */
-export function Navbar({
-  className,
-  position,
-  glass,
-  ref,
-  ...rest
-}: NavbarProps) {
+export function Navbar({ className, position, glass, ...rest }: NavbarProps) {
   return (
     <header
-      ref={ref}
+      {...rest}
       className={cn(
         "ig-navbar",
         position && `ig-navbar-${position}`,
         glass && "ig-navbar-glass",
         className,
       )}
-      {...rest}
     />
   );
 }

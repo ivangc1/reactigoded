@@ -430,6 +430,9 @@ Mientras hay uno abierto con `showModal()`, la página de detrás no se desplaza
 > Hasta 768 px de ancho se ve `.ig-navbar-menu-button`, y `.ig-navbar-nav` se esconde hasta que el botón
 > lleve `aria-expanded="true"`: entonces sale bajo la barra. Con `aria-haspopup` no sale, porque el botón
 > abre otra cosa. En una barra sin botón, los enlaces siguen a la vista.
+>
+> `.ig-navbar-fixed` no ocupa sitio y tapa lo primero de la página: dale al contenido
+> `padding-top: var(--ig-navbar-h)`. `.ig-navbar-sticky` sí lo ocupa.
 
 ---
 

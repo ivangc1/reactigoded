@@ -19,7 +19,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "`<header class=\"ig-navbar\">` con subcomponentes: `NavbarLogo`, `NavbarNav` (`<nav aria-label>`), `NavbarLink` (con prop `active` que aplica `aria-current=\"page\"`), `NavbarActions` y `NavbarMenuButton` (botón hamburguesa visible vía CSS sólo en mobile). Variantes: `position=\"sticky\"`/`\"fixed\"`, `glass`.",
+          "La barra de arriba de la página (`<header>`), con `NavbarLogo`, `NavbarNav`, `NavbarLink` (`active` es donde estás), `NavbarActions` y `NavbarMenuButton`, que en una pantalla pequeña abre los enlaces.",
       },
     },
   },
@@ -102,7 +102,7 @@ export const Sticky: Story = {
         </NavbarActions>
       </Navbar>
       <div style={{ padding: "2rem" }}>
-        <p>Scroll para ver el navbar fijo.</p>
+        <p>Baja por la página: la barra se queda arriba.</p>
       </div>
     </div>
   ),

@@ -95,6 +95,7 @@ versionado [SemVer](https://semver.org/lang/es/).
   sabe si es la página en la que estás.
 - **«La barra lateral en tu página», en el README**: cómo convive con la `Navbar` y cómo empezar
   plegada en una pantalla pequeña.
+- **El tipo `NavbarPosition`.**
 
 ### Cambiado
 
@@ -888,6 +889,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **El `role` que le dabas a `SidebarDivider` se perdía**, y un `<hr class="ig-sidebar-divider">`
   sin `reset.css` salía con el borde del navegador.
 - **`--ig-sidebar-item-active` no hacía nada.** Ahora es el color del `SidebarItem` en el que estás.
+- **Una `Navbar` con `position="fixed"` podía quedar debajo de algo pegado con `--ig-z-sticky`.**
+  Usa `--ig-z-fixed`.
 
 ### Eliminado
 

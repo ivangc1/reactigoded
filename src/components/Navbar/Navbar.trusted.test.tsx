@@ -40,6 +40,16 @@ it("con la letra al 200 % la barra crece y nada se sale de ella", () => {
   }
 });
 
+it("con `fixed` queda por encima de lo que se queda pegado", () => {
+  render(
+    <>
+      <Navbar position="fixed" />
+      <div style={{ position: "sticky", top: 0, height: 64, zIndex: "var(--ig-z-sticky)" }} />
+    </>,
+  );
+  expect(document.elementFromPoint(100, 10)).toBe(screen.getByRole("banner"));
+});
+
 function ConMenu({ position }: { position?: "sticky" | "fixed" | undefined }) {
   const [open, setOpen] = useState(false);
   return (

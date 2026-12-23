@@ -619,6 +619,7 @@
         "NavbarLogoProps",
         "NavbarMenuButtonProps",
         "NavbarNavProps",
+        "NavbarPosition",
         "NavbarProps",
         "PaginationProps",
         "PaginationVariant",
