@@ -395,6 +395,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   separador. En React se ve igual; si escribes las clases en HTML, copia la estructura nueva de
   Storybook → «CSS API pública».
 - **`SidebarToggle` se llama «Barra lateral»**, plegada o no; cómo está lo dice `aria-expanded`.
+- **`SidebarNav` se llama «Menú lateral»**, para no llamarse como el `NavbarNav` de la misma página.
+  `NavbarNav` sigue siendo «Principal».
 
 ### Corregido
 

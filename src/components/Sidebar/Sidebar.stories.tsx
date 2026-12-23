@@ -76,10 +76,10 @@ const I = {
   refresh: <Icon d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5" />,
 };
 
-const Demo = ({ navLabel }: { navLabel?: string } = {}) => (
+const Demo = ({ navLabel }: { navLabel?: string }) => (
   <>
     <SidebarHeader icon={I.star}>Mi App</SidebarHeader>
-    <SidebarNav aria-label={navLabel ?? "Principal"}>
+    <SidebarNav aria-label={navLabel}>
       <SidebarSection>Principal</SidebarSection>
       <SidebarItem href="#inicio" icon={I.home} active>
         Inicio

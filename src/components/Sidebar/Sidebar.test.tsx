@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { useState } from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
+import { NavbarNav } from "@/components/Navbar";
 import { Sidebar } from "./Sidebar";
 import { SidebarHeader } from "./SidebarHeader";
 import { SidebarNav } from "./SidebarNav";
@@ -205,11 +206,17 @@ describe("SidebarHeader / Divider / Section / Nav / Footer", () => {
     expect(screen.getByTestId("s")).toHaveClass("ig-sidebar-section");
   });
 
-  it("Nav es un <nav> con aria-label custom", () => {
-    render(<SidebarNav aria-label="Admin">x</SidebarNav>);
-    expect(
-      screen.getByRole("navigation", { name: /admin/i }),
-    ).toHaveClass("ig-sidebar-nav");
+  it("Nav se llama «Menú lateral», y no como el NavbarNav de la misma página", () => {
+    render(
+      <>
+        <NavbarNav />
+        <SidebarNav />
+        <SidebarNav aria-label="Ventas" />
+      </>,
+    );
+    const nombres = screen.getAllByRole("navigation").map((nav) => nav.getAttribute("aria-label"));
+    expect(nombres).toEqual(["Principal", "Menú lateral", "Ventas"]);
+    expect(screen.getByRole("navigation", { name: "Ventas" })).toHaveClass("ig-sidebar-nav");
   });
 
   it("Footer aplica ig-sidebar-footer", () => {

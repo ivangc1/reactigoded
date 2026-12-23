@@ -3978,8 +3978,8 @@ ESTRUCTURA:
     <img src="logo.svg" alt="Logo" />
     <span class="ig-sidebar-text">App Name</span>
   </div>
-  <nav class="ig-sidebar-nav">
-    <a class="ig-sidebar-item ig-sidebar-item-active" href="#">
+  <nav class="ig-sidebar-nav" aria-label="Menú lateral">
+    <a class="ig-sidebar-item ig-sidebar-item-active" href="#" aria-current="page">
       <span class="ig-sidebar-icon">🏠</span>
       <span class="ig-sidebar-text">Inicio</span>
     </a>
