@@ -8,14 +8,17 @@
  *
  * Aquí no se lee ningún fichero: funciona igual en Node y en el navegador.
  */
+import { createDeduction } from "./deduce.ts";
 import { LETTER } from "./letter.ts";
-import { createPrefixes, type Prefix, type Variant } from "./prefixes.ts";
+import type { Options } from "./options.ts";
+import { createPrefixes, isWidth, type Prefix, type Variant } from "./prefixes.ts";
+import { readClasses, readTokens, type Rule } from "./sheet.ts";
 import { splitOutside } from "./splitOutside.ts";
 
 export interface Sheets {
   /** `igoded-utilities.css`: de ahí sale lo que hace cada clase. */
   utilities: string;
-  /** `igoded-tokens.css`: de ahí salen los anchos de `md:` y de `@md:`. */
+  /** `igoded-tokens.css`: de ahí salen los anchos de `md:` y de `@md:`, los pasos y los colores. */
   tokens: string;
 }
 
@@ -28,17 +31,6 @@ export interface Generated {
   unknown: Map<string, string>;
 }
 
-/** Una regla de la hoja que habla de una clase. */
-interface Rule {
-  /** El sitio que ocupa en la hoja. */
-  order: number;
-  /** Lo que la envuelve, de fuera adentro. */
-  within: string[];
-  /** El selector, con `&` donde va la clase. */
-  template: string;
-  body: string;
-}
-
 /** Una regla ya hecha, con lo que hace falta para ordenarla. */
 interface Made extends Rule {
   name: string;
@@ -49,40 +41,6 @@ interface Made extends Rule {
   /** Cuál de las formas de sus prefijos es: `dark:` tiene una por el atributo y otra por el sistema. */
   form: number;
 }
-
-interface Block {
-  head: string;
-  blocks: Block[];
-  body: string;
-}
-
-const STRING = String.raw`"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'`;
-const COMMENT = new RegExp(String.raw`(${STRING})|/\*[^]*?\*/`, "g");
-const BRACE = new RegExp(`${STRING}|[{}]`, "g");
-
-/** Una hoja en árbol: lo que va delante de cada llave y, dentro, más bloques o las declaraciones. */
-function parse(sheet: string): Block[] {
-  const css = sheet.replace(COMMENT, (_, string: string | undefined) => string ?? "");
-  const root: Block = { head: "", blocks: [], body: "" };
-  const open = [root];
-  let from = 0;
-  for (const { 0: mark, index } of css.matchAll(BRACE)) {
-    if (mark !== "{" && mark !== "}") continue;
-    const text = css.slice(from, index).trim().replace(/\s*\n\s*/g, " ");
-    from = index + 1;
-    if (mark === "{") {
-      const block: Block = { head: text, blocks: [], body: "" };
-      open.at(-1)?.blocks.push(block);
-      open.push(block);
-    } else {
-      const block = open.pop();
-      if (block) block.body = text;
-    }
-  }
-  return root.blocks;
-}
-
-const print = ({ head, blocks, body }: Block): string => `${head} { ${blocks.map(print).join(" ")}${body} }`;
 
 /** Las que solo señalan un elemento, para `group-hover:` y `peer-checked:`. No tienen estilo. */
 const MARK = new RegExp(`^ig-(?:group|peer)(?:/${LETTER}+)?$`, "u");
@@ -106,37 +64,11 @@ function compareRanks(a: number[], b: number[]): number {
 /** Con los números por su valor: `[@media(width>=900px)]` va antes que `[@media(width>=1100px)]`. */
 const { compare: compareText } = new Intl.Collator("en", { numeric: true });
 
-/** Las reglas de cada clase, y las `@property` y las animaciones que usan. */
-function read(sheet: string) {
-  const classes = new Map<string, Rule[]>();
-  const properties = new Map<string, string>();
-  const keyframes = new Map<string, string>();
-  let order = 0;
-  const visit = (blocks: Block[], within: string[]): void => {
-    for (const block of blocks) {
-      const [, at, name = ""] = /^@([\w-]+)\s*(\S*)/.exec(block.head) ?? [];
-      if (at === "property") properties.set(name, print(block));
-      else if (at === "keyframes") keyframes.set(name, print(block));
-      else if (at) visit(block.blocks, [...within, block.head]);
-      else {
-        order++;
-        for (const selector of splitOutside(block.head, ",")) {
-          const [escaped = ""] = /\.(?:[\w-]|\\.)+/.exec(selector) ?? [];
-          const rule = { order, within, template: selector.trim().replaceAll(escaped, "&"), body: block.body };
-          const own = escaped.slice(1).replaceAll("\\", "");
-          classes.set(own, [...(classes.get(own) ?? []), rule]);
-        }
-      }
-    }
-  };
-  visit(parse(sheet), []);
-  return { classes, properties, keyframes };
-}
-
-/** Los pasos de una escala de los tokens: `{ sm: "640px", … }`. */
-function scale(tokens: string, family: string): Record<string, string> {
-  const steps = tokens.matchAll(new RegExp(String.raw`--ig-${family}-([\w-]+):\s*([\d.]+(?:px|rem))\s*[;}]`, "g"));
-  return Object.fromEntries([...steps].map(([, step = "", value = ""]) => [step, value]));
+/** Los anchos de una escala de los tokens: `{ sm: "640px", … }`. */
+function widths(tokens: Map<string, string>, family: string): Record<string, string> {
+  const start = `--ig-${family}-`;
+  const own = [...tokens].filter(([name, value]) => name.startsWith(start) && isWidth(value));
+  return Object.fromEntries(own.map(([name, value]) => [name.slice(start.length), value]));
 }
 
 /** Cada combinación de una forma de cada prefijo: casi todos tienen una sola. */
@@ -188,22 +120,31 @@ function write(rules: Made[]): string {
   return lines.map((text) => `${text}\n`).join("");
 }
 
-/** @param screens  Los anchos de pantalla que se añaden a los de los tokens, o que los cambian: `{ tablet: "56rem" }`. */
-export function createGenerator({ utilities, tokens }: Sheets, screens: Record<string, string> = {}) {
-  const { classes, properties, keyframes } = read(utilities);
+/** @param own  Los anchos de pantalla y los colores de quien usa la librería. */
+export function createGenerator(sheets: Sheets, { screens = {}, colors = [] }: Omit<Options, "content"> = {}) {
+  const { classes, properties, keyframes } = readClasses(sheets.utilities);
+  const tokens = readTokens(sheets.tokens);
+  const deduce = createDeduction(classes, tokens, colors);
   const prefixes = createPrefixes({
-    screens: { ...scale(tokens, "screen"), ...screens },
-    containers: scale(tokens, "container"),
+    screens: { ...widths(tokens, "screen"), ...screens },
+    containers: widths(tokens, "container"),
   });
+
+  /** Las reglas de una clase sin prefijo: las de la hoja o, si no está, las que se saben por sus hermanas. */
+  function rulesOf(name: string): Rule[] | undefined {
+    const [, label] = CONTAINER.exec(name) ?? [];
+    const order = classes.get("ig-@container")?.[0]?.order ?? 0;
+    return (
+      classes.get(name) ?? (label ? [{ order, within: [], template: "&", body: `container: ${label} / inline-size;` }] : deduce(name))
+    );
+  }
 
   /** Las reglas de una clase con sus prefijos. Si no puede ser, la parte del nombre que falla. */
   function make(name: string): Made[] | string {
     const parts = splitOutside(name, ":");
     const own = parts.pop() ?? "";
     if (parts.length === 0 && MARK.test(own)) return [];
-    const [, label] = CONTAINER.exec(own) ?? [];
-    const named: Rule[] | undefined = label ? [{ order: 0, within: [], template: "&", body: `container: ${label} / inline-size;` }] : undefined;
-    const rules = classes.get(own) ?? named;
+    const rules = rulesOf(own);
     if (!rules) return own;
     const found: Prefix[] = [];
     for (const part of parts) {
@@ -231,7 +172,7 @@ export function createGenerator({ utilities, tokens }: Sheets, screens: Record<s
     return made.length > 0 ? made : name;
   }
 
-  /** @param standalone  Con `false`, sin las `@property` ni las animaciones: ya están en `utilities.css`. */
+  /** @param standalone  Con `false`, sin lo que ya está en `utilities.css`: clases, `@property` y animaciones. */
   function generate(names: Iterable<string>, { standalone = true } = {}): Generated {
     const made: Made[] = [];
     const unknown = new Map<string, string>();
@@ -248,8 +189,13 @@ export function createGenerator({ utilities, tokens }: Sheets, screens: Record<s
         a.order - b.order ||
         compareText(a.name, b.name),
     );
+    if (!standalone) {
+      // Detrás de una que no está allí, las que sí se repiten: si no, `ig-p-13` le ganaría a `ig-px-2`.
+      const first = made.findIndex(({ key, name }) => key === "" && !classes.has(name));
+      const needed = made.filter(({ key, name }, i) => key !== "" || !classes.has(name) || (first !== -1 && i > first));
+      return { css: write(needed), unknown };
+    }
     const css = write(made);
-    if (!standalone) return { css, unknown };
     const words = new Set(css.match(/[\w-]+/g));
     const used = (rules: Map<string, string>) => [...rules].filter(([name]) => words.has(name)).map(([, rule]) => `${rule}\n`).join("");
     return { css: used(properties) + css + used(keyframes), unknown };

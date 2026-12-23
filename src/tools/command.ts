@@ -17,6 +17,7 @@ const HELP = `Escribe el CSS de las clases de reactigoded que usa un proyecto.
   -o, --output    El fichero que se escribe. Si falta, el CSS sale por la pantalla.
   -w, --watch     Sigue mirando, y lo vuelve a escribir si cambia algo.
       --screen    Otro ancho de pantalla: con --screen tablet=56rem, tablet:ig-flex.
+      --color     Otro color: con --color acme, ig-bg-acme usa el --ig-acme de tu CSS.
   -h, --help      Esta ayuda.
   -v, --version   La versión de reactigoded.
 
@@ -27,6 +28,7 @@ const OPTIONS = {
   output: { type: "string", short: "o" },
   watch: { type: "boolean", short: "w" },
   screen: { type: "string", multiple: true },
+  color: { type: "string", multiple: true },
   help: { type: "boolean", short: "h" },
   version: { type: "boolean", short: "v" },
 } as const;
@@ -77,6 +79,7 @@ export function run(args: string[]): (() => void) | undefined {
   const project = createProject({
     ...(places.length > 0 && { content: places.flatMap(expand) }),
     screens: Object.fromEntries((values.screen ?? []).map((text) => text.split("=", 2) as [string, string])),
+    colors: values.color ?? [],
   });
   const output = values.output && resolve(values.output);
   let written: string | undefined;

@@ -54,14 +54,15 @@ function entriesOf(folder: string): Dirent[] {
   }
 }
 
-export function createProject({ content = ".", screens = {} }: Options = {}) {
+export function createProject({ content = ".", screens = {}, colors = [] }: Options = {}) {
   const base = process.cwd();
   for (const [name, width] of Object.entries(screens)) {
     if (!/^[\w-]+$/.test(name) || !isWidth(width)) throw new Error(`No es un ancho de pantalla: ${name}, ${width}.`);
   }
+  for (const color of colors) {
+    if (!/^[\w-]+$/.test(color)) throw new Error(`No es el nombre de un color: ${color}. El de \`--ig-acme\` es «acme».`);
+  }
   let generator: ReturnType<typeof createGenerator> | undefined;
-  /** Las que ya están en `utilities.css`. */
-  let ready: Set<string> | undefined;
 
   /** Los ficheros y las carpetas de `content`. */
   function look(): { files: string[]; folders: string[] } {
@@ -109,13 +110,12 @@ export function createProject({ content = ".", screens = {} }: Options = {}) {
   }
 
   function build(kind: Kind): Built {
-    generator ??= createGenerator({ utilities: sheet("utilities"), tokens: sheet("tokens") }, screens);
-    ready ??= new Set(generator.classes);
+    generator ??= createGenerator({ utilities: sheet("utilities"), tokens: sheet("tokens") }, { screens, colors });
     const { files, folders } = look();
     const where = new Map<string, string>();
     for (const file of files) {
       for (const name of classesOf(file)) {
-        if ((kind === "utilities" || !ready.has(name)) && !where.has(name)) where.set(name, file);
+        if (!where.has(name)) where.set(name, file);
       }
     }
     const { css, unknown } = generator.generate(where.keys(), { standalone: kind === "utilities" });

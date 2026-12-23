@@ -1257,6 +1257,7 @@ export {};
 export interface Options {
 content?: string | readonly string[];
 screens?: Readonly<Record<string, string>>;
+colors?: readonly string[];
 }
 
 // dist/tools/postcss.d.ts

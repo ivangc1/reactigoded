@@ -10,7 +10,7 @@ import utilities from "@/styles/igoded-utilities.css?raw";
 import { findClasses } from "./findClasses.ts";
 import { createGenerator } from "./generator.ts";
 
-const { generate } = createGenerator({ utilities, tokens });
+const { generate } = createGenerator({ utilities, tokens }, { colors: ["acme"] });
 
 /** Pone un HTML con el CSS de las clases que nombra. */
 function pon(html: string) {
@@ -401,6 +401,17 @@ describe("otros elementos", () => {
       <b id="i" data-lado="izquierda" class="[&[data-lado=izquierda]]:ig-underline"></b>`);
     expect(subrayados()).toEqual(["a", "b", "e", "f", "h", "i"]);
   });
+});
+
+it("las que no están en la hoja, con prefijo y sin él", () => {
+  pon(`
+    <p id="a" class="ig-p-13 ig-px-2 sm:ig-mt-9.25"></p>
+    <p id="b" style="--ig-acme: #0000ff" class="ig-bg-acme ig-text-acme/50"></p>
+    <div style="width: 700px"><p id="c" class="ig-w-3/7 ig-aspect-3/2"></p></div>`);
+  // `ig-px-2` está en `utilities.css`, que se carga antes, y aun así le gana a `ig-p-13`.
+  expect([estilo("a").paddingTop, estilo("a").paddingLeft, estilo("a").marginTop]).toEqual(["52px", "8px", "37px"]);
+  expect([estilo("b").backgroundColor, estilo("b").color]).toEqual(["rgb(0, 0, 255)", "color(srgb 0 0 1 / 0.5)"]);
+  expect([estilo("c").width, estilo("c").height]).toEqual(["300px", "200px"]);
 });
 
 it("`starting:` es de donde sale la transición al aparecer", async () => {

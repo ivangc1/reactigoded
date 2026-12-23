@@ -1057,6 +1057,7 @@ Y en tu hoja principal, detrás de `design.css`:
 |---|---|
 | `content` | Dónde buscar: carpetas o ficheros, como `["src", "index.html"]`. Si falta, en todo el proyecto, menos en `node_modules` y en lo que diga tu `.gitignore` |
 | `screens` | Otros anchos de pantalla: con `{ tablet: "56rem" }` tienes `tablet:` y `max-tablet:` |
+| `colors` | Tus colores: con `["acme"]` tienes `ig-bg-acme`, `ig-text-acme`, `ig-border-acme`…, que usan el `--ig-acme` de tu CSS |
 
 Con `@reactigoded utilities;` salen también las que no llevan prefijo. Va en lugar de `utilities.css`, y son unos 25 KB menos:
 
@@ -1087,6 +1088,19 @@ Pesa cada una como `utilities.css`, unos 28 KB con gzip (la de `dark:`, el doble
 Son estas, y si dos se contradicen gana la que se carga después, así que cárgalas en este orden: `group-open.css`,
 `group-hover.css`, `peer-checked.css`, `peer-user-invalid.css`, `focus-within.css`, `hover.css`, `focus.css`,
 `focus-visible.css`, `active.css`, `disabled.css`, `has-checked.css`, `sm.css`, `md.css`, `lg.css`, `xl.css` y `dark.css`.
+
+### Cualquier paso, fracción o color
+
+`utilities.css` trae los que más se usan. El plugin y la orden hacen los demás cuando los escribes, con prefijo y sin él:
+
+| Por ejemplo | Vale |
+|---|---|
+| `ig-p-13`, `ig--mt-7`, `ig-w-9.25` | Cualquier paso. Son 4 px cada uno y van de cuarto en cuarto, así que se llega a cualquier píxel: 37 px son `ig-w-9.25` |
+| `ig-z-35`, `ig-opacity-35`, `ig-rotate-17`, `ig-duration-250`, `ig-grid-cols-16` | Cualquier número entero, en lo que no se mide en pasos |
+| `ig-w-5/7`, `ig-aspect-3/2` | Cualquier fracción y cualquier proporción |
+| `ig-border-neutral-300`, `ig-fill-text-muted`, `ig-bg-vitreus-lux` | Cualquier color de los [tokens](?path=/docs/fundamentos-design-tokens--docs), en toda familia que tenga `-brand` |
+| `ig-bg-brand/35`, `ig-ring-danger/70` | Cualquier color, con esa opacidad |
+| `ig-bg-acme`, `hover:ig-text-acme/60`, `ig-glow-acme-lg` | Un color tuyo, con la opción `colors` |
 
 ### El tamaño
 

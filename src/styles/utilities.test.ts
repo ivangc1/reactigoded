@@ -3,10 +3,9 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { createGenerator, escapeClass } from "../tools/generator.ts";
+import { readClasses } from "../tools/sheet.ts";
 
-const read = (sheet: string) => readFileSync(resolve(import.meta.dirname, `igoded-${sheet}.css`), "utf8");
-const { classes, generate } = createGenerator({ utilities: read("utilities"), tokens: read("tokens") });
+const { classes } = readClasses(readFileSync(resolve(import.meta.dirname, "igoded-utilities.css"), "utf8"));
 
 /** Con el texto en horizontal, `inline-size` es `width`, y poner `left` y `right` es poner `inset-inline`. */
 const inHorizontal = (css: string) =>
@@ -19,10 +18,10 @@ const inHorizontal = (css: string) =>
 
 it("no hay dos clases que hagan lo mismo", () => {
   const does = new Map<string, string[]>();
-  for (const name of classes) {
+  for (const [name, rules] of classes) {
     // `ig-w-2/4` es `ig-w-1/2`, pero quien cuenta en cuartos no tiene que simplificar.
     if (name.includes("/")) continue;
-    const css = inHorizontal(generate([name], { standalone: false }).css.replaceAll(`.${escapeClass(name)}`, "&"));
+    const css = inHorizontal(rules.map(({ within, template, body }) => [...within, template, body].join(" ")).join("\n"));
     does.set(css, [...(does.get(css) ?? []), name]);
   }
   const same = [...does.values()].filter((names) => names.length > 1);
@@ -77,7 +76,7 @@ describe("ninguna familia se queda a medias", () => {
   ])("%s, en las que son como %s", (steps, like, families) => {
     for (const family of families.split(" ")) {
       const start = `ig-${family}${family.endsWith("/") ? "" : "-"}`;
-      const found = classes.filter((name) => name.startsWith(start)).map((name) => name.slice(start.length));
+      const found = [...classes.keys()].filter((name) => name.startsWith(start)).map((name) => name.slice(start.length));
       expect(new Set(found.filter((step) => like.test(step))), family).toEqual(new Set(steps.split(" ")));
     }
   });

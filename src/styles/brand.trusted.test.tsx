@@ -12,7 +12,7 @@ import doc from "../../docs/DesignTokens.mdx?raw";
 import utilidades from "./igoded-utilities.css?inline";
 
 const seccion = doc.slice(doc.indexOf("## Tu marca"), doc.indexOf("## Fondos y textos"));
-const [dosTonos = "", unColor = "", unPapel = "", letraYEsquinas = ""] = [...seccion.matchAll(/```css\n([^`]+)```/g)].map(([, css]) => css);
+const [dosTonos = "", unColor = "", unPapel = "", colorDeMas = "", letraYEsquinas = ""] = [...seccion.matchAll(/```css\n([^`]+)```/g)].map(([, css]) => css);
 const [, trozo = ""] = /<section\s+data-theme="light"\s+style="([^"]+)"/.exec(seccion) ?? [];
 
 const COLORES = ["color", "backgroundColor", "backgroundImage", "borderLeftColor", "boxShadow"] as const;
@@ -69,6 +69,8 @@ it("la documentación tiene las recetas", () => {
   expect(dosTonos).toContain("--ig-vitreus-lux");
   expect(unColor).toContain("oklch(from");
   expect(unPapel).toContain("--ig-brand");
+  expect(colorDeMas).toContain("--ig-acme");
+  expect(letraYEsquinas).toContain("--ig-font-base");
   expect(trozo).toContain("--ig-vitreus-lux");
 });
 
@@ -93,7 +95,6 @@ it("la letra y las esquinas cambian en los componentes, y la letra también en s
     );
   const antes = como();
   pon(letraYEsquinas);
-  expect(letraYEsquinas).toContain("--ig-font-base");
   expect(letras.length).toBeGreaterThan(2);
   expect(quietas(antes, como())).toEqual(["ig-font-mono"]);
 });
@@ -118,6 +119,14 @@ it.each(["light", "dark"])("tema %s: `--ig-brand` a solas cambia todo menos lo q
   const antes = mira();
   pon(unPapel);
   expect(quietas(antes, mira())).toEqual(["degradado", "hecho", "barra"]);
+});
+
+it.each(["light", "dark"])("tema %s: el color de más se lee sobre todos los fondos", (tema) => {
+  document.documentElement.dataset["theme"] = tema;
+  pon(colorDeMas);
+  const fondos = ["base", "surface", "elevated", "muted", "sunken"];
+  const [color, ...detras] = ["--ig-acme", ...fondos.map((f) => `--ig-bg-${f}`)].map((t) => apilar([delSistema(`var(${t})`)]));
+  expect(Math.min(...detras.map((fondo) => contraste(color!, fondo)))).toBeGreaterThan(4.5);
 });
 
 it("en un trozo con `data-theme`, solo cambia el trozo", () => {

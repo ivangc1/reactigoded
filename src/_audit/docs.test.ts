@@ -64,6 +64,14 @@ const existe = (nombre: string, nombres: Set<string>): boolean => {
   return [...nombres].some((otro) => comodin.test(otro));
 };
 
+/** El generador, con las opciones de los ejemplos. */
+const { generate, prefixes } = createGenerator(
+  { utilities: lee("src/styles/igoded-utilities.css"), tokens: lee("src/styles/igoded-tokens.css") },
+  { screens: { tablet: "56rem" }, colors: ["acme"] },
+);
+/** `ig-p-13` no está en la hoja, pero sale con el plugin. */
+const seHace = (clase: string): boolean => generate([clase]).unknown.size === 0;
+
 const comentarios = (texto: string): string => [...texto.matchAll(/\/\*[\s\S]*?\*\/|(?<=^|\s)\/\/ .*/g)].join("\n");
 
 describe.each([...paginas, ...hojas, ...codigo])("%s", (fichero) => {
@@ -74,12 +82,13 @@ describe.each([...paginas, ...hojas, ...codigo])("%s", (fichero) => {
       .filter((c) => !/^ig-(?:foundation|story)/.test(c))
       // Las marcas admiten un nombre tuyo: `ig-group/menu`.
       .map((c) => c.replace(/^(ig-(?:group|peer))\/.+$/, "$1"));
-    expect(nombradas.filter((c) => c !== "ig-*" && c !== "ig-" && !existe(c, clases))).toEqual([]);
+    expect(nombradas.filter((c) => c !== "ig-*" && c !== "ig-" && !existe(c, clases) && !seHace(c))).toEqual([]);
   });
 
   it("solo nombra variables que existen", () => {
     const nombradas = nombra(texto, /--ig-(?:[\w*-]|\{[^}\n]*\})*/g);
-    expect(nombradas.filter((v) => v !== "--ig-*" && v !== "--ig-" && !existe(v, variables))).toEqual([]);
+    // `--ig-acme` es, en los ejemplos, un color de quien usa la librería.
+    expect(nombradas.filter((v) => !["--ig-*", "--ig-", "--ig-acme"].includes(v) && !existe(v, variables))).toEqual([]);
   });
 });
 
@@ -93,11 +102,6 @@ it("CSSAPI.mdx nombra todas las clases de los componentes", () => {
 
 describe("los prefijos de CSSAPI.mdx", () => {
   const seccion = lee("docs/CSSAPI.mdx").split(/^## /m).find((s) => s.startsWith("Clases con prefijo")) ?? "";
-  const { generate, prefixes } = createGenerator(
-    { utilities: lee("src/styles/igoded-utilities.css"), tokens: lee("src/styles/igoded-tokens.css") },
-    // El de su ejemplo.
-    { tablet: "56rem" },
-  );
   const nombrados = [...seccion.matchAll(/`([^`\s]+):`/g)].map(([, prefijo = ""]) => prefijo);
 
   it("existen", () => {

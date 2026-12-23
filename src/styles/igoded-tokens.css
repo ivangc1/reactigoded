@@ -700,7 +700,7 @@ Usa múltiplos de 4 (space-1, space-2, space-4, space-8) para ritmo visual.
 
   /* Espaciados proporcionales a la unidad base */
   --ig-space-0-5: calc(var(--ig-space-unit) * 0.5);
-  --ig-space-1: var(--ig-space-unit);
+  --ig-space-1: calc(var(--ig-space-unit) * 1);
   --ig-space-1-5: calc(var(--ig-space-unit) * 1.5);
   --ig-space-2: calc(var(--ig-space-unit) * 2);
   --ig-space-2-5: calc(var(--ig-space-unit) * 2.5);

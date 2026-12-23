@@ -27,7 +27,8 @@ const small = createGenerator({
     @keyframes ig-giro { to { rotate: 1turn; } }
   `,
 });
-const css = (...names: string[]) => small.generate(names, { standalone: false }).css;
+/** Sin las `@property` ni las animaciones. */
+const css = (...names: string[]) => small.generate(names).css.replace(/^@(?:property|keyframes) .*\n/gm, "");
 
 describe("de una clase, su CSS", () => {
   it("sin prefijo es la de la hoja", () => {

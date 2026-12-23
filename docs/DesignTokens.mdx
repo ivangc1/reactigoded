@@ -72,6 +72,19 @@ Cambia el papel, con el texto que va encima, y comprueba que se ve en los dos:
 Lo que usa los dos tonos a la vez se queda con los de la paleta: `Progress` con variante y los
 degradados con dirección (`ig-gradient-to-r-brand`…).
 
+### Un color más
+
+Con `light-dark()`, un tono para cada tema:
+
+```css
+:root {
+  --ig-acme: light-dark(#115e59, #5eead4);
+}
+```
+
+Si las clases con prefijo te las hace [el plugin o la orden](?path=/docs/fundamentos-css-api-pública--docs), ponlo en su
+opción `colors` y tendrás las suyas: `ig-bg-acme`, `ig-border-acme`, `ig-text-acme/60`…
+
 ### Letra, esquinas y espaciado
 
 ```css

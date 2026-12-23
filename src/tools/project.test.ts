@@ -139,10 +139,19 @@ describe("el plugin de PostCSS", () => {
     expect(css).toContain("(width >= 56rem)");
   });
 
+  it("admite tus colores", async () => {
+    pon({ "a.html": "ig-bg-acme hover:ig-text-acme/60 ig-bg-otro" });
+    const { css } = await procesa("@reactigoded utilities;", { colors: ["acme"] });
+    expect(css).toContain(".ig-bg-acme { background-color: var(--ig-acme); }");
+    expect(css).toContain("color: color-mix(in srgb, var(--ig-acme) 60%, transparent)");
+    expect(css).not.toContain("otro");
+  });
+
   it("con otra palabra, o con una medida que no lo es, para", async () => {
     await expect(procesa("@reactigoded;")).rejects.toThrow("Es `@reactigoded prefixes;` o `@reactigoded utilities;`");
     await expect(procesa("\n@reactigoded prefixes;", { content: "nada" })).rejects.toThrow(/app\.css:2:1: No existe .*nada/);
     expect(() => reactigoded({ screens: { tablet: "900" } })).toThrow("tablet, 900.");
+    expect(() => reactigoded({ colors: ["#0af"] })).toThrow("No es el nombre de un color: #0af.");
   });
 });
 
@@ -176,6 +185,13 @@ describe("la orden", () => {
     run(["prefixes", "--screen", "tablet=56rem"]);
     expect(textos.out).toContain("(width >= 56rem)");
     expect(() => run(["prefixes", "--screen", "tablet"])).toThrow("No es un ancho de pantalla: tablet");
+  });
+
+  it("admite tus colores", () => {
+    pon({ "a.html": "ig-bg-acme ig-text-on-acme" });
+    const textos = salida();
+    run(["prefixes", "--color", "acme"]);
+    expect(textos.out).toBe(".ig-text-on-acme { color: var(--ig-text-on-acme); }\n.ig-bg-acme { background-color: var(--ig-acme); }\n");
   });
 
   it("no escribe encima de un fichero en el que busca", () => {

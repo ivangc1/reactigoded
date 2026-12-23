@@ -192,6 +192,11 @@ las secciones que siguen.
   `ig-scroll-mt-16` (que una barra fija no tape el título), `ig-scrollbar-none`, `ig-wrap-anywhere`,
   `ig-delay-*`, `ig-hue-rotate-*` e `ig-justify-self-*`. `utilities.css` pasa de 21 a 28 KB con
   gzip; con el plugin pagas solo las que usas.
+- **Con el plugin o la orden, cualquier paso, fracción, color u opacidad.** `ig-p-13`, `ig-w-9.25`
+  (37 px), `ig-z-35`, `ig-w-5/7`, `ig-aspect-3/2`, `ig-border-neutral-300`, `ig-bg-brand/35`: si en
+  la hoja está su familia, la clase sale, con prefijo y sin él. También con un color tuyo: con
+  `colors: ["acme"]`, o `--color acme`, `ig-bg-acme` e `ig-text-acme/60` usan el `--ig-acme` de tu
+  CSS.
 
 ### Cambiado
 

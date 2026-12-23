@@ -44,6 +44,10 @@ PREFIJOS: todas las clases los admiten (`hover:ig-shadow-lg`, `md:ig-flex`, `dar
 No están aquí: las genera, solo las que se usan, el plugin de PostCSS (`reactigoded/postcss`) o
 la orden `npx reactigoded`. El código está en `src/tools/`.
 
+CUALQUIER OTRO PASO, FRACCIÓN O COLOR (`ig-p-13`, `ig-w-5/7`, `ig-bg-brand/35`): los hacen
+también ellos, viendo lo que cambia entre dos clases de la misma familia (`src/tools/deduce.ts`).
+Aquí van solo los que más se usan.
+
 REQUIERE: `igoded-tokens.css`.
 */
 
