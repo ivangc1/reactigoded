@@ -17,6 +17,30 @@ interface OpenDialog {
 /** Los diálogos abiertos, de abajo arriba. */
 const openDialogs = new Map<HTMLDialogElement, OpenDialog>();
 
+const listeners = new Set<() => void>();
+
+/**
+ * Avisa cada vez que se abre o se cierra uno, y devuelve cómo dejar de escuchar:
+ * `useSyncExternalStore(subscribeOpenDialogs, topDialog, () => null)`.
+ *
+ * @internal
+ */
+export function subscribeOpenDialogs(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+/**
+ * El de encima, el único que se puede tocar. `null` si no hay ninguno abierto.
+ *
+ * @internal
+ */
+export function topDialog(): HTMLDialogElement | null {
+  return [...openDialogs.keys()].at(-1) ?? null;
+}
+
 /**
  * Escape es cosa del de encima: los demás llevan `closedby="none"`. Sin eso,
  * Chromium trata juntos los que se abren sin una pulsación de por medio: un solo
@@ -25,12 +49,13 @@ const openDialogs = new Map<HTMLDialogElement, OpenDialog>();
  * búsqueda o cierra un popover nativo.
  */
 function sync(): void {
-  const top = [...openDialogs.keys()].at(-1);
+  const top = topDialog();
   for (const [dialog, { closedby: own }] of openDialogs) {
     const closedby = dialog === top ? own : "none";
     if (closedby) dialog.setAttribute("closedby", closedby);
     else dialog.removeAttribute("closedby");
   }
+  for (const listener of listeners) listener();
 }
 
 /**
