@@ -1231,39 +1231,6 @@ CUÁNDO USAR:
   --ig-gradient-igoded: linear-gradient(135deg, var(--ig-vitreus), var(--ig-axis), var(--ig-laurus));
 }
 
-/* Links - modo oscuro por defecto */
-:root {
-  --ig-link-color: var(--ig-secondary);
-  --ig-link-color-hover: var(--ig-brand);
-  --ig-link-glow: 0 0 8px color-mix(in srgb, var(--ig-brand) 60%, transparent);
-  --ig-link-color-visited: #b8879a;
-}
-
-@media (prefers-color-scheme: light), print {
-  :root {
-    --ig-link-color: var(--ig-secondary);
-    --ig-link-color-hover: var(--ig-secondary);
-    --ig-link-glow: 0 0 8px color-mix(in srgb, var(--ig-secondary) 40%, transparent);
-    --ig-link-color-visited: #6b5b8a;
-  }
-}
-
-[data-theme="light"] {
-  --ig-link-color: var(--ig-secondary);
-  --ig-link-color-hover: var(--ig-secondary);
-  --ig-link-glow: 0 0 8px color-mix(in srgb, var(--ig-secondary) 40%, transparent);
-  --ig-link-color-visited: #6b5b8a;
-}
-
-@media not print {
-  [data-theme="dark"] {
-    --ig-link-color: var(--ig-secondary);
-    --ig-link-color-hover: var(--ig-brand);
-    --ig-link-glow: 0 0 8px color-mix(in srgb, var(--ig-brand) 60%, transparent);
-    --ig-link-color-visited: #b8879a;
-  }
-}
-
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
@@ -1740,27 +1707,51 @@ Cambia las variables para personalizar.
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-30. SELECTION Y LINKS
+30. TEXTO SELECCIONADO Y ENLACES
 ═══════════════════════════════════════════════════════════════════════════════
 
-QUÉ ES: Colores para selección de texto y estilos de enlaces.
+- selection-bg, selection-text: el texto seleccionado
+- link-color-hover, link-glow: un enlace de `igoded-reset.css` con el puntero encima, su color
+  y su halo
+- link-color-visited: uno ya visitado
 
-VARIABLES:
-- selection-bg: fondo del texto seleccionado
-- selection-text: color del texto seleccionado
-- link-color: color base de los enlaces
-- link-color-hover: color al pasar el cursor
-- link-glow: resplandor en hover
-- link-color-visited: color de enlaces visitados
-
-CÓMO USAR: Se aplica automáticamente. Cambia las variables para personalizar.
-Los enlaces sin clase los pinta `igoded-reset.css`, que es opcional.
+El color de un enlace, `--ig-link-color`, no se declara: si nadie lo pone, es `--ig-secondary`.
+Así llega también a un trozo de la página que tenga otro tema.
 */
 
 :root,
 [data-theme] {
   --ig-selection-bg: color-mix(in srgb, var(--ig-secondary) 30%, transparent);
   --ig-selection-text: var(--ig-text-heading);
+}
+
+/* Modo oscuro por defecto */
+:root {
+  --ig-link-color-hover: var(--ig-brand);
+  --ig-link-glow: 0 0 8px color-mix(in srgb, var(--ig-brand) 60%, transparent);
+  --ig-link-color-visited: #b8879a;
+}
+
+@media (prefers-color-scheme: light), print {
+  :root {
+    --ig-link-color-hover: var(--ig-secondary);
+    --ig-link-glow: 0 0 8px color-mix(in srgb, var(--ig-secondary) 40%, transparent);
+    --ig-link-color-visited: #6b5b8a;
+  }
+}
+
+[data-theme="light"] {
+  --ig-link-color-hover: var(--ig-secondary);
+  --ig-link-glow: 0 0 8px color-mix(in srgb, var(--ig-secondary) 40%, transparent);
+  --ig-link-color-visited: #6b5b8a;
+}
+
+@media not print {
+  [data-theme="dark"] {
+    --ig-link-color-hover: var(--ig-brand);
+    --ig-link-glow: 0 0 8px color-mix(in srgb, var(--ig-brand) 60%, transparent);
+    --ig-link-color-visited: #b8879a;
+  }
 }
 
 

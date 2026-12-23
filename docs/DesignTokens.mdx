@@ -128,6 +128,7 @@ Para lo que no alcanza una clase hay una variable. Vale en `:root`, en un trozo 
 | `--ig-card-padding` | `--ig-space-4` | La cabecera, el cuerpo y el pie de `Card` a la vez |
 | `--ig-check-size` | `1.125rem` | El lado de `Checkbox` y de `Radio`, con su marca |
 | `--ig-close-size` | `1.5rem` | La × de `Alert` y de `Toast`, y la de lo tuyo (`.ig-close`) |
+| `--ig-disabled-opacity` | `0.65` | Lo que se ve de un componente deshabilitado que tiene color |
 | `--ig-input-bg`, `--ig-input-text` | `--ig-bg-surface`, `--ig-text-body` | `Input`, `Textarea` y `NativeSelect`; el fondo, también el de `Checkbox` y `Radio` sin marcar |
 | `--ig-input-bg-disabled`, `--ig-input-text-disabled` | `--ig-bg-muted`, `--ig-text-disabled` | Un campo deshabilitado |
 | `--ig-input-placeholder` | `--ig-text-muted` | El texto de ejemplo de un campo vacío |
@@ -152,7 +153,24 @@ Para lo que no alcanza una clase hay una variable. Vale en `:root`, en un trozo 
 | `--ig-timeline-dot-size`, `--ig-timeline-line-w` | `12px`, `2px` | Los puntos y la línea de `Timeline` |
 | `--ig-tooltip-bg`, `--ig-tooltip-text` | Según el tema | `Tooltip`. Ponlas en `:root`: va fuera del botón que lo abre |
 
-Las que dicen «según el tema», en `:root, [data-theme]` si van para toda la app.
+### Lo que pinta el navegador
+
+Un enlace suelto, el texto seleccionado, la barra de desplazamiento y el anillo de foco no llevan una clase donde cambiarlos.
+Tienen estas, que valen en los mismos sitios; las del foco, solo en `:root`:
+
+| Variable | Si no la pones | Qué cambia |
+|---|---|---|
+| `--ig-link-color` | `--ig-secondary` | Un enlace de `reset.css` |
+| `--ig-link-color-hover`, `--ig-link-glow` | Según el tema | El mismo con el puntero encima: su color y su halo. Sin halo, `none` |
+| `--ig-link-color-visited` | Según el tema | El mismo, ya visitado |
+| `--ig-selection-bg`, `--ig-selection-text` | `--ig-secondary` al 30 %, `--ig-text-heading` | El texto seleccionado |
+| `--ig-scrollbar-w` | `8px` | El ancho de la barra de desplazamiento, en Chrome, Edge y Safari |
+| `--ig-scrollbar-track` | `--ig-bg-muted` | Su fondo |
+| `--ig-scrollbar-thumb`, `--ig-scrollbar-thumb-hover` | Según el tema, `--ig-neutral-500` | Lo que se arrastra, y con el puntero encima |
+| `--ig-focus-ring-width`, `--ig-focus-ring-offset` | `2px`, `2px` | El grosor del anillo de foco (`3px` con `prefers-contrast: more`) y lo que se separa |
+| `--ig-focus-ring` | Dos tonos: el de la página y `--ig-secondary` | El anillo entero, que es un `box-shadow` |
+
+En las dos tablas, las que dicen «según el tema» van en `:root, [data-theme]` si son para toda la app.
 
 ## Fondos y textos
 
@@ -193,14 +211,14 @@ Cinco fondos, del de la página al de lo que flota. El texto normal, el secundar
 
 ## Las capas del color
 
-- **Paleta**: `--ig-{cardinal}-{lux|nox}`, dos tonos por color. Es donde se cambia un color. Los
-  valores que trae cumplen una geometría OKLCH que se comprueba en CI. `--ig-{cardinal}`, sin sufijo, es el
-  tono del tema activo, y `--ig-text-on-{cardinal}`, el texto que se lee encima. Son [ocho](?path=/docs/fundamentos-paleta--docs):
-  `vitreus`, `axis`, `laurus`, `rutilus`, `malum`, `kobalium`, `cinis` (el texto) y `fundus` (la página). Por su nombre valen en
-  cualquier clase, si te las hace [el plugin o la orden](?path=/docs/fundamentos-css-api-pública--docs): `ig-bg-vitreus`,
-  `hover:ig-text-malum/60`, `ig-tone-cinis`.
-- **Papeles**: `--ig-{role}` (`brand`, `secondary`, `success`, `warning`, `danger`, `info`) y
-  `--ig-text-on-{role}`, el texto que se lee encima; `--ig-bg-{base|surface|sunken|elevated|muted}`,
+- **Paleta**: `--ig-{vitreus|axis|laurus|rutilus|malum|kobalium|cinis|fundus}`, los
+  [ocho colores](?path=/docs/fundamentos-paleta--docs) en el tono del tema activo. `cinis` es el texto, y `fundus`, la
+  página. Cada uno sale de sus dos tonos, `--ig-{cardinal}-{lux|nox}`, que es donde se cambia un color: los que trae
+  cumplen una geometría OKLCH que se comprueba en CI. `--ig-text-on-{cardinal}` es el texto que se lee encima. Por su
+  nombre valen en cualquier clase, si te las hace [el plugin o la orden](?path=/docs/fundamentos-css-api-pública--docs):
+  `ig-bg-vitreus`, `hover:ig-text-malum/60`, `ig-tone-cinis`.
+- **Papeles**: `--ig-{brand|secondary|success|warning|danger|info}` y `--ig-text-on-{role}`, el texto que se lee
+  encima; `--ig-bg-{base|surface|sunken|elevated|muted}`,
   `--ig-text-{heading|body|muted|disabled}` y `--ig-border-{subtle|default|strong|control}`. Es lo
   que leen los componentes y lo que usar en tu CSS.
 - **Escalas**: `--ig-neutral-{50..950}`, y los efectos de cada papel: `--ig-glow-{role}` (con `-sm` y
@@ -224,9 +242,8 @@ Desde la 1.0, renombrar uno de estos pide una versión mayor. Están en
 
 - la paleta y los papeles de arriba, y el color de un componente: `--ig-tone` y `--ig-text-on-tone`, el del texto que va encima;
 - lo que se cambia para adaptar el DS: `--ig-font-{base|heading|mono}`, `--ig-text-base`, `--ig-rounded*`,
-  `--ig-space-unit`, `--ig-border-width` y `--ig-focus-ring-width` (el grosor del anillo de foco: 2 px, y 3
-  con `prefers-contrast: more`);
-- las de [Un solo componente](#un-solo-componente);
+  `--ig-space-unit` y `--ig-border-width`;
+- las de [Un solo componente](#un-solo-componente) y las de [Lo que pinta el navegador](#lo-que-pinta-el-navegador);
 - `--ig-progress-percent` y `--ig-menu-max-height`, que escriben `Progress` y `Menu` y lee el CSS.
 
 Los demás pueden cambiar de nombre en una versión menor, avisado en el CHANGELOG. Si construyes
@@ -237,8 +254,8 @@ sobre ellos, copia el valor a una variable tuya:
 | Escalas de color | `--ig-neutral-*` |
 | Espaciado y layout | `--ig-space-*`, `--ig-container-*`, `--ig-screen-*`, `--ig-z-*`, `--ig-aspect-*` |
 | Tipografía | `--ig-text-*` (tamaños), `--ig-leading-*`, `--ig-tracking-*`, `--ig-fw-*` |
-| Movimiento | `--ig-anim-*`, `--ig-duration-*`, `--ig-transition-*`, `--ig-ease-*` |
-| Efectos | `--ig-shadow-*`, `--ig-glow-*`, `--ig-blur*`, `--ig-glass-*`, `--ig-gradient-*`, `--ig-neuo-*`, `--ig-filter-*`, `--ig-clip-*` |
+| Movimiento | `--ig-anim-*`, `--ig-duration-*`, `--ig-transition-*`, `--ig-ease*` |
+| Efectos | `--ig-shadow*`, `--ig-glow-*`, `--ig-blur*`, `--ig-glass-*`, `--ig-gradient-*`, `--ig-neuo-*`, `--ig-filter-*`, `--ig-clip-*` |
 
 ## Letra
 

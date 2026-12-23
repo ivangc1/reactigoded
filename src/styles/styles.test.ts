@@ -168,6 +168,13 @@ describe("igoded-reset.css", () => {
   });
 });
 
+describe("lo que pinta el navegador", () => {
+  it("lee sus variables también donde un test del navegador no puede mirar", () => {
+    expect(resetCss).toMatch(/a:where\(:visited\) \{\s*color: var\(--ig-link-color-visited\);/);
+    expect(baseCss).toMatch(/::-webkit-scrollbar-thumb:hover \{\s*background: var\(--ig-scrollbar-thumb-hover\);/);
+  });
+});
+
 describe("igoded-base.css — a11y media queries y baseline global", () => {
   it("box-sizing universal vive aquí (ya no en tokens.css)", () => {
     expect(baseCss).toMatch(

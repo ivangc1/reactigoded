@@ -71,7 +71,7 @@ p {
 /* Con el subrayado del navegador: dentro de un párrafo, su color apenas se distingue del
    color del texto. */
 a {
-  color: var(--ig-link-color);
+  color: var(--ig-link-color, var(--ig-secondary));
   transition: color var(--ig-duration-150) var(--ig-ease);
 }
 

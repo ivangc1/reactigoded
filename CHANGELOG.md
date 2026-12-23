@@ -264,6 +264,12 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   `ig-bg-vitreus`, `hover:ig-text-malum/60`, `ig-tone-cinis`. A dos les faltaba la variable del
   texto que va encima: `--ig-text-on-cinis` y `--ig-text-on-fundus`. `ig-tone-fundus` es el color de
   la página, para un botón encima de una banda de color.
+- **Variables para lo que pinta el navegador**: los enlaces de `reset.css` (`--ig-link-color` y las
+  del puntero encima y los visitados), el texto seleccionado (`--ig-selection-*`), la barra de
+  desplazamiento (`--ig-scrollbar-*`) y el anillo de foco (`--ig-focus-ring*`). El CSS las leía ya;
+  ahora su nombre es estable y están en la guía, en «Lo que pinta el navegador». También
+  `--ig-disabled-opacity`, lo que se ve de un componente deshabilitado. `--ig-link-color` llega
+  además a los trozos de la página que tienen otro tema.
 
 ### Cambiado
 

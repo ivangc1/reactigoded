@@ -1,9 +1,11 @@
-/** «Un solo componente» (docs/DesignTokens.mdx): lo que se cambia hace efecto donde se ponga. */
+/** «Un solo componente» y «Lo que pinta el navegador» (docs/DesignTokens.mdx): lo que se cambia hace efecto donde se ponga. */
 import type { CSSProperties, ReactElement } from "react";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import { userEvent } from "vitest/browser";
 import { Alert } from "@/components/Alert";
 import { Avatar } from "@/components/Avatar";
+import { Button } from "@/components/Button";
 import { Card, CardBody, CardHeader } from "@/components/Card";
 import { Checkbox } from "@/components/Checkbox";
 import { Input } from "@/components/Input";
@@ -23,9 +25,11 @@ import { diferencias, ver } from "@/test/aspecto";
 import { fotografiar } from "@/test/foto";
 import doc from "../../docs/DesignTokens.mdx?raw";
 
-const seccion = doc.slice(doc.indexOf("### Un solo componente"), doc.indexOf("## Fondos y textos"));
-/** La primera columna de la tabla. */
-const VARIABLES = [...seccion.matchAll(/^\| (`--ig-[^|]+) \|/gm)].flatMap(([, celda = ""]) => celda.match(/--ig-[\w-]+/g) ?? []);
+/** La primera columna de la tabla que hay entre dos títulos. */
+const variablesDe = (desde: string, hasta: string) =>
+  [...doc.slice(doc.indexOf(desde), doc.indexOf(hasta)).matchAll(/^\| (`--ig-[^|]+) \|/gm)].flatMap(([, celda = ""]) => celda.match(/--ig-[\w-]+/g) ?? []);
+const VARIABLES = variablesDe("### Un solo componente", "### Lo que pinta el navegador");
+const DEL_NAVEGADOR = variablesDe("### Lo que pinta el navegador", "## Fondos y textos");
 
 /** Pintan un pseudoelemento que `getComputedStyle` no enseña. */
 const EN_FOTO = VARIABLES.filter((variable) => /^--ig-(?:slider-|input-placeholder)/.test(variable));
@@ -61,6 +65,11 @@ const PIEZAS: Record<string, (props: Con) => ReactElement> = {
     <button type="button" className="ig-close" {...props}>
       ×
     </button>
+  ),
+  disabled: (props) => (
+    <Button variant="brand" disabled {...props}>
+      Enviar
+    </Button>
   ),
   input: (props) => (
     <>
@@ -126,8 +135,9 @@ const Pestañas = (props: Con) => (
 
 const COLOR = "rgb(200, 0, 200)";
 const valorPara = (variable: string) => {
-  if (variable.endsWith("-ring")) return `0 0 0 5px ${COLOR}`;
-  return /-(?:size|h|w|collapsed|top|padding)$/.test(variable) ? "37px" : COLOR;
+  if (/-(?:ring|glow)$/.test(variable)) return `0 0 0 5px ${COLOR}`;
+  if (variable.endsWith("-opacity")) return "0.37";
+  return /-(?:size|h|w|width|offset|collapsed|top|padding)$/.test(variable) ? "37px" : COLOR;
 };
 const con = (variable: string, valor = valorPara(variable)) => ({ [variable]: valor }) as CSSProperties;
 
@@ -223,4 +233,60 @@ it.each([12, 18, 40])("una casilla de %i px se pulsa en toda ella, y en 24 px po
     expect([zona!.width, zona!.height]).toEqual([Math.max(24, lado), Math.max(24, lado)]);
     expect([zona!.x + zona!.width / 2, zona!.y + zona!.height / 2]).toEqual([marca!.x + lado / 2, marca!.y + lado / 2]);
   }
+});
+
+/** Dónde se ve cada una. */
+const DONDE: Record<string, () => string | Promise<string>> = {
+  "--ig-link-color": () => estilo("enlace").color,
+  "--ig-link-color-hover": async () => (await encima(), estilo("enlace").color),
+  "--ig-link-glow": async () => (await encima(), estilo("enlace").textShadow),
+  "--ig-selection-bg": () => estilo("texto", "::selection").backgroundColor,
+  "--ig-selection-text": () => estilo("texto", "::selection").color,
+  "--ig-scrollbar-w": () => estilo("caja", "::-webkit-scrollbar").width,
+  "--ig-scrollbar-track": () => estilo("caja", "::-webkit-scrollbar-track").backgroundColor,
+  "--ig-scrollbar-thumb": () => estilo("caja", "::-webkit-scrollbar-thumb").backgroundColor,
+  "--ig-focus-ring": () => estilo("boton").boxShadow,
+  "--ig-focus-ring-width": () => estilo("boton").boxShadow,
+  "--ig-focus-ring-offset": () => estilo("boton").boxShadow,
+};
+const estilo = (id: string, parte?: string) => getComputedStyle(screen.getByTestId(id), parte);
+const encima = () => userEvent.hover(screen.getByTestId("enlace"));
+/** Lo que se ve de una variable, puesta en `:root` o en un trozo que tiene su propio tema. */
+const seVe = async (variable: string, enRaiz: CSSProperties, enTrozo: CSSProperties = {}) => {
+  for (const [nombre, valor] of Object.entries(enRaiz)) raiz.style.setProperty(nombre, String(valor));
+  const { unmount } = render(
+    <section data-theme="light" style={enTrozo}>
+      <a href="#a" data-testid="enlace">
+        Salas
+      </a>
+      <p data-testid="texto">Texto</p>
+      <div data-testid="caja" style={{ overflow: "auto" }} />
+      <Button data-testid="boton" ref={(el) => el?.focus()}>
+        Reservar
+      </Button>
+    </section>,
+  );
+  const visto = await DONDE[variable]!();
+  unmount();
+  raiz.removeAttribute("style");
+  return visto;
+};
+
+it("las que pinta el navegador se prueban todas, menos dos que no deja ver", () => {
+  // Las reglas de esas dos las mira `styles.test.ts`.
+  expect([...Object.keys(DONDE), "--ig-link-color-visited", "--ig-scrollbar-thumb-hover"].sort()).toEqual([...DEL_NAVEGADOR].sort());
+});
+
+it.each(Object.keys(DONDE).filter((variable) => !variable.startsWith("--ig-focus-ring")))("%s vale en un trozo de la página", async (variable) => {
+  expect(await seVe(variable, {}, con(variable))).not.toBe(await seVe(variable, {}));
+});
+
+// Las que no dependen del tema llegan también a los trozos que tienen otro.
+it.each(["--ig-link-color", "--ig-scrollbar-w", "--ig-focus-ring-width", "--ig-focus-ring-offset"])("%s vale en la página entera, también con otro tema dentro", async (variable) => {
+  expect(await seVe(variable, con(variable))).not.toBe(await seVe(variable, {}));
+});
+
+it("el anillo de foco se cambia entero", async () => {
+  document.head.querySelector("style[data-prueba]")!.append(`:root, [data-theme] { --ig-focus-ring: 0 0 0 5px ${COLOR} }`);
+  expect(await seVe("--ig-focus-ring", {})).toBe(`${COLOR} 0px 0px 0px 5px`);
 });

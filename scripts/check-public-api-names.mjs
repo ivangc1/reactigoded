@@ -5,8 +5,8 @@
  * `src/_audit/public-api-names.json` los enumera. Contra lo que se publica (`dist/`):
  *
  *  - todo nombre de la lista existe: renombrar o borrar uno sin querer falla aquí;
- *  - toda clase de la hoja de componentes y de la de tokens, y toda variable que la primera lee con un
- *    valor por defecto, está en la lista: una nueva entra a propósito;
+ *  - toda clase de la hoja de componentes y de la de tokens, y toda variable que leen con un valor por
+ *    defecto la primera o `reset.css`, está en la lista: una nueva entra a propósito;
  *  - toda clase cumple la norma de `docs/CSSAPI.mdx`: empieza por el nombre de su componente, o es de las
  *    que valen para todos.
  *
@@ -39,8 +39,8 @@ const clases = nombres(lee(HOJA) + lee("dist/styles/igoded-tokens.css"), /\.(ig-
 // Las que mezcla la propia hoja con el color de un componente (`--ig-alert-tint`) son suyas: se quedan sin valor si no
 // hay color, y vale el que se les da al leerlas.
 const mezclas = nombres(lee(HOJA), /(--ig-[a-z0-9-]+)\s*:[^;}]*var\(--ig-tone\)/g).add("--ig-toned");
-// Las de un componente no se declaran: las lee con lo que valen si nadie las pone, `var(--ig-x, 1rem)`.
-const abiertas = nombres(lee(HOJA), /var\(\s*(--ig-[a-z0-9-]+)\s*,/g).difference(mezclas);
+// Las de un componente y la de los enlaces no se declaran: se leen con lo que valen si nadie las pone, `var(--ig-x, 1rem)`.
+const abiertas = nombres(lee(HOJA) + lee("dist/styles/igoded-reset.css"), /var\(\s*(--ig-[a-z0-9-]+)\s*,/g).difference(mezclas);
 // Una lectura sin valor por defecto no cuenta: puede ser de un token que se ha borrado.
 const tokens = nombres(css, /(--ig-[a-z0-9-]+)\s*:/g).union(abiertas);
 const atributos = nombres(js, /(data-[a-z0-9-]+)/g);
@@ -72,7 +72,7 @@ const sinComponente = json.classes.filter(
 
 const problemas = [
   ["ya no existe(n) en dist y está(n) en la lista", faltan],
-  ["de la hoja de componentes o de la de tokens que no está(n) en la lista", sobran],
+  ["de las hojas de componentes, de tokens o de `reset.css` que no está(n) en la lista", sobran],
   ["que no empieza(n) por el nombre de un componente", sinComponente.map((c) => `clase .${c}`)],
 ].filter(([, lista]) => lista.length > 0);
 

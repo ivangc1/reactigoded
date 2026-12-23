@@ -62,7 +62,8 @@ function nombra(texto: string, patron: RegExp): string[] {
 const existe = (nombre: string, nombres: Set<string>): boolean => {
   const limpio = nombre.replace(/[.:]+$/, "").replace(/-$/, "-*");
   if (!limpio.includes("*")) return nombres.has(limpio);
-  const comodin = new RegExp(`^${limpio.split("*").map((t) => t.replace(/[.\\/+]/g, "\\$&")).join(".+")}$`);
+  // Pegado a una palabra, el comodín puede no poner nada: `--ig-shadow*` es también `--ig-shadow`.
+  const comodin = new RegExp(`^${limpio.replace(/[.\\/+]/g, "\\$&").replace(/(?<=\w)\*/g, ".*").replace(/(?<!\.)\*/g, ".+")}$`);
   return [...nombres].some((otro) => comodin.test(otro));
 };
 
@@ -94,10 +95,21 @@ describe.each([...paginas, ...hojas, ...codigo])("%s", (fichero) => {
   });
 });
 
-it("DesignTokens.mdx nombra todas las variables estables", () => {
-  const nombradas = nombra(lee("docs/DesignTokens.mdx"), /--ig-(?:[\w*-]|\{[^}\n]*\})*/g).filter((v) => v !== "--ig-*");
-  const dicha = (variable: string): boolean => nombradas.some((nombre) => existe(nombre, new Set([variable])));
-  expect([...congelados.tokensTier2, ...congelados.componentCustomProperties].filter((v) => !dicha(v))).toEqual([]);
+describe("DesignTokens.mdx nombra, por su nombre o por su familia,", () => {
+  const nombradas = nombra(lee("docs/DesignTokens.mdx"), /--ig-(?:[\w*-]|\{[^}\n]*\})*/g)
+    // `--ig-*` y `--ig-{cardinal}` valdrían para cualquiera.
+    .filter((v) => !["--ig-*", "--ig-"].includes(v));
+  const calla = (variable: string): boolean => !nombradas.some((nombre) => existe(nombre, new Set([variable])));
+
+  it("todas las variables estables", () => {
+    expect([...congelados.tokensTier2, ...congelados.componentCustomProperties].filter(calla)).toEqual([]);
+  });
+
+  it("todas las de `tokens.css`, menos dos que son de dentro", () => {
+    const hoja = lee("src/styles/igoded-tokens.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    const declaradas = new Set([...hoja.matchAll(/(--ig-[\w-]+):/g)].map(([, nombre = ""]) => nombre));
+    expect([...declaradas].filter(calla).sort()).toEqual(["--ig-input-min-text-size", "--ig-toned"]);
+  });
 });
 
 it("CSSAPI.mdx nombra todas las clases de los componentes", () => {
