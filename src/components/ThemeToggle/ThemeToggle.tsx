@@ -19,7 +19,19 @@ import {
 } from "@/hooks/useTheme";
 
 export interface ThemeToggleProps
-  extends Omit<SwitchProps, "checked" | "defaultChecked" | "onChange"> {
+  extends Omit<
+    SwitchProps,
+    | "checked"
+    | "defaultChecked"
+    | "onChange"
+    // Lo de los formularios: no es un campo.
+    | "name"
+    | "value"
+    | "defaultValue"
+    | "form"
+    | "required"
+    | "readOnly"
+  > {
   /**
    * El tema, si lo llevas tú. El interruptor entonces solo avisa con
    * `onThemeChange`: ni cambia la página ni guarda nada.
@@ -228,6 +240,8 @@ export function ThemeToggle({
   return (
     <Switch
       {...rest}
+      // Fuera del formulario que lo rodee: ni se envía ni lo mueve un `reset`.
+      form=""
       checked={current === "dark"}
       onChange={(e) => {
         setTheme(e.target.checked ? "dark" : "light");

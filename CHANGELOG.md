@@ -426,6 +426,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   el sistema, y el hook no lo miraba: un botón de tema enseñaba el icono equivocado y su primer clic
   no hacía nada. Ahora dice el tema que se ve y sigue al sistema en vivo. Además, dos
   `toggleTheme()` seguidos ya no cuentan como uno.
+- **`ThemeToggle` dentro de un formulario** ya no se mueve al vaciarlo, ni se envía con él. Dejan de
+  estar en sus props `name`, `value`, `defaultValue`, `form`, `required` y `readOnly`, que no hacían
+  nada útil.
 
 ### Eliminado
 

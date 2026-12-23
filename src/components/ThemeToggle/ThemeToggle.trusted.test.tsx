@@ -150,6 +150,21 @@ it("abrir los ajustes no voltea la página: gana el último cambio, de useTheme 
   await esperarTema("dark");
 });
 
+it("no es un campo del formulario que lo rodee: vaciarlo no lo mueve", async () => {
+  render(
+    <form>
+      <ThemeToggle />
+      <button type="reset">Vaciar</button>
+    </form>,
+  );
+  await pulsarInterruptor();
+  await pulsar(/Vaciar/);
+  const interruptor = screen.getByRole<HTMLInputElement>("switch");
+  expect(interruptor.form).toBeNull();
+  expect(interruptor).not.toBeChecked();
+  expect(html).toHaveAttribute("data-theme", "light");
+});
+
 it("el script del README pone el tema guardado, y nada si no hay ninguno", () => {
   const [, script = ""] = /<script>([^<]+)<\/script>/.exec(readme) ?? [];
   const conGuardado = (tema: string | null) => {
