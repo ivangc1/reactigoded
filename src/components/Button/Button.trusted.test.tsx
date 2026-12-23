@@ -4,6 +4,8 @@ import { render, screen } from "@testing-library/react";
 import { userEvent } from "vitest/browser";
 import { Button } from "./Button";
 import { IconButton } from "./IconButton";
+import { Input } from "@/components/Input";
+import { NativeSelect } from "@/components/NativeSelect";
 import { arbolDe } from "@/test/accesibilidad";
 import { contrasteDelTexto, contrasteDentro } from "@/test/colores";
 
@@ -138,6 +140,28 @@ it.each(["xs", "sm", "md", "lg", "xl"] as const)("IconButton %s: cuadrado, y del
   const alto = screen.getByRole("button", { name: "Guardar" }).offsetHeight;
   const medidas = [...container.querySelectorAll<HTMLElement>(".ig-btn-icon")].map((el) => [el.offsetWidth, el.offsetHeight]);
   expect(medidas).toEqual(Array(5).fill([alto, alto]));
+});
+
+it.each([
+  ["sm", 32],
+  ["md", 39],
+  ["lg", 50],
+] as const)("talla %s: un botón mide de alto lo que un campo, %i px", (size, alto) => {
+  const { container } = render(
+    <div style={{ display: "flex", alignItems: "flex-start" }}>
+      <Button size={size}>Buscar</Button>
+      <Button size={size} asChild>
+        <a href="#buscar">Buscar</a>
+      </Button>
+      <IconButton size={size} aria-label="Buscar">⌕</IconButton>
+      <Input size={size} aria-label="Nombre" />
+      <NativeSelect size={size} aria-label="País" />
+      {/* Los que abren un diálogo o un menú solo tienen esa talla. */}
+      {size === "md" && ["dialog", "menu"].map((de) => <button key={de} className={`ig-${de}-trigger`}>Abrir</button>)}
+    </div>,
+  );
+  const partes = [...container.firstElementChild!.children];
+  expect(partes.map((el) => el.getBoundingClientRect().height)).toEqual(partes.map(() => alto));
 });
 
 it.each(["dark", "light"])("tema %s: un botón neutro se lee a 7:1 en todos los fondos, también al pasar por encima", async (tema) => {

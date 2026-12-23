@@ -421,6 +421,10 @@ las secciones que siguen.
   distinguía el color, y entre el suyo y el del texto hay 1,06:1 en el tema claro y 1,02:1 en el
   oscuro: quien no ve bien los colores no los encontraba. **Cambio visual.** Los de los componentes
   siguen igual. A uno suelto se lo quita `ig-no-underline`; a todos, `a { text-decoration: none }`.
+- **`Button size="sm"` mide 32 px de alto, como los campos de esa talla.** Medía 35, y en una fila o
+  en un `InputGroup` con un `Input size="sm"` no casaban. La letra no cambia. Y el botón que abre un
+  `Dialog` o un `Menu`, cuando es el del DS, mide lo que un `Button`: 39 px, en vez de lo que diera
+  la fuente de la página.
 
 ### Corregido
 
@@ -800,7 +804,7 @@ las secciones que siguen.
   `disabled`: si tus tests lo buscan con `toBeDisabled()` o tu CSS con `:disabled`, cámbialo.
 - **`Button` borraba tu `aria-busy`.**
 - **`IconButton` no era cuadrado ni medía lo que el `Button` de al lado.** Ahora los dos tienen el
-  mismo alto en todas las tallas: 28, 35, 39, 50 y 61 px.
+  mismo alto en todas las tallas: 28, 32, 39, 50 y 61 px.
 - **Un `Button` con aspecto de enlace no lleva relleno en ninguna talla.** Con `size` se separaba
   del texto de al lado, y sin él medía 23 px de alto: ahora mide 24 px o más.
 - **El estado de un `Avatar` se lee aparte de su nombre**, también sin foto. Y con `alt` y

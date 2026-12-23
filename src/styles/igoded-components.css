@@ -149,14 +149,14 @@ CÓMO USAR:
 }
 
 /* El botón que abre un diálogo o un menú, cuando es el del DS. Con `asChild` es el
-   tuyo, y no lleva esta clase. */
+   tuyo, y no lleva esta clase. Mide lo que un `.ig-btn`: el píxel de más es su borde. */
 .ig-dialog-trigger,
 .ig-menu-trigger {
-  padding: var(--ig-space-2) var(--ig-space-4);
+  padding: calc(var(--ig-space-2) + 1px) calc(var(--ig-space-4) + 1px);
   font-family: var(--ig-font-base);
   font-size: var(--ig-text-sm);
   font-weight: var(--ig-fw-semibold);
-  line-height: normal;
+  line-height: 1.5;
   color: inherit;
   background-color: transparent;
   border: none;
@@ -415,9 +415,12 @@ CÓMO USAR:
   gap: var(--ig-space-1);
 }
 
+/* La línea, como si la letra fuera `--ig-text-xs`, la de los campos pequeños: así miden de
+   alto lo mismo. */
 .ig-btn-sm {
   padding: var(--ig-space-1-5) var(--ig-space-3);
   font-size: var(--ig-text-sm);
+  line-height: calc(var(--ig-text-xs) * 1.5);
 }
 
 .ig-btn-lg {
@@ -487,29 +490,29 @@ CÓMO USAR:
 
 /* Cuadrado, y del alto de un botón con texto: su línea, su relleno y su borde. */
 .ig-btn-icon {
-  width: calc(1.5em + 2 * var(--ig-space-2) + 2px);
-  height: calc(1.5em + 2 * var(--ig-space-2) + 2px);
+  width: calc(1lh + 2 * var(--ig-space-2) + 2px);
+  height: calc(1lh + 2 * var(--ig-space-2) + 2px);
   padding: 0;
 }
 
 .ig-btn-xs:where(.ig-btn-icon) {
-  width: calc(1.5em + 2 * var(--ig-space-1) + 2px);
-  height: calc(1.5em + 2 * var(--ig-space-1) + 2px);
+  width: calc(1lh + 2 * var(--ig-space-1) + 2px);
+  height: calc(1lh + 2 * var(--ig-space-1) + 2px);
 }
 
 .ig-btn-sm:where(.ig-btn-icon) {
-  width: calc(1.5em + 2 * var(--ig-space-1-5) + 2px);
-  height: calc(1.5em + 2 * var(--ig-space-1-5) + 2px);
+  width: calc(1lh + 2 * var(--ig-space-1-5) + 2px);
+  height: calc(1lh + 2 * var(--ig-space-1-5) + 2px);
 }
 
 .ig-btn-lg:where(.ig-btn-icon) {
-  width: calc(1.5em + 2 * var(--ig-space-3) + 2px);
-  height: calc(1.5em + 2 * var(--ig-space-3) + 2px);
+  width: calc(1lh + 2 * var(--ig-space-3) + 2px);
+  height: calc(1lh + 2 * var(--ig-space-3) + 2px);
 }
 
 .ig-btn-xl:where(.ig-btn-icon) {
-  width: calc(1.5em + 2 * var(--ig-space-4) + 2px);
-  height: calc(1.5em + 2 * var(--ig-space-4) + 2px);
+  width: calc(1lh + 2 * var(--ig-space-4) + 2px);
+  height: calc(1lh + 2 * var(--ig-space-4) + 2px);
 }
 
 /* Loading state */
