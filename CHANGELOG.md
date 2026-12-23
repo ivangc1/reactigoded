@@ -774,7 +774,9 @@ las secciones que siguen.
   aunque la nota fuera otra: un padre que no la acepta, o que la cambia después.
 - **`hidden` esconde también los componentes y las clases del DS.** `<Button hidden>` o `<div hidden
   className="ig-flex">` se seguían viendo: una clase con `display` le gana al `hidden` del
-  navegador. Con `reset.css`, tampoco se escondía un `<img hidden>`.
+  navegador. En `Checkbox`, `Radio`, `Switch`, `ThemeToggle`, `Slider`, un `Chip` con dos botones y
+  una `Table scrollable` solo llegaba a la parte de dentro; ahora va a la de fuera, como
+  `className`. Con `reset.css`, tampoco se escondía un `<img hidden>`.
 - **Los controles dentro de una `Card` que se pulsaba respondían mal al teclado**: un campo no
   admitía espacios, y Enter en un botón o un enlace pulsaba también la card.
 - **Una card que es un `<button disabled>` se veía y se levantaba como las demás.**

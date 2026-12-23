@@ -42,8 +42,8 @@ export interface SliderProps
  * ajusta, como en cualquier rango. `showValue` y el lector de pantalla dicen el
  * valor ajustado, que es también el que se envía con el formulario.
  *
- * `className` y `style` van a la caja, que con `showValue` lleva también el
- * número. Lo demás, al `<input>`.
+ * `className`, `style` y `hidden` van a la caja, que con `showValue` lleva
+ * también el número. Lo demás, al `<input>`.
  *
  * @example
  * <Slider
@@ -66,6 +66,7 @@ export function Slider({
   "aria-valuetext": ariaValueText,
   className,
   style,
+  hidden,
   ref,
   ...rest
 }: SliderProps) {
@@ -89,7 +90,7 @@ export function Slider({
   const text = formatValue ? formatValue(shown) : String(shown);
 
   return (
-    <div className={cn("ig-slider-group", className)} style={style}>
+    <div className={cn("ig-slider-group", className)} style={style} hidden={hidden}>
       <input
         {...rest}
         ref={setRefs}

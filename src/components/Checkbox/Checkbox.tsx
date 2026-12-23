@@ -33,8 +33,8 @@ export interface CheckboxProps
  * Checkbox — un `<input type="checkbox">` dentro de su `<label>`: se marca también
  * pulsando el texto.
  *
- * `className` y `style` van al `<label>`; lo demás, al `<input>`. Con `aria-invalid`
- * se pinta como un error.
+ * `className`, `style` y `hidden` van al `<label>`; lo demás, al `<input>`. Con
+ * `aria-invalid` se pinta como un error.
  *
  * @example
  * <Checkbox defaultChecked>Acepto los términos</Checkbox>
@@ -46,6 +46,7 @@ export function Checkbox({
   variant = "brand",
   className,
   style,
+  hidden,
   children,
   ref,
   indeterminate = false,
@@ -71,7 +72,7 @@ export function Checkbox({
   };
 
   return (
-    <label className={cn("ig-checkbox", `ig-checkbox-${variant}`, className)} style={style}>
+    <label className={cn("ig-checkbox", `ig-checkbox-${variant}`, className)} style={style} hidden={hidden}>
       <input
         {...rest}
         ref={setRefs}
