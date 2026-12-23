@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { expect, fn, screen, userEvent, within } from "storybook/test";
 import { Toast } from "./Toast";
 import { ToastProvider } from "./ToastProvider";
@@ -79,11 +80,36 @@ export const ConProvider: Story = {
 };
 
 export const Posiciones: Story = {
+  render: () => <PositionsDemo />,
+};
+
+export const Deshacer: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Un botón va en `message`, y cierra su toast con el id que devuelve `toast()`. Lleva `duration: 0`, que no se cierra solo: con teclado o lector de pantalla se tarda en llegar hasta él.",
+      },
+    },
+  },
   render: () => (
-    <ToastProvider position="bottom-center" defaultDuration={3000}>
-      <PositionsDemo />
+    <ToastProvider>
+      <UndoDemo />
     </ToastProvider>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const borrar = canvas.getByRole("button", { name: "Borrar una factura" });
+    await userEvent.click(borrar);
+    await expect(canvas.getByText("Quedan 2")).toBeInTheDocument();
+
+    await userEvent.tab();
+    await expect(screen.getByRole("button", { name: "Deshacer" })).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.getByText("Quedan 3")).toBeInTheDocument();
+    await expect(screen.queryByText("Factura borrada")).not.toBeInTheDocument();
+    await expect(borrar).toHaveFocus();
+  },
 };
 
 export const FireInteraction: Story = {
@@ -166,27 +192,73 @@ function Demo() {
   );
 }
 
-function PositionsDemo() {
-  const { toast } = useToast();
-  const positions: ToastPosition[] = [
-    "top-right",
-    "top-left",
-    "bottom-right",
-    "bottom-left",
-    "top-center",
-    "bottom-center",
-  ];
+function UndoDemo() {
+  const { toast, dismiss } = useToast();
+  const [facturas, setFacturas] = useState(3);
   return (
     <div className="ig-story-row ig-story-row--gap-sm">
-      {positions.map((p) => (
+      <Button
+        disabled={facturas === 0}
+        onClick={() => {
+          setFacturas((n) => n - 1);
+          const id = toast({
+            title: "Factura borrada",
+            duration: 0,
+            message: (
+              <Button
+                size="sm"
+                appearance="outline"
+                onClick={() => {
+                  setFacturas((n) => n + 1);
+                  dismiss(id);
+                }}
+              >
+                Deshacer
+              </Button>
+            ),
+          });
+        }}
+      >
+        Borrar una factura
+      </Button>
+      <span>Quedan {facturas}</span>
+    </div>
+  );
+}
+
+const POSITIONS: ToastPosition[] = [
+  "top-left",
+  "top-center",
+  "top-right",
+  "bottom-left",
+  "bottom-center",
+  "bottom-right",
+];
+
+function PositionsDemo() {
+  const [position, setPosition] = useState<ToastPosition>("top-right");
+  return (
+    <ToastProvider position={position}>
+      <PositionButtons onPick={setPosition} />
+    </ToastProvider>
+  );
+}
+
+function PositionButtons({ onPick }: { onPick: (position: ToastPosition) => void }) {
+  const { toast, dismissAll } = useToast();
+  return (
+    <div className="ig-story-row ig-story-row--gap-sm">
+      {POSITIONS.map((position) => (
         <Button
-          key={p}
+          key={position}
           variant="secondary"
-          onClick={() =>
-            toast({ title: p, message: `Toast en ${p}`, variant: "info" })
-          }
+          onClick={() => {
+            dismissAll();
+            onPick(position);
+            toast({ title: position, variant: "info" });
+          }}
         >
-          {p}
+          {position}
         </Button>
       ))}
     </div>

@@ -59,6 +59,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Chip onSelectedChange`**, con `selectable`: recibe si hay que elegirlo o dejarlo. `<Chip
   selectable selected={elegido} onSelectedChange={setElegido}>`.
 - **`variant="neutral"` en `Chip`**, que es lo que ya pintaba sin `variant`.
+- **Story «Deshacer» de `Toast`.** Un botón en `message` que cierra su toast con el id que devuelve
+  `toast()`, y `duration: 0` para que dé tiempo a llegar a él.
 
 ### Cambiado
 
