@@ -108,30 +108,6 @@ export interface TooltipProps {
    * no sea del DS.
    */
   container?: HTMLElement | React.RefObject<HTMLElement | null> | null | undefined;
-  /**
-   * Cualquier prop adicional (event handlers, `ref`, aria-*, data-*,
-   * etc.) que el consumer pase a Tooltip se forwardea al elemento child
-   * final via el `<Slot>` primitive (D14 Bloque C beta.27).
-   *
-   * Habilita el patrón **nested asChild** crítico para el refactor Slot
-   * DS-wide:
-   *
-   * ```tsx
-   * <DialogClose asChild>
-   *   <Tooltip content="Cancela y cierra">
-   *     <Button variant="danger">×</Button>
-   *   </Tooltip>
-   * </DialogClose>
-   * ```
-   *
-   * El outer Slot de DialogClose pasa props al `<Tooltip>` (close
-   * onClick, ref); Tooltip los recibe en este index signature y los
-   * forwardea al `<Button>` final via su Slot interno. Resultado: el
-   * click en el botón cierra el dialog Y el botón sigue siendo el
-   * anchor del tooltip. Pre-D14 Bloque C: Tooltip dropeaba props del
-   * outer Slot (codex P2 round 2 sobre #109).
-   */
-  [key: string]: unknown;
 }
 
 /**

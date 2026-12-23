@@ -364,6 +364,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   `toHaveAccessibleDescription("…")`.
 - **`children` de `Tooltip` admite cualquier `ReactElement`**: ya compila pasarle el que recibe un
   componente tuyo.
+- **`Tooltip` solo acepta sus props.** Antes compilaba cualquiera, también las mal escritas. Si le
+  ponías `ref`, `onClick` o `className`, ponlos en su hijo. `data-*` y `aria-*` siguen valiendo, y
+  `<DialogClose asChild><Tooltip>…` también.
 
 ### Corregido
 
