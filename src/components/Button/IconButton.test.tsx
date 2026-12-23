@@ -57,7 +57,7 @@ describe("IconButton", () => {
     );
     const btn = screen.getByRole("button", { name: "Guardar" });
     expect(btn).toHaveAttribute("aria-busy", "true");
-    expect(btn).toBeDisabled();
+    expect(btn).toHaveAttribute("aria-disabled", "true");
     await user.click(btn);
     expect(onClick).not.toHaveBeenCalled();
   });

@@ -40,7 +40,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   appearance?: ButtonAppearance | undefined;
   /** Talla. Por defecto `"md"`. */
   size?: ButtonSize | undefined;
-  /** Cambia el contenido por un indicador de carga y no deja pulsarlo. */
+  /** Cambia el contenido por un indicador de carga y no deja pulsarlo. Conserva el foco. */
   loading?: boolean | undefined;
   /** Ocupa todo el ancho. */
   block?: boolean | undefined;
@@ -107,33 +107,25 @@ export function Button({
     className,
   );
 
-  if (asChild) {
-    // Un enlace no se puede deshabilitar: se anuncia así, y no se sigue.
-    const off = disabled === true || loading;
-    return (
-      <Slot
-        {...rest}
-        {...(off && { "aria-disabled": true })}
-        {...(off && CAN_PASS_FUNCTIONS && { onClickCapture: swallow })}
-        {...(disabled === true && { tabIndex: -1 })}
-        ref={ref}
-        aria-busy={loading || undefined}
-        className={classes}
-      >
-        {children}
-      </Slot>
-    );
-  }
+  const blocked = disabled === true || loading;
+  // Un enlace no se puede deshabilitar, y un botón que se deshabilita al
+  // pulsarlo pierde el foco: se anuncia así, y el clic se para.
+  const announced = blocked && (asChild || (disabled !== true && CAN_PASS_FUNCTIONS));
+  const props = {
+    ...rest,
+    ref,
+    className: classes,
+    "aria-busy": loading || rest["aria-busy"],
+    ...(announced && { "aria-disabled": true }),
+    ...(announced && CAN_PASS_FUNCTIONS && { onClickCapture: swallow }),
+  };
 
-  return (
-    <button
-      {...rest}
-      ref={ref}
-      type={rest.type ?? "button"}
-      disabled={disabled === true || loading}
-      aria-busy={loading || undefined}
-      className={classes}
-    >
+  return asChild ? (
+    <Slot {...props} {...(disabled === true && { tabIndex: -1 })}>
+      {children}
+    </Slot>
+  ) : (
+    <button {...props} type={rest.type ?? "button"} disabled={blocked && !announced}>
       {children}
     </button>
   );

@@ -58,27 +58,24 @@ describe("Button", () => {
     expect(screen.getByRole("button")).toHaveClass("ig-btn", "ig-btn-link");
   });
 
-  it("loading: aria-busy=true, disabled efectivo y bloquea onClick", async () => {
+  it("loading: se anuncia ocupado y deshabilitado, y el clic no llega a nadie", () => {
     const onClick = vi.fn();
     render(
-      <Button loading onClick={onClick}>
+      <Button loading disabled={false} onClick={onClick}>
         Guardar
       </Button>,
     );
-    const btn = screen.getByRole("button");
-    expect(btn).toBeDisabled();
+    const btn = screen.getByRole("button", { name: "Guardar" });
     expect(btn).toHaveAttribute("aria-busy", "true");
-    await userEvent.click(btn);
+    expect(btn).toHaveAttribute("aria-disabled", "true");
+    // `false`: el navegador no hace lo suyo, que sería enviar el formulario.
+    expect(fireEvent.click(btn)).toBe(false);
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  it("loading=true fuerza disabled aunque consumer pase disabled={false}", () => {
-    render(
-      <Button loading disabled={false}>
-        x
-      </Button>,
-    );
-    expect(screen.getByRole("button")).toBeDisabled();
+  it("conserva tu `aria-busy`", () => {
+    render(<Button aria-busy>Guardar</Button>);
+    expect(screen.getByRole("button")).toHaveAttribute("aria-busy", "true");
   });
 
   it("disabled bloquea onClick", async () => {
@@ -175,9 +172,18 @@ describe("Button en un Server Component", () => {
   });
 
   it.each([
-    ["un enlace deshabilitado", { asChild: true, disabled: true, children: <a href="/pago">Pagar</a> }],
-    ["un enlace cargando", { asChild: true, loading: true, children: <a href="/pago">Pagar</a> }],
-  ])("%s no lleva funciones, que allí no se pueden pasar", async (_caso, props) => {
+    [
+      "un enlace deshabilitado",
+      { asChild: true, disabled: true, children: <a href="/pago">Pagar</a> },
+      { href: "/pago", "aria-disabled": true },
+    ],
+    [
+      "un enlace cargando",
+      { asChild: true, loading: true, children: <a href="/pago">Pagar</a> },
+      { href: "/pago", "aria-disabled": true },
+    ],
+    ["un botón cargando", { loading: true, children: "Pagar" }, { disabled: true }],
+  ])("%s no lleva funciones, que allí no se pueden pasar", async (_caso, props, expected) => {
     const react = dirname(createRequire(import.meta.url).resolve("react"));
     vi.resetModules();
     vi.doMock("react", () => import(/* @vite-ignore */ resolve(react, "cjs/react.react-server.development.js")));
@@ -186,7 +192,7 @@ describe("Button en un Server Component", () => {
     while (typeof element.type === "function") {
       element = (element.type as (props: unknown) => typeof element)(element.props);
     }
-    expect(element.props).toMatchObject({ href: "/pago", "aria-disabled": true });
+    expect(element.props).toMatchObject(expected);
     expect(Object.values(element.props).filter((value) => typeof value === "function")).toEqual([]);
   });
 });

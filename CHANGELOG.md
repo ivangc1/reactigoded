@@ -691,6 +691,10 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Una card que es un `<button disabled>` se veía y se levantaba como las demás.**
 - **`Card elevated` y `Card glass` borraban el color de `variant`.** Ahora se suman: una card
   `danger` elevada tiene su franja roja y su sombra, y una de cristal, su color y su transparencia.
+- **Un `Button` con `loading` perdía el foco**: quien lo pulsaba con el teclado volvía al principio
+  de la página. Ahora lo conserva. Se anuncia con `aria-disabled="true"` en vez de llevar
+  `disabled`: si tus tests lo buscan con `toBeDisabled()` o tu CSS con `:disabled`, cámbialo.
+- **`Button` borraba tu `aria-busy`.**
 
 ### Eliminado
 

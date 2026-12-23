@@ -37,7 +37,7 @@ const meta = {
       table: { defaultValue: { summary: "md" } },
     },
     loading: {
-      description: "Muestra spinner y bloquea click.",
+      description: "Cambia el contenido por un indicador de carga y no deja pulsarlo. Conserva el foco.",
       control: "boolean",
     },
     block: {
@@ -200,29 +200,20 @@ export const AppearanceLink: Story = {
   ),
 };
 
-/**
- * Interaction test: cuando `loading=true`, hacer click no dispara onClick.
- *
- * El CSS aplica `pointer-events: none` al botón loading, así que userEvent
- * normalmente lanzaría error al detectar que el elemento no es clickeable.
- * Forzamos el intento con `pointerEventsCheck: 0` para verificar que aún
- * así onClick no se dispara (la lógica `disabled || loading` lo bloquea).
- */
+/** Mientras carga conserva el foco y no se puede pulsar. */
 export const LoadingBloqueaClick: Story = {
   args: { loading: true, children: "Guardando…" },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const btn = canvas.getByRole("button", { name: /guardando/i });
-    await expect(btn).toBeDisabled();
+    await expect(btn).toHaveAttribute("aria-disabled", "true");
+    // El puntero no lo toca: lo para el CSS.
     const user = userEvent.setup({ pointerEventsCheck: 0 });
     await user.click(btn);
     await expect(args.onClick).not.toHaveBeenCalled();
   },
 };
 
-/**
- * Interaction test: en estado normal, click sí dispara `onClick`.
- */
 export const ClickDispara: Story = {
   args: { children: "Pulsa" },
   play: async ({ canvasElement, args }) => {

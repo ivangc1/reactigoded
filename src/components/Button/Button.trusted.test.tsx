@@ -1,5 +1,5 @@
 /** El botón en el navegador: cargando, y con el aspecto puesto en un enlace. */
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "vitest/browser";
 import { Button } from "./Button";
@@ -32,6 +32,38 @@ describe("Button loading", () => {
       .map((el) => [el.textContent, contrasteDentro(el, getComputedStyle(el, "::after").borderTopColor)] as const);
     expect(contrastes).toHaveLength(24);
     expect(contrastes.filter(([, valor]) => valor < 3)).toEqual([]);
+  });
+
+  it("conserva el foco, y no envía otra vez: ni con el teclado, ni con Enter en un campo", async () => {
+    const onSubmit = vi.fn((event: React.SubmitEvent) => {
+      event.preventDefault();
+    });
+    const form = (loading: boolean) => (
+      <form onSubmit={onSubmit}>
+        <input aria-label="Nombre" />
+        <Button type="submit" loading={loading}>
+          Guardar
+        </Button>
+      </form>
+    );
+    const { rerender } = render(form(false));
+    const button = screen.getByRole("button", { name: "Guardar" });
+    button.focus();
+    await userEvent.keyboard("{Enter}");
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+
+    rerender(form(true));
+    expect(button).toHaveFocus();
+    expect((await arbolDe(button))[0]).toBe('button "Guardar" disabled focusable focused busy=1');
+    await userEvent.keyboard("{Enter} ");
+    screen.getByRole("textbox").focus();
+    await userEvent.keyboard("{Enter}");
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+
+    button.focus();
+    rerender(form(false));
+    await userEvent.keyboard("{Enter}");
+    expect(onSubmit).toHaveBeenCalledTimes(2);
   });
 
   it("esconde el texto y el icono, y conserva su nombre", () => {
