@@ -14,7 +14,7 @@ Adoptar **Slot pattern via `asChild` prop** en los componentes Trigger / Close /
 1. **Dialog**: `DialogTrigger`, `DialogClose`, `DialogAction` (este último eliminado).
 2. **AlertDialog**: `AlertDialogTrigger`, `AlertDialogClose`.
 3. **Tooltip** (`floating/Tooltip/`): ya usa Slot-style (D-01) pero NO propaga props del outer Slot a su child. Bloque C es **refactor interno** para que Tooltip use el `<Slot>` primitive del Bloque A internamente — necesario para que el nested asChild case del edge #6 funcione.
-4. **Menu** (`floating/Menu/`): `MenuTrigger`. Idéntica forma.
+4. **Menu** (`floating/Menu/`): `MenuTrigger`. Idéntica forma. Desde rc.5 también `MenuItem`, para los enlaces de un router.
 
 Las 13 familias futuras del roadmap floating (Popover, HoverCard, ContextMenu, Submenu, MenuBar, Combobox/Select, DatePicker, TimePicker, ColorPicker, etc. — ver `src/components/floating/README.md`) **NO se hacen ahora**. Se diseñan ya nativas con Slot cuando se añadan post-rc.1 / 1.x.
 

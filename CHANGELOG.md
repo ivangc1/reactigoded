@@ -82,6 +82,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`multiple` en `MenuGroup`**: varias de sus opciones pueden tener `checked` a la vez
   (`role="menuitemcheckbox"`). Con `closeOnSelect={false}` en `Menu`, el menú sigue abierto mientras
   se marcan.
+- **`asChild` en `MenuItem`**: `<MenuItem asChild><Link to="/ajustes">Ajustes</Link></MenuItem>`.
+  Navega tu router, y el menú se cierra. También deshabilitado: no navega.
 
 ### Cambiado
 

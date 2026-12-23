@@ -18,7 +18,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Menú desplegable accesible. Compón con `MenuTrigger`, `MenuContent`, `MenuItem`, `MenuGroup`, `MenuLabel`, `MenuSeparator`. Cierra con ESC, al hacer click fuera y al salir con Tab o Shift+Tab; navegación con ↑/↓/Home/End/Enter siguiendo el patrón WAI-ARIA menu button. Slot pattern (D14 Bloque D beta.27): `<MenuTrigger asChild>` permite usar cualquier elemento como trigger (e.g., `<Button>` del DS) propagando aria + handlers sin wrapper.",
+          "Menú desplegable accesible. Compón con `MenuTrigger`, `MenuContent`, `MenuItem`, `MenuGroup`, `MenuLabel`, `MenuSeparator`. Cierra con ESC, al hacer click fuera y al salir con Tab o Shift+Tab; navegación con ↑/↓/Home/End/Enter siguiendo el patrón WAI-ARIA menu button. Con `asChild`, `MenuTrigger` y `MenuItem` son el elemento que pongas dentro: un `<Button>`, el `<Link>` de tu router…",
       },
     },
   },
@@ -267,6 +267,30 @@ export const Interaction: Story = {
     await expect(menu).not.toBeNull();
     await expect(menu?.textContent ?? "").toContain("Editar");
   },
+};
+
+export const Enlaces: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Con `href`, el item es un enlace. Para los de tu router, `asChild` y su componente dentro: `<MenuItem asChild><Link to=\"/ajustes\">Ajustes</Link></MenuItem>`. Se siguen con el ratón, Enter o Espacio, y el menú se cierra.",
+      },
+    },
+  },
+  render: (args) => (
+    <div style={{ minHeight: 160 }}>
+      <Menu {...args}>
+        <MenuTrigger>Ir a ▼</MenuTrigger>
+        <MenuContent>
+          <MenuItem href="#perfil">Perfil</MenuItem>
+          <MenuItem asChild>
+            <a href="#ajustes">Ajustes</a>
+          </MenuItem>
+        </MenuContent>
+      </Menu>
+    </div>
+  ),
 };
 
 export const ItemDisabled: Story = {

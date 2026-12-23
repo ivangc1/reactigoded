@@ -3,7 +3,13 @@
  * estilos que happy-dom no tiene.
  */
 import { act, render, screen } from "@testing-library/react";
-import { useEffect, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useState,
+  type AnchorHTMLAttributes,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cdp, page, userEvent } from "vitest/browser";
 import { Button } from "@/components/Button";
@@ -516,6 +522,89 @@ describe("Menu: al elegir, el foco no se pierde", () => {
     // FUI lo devolvía en un microtask.
     await new Promise((r) => setTimeout(r, 50));
     expect(screen.getByRole("textbox")).toHaveFocus();
+  });
+});
+
+describe("MenuItem con asChild", () => {
+  const ir = vi.fn();
+  afterEach(() => {
+    ir.mockClear();
+  });
+
+  /** Como el `Link` de un router: cambia de página sin cargarla. */
+  function Link({
+    to,
+    onClick,
+    children,
+    ...rest
+  }: AnchorHTMLAttributes<HTMLAnchorElement> & { to: string }) {
+    return (
+      <a
+        {...rest}
+        href={to}
+        onClick={(e) => {
+          onClick?.(e);
+          if (e.defaultPrevented) return;
+          e.preventDefault();
+          ir(to);
+        }}
+      >
+        {children}
+      </a>
+    );
+  }
+
+  const elegir: [string, () => Promise<void>][] = [
+    ["el ratón", () => userEvent.click(item("Ajustes"), { force: true })],
+    ["Enter", () => userEvent.keyboard("{Enter}")],
+    ["Espacio", () => userEvent.keyboard(" ")],
+  ];
+
+  async function abreCon(ajustes: ReactElement) {
+    render(
+      <Menu>
+        <MenuTrigger>Abrir</MenuTrigger>
+        <MenuContent>{ajustes}</MenuContent>
+      </Menu>,
+    );
+    boton().focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await tieneElFoco("Ajustes");
+  }
+
+  it.each(elegir)("con %s se sigue el enlace del router, y el menú se cierra", async (_, elige) => {
+    await abreCon(
+      <MenuItem asChild className="mia">
+        <Link to="/ajustes" className="suya">Ajustes</Link>
+      </MenuItem>,
+    );
+    expect(item("Ajustes")).toHaveClass("ig-menu-item mia suya", { exact: true });
+    await elige();
+    expect(ir).toHaveBeenCalledExactlyOnceWith("/ajustes");
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(boton()).toHaveFocus();
+  });
+
+  it.each(elegir)("deshabilitado, con %s no pasa nada", async (_, elige) => {
+    await abreCon(
+      <MenuItem asChild disabled>
+        <Link to="/ajustes" onClick={ir}>Ajustes</Link>
+      </MenuItem>,
+    );
+    await elige();
+    expect(ir).not.toHaveBeenCalled();
+    expect(item("Ajustes")).toHaveFocus();
+  });
+
+  it("un botón propio se pulsa una sola vez con el espacio", async () => {
+    await abreCon(
+      <MenuItem asChild>
+        <button onClick={ir}>Ajustes</button>
+      </MenuItem>,
+    );
+    await userEvent.keyboard(" ");
+    expect(ir).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 });
 
