@@ -34,13 +34,13 @@ describe("Card", () => {
       expect(screen.getByTestId("c")).toHaveClass(`ig-card-${v}`);
     });
 
-    it(`appearance=filled → ig-card-${v}-filled`, () => {
+    it(`appearance=filled → ig-card-filled-${v}`, () => {
       render(
         <Card variant={v} appearance="filled" data-testid="c">
           x
         </Card>,
       );
-      expect(screen.getByTestId("c")).toHaveClass(`ig-card-${v}-filled`);
+      expect(screen.getByTestId("c")).toHaveClass(`ig-card-filled-${v}`);
     });
   });
 
@@ -361,7 +361,7 @@ describe("Card — polimorfismo (as)", () => {
     expect(el.tagName).toBe("SECTION");
     expect(el).toHaveClass(
       "ig-card",
-      "ig-card-brand-filled",
+      "ig-card-filled-brand",
       "ig-card-bordered",
       "ig-card-elevated",
     );
@@ -396,7 +396,7 @@ describe("Card — AllStates regression", () => {
     const { container } = render(<Story />);
     for (const v of VARIANTS) {
       expect(container.querySelector(`.ig-card-${v}`)).not.toBeNull();
-      expect(container.querySelector(`.ig-card-${v}-filled`)).not.toBeNull();
+      expect(container.querySelector(`.ig-card-filled-${v}`)).not.toBeNull();
     }
     expect(container.querySelector(".ig-card-glass")).not.toBeNull();
     expect(container.querySelector(".ig-card-interactive")).not.toBeNull();

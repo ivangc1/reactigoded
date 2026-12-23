@@ -38,7 +38,7 @@ const estilos = (
     /* Lo pone reset.css; sin él, la página que use el DS. */
     html { background: var(--ig-bg-base) }
     /* Solo sale en pantallas estrechas. */
-    .ig-navbar-menu-btn { display: flex !important }
+    .ig-navbar-menu-button { display: flex !important }
   `}</style>
 );
 

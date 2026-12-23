@@ -53,7 +53,7 @@ describe("Breadcrumb", () => {
     const cur = screen.getByText("Actual");
     expect(cur.tagName).toBe("SPAN");
     expect(cur).toHaveAttribute("aria-current", "page");
-    expect(cur).toHaveClass("ig-breadcrumb-current");
+    expect(cur).toHaveClass("ig-breadcrumb-item", "ig-breadcrumb-item-active");
   });
 
   it("forwarda ref al nav", () => {

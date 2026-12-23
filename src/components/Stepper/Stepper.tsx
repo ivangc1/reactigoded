@@ -406,7 +406,7 @@ export function Stepper({
       role="group"
       // i18n: ES default deliberado (D12). Override: aria-label (HTML std).
       aria-label={ariaLabelOverride ?? "Progreso"}
-      className={cn(labeled ? "ig-stepper-labeled" : "ig-stepper", className)}
+      className={cn("ig-stepper", labeled && "ig-stepper-labeled", className)}
     >
       {/* eslint-disable-next-line react-hooks/refs -- la regla experimental marca useCallback que captura refs por riesgo de stale capture en closures persistentes. Para merge-refs es falso positivo: el callback solo escribe a refs en commit, no lee .current ni se pasa a hijos memoizados. Checkbox.tsx:65 y Switch.tsx:110 implementan el mismo patrón sin useCallback (callback inline) y por eso no disparan la regla — la diferencia es estilística, no funcional. */}
       {steps.map((step, idx) => {

@@ -157,7 +157,7 @@ export function Card<C extends ElementType = "div">({
 
   const variantClass =
     variant &&
-    (appearance === "filled" ? `ig-card-${variant}-filled` : `ig-card-${variant}`);
+    (appearance === "filled" ? `ig-card-filled-${variant}` : `ig-card-${variant}`);
 
   return (
     <Component

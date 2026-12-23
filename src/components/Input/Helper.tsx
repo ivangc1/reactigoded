@@ -13,7 +13,7 @@ export interface HelperProps extends HTMLAttributes<HTMLParagraphElement> {
  */
 export function Helper({ className, children, ref, ...rest }: HelperProps) {
   return (
-    <p ref={ref} className={cn("ig-helper", className)} {...rest}>
+    <p ref={ref} className={cn("ig-helper-text", className)} {...rest}>
       {children}
     </p>
   );

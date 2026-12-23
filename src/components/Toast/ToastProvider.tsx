@@ -355,8 +355,7 @@ export function ToastProvider({
   const containerNode = (
     <div
       ref={regionRef}
-      className={cn("ig-toast-container", `ig-toast-${position}`)}
-      data-toast-container=""
+      className={cn("ig-toast-container", `ig-toast-container-${position}`)}
       aria-live="polite"
       onBlur={(e) => {
         // No sale si va a otro control de los toasts, ni si es la ventana la

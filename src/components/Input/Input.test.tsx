@@ -65,18 +65,18 @@ describe("Label", () => {
 });
 
 describe("Helper / ErrorText", () => {
-  it("Helper renderiza un <p> con `ig-helper`", () => {
+  it("Helper renderiza un <p> con `ig-helper-text`", () => {
     render(<Helper>Texto de ayuda</Helper>);
     const el = screen.getByText("Texto de ayuda");
     expect(el.tagName).toBe("P");
-    expect(el).toHaveClass("ig-helper");
+    expect(el).toHaveClass("ig-helper-text");
   });
 
   it("ErrorText renderiza con role=alert y aria-live=polite", () => {
     render(<ErrorText>Error grave</ErrorText>);
     const el = screen.getByRole("alert");
     expect(el).toHaveTextContent("Error grave");
-    expect(el).toHaveClass("ig-error");
+    expect(el).toHaveClass("ig-error-text");
     expect(el).toHaveAttribute("aria-live", "polite");
   });
 });

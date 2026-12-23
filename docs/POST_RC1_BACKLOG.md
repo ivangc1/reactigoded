@@ -543,7 +543,7 @@ Comprobados en Chromium, salvo el 4 y el 5, que se ven leyendo el código.
 2. **`--ig-transition-fast` ya lleva la propiedad (`all 150ms ease`), y cinco reglas
    le ponen otra delante.** El navegador descarta la declaración entera: la
    burbuja de `Tooltip` no aparece con su fundido (`animation: ig-tooltip-fade-in
-   var(--ig-transition-fast) ease-out`) y no hay transición en `.ig-star` ni en
+   var(--ig-transition-fast) ease-out`) y no hay transición en `.ig-rating-star` ni en
    los `a`, `button`, `input`, `textarea` y `select` de `reset.css`. *Acción*: un
    token solo con la duración y la curva. Al arreglarlo empiezan a moverse cosas
    que hoy no se mueven, así que hay que volver a mirar las capturas.

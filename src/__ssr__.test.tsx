@@ -383,7 +383,7 @@ const cases: SsrCase[] = [
         </TableBody>
       </Table>
     ),
-    expects: "ig-caption-top",
+    expects: "ig-table-caption-top",
   },
   {
     name: "TableFoot (tfoot tag)",

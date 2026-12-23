@@ -117,7 +117,7 @@ describe("con `dir=\"rtl\"`", () => {
       if (regla.some((nodo) => nodo.type === "decl" && lado.test(`${nodo.prop}: ${nodo.value}`))) fijas.push(regla.selector);
     });
     expect(fijas).toEqual(
-      ["top-right", "top-left", "bottom-right", "bottom-left", "top-center", "bottom-center"].map((donde) => `.ig-toast-${donde}`),
+      ["top-right", "top-left", "bottom-right", "bottom-left", "top-center", "bottom-center"].map((donde) => `.ig-toast-container-${donde}`),
     );
   });
 });

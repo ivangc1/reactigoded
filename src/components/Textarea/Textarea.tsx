@@ -83,9 +83,10 @@ export function Textarea({
       {...textareaRest}
       ref={setRefs}
       className={cn(
-        auto ? "ig-textarea-auto" : "ig-textarea",
-        state === "invalid" && "ig-input-invalid",
-        state === "valid" && "ig-input-valid",
+        "ig-textarea",
+        auto && "ig-textarea-auto",
+        state === "invalid" && "ig-textarea-invalid",
+        state === "valid" && "ig-textarea-valid",
         className,
       )}
       aria-invalid={state === "invalid" ? true : undefined}

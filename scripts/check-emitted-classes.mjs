@@ -5,7 +5,7 @@
  * `check-public-api-names.mjs` comprueba `freeze ⊆ dist`: que ningún nombre
  * congelado haya desaparecido. Eso caza el rename accidental, pero NO caza lo
  * contrario — un nombre nuevo que el DS empieza a emitir y que nadie congela.
- * Ese hueco es exactamente C-1: `ig-caption-bottom`, `ig-table-auto`,
+ * Ese hueco es exactamente C-1: `ig-table-caption-bottom`, `ig-table-auto`,
  * `ig-skeleton-container` e `ig-table-scroll-region` llevaban emitidas desde
  * siempre y fuera del contrato, y las encontró una auditoría, no un gate.
  *
@@ -205,8 +205,7 @@ if (ficherosEscaneados === 0 || clases.size === 0) {
 const freeze = JSON.parse(readFileSync(join(root, "src/_audit/public-api-names.json"), "utf8"));
 const congeladas = new Set([
   ...freeze.classes,
-  ...(freeze.classHooks?.literal ?? []),
-  ...(freeze.classHooks?.dynamic ?? []).flatMap((d) => d.members ?? []),
+  ...freeze.classHooks,
 ]);
 const congeladasProps = new Set(freeze.componentCustomProperties ?? []);
 

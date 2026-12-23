@@ -25,7 +25,7 @@ export function ErrorText({
       ref={ref}
       role="alert"
       aria-live="polite"
-      className={cn("ig-error", className)}
+      className={cn("ig-error-text", className)}
     >
       {children}
     </p>

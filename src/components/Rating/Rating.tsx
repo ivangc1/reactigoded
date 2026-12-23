@@ -206,7 +206,7 @@ export function Rating({
         const filled = v <= display;
         const isFocusable = v === focusableStar;
         // Button sin children: el glifo (★ filled / ☆ empty) lo aporta CSS
-        // via `.ig-star::before { content }` controlado por la clase de
+        // via `.ig-rating-star::before { content }` controlado por la clase de
         // estado. Decisión arquitectónica del canal de forma (issue #102,
         // WCAG 1.4.1 nivel A): glifo decorativo en pseudoelemento +
         // aria-label semántico = el rating viaja por dos canales (forma +
@@ -229,7 +229,7 @@ export function Rating({
             // así que tabIndex sigue el roving normal y la estrella
             // queda focuseable para inspección por teclado.
             tabIndex={isFocusable ? 0 : -1}
-            className={cn("ig-star", filled && "ig-star-filled")}
+            className={cn("ig-rating-star", filled && "ig-rating-star-filled")}
             onClick={() => {
               if (readOnly) return;
               // setInternal dispara onValueChange vía el hook (onChange).

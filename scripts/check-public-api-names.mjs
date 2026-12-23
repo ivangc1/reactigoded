@@ -1,148 +1,85 @@
 #!/usr/bin/env node
 /**
- * check-public-api-names.mjs — gate anti-rename de API pública (§5.13)
+ * check-public-api-names.mjs — los nombres públicos del CSS no cambian por descuido.
  *
- * Verifica que TODO nombre congelado en `src/_audit/public-api-names.json`
- * siga EXISTIENDO en lo que shippea (`dist/`). Un rename o borrado de una
- * clase, data-attr o token público deja un nombre del JSON sin definir en
- * dist → este gate falla. El JSON es el ancla congelada: se edita a mano y
- * su edición exige bump MAJOR + entrada en CHANGELOG (ver su `_doc`).
+ * `src/_audit/public-api-names.json` los enumera. Contra lo que se publica (`dist/`):
  *
- * ─── Por qué contra DIST y no src ───────────────────────────────────────
- * "Lo real es lo que sale". Un nombre que el build purga (o que solo vive
- * en un comentario CSS, strip-eado en la minificación) no es contrato. El
- * gate asume build previo — `verify:unit` lo encadena DESPUÉS de `build`,
- * por eso es un script y no un test de vitest (vitest corre pre-build y
- * vería un dist stale/ausente).
+ *  - todo nombre de la lista existe: renombrar o borrar uno sin querer falla aquí;
+ *  - toda clase de la hoja de componentes está en la lista: una nueva entra a propósito;
+ *  - toda clase cumple la norma de `docs/CSSAPI.mdx`: empieza por el nombre de su componente.
  *
- * ─── Por qué NO re-expande desde la doc ─────────────────────────────────
- * El test comprueba `JSON ⊆ dist`, nada más. Si re-derivara los nombres de
- * `docs/CSSAPI.mdx` en cada corrida, resucitaría el acoplamiento doc↔gate
- * que #17 rechazó (la doc se leyó UNA vez como semilla; lo congelado es el
- * JSON). El gate contrario —doc que promete clases que no shippean— es otro
- * gate (`doc ⊆ dist`), pendiente en el board.
+ * Quitar un nombre de la lista rompe a quien lo usa: exige una versión MAYOR y su entrada en el
+ * CHANGELOG. Eso lo mira quien revisa el PR, no este script.
  *
- * ─── Contrato de invocación ─────────────────────────────────────────────
- * • Invoker: `npm run test:public-api`, encadenado en `verify:unit` tras
- *   `build`.
- * • Entorno: `dist/styles/*.css` y el JS de `dist/` (build previo).
- * • Fallback: ERROR (exit 1) si falta cualquier nombre. Sin allowlist.
+ * Necesita el build: `npm run verify:unit` lo pone delante. Lo que el build quita no se publica.
  */
-import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { readFileSync, existsSync, globSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { dirname, resolve, join } from "node:path";
+import { dirname, resolve } from "node:path";
 import { jsPublicado } from "./lib/js-publicado.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const rd = (p) => readFileSync(resolve(root, p), "utf8");
-const has = (p) => existsSync(resolve(root, p));
+const lee = (p) => readFileSync(resolve(root, p), "utf8");
 
-const preflight = "dist/styles/igoded-components.css";
-if (!has(preflight)) {
-  console.error(
-    `ERROR: ${preflight} no existe.\n` +
-      `→ ejecuta \`npm run build\` antes, o invoca via \`npm run verify:unit\` ` +
-      `que lo encadena tras el build.`,
-  );
+const HOJA = "dist/styles/igoded-components.css";
+if (!existsSync(resolve(root, HOJA))) {
+  console.error(`ERROR: ${HOJA} no existe. Ejecuta antes \`npm run build\`.`);
   process.exit(1);
 }
 
-const json = JSON.parse(rd("src/_audit/public-api-names.json"));
+const json = JSON.parse(lee("src/_audit/public-api-names.json"));
+const css = globSync("dist/styles/*.css", { cwd: root }).map(lee).join("\n");
+// Sin comentarios: un nombre que solo se cita en un JSDoc no se emite.
+const js = jsPublicado();
+const nombres = (texto, patron) => new Set([...texto.matchAll(patron)].map((m) => m[1]));
 
-// Fuentes de EXISTENCIA = lo que shippea (dist). `igoded-utilities.css` no cuenta: ningún
-// nombre congelado puede vivir solo ahí, porque los componentes se ven sin esa hoja.
-const css =
-  rd("dist/styles/igoded-components.css") + "\n" +
-  rd("dist/styles/igoded-base.css") + "\n" +
-  rd("dist/styles/igoded-design.css");
-const cssClasses = new Set([...css.matchAll(/\.(ig-[a-z0-9-]+)/g)].map((m) => m[1]));
-// Solo DECLARACIONES (`--ig-x:`), NO referencias `var(--ig-x)`: si un token
-// congelado se borra pero otro token aún lo referencia, su nombre sigue
-// apareciendo en el CSS — el gate debe cazar el borrado igual (codex P1).
-//
-// Se barren TODOS los CSS shippeados, no solo `igoded-tokens.css` (E31-F4).
-// Leer un único fichero dejaba invisibles al gate, y por tanto imposibles de congelar, los
-// que declara otro CSS (`--ig-gradient-{from,via,to}`, en `igoded-utilities.css`). Un
-// sembrador que solo mira un fichero hereda su recorte, que es la misma causa raíz que C-1
-// (la semilla del freeze heredó las omisiones de la prosa de CSSAPI.mdx).
-function allCssFiles(dir) {
-  const out = [];
-  for (const e of readdirSync(dir, { withFileTypes: true })) {
-    const p = join(dir, e.name);
-    if (e.isDirectory()) out.push(...allCssFiles(p));
-    else if (e.name.endsWith(".css")) out.push(p);
-  }
-  return out;
-}
-const tokens = new Set(
-  allCssFiles(resolve(root, "dist/styles"))
-    .flatMap((p) => [...readFileSync(p, "utf8").matchAll(/(--ig-[a-z0-9-]+)\s*:/g)])
-    .map((m) => m[1]),
+const clases = nombres(lee(HOJA), /\.(ig-[a-z0-9-]+)/g);
+// Solo declaraciones: si un token se borra y otro lo sigue leyendo, `var(--ig-x)` lo escondería.
+const tokens = nombres(css, /(--ig-[a-z0-9-]+)\s*:/g);
+const atributos = nombres(js, /(data-[a-z0-9-]+)/g);
+
+/** @type {string[]} */
+const faltan = [
+  ...json.classes.filter((c) => !clases.has(c)).map((c) => `clase .${c}`),
+  ...json.classHooks.filter((c) => !js.includes(c)).map((c) => `clase .${c}, que pone el JS`),
+  ...json.tokensTier2.filter((t) => !tokens.has(t)).map((t) => `token ${t}`),
+  ...json.dataAttributes.filter((a) => !atributos.has(a)).map((a) => `atributo ${a}`),
+  // Las escribe el JS y las lee el CSS: sin una de las dos mitades, el nombre ya no hace nada.
+  ...json.componentCustomProperties
+    .filter((p) => !js.includes(p) || !css.includes(`var(${p}`))
+    .map((p) => `propiedad ${p}, que pone el JS y lee el CSS`),
+];
+
+const sobran = [...clases].filter((c) => !json.classes.includes(c));
+
+// `Button` es `ig-btn`; `ig-sr-only` no es de ningún componente.
+const kebab = (nombre) => nombre.replace(/(?<=[a-z])(?=[A-Z])/g, "-").toLowerCase();
+const componentes = json.exports["."].values.filter((n) => /^[A-Z]/.test(n)).map(kebab);
+const raices = ["btn", ...componentes].map((r) => `ig-${r}`);
+const sinComponente = json.classes.filter(
+  (c) => c !== "ig-sr-only" && !raices.some((r) => c === r || c.startsWith(`${r}-`)),
 );
-// El JS sin comentarios: un nombre que solo se cita en un JSDoc no se emite.
-const bundlesText = jsPublicado();
-// Nombres EXACTOS, no substring: `data-state` renombrado a `data-stateful` no
-// debe pasar por ser prefijo del nuevo nombre emitido (codex P2).
-const bundleAttrs = new Set([...bundlesText.matchAll(/data-[a-z0-9-]+/g)].map((m) => m[0]));
 
-const missing = [];
-for (const c of json.classes) if (!cssClasses.has(c)) missing.push(`class  .${c}`);
-for (const t of json.tokensTier2) if (!tokens.has(t)) missing.push(`token  ${t}`);
-for (const a of json.dataAttributes) if (!bundleAttrs.has(a)) missing.push(`data-attr  ${a}`);
-// classHooks: clases emitidas por JS SIN regla CSS (existen para targeting).
-// literal → verifica el nombre entero; dynamic → solo el PREFIJO (ig-tooltip-place-*
-// se ensambla en runtime, §141; los miembros los guardan la union Placement + review).
-const hooks = json.classHooks ?? { literal: [], dynamic: [] };
-for (const h of hooks.literal ?? []) {
-  if (!bundlesText.includes(h)) missing.push(`hook  .${h} (literal, no emitido en JS)`);
-}
-for (const d of hooks.dynamic ?? []) {
-  if (!bundlesText.includes(d.prefix)) {
-    missing.push(`hook  ${d.prefix}* (prefijo no emitido en JS; cubre ${String((d.members ?? []).length)} miembros)`);
+const problemas = [
+  ["ya no existe(n) en dist y está(n) en la lista", faltan],
+  ["de la hoja de componentes que no está(n) en la lista", sobran.map((c) => `clase .${c}`)],
+  ["que no empieza(n) por el nombre de un componente", sinComponente.map((c) => `clase .${c}`)],
+].filter(([, lista]) => lista.length > 0);
+
+if (problemas.length > 0) {
+  for (const [que, lista] of problemas) {
+    console.error(`\n✖ public-api-names: ${String(lista.length)} nombre(s) ${que}:\n`);
+    for (const nombre of lista) console.error(`  − ${nombre}`);
   }
-}
-// componentCustomProperties: custom properties que el JS ESCRIBE (inline style) y
-// el CSS LEE con var(). No caben en `tokensTier2` porque el predicado de esa
-// categoría lee DECLARACIONES de igoded-tokens.css, y estas no se declaran en
-// ningún CSS — por eso `--ig-progress-percent` quedó fuera del freeze pese a
-// estar documentada como patrón de consumo público (CSSAPI.mdx) y a que un ADR
-// registra que allowlists CSP pueden depender de sus valores.
-//
-// Se comprueban las DOS mitades porque el contrato son las dos: si el JS deja de
-// emitirla, el consumer que la lee se queda sin valor; si el CSS deja de leerla,
-// el nombre ya no gobierna nada. Cualquiera de las dos ausencias es el breaking.
-const cssAll = [
-  "dist/styles/igoded-tokens.css",
-  "dist/styles/igoded-components.css",
-  "dist/styles/igoded-base.css",
-  "dist/styles/igoded-design.css",
-].filter(has).map(rd).join("\n");
-for (const p of json.componentCustomProperties ?? []) {
-  if (!bundlesText.includes(p)) missing.push(`custom-prop  ${p} (no emitida por JS)`);
-  else if (!cssAll.includes(`var(${p}`)) missing.push(`custom-prop  ${p} (emitida, pero ya no la lee ningún CSS)`);
-}
-
-if (missing.length > 0) {
   console.error(
-    `\n✖ public-api-names: ${String(missing.length)} nombre(s) congelado(s) NO existen en dist:\n`,
-  );
-  for (const m of missing) console.error(`  − ${m}`);
-  console.error(
-    `\nUn nombre público del freeze desapareció de dist = rename/borrado = BREAKING CHANGE.\n\n` +
-      `Este gate solo comprueba INTEGRIDAD (que el freeze refleje dist). Editar el JSON hace\n` +
-      `que vuelva a pasar — pero eso NO cierra un rename por sí solo. Si es INTENCIONAL, la\n` +
-      `política §5.13 entera es: (1) actualiza src/_audit/public-api-names.json, (2) añade\n` +
-      `entrada en CHANGELOG describiendo el breaking, (3) sube el MAJOR en la release. El (3)\n` +
-      `lo respaldan el review del PR y el release-gate (#15), no este check.`,
+    "\nSi es a propósito, cambia src/_audit/public-api-names.json. Quitar o renombrar uno es un\n" +
+      "cambio que rompe: versión MAYOR y entrada en el CHANGELOG.",
   );
   process.exit(1);
 }
 
-const hookCount = (hooks.literal?.length ?? 0) + (hooks.dynamic ?? []).reduce((n, d) => n + (d.members?.length ?? 0), 0);
 console.log(
-  `✓ public-api-names: ${String(json.classes.length)} clases + ${String(hookCount)} hooks + ` +
-    `${String(json.tokensTier2.length)} tokens + ` +
-    `${String(json.dataAttributes.length)} data-attrs + ` +
-    `${String((json.componentCustomProperties ?? []).length)} custom-props — todos presentes en dist.`,
+  `✓ public-api-names: ${String(json.classes.length)} clases, ${String(json.classHooks.length)} que solo pone el JS, ` +
+    `${String(json.tokensTier2.length)} tokens, ${String(json.dataAttributes.length)} atributos y ` +
+    `${String(json.componentCustomProperties.length)} propiedades. Existen todos y no falta ninguna clase.`,
 );
-process.exit(0);

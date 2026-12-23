@@ -74,8 +74,8 @@ export function NativeSelect({
       ref={setRefs}
       className={cn(
         "ig-native-select",
-        state === "invalid" && "ig-input-invalid",
-        state === "valid" && "ig-input-valid",
+        state === "invalid" && "ig-native-select-invalid",
+        state === "valid" && "ig-native-select-valid",
         className,
       )}
       aria-invalid={state === "invalid" ? true : undefined}

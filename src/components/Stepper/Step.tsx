@@ -189,8 +189,8 @@ export function Step(props: StepProps) {
         ref={ref}
         className={cn(
           "ig-step-item",
-          active && "ig-step-active",
-          complete && "ig-step-complete",
+          active && "ig-step-item-active",
+          complete && "ig-step-item-complete",
           className,
         )}
       >

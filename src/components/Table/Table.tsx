@@ -157,7 +157,11 @@ export function TableCaption({
     <caption
       {...rest}
       ref={ref}
-      className={cn(side && `ig-caption-${side}`, className)}
+      className={cn(
+        "ig-table-caption",
+        side && `ig-table-caption-${side}`,
+        className,
+      )}
     />
   );
 }

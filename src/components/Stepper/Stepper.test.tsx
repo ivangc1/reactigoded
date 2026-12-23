@@ -94,7 +94,7 @@ describe("Stepper", () => {
         <Step label="Confirmación" />
       </Stepper>,
     );
-    expect(screen.getByTestId("s")).toHaveClass("ig-stepper-labeled");
+    expect(screen.getByTestId("s")).toHaveClass("ig-stepper", "ig-stepper-labeled");
     expect(screen.getByText("Datos")).toHaveClass("ig-step-label");
     expect(screen.getByText("Pago")).toHaveClass("ig-step-label");
     expect(screen.getByText("Confirmación")).toHaveClass("ig-step-label");
@@ -355,39 +355,29 @@ describe("Stepper — modo interactive (keyboard nav, beta.20)", () => {
   });
 });
 
-describe("Stepper — regresión scope CSS step-active (beta.20)", () => {
-  it("step active no aplica selector global al wrapper item", () => {
-    // Bug latente desde beta.5: la regla CSS `.ig-step-active` global
-    // matcheaba tanto el dot como el wrapper `.ig-step-item.ig-step-active`,
-    // pintando el wrapper de axis-nox y dejando el `.ig-step-label`
-    // (color cinis-nox via `var(--ig-text-body)`) en contraste 1.02.
-    // Fix beta.20: selector compound `.ig-step.ig-step-active` limita
-    // la regla al dot. Este test ancla la separación a nivel DOM.
+describe("Stepper — estados en el paso y en su círculo", () => {
+  it("el círculo y su envoltorio llevan cada uno su clase", () => {
+    // Con la misma en los dos, el color del círculo pintaba también el envoltorio
+    // y la etiqueta no se leía.
     const { container } = render(
-      <Stepper labeled active={2} aria-label="test">
+      <Stepper labeled active={1} aria-label="test">
         <Step label="Uno" />
         <Step label="Dos" />
         <Step label="Tres" />
       </Stepper>,
     );
-
-    const wrapper = container.querySelector(".ig-step-item.ig-step-active");
-    const dot = container.querySelector(".ig-step.ig-step-active");
-
-    expect(wrapper).toBeTruthy();
-    expect(dot).toBeTruthy();
-
-    // Selector compound `.ig-step.ig-step-active` solo debe matchear el dot.
-    expect(wrapper?.matches(".ig-step.ig-step-active")).toBe(false);
-    expect(dot?.matches(".ig-step.ig-step-active")).toBe(true);
-
-    // Misma garantía para complete:
-    const completeWrapper = container.querySelector(
-      ".ig-step-item.ig-step-complete",
-    );
-    const completeDot = container.querySelector(".ig-step.ig-step-complete");
-    expect(completeWrapper?.matches(".ig-step.ig-step-complete")).toBe(false);
-    expect(completeDot?.matches(".ig-step.ig-step-complete")).toBe(true);
+    const clases = (sel: string) =>
+      [...container.querySelectorAll(sel)].map((el) => el.className);
+    expect(clases(".ig-step")).toEqual([
+      "ig-step ig-step-complete",
+      "ig-step ig-step-active",
+      "ig-step",
+    ]);
+    expect(clases(".ig-step-item")).toEqual([
+      "ig-step-item ig-step-item-complete",
+      "ig-step-item ig-step-item-active",
+      "ig-step-item",
+    ]);
   });
 
   // B-05 (gate review): Stepper con `active` fuera de rango clampa al

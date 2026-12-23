@@ -39,7 +39,7 @@ describe("DialogContent", () => {
 
   describe.each([
     ["blur", "ig-dialog-backdrop-blur"],
-    ["none", "ig-dialog-no-backdrop"],
+    ["none", "ig-dialog-backdrop-none"],
   ] as const)("backdrop=%s", (b, klass) => {
     it(`aplica clase ${klass}`, () => {
       render(

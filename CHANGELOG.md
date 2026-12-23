@@ -134,6 +134,17 @@ versionado [SemVer](https://semver.org/lang/es/).
   página oscura, y conservan su fondo los que no se entienden sin él: `Avatar`, `Badge`, `Checkbox`,
   `Chip`, `Divider`, `Progress`, `Radio`, `Slider`, `Stepper`, `Switch`, `Timeline` y la pestaña
   elegida. Tampoco salen ya los botones de cerrar ni los `Tooltip`.
+- **Cada clase CSS lleva el nombre de su componente.** Si solo usas React no cambia nada; en HTML
+  escrito a mano o en tu CSS, cambia estas: `ig-card-{color}-filled` → `ig-card-filled-{color}` ·
+  `ig-star` → `ig-rating-star` · `ig-caption-{top,bottom}` → `ig-table-caption-{top,bottom}` ·
+  `ig-error` → `ig-error-text` · `ig-helper` → `ig-helper-text` · `ig-pagination-active` →
+  `ig-pagination-item-active` · `ig-breadcrumb-current` → `ig-breadcrumb-item-active` ·
+  `ig-navbar-menu-btn` → `ig-navbar-menu-button` · `ig-dialog-no-backdrop` →
+  `ig-dialog-backdrop-none` · `ig-toast-{top,bottom}-…` → `ig-toast-container-{top,bottom}-…` ·
+  `ig-input-{invalid,valid}` en un textarea o un select → `ig-textarea-…`, `ig-native-select-…` ·
+  `ig-step-{active,complete}` en el envoltorio con etiqueta → `ig-step-item-…`. `ig-avatar-md` e
+  `ig-dialog-md` desaparecen: la talla normal no lleva clase. `ig-textarea-auto`,
+  `ig-stepper-labeled` e `ig-breadcrumb-item-active` se suman a su clase base en vez de sustituirla.
 
 ### Corregido
 
@@ -350,6 +361,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Con `reset.css`, cambiar `--ig-text-base` contaba dos veces.** Un 12,5 % más de letra salía un
   26 % más, y crecían también los rellenos y los huecos, porque la hoja lo ponía en `html` y
   cambiaba el valor de `rem`. Ahora va en `body`.
+- `TableCaption` tiene su clase, `ig-table-caption`: el título sale alineado con la tabla, con aire
+  y en su color. Antes salía centrado, pegado a la cabecera y con el color de la página.
 
 ### Eliminado
 
@@ -374,6 +387,10 @@ versionado [SemVer](https://semver.org/lang/es/).
   `.filled`, `.error`, `.success` y `.disabled`. No estaban en la documentación, y chocaban con las
   clases de la aplicación. En HTML a mano usa `ig-tabs-trigger-active`, `ig-chip-selected`,
   `ig-input-invalid`…
+- Las clases `ig-tooltip-place-*`, que decían dónde se pidió el tooltip y no dónde quedaba. La
+  burbuja lleva ahora `data-side` y `data-align`, como el menú, con la posición final. También se
+  van los atributos `data-tooltip-content` y `data-toast-container`, que no hacían nada: usa
+  `.ig-tooltip` y `.ig-toast-container`.
 
 ### Interno
 

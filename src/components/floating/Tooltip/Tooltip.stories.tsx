@@ -526,7 +526,7 @@ export const AllStates: Story = {
     const topBtn = canvas.getByRole("button", { name: "top" });
     await userEvent.hover(topBtn);
     const portalTooltip = document.body.querySelector(
-      ".ig-tooltip.ig-tooltip-place-top",
+      ".ig-tooltip",
     );
     await expect(portalTooltip).not.toBeNull();
     await expect(portalTooltip).toHaveTextContent("Top");
@@ -534,7 +534,7 @@ export const AllStates: Story = {
     // (3) Unhover desmonta el portal.
     await userEvent.unhover(topBtn);
     await expect(
-      document.body.querySelector(".ig-tooltip.ig-tooltip-place-top"),
+      document.body.querySelector(".ig-tooltip"),
     ).toBeNull();
   },
 };

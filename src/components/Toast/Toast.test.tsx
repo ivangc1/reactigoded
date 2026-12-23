@@ -139,7 +139,7 @@ describe("ToastProvider — cola y portal", () => {
       </ToastProvider>,
     );
     expect(container.querySelector(".ig-toast-container")).toHaveClass(
-      "ig-toast-bottom-center",
+      "ig-toast-container-bottom-center",
     );
   });
 

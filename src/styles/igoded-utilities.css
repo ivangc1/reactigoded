@@ -2952,34 +2952,34 @@ CUÁNDO USAR: Con moderación. Los glows cansan la vista si hay muchos.
 .ig-glow-info-lg { box-shadow: var(--ig-glow-info-lg); }
 
 /* Glow animado (pulso) - 6 colores */
-.ig-glow-pulse-brand { animation: glow-pulse-brand 2s ease-in-out infinite; }
-.ig-glow-pulse-secondary { animation: glow-pulse-secondary 2s ease-in-out infinite; }
-.ig-glow-pulse-success { animation: glow-pulse-success 2s ease-in-out infinite; }
-.ig-glow-pulse-warning { animation: glow-pulse-warning 2s ease-in-out infinite; }
-.ig-glow-pulse-danger { animation: glow-pulse-danger 2s ease-in-out infinite; }
-.ig-glow-pulse-info { animation: glow-pulse-info 2s ease-in-out infinite; }
+.ig-glow-pulse-brand { animation: ig-glow-pulse-brand 2s ease-in-out infinite; }
+.ig-glow-pulse-secondary { animation: ig-glow-pulse-secondary 2s ease-in-out infinite; }
+.ig-glow-pulse-success { animation: ig-glow-pulse-success 2s ease-in-out infinite; }
+.ig-glow-pulse-warning { animation: ig-glow-pulse-warning 2s ease-in-out infinite; }
+.ig-glow-pulse-danger { animation: ig-glow-pulse-danger 2s ease-in-out infinite; }
+.ig-glow-pulse-info { animation: ig-glow-pulse-info 2s ease-in-out infinite; }
 
-@keyframes glow-pulse-brand {
+@keyframes ig-glow-pulse-brand {
   0%, 100% { box-shadow: 0 0 10px color-mix(in srgb, var(--ig-brand) 30%, transparent); }
   50% { box-shadow: 0 0 30px color-mix(in srgb, var(--ig-brand) 60%, transparent); }
 }
-@keyframes glow-pulse-secondary {
+@keyframes ig-glow-pulse-secondary {
   0%, 100% { box-shadow: 0 0 10px color-mix(in srgb, var(--ig-secondary) 30%, transparent); }
   50% { box-shadow: 0 0 30px color-mix(in srgb, var(--ig-secondary) 60%, transparent); }
 }
-@keyframes glow-pulse-success {
+@keyframes ig-glow-pulse-success {
   0%, 100% { box-shadow: 0 0 10px color-mix(in srgb, var(--ig-success) 30%, transparent); }
   50% { box-shadow: 0 0 30px color-mix(in srgb, var(--ig-success) 60%, transparent); }
 }
-@keyframes glow-pulse-warning {
+@keyframes ig-glow-pulse-warning {
   0%, 100% { box-shadow: 0 0 10px color-mix(in srgb, var(--ig-warning) 30%, transparent); }
   50% { box-shadow: 0 0 30px color-mix(in srgb, var(--ig-warning) 60%, transparent); }
 }
-@keyframes glow-pulse-danger {
+@keyframes ig-glow-pulse-danger {
   0%, 100% { box-shadow: 0 0 10px color-mix(in srgb, var(--ig-danger) 30%, transparent); }
   50% { box-shadow: 0 0 30px color-mix(in srgb, var(--ig-danger) 60%, transparent); }
 }
-@keyframes glow-pulse-info {
+@keyframes ig-glow-pulse-info {
   0%, 100% { box-shadow: 0 0 10px color-mix(in srgb, var(--ig-info) 30%, transparent); }
   50% { box-shadow: 0 0 30px color-mix(in srgb, var(--ig-info) 60%, transparent); }
 }

@@ -29,7 +29,7 @@ describe("con reset.css", () => {
     const clases = [
       ...["brand", "secondary", "success", "warning", "danger", "info"].map((v) => `ig-btn ig-btn-${v}`),
       "ig-badge ig-badge-brand",
-      "ig-pagination-item ig-pagination-active",
+      "ig-pagination-item ig-pagination-item-active",
     ];
     render(
       <>

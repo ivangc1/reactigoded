@@ -10,15 +10,18 @@ Hugo, templates server-side, otros frameworks).
 
 ## Convenciones
 
-- Todos los selectores empiezan por `.ig-*`.
-- Variants semánticas: `brand`, `secondary`, `success`, `warning`, `danger`, `info`.
-- Sizes: `sm`, `md` (default, sin clase modificadora), `lg`. Algunos componentes añaden `xs` y `xl`.
-- Modificadores se concatenan: `<button class="ig-btn ig-btn-brand ig-btn-sm">…</button>`.
-- Estados (`:hover`, `:focus-visible`, `:disabled`) los aplica el navegador o el consumer.
-- Con `dir="rtl"` todo se refleja, menos la posición de los toasts: `ig-toast-top-right` es siempre arriba a la derecha.
+- Cada clase dice de qué componente es, luego la parte y luego cómo está:
+  `ig-{componente}-{parte}-{modificador}`. `ig-card-filled-brand` es una `Card` rellena del color
+  de marca, e `ig-tabs-trigger-active` la pestaña elegida. El botón es `ig-btn`.
+- El modificador se suma a la clase que modifica, no la sustituye:
+  `<button class="ig-btn ig-btn-brand ig-btn-sm">…</button>`.
+- Colores: `brand`, `secondary`, `success`, `warning`, `danger`, `info`. Sin ninguno, neutro.
+- Tallas: `sm` y `lg`; algunos componentes tienen también `xs`, `xl` o `2xl`. La normal no lleva clase.
+- `:hover`, `:focus-visible` y `:disabled` salen solos. Lo demás lo dice una clase
+  (`ig-pagination-item-active`), y el atributo ARIA que toque lo pones tú.
+- Con `dir="rtl"` todo se refleja, menos la posición de los toasts: `ig-toast-container-top-right` es siempre arriba a la derecha.
 - Al imprimir salen con el tema claro, también en una página oscura, y sin lo que solo sirve en pantalla: botones, menús, navegación, diálogos y toasts.
 - La clase de cada parte dice todo su aspecto, anillo de foco incluido: se ve igual con `reset.css` y sin él.
-- Algunas clases de variant se construyen dinámicamente — se documentan los patrones (`ig-btn-{variant}`) en lugar de listar las 6 explícitamente.
 
 ## Tu CSS encima
 
@@ -102,7 +105,7 @@ Pesan más, para que no los quites sin querer:
 | Status | `.ig-avatar-status` · `.ig-avatar-status-{online,offline,busy,away}` |
 
 ```html
-<span class="ig-avatar ig-avatar-md ig-avatar-rounded">
+<span class="ig-avatar ig-avatar-rounded">
   <img src="/me.jpg" alt="Iván" />
   <span class="ig-avatar-status ig-avatar-status-online" role="img" aria-label="Estado: en línea"></span>
 </span>
@@ -140,18 +143,16 @@ Pesan más, para que no los quites sin querer:
 |---|---|
 | Wrapper | `.ig-breadcrumb` (sobre `<nav>`) |
 | Item | `.ig-breadcrumb-item` |
-| Current | `.ig-breadcrumb-current` (último, con `aria-current="page"`) |
+| Donde estás | `.ig-breadcrumb-item-active` (el último, con `aria-current="page"`) |
 | Separator | `.ig-breadcrumb-separator` |
 
 ```html
 <nav class="ig-breadcrumb" aria-label="Migas de pan">
-  <ol>
-    <li class="ig-breadcrumb-item"><a href="/">Inicio</a></li>
-    <li class="ig-breadcrumb-separator" aria-hidden="true">/</li>
-    <li class="ig-breadcrumb-item"><a href="/cat">Categoría</a></li>
-    <li class="ig-breadcrumb-separator" aria-hidden="true">/</li>
-    <li class="ig-breadcrumb-current" aria-current="page">Producto</li>
-  </ol>
+  <a class="ig-breadcrumb-item" href="/">Inicio</a>
+  <span class="ig-breadcrumb-separator" aria-hidden="true">/</span>
+  <a class="ig-breadcrumb-item" href="/cat">Categoría</a>
+  <span class="ig-breadcrumb-separator" aria-hidden="true">/</span>
+  <span class="ig-breadcrumb-item ig-breadcrumb-item-active" aria-current="page">Producto</span>
 </nav>
 ```
 
@@ -184,7 +185,7 @@ Pesan más, para que no los quites sin querer:
 | Categoría | Clases |
 |---|---|
 | Wrapper | `.ig-card` |
-| Variants | `.ig-card-{variant}` (outline) · `.ig-card-{variant}-filled` |
+| Variants | `.ig-card-{variant}` (outline) · `.ig-card-filled-{variant}` |
 | Modifiers | `.ig-card-bordered` · `.ig-card-elevated` · `.ig-card-glass` · `.ig-card-interactive` |
 | Slots | `.ig-card-header` · `.ig-card-body` · `.ig-card-footer` · `.ig-card-image` (`.ig-card-image-top` para top-anchor) · `.ig-card-divider` |
 
@@ -302,13 +303,13 @@ Estados se manejan en el `<input type="checkbox">` nativo (`checked`, `disabled`
 | Input | `.ig-input` |
 | States | `.ig-input-invalid` · `.ig-input-valid` |
 | Sizes | `.ig-input-{sm,lg}` |
-| Helpers | `.ig-label` · `.ig-label-required` · `.ig-label-required-mark` · `.ig-helper` · `.ig-error` |
+| Helpers | `.ig-label` · `.ig-label-required` · `.ig-label-required-mark` · `.ig-helper-text` · `.ig-error-text` |
 | Group | `.ig-input-group` · `.ig-input-addon` |
 
 ```html
 <label class="ig-label ig-label-required" for="email">Email</label>
 <input id="email" class="ig-input ig-input-invalid" type="email" aria-invalid="true" />
-<p class="ig-error">Formato inválido.</p>
+<p class="ig-error-text">Formato inválido.</p>
 
 <div class="ig-input-group">
   <span class="ig-input-addon">$</span>
@@ -325,12 +326,12 @@ Estados se manejan en el `<input type="checkbox">` nativo (`checked`, `disabled`
 |---|---|
 | Wrapper | `.ig-dialog` (sobre `<dialog>`) |
 | Sizes | `.ig-dialog-{sm,md,lg,xl,full}` |
-| Backdrop | `.ig-dialog-backdrop-{blur,dark,light}` · `.ig-dialog-no-backdrop` |
+| Backdrop | `.ig-dialog-backdrop-{blur,dark,light}` · `.ig-dialog-backdrop-none` |
 | Slots | `.ig-dialog-trigger` · `.ig-dialog-header` · `.ig-dialog-body` · `.ig-dialog-footer` · `.ig-dialog-close` |
 | Estado | `.ig-dialog-loading` |
 
 ```html
-<dialog class="ig-dialog ig-dialog-md ig-dialog-backdrop-blur" open>
+<dialog class="ig-dialog ig-dialog-backdrop-blur" open>
   <header class="ig-dialog-header">
     Confirmar
     <button class="ig-dialog-close" aria-label="Cerrar">×</button>
@@ -352,7 +353,7 @@ Estados se manejan en el `<input type="checkbox">` nativo (`checked`, `disabled`
 | Wrapper | `.ig-navbar` (sobre `<header>`) |
 | Position | `.ig-navbar-sticky` · `.ig-navbar-fixed` |
 | Modifier | `.ig-navbar-glass` |
-| Slots | `.ig-navbar-logo` · `.ig-navbar-nav` · `.ig-navbar-actions` · `.ig-navbar-menu-btn` |
+| Slots | `.ig-navbar-logo` · `.ig-navbar-nav` · `.ig-navbar-actions` · `.ig-navbar-menu-button` |
 | Link | `.ig-navbar-link` · `.ig-navbar-link-active` |
 
 ```html
@@ -378,7 +379,7 @@ Estados se manejan en el `<input type="checkbox">` nativo (`checked`, `disabled`
 | Wrapper | `.ig-pagination` (sobre `<nav>`) |
 | Variants | `.ig-pagination-{brand,secondary,success,warning,danger,info}` |
 | Item | `.ig-pagination-item` |
-| Active | `.ig-pagination-active` |
+| Active | `.ig-pagination-item-active` |
 | Ellipsis | `.ig-pagination-ellipsis` |
 | Prev/Next | `.ig-pagination-prev` · `.ig-pagination-next` |
 
@@ -386,7 +387,7 @@ Estados se manejan en el `<input type="checkbox">` nativo (`checked`, `disabled`
 <nav class="ig-pagination ig-pagination-brand" aria-label="Paginación">
   <button class="ig-pagination-item">‹</button>
   <button class="ig-pagination-item">1</button>
-  <button class="ig-pagination-item ig-pagination-active" aria-current="page">2</button>
+  <button class="ig-pagination-item ig-pagination-item-active" aria-current="page">2</button>
   <span class="ig-pagination-ellipsis" aria-hidden="true">…</span>
   <button class="ig-pagination-item">10</button>
   <button class="ig-pagination-item">›</button>
@@ -458,13 +459,13 @@ Estados se manejan en el `<input type="checkbox">` nativo (`checked`, `disabled`
 | Wrapper | `.ig-rating` (`role="radiogroup"`) |
 | Sizes | `.ig-rating-{sm,lg,xl}` |
 | Modifier | `.ig-rating-readonly` (con `aria-readonly="true"`) |
-| Star | `.ig-star` · `.ig-star-filled` |
+| Star | `.ig-rating-star` · `.ig-rating-star-filled` |
 
 ```html
 <div class="ig-rating" role="radiogroup" aria-label="Puntuación">
-  <button class="ig-star ig-star-filled" role="radio" aria-checked="true">★</button>
-  <button class="ig-star ig-star-filled" role="radio" aria-checked="false">★</button>
-  <button class="ig-star" role="radio" aria-checked="false">★</button>
+  <button class="ig-rating-star ig-rating-star-filled" role="radio" aria-checked="true">★</button>
+  <button class="ig-rating-star ig-rating-star-filled" role="radio" aria-checked="false">★</button>
+  <button class="ig-rating-star" role="radio" aria-checked="false">★</button>
 </div>
 ```
 
@@ -574,7 +575,7 @@ Usa el contrato del `Input` para estados:
 |---|---|
 | Wrapper | `.ig-stepper` · `.ig-stepper-labeled` (con label debajo) |
 | Step | `.ig-step` · `.ig-step-active` · `.ig-step-complete` · `.ig-step-interactive` (hook de keyboard-nav: emitido por JS, sin regla CSS propia) |
-| Slots | `.ig-step-item` · `.ig-step-label` |
+| Con etiqueta | `.ig-step-item` · `.ig-step-item-active` · `.ig-step-item-complete` · `.ig-step-label` |
 | Connector | `.ig-step-line` · `.ig-step-line-complete` |
 
 > **Modo interactive**: cuando el componente recibe `onActiveChange`,
@@ -585,13 +586,13 @@ Usa el contrato del `Input` para estados:
 > presentational (no focus, no keyboard).
 
 ```html
-<div class="ig-stepper-labeled" role="group" aria-label="Progreso">
-  <div class="ig-step-item">
+<div class="ig-stepper ig-stepper-labeled" role="group" aria-label="Progreso">
+  <div class="ig-step-item ig-step-item-complete">
     <div class="ig-step ig-step-complete">1</div>
     <div class="ig-step-label">Carrito</div>
   </div>
   <span class="ig-step-line ig-step-line-complete" aria-hidden="true"></span>
-  <div class="ig-step-item">
+  <div class="ig-step-item ig-step-item-active">
     <div class="ig-step ig-step-active" aria-current="step">2</div>
     <div class="ig-step-label">Pago</div>
   </div>
@@ -629,12 +630,12 @@ Usa el contrato del `Input` para estados:
 |---|---|
 | Wrapper | `.ig-table` (sobre `<table>`) |
 | Modifiers | `.ig-table-bordered` · `.ig-table-striped` · `.ig-table-hover` · `.ig-table-compact` · `.ig-table-fixed` · `.ig-table-auto` (ancho de columna automático; es el valor por defecto de `layout`) |
-| Caption | `.ig-caption-top` (caption arriba) · `.ig-caption-bottom` (caption abajo; es el valor por defecto de `captionSide`) |
+| Caption | `.ig-table-caption` · `.ig-table-caption-{top,bottom}` |
 | Scroll | `.ig-table-scroll-region` (contenedor con overflow que el componente añade cuando la tabla desborda) |
 
 ```html
 <table class="ig-table ig-table-bordered ig-table-striped ig-table-hover">
-  <caption class="ig-caption-top">Pedidos recientes</caption>
+  <caption class="ig-table-caption ig-table-caption-top">Pedidos recientes</caption>
   <thead>
     <tr><th>ID</th><th>Cliente</th><th>Total</th></tr>
   </thead>
@@ -730,12 +731,12 @@ tema vive en `data-theme="light|dark"` aplicado a `<html>`.
 | Categoría | Clases |
 |---|---|
 | Container | `.ig-toast-container` |
-| Placement | `.ig-toast-{top-left,top-right,top-center,bottom-left,bottom-right,bottom-center}` |
+| Placement | `.ig-toast-container-{top,bottom}-{left,center,right}` |
 | Toast | `.ig-toast` · `.ig-toast-{brand,secondary,success,warning,danger,info}` |
 | Slots | `.ig-toast-icon` · `.ig-toast-content` · `.ig-toast-title` · `.ig-toast-message` · `.ig-toast-close` |
 
 ```html
-<div class="ig-toast-container ig-toast-bottom-right" aria-live="polite">
+<div class="ig-toast-container ig-toast-container-bottom-right" aria-live="polite">
   <div class="ig-toast ig-toast-success">
     <span class="ig-toast-icon" aria-hidden="true">✓</span>
     <div class="ig-toast-content">
@@ -756,20 +757,17 @@ tema vive en `data-theme="light|dark"` aplicado a `<html>`.
 | Categoría | Clases |
 |---|---|
 | Burbuja | `.ig-tooltip` (en un portal, solo mientras está abierta) |
-| Placement | `.ig-tooltip-place-{top,right,bottom,left}`, también con `-start` y `-end` |
+| Dónde ha quedado | `data-side="top\|right\|bottom\|left"` y `data-align="start\|center\|end"`, en la burbuja |
 | Variants | `.ig-tooltip-{brand,secondary,success,warning,danger,info}` |
-| Atributo | `data-tooltip-content="..."` en la burbuja, si `text` es un string |
 | Contenido | `<span inert style="display: contents">` dentro de la burbuja: ni foco ni puntero |
 | SR | `<span class="ig-sr-only" role="tooltip">…</span>`, siempre en el DOM, para lectores de pantalla |
-
-> **Migración pre-1.0.0**: las clases pasaron de `ig-tooltip-{placement}` y `ig-tooltip-{variant}` a prefijos únicos `ig-tooltip-place-*` y `ig-tooltip-*` para evitar colisión semántica.
 
 ```html
 <button aria-describedby="tt-1" aria-label="Eliminar">×</button>
 <span id="tt-1" role="tooltip" class="ig-sr-only">Eliminar</span>
 
 <!-- En el portal, mientras está abierta -->
-<span class="ig-tooltip ig-tooltip-place-top ig-tooltip-brand" data-tooltip-content="Eliminar">
+<span class="ig-tooltip ig-tooltip-brand" data-side="top" data-align="center">
   <span inert style="display: contents">Eliminar</span>
 </span>
 ```
@@ -849,7 +847,7 @@ Para `Progress` con porcentaje dinámico, usa `formatLabel` (recibe el porcentaj
 - Los slots compound (`-header`, `-body`, `-footer`, etc.) están pensados para reflejar la jerarquía semántica nativa del HTML; no son obligatorios si construyes un layout custom encima.
 - Los componentes con múltiples sub-clases (Sidebar, Card, Dialog, Menu, Tabs, Navbar, Stepper, Toast, Timeline, Input compound, Table) requieren la composición completa para funcionar visualmente — usar solo la clase wrapper sin los slots produce resultados parciales.
 - Estados del navegador (`:hover`, `:focus-visible`, `:disabled`) los aplica el navegador automáticamente cuando los elementos son interactivos. En HTML sin React, las clases de «Estados» (`hover:ig-underline`, al final de esta página) hacen lo mismo con las utilidades.
-- **Estabilidad del vocabulario utility (1.0):** las clases utility atómicas (`ig-bg-*`, `ig-text-*`, `ig-border-*`, `ig-font-*`, `ig-flex`, `ig-gap-*`, spacing, `ig-gradient-*`, `ig-glow-*`, `ig-ring-*`, `ig-fill-*`, `ig-stroke-*`, `ig-filter-*` …) y sus variantes de estado (`hover:ig-*`, `focus:ig-*`, … de `state.css`) son **opt-in y experimentales**. Su vocabulario **puede evolucionar sin bump major hasta que se declare estable en el CHANGELOG**. El contrato congelado de 1.0 es **exactamente** lo que lista `src/_audit/public-api-names.json` (clases de componente, data-attributes de estado, tokens Tier-2); las utilities quedan fuera de ese freeze **por declaración explícita**, no por omisión. Aplica al nombre de la clase con y sin prefijo de estado.
+- **Qué no cambia sin una versión mayor:** lo que enumera `src/_audit/public-api-names.json`: las clases de los componentes, los atributos `data-*`, los tokens que se cambian a propósito y los exports. Las clases de `utilities.css`, con sus estados, están fuera: pueden cambiar en una versión menor hasta que el CHANGELOG diga lo contrario.
 
 ---
 
