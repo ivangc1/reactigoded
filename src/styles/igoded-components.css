@@ -4187,7 +4187,7 @@ CUÁNDO USAR:
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: var(--ig-navbar-h);
+  min-height: var(--ig-navbar-h);
   padding: 0 var(--ig-space-6);
   background-color: var(--ig-navbar-bg);
   border-bottom: 1px solid var(--ig-navbar-border);

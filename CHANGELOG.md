@@ -859,6 +859,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   componente tuyo.
 - **El `icon` de `SidebarHeader` desaparecía al plegar si era un `<span>`.** Si escribes la barra en
   HTML, pon `ig-sidebar-text` en el título de `ig-sidebar-header` para que se esconda.
+- **Con la letra del navegador al 200 %, los enlaces y los botones de la `Navbar` se salían de
+  ella.** Ahora la barra crece; con la letra normal mide lo mismo, `--ig-navbar-h`.
 
 ### Eliminado
 
