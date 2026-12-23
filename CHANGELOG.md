@@ -239,6 +239,7 @@ versionado [SemVer](https://semver.org/lang/es/).
   `preventDefault()` no cambia nada. `onOpenChange` desaparece: no avisaba si la sección la cerraba
   otra. Para saber qué está abierto, `onValueChange` en `Accordion`.
 - **`AccordionContent forceMount` se llama `keepMounted`**, como en `TabsContent`.
+- **`AccordionTrigger hideIcon` pasa a `icon={false}`**, como en `Toast`.
 
 ### Corregido
 

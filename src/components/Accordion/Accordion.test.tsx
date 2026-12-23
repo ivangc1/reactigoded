@@ -226,16 +226,25 @@ describe("Accordion", () => {
     expect(screen.getByRole("group", { name: "Beta" })).toHaveTextContent("Contenido B");
   });
 
-  it("hideIcon oculta el icono", () => {
+  it("icon: la flecha, otro nodo o, con false, ninguno; nunca entra en el nombre", () => {
     render(
       <Accordion>
         <AccordionItem value="a">
-          <AccordionTrigger hideIcon>Alpha</AccordionTrigger>
+          <AccordionTrigger>Alpha</AccordionTrigger>
+        </AccordionItem>
+        <AccordionItem value="b">
+          <AccordionTrigger icon="+">Beta</AccordionTrigger>
+        </AccordionItem>
+        <AccordionItem value="c">
+          <AccordionTrigger icon={false}>Gamma</AccordionTrigger>
         </AccordionItem>
       </Accordion>,
     );
-    const boton = screen.getByRole("button", { name: "Alpha" });
-    expect(boton.querySelector(".ig-accordion-icon")).toBeNull();
+    const icono = (name: string) =>
+      screen.getByRole("button", { name }).querySelector(".ig-accordion-icon");
+    expect(icono("Alpha")).toHaveTextContent("▼");
+    expect(icono("Beta")).toHaveTextContent("+");
+    expect(icono("Gamma")).toBeNull();
   });
 
   it("AccordionItem-open class se aplica al item abierto", () => {

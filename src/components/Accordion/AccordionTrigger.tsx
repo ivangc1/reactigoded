@@ -9,6 +9,7 @@ import {
   type Ref,
 } from "react";
 import { cn } from "@/utils/cn";
+import { hasContent } from "@/utils/hasContent";
 import { isShortcut } from "@/utils/isShortcut";
 import { composeRefs } from "@/components/Slot";
 import { useAccordion, useAccordionItem } from "./AccordionContext";
@@ -16,10 +17,8 @@ import { useAccordion, useAccordionItem } from "./AccordionContext";
 export interface AccordionTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** El texto del botón. */
   children: ReactNode;
-  /** Si `true`, oculta el icono indicador. */
-  hideIcon?: boolean | undefined;
-  /** Reemplaza el icono por defecto (▼). */
-  icon?: ReactNode | undefined;
+  /** La flecha del final, que gira al abrir. Otro nodo la cambia; `false` la quita. */
+  icon?: ReactNode | false | undefined;
   ref?: Ref<HTMLButtonElement> | undefined;
 }
 
@@ -38,8 +37,7 @@ export interface AccordionTriggerProps extends ButtonHTMLAttributes<HTMLButtonEl
 export function AccordionTrigger({
   className,
   children,
-  hideIcon = false,
-  icon,
+  icon = "▼",
   disabled,
   "aria-disabled": ariaDisabled,
   onClick,
@@ -115,9 +113,9 @@ export function AccordionTrigger({
       onKeyDown={handleKeyDown}
     >
       <span>{children}</span>
-      {!hideIcon && (
+      {hasContent(icon) && (
         <span className="ig-accordion-icon" aria-hidden="true">
-          {icon ?? "▼"}
+          {icon}
         </span>
       )}
     </button>

@@ -61,7 +61,7 @@ export const Single: Story = {
       </AccordionItem>
       <AccordionItem value="b">
         <AccordionTrigger>¿Cómo se instala?</AccordionTrigger>
-        <AccordionContent>Próximamente como paquete npm privado.</AccordionContent>
+        <AccordionContent>Con `npm install reactigoded`.</AccordionContent>
       </AccordionItem>
       <AccordionItem value="c">
         <AccordionTrigger>¿Necesita Tailwind?</AccordionTrigger>
@@ -158,16 +158,16 @@ export const Controlado: Story = {
   },
 };
 
-export const SinIcono: Story = {
+export const Icono: Story = {
   render: () => (
     <Accordion defaultValue="a">
       <AccordionItem value="a">
-        <AccordionTrigger hideIcon>Sin icono</AccordionTrigger>
-        <AccordionContent>El icono ▼ se oculta con `hideIcon`.</AccordionContent>
+        <AccordionTrigger icon={false}>Sin icono</AccordionTrigger>
+        <AccordionContent>La flecha se quita con {"`icon={false}`"}.</AccordionContent>
       </AccordionItem>
       <AccordionItem value="b">
         <AccordionTrigger icon="+">Con otro icono</AccordionTrigger>
-        <AccordionContent>Se puede pasar cualquier ReactNode como `icon`.</AccordionContent>
+        <AccordionContent>Vale cualquier nodo, y gira igual que la flecha.</AccordionContent>
       </AccordionItem>
     </Accordion>
   ),

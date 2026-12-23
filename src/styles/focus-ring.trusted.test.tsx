@@ -109,7 +109,7 @@ it.each([
       <Accordion>
         {["Primera", "Última"].map((titulo) => (
           <AccordionItem key={titulo} value={titulo}>
-            <AccordionTrigger hideIcon>{titulo}</AccordionTrigger>
+            <AccordionTrigger icon={false}>{titulo}</AccordionTrigger>
             <AccordionContent>…</AccordionContent>
           </AccordionItem>
         ))}
