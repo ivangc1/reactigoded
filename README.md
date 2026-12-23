@@ -450,47 +450,6 @@ abre un diálogo, o el enlace de tu router es una opción de menú:
 </SidebarItem>
 ```
 
-### La barra lateral en tu página
-
-`Sidebar` llena la ventana de arriba abajo y se queda en ella al bajar por la página. Debajo de una
-`Navbar` con `position="sticky"`, dile en tu CSS dónde empieza:
-
-```css
-:root {
-  --ig-sidebar-top: var(--ig-navbar-h);
-}
-```
-
-En una pantalla pequeña, desplegada casi no deja sitio al contenido. Así empieza plegada, y si
-alguien la despliega se le hace caso:
-
-```tsx
-import { useState, useSyncExternalStore } from "react";
-import { Sidebar } from "reactigoded";
-
-const PEQUENA = "(max-width: 768px)";
-
-function seguirElAncho(avisar: () => void) {
-  const media = matchMedia(PEQUENA);
-  media.addEventListener("change", avisar);
-  return () => media.removeEventListener("change", avisar);
-}
-
-function BarraLateral() {
-  const pequena = useSyncExternalStore(
-    seguirElAncho,
-    () => matchMedia(PEQUENA).matches,
-    () => false, // en el servidor no se sabe
-  );
-  const [elegida, setElegida] = useState<boolean>();
-  return (
-    <Sidebar collapsed={elegida ?? pequena} onCollapsedChange={setElegida}>
-      …
-    </Sidebar>
-  );
-}
-```
-
 ### Tema light/dark
 
 La página sigue el tema del sistema mientras `<html>` no lleve `data-theme`. Para

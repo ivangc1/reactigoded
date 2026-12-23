@@ -20,8 +20,8 @@ export interface SidebarProps extends HTMLAttributes<HTMLElement> {
  *
  * Llena la ventana de arriba abajo y se queda en ella al bajar por la página. Debajo de
  * una `Navbar` con `position="sticky"`, dile dónde empieza:
- * `--ig-sidebar-top: var(--ig-navbar-h)`. Para que en una pantalla pequeña empiece
- * plegada, mira «La barra lateral en tu página» en el README.
+ * `--ig-sidebar-top: var(--ig-navbar-h)`. Cómo hacer que en una pantalla pequeña
+ * empiece plegada está en igoded.es, en «Cookbook/Página con barra lateral».
  *
  * @example
  * <div style={{ display: "flex" }}>

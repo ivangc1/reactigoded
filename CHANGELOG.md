@@ -93,8 +93,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   enlace de tu router: `<SidebarItem asChild icon={…}><Link
   href="/clientes">Clientes</Link></SidebarItem>`. Con `NavLink` de React Router sobra `active`: ya
   sabe si es la página en la que estás.
-- **«La barra lateral en tu página», en el README**: cómo convive con la `Navbar` y cómo empezar
-  plegada en una pantalla pequeña.
+- **Una página de ejemplo con `Navbar` y `Sidebar`**, en igoded.es («Cookbook»): cómo conviven, y
+  cómo empieza plegada la barra en una pantalla pequeña.
 - **El tipo `NavbarPosition`.**
 
 ### Cambiado
