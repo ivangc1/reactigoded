@@ -1,11 +1,9 @@
 /**
- * Pagination con teclado y puntero reales: al llegar a la primera o a la última
+ * Pagination con teclado y puntero reales. Al llegar a la primera o a la última
  * página, «Anterior» o «Siguiente» quedan `disabled` justo cuando se acaban de
- * pulsar, y el navegador le quita el foco a un control deshabilitado. El foco
- * tiene que quedarse en la paginación, en el botón de la página actual (WCAG
- * 2.4.3).
- *
- * Solo se ve en un navegador: happy-dom deja el foco en el botón deshabilitado.
+ * pulsar, y el navegador le quita el foco a un control deshabilitado: tiene que
+ * quedarse en la paginación, en el botón de la página actual (WCAG 2.4.3).
+ * happy-dom lo deja en el botón deshabilitado.
  */
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -13,6 +11,16 @@ import { userEvent } from "vitest/browser";
 import { Pagination } from "./Pagination";
 
 const boton = (name: string) => screen.getByRole("button", { name });
+
+it("«Siguiente» no se mueve de debajo del puntero al ir pasando páginas", async () => {
+  render(<Pagination totalPages={10} />);
+  const { x } = boton("Siguiente").getBoundingClientRect();
+  for (const page of ["2", "3", "4", "5", "6", "7", "8", "9"]) {
+    await userEvent.click(boton("Siguiente"));
+    expect(boton(`Página ${page}`)).toHaveAttribute("aria-current", "page");
+    expect(boton("Siguiente").getBoundingClientRect().x).toBe(x);
+  }
+});
 
 describe("Pagination: el foco al llegar a un extremo", () => {
   it("Enter en «Siguiente» hasta la última página: el foco pasa a la página actual", async () => {

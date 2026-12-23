@@ -22,7 +22,10 @@ export interface PaginationProps
   defaultPage?: number | undefined;
   /** Cuántas páginas hay. */
   totalPages: number;
-  /** Cuántas páginas se ven a cada lado de la actual. Por defecto, una. */
+  /**
+   * Cuántas páginas se ven a cada lado de la actual. Por defecto, una. Hasta
+   * `siblingCount * 2 + 5` páginas se ven todas.
+   */
   siblingCount?: number | undefined;
   /** Se llama con la página que pide el usuario. */
   onPageChange?: ((page: number) => void) | undefined;
@@ -41,34 +44,20 @@ export interface PaginationProps
   ref?: Ref<HTMLElement> | undefined;
 }
 
-type PageItem = number | "ellipsis-start" | "ellipsis-end";
+const range = (from: number, to: number) =>
+  Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
 /**
- * Genera la lista de páginas a mostrar con elipsis. Para totalPages pequeñas
- * (<=7) las muestra todas; para más grandes intercala "…" alrededor de la
- * actual respetando `siblingCount`.
+ * Las páginas que se ven y dónde van las elipsis. Hasta `siblings * 2 + 5`,
+ * todas. Con más, siempre esa cantidad de huecos, para que «Siguiente» no se
+ * mueva al avanzar, y ninguna elipsis en el sitio de una sola página.
  */
-function buildPages(
-  current: number,
-  total: number,
-  siblings: number,
-): PageItem[] {
-  const totalNumbers = siblings * 2 + 5; // first, last, current, 2*sibling, 2 ellipsis
-  if (total <= totalNumbers) {
-    return Array.from({ length: total }, (_, i) => i + 1);
-  }
-
-  const left = Math.max(current - siblings, 2);
-  const right = Math.min(current + siblings, total - 1);
-  const showLeftEllipsis = left > 2;
-  const showRightEllipsis = right < total - 1;
-
-  const pages: PageItem[] = [1];
-  if (showLeftEllipsis) pages.push("ellipsis-start");
-  for (let p = left; p <= right; p++) pages.push(p);
-  if (showRightEllipsis) pages.push("ellipsis-end");
-  pages.push(total);
-  return pages;
+function buildPages(current: number, total: number, siblings: number) {
+  const slots = siblings * 2 + 5;
+  if (total <= slots) return range(1, total);
+  if (current <= siblings + 3) return [...range(1, slots - 2), "end" as const, total];
+  if (current >= total - siblings - 2) return [1, "start" as const, ...range(total - slots + 3, total)];
+  return [1, "start" as const, ...range(current - siblings, current + siblings), "end" as const, total];
 }
 
 /**
@@ -196,14 +185,10 @@ export function Pagination({
       >
         {hasContent(prevIcon) ? prevIcon : prevLabel}
       </button>
-      {pages.map((p, idx) => {
-        if (p === "ellipsis-start" || p === "ellipsis-end") {
+      {pages.map((p) => {
+        if (typeof p === "string") {
           return (
-            <span
-              key={p + String(idx)}
-              className="ig-pagination-ellipsis"
-              aria-hidden="true"
-            >
+            <span key={p} className="ig-pagination-ellipsis" aria-hidden="true">
               …
             </span>
           );

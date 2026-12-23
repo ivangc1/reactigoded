@@ -48,19 +48,39 @@ describe("Pagination", () => {
     expect(screen.getByRole("button", { name: "Siguiente" })).toBeDisabled();
   });
 
-  it("muestra elipsis cuando totalPages es grande", () => {
-    render(
-      <Pagination page={5} totalPages={20} onPageChange={() => undefined} />,
-    );
-    const ellipses = screen.getAllByText("…");
-    expect(ellipses.length).toBeGreaterThanOrEqual(1);
-    ellipses.forEach((e) => {
-      expect(e).toHaveClass("ig-pagination-ellipsis");
-      expect(e).toHaveAttribute("aria-hidden", "true");
-    });
-    // Siempre incluye primera y última
-    expect(screen.getByRole("button", { name: "Página 1" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Página 20" })).toBeInTheDocument();
+  /** Lo que hay entre «Anterior» y «Siguiente». */
+  const huecos = () => [...screen.getByRole("navigation").children].slice(1, -1).map((el) => el.textContent);
+
+  it.each([
+    [1, "1 2 3 4 5 … 10"],
+    [4, "1 2 3 4 5 … 10"],
+    [5, "1 … 4 5 6 … 10"],
+    [6, "1 … 5 6 7 … 10"],
+    [7, "1 … 6 7 8 9 10"],
+    [10, "1 … 6 7 8 9 10"],
+  ])("en la página %i de 10 se ve: %s", (page, vistas) => {
+    render(<Pagination page={page} totalPages={10} onPageChange={() => undefined} />);
+    expect(huecos().join(" ")).toBe(vistas);
+    for (const elipsis of screen.getAllByText("…")) {
+      expect(elipsis).toHaveAttribute("aria-hidden", "true");
+    }
+  });
+
+  it.each([0, 1, 2, 3])("con siblingCount={%i}, los huecos no cambian de número y ninguna elipsis tapa una sola página", (siblingCount) => {
+    const slots = siblingCount * 2 + 5;
+    for (const totalPages of [slots, slots + 1, slots + 4]) {
+      for (let page = 1; page <= totalPages; page++) {
+        const { unmount } = render(
+          <Pagination page={page} totalPages={totalPages} siblingCount={siblingCount} onPageChange={() => undefined} />,
+        );
+        const vistos = huecos();
+        expect(vistos).toHaveLength(slots);
+        vistos.forEach((texto, i) => {
+          if (texto === "…") expect(Number(vistos[i + 1]) - Number(vistos[i - 1])).toBeGreaterThan(2);
+        });
+        unmount();
+      }
+    }
   });
 
   it("aplica variant", () => {

@@ -2887,7 +2887,10 @@ VARIANTES DE COLOR (6 colores):
 }
 
 .ig-pagination-ellipsis {
+  /* Lo que un número, mida lo que mida «…» en cada tipo de letra: «Siguiente» no se mueve. */
+  min-width: 2rem;
   padding: 0 var(--ig-space-2);
+  text-align: center;
   color: var(--ig-text-muted);
 }
 

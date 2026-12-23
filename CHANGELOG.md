@@ -576,6 +576,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Una cabecera de `Accordion` con `aria-disabled` se abría igual.** Ahora no se abre y se ve
   apagada; con `disabled`, además, no recibe el foco. Con la sección cerrada ya no lleva un
   `aria-controls` hacia un panel que no existe.
+- **En `Pagination`, «Siguiente» se movía de debajo del puntero** al avanzar por las primeras
+  páginas, y una elipsis podía tapar una sola. Ahora siempre se ven los mismos huecos.
 
 ### Eliminado
 
