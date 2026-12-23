@@ -166,7 +166,9 @@ describe("Pagination — clamp de inputs fuera de rango", () => {
     const { rerender } = render(<Pagination page={3} totalPages={0} onPageChange={() => undefined} />);
     expect(warn).not.toHaveBeenCalled();
     rerender(<Pagination page={3} totalPages={2} onPageChange={() => undefined} />);
-    expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("page=3 totalPages=2"));
+    expect(warn).toHaveBeenCalledExactlyOnceWith(
+      "[reactigoded] <Pagination page=3 totalPages=2> no puede ser: se ve la página 2 de 2.",
+    );
     warn.mockRestore();
   });
 

@@ -199,7 +199,7 @@ export function Pagination({
     if (outOfRange) {
       warnedRef.current = true;
       console.warn(
-        `[reactigoded] <Pagination page=${String(pageProp)} totalPages=${String(totalPages)}> fuera de rango. Clamped a page=${String(safeCurrent)}, totalPages=${String(safeTotal)}.`,
+        `[reactigoded] <Pagination page=${String(pageProp)} totalPages=${String(totalPages)}> no puede ser: se ve la página ${String(safeCurrent)} de ${String(safeTotal)}.`,
       );
     }
   }, [pageProp, totalPages, safeCurrent, safeTotal]);
