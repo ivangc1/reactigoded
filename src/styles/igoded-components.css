@@ -2903,7 +2903,8 @@ ESTRUCTURA:
   color: var(--ig-secondary);
 }
 
-.ig-breadcrumb-item-active {
+.ig-breadcrumb-item-active,
+.ig-breadcrumb-item:where([aria-current]:not([aria-current="false"])) {
   color: var(--ig-text-heading);
   font-weight: var(--ig-fw-medium);
 }
@@ -4052,7 +4053,8 @@ CUÁNDO USAR:
   cursor: pointer;
 }
 
-.ig-sidebar-item-active {
+.ig-sidebar-item-active,
+.ig-sidebar-item:where([aria-current]:not([aria-current="false"])) {
   background-color: color-mix(in srgb, var(--ig-secondary) 15%, transparent);
   color: var(--ig-secondary);
 }
@@ -4237,7 +4239,8 @@ CUÁNDO USAR:
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-.ig-navbar-link-active {
+.ig-navbar-link-active,
+.ig-navbar-link:where([aria-current]:not([aria-current="false"])) {
   background-color: color-mix(in srgb, var(--ig-secondary) 15%, transparent);
   color: var(--ig-secondary);
 }
@@ -4690,8 +4693,10 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
   .ig-menu-item-checked,
   .ig-menu-item:hover:not(:disabled, [aria-disabled="true"]),
   .ig-sidebar-item-active,
+  .ig-sidebar-item:where([aria-current]:not([aria-current="false"])),
   .ig-sidebar-item:hover,
   .ig-navbar-link-active,
+  .ig-navbar-link:where([aria-current]:not([aria-current="false"])),
   .ig-navbar-link:hover {
     forced-color-adjust: none;
     background-color: Highlight;

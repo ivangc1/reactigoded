@@ -12,7 +12,7 @@ import { useSidebar } from "./SidebarContext";
 interface CommonProps {
   /** Icono al inicio (siempre visible, incluso colapsada). */
   icon?: ReactNode | undefined;
-  /** Marca el item como ruta/sección actual. Aplica `aria-current="page"`. */
+  /** Marca la página en la que estás (`aria-current="page"`). */
   active?: boolean | undefined;
 }
 
@@ -65,6 +65,7 @@ export function SidebarItem(props: SidebarItemProps) {
       children,
       ref,
       "aria-label": ariaLabel,
+      "aria-current": ariaCurrent = active ? "page" : undefined,
       ...rest
     } = props;
     const fallbackLabel =
@@ -74,7 +75,7 @@ export function SidebarItem(props: SidebarItemProps) {
       <a
         {...rest}
         ref={ref}
-        aria-current={active ? "page" : undefined}
+        aria-current={ariaCurrent}
         aria-label={fallbackLabel}
         className={cn(
           "ig-sidebar-item",
@@ -100,6 +101,7 @@ export function SidebarItem(props: SidebarItemProps) {
     children,
     ref,
     "aria-label": ariaLabel,
+    "aria-current": ariaCurrent = active ? "page" : undefined,
     ...rest
   } = props;
   const fallbackLabel =
@@ -110,7 +112,7 @@ export function SidebarItem(props: SidebarItemProps) {
       {...rest}
       ref={ref}
       type={type}
-      aria-current={active ? "page" : undefined}
+      aria-current={ariaCurrent}
       aria-label={fallbackLabel}
       className={cn(
         "ig-sidebar-item",

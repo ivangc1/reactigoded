@@ -1,37 +1,37 @@
-import { type AnchorHTMLAttributes, type Ref } from "react";
+import type { AnchorHTMLAttributes, Ref } from "react";
 import { cn } from "@/utils/cn";
 
 export interface NavbarLinkProps
   extends AnchorHTMLAttributes<HTMLAnchorElement> {
-  /** Marca el link como activo (`aria-current="page"`). */
+  /** Marca la página en la que estás (`aria-current="page"`). */
   active?: boolean | undefined;
   ref?: Ref<HTMLAnchorElement> | undefined;
 }
 
 /**
- * NavbarLink — link de navegación dentro de `NavbarNav`. Aplica
- * `aria-current="page"` cuando `active` es true.
-  *
+ * NavbarLink — un enlace de `NavbarNav`. El de la página en la que estás lleva
+ * `active`. Un `aria-current` tuyo también lo resalta, y gana al de `active`.
+ *
  * @server-safe
  */
 export function NavbarLink({
-  className,
   active,
-  ref,
+  className,
+  children,
+  "aria-current": ariaCurrent = active ? "page" : undefined,
   ...rest
 }: NavbarLinkProps) {
   return (
-    // `children` viaja vía `...rest`. NavbarLink envuelve siempre texto.
-    // eslint-disable-next-line jsx-a11y/anchor-has-content
     <a
       {...rest}
-      ref={ref}
-      aria-current={active ? "page" : undefined}
+      aria-current={ariaCurrent}
       className={cn(
         "ig-navbar-link",
         active && "ig-navbar-link-active",
         className,
       )}
-    />
+    >
+      {children}
+    </a>
   );
 }

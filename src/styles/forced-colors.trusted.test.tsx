@@ -87,6 +87,9 @@ it.each(["dark", "light"])("paleta %s: se leen los textos y se distinguen los es
           <NavbarLink href="#portada" active>
             Portada
           </NavbarLink>
+          <a className="ig-navbar-link" href="#precios" aria-current="page">
+            Precios
+          </a>
         </NavbarNav>
       </Navbar>
       <Sidebar>
@@ -94,6 +97,9 @@ it.each(["dark", "light"])("paleta %s: se leen los textos y se distinguen los es
           <SidebarItem href="#inicio" active>
             Inicio
           </SidebarItem>
+          <a className="ig-sidebar-item" href="#ajustes" aria-current="page">
+            Ajustes
+          </a>
         </SidebarNav>
       </Sidebar>
       <Progress value={40} variant="success" aria-label="Carga" />
@@ -120,7 +126,7 @@ it.each(["dark", "light"])("paleta %s: se leen los textos y se distinguen los es
   const elegidos = document.querySelectorAll(
     '[aria-current="page"], [aria-current="step"], [aria-selected="true"], [aria-pressed="true"], [role="menuitemradio"][aria-checked="true"]',
   );
-  expect(elegidos).toHaveLength(7);
+  expect(elegidos).toHaveLength(9);
   for (const el of elegidos) {
     expect.soft(fondo(el), el.className).toEqual(apilar([delSistema("Highlight")]));
   }

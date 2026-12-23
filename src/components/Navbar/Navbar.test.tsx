@@ -72,6 +72,17 @@ describe("Navbar", () => {
     expect(about).not.toHaveClass("ig-navbar-link-active");
   });
 
+  it("NavbarLink: tu `aria-current` llega, y gana al de `active`", () => {
+    render(
+      <>
+        <NavbarLink href="/a" aria-current="location">A</NavbarLink>
+        <NavbarLink href="/b" aria-current="step" active>B</NavbarLink>
+      </>,
+    );
+    const puestos = screen.getAllByRole("link").map((el) => el.getAttribute("aria-current"));
+    expect(puestos).toEqual(["location", "step"]);
+  });
+
   it("NavbarActions usa <div class=ig-navbar-actions>", () => {
     render(
       <NavbarActions data-testid="a">

@@ -183,6 +183,17 @@ describe("SidebarItem", () => {
     expect(onClick).toHaveBeenCalledOnce();
   });
 
+  it("tu `aria-current` llega, y gana al de `active`", () => {
+    render(
+      <Sidebar>
+        <SidebarItem href="/a" aria-current="location">A</SidebarItem>
+        <SidebarItem aria-current="true" active>B</SidebarItem>
+      </Sidebar>,
+    );
+    expect(screen.getByRole("link")).toHaveAttribute("aria-current", "location");
+    expect(screen.getByRole("button")).toHaveAttribute("aria-current", "true");
+  });
+
   it("D4: sidebar expandida NO aplica aria-label fallback (text in a11y tree)", () => {
     render(
       <Sidebar>

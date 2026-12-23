@@ -845,6 +845,10 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Con `asChild`, un enlace o un campo ya no recibe el `type="button"` del componente.** En un
   enlace no era HTML válido, y `<MenuTrigger asChild><input /></MenuTrigger>` convertía el campo en
   un botón. Un `<button>` lo sigue recibiendo, para no enviar el formulario.
+- **El `aria-current` que escribías en `NavbarLink` y `SidebarItem` se perdía.** Ahora llega al
+  enlace y gana al de `active`.
+- **Un enlace con las clases de `Navbar`, `Sidebar` o `Breadcrumb` y `aria-current` se ve como la
+  página en la que estás**, sin añadir la clase `-active`.
 
 ### Eliminado
 
