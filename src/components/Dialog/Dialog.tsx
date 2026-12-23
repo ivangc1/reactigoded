@@ -7,10 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import {
-  SUPPRESS_NO_HANDLER_WARN,
-  useControllableState,
-} from "@/hooks/useControllableState";
+import { useControllableState } from "@/hooks/useControllableState";
 import { DialogContext, type DialogContextValue } from "./DialogContext";
 
 export interface DialogProps {
@@ -94,12 +91,11 @@ export function Dialog({
   children,
 }: DialogProps) {
   const { value: openValue, setValue: setOpen } = useControllableState<boolean>({
+    component: "Dialog",
+    prop: "open",
     value: open,
     defaultValue: defaultOpen ?? false,
     onChange: onOpenChange,
-    // `open` sin `onOpenChange` es un diálogo de solo mirar (una demo): vale
-    // y no se avisa. Mismo criterio que Stepper (D5).
-    [SUPPRESS_NO_HANDLER_WARN]: true,
   });
 
   const contentId = useId();

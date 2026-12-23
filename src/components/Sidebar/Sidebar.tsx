@@ -55,6 +55,8 @@ export function Sidebar({
   const generatedId = useId();
   const asideId = idOverride ?? generatedId;
   const { value: collapsed, setValue: setCollapsed } = useControllableState<boolean>({
+    component: "Sidebar",
+    prop: "collapsed",
     value: collapsedProp,
     defaultValue: defaultCollapsed,
     onChange: onCollapsedChange,

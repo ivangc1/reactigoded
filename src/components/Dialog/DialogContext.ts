@@ -1,7 +1,6 @@
 "use client";
 
 import { createContext, useContext } from "react";
-import type { SetValueOptions } from "@/hooks/useControllableState";
 
 /**
  * Valor del Dialog context. Compartido entre `Dialog` (provider) y todos
@@ -29,7 +28,7 @@ export interface DialogContextValue {
    * para sincronizaciones prop-driven que no son interacción del usuario
    * (D5 pattern, ver Stepper.tsx).
    */
-  setOpen: (open: boolean, options?: SetValueOptions) => void;
+  setOpen: (open: boolean, options?: { silent?: boolean | undefined }) => void;
   /**
    * ID del `<dialog>` (DialogContent), usado por `DialogTrigger` como
    * `aria-controls` y por `aria-haspopup="dialog"` para anunciar la

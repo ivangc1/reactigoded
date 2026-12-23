@@ -19,10 +19,7 @@ import {
 import { cn } from "@/utils/cn";
 import { isShortcut } from "@/utils/isShortcut";
 import { composeRefs } from "@/components/Slot";
-import {
-  SUPPRESS_NO_HANDLER_WARN,
-  useControllableState,
-} from "@/hooks/useControllableState";
+import { useControllableState } from "@/hooks/useControllableState";
 import type { StepInternalProps, StepProps } from "./Step";
 
 export interface StepperProps extends HTMLAttributes<HTMLDivElement> {
@@ -186,22 +183,13 @@ export function Stepper({
   //   que antes, consumer responsable de la transición.
   // - Uncontrolled (`active` undefined): estado interno gestionado por
   //   `useControllableState`, `onActiveChange` actúa como observer.
-  //
-  // Codex P2 sobre PR #85: `useControllableState` emite dev-warn de
-  // "controlled without onChange" cuando `value` está definido sin
-  // `onChange`. Para Stepper esto es un falso positivo en modo
-  // controlled-presentational legítimo (`<Stepper active={1}>` sin
-  // callback → display estático sin interactividad, decisión
-  // consciente del consumer, no UI bloqueada). Suprimimos el warn
-  // exactamente en ese caso usando el escape hatch Symbol-keyed
-  // (C-07). Mismo patrón que Rating (readOnly) y Switch.
-  const isPresentationalControlled = isControlled && !interactive;
   const { value: rawActive, setValue: setActive } = useControllableState<number>(
     {
+      component: "Stepper",
+      prop: "active",
       value: active,
       defaultValue: defaultActive ?? 0,
       onChange: onActiveChange,
-      [SUPPRESS_NO_HANDLER_WARN]: isPresentationalControlled,
     },
   );
 

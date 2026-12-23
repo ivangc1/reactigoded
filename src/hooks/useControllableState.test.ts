@@ -1,19 +1,15 @@
 import { describe, it, expect, vi } from "vitest";
-import { allowIncidentalConsoleError } from "@/test-utils/allowIncidentalConsoleError";
 import { useState } from "react";
 import { act, renderHook } from "@testing-library/react";
 import {
-  SUPPRESS_NO_HANDLER_WARN,
-  useControllableState,
+  useControllableState as useHook,
+  type UseControllableStateOptions,
 } from "./useControllableState";
 
-// #28 cat 3 — los tests de transición controlled↔uncontrolled disparan el
-// dev-warning "controlled sin onChange" como efecto incidental (asertan el
-// VALOR, no el warning). Se suprime SOLO ese patrón. Los tests cat-1 que SÍ
-// asertan el contrato del warning (spyOn(console,"warn") +
-// toHaveBeenCalledOnce / not.toHaveBeenCalled) siguen funcionando: su propio
-// spy intercepta antes que este helper. Cualquier otro console.error/warn falla.
-allowIncidentalConsoleError(/^\[useControllableState\]/);
+// Cada componente dice su nombre y el de la prop, para el aviso.
+type SinNombre<O> = O extends unknown ? Omit<O, "component" | "prop"> : never;
+const useControllableState = <T,>(options: SinNombre<UseControllableStateOptions<T>>) =>
+  useHook<T>({ component: "Tabs", prop: "value", ...options });
 
 describe("useControllableState", () => {
   it("uncontrolled: defaultValue inicial", () => {
@@ -353,80 +349,34 @@ describe("useControllableState", () => {
     });
   });
 
-  // ─── Dev warn: controlled sin onChange (Option E, beta.21) ───
-  describe("dev warn: controlled sin onChange", () => {
-    it("avisa cuando isControlled && !onChange && !SUPPRESS_NO_HANDLER_WARN", () => {
-      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-      renderHook(() => useControllableState({ value: "x" }));
-      expect(warn).toHaveBeenCalledOnce();
-      const msg = String(warn.mock.calls[0]?.[0] ?? "");
-      expect(msg).toContain("controlled");
-      expect(msg).toContain("onChange");
-      warn.mockRestore();
-    });
+  describe("aviso: `value` sin quien guarde el cambio", () => {
+    const espia = () => vi.spyOn(console, "warn").mockImplementation(() => {});
 
-    it("NO avisa con onChange definido", () => {
-      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-      renderHook(() =>
-        useControllableState({ value: "x", onChange: () => {} }),
-      );
+    it("avisa una vez, al intentar cambiarlo, con el nombre del componente y de las props", () => {
+      const warn = espia();
+      const { result } = renderHook(() => useControllableState({ value: "x" }));
       expect(warn).not.toHaveBeenCalled();
-      warn.mockRestore();
+      act(() => {
+        result.current.setValue("y");
+        result.current.setValue("z");
+      });
+      expect(warn).toHaveBeenCalledExactlyOnceWith(
+        "[reactigoded] <Tabs value> no ha cambiado: falta `onValueChange` para guardar el valor " +
+          "nuevo. Si no necesitas llevarlo tú, usa `defaultValue`.",
+      );
     });
 
-    it("NO avisa en uncontrolled (sin value)", () => {
-      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-      renderHook(() => useControllableState({ defaultValue: "a" }));
+    it.each([
+      ["si hay `onChange`", { value: "x", onChange: () => {} }, {}],
+      ["si el valor es del componente", { defaultValue: "x" }, {}],
+      ["si no lo pide nadie", { value: "x" }, { silent: true }],
+    ])("calla %s", (_caso, opciones, alCambiar) => {
+      const warn = espia();
+      const { result } = renderHook(() => useControllableState<string>(opciones));
+      act(() => {
+        result.current.setValue("y", alCambiar);
+      });
       expect(warn).not.toHaveBeenCalled();
-      warn.mockRestore();
-    });
-
-    it("NO avisa con SUPPRESS_NO_HANDLER_WARN Symbol=true (escape hatch)", () => {
-      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-      renderHook(() =>
-        useControllableState({
-          value: "x",
-          [SUPPRESS_NO_HANDLER_WARN]: true,
-        }),
-      );
-      expect(warn).not.toHaveBeenCalled();
-      warn.mockRestore();
-    });
-
-    // C-07: regresión guard — un consumer NO puede suprimir el warn
-    // intentando recrear el Symbol desde fuera. `Symbol(...)` y
-    // `Symbol.for(...)` con la misma description producen Symbols
-    // distintos al SUPPRESS_NO_HANDLER_WARN exportado por el módulo.
-    it("Symbol recreado por el consumer NO suprime el warn (regression C-07)", () => {
-      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-      const fakeSymbol = Symbol("reactigoded.suppressNoHandlerWarn");
-      const fakeRegistrySymbol = Symbol.for("reactigoded.suppressNoHandlerWarn");
-      // El consumer intenta inyectar la propiedad con un Symbol fake.
-      // El warn debe dispararse igual porque el hook compara contra el
-      // Symbol REAL exportado del módulo, no contra cualquier Symbol con
-      // misma description.
-      renderHook(() =>
-        useControllableState({
-          value: "x",
-          [fakeSymbol]: true,
-          [fakeRegistrySymbol]: true,
-        } as Parameters<typeof useControllableState>[0]),
-      );
-      expect(warn).toHaveBeenCalledOnce();
-      warn.mockRestore();
-    });
-
-    it("avisa solo una vez por instancia (no en cada rerender)", () => {
-      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-      const { rerender } = renderHook(
-        ({ value }: { value: string }) =>
-          useControllableState({ value }),
-        { initialProps: { value: "a" } },
-      );
-      rerender({ value: "b" });
-      rerender({ value: "c" });
-      expect(warn).toHaveBeenCalledOnce();
-      warn.mockRestore();
     });
   });
 

@@ -169,6 +169,8 @@ export function Pagination({
     preClampedSafeTotal,
   );
   const { value: page, setValue: setPage } = useControllableState<number>({
+    component: "Pagination",
+    prop: "page",
     value: pageProp,
     defaultValue: sanitizedDefaultPage,
     onChange: onPageChange,

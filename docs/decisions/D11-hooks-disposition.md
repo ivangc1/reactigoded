@@ -32,7 +32,6 @@ D11 cierra la disposición canónica.
 | Símbolo | Ubicación | Estrategia | JSDoc tag |
 |---|---|---|---|
 | `useFloatingNode` | `src/components/floating/primitives/useFloatingNode.ts` | NO re-exportado desde `primitives/index.ts` (D7.4). Internal consumers (Tooltip / Menu) importan via path directo `@/components/floating/primitives/useFloatingNode`. | `@internal` |
-| `SUPPRESS_NO_HANDLER_WARN` | `src/hooks/useControllableState.ts` | Symbol-keyed escape hatch para `useControllableState`. Exportado por necesidad (cross-component coordination) pero NO parte de la API pública. | `@internal` |
 
 ### Patrón organizacional
 

@@ -219,6 +219,8 @@ export function ThemeToggle({
     () => fallback,
   );
   const { value: current, setValue: setTheme } = useControllableState<Theme>({
+    component: "ThemeToggle",
+    prop: "theme",
     value: themeProp,
     derive: () => theme,
     setDerivedValue: (next) => {

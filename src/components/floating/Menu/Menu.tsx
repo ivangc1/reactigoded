@@ -117,6 +117,8 @@ export function Menu({
   const menuId = `${reactId}-menu`;
 
   const { value: open, setValue: setOpen } = useControllableState<boolean>({
+    component: "Menu",
+    prop: "open",
     value: openProp,
     defaultValue: defaultOpen,
     onChange: onOpenChange,

@@ -75,6 +75,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   avisos de desarrollo sobre puntos de referencia repetidos, que además fallaban.
 - **Los mensajes de `asChild` dicen qué has pasado y cómo arreglarlo**, en español y sin nombrar
   piezas internas. `<DialogTrigger asChild>{condición && <Button />}</DialogTrigger>` ya no avisa.
+- **El aviso de un valor que nadie guarda** dice qué componente y qué prop falta («`<Tabs value>` no
+  ha cambiado: falta `onValueChange`…») y sale al intentar cambiarlo, no al montar: en lo que solo
+  se mira ya no salta.
 
 ### Corregido
 

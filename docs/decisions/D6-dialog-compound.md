@@ -59,7 +59,7 @@ Refactor a patrón compound canonical Radix-style — `Dialog` se convierte en *
 | `defaultOpen=X` (o nada) | Uncontrolled | Dialog provider interno |
 | `defaultOpen=X, onOpenChange=fn` | Uncontrolled + observer | Dialog provider + observer |
 
-`useControllableState` interno con `SUPPRESS_NO_HANDLER_WARN` en modo controlled-presentational (mismo patrón D5 Stepper / Rating readOnly).
+`useControllableState` interno en modo controlled-presentational (mismo patrón D5 Stepper / Rating readOnly).
 
 ### Reparto de responsabilidades
 
@@ -149,7 +149,7 @@ Si el compound necesita sync de `open` por prop externa que cambia (no por inter
 ## Implementación archivo por archivo
 
 - `DialogContext.ts`: extendido — añade `open`, `setOpen`, `contentId`. Exporta `useDialogContextRequired()` para sub-componentes que asumen Provider.
-- `Dialog.tsx`: reescrito — solo Provider. `useControllableState` + `SUPPRESS_NO_HANDLER_WARN`.
+- `Dialog.tsx`: reescrito — solo Provider. `useControllableState`.
 - `DialogContent.tsx`: NUEVO — todo el `<dialog>` extraído. H-02 drag-out parity preservado.
 - `DialogTrigger.tsx`: NUEVO — `<button>` con ARIA disclosure.
 - `DialogClose.tsx`: añadido consumo de contexto (auto-close + chain `onClick` consumer).

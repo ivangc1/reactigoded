@@ -81,6 +81,8 @@ export function Tabs({
     setValue: setSelectedRaw,
     isControlled,
   } = useControllableState<string>({
+    component: "Tabs",
+    prop: "value",
     value,
     defaultValue: defaultValue ?? "",
     onChange: onValueChange,

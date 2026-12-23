@@ -70,88 +70,16 @@ Sin ellos, `Breadcrumb`, `Navbar`, `NavbarNav` y `SidebarNav` son
 `@server-safe`. En una galería de stories, envuelve cada `<Navbar>` en
 `<section aria-label="Demo X">`, como en `Navbar.stories.tsx → AllStates`.
 
-### 1.4 `value=` sin `onChange=` (controlled sin handler) ✅ aplicada en beta.21
+### 1.4 `value=` sin `onChange=` (controlled sin handler) ✅ aplicada en beta.21, rehecha en rc.5
 
-**Cerrado en beta.21** (commit `d7589d8`) vía Option E descrita
-abajo: el warn dev se re-aplicó en `useControllableState` con un
-escape hatch interno `__suppressNoHandlerWarn` que los componentes
-con modo display-only legítimo (Rating con `readOnly`) activan
-explícitamente. Desde beta.22 el flag además se elimina del `.d.ts`
-publicado vía `stripInternal: true` en `tsconfig.build.json`
-(B-02), así que NO aparece en autocomplete del consumer.
+`useControllableState` avisa cuando alguien intenta cambiar el valor y nadie lo
+guarda: «`<Tabs value>` no ha cambiado: falta `onValueChange`…». Lleva el nombre del
+componente y el de sus props.
 
-
-
-**Intento beta.20** (commit `2975e19`, revertido): warn dev en
-`useControllableState` cuando `isControlled === true && options.onChange === undefined`.
-Removido posteriormente por falsos positivos: el patrón
-`<Rating value={N} readOnly />` (y equivalentes de display-only) es
-legítimo — no es un controlled "roto", es un componente intencionalmente
-no-mutable. La variante `Rating.SoloLectura` y `Rating.AllStates`
-disparaban el warn sin que hubiese bug.
-
-**Diagnóstico**: el warn detecta correctamente la forma sintáctica
-(`value=` sin `onChange=`) pero ignora el caso semántico real
-(`readOnly` o equivalente). Filtrar por `readOnly` desde el hook
-acopla el hook a una prop de cada componente; declarar handlers stub
-en cada story es ruido y degrada el ejemplo público.
-
-**Diseño aprobado para rc.1 (Option E)** — escape hatch interno:
-
-```ts
-// Internal-only flag, NO documentado en API pública. Usado por
-// componentes que tienen un modo legítimo de "value sin onChange"
-// (Rating readOnly, Slider readOnly futuro, etc.) para silenciar
-// el warn del hook sin necesidad de stub onChange.
-type UseControllableStateOptions<T> = {
-  // …existing fields
-  /** @internal */
-  __suppressNoHandlerWarn?: boolean;
-};
-
-// En el componente:
-function Rating({ value, onChange, readOnly, ...rest }) {
-  const state = useControllableState({
-    value,
-    defaultValue: 0,
-    onChange,
-    __suppressNoHandlerWarn: readOnly === true,
-  });
-  // …
-}
-```
-
-El warn vuelve a activarse en el hook con la condición:
-
-```ts
-isControlled
-  && options.onChange === undefined
-  && options.__suppressNoHandlerWarn !== true
-```
-
-**Componentes a auditar antes de re-activar**:
-- Rating (`readOnly` prop) — caso conocido del fallo beta.20.
-- Slider (`readOnly` futuro si se añade) — preventivo.
-- Switch (no tiene readOnly hoy, pero algunos consumers lo usan
-  como display-only via `disabled`; revisar si pasa el warn).
-- Resto (Tabs, Accordion, Dialog, Toast, Menu, Pagination,
-  Stepper, ThemeToggle, Input compound): no tienen modo
-  display-only legítimo, deberían disparar el warn correctamente.
-
-**Tests anti-regresión para rc.1**:
-- Hook test: warn se dispara sin `__suppressNoHandlerWarn`.
-- Hook test: warn NO se dispara con `__suppressNoHandlerWarn: true`.
-- Story test: `Rating.SoloLectura` no genera warn en consola
-  (assertion sobre `console.error` mock).
-
-**Componentes afectados**: los 10 componentes con `useControllableState`.
-**Coste real beta.20**: ~30 min implementación + ~30 min revert +
-~30 min documentación = 1.5h gastadas en producir → revertir.
-**Coste estimado rc.1**: 1.5h (re-aplicar warn con flag + auditar
-3 componentes con modo display-only + tests anti-regresión).
-**Detectado**: beta.19 (varios AllStates Ola 1).
-**Falso positivo detectado**: beta.20 sub-D verificación pre-commit
-(Rating.SoloLectura/AllStates).
+Hasta la rc.4 avisaba al montar, y para lo que solo se mira (`<Rating value={4} readOnly />`,
+`<Stepper active={1}>`, un `<Dialog open>` de muestra) hacía falta un símbolo interno
+que lo callaba caso por caso. Como en esos nadie intenta cambiar nada, el símbolo
+sobra. En los campos nativos (`Checkbox`, `Radio`, `Switch`, `Input`…) avisa React.
 
 ### 1.5 Plays con `[role="X"]` no resuelven role implícito ✅ aplicado en beta.20
 

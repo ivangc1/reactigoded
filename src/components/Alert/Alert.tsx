@@ -68,6 +68,8 @@ export function Alert({
   ...rest
 }: AlertProps) {
   const { value: visible, setValue: setVisible } = useControllableState<boolean>({
+    component: "Alert",
+    prop: "open",
     value: open,
     defaultValue: defaultOpen,
     onChange: onOpenChange,
