@@ -3966,7 +3966,7 @@ ESTRUCTURA:
 <aside class="ig-sidebar">
   <div class="ig-sidebar-header">
     <img src="logo.svg" alt="Logo" />
-    <span>App Name</span>
+    <span class="ig-sidebar-text">App Name</span>
   </div>
   <nav class="ig-sidebar-nav">
     <a class="ig-sidebar-item ig-sidebar-item-active" href="#">
@@ -4009,7 +4009,6 @@ CUÁNDO USAR:
 }
 
 .ig-sidebar-collapsed {
-
   width: var(--ig-sidebar-w-collapsed);
 }
 
@@ -4025,10 +4024,6 @@ CUÁNDO USAR:
   justify-content: center;
 }
 
-:where(.ig-sidebar-collapsed) .ig-sidebar-header :where(span) {
-  display: none;
-}
-
 .ig-sidebar-nav {
   flex: 1;
   padding: var(--ig-space-2);
@@ -4036,6 +4031,7 @@ CUÁNDO USAR:
 }
 
 .ig-sidebar-item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--ig-space-3);
@@ -4072,7 +4068,7 @@ CUÁNDO USAR:
   flex-shrink: 0;
 }
 
-.ig-sidebar-text {
+:where(.ig-sidebar-item) .ig-sidebar-text {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -4080,6 +4076,15 @@ CUÁNDO USAR:
 
 :where(.ig-sidebar-collapsed) .ig-sidebar-text {
   display: none;
+}
+
+/* El de un item es su nombre: se quita de la vista, pero se sigue oyendo. */
+:where(.ig-sidebar-collapsed .ig-sidebar-item) .ig-sidebar-text {
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
 }
 
 :where(.ig-sidebar-collapsed) .ig-sidebar-item {

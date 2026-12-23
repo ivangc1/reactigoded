@@ -552,10 +552,12 @@ Los botones van vacíos: la estrella la pone el CSS. La marcada es la última ll
 
 ```html
 <aside class="ig-sidebar" aria-label="Navegación lateral">
-  <header class="ig-sidebar-header">Mi App</header>
+  <div class="ig-sidebar-header">
+    <span class="ig-sidebar-text">Mi App</span>
+  </div>
   <nav class="ig-sidebar-nav">
     <a class="ig-sidebar-item ig-sidebar-item-active" href="/" aria-current="page">
-      <span class="ig-sidebar-icon">🏠</span>
+      <span class="ig-sidebar-icon" aria-hidden="true">🏠</span>
       <span class="ig-sidebar-text">Inicio</span>
     </a>
   </nav>
@@ -565,6 +567,9 @@ Los botones van vacíos: la estrella la pone el CSS. La marcada es la última ll
   </footer>
 </aside>
 ```
+
+> Con `.ig-sidebar-collapsed` desaparece todo lo que lleve `.ig-sidebar-text`, salvo en un item: ahí se
+> quita solo de la vista, porque es su nombre para un lector de pantalla.
 
 ---
 

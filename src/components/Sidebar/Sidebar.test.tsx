@@ -9,7 +9,6 @@ import { SidebarFooter } from "./SidebarFooter";
 import { SidebarToggle } from "./SidebarToggle";
 import { SidebarDivider } from "./SidebarDivider";
 import { SidebarSection } from "./SidebarSection";
-import { useSidebar } from "./SidebarContext";
 
 describe("Sidebar — root", () => {
   it("renderiza un <aside> con ig-sidebar y aria-label por defecto", () => {
@@ -194,78 +193,20 @@ describe("SidebarItem", () => {
     expect(screen.getByRole("button")).toHaveAttribute("aria-current", "true");
   });
 
-  it("D4: sidebar expandida NO aplica aria-label fallback (text in a11y tree)", () => {
-    render(
-      <Sidebar>
-        <SidebarNav>
-          <SidebarItem href="/">Inicio</SidebarItem>
-        </SidebarNav>
-      </Sidebar>,
-    );
-    const link = screen.getByRole("link", { name: /inicio/i });
-    // Expandido: nombre accesible viene del text content "Inicio",
-    // NO de aria-label. ARIA APG: no duplicar nombre accesible.
-    expect(link).not.toHaveAttribute("aria-label");
-  });
-
-  it("D4: sidebar colapsada SÍ aplica aria-label fallback (text removed from a11y tree)", () => {
-    render(
-      <Sidebar defaultCollapsed>
-        <SidebarNav>
-          <SidebarItem href="/">Inicio</SidebarItem>
-        </SidebarNav>
-      </Sidebar>,
-    );
-    const link = screen.getByRole("link", { name: /inicio/i });
-    // Colapsado: CSS oculta .ig-sidebar-text (display:none), removido
-    // del a11y tree. aria-label="Inicio" es la única fuente de
-    // nombre accesible para SR.
-    expect(link).toHaveAttribute("aria-label", "Inicio");
-  });
-
-  it("D4: aria-label explícito tiene prioridad sobre fallback (ambos estados)", () => {
-    const { rerender } = render(
-      <Sidebar>
-        <SidebarNav>
-          <SidebarItem href="/" aria-label="Go home">
-            Inicio
-          </SidebarItem>
-        </SidebarNav>
-      </Sidebar>,
-    );
-    let link = screen.getByRole("link", { name: /go home/i });
-    expect(link).toHaveAttribute("aria-label", "Go home");
-
-    rerender(
-      <Sidebar defaultCollapsed>
-        <SidebarNav>
-          <SidebarItem href="/" aria-label="Go home">
-            Inicio
-          </SidebarItem>
-        </SidebarNav>
-      </Sidebar>,
-    );
-    link = screen.getByRole("link", { name: /go home/i });
-    expect(link).toHaveAttribute("aria-label", "Go home");
-  });
-
-  it("D4: SidebarItem fuera de Sidebar lanza error (useSidebar throw)", () => {
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
-    expect(() => render(<SidebarItem href="/">x</SidebarItem>)).toThrow(
-      /dentro de <Sidebar>/,
-    );
-    consoleError.mockRestore();
+  it("`icon={false}` no deja el hueco del icono", () => {
+    const { container } = render(<SidebarItem icon={false}>Salir</SidebarItem>);
+    expect(container.querySelector(".ig-sidebar-icon")).toBeNull();
   });
 });
 
 describe("SidebarHeader / Divider / Section / Nav / Footer", () => {
-  it("Header pone el icono fuera y el texto en <span>", () => {
+  it("Header pone el icono fuera del texto", () => {
     const { container } = render(
       <SidebarHeader icon={<i data-testid="logo" />}>Mi App</SidebarHeader>,
     );
     expect(container.firstChild).toHaveClass("ig-sidebar-header");
-    expect(screen.getByTestId("logo")).toBeInTheDocument();
-    expect(screen.getByText("Mi App").tagName).toBe("SPAN");
+    expect(screen.getByTestId("logo").parentElement).toBe(container.firstChild);
+    expect(screen.getByText("Mi App")).toHaveClass("ig-sidebar-text");
   });
 
   it("Divider tiene role=separator", () => {
@@ -292,16 +233,10 @@ describe("SidebarHeader / Divider / Section / Nav / Footer", () => {
   });
 });
 
-describe("useSidebar fuera de provider", () => {
-  it("lanza error al usar el hook sin <Sidebar>", () => {
-    function Boom() {
-      useSidebar();
-      return null;
-    }
-    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
-    expect(() => render(<Boom />)).toThrow(/Sidebar/);
-    spy.mockRestore();
-  });
+it("SidebarToggle fuera de Sidebar lanza un error que lo dice", () => {
+  const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+  expect(() => render(<SidebarToggle />)).toThrow(/SidebarToggle debe usarse dentro de <Sidebar>/);
+  spy.mockRestore();
 });
 
 describe("Sidebar — i18n aria-label", () => {

@@ -379,6 +379,7 @@ versionado [SemVer](https://semver.org/lang/es/).
   `href`: con él, la página en la que estás es un enlace con `aria-current="page"`; sin él, un
   texto, como hasta ahora. Cambia `current` por `active`.
 - **Un `BreadcrumbItem` sin `href` es un `<span>`** y no un `<a>` que no lleva a ningún sitio.
+- **`SidebarItem` se puede pintar en un Server Component** y ya no exige estar dentro de `Sidebar`.
 
 ### Corregido
 
@@ -849,6 +850,11 @@ versionado [SemVer](https://semver.org/lang/es/).
   enlace y gana al de `active`.
 - **Un enlace con las clases de `Navbar`, `Sidebar` o `Breadcrumb` y `aria-current` se ve como la
   página en la que estás**, sin añadir la clase `-active`.
+- **Con la `Sidebar` plegada, un `SidebarItem` con algo más que texto se quedaba sin nombre para un
+  lector de pantalla.** Ahora se oye siempre lo que lleva dentro, también una insignia o un
+  componente tuyo.
+- **El `icon` de `SidebarHeader` desaparecía al plegar si era un `<span>`.** Si escribes la barra en
+  HTML, pon `ig-sidebar-text` en el título de `ig-sidebar-header` para que se esconda.
 
 ### Eliminado
 
