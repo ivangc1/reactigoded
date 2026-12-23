@@ -744,6 +744,13 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Con un `Dialog` abierto, la página de detrás no se desplaza** con la rueda ni con el teclado. Si
   tu `body` lleva `overflow-x: hidden` y tienes algo con `position: sticky`, cámbialo por
   `overflow-x: clip`.
+- **Al cerrar un `Dialog`, el foco vuelve a lo que lo abrió** también si lo abrió una opción de un
+  `Menu`, si cerrarlo lo desmonta (`{abierto && <Dialog open>}`), si se cierran dos a la vez o si al
+  cerrarse uno se abre otro. Antes se perdía.
+- **Un `Menu` no le quita el foco a un campo que se enfoca al montarse**: en «Renombrar», el campo
+  se queda con él.
+- **Un `Dialog` dentro de un `<Suspense>` que vuelve a esperar** ya no se queda abierto sin verse:
+  se cierra y, al llegar los datos, sale otra vez, sin llamar a `onOpenChange` ni a `onClose`.
 
 ### Eliminado
 

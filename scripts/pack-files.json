@@ -75,6 +75,7 @@
     "dist/components/Dialog/DialogTrigger.d.ts",
     "dist/components/Dialog/DialogTrigger.js",
     "dist/components/Dialog/index.d.ts",
+    "dist/components/Dialog/openDialogs.js",
     "dist/components/Divider/Divider.d.ts",
     "dist/components/Divider/Divider.js",
     "dist/components/Divider/index.d.ts",

@@ -23,11 +23,13 @@ import {
   useListNavigation,
   useRole,
   useTypeahead,
+  type OpenChangeReason,
   type Placement,
 } from "@floating-ui/react";
 import { cn } from "@/utils/cn";
 import { DialogElementContext } from "@/components/Dialog/DialogContext";
 import { useControllableState } from "@/hooks/useControllableState";
+import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { useFloatingNode } from "@/components/floating/primitives/useFloatingNode";
 import { useLayerDismiss } from "@/components/floating/primitives/useLayerDismiss";
 import { MenuContext, MenuGroupContext } from "./MenuContext";
@@ -118,7 +120,7 @@ export function Menu({
   const triggerId = `${reactId}-trigger`;
   const menuId = `${reactId}-menu`;
 
-  const { value: open, setValue: setOpen } = useControllableState<boolean>({
+  const { value: open, setValue } = useControllableState<boolean>({
     component: "Menu",
     prop: "open",
     value: openProp,
@@ -140,17 +142,24 @@ export function Menu({
         ? "bottom-end"
         : "bottom-start";
 
+  // Si se cierra porque el foco se va a otro control, no hay que devolverlo. Aún no ha
+  // llegado, y parecería que no lo tiene nadie.
+  const focusLeavesRef = useRef(false);
+  const setOpen = useCallback(
+    (next: boolean, reason?: OpenChangeReason) => {
+      focusLeavesRef.current = reason === "focus-out";
+      setValue(next);
+    },
+    [setValue],
+  );
+
   const enDialogo = useContext(DialogElementContext) !== undefined;
 
   const { refs, context, floatingStyles } = useFloating({
     ...(nodeId !== undefined ? { nodeId } : {}),
     open,
-    // setOpen viene de useControllableState con firma
-    // `(next, options?)` (options es SetValueOptions interno del DS).
-    // FUI espera `(open, event?, reason?)`. Adapter: solo propagamos
-    // el boolean (el Event/reason de FUI no aplica a SetValueOptions).
-    onOpenChange: (next: boolean) => {
-      setOpen(next);
+    onOpenChange: (next, _event, reason) => {
+      setOpen(next, reason);
     },
     placement: fuiPlacement,
     // Con `absolute`, un diálogo recorta lo que cuelga de él.
@@ -158,6 +167,20 @@ export function Menu({
     middleware: [offset(4), flip(), shift({ padding: 4 })],
     whileElementsMounted: autoUpdate,
   });
+
+  // Al cerrarse, el foco que estaba dentro vuelve al botón. FUI lo hace en un
+  // microtask, que es tarde: el `Dialog` que abre una opción ya ha apuntado que no
+  // lo tenía nadie, y a un campo con `autoFocus` se lo quita.
+  const wasOpenRef = useRef(open);
+  useIsoLayoutEffect(() => {
+    const closed = wasOpenRef.current && !open;
+    wasOpenRef.current = open;
+    if (!closed || focusLeavesRef.current || document.activeElement !== document.body) {
+      return;
+    }
+    const boton = refs.domReference.current;
+    if (boton instanceof HTMLElement) boton.focus({ preventScroll: true });
+  }, [open, refs]);
 
   // Refs de items para useListNavigation/useTypeahead. listRef registra
   // los HTMLElement de cada MenuItem (en orden de aparición); labelsRef

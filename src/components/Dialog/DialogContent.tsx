@@ -13,6 +13,7 @@ import { cn } from "@/utils/cn";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { composeRefs } from "@/components/Slot";
 import { DialogElementContext, useDialogContextRequired } from "./DialogContext";
+import { closeDialog, isClosedByBrowser, openDialog } from "./openDialogs";
 
 export type DialogContentSize = "sm" | "md" | "lg" | "xl" | "full";
 export type DialogContentBackdrop =
@@ -44,48 +45,6 @@ export interface DialogContentProps
   /** Estado de carga (aplica `ig-dialog-loading`). */
   loading?: boolean | undefined;
   ref?: Ref<HTMLDialogElement> | undefined;
-}
-
-/** Los diálogos abiertos, de abajo arriba, con el `closedby` que pide cada uno. */
-const openDialogs = new Map<
-  HTMLDialogElement,
-  DialogContentProps["closedby"]
->();
-
-/**
- * Apunta uno recién abierto. Si lleva dentro otros ya abiertos, los pone encima:
- * cuando se abren a la vez, el efecto del de dentro corre antes que el del que lo
- * contiene, y el navegador lo deja debajo, tapado y sin responder.
- */
-function addToTop(
-  dialog: HTMLDialogElement,
-  closedby: DialogContentProps["closedby"],
-): void {
-  const inside = [...openDialogs].filter(([other]) => dialog.contains(other));
-  openDialogs.set(dialog, closedby);
-  for (const [inner, own] of inside) {
-    // Solo así cambia de sitio. Su aviso de cierre no cuenta (ver `onClose`).
-    inner.close();
-    inner.showModal();
-    openDialogs.delete(inner);
-    openDialogs.set(inner, own);
-  }
-}
-
-/**
- * Escape es cosa del de encima: los demás llevan `closedby="none"`. Sin eso,
- * Chromium trata juntos los que se abren sin una pulsación de por medio: un solo
- * Escape los cierra todos o, si el de encima no se deja, cierra el siguiente. No
- * se cancela la tecla porque en el navegador hace más cosas: vacía un campo de
- * búsqueda o cierra un popover nativo.
- */
-function syncClosedBy(): void {
-  const top = [...openDialogs.keys()].at(-1);
-  for (const [dialog, own] of openDialogs) {
-    const closedby = dialog === top ? own : "none";
-    if (closedby) dialog.setAttribute("closedby", closedby);
-    else dialog.removeAttribute("closedby");
-  }
 }
 
 /**
@@ -138,11 +97,19 @@ export function DialogContent({
   // Si se monta ya abierto, el título y el mensaje se apuntan en un layout effect
   // y el `<dialog>` no los lleva hasta el render siguiente: se espera a él.
   const [named, setNamed] = useState(false);
-  useIsoLayoutEffect(() => {
-    setElement(innerRef.current);
-    setNamed(true);
-  }, []);
   const show = open && named;
+  useIsoLayoutEffect(() => {
+    const dialog = innerRef.current;
+    setElement(dialog);
+    setNamed(true);
+    // Al quitarlo sin cerrarlo, el navegador no devuelve el foco. Un `<Suspense>`
+    // que vuelve a esperar no lo quita, lo esconde, y seguiría tapando la página:
+    // se cierra también y, al volver, corre otra vez esto y se abre.
+    return () => {
+      setNamed(false);
+      if (dialog) closeDialog(dialog);
+    };
+  }, []);
 
   // H-02 (RC1 gate review): drag-out parity tracking. Sin este ref,
   // un mousedown dentro del contenido + mouseup sobre el backdrop
@@ -154,12 +121,20 @@ export function DialogContent({
   // target=dialog (no si pointerdown empezó en contenido).
   const pointerdownTargetRef = useRef<EventTarget | null>(null);
 
-  // Sincroniza estado del Provider con el estado nativo del <dialog>.
+  // closeOnEsc=false: `closedby="none"` y, para Safari, que no lo tiene, cancelar
+  // el evento `cancel` que precede al cierre (en `onCancel`).
+  const closedby = closeOnEsc ? rest.closedby : "none";
+
+  // Abrirse va en un efecto y cerrarse en un layout effect, que corre antes: lo que
+  // lo abre (un menú, otro diálogo) se cierra y deja el foco en su sitio, y es ahí
+  // adonde vuelve al cerrarse este.
   useEffect(() => {
     const dialog = innerRef.current;
-    if (!dialog) return;
-    if (show && !dialog.open) dialog.showModal();
-    else if (!show && dialog.open) dialog.close();
+    if (dialog && show) openDialog(dialog, closedby);
+  }, [show, closedby]);
+  useIsoLayoutEffect(() => {
+    const dialog = innerRef.current;
+    if (dialog && !show) closeDialog(dialog);
   }, [show]);
 
   // Si se insiste con Escape, Chromium cierra sin dejar cancelarlo. Si `open`
@@ -172,29 +147,8 @@ export function DialogContent({
     if (!closedByBrowserRef.current) return;
     closedByBrowserRef.current = false;
     const dialog = innerRef.current;
-    if (open && dialog && !dialog.open) dialog.showModal();
+    if (dialog && open) openDialog(dialog, closedby);
   });
-
-  // closeOnEsc=false: `closedby="none"` y, para Safari, que no lo tiene, cancelar
-  // el evento `cancel` que precede al cierre (en `onCancel`).
-  const closedby = closeOnEsc ? rest.closedby : "none";
-  useEffect(() => {
-    const dialog = innerRef.current;
-    if (!dialog) return;
-    if (!show) openDialogs.delete(dialog);
-    // Si ya estaba, conserva su sitio.
-    else if (openDialogs.has(dialog)) openDialogs.set(dialog, closedby);
-    else addToTop(dialog, closedby);
-    syncClosedBy();
-  }, [show, closedby]);
-  useEffect(() => {
-    const dialog = innerRef.current;
-    if (!dialog) return;
-    return () => {
-      openDialogs.delete(dialog);
-      syncClosedBy();
-    };
-  }, []);
 
   const setRefs = useCallback(
     (node: HTMLDialogElement | null) => composeRefs(innerRef, ref)?.(node),
@@ -240,19 +194,20 @@ export function DialogContent({
         if (closeOnEsc) setOpen(false);
       }}
       onClose={(e) => {
+        const dialog = e.currentTarget;
         // React hace subir `onClose` por el árbol, aunque el `close` nativo no
         // burbujee: si se ha cerrado un diálogo que está dentro, no es cosa de
         // este.
-        if (e.target !== e.currentTarget) return;
+        if (e.target !== dialog) return;
         // El aviso llega después del cierre, a veces bastante. Si el diálogo ya
         // está abierto otra vez, habla de algo que ya no es verdad.
-        if (e.currentTarget.open) return;
+        if (dialog.open) return;
+        const closedByBrowser = isClosedByBrowser(dialog);
+        // Nadie ha pedido cerrarlo: lo tiene escondido un `<Suspense>`.
+        if (open && !closedByBrowser) return;
         consumerOnClose?.(e);
         // Si lo ha cerrado el estado, el estado ya lo sabe.
-        if (!open) return;
-        // Lo ha cerrado el navegador (Escape, `close()` a mano, un `<form
-        // method="dialog">`): notifica al provider para que actualice el state
-        // interno o dispare onOpenChange en controlled.
+        if (!closedByBrowser) return;
         closedByBrowserRef.current = true;
         setOpen(false);
         rerender();

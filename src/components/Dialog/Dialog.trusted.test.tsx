@@ -3,7 +3,7 @@
  * Escape y si lo cierra lo decide el navegador, y uno sintético no lo dispara; y
  * happy-dom no calcula cajas ni desplaza nada.
  */
-import { Fragment, StrictMode, useState } from "react";
+import { Fragment, StrictMode, Suspense, use, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { cdp, page, userEvent } from "vitest/browser";
@@ -363,7 +363,7 @@ describe.each(MODOS)("controlado, si el padre no acepta el cierre ($modo)", ({ o
   });
 
   function FichaConCambios({ dentro }: { dentro: boolean }) {
-    const [abierta, setAbierta] = useState(true);
+    const [abierta, setAbierta] = useState(false);
     const [pregunta, setPregunta] = useState(false);
     const aviso = (
       <Cuadro
@@ -388,8 +388,8 @@ describe.each(MODOS)("controlado, si el padre no acepta el cierre ($modo)", ({ o
         <Cuadro
           nombre="Ficha"
           open={abierta}
-          onOpenChange={() => {
-            setPregunta(true);
+          onOpenChange={(open) => {
+            (open ? setAbierta : setPregunta)(true);
           }}
         >
           {dentro && aviso}
@@ -404,6 +404,7 @@ describe.each(MODOS)("controlado, si el padre no acepta el cierre ($modo)", ({ o
     { sitio: "a su lado", dentro: false },
   ])("puede preguntar antes, con la pregunta $sitio", async ({ dentro }) => {
     render(<FichaConCambios dentro={dentro} />, opciones);
+    await pulsar("Abrir Ficha");
     // Varias vueltas: desde la segunda, el navegador cierra sin preguntar.
     for (let i = 0; i < 4; i += 1) {
       await userEvent.keyboard("{Escape}");
@@ -416,6 +417,106 @@ describe.each(MODOS)("controlado, si el padre no acepta el cierre ($modo)", ({ o
     }
     await pulsar("Descartar");
     await esperarAbiertos();
+    // La pregunta se abrió desde la ficha, que ya no está: a lo que abrió la ficha.
+    expect(boton("Abrir Ficha")).toHaveFocus();
+  });
+});
+
+describe.each(MODOS)("al cerrarse, el foco vuelve a lo que lo abrió ($modo)", ({ opciones }) => {
+  it("también si cerrarlo lo desmonta, con otro dentro o sin él", async () => {
+    function Ficha() {
+      const [abierta, setAbierta] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => { setAbierta(true); }}>Editar</button>
+          {abierta && (
+            <Cuadro nombre="Ficha" open onOpenChange={setAbierta}>
+              <Cuadro nombre="Aviso">
+                <button type="button" onClick={() => { setAbierta(false); }}>Salir de todo</button>
+              </Cuadro>
+            </Cuadro>
+          )}
+        </>
+      );
+    }
+    render(<Ficha />, opciones);
+    const cierres = [
+      () => userEvent.keyboard("{Escape}"),
+      () => pulsar("Cerrar Ficha"),
+      async () => {
+        await pulsar("Abrir Aviso");
+        await pulsar("Salir de todo");
+      },
+    ];
+    for (const cerrar of cierres) {
+      await pulsar("Editar");
+      await esperarAbiertos("Ficha");
+      await cerrar();
+      await vi.waitFor(() => {
+        expect(screen.queryByTestId("Ficha")).not.toBeInTheDocument();
+      });
+      expect(boton("Editar")).toHaveFocus();
+    }
+  });
+
+  it("también si al cerrarse uno se abre el siguiente", async () => {
+    function Pasos() {
+      const [paso, setPaso] = useState(0);
+      return (
+        <>
+          <button type="button" onClick={() => { setPaso(1); }}>Empezar</button>
+          {/* El segundo, delante: su efecto corre antes que el del primero. */}
+          <Cuadro nombre="Segundo" open={paso === 2} onOpenChange={() => { setPaso(0); }} />
+          <Cuadro nombre="Primero" open={paso === 1} onOpenChange={() => { setPaso(2); }} />
+        </>
+      );
+    }
+    render(<Pasos />, opciones);
+    await pulsar("Empezar");
+    await pulsar("Cerrar Primero");
+    await esperarAbiertos("Segundo");
+    await pulsar("Cerrar Segundo");
+    await esperarAbiertos();
+    expect(boton("Empezar")).toHaveFocus();
+  });
+
+  it("si un <Suspense> lo esconde, no tapa la página, y al volver sigue abierto", async () => {
+    const onOpenChange = vi.fn();
+    const onClose = vi.fn();
+    let llegar: (nombre: string) => void = () => {};
+    const datos = new Promise<string>((resolve) => { llegar = resolve; });
+    const Datos = () => use(datos);
+    function Ficha() {
+      const [otra, setOtra] = useState(false);
+      return (
+        <>
+          <button type="button">Ayuda</button>
+          <Suspense>
+            <Cuadro nombre="Ficha" onOpenChange={onOpenChange} onClose={onClose}>
+              <button type="button" onClick={() => { setOtra(true); }}>Otra</button>
+              {otra && <Datos />}
+            </Cuadro>
+          </Suspense>
+        </>
+      );
+    }
+    render(<Ficha />, opciones);
+    await pulsar("Abrir Ficha");
+    await pulsar("Otra");
+    await vi.waitFor(() => {
+      expect(screen.getByTestId("Ficha")).not.toBeVisible();
+    });
+    await pulsar("Ayuda");
+    expect(boton("Ayuda")).toHaveFocus();
+    llegar("Ada");
+    await esperarAbiertos("Ficha");
+    expect(screen.getByRole("dialog", { name: "Ficha" })).toHaveTextContent("Ada");
+    expect(onOpenChange.mock.calls).toEqual([[true]]);
+    expect(onClose).not.toHaveBeenCalled();
+    // Escape sigue siendo suyo.
+    await userEvent.keyboard("{Escape}");
+    await esperarAbiertos();
+    expect(boton("Ayuda")).toHaveFocus();
   });
 });
 

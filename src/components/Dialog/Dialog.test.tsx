@@ -326,9 +326,11 @@ describe("DialogContent", () => {
       </Dialog>,
     );
     const boton = screen.getByText("Cerrar el de dentro");
+    const interior = boton.closest("dialog");
+    expect(interior).toHaveAttribute("open");
     await user.click(boton);
     await waitFor(() => {
-      expect(boton.closest("dialog")).not.toHaveAttribute("open");
+      expect(interior).not.toHaveAttribute("open");
     });
     expect(screen.getByTestId("fuera")).toHaveAttribute("open");
     expect(onOpenChange).not.toHaveBeenCalled();

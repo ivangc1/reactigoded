@@ -7,7 +7,13 @@ import { useEffect, useState, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cdp, userEvent } from "vitest/browser";
 import { Button } from "@/components/Button";
-import { Dialog, DialogBody, DialogContent, DialogTrigger } from "@/components/Dialog";
+import {
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogTrigger,
+} from "@/components/Dialog";
 import { contrasteDelTexto, delSistema } from "@/test/colores";
 import {
   Menu,
@@ -327,6 +333,18 @@ describe("Menu: salir con Tab", () => {
     expect(screen.getByRole("button", { name: "No" })).toHaveFocus();
   });
 
+  it.each([
+    ["Tab", false, "Después"],
+    ["Shift+Tab", true, "Antes"],
+  ])("abierto con el ratón, %s va del botón al control de al lado y lo cierra", async (_, shift, destino) => {
+    render(<Entre />);
+    await userEvent.click(boton());
+    await screen.findByRole("menu");
+    await userEvent.tab({ shift });
+    await seCierra();
+    expect(screen.getByRole("button", { name: destino })).toHaveFocus();
+  });
+
   it("Tab lleva al siguiente control y lo cierra", async () => {
     render(<Entre />);
     await abreYBajaHasta("Ana");
@@ -394,6 +412,66 @@ describe("Menu: dentro de un Dialog más pequeño que él", () => {
     expect(elegir).toHaveBeenCalledOnce();
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     expect(screen.getByRole("dialog", { name: "Ficha" })).toBeInTheDocument();
+  });
+});
+
+describe("Menu: al elegir, el foco no se pierde", () => {
+  /** Lo que hace `autoFocus`. */
+  const enfocar = (campo: HTMLInputElement | null) => campo?.focus();
+
+  function Archivo() {
+    const [borrar, setBorrar] = useState(false);
+    const [renombrar, setRenombrar] = useState(false);
+    return (
+      <>
+        {renombrar && <input ref={enfocar} aria-label="Nombre" />}
+        <Menu>
+          <MenuTrigger>Abrir</MenuTrigger>
+          <MenuContent>
+            <MenuItem onClick={() => { setRenombrar(true); }}>Renombrar</MenuItem>
+            <MenuItem onClick={() => { setBorrar(true); }}>Borrar</MenuItem>
+          </MenuContent>
+        </Menu>
+        <Dialog open={borrar} onOpenChange={setBorrar}>
+          <DialogContent aria-label="¿Borrarlo?">
+            <DialogClose />
+          </DialogContent>
+        </Dialog>
+      </>
+    );
+  }
+
+  it.each([
+    ["ratón", async () => {
+      await userEvent.click(boton());
+      await userEvent.click(item("Borrar"));
+    }],
+    ["teclado", async () => {
+      boton().focus();
+      await userEvent.keyboard("{ArrowUp}");
+      await vi.waitFor(() => { expect(item("Borrar")).toHaveFocus(); });
+      await userEvent.keyboard("{Enter}");
+    }],
+  ])("al cerrar el Dialog que ha abierto, vuelve al botón del menú (con %s)", async (_, elegir) => {
+    render(<Archivo />);
+    await elegir();
+    await vi.waitFor(() => {
+      expect(screen.getByRole("button", { name: "Cerrar" })).toHaveFocus();
+    });
+    await userEvent.keyboard("{Escape}");
+    await vi.waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+    expect(boton()).toHaveFocus();
+  });
+
+  it("si monta un campo que se enfoca solo, se lo queda", async () => {
+    render(<Archivo />);
+    await userEvent.click(boton());
+    await userEvent.click(item("Renombrar"));
+    // FUI lo devolvía en un microtask.
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.getByRole("textbox")).toHaveFocus();
   });
 });
 
