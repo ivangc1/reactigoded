@@ -366,6 +366,22 @@ it.each([
   expect(conClases).toBe(esperado);
 });
 
+it("con otra `--ig-text-base`, la altura de línea de cada talla crece lo mismo que su letra", () => {
+  const tallas = [...utilidades.matchAll(/^\.(ig-text-[\w-]+) \{\s*font-size/gm)].map(([, clase = ""]) => clase);
+  render(tallas.map((clase) => <p key={clase} className={clase} data-testid={clase} />));
+  const mide = () =>
+    tallas.map((clase) => {
+      const { fontSize, lineHeight } = estilo(screen.getByTestId(clase));
+      return [clase, parseFloat(lineHeight) / parseFloat(fontSize)] as const;
+    });
+  const antes = mide();
+  document.documentElement.style.setProperty("--ig-text-base", "2rem");
+  const despues = mide();
+  document.documentElement.style.removeProperty("--ig-text-base");
+  expect(tallas.length).toBeGreaterThan(20);
+  expect(despues.filter(([, proporcion], i) => Math.abs(proporcion - antes[i]![1]) > 0.01)).toEqual([]);
+});
+
 it("no hay ninguna regla que el navegador no entienda", () => {
   const vacias: string[] = [];
   const mira = (reglas: CSSRuleList) => {

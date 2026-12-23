@@ -601,6 +601,10 @@ versionado [SemVer](https://semver.org/lang/es/).
   el texto al 200 %.
 - **`Pagination` avisaba en desarrollo con `totalPages={0}`**, que es lo que tiene una lista vacía o
   sin cargar. Ahora solo avisa si `page` o `totalPages` no pueden ser.
+- **Al agrandar la letra con `--ig-text-base`, la altura de línea de `ig-text-xs`… `ig-text-4xl`
+  crece con ella.** Era fija: con la letra a 20 px, las líneas de `ig-text-3xl` se pisaban. Con la
+  de siempre se ven igual, y ahora lo de dentro con otra talla lleva una altura de línea a su
+  medida.
 
 ### Eliminado
 
