@@ -6,11 +6,9 @@ export interface AvatarGroupProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * AvatarGroup — agrupa varios `Avatar` solapados (típico para listar miembros).
+ * Varios `Avatar` en fila, cada uno montado sobre el anterior. Los que no caben se
+ * cuentan en uno más: `<Avatar initials="+5" alt="Cinco más" />`.
  *
- * Coloca avatares directamente como children; el CSS los solapa via offset
- * negativo.
-  *
  * @server-safe
  */
 export function AvatarGroup({

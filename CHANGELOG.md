@@ -722,6 +722,10 @@ versionado [SemVer](https://semver.org/lang/es/).
   `aria-label` ya no se leen los dos: gana `aria-label`.
 - **Con SSR, `Avatar` enseña las iniciales aunque la foto falle antes de hidratar.** Se quedaba el
   icono de imagen rota.
+- **`AvatarGroup` se ve en el orden en que se escribe**, que es en el que lo lee un lector de
+  pantalla: el «+5» del final sale el último. Si dabas la vuelta a la lista para que saliera bien,
+  ya no hace falta.
+- **Un `Tooltip` en cada `Avatar` de un `AvatarGroup` no los descoloca.**
 
 ### Eliminado
 

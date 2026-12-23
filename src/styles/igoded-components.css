@@ -2041,20 +2041,22 @@ ESTADOS:
 .ig-avatar-status-busy { background-color: var(--ig-danger); }
 .ig-avatar-status-away { background-color: var(--ig-warning); }
 
-/* Avatar Group */
+/* Cada avatar tapa un poco al anterior. Todos llevan el mismo margen, y el grupo
+   compensa el del último: así da igual lo que haya entre ellos (un `Tooltip`). */
 .ig-avatar-group {
   display: flex;
-  flex-direction: row-reverse;
-  justify-content: flex-end;
+  padding-inline-end: 0.5rem;
+  isolation: isolate;
 }
 
 :where(.ig-avatar-group) .ig-avatar {
   border: 2px solid var(--ig-bg-surface);
-  margin-inline-start: -0.5rem;
+  margin-inline-end: -0.5rem;
 }
 
-:where(.ig-avatar-group) .ig-avatar:where(:last-child) {
-  margin-inline-start: 0;
+/* El estado queda por encima del avatar siguiente. */
+:where(.ig-avatar-group) .ig-avatar-status {
+  z-index: 1;
 }
 
 

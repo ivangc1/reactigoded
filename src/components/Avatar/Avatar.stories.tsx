@@ -104,10 +104,10 @@ export const Grupo: Story = {
   args: { initials: "X" },
   render: () => (
     <AvatarGroup>
-      <Avatar initials="JD" />
-      <Avatar initials="AB" />
-      <Avatar initials="CD" />
-      <Avatar initials="+5" />
+      <Avatar initials="JD" alt="Jane Doe" status="online" />
+      <Avatar src={demoAvatar} alt="Ana Gil" initials="AG" />
+      <Avatar initials="CD" alt="Carla Díaz" />
+      <Avatar initials="+5" alt="Cinco más" />
     </AvatarGroup>
   ),
 };
