@@ -25,6 +25,12 @@ it("«Siguiente» no se mueve de debajo del puntero al ir pasando páginas", asy
   }
 });
 
+it("en una pantalla de 320 px no se sale: sigue en otra línea", () => {
+  render(<Pagination style={{ width: 300 }} totalPages={20} defaultPage={10} />);
+  const nav = screen.getByRole("navigation");
+  expect(nav.scrollWidth).toBe(nav.clientWidth);
+});
+
 it("cada color lleva encima su texto, también con el de tu marca", () => {
   const variantes = ["brand", "secondary", "success", "warning", "danger", "info"] as const;
   const marca = Object.fromEntries(

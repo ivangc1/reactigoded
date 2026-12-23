@@ -259,6 +259,14 @@ function Pedido({
 
 const VARIANTES = [undefined, "brand", "secondary", "success", "warning", "danger", "info"] as const;
 
+it("las que no caben pasan a la línea siguiente; en vertical van siempre en una columna", () => {
+  const { rerender } = render(<Pedido style={{ width: 160 }} />);
+  const lista = screen.getByRole("tablist");
+  expect(lista.scrollWidth).toBe(lista.clientWidth);
+  rerender(<Pedido orientation="vertical" style={{ height: 40 }} />);
+  expect(new Set(screen.getAllByRole("tab").map((tab) => tab.getBoundingClientRect().x)).size).toBe(1);
+});
+
 describe("la pestaña elegida", () => {
   it.each(["dark", "light"])("se lee en todos sus aspectos, en el tema %s", (tema) => {
     render(

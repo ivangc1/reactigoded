@@ -2296,6 +2296,7 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
 
 .ig-tabs-list {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--ig-tabs-gap);
   border-bottom: 1px solid var(--ig-border-subtle);
 }
@@ -2323,7 +2324,7 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
 }
 
 :where(.ig-tabs-vertical) .ig-tabs-list {
-  flex-direction: column;
+  flex-flow: column;
   border-bottom: none;
   border-inline-end: 1px solid var(--ig-border-subtle);
 }
@@ -2508,12 +2509,14 @@ NOTA: Necesitas JS para abrir/cerrar items (togglear ig-accordion-item-open).
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--ig-space-2);
   width: 100%;
   padding: var(--ig-space-4);
   font-family: var(--ig-font-base);
   font-size: var(--ig-text-sm);
   font-weight: var(--ig-fw-medium);
   line-height: normal;
+  overflow-wrap: anywhere;
   color: var(--ig-text-heading);
   background-color: var(--ig-bg-surface);
   border: none;
@@ -2821,6 +2824,7 @@ VARIANTES DE COLOR (6 colores):
 
 .ig-pagination {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--ig-space-1);
 }

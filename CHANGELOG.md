@@ -590,6 +590,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Tabs defaultValue` espera a su pestaña** si llega más tarde. Antes se quedaba en la primera.
 - **Un `value` con espacios en `Tabs` o `Accordion`** (`"datos personales"`) dejaba el panel sin
   nombre y su botón sin panel, para el lector de pantalla.
+- **`Tabs`, `Pagination` y `Accordion` se salían de una pantalla de 320 px.** Ahora las pestañas y
+  las páginas siguen en otra línea, y una palabra larga no saca la flecha del acordeón. También con
+  el texto al 200 %.
 
 ### Eliminado
 

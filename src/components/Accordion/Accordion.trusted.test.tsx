@@ -190,6 +190,18 @@ describe("Accordion: un acordeón dentro del panel de otro", () => {
   });
 });
 
+it("una palabra que no cabe se parte, sin sacar la flecha", () => {
+  render(
+    <Accordion style={{ width: 200 }}>
+      <AccordionItem value="largo">
+        <AccordionTrigger>Desoxirribonucleotidiltransferasas</AccordionTrigger>
+      </AccordionItem>
+    </Accordion>,
+  );
+  const cabecera = screen.getByRole("button");
+  expect(cabecera.scrollWidth).toBe(cabecera.clientWidth);
+});
+
 it("dentro de otro abierto, lo cerrado se ve cerrado", () => {
   const dentro = (
     <Accordion defaultValue="Abierto">
