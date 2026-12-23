@@ -301,8 +301,10 @@ las secciones que siguen.
   `useRef<HTMLOListElement>` y `useRef<HTMLLIElement>`.
 - **`Slider` solo admite números** en `value`, `defaultValue`, `min` y `max`; `step` admite además
   `"any"`. Si tienes el valor en texto, pásalo por `Number()`.
-- **`className` y `style` de `Slider` van a la caja cuando lleva `showValue`**; antes iban al
-  `<input>` de dentro.
+- **`Slider` va siempre en una caja, y `className` y `style` van a ella**; antes iban al `<input>`.
+  Lo demás, también `ref`, sigue en el `<input>`. Poner o quitar `showValue` ya no lo vuelve a
+  crear: se puede enseñar el número solo mientras se arrastra. **Cambio visual:** ocupa el alto de
+  una línea de texto, y el tirador ya no pisa lo que tenga encima o debajo.
 - **Un `Rating` sin nota no envía nada**; antes enviaba `"0"`. Donde leías `datos.get("nota") ===
   "0"`, ahora es `null`, igual que con un grupo de radios sin marcar.
 - **Los tipos ya no admiten lo que no hacía nada**, y TypeScript te lo dice. Se perdían, o las pisaba

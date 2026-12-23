@@ -58,3 +58,13 @@ it("al volver atrás, enseña el valor que repone el navegador antes de que Reac
   root.unmount();
   servida.remove();
 });
+
+it("la caja mide lo mismo con el número y sin él, y el tirador cabe", () => {
+  const { container, rerender } = render(<Slider aria-label="Volumen" />);
+  const caja = container.firstElementChild!;
+  const { height } = caja.getBoundingClientRect();
+  const tirador = Number.parseFloat(getComputedStyle(caja).getPropertyValue("--ig-slider-thumb-size"));
+  expect(height).toBeGreaterThanOrEqual(tirador);
+  rerender(<Slider aria-label="Volumen" showValue />);
+  expect(caja.getBoundingClientRect().height).toBe(height);
+});

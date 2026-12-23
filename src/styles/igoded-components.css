@@ -3699,6 +3699,9 @@ CUÁNDO USAR:
   display: flex;
   align-items: center;
   gap: var(--ig-space-3);
+  /* El alto del número, esté o no: cabe el tirador, y nada se mueve al enseñarlo. */
+  min-height: 1lh;
+  font-size: var(--ig-text-sm);
 }
 
 :where(.ig-slider-group) .ig-slider {

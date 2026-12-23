@@ -42,8 +42,8 @@ export interface SliderProps
  * ajusta, como en cualquier rango. `showValue` y el lector de pantalla dicen el
  * valor ajustado, que es también el que se envía con el formulario.
  *
- * `className` y `style` van al elemento de fuera, que con `showValue` es la caja
- * que lleva también el número. Lo demás, al `<input>`.
+ * `className` y `style` van a la caja, que con `showValue` lleva también el
+ * número. Lo demás, al `<input>`.
  *
  * @example
  * <Slider
@@ -88,41 +88,37 @@ export function Slider({
   useFormReset(inputRef, readInput);
   const text = formatValue ? formatValue(shown) : String(shown);
 
-  const input = (
-    <input
-      {...rest}
-      ref={setRefs}
-      type="range"
-      className={cn("ig-slider", !showValue && className)}
-      style={showValue ? undefined : style}
-      min={min}
-      max={max}
-      step={step}
-      aria-valuetext={ariaValueText ?? (formatValue && text)}
-      {...(value === undefined ? { defaultValue } : { value })}
-      // Con `value` y sin `onValueChange`, React avisa de que no se podrá mover.
-      onChange={
-        onValueChange || value === undefined
-          ? (event) => {
-              const next = Number(event.target.value);
-              // Si el padre no acepta el valor, React repone el de antes y a
-              // veces lo cuenta como otro cambio.
-              if (next === shown) return;
-              if (value === undefined) setShown(next);
-              onValueChange?.(next);
-            }
-          : undefined
-      }
-    />
-  );
-
-  if (!showValue) return input;
   return (
     <div className={cn("ig-slider-group", className)} style={style}>
-      {input}
-      <span className="ig-slider-value" aria-hidden="true">
-        {text}
-      </span>
+      <input
+        {...rest}
+        ref={setRefs}
+        type="range"
+        className="ig-slider"
+        min={min}
+        max={max}
+        step={step}
+        aria-valuetext={ariaValueText ?? (formatValue && text)}
+        {...(value === undefined ? { defaultValue } : { value })}
+        // Con `value` y sin `onValueChange`, React avisa de que no se podrá mover.
+        onChange={
+          onValueChange || value === undefined
+            ? (event) => {
+                const next = Number(event.target.value);
+                // Si el padre no acepta el valor, React repone el de antes y a
+                // veces lo cuenta como otro cambio.
+                if (next === shown) return;
+                if (value === undefined) setShown(next);
+                onValueChange?.(next);
+              }
+            : undefined
+        }
+      />
+      {showValue && (
+        <span className="ig-slider-value" aria-hidden="true">
+          {text}
+        </span>
+      )}
     </div>
   );
 }
