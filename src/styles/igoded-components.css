@@ -3672,7 +3672,7 @@ CUÁNDO USAR:
 :where(.ig-chip-selected) .ig-chip-close:where(:hover),
 :where(.ig-chip-selected) .ig-chip-close:focus-visible {
   opacity: 1;
-  background-color: var(--ig-black-alpha-10);
+  background-color: color-mix(in srgb, black 10%, transparent);
 }
 
 /* Tamaños */

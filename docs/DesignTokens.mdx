@@ -138,7 +138,7 @@ Las variantes son las que aparecen en `Button`, `Badge`, `Spinner`, `Alert`…
 ## Espaciado
 
 Todos los espaciados son múltiplos de `--ig-space-unit` (por defecto
-`0.25rem` = 4px). Disponibles: `0, 0-5, 1, 1-5, 2, 2-5, 3, 3-5, 4, 5, 6, 7,
+`0.25rem` = 4px). Disponibles: `0-5, 1, 1-5, 2, 2-5, 3, 3-5, 4, 5, 6, 7,
 8, 9, 10, 11, 12, 14, 16, 20, 24, 28, 32, 36, 40`. Visualización completa
 en **Fundamentos/Espaciado**.
 
@@ -164,7 +164,7 @@ en **Fundamentos/Espaciado**.
   `--ig-text-{heading|body|muted|disabled}` y `--ig-border-{subtle|default|strong|control}`. Es lo
   que leen los componentes y lo que usar en tu CSS.
 - **Escalas**: `--ig-neutral-{50..950}`, y los efectos de cada papel: `--ig-glow-{role}` (con `-sm` y
-  `-lg`), `--ig-glass-{role}` y `--ig-gradient-{role}`. Una transparencia se hace con `color-mix()`:
+  `-lg`) y `--ig-gradient-{role}`. Una transparencia se hace con `color-mix()`:
   `color-mix(in srgb, var(--ig-brand) 20%, transparent)`.
 
 `--ig-neutral-*` tira a teal en el tema oscuro y a violeta en el claro, pero no
@@ -192,11 +192,11 @@ sobre ellos, copia el valor a una variable tuya:
 
 | Capa | Familias |
 |---|---|
-| Escalas de color | `--ig-neutral-*`, `--ig-black-alpha-*`, `--ig-white-alpha-*` |
+| Escalas de color | `--ig-neutral-*` |
 | Espaciado y layout | `--ig-space-*`, `--ig-container-*`, `--ig-screen-*`, `--ig-z-*`, `--ig-aspect-*` |
 | Tipografía | `--ig-text-*` (tamaños), `--ig-leading-*`, `--ig-tracking-*`, `--ig-fw-*` |
 | Movimiento | `--ig-anim-*`, `--ig-duration-*`, `--ig-transition-*`, `--ig-ease-*` |
-| Efectos | `--ig-shadow-*`, `--ig-glow-*`, `--ig-glass-*`, `--ig-gradient-*`, `--ig-neuo-*`, `--ig-filter-*`, `--ig-blend-*`, `--ig-clip-*` |
+| Efectos | `--ig-shadow-*`, `--ig-glow-*`, `--ig-glass-*`, `--ig-gradient-*`, `--ig-neuo-*`, `--ig-filter-*`, `--ig-clip-*` |
 | Por componente | `--ig-card-*`, `--ig-input-*`, `--ig-alert-*`… |
 
 ## Tipografía

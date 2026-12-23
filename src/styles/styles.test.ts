@@ -270,6 +270,22 @@ describe("los colores se leen por su papel", () => {
 });
 
 describe("igoded-tokens.css — solo variables, sin selectores globales", () => {
+  it("no hay ninguna que no lea nadie", () => {
+    // Las que son para que las cambies están en la lista de nombres estables.
+    const estables = readFileSync(resolve(__dirname, "../_audit/public-api-names.json"), "utf8");
+    const nombres = [...sinComentarios(tokensCss).matchAll(/(--ig-[\w-]+):/g)].map(([, nombre = ""]) => nombre);
+    const sinUso = nombres.filter(
+      (nombre) => !hojas.includes(`var(${nombre})`) && !hojas.includes(`var(${nombre},`) && !estables.includes(`"${nombre}"`),
+    );
+    expect(sinUso).toEqual([]);
+  });
+
+  it("ni se lee ninguna que no exista", () => {
+    const existen = new Set([...hojas.matchAll(/(--ig-[\w-]+)(?=:| \{)/g)].map(([nombre]) => nombre));
+    const leidas = [...hojas.matchAll(/var\((--ig-[\w-]+)\)/g)].map(([, nombre = ""]) => nombre);
+    expect(leidas.filter((nombre) => !existen.has(nombre))).toEqual([]);
+  });
+
   it("--ig-text-muted en light cumple ratio AA sobre bg-muted", () => {
     expect(tokensCss).toMatch(/--ig-text-muted:\s*#5e5667/);
     expect(tokensCss).not.toMatch(/--ig-text-muted:\s*#7a7288/);

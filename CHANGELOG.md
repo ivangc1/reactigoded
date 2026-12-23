@@ -423,7 +423,7 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`reactigoded/styles/all.css`**, que juntaba `design.css`, `reset.css` y todos los estados, más
   de 800 KB con gzip. Importa las hojas que uses.
 - **Los efectos con el nombre de la paleta**, que estaban repetidos. Usa el del papel:
-  `--ig-glow-brand` por `--ig-glow-vitreus`, y lo mismo con `--ig-glass-*`, `--ig-gradient-*`,
+  `--ig-glow-brand` por `--ig-glow-vitreus`, y lo mismo con `--ig-gradient-*`,
   `--ig-filter-*` y las clases `ig-filter-*`. Salen también las transparencias
   (`--ig-vitreus-alpha-20`), que son `color-mix(in srgb, var(--ig-brand) 20%, transparent)`, y
   `--ig-gradient-vitreus-axis` y los otros dos de dos colores, que son clases
@@ -439,6 +439,12 @@ versionado [SemVer](https://semver.org/lang/es/).
 - Las clases sueltas `ig-space-{x,y}-reverse` e `ig-divide-{x,y}-reverse`, que solo valían para una
   medida (con el orden invertido, `ig-gap-*`), e `ig-contain-intrinsic-auto`, que ningún navegador
   entendía.
+- **Las variables que no leía nadie**, 78 de 488: las de fusión (`--ig-blend-*`), las de contenedor
+  (`--ig-cq-*`, que en `@container` no pueden funcionar), los segundos nombres del espaciado
+  (`--ig-space-md` es `--ig-space-4`), las capas con número (`--ig-z-10`), las transparencias del
+  blanco y del negro, `--ig-glass-brand` y las de los otros colores (la clase `ig-glass-brand`
+  sigue), `--ig-state-*`, `--ig-theme-transition` y las que solo repetían una palabra de CSS
+  (`--ig-ease-in`, `--ig-shadow-none`…). Escribe su valor en tu CSS.
 
 ### Interno
 

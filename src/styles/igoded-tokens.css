@@ -265,34 +265,6 @@ ESPECIFICACIONES TÉCNICAS:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-4. TRANSPARENCIAS
-═══════════════════════════════════════════════════════════════════════════════
-
-Un color con transparencia se hace con `color-mix()`, y sigue al tema:
-
-  background: color-mix(in srgb, var(--ig-brand) 20%, transparent);
-
-Aquí solo están el blanco y el negro, que no cambian con él.
-*/
-
-:root {
-  --ig-black-alpha-10: color-mix(in srgb, black 10%, transparent);
-  --ig-black-alpha-20: color-mix(in srgb, black 20%, transparent);
-  --ig-black-alpha-30: color-mix(in srgb, black 30%, transparent);
-  --ig-black-alpha-50: color-mix(in srgb, black 50%, transparent);
-  --ig-black-alpha-70: color-mix(in srgb, black 70%, transparent);
-  --ig-black-alpha-80: color-mix(in srgb, black 80%, transparent);
-  --ig-white-alpha-10: color-mix(in srgb, white 10%, transparent);
-  --ig-white-alpha-20: color-mix(in srgb, white 20%, transparent);
-  --ig-white-alpha-30: color-mix(in srgb, white 30%, transparent);
-  --ig-white-alpha-50: color-mix(in srgb, white 50%, transparent);
-  --ig-white-alpha-70: color-mix(in srgb, white 70%, transparent);
-  --ig-white-alpha-80: color-mix(in srgb, white 80%, transparent);
-}
-
-
-/*
-═══════════════════════════════════════════════════════════════════════════════
 5. FONDOS
 ═══════════════════════════════════════════════════════════════════════════════
 
@@ -787,8 +759,6 @@ UNIDAD BASE: --ig-space-unit: 0.25rem (4px por defecto)
 Cambiar este valor escala todo el espaciado proporcionalmente.
 
 LA ESCALA (multiplicadores de la unidad base):
-- 0: 0
-- px: 1px (para bordes y ajustes finos)
 - 0.5: 0.5x unidad (2px)
 - 1: 1x unidad (4px)
 - 2: 2x unidad (8px)
@@ -804,7 +774,7 @@ ESCALAR ESPACIADO: Cambia --ig-space-unit y todo escala proporcionalmente.
 CÓMO USAR:
 padding: var(--ig-space-4);
 gap: var(--ig-space-2);
-margin-bottom: var(--ig-space-md);
+margin-bottom: var(--ig-space-6);
 
 CUÁNDO USAR: Siempre que necesites espaciado consistente.
 Usa múltiplos de 4 (space-1, space-2, space-4, space-8) para ritmo visual.
@@ -815,8 +785,6 @@ Usa múltiplos de 4 (space-1, space-2, space-4, space-8) para ritmo visual.
   --ig-space-unit: 0.25rem;
 
   /* Espaciados proporcionales a la unidad base */
-  --ig-space-0: 0;
-  --ig-space-px: 1px;
   --ig-space-0-5: calc(var(--ig-space-unit) * 0.5);
   --ig-space-1: var(--ig-space-unit);
   --ig-space-1-5: calc(var(--ig-space-unit) * 1.5);
@@ -850,16 +818,6 @@ Usa múltiplos de 4 (space-1, space-2, space-4, space-8) para ritmo visual.
   --ig-space-72: calc(var(--ig-space-unit) * 72);
   --ig-space-80: calc(var(--ig-space-unit) * 80);
   --ig-space-96: calc(var(--ig-space-unit) * 96);
-
-  /* Espaciado semántico - alias para usar con nombres descriptivos */
-  --ig-space-2xs: var(--ig-space-0-5);  /* 2px - micro espaciado */
-  --ig-space-xs: var(--ig-space-1);      /* 4px - muy pequeño */
-  --ig-space-sm: var(--ig-space-2);      /* 8px - pequeño */
-  --ig-space-md: var(--ig-space-4);      /* 16px - medio (default) */
-  --ig-space-lg: var(--ig-space-6);      /* 24px - grande */
-  --ig-space-xl: var(--ig-space-8);      /* 32px - extra grande */
-  --ig-space-2xl: var(--ig-space-12);    /* 48px - enorme */
-  --ig-space-3xl: var(--ig-space-16);    /* 64px - máximo */
 }
 
 
@@ -913,7 +871,6 @@ secundario en el claro.
 Las sombras negras puras se ven "sucias", las tintadas se integran mejor.
 
 LA ESCALA:
-- none: sin sombra
 - sm: elevación mínima (inputs, elementos que apenas flotan)
 - base: elevación estándar
 - md: elevación media (cards, botones)
@@ -930,8 +887,6 @@ CÓMO USAR:
 */
 
 :root {
-  --ig-shadow-none: none;
-
   /* Modo oscuro: con el color de la marca */
   --ig-shadow-sm:
     0 1px 2px color-mix(in srgb, var(--ig-brand) 15%, transparent),
@@ -1122,9 +1077,7 @@ CÓMO FUNCIONA: Combina 3 cosas:
 2. Blur del fondo (backdrop-filter: blur)
 3. Borde sutil para definir el límite
 
-VARIANTES DISPONIBLES:
-- dark/light: neutros
-- brand, secondary, success, warning, danger, info: con su tinte
+VARIANTES: dark y light. Con color, las clases: `ig-glass-brand`…
 
 CÓMO USAR:
 .modal {
@@ -1134,7 +1087,7 @@ CÓMO USAR:
   border: 1px solid var(--ig-glass-border);
 }
 
-O usa las clases utilitarias directamente: class="ig-glass"
+O la clase, que ya lleva las tres: class="ig-glass"
 
 CUÁNDO USAR:
 - Modales y overlays sobre contenido visual
@@ -1154,14 +1107,6 @@ CUÁNDO USAR:
 :root,
 [data-theme] {
   --ig-glass-dark: color-mix(in srgb, var(--ig-bg-base) 70%, transparent);
-
-  /* Glass con tinte de cada color */
-  --ig-glass-brand: color-mix(in srgb, var(--ig-brand) 15%, transparent);
-  --ig-glass-secondary: color-mix(in srgb, var(--ig-secondary) 15%, transparent);
-  --ig-glass-success: color-mix(in srgb, var(--ig-success) 15%, transparent);
-  --ig-glass-warning: color-mix(in srgb, var(--ig-warning) 15%, transparent);
-  --ig-glass-danger: color-mix(in srgb, var(--ig-danger) 15%, transparent);
-  --ig-glass-info: color-mix(in srgb, var(--ig-info) 15%, transparent);
 
   /* Glass adaptativo - modo oscuro */
   --ig-glass-bg: var(--ig-glass-dark);
@@ -1201,7 +1146,6 @@ CÓMO FUNCIONA: Combina dos sombras:
 El fondo del elemento debe ser igual al del contenedor.
 
 ESTADOS:
-- flat: elemento al mismo nivel que el fondo
 - raised: elemento que sobresale (el más común)
 - pressed: elemento hundido (para estados activos/presionados)
 
@@ -1220,10 +1164,9 @@ CUÁNDO USAR:
 :root {
   /* Modo oscuro */
   --ig-neuo-bg: #152020;
-  --ig-neuo-shadow-dark: var(--ig-black-alpha-50);
+  --ig-neuo-shadow-dark: color-mix(in srgb, black 50%, transparent);
   --ig-neuo-shadow-light: color-mix(in srgb, #283c3c 50%, transparent);
 
-  --ig-neuo-flat: none;
   --ig-neuo-raised:
     6px 6px 12px var(--ig-neuo-shadow-dark),
     -6px -6px 12px var(--ig-neuo-shadow-light);
@@ -1236,7 +1179,7 @@ CUÁNDO USAR:
   :root {
     --ig-neuo-bg: #e8e0f0;
     --ig-neuo-shadow-dark: color-mix(in srgb, #b4aac8 50%, transparent);
-    --ig-neuo-shadow-light: var(--ig-white-alpha-80);
+    --ig-neuo-shadow-light: color-mix(in srgb, white 80%, transparent);
 
     --ig-neuo-raised:
       6px 6px 12px var(--ig-neuo-shadow-dark),
@@ -1250,7 +1193,7 @@ CUÁNDO USAR:
 [data-theme="light"] {
   --ig-neuo-bg: #e8e0f0;
   --ig-neuo-shadow-dark: color-mix(in srgb, #b4aac8 50%, transparent);
-  --ig-neuo-shadow-light: var(--ig-white-alpha-80);
+  --ig-neuo-shadow-light: color-mix(in srgb, white 80%, transparent);
 
   --ig-neuo-raised:
     6px 6px 12px var(--ig-neuo-shadow-dark),
@@ -1263,7 +1206,7 @@ CUÁNDO USAR:
 @media not print {
   [data-theme="dark"] {
     --ig-neuo-bg: #152020;
-    --ig-neuo-shadow-dark: var(--ig-black-alpha-50);
+    --ig-neuo-shadow-dark: color-mix(in srgb, black 50%, transparent);
     --ig-neuo-shadow-light: color-mix(in srgb, #283c3c 50%, transparent);
 
     --ig-neuo-raised:
@@ -1363,11 +1306,8 @@ DURACIONES:
 - 700-1000: muy lento (animaciones decorativas)
 
 CURVAS (cómo acelera/desacelera):
-- linear: velocidad constante
 - ease: empieza lento, acelera, termina lento (la más natural)
-- ease-in: empieza lento, acelera (algo que "sale")
 - ease-out: empieza rápido, frena (algo que "llega")
-- ease-in-out: combinación de ambos
 
 TRANSICIONES PREARMADAS (ya llevan la propiedad: con otra delante o dentro de
 `animation`, el navegador descarta la declaración entera). Las que son `all`
@@ -1396,23 +1336,15 @@ CÓMO USAR:
   --ig-duration-1000: 1000ms;
 
   /* Curvas de aceleración */
-  --ig-ease-linear: linear;
   --ig-ease: ease;
-  --ig-ease-in: ease-in;
   --ig-ease-out: ease-out;
-  --ig-ease-in-out: ease-in-out;
-  --ig-ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
 
   /* Transiciones prearmadas */
-  --ig-transition-none: none;
   --ig-transition-fast: all 150ms ease;
   --ig-transition-normal: all 300ms ease;
   --ig-transition-slow: all 500ms ease;
   --ig-transition-slower: all 700ms ease;
   --ig-transition-colors: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
-  --ig-transition-opacity: opacity 150ms ease;
-  --ig-transition-shadow: box-shadow 150ms ease;
-  --ig-transition-transform: transform 150ms ease;
 }
 
 
@@ -1424,13 +1356,7 @@ CÓMO USAR:
 QUÉ ES: Variables para controlar qué elemento queda "encima" de cuál.
 Cuanto mayor el número, más arriba en la pila.
 
-ESCALA NUMÉRICA:
-- 0: nivel base
-- 10: elementos ligeramente elevados
-- 20-40: elementos intermedios
-- 50: elementos muy elevados
-
-ESCALA SEMÁNTICA (más fácil de recordar):
+LA ESCALA:
 - dropdown: menús desplegables
 - sticky: headers/footers fijos
 - fixed: elementos fixed normales
@@ -1447,16 +1373,6 @@ CÓMO USAR:
 */
 
 :root {
-  /* Escala numérica */
-  --ig-z-0: 0;
-  --ig-z-10: 10;
-  --ig-z-20: 20;
-  --ig-z-30: 30;
-  --ig-z-40: 40;
-  --ig-z-50: 50;
-  --ig-z-auto: auto;
-
-  /* Escala semántica */
   --ig-z-dropdown: 1000;
   --ig-z-sticky: 1020;
   --ig-z-fixed: 1030;
@@ -1483,11 +1399,8 @@ LOS BREAKPOINTS (igual que Tailwind):
 - xl: 1280px (laptops, desktops)
 - 2xl: 1536px (desktops grandes)
 
-CÓMO USAR EN TU CSS:
-  Usa @media (min-width: 768px) con tus selectores
-
-CÓMO USAR CON CLASES (más adelante en el archivo):
-class="ig-hidden md:ig-block"  ← oculto en móvil, visible desde tablet
+CÓMO USAR: como ancho (`max-width: var(--ig-screen-md)`, o la clase `ig-max-w-screen-md`).
+Una variable no vale en `@media`: ahí va la medida, `@media (min-width: 768px)`.
 
 CUÁNDO USAR:
 - sm: ajustes para móviles grandes
@@ -1503,61 +1416,6 @@ CUÁNDO USAR:
   --ig-screen-lg: 1024px;
   --ig-screen-xl: 1280px;
   --ig-screen-2xl: 1536px;
-}
-
-
-/*
-═══════════════════════════════════════════════════════════════════════════════
-20b. CONTAINER QUERIES
-═══════════════════════════════════════════════════════════════════════════════
-
-QUÉ ES: Responsive design basado en el tamaño del CONTENEDOR, no del viewport.
-Permite crear componentes verdaderamente modulares que se adaptan a donde estén.
-
-DIFERENCIA CON MEDIA QUERIES:
-- Media queries: "si la pantalla es > 768px"
-- Container queries: "si MI contenedor es > 400px"
-
-SOPORTE: Chrome 105+, Firefox 110+, Safari 16+
-
-PASOS PARA USAR:
-1. Marca el contenedor con ig-container (o nombrado)
-2. Usa las clases @sm:, @md:, @lg: en los hijos
-
-TAMAÑOS DE CONTAINER:
-- @xs: 320px (muy pequeño)
-- @sm: 384px (pequeño)
-- @md: 448px (mediano)
-- @lg: 512px (grande)
-- @xl: 576px (extra grande)
-- @2xl: 672px (máximo)
-
-CÓMO USAR:
-<div class="ig-container">
-  <div class="ig-grid ig-grid-cols-1 @md:ig-grid-cols-2 @lg:ig-grid-cols-3">
-    <!-- Cambia columnas según el ancho del contenedor padre -->
-  </div>
-</div>
-
-CONTENEDORES NOMBRADOS (para queries específicas):
-<aside class="ig-@container/sidebar">
-  <div class="@sm:ig-hidden">Se oculta cuando el contenedor > 384px</div>
-</aside>
-
-CUÁNDO USAR:
-- Componentes que se usan en diferentes contextos (sidebar, main, modal)
-- Cards que deben adaptarse a su contenedor
-- Cualquier componente reutilizable
-*/
-
-:root {
-  /* Breakpoints de container queries */
-  --ig-cq-xs: 320px;
-  --ig-cq-sm: 384px;
-  --ig-cq-md: 448px;
-  --ig-cq-lg: 512px;
-  --ig-cq-xl: 576px;
-  --ig-cq-2xl: 672px;
 }
 
 
@@ -1613,8 +1471,6 @@ Evitan que el texto se estire demasiado en pantallas grandes.
 TAMAÑOS:
 - xs a 7xl: de más estrecho a más ancho
 - prose: ancho óptimo para lectura (65 caracteres aprox)
-- full: 100% del contenedor padre
-- screen: 100vw (todo el ancho de la ventana)
 
 CÓMO USAR:
 - var(--ig-container-lg) para contenedores generales
@@ -1636,51 +1492,6 @@ CÓMO USAR:
   --ig-container-6xl: 72rem;   /* 1152px */
   --ig-container-7xl: 80rem;   /* 1280px */
   --ig-container-prose: 65ch;  /* ~65 caracteres, ideal para lectura */
-  --ig-container-full: 100%;
-  --ig-container-screen: 100vw;
-}
-
-
-/*
-═══════════════════════════════════════════════════════════════════════════════
-23. BLEND MODES
-═══════════════════════════════════════════════════════════════════════════════
-
-QUÉ ES: Modos de fusión que controlan cómo un elemento se mezcla con lo de detrás.
-Es como los modos de Photoshop (multiply, screen, overlay, etc).
-
-CATEGORÍAS:
-- Oscurecen (multiply, darken, color-burn): el resultado es más oscuro
-- Aclaran (screen, lighten, color-dodge): el resultado es más claro
-- Contraste (overlay, hard-light, soft-light): aumentan el contraste
-- Diferencia (difference, exclusion): efectos tipo negativo
-- Componente (hue, saturation, color, luminosity): mezclan componentes del color
-
-CÓMO USAR:
-- var(--ig-blend-multiply) para overlays oscuros
-- var(--ig-blend-screen) para efectos de luz
-- var(--ig-blend-overlay) para texturas y contraste
-- var(--ig-blend-soft-light) para efectos sutiles
-- var(--ig-blend-difference) para efectos artísticos
-*/
-
-:root {
-  --ig-blend-normal: normal;
-  --ig-blend-multiply: multiply;
-  --ig-blend-screen: screen;
-  --ig-blend-overlay: overlay;
-  --ig-blend-darken: darken;
-  --ig-blend-lighten: lighten;
-  --ig-blend-color-dodge: color-dodge;
-  --ig-blend-color-burn: color-burn;
-  --ig-blend-hard-light: hard-light;
-  --ig-blend-soft-light: soft-light;
-  --ig-blend-difference: difference;
-  --ig-blend-exclusion: exclusion;
-  --ig-blend-hue: hue;
-  --ig-blend-saturation: saturation;
-  --ig-blend-color: color;
-  --ig-blend-luminosity: luminosity;
 }
 
 
@@ -1725,7 +1536,6 @@ CUÁNDO USAR:
   --ig-filter-loading: opacity(0.3);
 
   /* Filtros estéticos */
-  --ig-filter-none: none;
   --ig-filter-bw: grayscale(100%);
   --ig-filter-muted: saturate(0.5);
   --ig-filter-vintage: sepia(0.3) contrast(1.1);
@@ -1782,8 +1592,6 @@ CÓMO USAR:
 */
 
 :root {
-  --ig-clip-none: none;
-
   /* Formas básicas */
   --ig-clip-circle: circle(50% at 50% 50%);
   --ig-clip-ellipse: ellipse(50% 40% at 50% 50%);
@@ -1820,29 +1628,14 @@ CÓMO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-26. ESTADOS INTERACTIVOS
+26. DESHABILITADO
 ═══════════════════════════════════════════════════════════════════════════════
 
-QUÉ ES: Filtros predefinidos para estados de interacción (hover, active, disabled).
-Son atajos para no tener que escribir los filtros cada vez.
-
-ESTADOS:
-- hover: elemento cuando el ratón está encima (más brillante)
-- active: elemento mientras se hace clic (ligeramente más oscuro)
-- disabled: elemento deshabilitado (gris y transparente)
-- disabled-opacity: cuánto queda de lo deshabilitado que conserva su color, como un
-  botón. Con menos, hay textos que bajan de 3:1
-
-CÓMO USAR:
-- filter: var(--ig-state-hover) para btn:hover
-- filter: var(--ig-state-active) para btn:active
-- filter: var(--ig-state-disabled) para btn:disabled
+Lo que queda de lo deshabilitado que conserva su color, como un botón. Con menos, hay textos
+que bajan de 3:1.
 */
 
 :root {
-  --ig-state-hover: brightness(1.1);
-  --ig-state-active: brightness(0.95);
-  --ig-state-disabled: var(--ig-filter-disabled);
   --ig-disabled-opacity: 65%;
 }
 
@@ -2185,7 +1978,6 @@ Ejemplo: --ig-alert-padding o --ig-tooltip-bg.
 
   /* === SLIDER === */
   --ig-slider-track: var(--ig-neutral-500);
-  --ig-slider-fill: var(--ig-secondary);
   --ig-slider-thumb-bg: var(--ig-secondary);
 
   /* === CHIP === */
@@ -2197,12 +1989,10 @@ Ejemplo: --ig-alert-padding o --ig-tooltip-bg.
   --ig-sidebar-bg: var(--ig-bg-base);
   --ig-sidebar-border: var(--ig-border-subtle);
   --ig-sidebar-item-hover: var(--ig-bg-elevated);
-  --ig-sidebar-item-active: var(--ig-secondary);
 
   /* === NAVBAR === */
   --ig-navbar-bg: var(--ig-bg-base);
   --ig-navbar-border: var(--ig-border-subtle);
-  --ig-navbar-shadow: var(--ig-shadow-sm);
 
   /* === MENU === */
   --ig-menu-bg: var(--ig-bg-elevated);
@@ -2478,33 +2268,6 @@ CÓMO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-N. TRANSICIÓN DE TEMA
-═══════════════════════════════════════════════════════════════════════════════
-
-QUÉ ES: token compartido para suavizar el cambio entre dark/light cuando un
-consumer alterna `data-theme`. Los componentes pueden engancharlo:
-
-  .ig-card { transition: var(--ig-theme-transition), <otras transiciones>; }
-
-Si el usuario tiene `prefers-reduced-motion: reduce` activado, el token cae a
-`none` para respetar la preferencia y el cambio es instantáneo.
-*/
-:root {
-  --ig-theme-transition: background-color 200ms ease,
-    color 200ms ease,
-    border-color 200ms ease,
-    box-shadow 200ms ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --ig-theme-transition: none;
-  }
-}
-
-
-/*
-═══════════════════════════════════════════════════════════════════════════════
 O. MÁS CONTRASTE (prefers-contrast: more)
 ═══════════════════════════════════════════════════════════════════════════════
 
@@ -2591,8 +2354,5 @@ REFERENCIA: WCAG 2.2 + CSS Color Adjustment Module Level 1.
     --ig-text-on-laurus: Canvas;
     --ig-text-on-rutilus: Canvas;
     --ig-text-on-malum: Canvas;
-
-    /* Sin transiciones — el SO renderiza la paleta forzada. */
-    --ig-theme-transition: none;
   }
 }
