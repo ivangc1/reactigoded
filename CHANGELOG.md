@@ -838,6 +838,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   un lector de pantalla no los anunciaba. Los que ya había pasan al diálogo y vuelven a la página al
   cerrarlo, sin perder el foco ni empezar de nuevo su cuenta atrás. Si le das un `container`, se
   quedan en él.
+- **Con `asChild`, un enlace o un campo ya no recibe el `type="button"` del componente.** En un
+  enlace no era HTML válido, y `<MenuTrigger asChild><input /></MenuTrigger>` convertía el campo en
+  un botón. Un `<button>` lo sigue recibiendo, para no enviar el formulario.
 
 ### Eliminado
 
