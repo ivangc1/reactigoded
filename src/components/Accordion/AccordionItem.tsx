@@ -2,14 +2,13 @@
 
 import { useMemo, type HTMLAttributes, type Ref } from "react";
 import { cn } from "@/utils/cn";
-import {
-  AccordionItemContext,
-  useAccordion,
-} from "./AccordionContext";
+import { AccordionItemContext, useAccordion } from "./AccordionContext";
 
 export interface AccordionItemProps extends HTMLAttributes<HTMLDivElement> {
   /** Identificador único del item dentro del Accordion. */
   value: string;
+  /** No se puede abrir ni cerrar: su botón se ve apagado y no recibe el foco. */
+  disabled?: boolean | undefined;
   ref?: Ref<HTMLDivElement> | undefined;
 }
 
@@ -19,6 +18,7 @@ export interface AccordionItemProps extends HTMLAttributes<HTMLDivElement> {
  */
 export function AccordionItem({
   value,
+  disabled = false,
   className,
   children,
   ref,
@@ -31,11 +31,12 @@ export function AccordionItem({
     () => ({
       value,
       open,
+      disabled,
       toggle: () => { toggle(value); },
       triggerId: `${baseId}-${value}-trigger`,
       contentId: `${baseId}-${value}-content`,
     }),
-    [value, open, toggle, baseId],
+    [value, open, disabled, toggle, baseId],
   );
 
   return (

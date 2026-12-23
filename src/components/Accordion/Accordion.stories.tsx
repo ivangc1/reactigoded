@@ -116,8 +116,8 @@ export const ConDisabled: Story = {
         <AccordionTrigger>Disponible</AccordionTrigger>
         <AccordionContent>Este item está activo.</AccordionContent>
       </AccordionItem>
-      <AccordionItem value="b">
-        <AccordionTrigger disabled>No disponible</AccordionTrigger>
+      <AccordionItem value="b" disabled>
+        <AccordionTrigger>No disponible</AccordionTrigger>
         <AccordionContent>No se llega aquí.</AccordionContent>
       </AccordionItem>
       <AccordionItem value="c">

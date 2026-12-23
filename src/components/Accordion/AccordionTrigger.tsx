@@ -38,7 +38,7 @@ export function AccordionTrigger({
   className,
   children,
   icon = "▼",
-  disabled,
+  disabled: disabledProp,
   "aria-disabled": ariaDisabled,
   onClick,
   onKeyDown,
@@ -46,8 +46,9 @@ export function AccordionTrigger({
   ...rest
 }: AccordionTriggerProps) {
   const { collapsible, headingLevel } = useAccordion();
-  const { open, toggle, triggerId, contentId } = useAccordionItem();
+  const { open, disabled: itemDisabled, toggle, triggerId, contentId } = useAccordionItem();
   const locked = open && !collapsible;
+  const disabled = disabledProp || itemDisabled;
   const isDisabled = disabled || ariaDisabled === true || ariaDisabled === "true";
   const internalRef = useRef<HTMLButtonElement | null>(null);
 

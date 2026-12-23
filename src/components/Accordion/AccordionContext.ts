@@ -40,6 +40,8 @@ export interface AccordionItemContextValue {
   value: string;
   /** Si el item está abierto. */
   open: boolean;
+  /** Si no se puede abrir ni cerrar. */
+  disabled: boolean;
   /** Alterna el item. */
   toggle: () => void;
   /** Id del botón. */

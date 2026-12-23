@@ -42,6 +42,7 @@ versionado [SemVer](https://semver.org/lang/es/).
   un `Input`, el desplegable mide lo que su texto y como mucho la mitad del grupo.
 - **`AccordionContent` respeta tu `role`**: con más de unos seis paneles que puedan estar abiertos a
   la vez, pasa `role="group"` para no llenar la página de regiones.
+- **`AccordionItem disabled`**: la sección no se puede abrir ni cerrar, y las flechas la saltan.
 
 ### Cambiado
 

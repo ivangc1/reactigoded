@@ -168,7 +168,7 @@ describe("Accordion", () => {
     expect(screen.getByRole("button", { name: "Alpha" })).toHaveFocus();
   });
 
-  it("los disabled se saltan en la navegación por teclado", async () => {
+  it("con disabled, en el item o en su botón, no se abre y se salta con las flechas", async () => {
     const user = userEvent.setup();
     render(
       <Accordion defaultValue="a">
@@ -176,19 +176,29 @@ describe("Accordion", () => {
           <AccordionTrigger>A</AccordionTrigger>
           <AccordionContent>PA</AccordionContent>
         </AccordionItem>
-        <AccordionItem value="b">
-          <AccordionTrigger disabled>B</AccordionTrigger>
+        <AccordionItem value="b" disabled>
+          <AccordionTrigger>B</AccordionTrigger>
           <AccordionContent>PB</AccordionContent>
         </AccordionItem>
         <AccordionItem value="c">
-          <AccordionTrigger>C</AccordionTrigger>
+          <AccordionTrigger disabled>C</AccordionTrigger>
           <AccordionContent>PC</AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="d">
+          <AccordionTrigger>D</AccordionTrigger>
+          <AccordionContent>PD</AccordionContent>
         </AccordionItem>
       </Accordion>,
     );
-    screen.getByRole("button", { name: "A" }).focus();
+    const boton = (name: string) => screen.getByRole("button", { name });
+    for (const name of ["B", "C"]) {
+      expect(boton(name)).toBeDisabled();
+      await user.click(boton(name));
+      expect(boton(name)).toHaveAttribute("aria-expanded", "false");
+    }
+    boton("A").focus();
     await user.keyboard("{ArrowDown}");
-    expect(screen.getByRole("button", { name: "C" })).toHaveFocus();
+    expect(boton("D")).toHaveFocus();
   });
 
   it("keepMounted deja el panel en el DOM cuando está cerrado", () => {
