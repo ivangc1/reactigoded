@@ -4,25 +4,28 @@ import { createContext, useContext, type ReactNode } from "react";
 import type { ToastVariant } from "./Toast";
 
 export interface ToastOptions {
-  /** Título del toast. */
+  /** El título. */
   title?: ReactNode | undefined;
-  /** Mensaje secundario. */
+  /** El mensaje, debajo del título. */
   message?: ReactNode | undefined;
-  /** Variant semántico. Por defecto `"neutral"`. */
+  /** Color. `neutral` por defecto: ninguno. */
   variant?: ToastVariant | undefined;
   /**
-   * Tiempo en ms hasta auto-dismiss. `0` desactiva el auto-dismiss (queda
-   * hasta que se cierre manualmente). Por defecto `5000`. No corre mientras
-   * el puntero está sobre un toast o el foco está dentro.
+   * Cuánto dura, en ms. Con `0` o `Infinity`, hasta que se cierre. Por defecto, el
+   * `defaultDuration` de `ToastProvider`. No corre mientras el puntero está sobre
+   * un toast o el foco está dentro.
+   *
+   * Si el toast lleva un botón, pon `0`: con teclado o lector de pantalla se tarda
+   * en llegar a él.
    */
   duration?: number | undefined;
-  /** Override del icono del toast. `false` lo oculta. */
-  icon?: ReactNode | false | undefined;
-  /** Si el toast muestra botón "×". Por defecto `true`. */
+  /** El icono. Cada color trae el suyo: `false` lo quita y un nodo lo cambia. */
+  icon?: ReactNode | undefined;
+  /** Pinta la ×. `true` por defecto. */
   dismissible?: boolean | undefined;
   /**
-   * Callback al cerrar (manual, auto o por `maxToasts`). Corre con el toast ya
-   * fuera de la cola, así que puede lanzar otro.
+   * Se ha cerrado: con la ×, por tiempo, por `maxToasts` o con `dismiss()`. Ya está
+   * fuera de la cola, así que desde aquí puedes lanzar otro.
    */
   onDismiss?: (() => void) | undefined;
 }

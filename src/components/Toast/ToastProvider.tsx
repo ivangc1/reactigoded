@@ -93,9 +93,10 @@ interface ToastTimerProps {
 }
 
 // Cierra su toast a los `duration` ms, sin contar el tiempo en pausa. Se queda
-// con la duración que había al lanzarlo; `0` o menos no lo cierra nunca.
+// con la duración que había al lanzarlo; `0` o menos no lo cierra nunca. Desde
+// 2³¹ ms (24 días) tampoco: `setTimeout` no llega y saltaría al momento.
 function ToastTimer({ id, duration, paused, dismiss }: ToastTimerProps) {
-  const remainingRef = useRef(duration > 0 ? duration : Infinity);
+  const remainingRef = useRef(duration > 0 && duration < 2 ** 31 ? duration : Infinity);
   useEffect(() => {
     if (paused || remainingRef.current === Infinity) return;
     const start = performance.now();
@@ -203,9 +204,8 @@ export function ToastProvider({
 
       seqRef.current += 1;
       const id = `${idPrefix}-${String(seqRef.current)}`;
-      const entry: ToastEntry = { id, ...options };
-
-      const next = [...toastsRef.current, entry];
+      // El `id` detrás: `options` puede ser un objeto de la app con el suyo.
+      const next: ToastEntry[] = [...toastsRef.current, { ...options, id }];
       const dropped = next.splice(0, next.length - (maxToasts ?? Infinity));
       toastsRef.current = next;
       setToasts(next);

@@ -145,16 +145,42 @@ describe("ToastProvider — cola y portal", () => {
     expect(screen.queryByText("Tic")).not.toBeInTheDocument();
   });
 
-  it("duration=0 desactiva el auto-dismiss", () => {
+  it.each([0, Infinity, 30 * 24 * 3600 * 1000])("con `duration: %s` no se cierra solo", (duration) => {
     vi.useFakeTimers();
     render(
       <ToastProvider defaultDuration={1000}>
-        <ToastTrigger options={{ title: "Persistente", duration: 0 }} />
+        <ToastTrigger options={{ title: "Persistente", duration }} />
       </ToastProvider>,
     );
     fireEvent.click(screen.getByRole("button", { name: /lanzar/i }));
     act(() => { vi.advanceTimersByTime(10000); });
     expect(screen.getByText("Persistente")).toBeInTheDocument();
+  });
+
+  it("devuelve el id del toast, aunque el objeto traiga el suyo", () => {
+    const pedido = { id: "7", title: "Listo", duration: 0 };
+    function Pedidos() {
+      const { toast, dismiss } = useToast();
+      const ids = useRef<string[]>([]);
+      return (
+        <>
+          <button onClick={() => { ids.current.push(toast(pedido)); }}>lanzar</button>
+          <button onClick={() => { dismiss(ids.current.shift()!); }}>cerrar el primero</button>
+        </>
+      );
+    }
+    render(
+      <ToastProvider>
+        <Pedidos />
+      </ToastProvider>,
+    );
+    const pulsar = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+    pulsar("lanzar");
+    pulsar("lanzar");
+    pulsar("cerrar el primero");
+    expect(screen.getAllByText("Listo")).toHaveLength(1);
+    pulsar("cerrar el primero");
+    expect(screen.queryByText("Listo")).not.toBeInTheDocument();
   });
 
   it("click en × cierra y dispara onDismiss", () => {

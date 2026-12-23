@@ -628,6 +628,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Con muchos toasts a la vez, se llega a todos.** Los que no cabían quedaban fuera de la ventana,
   también al llegar con el teclado. Ahora la cola se desplaza y deja a la vista el último que entra,
   salvo que el puntero o el foco estén en otro.
+- **`toast()` con un objeto que ya trae `id`** devolvía un id con el que `dismiss()` no cerraba
+  nada.
+- **Un `duration` de más de 24 días** cerraba el toast al instante. Ahora no se cierra solo.
 
 ### Eliminado
 
