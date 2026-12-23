@@ -1,34 +1,15 @@
-/*
-═══════════════════════════════════════════════════════════════════════════════
-STORYBOOK ONLY — clases helper para layouts de stories
-═══════════════════════════════════════════════════════════════════════════════
+/* Clases para colocar los ejemplos (`ig-story-*`) y las páginas de docs/ (`ig-foundation-*`).
+   Solo se cargan en Storybook: no se publican. */
 
-Este CSS NO se publica al paquete (solo se carga en Storybook). Sustituye los
-inline styles inconsistentes que tenían las stories (`gap: 8`, `gap: 12`,
-`gap: 16`, `maxWidth: 320/360/...`) por clases reusables que respetan los
-tokens del DS.
-
-NOMENCLATURA: prefijo `ig-story-*` (no choca con clases publicadas `ig-*`).
-
-USO:
-  <div className="ig-story-stack ig-story-stack--sm">…</div>
-  <div className="ig-story-row">…</div>
-  <div className="ig-story-grid ig-story-grid--cols-3">…</div>
-  <div className="ig-story-frame">…</div>
-*/
-
-/* Canvas wrapper — aplicado por el decorator de preview.tsx a toda story
-   que no use parameters.layout = "fullscreen". Da fondo --ig-bg-base y
-   padding para que la story se distinga del chrome de Storybook en LIGHT. */
+/* La caja de cada ejemplo, que pone preview.tsx. */
 .ig-story-canvas {
-  background: var(--ig-bg-base);
   color: var(--ig-text-body);
   min-height: calc(100vh - 2rem);
   padding: var(--ig-space-6);
   border-radius: var(--ig-rounded-md);
 }
 
-/* Stack vertical (grid-rows) — para listas de variantes/tamaños/estados. */
+/* Una columna. */
 .ig-story-stack {
   display: grid;
   gap: var(--ig-space-4);
@@ -40,7 +21,7 @@ USO:
 .ig-story-stack--xl  { max-width: 48rem; }
 .ig-story-stack--full { max-width: none; }
 
-/* Fila horizontal — para galerías de variantes en un mismo eje. */
+/* Una fila. */
 .ig-story-row {
   display: flex;
   flex-wrap: wrap;
@@ -53,7 +34,7 @@ USO:
 .ig-story-row--gap-sm { gap: var(--ig-space-2); }
 .ig-story-row--gap-lg { gap: var(--ig-space-6); }
 
-/* Grid genérico para demos de tarjetas/tiles. */
+/* Una rejilla de tarjetas. */
 .ig-story-grid {
   display: grid;
   gap: var(--ig-space-4);
@@ -63,8 +44,7 @@ USO:
 .ig-story-grid--cols-2 { grid-template-columns: repeat(2, 1fr); }
 .ig-story-grid--cols-3 { grid-template-columns: repeat(3, 1fr); }
 
-/* Marco con borde y padding generoso — útil para Tooltip, Popover… que
-   necesitan espacio alrededor para que el flotante quepa. */
+/* Con hueco alrededor, para lo que se abre al lado (`Tooltip`, `Menu`). */
 .ig-story-frame {
   display: grid;
   place-items: center;
@@ -77,15 +57,14 @@ USO:
 
 .ig-story-frame--lg { padding: var(--ig-space-16); min-height: 20rem; }
 
-/* Formulario de demo — ancho cómodo para inputs/selects/textareas. */
+/* Un formulario. */
 .ig-story-form {
   display: grid;
   gap: var(--ig-space-3);
   max-width: 24rem;
 }
 
-/* Layout fullscreen interno para Sidebar / Navbar demos (cuando la story usa
-   `parameters.layout = "fullscreen"`). */
+/* Una página con su barra lateral, en ejemplos con `layout: "fullscreen"`. */
 .ig-story-shell {
   display: flex;
   height: 100vh;
@@ -99,7 +78,7 @@ USO:
   align-content: start;
 }
 
-/* Etiqueta sutil sobre un grupo de demos (para anotar la variante). */
+/* El rótulo de un grupo de ejemplos. */
 .ig-story-label {
   font-size: var(--ig-text-xs);
   font-weight: var(--ig-fw-semibold);
@@ -108,8 +87,7 @@ USO:
   color: var(--ig-text-muted);
 }
 
-/* Card / Avatar / Spinner — anchos típicos para previews en stories.
-   Se aplican al propio componente con `className="ig-story-card-md"`. */
+/* Anchos de tarjeta, en el propio componente. */
 .ig-story-card-sm { max-width: 16rem; }
 .ig-story-card-md { max-width: 20rem; }
 .ig-story-card-lg { max-width: 24rem; }
@@ -125,13 +103,7 @@ USO:
 .ig-story-min-h-md { min-height: 16rem; }
 .ig-story-min-h-lg { min-height: 20rem; }
 
-/*
-═══════════════════════════════════════════════════════════════════════════════
-FOUNDATIONS (MDX docs)
-═══════════════════════════════════════════════════════════════════════════════
-*/
-
-/* Token swatch / sample card en docs. */
+/* Las páginas de docs/. Una rejilla de muestras. */
 .ig-foundation-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
@@ -163,7 +135,7 @@ FOUNDATIONS (MDX docs)
   padding: var(--ig-space-2) var(--ig-space-3);
 }
 
-/* Filas para tokens monospace tipo `--ig-space-4 = 16px ███`. */
+/* Una variable, su medida y una barra de ese tamaño. */
 .ig-foundation-token-row {
   display: flex;
   align-items: center;
@@ -187,7 +159,7 @@ FOUNDATIONS (MDX docs)
   border-radius: 2px;
 }
 
-/* Bloque de prueba contraste texto+fondo. */
+/* Un texto sobre un fondo, con su contraste. */
 .ig-foundation-contrast {
   border: 1px solid var(--ig-border-subtle);
   border-radius: var(--ig-rounded-md);
@@ -221,7 +193,7 @@ FOUNDATIONS (MDX docs)
   color: var(--ig-text-muted);
 }
 
-/* Bloques de tipografía en DesignTokens.mdx. */
+/* Muestras de letra. */
 .ig-foundation-typo {
   margin: var(--ig-space-6) 0;
   display: grid;

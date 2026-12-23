@@ -747,6 +747,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   instalado también con `Node16` y desde CommonJS (`import type`, `import … = require()` y el
   atributo `resolution-mode`), y después lo carga con `require()` en Node. Antes esas filas se
   habían mirado una vez, a mano.
+- La web de documentación dice su nombre también a los buscadores (en el HTML ponía «storybook -
+  Storybook»), el botón de fondo ofrece los del sistema, y una página abierta con el tema claro en
+  la dirección sale en claro.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 
