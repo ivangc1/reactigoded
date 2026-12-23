@@ -1,48 +1,61 @@
 import type { HTMLAttributes, ReactNode, Ref } from "react";
+import type { AvatarSize } from "@/components/Avatar";
 import { cn } from "@/utils/cn";
 
-export type SkeletonVariant =
+export type SkeletonShape =
   | "text"
   | "title"
   | "avatar"
-  | "avatar-lg"
   | "card"
   | "image"
   | "button";
 
-export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {
-  /**
-   * Forma del placeholder. `text` (default) es una línea de texto, `title` una
-   * más alta, `avatar`/`avatar-lg` círculos, `card`/`image` rectángulos
-   * grandes y `button` un placeholder de botón.
-   */
-  variant?: SkeletonVariant | undefined;
+interface SkeletonBase
+  extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "role"> {
   ref?: Ref<HTMLDivElement> | undefined;
 }
 
+interface SkeletonAvatar extends SkeletonBase {
+  shape: "avatar";
+  /** El del `Avatar` que va a salir en su sitio. Por defecto, `"md"`. */
+  size?: AvatarSize | undefined;
+}
+
+interface SkeletonBlock extends SkeletonBase {
+  /**
+   * Lo que va a salir en su sitio: `text`, una línea (por defecto); `title`, una
+   * más alta y corta; `avatar`, un círculo; `card` e `image`, un bloque grande,
+   * e `image` en 16:9; `button`, un botón.
+   */
+  shape?: Exclude<SkeletonShape, "avatar"> | undefined;
+  size?: undefined;
+}
+
+export type SkeletonProps = SkeletonAvatar | SkeletonBlock;
+
 /**
- * Skeleton — placeholder animado **decorativo** mientras se carga
- * contenido. NO anuncia carga al lector de pantalla por sí solo:
- * `role="presentation"` + `aria-hidden="true"`.
+ * Skeleton — el hueco de algo que está cargando. Es solo un dibujo: para que un
+ * lector de pantalla se entere, mete el grupo en un `SkeletonContainer`, que
+ * avisa una vez de todos.
  *
- * Para que se anuncie la carga, mete el grupo en un `SkeletonContainer`: avisa
- * una vez, no una por cada `Skeleton`.
- *
- * Cualquier tamaño extra puede pasarse por `style` (`width`, `height`).
+ * Los huecos entre uno y otro los pone la caja en la que van, como los de lo que
+ * va a salir. Para otras medidas, `style`.
  *
  * @example
- * <SkeletonContainer aria-label="Cargando perfil">
- *   <Skeleton variant="avatar" />
- *   <Skeleton variant="title" />
- *   <Skeleton variant="text" />
+ * <SkeletonContainer aria-label="Cargando el perfil">
+ *   <div className="ig-flex ig-flex-col ig-gap-2">
+ *     <Skeleton shape="avatar" size="lg" />
+ *     <Skeleton shape="title" />
+ *     <Skeleton />
+ *     <Skeleton style={{ width: "80%" }} />
+ *   </div>
  * </SkeletonContainer>
  *
- * <Skeleton variant="card" style={{ height: 200 }} />
-  *
  * @server-safe
  */
 export function Skeleton({
-  variant = "text",
+  shape = "text",
+  size = "md",
   className,
   ref,
   ...rest
@@ -53,7 +66,12 @@ export function Skeleton({
       ref={ref}
       role="presentation"
       aria-hidden="true"
-      className={cn("ig-skeleton", `ig-skeleton-${variant}`, className)}
+      className={cn(
+        "ig-skeleton",
+        `ig-skeleton-${shape}`,
+        size !== "md" && `ig-skeleton-avatar-${size}`,
+        className,
+      )}
     />
   );
 }
@@ -73,8 +91,7 @@ export interface SkeletonContainerProps
  *
  * @example
  * <SkeletonContainer aria-label="Cargando los pedidos">
- *   <Skeleton variant="title" />
- *   <Skeleton variant="text" />
+ *   {pedidos.map((n) => <Skeleton key={n} shape="card" />)}
  * </SkeletonContainer>
  */
 export function SkeletonContainer({

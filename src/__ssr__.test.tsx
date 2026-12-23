@@ -312,7 +312,7 @@ const cases: SsrCase[] = [
   },
   {
     name: "Skeleton",
-    jsx: () => <Skeleton aria-label="loading" />,
+    jsx: () => <Skeleton />,
     expects: "ig-skeleton",
   },
   {

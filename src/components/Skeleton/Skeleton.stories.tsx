@@ -9,17 +9,22 @@ const meta = {
     docs: {
       description: {
         component:
-          "Placeholder animado mientras carga contenido. 7 formas predefinidas. Extiende dimensiones con `style`.",
+          "El hueco de algo que está cargando, con la forma de lo que va a salir en su sitio. Los huecos entre uno y otro los pone la caja en la que van; para otras medidas, `style`.",
       },
     },
   },
   argTypes: {
-    variant: {
+    shape: {
       control: "select",
-      options: ["text", "title", "avatar", "avatar-lg", "card", "image", "button"],
+      options: ["text", "title", "avatar", "card", "image", "button"],
+    },
+    size: {
+      description: "Con `shape=\"avatar\"`, el del `Avatar` que va a salir en su sitio.",
+      control: "select",
+      options: [undefined, "xs", "sm", "md", "lg", "xl", "2xl"],
     },
   },
-  args: { variant: "text" },
+  args: { shape: "text" },
 } satisfies Meta<typeof Skeleton>;
 
 export default meta;
@@ -27,28 +32,41 @@ type Story = StoryObj<typeof meta>;
 
 export const PorDefecto: Story = {};
 
-export const Variantes: Story = {
+export const Formas: Story = {
   render: () => (
     <div className="ig-story-stack ig-story-stack--md">
-      <Skeleton variant="title" />
-      <Skeleton variant="text" />
-      <Skeleton variant="text" style={{ width: "80%" }} />
-      <Skeleton variant="text" style={{ width: "60%" }} />
+      <Skeleton shape="title" />
+      <Skeleton />
+      <Skeleton style={{ width: "80%" }} />
+      <Skeleton style={{ width: "60%" }} />
       <div className="ig-story-row">
-        <Skeleton variant="avatar" />
-        <div style={{ flex: 1 }}>
-          <Skeleton variant="text" />
-          <Skeleton variant="text" style={{ width: "70%", marginTop: 6 }} />
+        <Skeleton shape="avatar" />
+        <div className="ig-flex ig-flex-col ig-gap-2 ig-flex-1">
+          <Skeleton />
+          <Skeleton style={{ width: "70%" }} />
         </div>
       </div>
-      <Skeleton variant="image" style={{ height: 140 }} />
-      <Skeleton variant="button" />
+      <Skeleton shape="image" style={{ height: 140 }} />
+      <Skeleton shape="button" />
+    </div>
+  ),
+};
+
+export const Sizes: Story = {
+  render: () => (
+    <div className="ig-story-row">
+      <Skeleton shape="avatar" size="xs" />
+      <Skeleton shape="avatar" size="sm" />
+      <Skeleton shape="avatar" />
+      <Skeleton shape="avatar" size="lg" />
+      <Skeleton shape="avatar" size="xl" />
+      <Skeleton shape="avatar" size="2xl" />
     </div>
   ),
 };
 
 export const Card: Story = {
-  args: { variant: "card", style: { width: 280, height: 180 } },
+  args: { shape: "card", style: { width: 280, height: 180 } },
 };
 
 export const ConContainer: Story = {
@@ -64,14 +82,14 @@ export const ConContainer: Story = {
     <SkeletonContainer aria-label="Cargando perfil de usuario">
       <div className="ig-story-stack ig-story-stack--md">
         <div className="ig-story-row">
-          <Skeleton variant="avatar" />
-          <div style={{ flex: 1 }}>
-            <Skeleton variant="title" />
-            <Skeleton variant="text" style={{ width: "60%", marginTop: 6 }} />
+          <Skeleton shape="avatar" />
+          <div className="ig-flex ig-flex-col ig-gap-2 ig-flex-1">
+            <Skeleton shape="title" />
+            <Skeleton style={{ width: "60%" }} />
           </div>
         </div>
-        <Skeleton variant="text" />
-        <Skeleton variant="text" style={{ width: "80%" }} />
+        <Skeleton />
+        <Skeleton style={{ width: "80%" }} />
       </div>
     </SkeletonContainer>
   ),
@@ -95,12 +113,12 @@ export const VariosContainers: Story = {
   render: () => (
     <div className="ig-story-stack ig-story-stack--md">
       <SkeletonContainer aria-label="Cargando las noticias">
-        <Skeleton variant="title" />
-        <Skeleton variant="text" />
+        <Skeleton shape="title" />
+        <Skeleton />
       </SkeletonContainer>
       <SkeletonContainer aria-label="Cargando los avisos">
-        <Skeleton variant="avatar" />
-        <Skeleton variant="text" />
+        <Skeleton shape="avatar" />
+        <Skeleton />
       </SkeletonContainer>
     </div>
   ),
@@ -126,20 +144,20 @@ export const AllStates: Story = {
   },
   render: () => (
     <div style={{ display: "grid", gap: "1rem", maxWidth: 400 }}>
-      <Skeleton variant="title" />
-      <Skeleton variant="text" />
-      <Skeleton variant="text" style={{ width: "80%" }} />
-      <Skeleton variant="text" style={{ width: "60%" }} />
-      <Skeleton variant="avatar" />
-      <Skeleton variant="avatar-lg" />
-      <Skeleton variant="image" style={{ height: 120 }} />
-      <Skeleton variant="card" style={{ height: 160 }} />
-      <Skeleton variant="button" />
+      <Skeleton shape="title" />
+      <Skeleton />
+      <Skeleton style={{ width: "80%" }} />
+      <Skeleton style={{ width: "60%" }} />
+      <Skeleton shape="avatar" />
+      <Skeleton shape="avatar" size="xl" />
+      <Skeleton shape="image" style={{ height: 120 }} />
+      <Skeleton shape="card" style={{ height: 160 }} />
+      <Skeleton shape="button" />
       <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-        <Skeleton variant="avatar" />
+        <Skeleton shape="avatar" />
         <div style={{ flex: 1, display: "grid", gap: "0.25rem" }}>
-          <Skeleton variant="text" style={{ width: "60%" }} />
-          <Skeleton variant="text" style={{ width: "40%" }} />
+          <Skeleton style={{ width: "60%" }} />
+          <Skeleton style={{ width: "40%" }} />
         </div>
       </div>
     </div>

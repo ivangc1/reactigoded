@@ -332,7 +332,7 @@ tablas detalladas y ejemplos HTML por los 32 componentes](https://igoded.es/?pat
 | `Radio`                 | `.ig-radio`               | variants color, sizes                                                                   |
 | `Rating`                | `.ig-rating`              | sizes `-sm`/`-md`/`-lg`, `-readonly`                                                    |
 | `Sidebar`               | `.ig-sidebar`             | `-header`, `-nav`, `-item`, `-section`, `-footer`, `-toggle`, `-divider`, `-collapsed`  |
-| `Skeleton`              | `.ig-skeleton`            | `-avatar`, `-avatar-lg`, `-text`, `-rect`, `-circle`                                    |
+| `Skeleton`              | `.ig-skeleton`            | `-text`, `-title`, `-avatar` (con `-xs`…`-2xl`), `-card`, `-image`, `-button`, `-container` |
 | `Slider`                | `.ig-slider`              | `-group`, `-value`                                                                      |
 | `Spinner`               | `.ig-spinner`             | variants color, sizes                                                                   |
 | `Stepper`               | `.ig-stepper`             | `.ig-step`, `-active`, `-complete`                                                      |

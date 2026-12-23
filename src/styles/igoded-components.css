@@ -2014,22 +2014,26 @@ QUÉ ES: Placeholders animados que se muestran mientras carga el contenido.
 Mejoran la percepción de velocidad de carga.
 
 ESTRUCTURA:
-<div class="ig-skeleton ig-skeleton-text"></div>
-<div class="ig-skeleton ig-skeleton-text" style="width: 80%"></div>
-<div class="ig-skeleton ig-skeleton-avatar"></div>
-<div class="ig-skeleton ig-skeleton-card"></div>
+<div class="ig-skeleton-container" role="status">
+  <span class="ig-sr-only">Cargando…</span>
+  <div class="ig-flex ig-flex-col ig-gap-2">
+    <div class="ig-skeleton ig-skeleton-avatar ig-skeleton-avatar-lg"></div>
+    <div class="ig-skeleton ig-skeleton-text"></div>
+    <div class="ig-skeleton ig-skeleton-text" style="width: 80%"></div>
+  </div>
+</div>
 
-VARIANTES:
+FORMAS:
 - ig-skeleton-text: línea de texto
-- ig-skeleton-title: título más alto
-- ig-skeleton-avatar: círculo para avatar
-- ig-skeleton-card: rectángulo grande para cards/imágenes
-- ig-skeleton-image: imagen con aspect ratio 16:9
-- ig-skeleton-button: forma de botón
+- ig-skeleton-title: título, más alto
+- ig-skeleton-avatar: círculo, del tamaño de un avatar. Los demás tamaños de
+  avatar, con otra clase: ig-skeleton-avatar-xs, -sm, -lg, -xl y -2xl
+- ig-skeleton-card: rectángulo grande
+- ig-skeleton-image: imagen en 16:9
+- ig-skeleton-button: botón
 
-WRAPPER A11Y (B-12, beta.22):
-- ig-skeleton-container: wrapper que envuelve un grupo de Skeleton para
-  anunciar la carga UNA vez al SR. Layout-neutro (display: contents).
+GRUPO:
+- ig-skeleton-container: dice una vez que está cargando. No añade ninguna caja
 */
 
 /* SkeletonContainer: layout neutro, no añade caja al flujo.
@@ -2077,15 +2081,17 @@ WRAPPER A11Y (B-12, beta.22):
 }
 
 .ig-skeleton-avatar {
-  width: 2.5rem;
-  height: 2.5rem;
+  flex-shrink: 0;
+  width: var(--ig-avatar-md);
+  height: var(--ig-avatar-md);
   border-radius: var(--ig-rounded-full);
 }
 
-.ig-skeleton-avatar-lg {
-  width: 4rem;
-  height: 4rem;
-}
+.ig-skeleton-avatar-xs { width: var(--ig-avatar-xs); height: var(--ig-avatar-xs); }
+.ig-skeleton-avatar-sm { width: var(--ig-avatar-sm); height: var(--ig-avatar-sm); }
+.ig-skeleton-avatar-lg { width: var(--ig-avatar-lg); height: var(--ig-avatar-lg); }
+.ig-skeleton-avatar-xl { width: var(--ig-avatar-xl); height: var(--ig-avatar-xl); }
+.ig-skeleton-avatar-2xl { width: var(--ig-avatar-2xl); height: var(--ig-avatar-2xl); }
 
 .ig-skeleton-card {
   width: 100%;

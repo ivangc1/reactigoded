@@ -12,10 +12,23 @@ describe("Skeleton", () => {
     expect(el).toHaveClass("ig-skeleton-text");
   });
 
-  it("aplica la clase de variant solicitada", () => {
-    const { container } = render(<Skeleton variant="avatar-lg" />);
-    expect(container.querySelector(".ig-skeleton")).toHaveClass(
-      "ig-skeleton-avatar-lg",
+  it.each(["text", "title", "avatar", "card", "image", "button"] as const)(
+    "shape=%s pone su clase",
+    (shape) => {
+      const { container } = render(<Skeleton shape={shape} />);
+      expect(container.firstElementChild).toHaveClass("ig-skeleton", `ig-skeleton-${shape}`, {
+        exact: true,
+      });
+    },
+  );
+
+  it("`size` pone la clase del tamaño del avatar", () => {
+    const { container } = render(<Skeleton shape="avatar" size="xl" />);
+    expect(container.firstElementChild).toHaveClass(
+      "ig-skeleton",
+      "ig-skeleton-avatar",
+      "ig-skeleton-avatar-xl",
+      { exact: true },
     );
   });
 

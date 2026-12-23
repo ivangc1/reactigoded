@@ -177,6 +177,13 @@ versionado [SemVer](https://semver.org/lang/es/).
   formatValue={(v, max) => `${v} de ${max}`} />`.
 - **`Progress` se llama «Progreso» por defecto,** y ya no «40 por ciento completado»: di qué mide
   con `aria-label`. El porcentaje lo sigue diciendo el lector de pantalla.
+- **`Skeleton variant` pasa a ser `shape`,** y el tipo `SkeletonVariant`, `SkeletonShape`:
+  `<Skeleton shape="title" />`. `variant` queda para el color, como en los demás. Salen de sus props
+  `children` y `role`, que no hacían nada útil.
+- **El avatar de `Skeleton` tiene los tamaños de `Avatar`:** `<Skeleton shape="avatar" size="lg"
+  />`. `variant="avatar-lg"` medía 64 px y salía cuadrado; lo que mide eso es `size="xl"`. La clase
+  `.ig-skeleton-avatar-lg` mide ahora 48 px, como `.ig-avatar-lg`, y se usa junto a
+  `.ig-skeleton-avatar`.
 
 ### Corregido
 
