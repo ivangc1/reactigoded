@@ -45,14 +45,14 @@
       "theme": "light",
       "deltaE_at_decision": 0.0943,
       "decision_date": "2026-05-10",
-      "justification": "Par usado únicamente por la utility class `.ig-gradient-warning-danger` (igoded-components.css), opt-in para el consumer. La cercanía perceptual ES el efecto deseado del gradient — transición suave entre estados semánticos warning→danger (escalado de severidad). No se usa adyacente como background+border ni text+background en ningún componente; grep de src/components/ verificado el 2026-05-10. ΔE 0.0943 vs threshold 0.10 — comportamiento esperado de gradient bicolor."
+      "justification": "Par usado únicamente por la utility class `.ig-gradient-warning-danger` (igoded-utilities.css), opt-in para el consumer. La cercanía perceptual ES el efecto deseado del gradient — transición suave entre estados semánticos warning→danger (escalado de severidad). No se usa adyacente como background+border ni text+background en ningún componente; grep de src/components/ verificado el 2026-05-10. ΔE 0.0943 vs threshold 0.10 — comportamiento esperado de gradient bicolor."
     },
     {
       "pair": "axis-malum",
       "theme": "dark",
       "deltaE_at_decision": 0.0929,
       "decision_date": "2026-05-10",
-      "justification": "Par usado únicamente por la utility class `.ig-gradient-secondary-danger` (igoded-components.css), opt-in para el consumer. La cercanía perceptual ES el efecto deseado del gradient — transición suave entre estados semánticos secondary→danger (escalado neutral→crítico). No se usa adyacente como background+border ni text+background en ningún componente; grep de src/components/ verificado el 2026-05-10. ΔE 0.0929 vs threshold 0.10 — comportamiento esperado de gradient bicolor."
+      "justification": "Par usado únicamente por la utility class `.ig-gradient-secondary-danger` (igoded-utilities.css), opt-in para el consumer. La cercanía perceptual ES el efecto deseado del gradient — transición suave entre estados semánticos secondary→danger (escalado neutral→crítico). No se usa adyacente como background+border ni text+background en ningún componente; grep de src/components/ verificado el 2026-05-10. ΔE 0.0929 vs threshold 0.10 — comportamiento esperado de gradient bicolor."
     }
   ]
 }

@@ -49,7 +49,8 @@ if (!has(preflight)) {
 
 const json = JSON.parse(rd("src/_audit/public-api-names.json"));
 
-// Fuentes de EXISTENCIA = lo que shippea (dist).
+// Fuentes de EXISTENCIA = lo que shippea (dist). `igoded-utilities.css` no cuenta: ningún
+// nombre congelado puede vivir solo ahí, porque los componentes se ven sin esa hoja.
 const css =
   rd("dist/styles/igoded-components.css") + "\n" +
   rd("dist/styles/igoded-base.css") + "\n" +

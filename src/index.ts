@@ -8,9 +8,11 @@
  *   base.css         globales mínimos: box-sizing + html + scrollbars +
  *                    ::selection + prefers-reduced-motion / contrast /
  *                    forced-colors. Garantías a11y. Requiere tokens.
- *   components.css   utilities + componentes (clases .ig-*). Requiere
+ *   components.css   los componentes (.ig-btn, .ig-card…). Requiere
  *                    tokens + base.
- *   design.css       meta: @import de tokens + base + components.
+ *   utilities.css    clases que hacen una sola cosa (ig-flex, ig-p-4…). Va
+ *                    detrás de components. Ningún componente la necesita.
+ *   design.css       meta: @import de tokens + base + components + utilities.
  *
  *   reset.css        estilos por defecto para HTML nativo (h1-h6, p, a,
  *                    button, input, table…). Opt-in.

@@ -69,8 +69,8 @@ npm link reactigoded
 
 ```tsx
 // _app.tsx, layout.tsx, main.tsx… una sola vez.
-// Mínimo necesario para que los componentes se vean (incluye tokens + base
-// + components vía @import interno):
+// Lo habitual: tokens + base + components + utilities vía @import interno.
+// Los componentes se ven sin la última (`ig-flex`, `ig-p-4`…):
 import "reactigoded/styles/design.css";
 
 // Opcional: estilos por defecto para HTML nativo (h1-h6, p, a, table…).
@@ -90,6 +90,7 @@ import "reactigoded/styles/state.css";
 // import "reactigoded/styles/tokens.css";
 // import "reactigoded/styles/base.css";
 // import "reactigoded/styles/components.css";
+// import "reactigoded/styles/utilities.css";
 
 // Atajo: design + reset + state vía @import (sin duplicar bytes).
 // import "reactigoded/styles/all.css";

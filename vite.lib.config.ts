@@ -62,6 +62,7 @@ function copyDesignSystemStyles(): PluginOption {
         "igoded-tokens.css",
         "igoded-base.css",
         "igoded-components.css",
+        "igoded-utilities.css",
         "igoded-design.css",
         "igoded-fonts.css",
         "igoded-reset.css",
@@ -97,7 +98,7 @@ function copyDesignSystemStyles(): PluginOption {
         `@import "./igoded-reset.css";\n` +
         `@import "./igoded-state-css.css";\n`;
       writeFileSync(resolve(outDir, "index.css"), allCss);
-      // Tipos de los subpaths CSS: los 9 `exports["./styles/…"]` (también el
+      // Tipos de los subpaths CSS: todos los `exports["./styles/…"]` (también el
       // wildcard `state/*.css`) declaran `types` → este ÚNICO stub. Con
       // TS >= 6 (`noUncheckedSideEffectImports` activo por defecto)
       // `import "reactigoded/styles/design.css"` sin tipos da TS2882 si el

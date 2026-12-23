@@ -5,6 +5,7 @@
 import "reactigoded/styles/tokens.css";
 import "reactigoded/styles/base.css";
 import "reactigoded/styles/components.css";
+import "reactigoded/styles/utilities.css";
 import "reactigoded/styles/design.css";
 import "reactigoded/styles/fonts.css";
 import "reactigoded/styles/reset.css";

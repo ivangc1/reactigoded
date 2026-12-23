@@ -74,7 +74,15 @@ lo que añade la librería a una app. Los presupuestos viven ahora en `.size-lim
 | todo | 43,5 KB | 58 KB |
 
 `clsx` y `@floating-ui/react` cuentan desde que van en `dependencies` (D10): son 24 KB de «todo», y solo
-los paga quien usa `Tooltip` o `Menu`. Los de CSS no cambian. La entrada `server-safe` desaparece con el fichero que medía.
+los paga quien usa `Tooltip` o `Menu`. La entrada `server-safe` desaparece con el fichero que medía.
+
+`components.css` se queda solo con los componentes, y las clases que hacen una sola cosa pasan a
+`utilities.css`, que se puede no cargar. Los demás de CSS no cambian.
+
+| CSS | Real | Presupuesto |
+|---|---|---|
+| `components.css` | 10,1 KB | 13 KB |
+| `utilities.css` | 19,3 KB | 24 KB |
 
 ## Budget creep policy
 

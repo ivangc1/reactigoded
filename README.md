@@ -105,7 +105,7 @@ does not provide the compiler API required by Next.js» (probado con
 
 ## CSS imports
 
-8 entradas. Lo habitual: importa solo `design.css` (+ opcionalmente `fonts.css` si quieres las tipografías Google del DS).
+9 entradas. Lo habitual: importa solo `design.css` (+ opcionalmente `fonts.css` si quieres las tipografías Google del DS).
 
 ```ts
 // 100% variables --ig-* + keyframes. Cero selectores globales, cero
@@ -118,12 +118,16 @@ import "reactigoded/styles/tokens.css";     // ~41 KB
 // scrollbar tematizada. Requiere tokens.css.
 import "reactigoded/styles/base.css";       // ~1 KB
 
-// Solo clases .ig-* (utilities + componentes). Cero globales. Requiere
-// tokens.css + base.css.
-import "reactigoded/styles/components.css"; // ~188 KB
+// Los componentes (.ig-btn, .ig-card…). Requiere tokens.css + base.css.
+import "reactigoded/styles/components.css"; // ~68 KB
 
-// Atajo: tokens + base + components vía @import. Lo habitual.
-import "reactigoded/styles/design.css";     // ~230 KB en total, 35 KB con gzip
+// Clases que hacen una sola cosa (ig-flex, ig-p-4…). Va detrás de
+// components.css: `<Button className="ig-rounded-none">` pierde las esquinas
+// redondeadas. Ningún componente la necesita.
+import "reactigoded/styles/utilities.css";  // ~126 KB
+
+// Atajo: tokens + base + components + utilities vía @import. Lo habitual.
+import "reactigoded/styles/design.css";     // ~237 KB en total, 36 KB con gzip
 
 // Estilos por defecto para HTML nativo (h1-h6, p, a, button, input, table,
 // code, blockquote…). NO lo importes si ya usas Tailwind preflight,
@@ -145,7 +149,7 @@ import "reactigoded/styles/state.css";      // ~6.5 MB sin gzip / ~700 KB gzippe
 import "reactigoded/styles/all.css";
 ```
 
-> **TypeScript: los imports de CSS traen sus tipos.** Cada subpath CSS (las 8
+> **TypeScript: los imports de CSS traen sus tipos.** Cada subpath CSS (las 9
 > entradas de arriba y los fragmentos `state/*.css`) declara en `exports` la
 > condición `types`, que apunta a un mismo stub sin bindings
 > (`dist/styles/css-side-effect.d.ts`, solo `export {}`). Así, `import
@@ -171,6 +175,7 @@ import "reactigoded/styles/all.css";
 | Caso de uso                                       | Imports                                    |
 |---------------------------------------------------|--------------------------------------------|
 | Uso normal del DS                                 | `design.css`                               |
+| Solo los componentes: ya tienes tus utilidades (Tailwind…) | `tokens.css` + `base.css` + `components.css` |
 | DS + tipografías oficiales Google Fonts           | `design.css` + `fonts.css`                 |
 | DS + estilos para HTML nativo                     | `design.css` + `reset.css`                 |
 | DS completo con HTML nativo y utilities pseudo    | `all.css` (+ `fonts.css` aparte si quieres)|
@@ -578,8 +583,8 @@ mismo que `test:storybook`). En CI corre en las cuatro celdas de la matriz
 (ubuntu y windows).
 
 **`test:contrast` vs `test:storybook`** — son guardrails complementarios,
-no redundantes. `test:contrast` parsea `igoded-components.css` con postcss
-y valida cada regla que declara `color` + `background[-color]` en el mismo
+no redundantes. `test:contrast` parsea `igoded-components.css` e
+`igoded-utilities.css` con postcss y valida cada regla que declara `color` + `background[-color]` en el mismo
 bloque, contra los 14 hex de los pares cardinales en ambos temas; también exige
 que el anillo de foco llegue a 3:1 sobre cualquier fondo. Es rápido
 y atrapa la mayoría de regresiones, pero **no cubre**: alphas/tinted con

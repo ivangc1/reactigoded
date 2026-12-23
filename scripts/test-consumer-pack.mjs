@@ -18,7 +18,7 @@
  *       (c) `.d.ts` paths resueltos desde `node_modules/reactigoded/`
  *           bajo NodeNext (sin trampolín de `paths` que enmascare
  *           extensiones relative ESM).
- *       (d) Condición `types` de los 9 subpaths CSS (`styles.ts`: imports de
+ *       (d) Condición `types` de los subpaths CSS (`styles.ts`: imports de
  *           efecto de todos, wildcard `state/*.css` incluido, SIN
  *           `declare module "*.css"`). Desde TS 6 `noUncheckedSideEffectImports`
  *           vale `true` por defecto: si un export CSS pierde su `types` o el

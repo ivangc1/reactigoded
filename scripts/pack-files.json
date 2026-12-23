@@ -227,6 +227,7 @@
     "dist/styles/igoded-reset.css",
     "dist/styles/igoded-state-css.css",
     "dist/styles/igoded-tokens.css",
+    "dist/styles/igoded-utilities.css",
     "dist/styles/index.css",
     "dist/styles/state/active.css",
     "dist/styles/state/checked.css",

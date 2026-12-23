@@ -22,6 +22,11 @@ const componentsCss = readFileSync(
   "utf8",
 );
 
+const utilitiesCss = readFileSync(
+  resolve(__dirname, "./igoded-utilities.css"),
+  "utf8",
+);
+
 const resetCss = readFileSync(
   resolve(__dirname, "./igoded-reset.css"),
   "utf8",
@@ -36,19 +41,21 @@ const hojas = readdirSync(__dirname)
   .join("\n");
 
 describe("igoded-design.css — meta-importer", () => {
-  it("hace @import de tokens, base y components en orden", () => {
-    expect(designCss).toMatch(/@import\s+["']\.\/igoded-tokens\.css["']\s*;/);
-    expect(designCss).toMatch(/@import\s+["']\.\/igoded-base\.css["']\s*;/);
-    expect(designCss).toMatch(
-      /@import\s+["']\.\/igoded-components\.css["']\s*;/,
-    );
-    // Orden: tokens DEBE preceder a base, y base a components.
-    const iTokens = designCss.indexOf("igoded-tokens.css");
-    const iBase = designCss.indexOf("igoded-base.css");
-    const iComponents = designCss.indexOf("igoded-components.css");
-    expect(iTokens).toBeGreaterThan(-1);
-    expect(iBase).toBeGreaterThan(iTokens);
-    expect(iComponents).toBeGreaterThan(iBase);
+  it("trae tokens, base, components y utilities, en ese orden", () => {
+    const importadas = [...sinComentarios(designCss).matchAll(/@import "\.\/igoded-([\w-]+)\.css";/g)];
+    expect(importadas.map(([, hoja]) => hoja)).toEqual(["tokens", "base", "components", "utilities"]);
+  });
+});
+
+describe("igoded-utilities.css", () => {
+  it("no repite ninguna clase de los componentes, que se ven sin ella", () => {
+    const clases = (css: string): Set<string> =>
+      new Set([...sinComentarios(css).matchAll(/\.(ig-(?:[\w-]|\\.)+)/g)].map(([, clase = ""]) => clase));
+    const deComponentes = clases(componentsCss);
+    const deUtilidades = clases(utilitiesCss);
+    expect(deComponentes.size).toBeGreaterThan(300);
+    expect(deUtilidades.size).toBeGreaterThan(2000);
+    expect([...deUtilidades].filter((clase) => deComponentes.has(clase))).toEqual([]);
   });
 });
 
@@ -127,7 +134,6 @@ describe("tokens --ig-transition-*", () => {
   it("en un componente, los que son `all` no retrasan `visibility`", () => {
     const reglas = [...sinComentarios(componentsCss).matchAll(/([^{}]+)\{([^{}]*)\}/g)];
     const malas = reglas
-      .filter(([, selector]) => !/^\s*\.ig-transition(-\w+)?\s*$/.test(selector!))
       .filter(([, , cuerpo]) => /transition:[^;]*(\ball\b|--ig-transition-(fast|normal|slow|slower)\))(?!, visibility 0s)/.test(cuerpo!))
       .map(([, selector]) => selector!.trim());
     expect(malas).toEqual([]);
@@ -145,7 +151,7 @@ describe("color de `info`", () => {
   it("es kobalium: ni sus tokens ni sus clases usan axis, que es el de `secondary`", () => {
     // El nombre seguido de su bloque, o de su valor si es un token.
     const partes =
-      sinComentarios(tokensCss + componentsCss).match(/[^{};]*-info\b[^{};]*(?:\{(?:[^{}]|\{[^{}]*\})*\}|:[^;]*;)/g) ?? [];
+      sinComentarios(tokensCss + componentsCss + utilitiesCss).match(/[^{};]*-info\b[^{};]*(?:\{(?:[^{}]|\{[^{}]*\})*\}|:[^;]*;)/g) ?? [];
     expect(partes.length).toBeGreaterThan(70);
     expect(partes.filter((parte) => parte.includes("axis"))).toEqual([]);
   });

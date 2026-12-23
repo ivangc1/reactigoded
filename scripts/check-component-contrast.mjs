@@ -3,7 +3,8 @@
  * Guardrail CI: valida invariantes del DS sin levantar navegador.
  *
  *   (1) ERROR: WCAG ≥ 4.5 en cada par bg/color resuelto en ambos temas
- *       para cada regla de igoded-components.css que declare ambos.
+ *       para cada regla de igoded-components.css y de igoded-utilities.css
+ *       que declare ambos.
  *   (2) ERROR: Geometría OKLCH dual: ΔH ≤ 10° entre {cardinal}-lux y
  *       {cardinal}-nox; L_lux ≈ 0.32 ± 0.04; L_nox ≈ 0.84 ± 0.04;
  *       L_lux + L_nox ≈ 1.16 ± 0.08.
@@ -27,8 +28,9 @@
  *   `.github/workflows/verify.yml` lo invoca como gate previo a
  *   `Build` y `Size budgets`.
  * • **Entorno requerido**: PostCSS y culori (devDeps). Lectura de
- *   `src/styles/igoded-tokens.css`, `src/styles/igoded-components.css`
- *   y `scripts/perceptual-allowlist.json` (todos commited al repo).
+ *   `src/styles/igoded-tokens.css`, `src/styles/igoded-components.css`,
+ *   `src/styles/igoded-utilities.css` y `scripts/perceptual-allowlist.json`
+ *   (todos commited al repo).
  * • **Fallback / errores**: ERROR (exit 1) si cualquier invariante
  *   (1)/(2)/(3)/(4) falla o si la allowlist es inválida JSON. WARN
  *   (exit 0) para hallazgos en `warn_threshold`. Modo
@@ -49,7 +51,6 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, "..");
 
 const TOKENS_FILE = resolve(repoRoot, "src/styles/igoded-tokens.css");
-const COMPONENTS_FILE = resolve(repoRoot, "src/styles/igoded-components.css");
 const ALLOWLIST_FILE = resolve(__dirname, "perceptual-allowlist.json");
 
 const CARDINALS = [
@@ -66,6 +67,11 @@ const CARDINALS = [
 // es texto del cuerpo: la confusión perceptual real ocurre entre
 // cardinales que aparecen como fondos contiguos, no contra texto.
 const UI_CARDINALS = CARDINALS.filter((c) => c !== "cinis");
+
+/** Las hojas con clases, una detrás de otra. */
+const classesCss = ["components", "utilities"]
+  .map((hoja) => readFileSync(resolve(repoRoot, `src/styles/igoded-${hoja}.css`), "utf8"))
+  .join("\n");
 
 const allowlistData = JSON.parse(readFileSync(ALLOWLIST_FILE, "utf8"));
 
@@ -234,7 +240,7 @@ function buildThemeMap(themeKey) {
   return out;
 }
 
-// ─── Check 1: WCAG en igoded-components.css ─────────────────────────
+// ─── Check 1: WCAG en igoded-components.css e igoded-utilities.css ──
 //
 // LIMITACIÓN CONOCIDA: este script audita pares bg+color dentro del
 // MISMO bloque CSS (mismo selector). NO resuelve cascada cruzada — un
@@ -258,8 +264,7 @@ function extractRoleFromColorVar(value) {
 }
 
 function findContrastViolations(themeMap, themeName) {
-  const css = readFileSync(COMPONENTS_FILE, "utf8");
-  const root = postcss.parse(css);
+  const root = postcss.parse(classesCss);
   const errors = [];
   root.walkRules((rule) => {
     // Reglas :disabled / [disabled] / [aria-disabled] están exentas WCAG 1.4.3. Sus
@@ -451,7 +456,7 @@ function checkFocusRings(themeName, themeMap) {
     ["--ig-focus-ring", "var(--ig-focus-ring)"],
     ["--ig-input-ring", "var(--ig-input-ring)"],
   ]);
-  postcss.parse(readFileSync(COMPONENTS_FILE, "utf8")).walkDecls("box-shadow", (decl) => {
+  postcss.parse(classesCss).walkDecls("box-shadow", (decl) => {
     const selector = decl.parent.selector ?? "";
     // `:not(:focus-visible)` es justo donde no hay anillo.
     if (selector.replace(/:not\([^)]*\)/g, "").includes(":focus") && decl.value !== "none") {

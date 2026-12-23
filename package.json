@@ -56,6 +56,10 @@
       "types": "./dist/styles/css-side-effect.d.ts",
       "default": "./dist/styles/igoded-components.css"
     },
+    "./styles/utilities.css": {
+      "types": "./dist/styles/css-side-effect.d.ts",
+      "default": "./dist/styles/igoded-utilities.css"
+    },
     "./styles/design.css": {
       "types": "./dist/styles/css-side-effect.d.ts",
       "default": "./dist/styles/igoded-design.css"

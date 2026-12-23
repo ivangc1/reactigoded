@@ -13,7 +13,7 @@ QUÉ CONTIENE:
 - `::selection` / `::-moz-selection` — color de selección coherente con tema.
 - `@media (prefers-reduced-motion: reduce)` — animation/transition a 0.01ms
   como **garantía a11y, no opcional**. Dialog `<dialog>` tiene su propio
-  override en `igoded-design.css`.
+  override en `igoded-components.css`.
 - `@media (forced-colors: active)` — contorno de foco con el alto contraste de
   Windows, que quita las sombras. Los componentes tienen su propio bloque en
   `igoded-components.css`.
@@ -21,7 +21,8 @@ QUÉ CONTIENE:
 QUÉ NO CONTIENE:
 - Tokens (`--ig-*`), tampoco los de `prefers-contrast: more` →
   `igoded-tokens.css`.
-- Componentes / utilities (`.ig-*`) → `igoded-components.css`.
+- Componentes (`.ig-btn`…) → `igoded-components.css`.
+- Clases que hacen una sola cosa (`ig-flex`…) → `igoded-utilities.css`.
 - Reset de HTML nativo (`h1`, `p`, `button`…) → `igoded-reset.css`.
 - Utilities pseudo-class → `igoded-state-css.css`.
 

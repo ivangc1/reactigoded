@@ -49,6 +49,7 @@ QUÉ NO CONTIENE — **cero selectores globales**:
 - Globales `html` / scrollbars / `::selection` / prefers-* → `igoded-base.css`.
 - Clases de componentes (`.ig-btn`, `.ig-card`, ...) → `igoded-components.css`.
 - Reset de HTML nativo (`h1`, `p`, `button`, `input`, `table`...) → `igoded-reset.css`.
+- Clases que hacen una sola cosa (`ig-flex`, `ig-p-4`…) → `igoded-utilities.css`.
 - Utilities pseudo-class (`hover:ig-bg-brand`) → `igoded-state-css.css`.
 
 TAMAÑO: ~98 KB sin gzip. Útil si construyes tu propia capa de componentes
@@ -63,7 +64,7 @@ USO:
   import "reactigoded/styles/base.css";
 
   // DS completo:
-  import "reactigoded/styles/design.css";   // tokens + base + components
+  import "reactigoded/styles/design.css";   // tokens + base + components + utilities
 */
 
 /*
@@ -2052,81 +2053,6 @@ Es un requisito de accesibilidad (WCAG).
     0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
     0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-axis);
 }
-
-
-/*
-═══════════════════════════════════════════════════════════════════════════════
-28b. CARET-COLOR (COLOR DEL CURSOR DE TEXTO)
-═══════════════════════════════════════════════════════════════════════════════
-
-QUÉ ES: El color del cursor parpadeante en inputs y textareas.
-Por defecto hereda el color del texto, pero puedes personalizarlo.
-
-CUÁNDO USAR:
-- Para que el cursor destaque sobre fondos oscuros
-- Para dar feedback visual (ej: rojo si hay error)
-- Para mantener consistencia con tu marca
-
-COLORES: brand, secondary, success, warning, danger, info
-BÁSICOS: transparent, current, auto, white, black
-
-CÓMO USAR:
-<input class="ig-caret-secondary" placeholder="Escribe aquí..." />
-<textarea class="ig-caret-brand"></textarea>
-<input class="ig-caret-danger" /> <!-- input con error -->
-*/
-
-.ig-caret-transparent { caret-color: transparent; }
-.ig-caret-current { caret-color: currentColor; }
-.ig-caret-auto { caret-color: auto; }
-.ig-caret-brand { caret-color: var(--ig-vitreus); }
-.ig-caret-secondary { caret-color: var(--ig-axis); }
-.ig-caret-success { caret-color: var(--ig-laurus); }
-.ig-caret-warning { caret-color: var(--ig-rutilus); }
-.ig-caret-danger { caret-color: var(--ig-malum); }
-.ig-caret-info { caret-color: var(--ig-kobalium); }
-.ig-caret-white { caret-color: #ffffff; }
-.ig-caret-black { caret-color: #000000; }
-
-
-/*
-═══════════════════════════════════════════════════════════════════════════════
-27c. ACCENT-COLOR (COLOR DE CONTROLES NATIVOS)
-═══════════════════════════════════════════════════════════════════════════════
-
-QUÉ ES: El color de los controles nativos del navegador:
-- Checkboxes ✓
-- Radio buttons ●
-- Range sliders
-- Progress bars
-
-CUÁNDO USAR:
-- Cuando uses inputs nativos (sin librerías de UI)
-- Para mantener consistencia con tu paleta
-- Para evitar el azul por defecto del navegador
-
-COLORES: brand, secondary, success, warning, danger, info
-BÁSICOS: auto, white, black
-
-CÓMO USAR:
-<input type="checkbox" class="ig-accent-brand" />
-<input type="radio" class="ig-accent-success" />
-<input type="range" class="ig-accent-warning" />
-<progress class="ig-accent-danger" value="70" max="100"></progress>
-
-NOTA: accent-color tiene buen soporte (Chrome 93+, Firefox 92+, Safari 15.4+).
-En navegadores antiguos, simplemente se ignora y usa el color por defecto.
-*/
-
-.ig-accent-auto { accent-color: auto; }
-.ig-accent-brand { accent-color: var(--ig-vitreus); }
-.ig-accent-secondary { accent-color: var(--ig-axis); }
-.ig-accent-success { accent-color: var(--ig-laurus); }
-.ig-accent-warning { accent-color: var(--ig-rutilus); }
-.ig-accent-danger { accent-color: var(--ig-malum); }
-.ig-accent-info { accent-color: var(--ig-kobalium); }
-.ig-accent-white { accent-color: #ffffff; }
-.ig-accent-black { accent-color: #000000; }
 
 
 /*
