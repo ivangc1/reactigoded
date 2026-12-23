@@ -93,6 +93,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   enlace de tu router: `<SidebarItem asChild icon={…}><Link
   href="/clientes">Clientes</Link></SidebarItem>`. Con `NavLink` de React Router sobra `active`: ya
   sabe si es la página en la que estás.
+- **«La barra lateral en tu página», en el README**: cómo convive con la `Navbar` y cómo empezar
+  plegada en una pantalla pequeña.
 
 ### Cambiado
 
@@ -873,6 +875,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   los saca bajo la barra mientras lleve `aria-expanded={true}`; ponlo justo delante de `NavbarNav`.
   Una `Navbar` sin ese botón ya no los esconde.
 - **Los `BreadcrumbItem` dentro de un Fragment salían sin separador entre ellos.**
+- **La `Sidebar` se queda en la pantalla al bajar por la página**, y no se encoge al lado de un
+  contenido ancho. Debajo de una `Navbar` con `position="sticky"`, pon `--ig-sidebar-top:
+  var(--ig-navbar-h)`.
 
 ### Eliminado
 

@@ -3999,6 +3999,7 @@ CÓMO USAR:
 3. Nav con items (ig-sidebar-item)
 4. Footer opcional con toggle
 5. Añadir ig-sidebar-collapsed para colapsar
+6. Debajo de una navbar sticky, --ig-sidebar-top: var(--ig-navbar-h)
 
 CUÁNDO USAR:
 - Dashboards y paneles de admin
@@ -4010,8 +4011,11 @@ CUÁNDO USAR:
 .ig-sidebar {
   display: flex;
   flex-direction: column;
+  position: sticky;
+  top: var(--ig-sidebar-top);
+  flex-shrink: 0;
   width: var(--ig-sidebar-w);
-  height: 100vh;
+  height: calc(100dvh - var(--ig-sidebar-top));
   background-color: var(--ig-sidebar-bg);
   border-inline-end: 1px solid var(--ig-sidebar-border);
   transition: width var(--ig-duration-300) var(--ig-ease-out);

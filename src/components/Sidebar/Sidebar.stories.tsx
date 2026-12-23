@@ -1,4 +1,4 @@
-import { useState, type ComponentProps } from "react";
+import { useState, useSyncExternalStore, type ComponentProps, type CSSProperties } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
@@ -12,6 +12,7 @@ import {
   SidebarSection,
 } from "./index";
 import { Button } from "@/components/Button";
+import { Navbar, NavbarLogo } from "@/components/Navbar";
 
 const meta = {
   title: "Componentes/Sidebar",
@@ -227,6 +228,55 @@ export const ConTuRouter: Story = {
       <main className="ig-story-shell__main">Contenido</main>
     </div>
   ),
+};
+
+const PEQUENA = "(max-width: 768px)";
+
+function seguirElAncho(avisar: () => void) {
+  const media = window.matchMedia(PEQUENA);
+  media.addEventListener("change", avisar);
+  return () => {
+    media.removeEventListener("change", avisar);
+  };
+}
+
+export const EnTuPagina: Story = {
+  globals: { viewport: { value: "mobile2" } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Debajo de una `Navbar` pegada, `--ig-sidebar-top` dice dónde empieza la barra, que se queda en la pantalla al bajar. En una pantalla pequeña empieza plegada: el código está en el README, en «La barra lateral en tu página».",
+      },
+    },
+  },
+  render: function Render() {
+    const pequena = useSyncExternalStore(
+      seguirElAncho,
+      () => window.matchMedia(PEQUENA).matches,
+    );
+    const [elegida, setElegida] = useState<boolean>();
+    return (
+      <div style={{ "--ig-sidebar-top": "var(--ig-navbar-h)" } as CSSProperties}>
+        <Navbar position="sticky">
+          <NavbarLogo href="#inicio">Acme</NavbarLogo>
+        </Navbar>
+        <div className="ig-story-shell">
+          <Sidebar collapsed={elegida ?? pequena} onCollapsedChange={setElegida}>
+            <Demo />
+          </Sidebar>
+          <main className="ig-story-shell__main">
+            {Array.from({ length: 30 }, (_, i) => (
+              <p key={i}>Pedido {i + 1}</p>
+            ))}
+          </main>
+        </div>
+      </div>
+    );
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { expanded: false })).toBeVisible();
+  },
 };
 
 export const ToggleInteraction: Story = {

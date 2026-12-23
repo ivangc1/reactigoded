@@ -1,6 +1,8 @@
 import { expect, it } from "vitest";
+import type { CSSProperties } from "react";
 import { render, screen } from "@testing-library/react";
 import { arbolDe } from "@/test/accesibilidad";
+import { Navbar } from "@/components/Navbar";
 import { Sidebar } from "./Sidebar";
 import { SidebarHeader } from "./SidebarHeader";
 import { SidebarItem } from "./SidebarItem";
@@ -55,3 +57,27 @@ it("plegada, la cabecera enseña su icono, sea lo que sea, y nada más", () => {
   // Escondido solo a la vista, este enlace recibiría el foco sin que se viera.
   expect(screen.getByText("Mi App")).not.toBeVisible();
 });
+
+it.each([false, true])(
+  "llena la ventana, y ni sube con la página ni se encoge (con una Navbar pegada: %s)",
+  (conNavbar) => {
+    render(
+      <div style={(conNavbar ? { "--ig-sidebar-top": "var(--ig-navbar-h)" } : {}) as CSSProperties}>
+        {conNavbar && <Navbar position="sticky" />}
+        <div style={{ display: "flex" }}>
+          <Sidebar />
+          <main>
+            <div style={{ width: 3000, height: 3000 }} />
+          </main>
+        </div>
+      </div>,
+    );
+    window.scrollTo(0, 1500);
+    const { top, bottom, width } = screen.getByRole("complementary").getBoundingClientRect();
+    expect({ top, bottom, width }).toEqual({
+      top: conNavbar ? 64 : 0,
+      bottom: window.innerHeight,
+      width: 280,
+    });
+  },
+);
