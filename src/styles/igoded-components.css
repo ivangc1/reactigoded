@@ -1814,6 +1814,8 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
   box-shadow: var(--ig-shadow-xl);
   /* Con las partes sueltas se mueve solo el cuerpo; si no, el diálogo entero. */
   overflow: auto;
+  /* Lo hereda, y puede abrirse desde dentro de uno con `ig-dialog-loading`. */
+  pointer-events: auto;
 }
 
 /* Lo que envuelva al cuerpo (un formulario, casi siempre) no lo cambia: cabecera y pie, fijos. */

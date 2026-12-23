@@ -650,6 +650,43 @@ it("pulsar fuera lo cierra; en un hueco de dentro, no", async () => {
   await esperarAbiertos();
 });
 
+it("con loading no se puede pulsar ni enviar nada de dentro, tampoco con el teclado", async () => {
+  const onClick = vi.fn();
+  const onSubmit = vi.fn((e: React.SyntheticEvent) => {
+    e.preventDefault();
+  });
+  const ficha = (loading: boolean) => (
+    <Cuadro nombre="Ficha" open onOpenChange={onClick} loading={loading}>
+      <form onSubmit={onSubmit}>
+        <input aria-label="Nombre" />
+      </form>
+    </Cuadro>
+  );
+  const usarlo = async () => {
+    screen.getByLabelText("Nombre").focus();
+    await userEvent.keyboard("{Enter}");
+    boton("Cerrar Ficha").focus();
+    await userEvent.keyboard("{Enter} ");
+    return [onSubmit.mock.calls.length, onClick.mock.calls.length];
+  };
+  const { rerender } = render(ficha(true));
+  await esperarAbiertos("Ficha");
+  expect(await usarlo()).toEqual([0, 0]);
+  rerender(ficha(false));
+  expect(await usarlo()).toEqual([1, 2]);
+});
+
+it("un diálogo abierto desde dentro de otro con loading sí se puede usar", async () => {
+  render(
+    <Cuadro nombre="Ficha" defaultOpen loading>
+      <Cuadro nombre="Aviso" defaultOpen />
+    </Cuadro>,
+  );
+  await esperarAbiertos("Ficha", "Aviso");
+  await pulsar("Cerrar Aviso");
+  await esperarAbiertos("Ficha");
+});
+
 /** Una rueda de ratón de verdad en ese punto de la ventana del test. */
 async function rueda(x: number, y: number, deltaY: number): Promise<void> {
   const marco = window.frameElement!.getBoundingClientRect();

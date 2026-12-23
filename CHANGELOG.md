@@ -763,6 +763,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   cierra con el clic siguiente, como ya pasaba con Escape. Antes se cerraban los dos.
 - **Pulsar en un hueco de dentro de un `Dialog`** (su relleno, el margen entre dos párrafos) **ya no
   lo cierra.**
+- **`loading` en `DialogContent` para también el teclado**: Enter en un campo volvía a enviar el
+  formulario, y Enter o Espacio pulsaban cualquier botón de dentro.
+- **Un `Dialog` abierto desde dentro de otro con `loading` se puede usar con el ratón.**
 
 ### Eliminado
 

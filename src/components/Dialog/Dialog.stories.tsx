@@ -169,7 +169,7 @@ export const Loading: Story = {
     docs: {
       description: {
         story:
-          "`loading={true}` en `DialogContent` aplica `ig-dialog-loading` + `aria-busy=\"true\"`. Útil mientras procesa un envío de formulario.",
+          "Mientras guarda, `loading` lo atenúa y no deja pulsar ni enviar nada de dentro, tampoco con el teclado.",
       },
     },
   },

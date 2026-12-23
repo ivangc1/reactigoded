@@ -10,6 +10,7 @@ import {
   type MouseEvent,
   type Ref,
   type RefObject,
+  type SyntheticEvent,
 } from "react";
 import { cn } from "@/utils/cn";
 import { usedPresses } from "@/utils/usedPresses";
@@ -50,8 +51,9 @@ export interface DialogContentProps
    */
   closeOnEsc?: boolean | undefined;
   /**
-   * Está trabajando: se atenúa y no se puede pulsar nada de dentro. Por defecto
-   * `false`.
+   * Está trabajando: se atenúa, y no se puede pulsar ni enviar nada de dentro,
+   * tampoco con el teclado. Pulsar fuera no lo cierra; Escape sí, y para impedirlo
+   * tienes `closeOnEsc={false}` mientras dure. Por defecto `false`.
    */
   loading?: boolean | undefined;
   /**
@@ -77,6 +79,17 @@ function isOnBackdrop(e: MouseEvent<HTMLDialogElement>): boolean {
   return (
     e.clientX <= left || e.clientX >= right || e.clientY <= top || e.clientY >= bottom
   );
+}
+
+/**
+ * Lo que para `loading`. El ratón no llega (`pointer-events: none`), pero Enter y
+ * Espacio también son clics, y Enter en un campo envía el formulario. Lo de otro
+ * diálogo abierto encima, desde dentro de este, es cosa suya.
+ */
+function block(e: SyntheticEvent<HTMLDialogElement>): void {
+  if ((e.target as Element).closest("dialog") !== e.currentTarget) return;
+  e.preventDefault();
+  e.stopPropagation();
 }
 
 /**
@@ -123,6 +136,8 @@ export function DialogContent({
   // cierre.
   onPointerDown: consumerOnPointerDown,
   onClick: consumerOnClick,
+  onClickCapture: consumerOnClickCapture,
+  onSubmitCapture: consumerOnSubmitCapture,
   onCancel: consumerOnCancel,
   onClose: consumerOnClose,
   ...rest
@@ -263,6 +278,14 @@ export function DialogContent({
         pressedBackdropRef.current = null;
         if (e.defaultPrevented || !closeOnBackdrop) return;
         if (pressedBackdrop && isOnBackdrop(e)) setOpen(false);
+      }}
+      onClickCapture={(e) => {
+        consumerOnClickCapture?.(e);
+        if (loading) block(e);
+      }}
+      onSubmitCapture={(e) => {
+        consumerOnSubmitCapture?.(e);
+        if (loading) block(e);
       }}
     >
       <DialogElementContext.Provider value={element}>
