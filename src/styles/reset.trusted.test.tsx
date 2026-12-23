@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { composeStories } from "@storybook/react-vite";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "vitest/browser";
+import { Button } from "@/components/Button";
 import { Card, CardBody, CardHeader } from "@/components/Card";
 import { Dialog, DialogBody, DialogContent } from "@/components/Dialog";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/floating/Menu";
@@ -55,6 +56,20 @@ describe("con reset.css", () => {
     expect(getComputedStyle(slider).boxShadow).toBe("none");
     expect(slider.getBoundingClientRect().height).toBe(6);
   });
+});
+
+it("con `--ig-text-base` más grande, la letra crece eso una vez, y el relleno no cambia", () => {
+  render(
+    <>
+      <style>{":root { --ig-text-base: 1.125rem }"}</style>
+      {sinTransiciones}
+      <p>Texto</p>
+      <Button>Guardar</Button>
+    </>,
+  );
+  expect(getComputedStyle(screen.getByText("Texto")).fontSize).toBe("18px");
+  const { fontSize, paddingLeft } = getComputedStyle(screen.getByRole("button"));
+  expect([parseFloat(fontSize) / 18, paddingLeft]).toEqual([expect.closeTo(0.875, 2), "16px"]);
 });
 
 /** Lo que `reset.css` o el navegador le ponen a un botón, un enlace o un párrafo, y su clase tiene que decidir. */

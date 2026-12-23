@@ -29,7 +29,6 @@ USO:
 
 html {
   font-family: var(--ig-font-base);
-  font-size: var(--ig-text-base);
   line-height: var(--ig-leading-normal);
   color: var(--ig-text-body);
   background-color: var(--ig-bg-base);
@@ -37,7 +36,9 @@ html {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* El tamaño aquí y no en `html`: ahí cambiaría el `rem`, y con él todo lo demás. */
 body {
+  font-size: var(--ig-text-base);
   margin: 0;
   padding: 0;
   min-height: 100vh;

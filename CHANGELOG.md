@@ -347,6 +347,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   `Card`, la flecha de `NativeSelect`, las esquinas de `InputGroup`, la línea de `Stepper` y el
   tirador de `Switch`, entre otros, se quedaban en el lado de siempre. La posición de los toasts no
   cambia: `top-right` es arriba a la derecha.
+- **Con `reset.css`, cambiar `--ig-text-base` contaba dos veces.** Un 12,5 % más de letra salía un
+  26 % más, y crecían también los rellenos y los huecos, porque la hoja lo ponía en `html` y
+  cambiaba el valor de `rem`. Ahora va en `body`.
 
 ### Eliminado
 
