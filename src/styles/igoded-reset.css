@@ -178,6 +178,9 @@ input:where(:disabled), textarea:where(:disabled), select:where(:disabled) {
 img, video {
   max-width: 100%;
   height: auto;
+}
+
+img:where(:not([hidden])), video:where(:not([hidden])) {
   display: block;
 }
 

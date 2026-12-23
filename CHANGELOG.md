@@ -660,6 +660,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   `useToast()`.
 - **Al tocar un `Rating` con el dedo, se quedaban llenas las estrellas hasta la última tocada**,
   aunque la nota fuera otra: un padre que no la acepta, o que la cambia después.
+- **`hidden` esconde también los componentes y las clases del DS.** `<Button hidden>` o `<div hidden
+  className="ig-flex">` se seguían viendo: una clase con `display` le gana al `hidden` del
+  navegador. Con `reset.css`, tampoco se escondía un `<img hidden>`.
 
 ### Eliminado
 
