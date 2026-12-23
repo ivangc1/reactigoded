@@ -104,6 +104,47 @@ async function abreYBajaHasta(foco: string): Promise<void> {
   }
 }
 
+describe("Menu: buscar por la letra", () => {
+  const Trans = ({ id }: { id: string }) => ({ editar: "Editar", borrar: "Borrar" })[id];
+
+  it("encuentra el texto que pinta un componente", async () => {
+    render(
+      <Menu>
+        <MenuTrigger>Abrir</MenuTrigger>
+        <MenuContent>
+          <MenuItem><Trans id="editar" /></MenuItem>
+          <MenuItem><Trans id="borrar" /></MenuItem>
+        </MenuContent>
+      </Menu>,
+    );
+    await recorre([
+      ["{ArrowDown}", "Editar"],
+      ["b", "Borrar"],
+    ]);
+  });
+
+  it.each<[string, MenuItemProps]>([
+    ["en un botón", {}],
+    ["en un enlace", { href: "#seguido" }],
+  ])("%s, el espacio de «mi l» es parte del nombre", async (_, props) => {
+    render(
+      <Menu>
+        <MenuTrigger>Abrir</MenuTrigger>
+        <MenuContent>
+          <MenuItem {...props}>Mi lista</MenuItem>
+          <MenuItem {...props}>Mi perfil</MenuItem>
+        </MenuContent>
+      </Menu>,
+    );
+    await recorre([
+      ["{ArrowDown}", "Mi lista"],
+      ["m", "Mi perfil"],
+      ["i l", "Mi lista"],
+    ]);
+    expect(location.hash).toBe("");
+  });
+});
+
 // Quien tiene el foco no cambia, pero su puesto en la lista sí, y Floating UI
 // solo recoloca su índice cuando un item RECIBE el foco. La primera flecha (o
 // letra) partía del puesto viejo: se saltaba un item o no se movía.

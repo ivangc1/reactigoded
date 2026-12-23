@@ -798,6 +798,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   respetan.** Antes se cambiaban por uno propio.
 - **`MenuTrigger asChild` con un botón que llega de un Server Component**: el menú se llama siempre
   como él.
+- **Ir a una opción de `Menu` tecleando su nombre** funciona también cuando el texto lo pone un
+  componente (`<Trans/>`), y cuando lleva espacios y la opción es un enlace.
 
 ### Eliminado
 

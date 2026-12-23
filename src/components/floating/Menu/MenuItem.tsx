@@ -8,7 +8,6 @@ import {
   type ElementType,
   type KeyboardEvent,
   type MouseEvent,
-  type ReactNode,
   type Ref,
 } from "react";
 import { cn } from "@/utils/cn";
@@ -71,26 +70,6 @@ interface AnchorItemProps
 export type MenuItemProps = ButtonItemProps | AnchorItemProps;
 
 /**
- * Helper interno — extrae texto plano de children para typeahead matching.
- */
-function extractLabel(children: ReactNode): string {
-  if (typeof children === "string") return children;
-  if (typeof children === "number") return String(children);
-  if (Array.isArray(children)) return children.map(extractLabel).join(" ");
-  if (
-    children !== null &&
-    typeof children === "object" &&
-    "props" in children &&
-    typeof children.props === "object" &&
-    children.props !== null &&
-    "children" in children.props
-  ) {
-    return extractLabel(children.props.children as ReactNode);
-  }
-  return "";
-}
-
-/**
  * MenuItem — algo que hacer o que elegir en un menú: un `<button>`, un enlace si
  * lleva `href`, o el elemento que pongas dentro con `asChild`. Al elegirlo se cierra
  * el menú, salvo que `Menu` lleve `closeOnSelect={false}`.
@@ -119,31 +98,19 @@ export function MenuItem({
   ref,
   ...rest
 }: MenuItemProps) {
-  const { setOpen, closeOnSelect, listRef, labelsRef, getItemProps } =
+  const { setOpen, closeOnSelect, listRef, typingRef, getItemProps } =
     useMenu();
   const multiple = useContext(MenuGroupContext)?.multiple === true;
 
   const registerItem = (node: HTMLElement | null) => {
     if (node === null) return undefined;
-    // Mount o re-mount: ¿ya registrado en algún slot?
-    let idx = listRef.current.indexOf(node);
-    if (idx === -1) {
-      // Buscar slot reciclado (null tras unmount previo) o append.
-      idx = listRef.current.indexOf(null);
-      if (idx === -1) {
-        idx = listRef.current.length;
-      }
-      listRef.current[idx] = node;
-      labelsRef.current[idx] = extractLabel(rest.children).trim() || null;
-    }
-    // Unmount/detach: liberar el slot para que otro item lo recicle y FUI no
-    // lea un nodo que ya no está (Codex P1 review sobre PR #63). Se busca por
-    // el nodo y no por `idx`, que caduca: Menu recoloca la lista.
+    // En el primer hueco que haya dejado otro, o al final.
+    const free = listRef.current.indexOf(null);
+    listRef.current[free === -1 ? listRef.current.length : free] = node;
     return () => {
+      // Puede estar en otro puesto: `Menu` ordena la lista.
       const slot = listRef.current.indexOf(node);
-      if (slot === -1) return;
-      listRef.current[slot] = null;
-      labelsRef.current[slot] = null;
+      if (slot !== -1) listRef.current[slot] = null;
     };
   };
   const refMerged = useMergeRefs([
@@ -165,13 +132,15 @@ export function MenuItem({
     e.stopPropagation();
   };
 
-  // El espacio pulsa un botón, pero no un enlace.
+  // El espacio pulsa un botón, pero no un enlace. Si se está escribiendo el nombre
+  // de un item, es parte de él.
   const handleKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     onKeyDown?.(e);
     if (
       e.key !== " " ||
       e.defaultPrevented ||
-      e.currentTarget instanceof HTMLButtonElement
+      e.currentTarget instanceof HTMLButtonElement ||
+      typingRef.current
     ) {
       return;
     }

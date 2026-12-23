@@ -179,11 +179,10 @@ export function Menu({
     if (boton instanceof HTMLElement) boton.focus({ preventScroll: true });
   }, [open, refs]);
 
-  // Refs de items para useListNavigation/useTypeahead. listRef registra
-  // los HTMLElement de cada MenuItem (en orden de aparición); labelsRef
-  // registra el texto plano para typeahead matching.
+  // Los elementos de los `MenuItem`, y su texto para buscar por la letra.
   const listRef = useRef<Array<HTMLElement | null>>([]);
-  const labelsRef = useRef<Array<string | null>>([]);
+  const textsRef = useRef<string[]>([]);
+  const typingRef = useRef(false);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   // useClick: trigger toggle con click + Space/Enter (button nativo).
@@ -222,10 +221,13 @@ export function Menu({
   // prohíbe `onMatch: undefined`, así que pasamos siempre un callback
   // que internamente comprueba `open`.
   const typeahead = useTypeahead(context, {
-    listRef: labelsRef,
+    listRef: textsRef,
     activeIndex,
     onMatch: (idx: number) => {
       if (open) setActiveIndex(idx);
+    },
+    onTypingChange: (typing) => {
+      typingRef.current = typing;
     },
   });
 
@@ -233,25 +235,22 @@ export function Menu({
   // corre el puesto de los demás, y `activeIndex` sigue señalando el de antes:
   // la primera flecha o letra se saltaba un item o no se movía. FUI solo lo
   // corrige cuando un item RECIBE el foco, así que aquí se ponen al día, antes
-  // de que lea la tecla, la lista (en el orden de la página y sin huecos) y el
-  // índice del item enfocado, o `null` si el que lo tenía se fue. `flushSync`
+  // de que lea la tecla, la lista (en el orden de la página y sin huecos), los
+  // textos y el índice del item enfocado, o `null` si el que lo tenía se fue. `flushSync`
   // porque FUI copia `activeIndex` en un efecto y lo necesita en este mismo
   // evento; solo corre si el puesto cambió.
   const alDia = useMemo(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const items = listRef.current
-        .flatMap((node, i) =>
-          node === null ? [] : [{ node, label: labelsRef.current[i] ?? null }],
-        )
+        .filter((item) => item !== null)
         .sort((a, b) =>
-          a.node.compareDocumentPosition(b.node) &
-          Node.DOCUMENT_POSITION_FOLLOWING
+          a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
             ? -1
             : 1,
         );
-      listRef.current = items.map(({ node }) => node);
-      labelsRef.current = items.map(({ label }) => label);
-      const i = items.findIndex(({ node }) => node === e.target);
+      listRef.current = items;
+      textsRef.current = items.map((item) => item.textContent.trim());
+      const i = items.findIndex((item) => item === e.target);
       const puesto = i === -1 ? null : i;
       if (puesto === activeIndex) return;
       flushSync(() => {
@@ -293,7 +292,7 @@ export function Menu({
       getFloatingProps,
       getItemProps,
       listRef,
-      labelsRef,
+      typingRef,
       setReference,
       setFloating,
       context,

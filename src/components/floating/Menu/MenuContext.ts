@@ -32,8 +32,8 @@ export interface MenuContextValue {
   getItemProps: ReturnType<typeof useInteractions>["getItemProps"];
   /** Refs de los items visibles, registrados por orden por `MenuItem`. */
   listRef: RefObject<Array<HTMLElement | null>>;
-  /** Labels (texto plano) de los items para `useTypeahead`. */
-  labelsRef: RefObject<Array<string | null>>;
+  /** Si se está escribiendo el nombre de un item para ir a él. */
+  typingRef: RefObject<boolean>;
   /**
    * Ref callback para que `MenuTrigger` registre su elemento.
    *
