@@ -57,7 +57,7 @@ describe("Table", () => {
     render(<Table scrollable />);
     const caja = screen.getByRole("region");
     expect(caja).toContainElement(screen.getByRole("table"));
-    expect(caja).toHaveClass("ig-table-scroll-region");
+    expect(caja).toHaveClass("ig-table-scroll-area");
     expect(caja).toHaveAttribute("tabindex", "0");
   });
 

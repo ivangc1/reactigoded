@@ -85,6 +85,7 @@ las secciones que siguen.
 | `ig-sidebar-section` | `ig-sidebar-label` |
 | `ig-star`, `ig-star-filled` | `ig-rating-star`, `ig-rating-star-filled` |
 | `ig-table-compact` | `ig-table-sm` |
+| `ig-table-scroll-region` | `ig-table-scroll-area` |
 | `ig-toast-top-right` y las otras cinco | `ig-toast-container-top-right`… |
 | `ig-alert-neutral`, `ig-avatar-md`, `ig-dialog-md` | nada: es lo que sale sin ellas |
 | `ig-filter-vitreus`, `--ig-glow-vitreus`… | `ig-filter-brand`, `--ig-glow-brand`… |

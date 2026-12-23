@@ -3239,7 +3239,7 @@ VARIANTES:
 PARTES:
 - ig-table-cell-center, ig-table-cell-end: en un th o un td, dónde va el texto
 - ig-table-caption: en el caption; ig-table-caption-top o -bottom, en qué lado va
-- ig-table-scroll-region: caja en la que la tabla se desplaza si no cabe
+- ig-table-scroll-area: caja en la que la tabla se desplaza si no cabe
 
 ESTADOS:
 - [aria-selected="true"] en una fila: elegida
@@ -3281,7 +3281,7 @@ ESTADOS:
 .ig-table-fixed { table-layout: fixed; }
 .ig-table-fixed > * > :where(tr) > :where(th, td) { overflow-wrap: break-word; }
 
-.ig-table-scroll-region { overflow-x: auto; }
+.ig-table-scroll-area { overflow-x: auto; }
 
 .ig-table-caption {
   padding: var(--ig-space-2) 0;
@@ -4855,7 +4855,7 @@ Con colores forzados no hay sombras: vale el contorno de `igoded-base.css`.
   .ig-dialog-body,
   .ig-dialog-full,
   .ig-sidebar-nav,
-  .ig-table-scroll-region,
+  .ig-table-scroll-area,
   .ig-toast-container,
   :where(.ig-card, .ig-dialog) > :where(.ig-tabs) > .ig-tabs-content,
   :where(.ig-card, .ig-dialog) > :where(.ig-tabs) > :where(.ig-tabs-list) > .ig-tabs-trigger

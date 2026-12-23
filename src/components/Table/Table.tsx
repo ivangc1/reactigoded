@@ -81,7 +81,7 @@ export function Table({
         // Para desplazarla también con el teclado.
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
-        className="ig-table-scroll-region"
+        className="ig-table-scroll-area"
         hidden={rest.hidden}
       >
         {table}
