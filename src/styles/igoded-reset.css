@@ -140,7 +140,7 @@ input, textarea, select {
   padding: var(--ig-space-2) var(--ig-space-3);
   background-color: var(--ig-input-bg, var(--ig-bg-surface));
   color: var(--ig-input-text, var(--ig-text-body));
-  border: 1px solid var(--ig-input-border, var(--ig-border-control));
+  border: var(--ig-border-width) solid var(--ig-input-border, var(--ig-border-control));
   border-radius: var(--ig-rounded-md);
   transition: var(--ig-transition-colors);
 }
@@ -249,7 +249,7 @@ blockquote {
 
 hr {
   border: none;
-  border-top: 1px solid var(--ig-border-default);
+  border-top: var(--ig-border-width) solid var(--ig-border-default);
   margin: var(--ig-space-6) 0;
 }
 
@@ -262,7 +262,7 @@ table {
 th, td {
   padding: var(--ig-space-3);
   text-align: start;
-  border-bottom: 1px solid var(--ig-border-default);
+  border-bottom: var(--ig-border-width) solid var(--ig-border-default);
 }
 
 th {

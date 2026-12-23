@@ -339,7 +339,7 @@ CUÁNDO USAR:
 .ig-glass-danger, .ig-glass-info, .ig-glass-tone, .ig-glass-light, .ig-glass-medium, .ig-glass-heavy {
   --ig-backdrop-blur: blur(var(--ig-glass-radius, var(--ig-glass-blur)));
   background-color: var(--ig-glass-fill, var(--ig-glass-bg));
-  border: 1px solid var(--ig-glass-border);
+  border: var(--ig-border-width) solid var(--ig-glass-border);
 }
 
 /* Con color */
@@ -1231,14 +1231,14 @@ CUÁNDO USAR:
 */
 
 /* Divide Y (border horizontal entre hijos verticales) */
-.ig-divide-y > * + * { border-top: 1px var(--ig-divide-style, solid) var(--ig-divide-color, currentColor); }
+.ig-divide-y > * + * { border-top: var(--ig-border-width) var(--ig-divide-style, solid) var(--ig-divide-color, currentColor); }
 .ig-divide-y-2 > * + * { border-top: 2px var(--ig-divide-style, solid) var(--ig-divide-color, currentColor); }
 .ig-divide-y-4 > * + * { border-top: 4px var(--ig-divide-style, solid) var(--ig-divide-color, currentColor); }
 .ig-divide-y-8 > * + * { border-top: 8px var(--ig-divide-style, solid) var(--ig-divide-color, currentColor); }
 .ig-divide-y-0 > * + * { border-top-width: 0; }
 
 /* Divide X (border vertical entre hijos horizontales) */
-.ig-divide-x > * + * { border-inline-start: 1px var(--ig-divide-style, solid) var(--ig-divide-color, currentColor); }
+.ig-divide-x > * + * { border-inline-start: var(--ig-border-width) var(--ig-divide-style, solid) var(--ig-divide-color, currentColor); }
 .ig-divide-x-2 > * + * { border-inline-start: 2px var(--ig-divide-style, solid) var(--ig-divide-color, currentColor); }
 .ig-divide-x-4 > * + * { border-inline-start: 4px var(--ig-divide-style, solid) var(--ig-divide-color, currentColor); }
 .ig-divide-x-8 > * + * { border-inline-start: 8px var(--ig-divide-style, solid) var(--ig-divide-color, currentColor); }
@@ -3516,7 +3516,7 @@ CÓMO USAR:
 */
 
 /* Los cuatro lados */
-.ig-border { border-width: 1px; border-style: var(--ig-border-style, solid); }
+.ig-border { border-width: var(--ig-border-width); border-style: var(--ig-border-style, solid); }
 .ig-border-2 { border-width: 2px; border-style: var(--ig-border-style, solid); }
 .ig-border-4 { border-width: 4px; border-style: var(--ig-border-style, solid); }
 .ig-border-8 { border-width: 8px; border-style: var(--ig-border-style, solid); }
@@ -3530,34 +3530,34 @@ CÓMO USAR:
 .ig-border-none { border-style: none; }
 
 /* Dos lados */
-.ig-border-x { border-inline-width: 1px; border-inline-style: var(--ig-border-style, solid); }
+.ig-border-x { border-inline-width: var(--ig-border-width); border-inline-style: var(--ig-border-style, solid); }
 .ig-border-x-2 { border-inline-width: 2px; border-inline-style: var(--ig-border-style, solid); }
 .ig-border-x-4 { border-inline-width: 4px; border-inline-style: var(--ig-border-style, solid); }
 .ig-border-x-0 { border-inline-width: 0; }
-.ig-border-y { border-block-width: 1px; border-block-style: var(--ig-border-style, solid); }
+.ig-border-y { border-block-width: var(--ig-border-width); border-block-style: var(--ig-border-style, solid); }
 .ig-border-y-2 { border-block-width: 2px; border-block-style: var(--ig-border-style, solid); }
 .ig-border-y-4 { border-block-width: 4px; border-block-style: var(--ig-border-style, solid); }
 .ig-border-y-0 { border-block-width: 0; }
 
 /* Uno */
-.ig-border-t { border-top-width: 1px; border-top-style: var(--ig-border-style, solid); }
+.ig-border-t { border-top-width: var(--ig-border-width); border-top-style: var(--ig-border-style, solid); }
 .ig-border-t-2 { border-top-width: 2px; border-top-style: var(--ig-border-style, solid); }
 .ig-border-t-4 { border-top-width: 4px; border-top-style: var(--ig-border-style, solid); }
-.ig-border-r { border-right-width: 1px; border-right-style: var(--ig-border-style, solid); }
+.ig-border-r { border-right-width: var(--ig-border-width); border-right-style: var(--ig-border-style, solid); }
 .ig-border-r-2 { border-right-width: 2px; border-right-style: var(--ig-border-style, solid); }
 .ig-border-r-4 { border-right-width: 4px; border-right-style: var(--ig-border-style, solid); }
-.ig-border-b { border-bottom-width: 1px; border-bottom-style: var(--ig-border-style, solid); }
+.ig-border-b { border-bottom-width: var(--ig-border-width); border-bottom-style: var(--ig-border-style, solid); }
 .ig-border-b-2 { border-bottom-width: 2px; border-bottom-style: var(--ig-border-style, solid); }
 .ig-border-b-4 { border-bottom-width: 4px; border-bottom-style: var(--ig-border-style, solid); }
-.ig-border-l { border-left-width: 1px; border-left-style: var(--ig-border-style, solid); }
+.ig-border-l { border-left-width: var(--ig-border-width); border-left-style: var(--ig-border-style, solid); }
 .ig-border-l-2 { border-left-width: 2px; border-left-style: var(--ig-border-style, solid); }
 .ig-border-l-4 { border-left-width: 4px; border-left-style: var(--ig-border-style, solid); }
 
 /* El lado en el que empieza o acaba el texto */
-.ig-border-s { border-inline-start-width: 1px; border-inline-start-style: var(--ig-border-style, solid); }
+.ig-border-s { border-inline-start-width: var(--ig-border-width); border-inline-start-style: var(--ig-border-style, solid); }
 .ig-border-s-2 { border-inline-start-width: 2px; border-inline-start-style: var(--ig-border-style, solid); }
 .ig-border-s-4 { border-inline-start-width: 4px; border-inline-start-style: var(--ig-border-style, solid); }
-.ig-border-e { border-inline-end-width: 1px; border-inline-end-style: var(--ig-border-style, solid); }
+.ig-border-e { border-inline-end-width: var(--ig-border-width); border-inline-end-style: var(--ig-border-style, solid); }
 .ig-border-e-2 { border-inline-end-width: 2px; border-inline-end-style: var(--ig-border-style, solid); }
 .ig-border-e-4 { border-inline-end-width: 4px; border-inline-end-style: var(--ig-border-style, solid); }
 

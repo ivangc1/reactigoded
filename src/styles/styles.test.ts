@@ -252,6 +252,20 @@ describe("lo que tiene variable no se escribe a mano", () => {
     expect(aMano).toEqual([]);
   });
 
+  it("ni el grosor de un borde de 1 px", () => {
+    const aMano = [componentsCss, resetCss].flatMap((hoja) => {
+      const lineas: string[] = [];
+      postcss.parse(hoja).walkDecls(/^(border(?!-radius)|outline(?!-offset))|-line$/, (declaracion) => {
+        // El contorno de lo que tiene el foco con colores forzados va por fuera del borde: es otra línea.
+        const { prop, value, parent } = declaracion;
+        const deFoco = parent instanceof postcss.Rule && parent.selector.includes(":focus");
+        if (/(?<![\w.-])1px/.test(value) && !deFoco) lineas.push(`${prop}: ${value}`);
+      });
+      return lineas;
+    });
+    expect(aMano).toEqual([]);
+  });
+
   it("ni lo que se aclara u oscurece un botón", () => {
     const filtros = postcss.parse(componentsCss + resetCss);
     const aMano: string[] = [];

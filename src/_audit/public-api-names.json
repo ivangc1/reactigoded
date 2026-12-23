@@ -252,6 +252,7 @@
     "--ig-border-default",
     "--ig-border-strong",
     "--ig-border-subtle",
+    "--ig-border-width",
     "--ig-brand",
     "--ig-card-bg",
     "--ig-card-border",

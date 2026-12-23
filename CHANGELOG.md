@@ -253,6 +253,10 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   `ig-close-lg`, y una variable, `--ig-close-size`.
 - **La altura de línea, también en pasos**: `ig-leading-3` a `ig-leading-10`, y cualquier otro con
   el plugin o la orden (`ig-leading-7.5`).
+- **Token `--ig-border-width`**: el grosor de los bordes de todos los componentes, de `reset.css` y
+  de las clases `ig-border` e `ig-divide-*` sin número. Vale 1 px y, con `prefers-contrast: more`,
+  2: ahí engordan ahora también las líneas que separan, y un `IconButton` sigue midiendo lo que un
+  `Button`. Ponlo con unidad, también para quitarlos: `0px`.
 
 ### Cambiado
 

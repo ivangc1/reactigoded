@@ -377,16 +377,19 @@ CUÁNDO USAR:
 7. BORDES
 ═══════════════════════════════════════════════════════════════════════════════
 
-QUÉ ES: Colores para bordes de elementos.
+QUÉ ES: El grosor y los colores de los bordes.
 
-Van en dos escalones. Los dos llegan a 3:1 sobre los cinco fondos:
+El grosor es uno para todo lo que lleva borde: `--ig-border-width`. Va con unidad, también
+para quitarlos (`0px`), y con `prefers-contrast: more` pasa a 2px.
+
+Los colores van en dos escalones. Los dos llegan a 3:1 sobre los cinco fondos:
 - subtle, default: adorno. Separan tarjetas, tablas y secciones
 - control, strong: a 5:1 o más. Lo que se usa destaca así entre lo que solo separa
 
 CÓMO USAR:
-Ejemplo: border: 1px solid var(--ig-border-default); para cards
-Ejemplo: border-top: 1px solid var(--ig-border-subtle); para divisores
-Ejemplo: border: 1px solid var(--ig-border-control); para un campo
+Ejemplo: border: var(--ig-border-width) solid var(--ig-border-default); para cards
+Ejemplo: border-top: var(--ig-border-width) solid var(--ig-border-subtle); para divisores
+Ejemplo: border: var(--ig-border-width) solid var(--ig-border-control); para un campo
 
 CUÁNDO USAR:
 - subtle: divisores, separadores, líneas entre filas o entre pasos
@@ -396,6 +399,8 @@ CUÁNDO USAR:
 */
 
 :root {
+  --ig-border-width: 1px;
+
   /* Modo oscuro */
   --ig-border-subtle: var(--ig-neutral-500);
   --ig-border-default: var(--ig-neutral-500);
@@ -2033,12 +2038,17 @@ O. MÁS CONTRASTE (prefers-contrast: more)
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Los tokens de quien pide más contraste a su sistema operativo: bordes del
-color del texto, sombras sin difuminar y anillo de foco de 3px. El grosor de los
-bordes lo pone `igoded-components.css`.
+color del texto y de 2px, sombras sin difuminar y anillo de foco de 3px.
 
-Con colores forzados no se aplican, mandan los de abajo: `currentColor` borraría
-las líneas que se dibujan con un fondo.
+Con colores forzados solo se aplica el grosor, y los colores son los de abajo:
+`currentColor` borraría las líneas que se dibujan con un fondo.
 */
+@media (prefers-contrast: more) {
+  :root {
+    --ig-border-width: 2px;
+  }
+}
+
 @media (prefers-contrast: more) and (forced-colors: none) {
   :root,
   [data-theme="light"],
