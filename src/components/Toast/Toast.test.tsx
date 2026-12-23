@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, afterEach, onTestFinished } from "vitest";
-import { useRef } from "react";
+import { createRef, StrictMode, useRef } from "react";
 import { renderToString } from "react-dom/server";
 import { render, screen, fireEvent, act, within } from "@testing-library/react";
 import { Toast, type ToastVariant } from "./Toast";
-import { ToastProvider } from "./ToastProvider";
+import { ToastProvider, type ToastProviderProps } from "./ToastProvider";
 import { useToast } from "./ToastContext";
 
 describe("Toast — primitivo", () => {
@@ -112,7 +112,7 @@ describe("ToastProvider — cola y portal", () => {
 
   it("toast() añade un toast al container", () => {
     render(
-      <ToastProvider container={null}>
+      <ToastProvider>
         <ToastTrigger options={{ title: "Hola", variant: "success" }} />
       </ToastProvider>,
     );
@@ -124,12 +124,8 @@ describe("ToastProvider — cola y portal", () => {
   });
 
   it("aplica clase de posición al container", () => {
-    const { container } = render(
-      <ToastProvider position="bottom-center" container={null}>
-        <span />
-      </ToastProvider>,
-    );
-    expect(container.querySelector(".ig-toast-container")).toHaveClass(
+    render(<ToastProvider position="bottom-center" />);
+    expect(document.querySelector(".ig-toast-container")).toHaveClass(
       "ig-toast-container-bottom-center",
     );
   });
@@ -137,7 +133,7 @@ describe("ToastProvider — cola y portal", () => {
   it("auto-dismiss tras duration ms", () => {
     vi.useFakeTimers();
     render(
-      <ToastProvider container={null} defaultDuration={1000}>
+      <ToastProvider defaultDuration={1000}>
         <ToastTrigger options={{ title: "Tic" }} />
       </ToastProvider>,
     );
@@ -152,7 +148,7 @@ describe("ToastProvider — cola y portal", () => {
   it("duration=0 desactiva el auto-dismiss", () => {
     vi.useFakeTimers();
     render(
-      <ToastProvider container={null} defaultDuration={1000}>
+      <ToastProvider defaultDuration={1000}>
         <ToastTrigger options={{ title: "Persistente", duration: 0 }} />
       </ToastProvider>,
     );
@@ -164,7 +160,7 @@ describe("ToastProvider — cola y portal", () => {
   it("click en × cierra y dispara onDismiss", () => {
     const onDismiss = vi.fn();
     render(
-      <ToastProvider container={null} defaultDuration={0}>
+      <ToastProvider defaultDuration={0}>
         <ToastTrigger options={{ title: "Hola", onDismiss }} />
       </ToastProvider>,
     );
@@ -190,7 +186,7 @@ describe("ToastProvider — cola y portal", () => {
       );
     }
     render(
-      <ToastProvider container={null}>
+      <ToastProvider>
         <Harness />
       </ToastProvider>,
     );
@@ -203,22 +199,31 @@ describe("ToastProvider — cola y portal", () => {
     expect(screen.queryByText("Toast-B")).not.toBeInTheDocument();
   });
 
-  it("renderiza en portal a document.body por defecto", () => {
-    render(
-      <ToastProvider>
-        <ToastTrigger options={{ title: "Portal", duration: 0 }} />
-      </ToastProvider>,
+  it("se pinta en `document.body` o donde diga `container`: un nodo o una ref que se monta a la vez", () => {
+    const ref = createRef<HTMLDivElement>();
+    const app = (container?: ToastProviderProps["container"]) => (
+      <StrictMode>
+        <div ref={ref}>
+          <ToastProvider container={container}>
+            <ToastTrigger options={{ title: "Portal", duration: 0 }} />
+          </ToastProvider>
+        </div>
+      </StrictMode>
     );
-    fireEvent.click(screen.getByRole("button", { name: /lanzar/i }));
-    const toastNode = screen.getByText("Portal").closest(".ig-toast");
-    // El container del portal cuelga directamente del body (no del wrapper de RTL).
-    expect(toastNode?.closest(".ig-toast-container")?.parentElement).toBe(
-      document.body,
-    );
+    const { rerender } = render(app(ref));
+    fireEvent.click(screen.getByRole("button", { name: "lanzar" }));
+    const donde = () => screen.getByText("Portal").closest(".ig-toast-container")?.parentElement;
+    expect(donde()).toBe(ref.current);
+    rerender(app(null));
+    expect(donde()).toBe(document.body);
+    rerender(app(ref.current));
+    expect(donde()).toBe(ref.current);
+    rerender(app());
+    expect(donde()).toBe(document.body);
   });
 });
 
-describe("ToastProvider — closeLabel (D12 i18n)", () => {
+describe("ToastProvider — closeLabel", () => {
   function Lanzar() {
     const { toast } = useToast();
     return <button onClick={() => toast({ title: "Aviso" })}>lanzar</button>;
@@ -315,8 +320,7 @@ describe("ToastProvider — quién anuncia los toasts", () => {
   );
 });
 
-// M-11 (gate review): maxToasts FIFO eviction + dedupeBy.
-describe("ToastProvider — M-11 maxToasts + dedupeBy", () => {
+describe("ToastProvider — maxToasts y dedupeBy", () => {
   // Buttons con prefijo 'btn-' para no colisionar con title del toast.
   function MultiTrigger() {
     const { toast } = useToast();
@@ -331,7 +335,7 @@ describe("ToastProvider — M-11 maxToasts + dedupeBy", () => {
 
   it("maxToasts={2}: tras 3 toast() solo 2 visibles, FIFO drop", () => {
     render(
-      <ToastProvider container={null} maxToasts={2}>
+      <ToastProvider maxToasts={2}>
         <MultiTrigger />
       </ToastProvider>,
     );
@@ -364,7 +368,7 @@ describe("ToastProvider — M-11 maxToasts + dedupeBy", () => {
       );
     }
     render(
-      <ToastProvider container={null} maxToasts={1}>
+      <ToastProvider maxToasts={1}>
         <CustomTrigger />
       </ToastProvider>,
     );
@@ -403,7 +407,6 @@ describe("ToastProvider — M-11 maxToasts + dedupeBy", () => {
     }
     render(
       <ToastProvider
-        container={null}
         dedupeBy={(t) =>
           // En los tests usamos title:string. ReactNode genérico no es
           // safe para template-stringificar, así que type-narrow.
@@ -422,10 +425,7 @@ describe("ToastProvider — M-11 maxToasts + dedupeBy", () => {
     expect(firstId).toBeTruthy();
   });
 
-  // Codex P1 sobre PR #38: si el consumer hace `dismiss(id) +
-  // toast(sameKey)` en el mismo tick, el toast nuevo DEBE insertarse
-  // (no dedupe-skip contra una entry recién removida).
-  it("dedupeBy: insert tras dismiss(sameKey) en mismo tick (codex P1)", () => {
+  it("dedupeBy: si el de antes se cierra en el mismo clic, el nuevo entra", () => {
     let firstId = "";
     let secondId = "";
     function ReplaceTrigger() {
@@ -452,7 +452,6 @@ describe("ToastProvider — M-11 maxToasts + dedupeBy", () => {
     }
     render(
       <ToastProvider
-        container={null}
         dedupeBy={(t) => (typeof t.title === "string" ? t.title : "")}
       >
         <ReplaceTrigger />
@@ -479,7 +478,6 @@ describe("ToastProvider — M-11 maxToasts + dedupeBy", () => {
     }
     render(
       <ToastProvider
-        container={null}
         dedupeBy={(t) => (typeof t.title === "string" ? t.title : "")}
       >
         <VariedTrigger />
@@ -492,9 +490,6 @@ describe("ToastProvider — M-11 maxToasts + dedupeBy", () => {
   });
 });
 
-// WCAG 2.2.1: el usuario tiene que poder leer el toast. El temporizador se
-// pausa mientras el puntero está sobre los toasts o el foco dentro, y al
-// reanudar corre solo lo que quedaba.
 describe("ToastProvider — toast() dentro de onDismiss", () => {
   function Cola() {
     const { toast, dismissAll } = useToast();
@@ -526,7 +521,7 @@ describe("ToastProvider — toast() dentro de onDismiss", () => {
 
   it.each(["Cerrar", "vaciar"])("se ve al cerrar con «%s»", (boton) => {
     render(
-      <ToastProvider container={null}>
+      <ToastProvider>
         <Cola />
       </ToastProvider>,
     );
@@ -537,7 +532,7 @@ describe("ToastProvider — toast() dentro de onDismiss", () => {
 
   it("si lo quita maxToasts, entra uno solo y no se repite", () => {
     render(
-      <ToastProvider container={null} maxToasts={2}>
+      <ToastProvider maxToasts={2}>
         <Cola />
       </ToastProvider>,
     );
@@ -548,6 +543,9 @@ describe("ToastProvider — toast() dentro de onDismiss", () => {
   });
 });
 
+// WCAG 2.2.1: el usuario tiene que poder leer el toast. El temporizador se
+// pausa mientras el puntero está sobre los toasts o el foco dentro, y al
+// reanudar corre solo lo que quedaba.
 describe("ToastProvider — pausa del temporizador", () => {
   afterEach(() => {
     vi.useRealTimers();
@@ -561,7 +559,7 @@ describe("ToastProvider — pausa del temporizador", () => {
   it("puntero encima: no se cierra; al salir, se cierra cuando se agota lo que quedaba", () => {
     vi.useFakeTimers();
     render(
-      <ToastProvider container={null} defaultDuration={1000}>
+      <ToastProvider defaultDuration={1000}>
         <Lanzar />
       </ToastProvider>,
     );
@@ -580,7 +578,7 @@ describe("ToastProvider — pausa del temporizador", () => {
   it("foco dentro: no se cierra; al salir el foco, corre lo que quedaba", () => {
     vi.useFakeTimers();
     render(
-      <ToastProvider container={null} defaultDuration={1000}>
+      <ToastProvider defaultDuration={1000}>
         <Lanzar />
       </ToastProvider>,
     );
@@ -601,7 +599,7 @@ describe("ToastProvider — pausa del temporizador", () => {
   it("un toast lanzado durante la pausa espera a que acabe para empezar a contar", () => {
     vi.useFakeTimers();
     render(
-      <ToastProvider container={null} defaultDuration={1000}>
+      <ToastProvider defaultDuration={1000}>
         <Lanzar />
       </ToastProvider>,
     );
@@ -637,7 +635,7 @@ describe("ToastProvider — pausa del temporizador", () => {
       );
     }
     render(
-      <ToastProvider container={null} defaultDuration={1000}>
+      <ToastProvider defaultDuration={1000}>
         <LanzarDos />
       </ToastProvider>,
     );
@@ -654,7 +652,7 @@ describe("ToastProvider — pausa del temporizador", () => {
   it("si la ventana pierde el foco con un toast enfocado, la pausa sigue", () => {
     vi.useFakeTimers();
     render(
-      <ToastProvider container={null} defaultDuration={1000}>
+      <ToastProvider defaultDuration={1000}>
         <Lanzar />
       </ToastProvider>,
     );
@@ -689,7 +687,7 @@ describe("ToastProvider — foco al cerrar", () => {
         screen.getByText(title).closest<HTMLElement>(".ig-toast")!,
       ).getByRole("button", { name: "Cerrar" });
     render(
-      <ToastProvider container={null} defaultDuration={0} maxToasts={4}>
+      <ToastProvider defaultDuration={0} maxToasts={4}>
         <LanzarPorTitulo />
       </ToastProvider>,
     );
@@ -722,7 +720,7 @@ describe("ToastProvider — cleanup", () => {
     }
 
     const { unmount } = render(
-      <ToastProvider container={null}>
+      <ToastProvider>
         <Trigger />
       </ToastProvider>,
     );

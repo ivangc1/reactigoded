@@ -52,6 +52,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Tabs` y `Accordion` admiten un `value` de tu propio tipo:** con `useState<"perfil" | "pagos">`,
   `onValueChange={setTab}` compila sin un `as`. Con `defaultValue`, `<Tabs<Seccion>
   defaultValue="perfil">`.
+- **`container` de `ToastProvider` admite una `RefObject`**, como `Tooltip` y `MenuContent`: para
+  que se vean con un `Dialog` abierto, pon un `ToastProvider` dentro con la ref de `DialogContent`.
 
 ### Cambiado
 
@@ -264,6 +266,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   no se pueden pasar: los pone el componente.
 - **`<Toast onClose>` es `<Toast onDismiss>`**, como en `toast()`, y la × sale solo si lo pasas:
   antes un `<Toast>` suelto la pintaba siempre, aunque no hiciera nada.
+- **`<ToastProvider container={null}>` pinta en `document.body`**, igual que sin la prop. Antes
+  pintaba los toasts donde estuviera el provider; si lo usabas en tus tests, búscalos con `screen` y
+  no dentro de tu `container`.
 
 ### Corregido
 

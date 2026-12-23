@@ -543,8 +543,9 @@ un hook (`useTheme`, `useToast`) y pasar una función (`onClick`,
 - `<Dialog>` / `<AlertDialog>` no llaman `showModal()` en server (el
   `<dialog>` queda con `display:none` hasta que el efecto cliente lo
   abre — sin flash).
-- `<Toast>` se renderiza inline en SSR (no portal) hasta que
-  `document.body` está disponible.
+- `<ToastProvider>` pinta en el servidor su contenedor, vacío, en el
+  sitio donde lo pones; al hidratar pasa a `document.body` o a su
+  `container`.
 - Los effects (`useEffect`, `useLayoutEffect`) corren solo en
   cliente — comportamiento React estándar.
 

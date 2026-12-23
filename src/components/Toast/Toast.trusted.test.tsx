@@ -14,6 +14,7 @@ import { useRef, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 import { cdp, page, userEvent } from "vitest/browser";
+import { Dialog, DialogContent } from "@/components/Dialog";
 import { contrasteDelTexto } from "@/test/colores";
 import { Toast } from "./Toast";
 import { ToastProvider } from "./ToastProvider";
@@ -314,6 +315,27 @@ describe("ToastProvider: ningún toast fuera de la ventana", () => {
       expect(seVe(toasts().at(-1)!)).toBe(true);
     },
   );
+});
+
+it("con un `Dialog` abierto y la ref de `DialogContent` en `container`, sale por encima", async () => {
+  function Ficha() {
+    const dialogRef = useRef<HTMLDialogElement>(null);
+    return (
+      <Dialog defaultOpen>
+        <DialogContent ref={dialogRef} aria-label="Ficha">
+          <ToastProvider container={dialogRef} defaultDuration={0}>
+            <Lanzador />
+          </ToastProvider>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+  render(<Ficha />);
+  await userEvent.click(boton("Lanzar"));
+  await esperarToasts(1);
+  // Si algo lo tapara o lo cortara, el clic no llegaría.
+  await userEvent.click(cerrares()[0]!);
+  await esperarToasts(0);
 });
 
 /** Las regiones vivas de esta página, tal como las recibe un lector de pantalla. */

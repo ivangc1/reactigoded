@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, screen, userEvent, within } from "storybook/test";
 import { Toast } from "./Toast";
 import { ToastProvider } from "./ToastProvider";
 import { useToast } from "./ToastContext";
@@ -115,7 +115,7 @@ export const FireInteraction: Story = {
       );
     }
     return (
-      <ToastProvider container={null}>
+      <ToastProvider>
         <Trigger />
       </ToastProvider>
     );
@@ -123,7 +123,7 @@ export const FireInteraction: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /lanzar toast/i }));
-    const toastNode = await canvas.findByText("Lanzado");
+    const toastNode = await screen.findByText("Lanzado");
     await expect(toastNode.closest(".ig-toast")).toHaveClass("ig-toast-success");
   },
 };
