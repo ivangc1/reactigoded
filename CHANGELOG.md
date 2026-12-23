@@ -24,7 +24,7 @@ las secciones que siguen.
 | `ToastContextValue`, `ToastEntry` | `UseToastReturn`, `ToastOptions` |
 | `cn` | [`clsx`](https://github.com/lukeed/clsx) |
 | `reactigoded/server-safe` | `reactigoded` |
-| `reactigoded/styles/state.css`, `reactigoded/styles/state/hover.css`… | `reactigoded/styles/prefixes/hover.css`… |
+| `reactigoded/styles/state.css`, `reactigoded/styles/state/hover.css`… | El plugin `reactigoded/postcss`, o `reactigoded/styles/prefixes/hover.css`… |
 
 | Componente | Prop | Ahora |
 | --- | --- | --- |
@@ -163,6 +163,14 @@ las secciones que siguen.
   diálogo aún cerrado.
 - **`--ig-menu-max-height`** en `.ig-menu-content`: el alto que queda libre en la ventana.
 - **Cómo avisar de un fallo de seguridad, en privado:** está en [SECURITY.md](SECURITY.md).
+- **Un plugin de PostCSS y una orden que escriben solo las clases con prefijo que usas.** Con
+  `"reactigoded/postcss": {}` en `postcss.config.mjs` y `@reactigoded prefixes;` en tu hoja, detrás
+  de `design.css`, tienes más de cien prefijos, y los que quieras a la vez: `md:ig-flex`,
+  `dark:ig-hidden`, `md:hover:ig-shadow-lg`, `group-open:ig-rotate-180`, `@md:ig-grid-cols-2`. Vale
+  en Vite, en Next.js (con Turbopack y con webpack) y en todo lo que use PostCSS. Sin él, `npx
+  reactigoded prefixes src -o prefijos.css`. Con `@reactigoded utilities;` en lugar de
+  `utilities.css` salen también las que no llevan prefijo, solo las tuyas: unos 20 KB menos. Todos
+  los prefijos están en [CSS API pública](docs/CSSAPI.mdx).
 
 ### Cambiado
 

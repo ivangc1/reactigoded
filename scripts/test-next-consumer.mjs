@@ -24,6 +24,9 @@
  *       necesita para lo segundo la línea de `next.config` que da el README, y
  *       aquí se usa la que está escrita allí, en un build aparte. Y en ninguna
  *       queda un aviso de desarrollo.
+ *   (6) Con la configuración de PostCSS y la hoja del README, el CSS de la página
+ *       lleva las clases con prefijo que nombra la app. También las de un fichero
+ *       que no estaba en el build anterior, que ha dejado su caché.
  * Y con uno de los dos, porque no depende del bundler:
  *   (4) `<Accordion type="nope">` → FALLA con TS2322: sin esta sonda, (1)
  *       pasaría igual con el typecheck de Next apagado. Además, la versión que
@@ -99,10 +102,13 @@ const DE_DIALOG = ["ig-dialog-header"];
 const DE_OTROS = ["ig-accordion-item", "ig-tabs-trigger"];
 const DE_CLIENTE = [...DE_DIALOG, ...DE_OTROS];
 
-/** El `next.config.mjs` del README para webpack. Ver (3). */
-const CONFIG_WEBPACK = /```js\r?\n(export default \{.*optimizePackageImports.*)\r?\n```/.exec(
-  readFileSync(join(repoRoot, "README.md"), "utf8"),
-)?.[1];
+const README = readFileSync(join(repoRoot, "README.md"), "utf8");
+/** El bloque de código del README que lleva ese texto. */
+const delReadme = (texto) => {
+  const bloque = [...README.matchAll(/```\w+\r?\n([^]*?)\r?\n```/g)].find(([, codigo]) => codigo.includes(texto));
+  if (!bloque) throw new Error(`README: falta el bloque de código con \`${texto}\`.`);
+  return bloque[1];
+};
 
 // `CI: "true"` SIEMPRE, también en local. Fuera de CI, Next auto-instala en
 // silencio lo que le falte (typescript, @types/*); con `CI=true` se niega y
@@ -222,6 +228,12 @@ function diferencias(sandbox) {
   return { fuera, lineas: cliente.length };
 }
 
+/** El CSS que carga una página. */
+function cssDe(sandbox, pagina) {
+  const hojas = new Set(htmlDe(sandbox, pagina).match(/static\/[\w./~%()[\]-]+?\.css/g));
+  return [...hojas].map((hoja) => readFileSync(join(sandbox, ".next", decodeURIComponent(hoja)), "utf8")).join("\n");
+}
+
 /** De los ficheros JS que carga una página, los que traen alguno de esos textos. */
 function jsCon(sandbox, pagina, textos) {
   const chunks = new Set(htmlDe(sandbox, pagina).match(/static\/chunks\/[\w./~%()[\]-]+?\.js/g));
@@ -331,9 +343,12 @@ try {
 
   const app = join(sandbox, "app");
   for (const dir of ["servidor", "cliente", "todo", "dialogo"]) mkdirSync(join(app, dir), { recursive: true });
+  // (6)
+  writeFileSync(join(sandbox, "postcss.config.mjs"), delReadme("reactigoded/postcss"));
+  writeFileSync(join(app, "globals.css"), delReadme("@reactigoded prefixes;"));
   writeFileSync(
     join(app, "layout.tsx"),
-    `import "reactigoded/styles/design.css";
+    `import "./globals.css";
 import "reactigoded/styles/reset.css";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -378,7 +393,7 @@ export default function Page() {
 
 export default function Page() {
   return (
-    <main className="ig-p-4 ig-flex">
+    <main className="ig-p-4 ig-flex md:hover:ig-shadow-lg">
       <Button>servidor</Button>
       <Badge>nuevo</Badge>
     </main>
@@ -455,7 +470,17 @@ export default function Page() {
       continue;
     }
 
-    // ─── (1), (2) y (3) ───────────────────────────────────────────
+    // Una página más por vuelta. Ver (6).
+    mkdirSync(join(app, `nueva-${i}`));
+    writeFileSync(
+      join(app, `nueva-${i}`, "page.tsx"),
+      `export default function Page() {
+  return <p className="nth-${i + 1}:ig-underline">Nueva</p>;
+}
+`,
+    );
+
+    // ─── (1), (2), (3) y (6) ──────────────────────────────────────
     for (const bundler of ["webpack", "turbopack"]) {
       const donde = `${etiqueta} ${bundler}`;
       console.log(`\n[next-consumer 4/5] ${donde} — servidor y cliente`);
@@ -513,6 +538,16 @@ export default function Page() {
 
       if (bundler === "turbopack") soloDialog(ts, bundler);
 
+      const css = cssDe(sandbox, "index");
+      const clases = ["md:hover:ig-shadow-lg", ...versionesTs.slice(0, i + 1).map((_, n) => `nth-${n + 1}:ig-underline`)];
+      const sinCss = clases.filter((clase) => !css.includes(`.${clase.replaceAll(":", "\\:")}`));
+      filas.push({ ts, celda: `prefijos ${bundler}`, ms: 0, ok: sinCss.length === 0 });
+      if (sinCss.length > 0) {
+        fallos.push(`${donde}: el CSS de la página no lleva ${sinCss.join(", ")}: \`reactigoded/postcss\` no las ha visto.`);
+      } else {
+        console.log("  ✓ el CSS lleva las clases con prefijo, también la del fichero nuevo");
+      }
+
       const avisos = jsCon(sandbox, "servidor", ["[reactigoded]"]);
       filas.push({ ts, celda: `sin avisos ${bundler}`, ms: 0, ok: avisos.length === 0 });
       if (avisos.length > 0) {
@@ -564,16 +599,12 @@ export default function TipoPage() {
 
     // ─── (3) Webpack, con la configuración del README ─────────────
     console.log(`\n[next-consumer 4/5] ${etiqueta} webpack con el \`next.config.mjs\` del README`);
-    if (CONFIG_WEBPACK === undefined) {
-      fallos.push("README: falta el bloque de `next.config.mjs` con `optimizePackageImports`.");
-    } else {
-      configura(CONFIG_WEBPACK);
-      const r = build(sandbox, "webpack");
-      filas.push({ ts, celda: "build README webpack", ms: r.ms, ok: r.ok });
-      if (r.ok) soloDialog(ts, "webpack");
-      else fallos.push(`${etiqueta}: con la configuración del README, el build falla.\n${r.salida.slice(-2500)}`);
-      configura("export default {};");
-    }
+    configura(delReadme("optimizePackageImports"));
+    const conReadme = build(sandbox, "webpack");
+    filas.push({ ts, celda: "build README webpack", ms: conReadme.ms, ok: conReadme.ok });
+    if (conReadme.ok) soloDialog(ts, "webpack");
+    else fallos.push(`${etiqueta}: con la configuración del README, el build falla.\n${conReadme.salida.slice(-2500)}`);
+    configura("export default {};");
 
     // ─── (5) Un hook desde el servidor ────────────────────────────
     console.log(`\n[next-consumer 4/5] ${etiqueta} un Server Component que llama a useTheme()`);

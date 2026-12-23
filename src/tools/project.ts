@@ -1,0 +1,130 @@
+/**
+ * El proyecto de quien usa la librería: las clases que nombran sus ficheros y el CSS que sale de ellas. Lo comparten el
+ * plugin de PostCSS y la orden `reactigoded`.
+ */
+import { type Dirent, readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
+import process from "node:process";
+import { findClasses } from "./findClasses.ts";
+import { createGenerator } from "./generator.ts";
+import { isIgnored, rulesAbove, rulesIn } from "./gitignore.ts";
+import type { Options } from "./options.ts";
+import { isWidth } from "./prefixes.ts";
+
+/** `prefixes`: las clases con prefijo, para ir con `design.css`. `utilities`: todas, en lugar de `utilities.css`. */
+export type Kind = "prefixes" | "utilities";
+export const isKind = (name: string): name is Kind => name === "prefixes" || name === "utilities";
+
+export interface Built {
+  css: string;
+  /** Los ficheros mirados. */
+  files: string[];
+  /** Las carpetas en las que puede aparecer otro, y en las que no hay nada que saltarse. */
+  folders: string[];
+  warnings: string[];
+}
+
+const NOT_SOURCE =
+  /\.(?:css|less|pcss|sass|scss|styl|7z|avif|bmp|br|db|dll|dylib|eot|exe|gif|gz|ico|jpe?g|lockb?|log|map|mov|mp[34]|node|og[gv]|otf|pdf|png|rar|so|sqlite|tar|tgz|tiff?|ttf|wasm|wav|web[mp]|woff2?|zip)$/i;
+
+/** El `package.json` de esta librería. */
+export const MANIFEST = join(import.meta.dirname, "../../package.json");
+const sheet = (name: string): string => readFileSync(join(import.meta.dirname, `../styles/igoded-${name}.css`), "utf8");
+
+const cache = new Map<string, { stamp: string; classes: Set<string> }>();
+
+/** Las clases de un fichero. Solo se vuelve a leer si ha cambiado. */
+function classesOf(file: string): Set<string> {
+  const stats = statSync(file, { throwIfNoEntry: false });
+  if (!stats) return new Set();
+  const stamp = `${String(stats.mtimeMs)} ${String(stats.size)}`;
+  const last = cache.get(file);
+  if (last?.stamp === stamp) return last.classes;
+  const classes = findClasses(readFileSync(file, "utf8"));
+  cache.set(file, { stamp, classes });
+  return classes;
+}
+
+/** Lo que hay en una carpeta. Si la acaban de borrar o no deja leerla, nada. */
+function entriesOf(folder: string): Dirent[] {
+  try {
+    return readdirSync(folder, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+}
+
+export function createProject({ content = ".", screens = {} }: Options = {}) {
+  const base = process.cwd();
+  for (const [name, width] of Object.entries(screens)) {
+    if (!/^[\w-]+$/.test(name) || !isWidth(width)) throw new Error(`No es un ancho de pantalla: ${name}, ${width}.`);
+  }
+  let generator: ReturnType<typeof createGenerator> | undefined;
+  /** Las que ya están en `utilities.css`. */
+  let ready: Set<string> | undefined;
+
+  /** Los ficheros y las carpetas de `content`. */
+  function look(): { files: string[]; folders: string[] } {
+    const files = new Set<string>();
+    const folders: string[] = [];
+
+    /** @returns  Si es entera de mirar, con todo lo que tiene dentro. */
+    const visit = (folder: string, above: ReturnType<typeof rulesIn>): boolean => {
+      const rules = [...above, ...rulesIn(folder)];
+      const whole: string[] = [];
+      // La raíz, nunca: los bundlers escriben en ella, y si la miraran entera no pararían.
+      let isWhole = folder !== base;
+      for (const entry of entriesOf(folder)) {
+        const path = join(folder, entry.name);
+        const isFolder = entry.isDirectory();
+        if (entry.name.startsWith(".") || entry.name === "node_modules" || isIgnored(rules, path, isFolder)) {
+          if (isFolder) isWhole = false;
+        } else if (!isFolder) {
+          if (entry.isFile() && !NOT_SOURCE.test(entry.name)) files.add(path);
+        } else if (visit(path, rules)) whole.push(path);
+        else isWhole = false;
+      }
+      if (!isWhole) folders.push(...whole);
+      return isWhole;
+    };
+
+    for (const place of [content].flat()) {
+      const path = resolve(base, place);
+      const stats = statSync(path, { throwIfNoEntry: false });
+      if (!stats) throw new Error(`No existe ${path}. Aquí van carpetas o ficheros, no patrones.`);
+      if (!stats.isDirectory()) files.add(path);
+      else if (visit(path, rulesAbove(path))) folders.push(path);
+    }
+    return { files: [...files], folders };
+  }
+
+  /** Por qué no se ha podido hacer una clase con prefijo. `wrong` es la parte del nombre que falla. */
+  function explain(name: string, wrong: string): string {
+    if (wrong === name) return "Esos prefijos no van juntos.";
+    if (wrong.endsWith(":")) return `No hay ningún prefijo \`${wrong}\`.`;
+    if (new RegExp(String.raw`\.${wrong}(?![\w-])`).test(sheet("components"))) {
+      return `\`${wrong}\` es de un componente, y esas no llevan prefijo.`;
+    }
+    return `No existe \`${wrong}\`. Si el nombre se junta al ejecutar, como en \`ig-p-\${n}\`, escríbelo entero.`;
+  }
+
+  function build(kind: Kind): Built {
+    generator ??= createGenerator({ utilities: sheet("utilities"), tokens: sheet("tokens") }, screens);
+    ready ??= new Set(generator.classes);
+    const { files, folders } = look();
+    const where = new Map<string, string>();
+    for (const file of files) {
+      for (const name of classesOf(file)) {
+        if ((kind === "utilities" || !ready.has(name)) && !where.has(name)) where.set(name, file);
+      }
+    }
+    const { css, unknown } = generator.generate(where.keys(), { standalone: kind === "utilities" });
+    // De una sin prefijo no se dice nada: puede ser de un componente o de quien escribe la página.
+    const warnings = [...unknown]
+      .filter(([name]) => name.includes(":"))
+      .map(([name, wrong]) => `${relative(base, where.get(name) ?? "")}: \`${name}\`. ${explain(name, wrong)}`);
+    return { css, files, folders, warnings };
+  }
+
+  return { build };
+}

@@ -1009,32 +1009,71 @@ las escribas:
 
 ---
 
-## Clases con prefijo: `prefixes/*.css`
+## Clases con prefijo: `md:`, `hover:`, `dark:`…
 
-Un prefijo dice cuándo hace efecto una clase suelta:
+Un prefijo dice cuándo hace efecto una clase suelta. Se pueden juntar varios, en cualquier orden:
 
-```html
-<a class="ig-group" href="/salas">
-  Ver las salas <span class="group-hover:ig-underline">disponibles</span>
+```tsx
+<ul className="ig-grid sm:ig-grid-cols-2 lg:ig-grid-cols-3">…</ul>
+<button className="ig-btn ig-btn-brand md:hover:ig-shadow-lg">Reservar</button>
+
+<a className="ig-group" href="/salas">
+  Ver las salas <span className="group-hover:ig-underline">disponibles</span>
 </a>
-<button class="ig-btn ig-btn-brand hover:ig-shadow-lg">Reservar</button>
 ```
 
-Son para HTML sin React ni build. Las de los componentes (`ig-btn-brand`) no llevan prefijo, y Tailwind tiene las suyas.
-[Una página entera hecha así](?path=/docs/cookbook-solo-con-html-y-css--docs).
+Valen todos con todas las clases de `utilities.css`. Las de los componentes (`ig-btn-brand`) no llevan prefijo.
+[Una lista que se adapta a la pantalla](?path=/docs/cookbook-clases-con-prefijo--docs) ·
+[Una página entera, sin React](?path=/docs/cookbook-solo-con-html-y-css--docs).
 
-| Prefijo | Cuándo |
+Con Tailwind no te hacen falta: usa las suyas.
+
+### Cómo se cargan
+
+Todas las combinaciones serían millones. En vez de traerlas hechas, la librería mira tu código al construir la app y escribe
+el CSS de las que nombra. Por eso cada nombre tiene que estar entero: `` `md:ig-p-${n}` `` no se ve.
+
+**Con PostCSS**, que Vite y Next.js ya traen. En `postcss.config.mjs`:
+
+```js
+export default {
+  plugins: {
+    "reactigoded/postcss": {},
+  },
+};
+```
+
+Y en tu hoja principal, detrás de `design.css`:
+
+```css
+@import "reactigoded/styles/design.css";
+@reactigoded prefixes;
+```
+
+| Opción | |
 |---|---|
-| `sm:`, `md:`, `lg:`, `xl:` | La pantalla mide de ancho 640, 768, 1024 o 1280 px, o más |
-| `hover:`, `active:` | Tiene el puntero encima, o pulsado. `hover:` no hace nada en una pantalla táctil: que no dependa de él llegar a algo |
-| `focus:`, `focus-visible:`, `focus-within:` | Tiene el foco, lo tiene y se nota, o lo tiene algo de dentro |
-| `disabled:`, `has-checked:` | No se puede usar, o tiene dentro algo marcado |
-| `group-hover:`, `group-open:` | Un antepasado con la clase `ig-group` tiene el puntero encima, o está abierto |
-| `peer-checked:`, `peer-user-invalid:` | Un hermano que va delante, con la clase `ig-peer`, está marcado, o tiene un error y alguien ya lo ha tocado |
-| `dark:` | Esa parte de la página está en el tema oscuro |
+| `content` | Dónde buscar: carpetas o ficheros, como `["src", "index.html"]`. Si falta, en todo el proyecto, menos en `node_modules` y en lo que diga tu `.gitignore` |
+| `screens` | Otros anchos de pantalla: con `{ tablet: "56rem" }` tienes `tablet:` y `max-tablet:` |
 
-Cada prefijo es una hoja, con todas las clases de `utilities.css`. Pesa como ella, unos 21 KB con gzip (la de `dark:`, el
-doble), así que carga solo las que uses:
+Con `@reactigoded utilities;` salen también las que no llevan prefijo. Va en lugar de `utilities.css`, y son unos 20 KB menos:
+
+```css
+@import "reactigoded/styles/tokens.css";
+@import "reactigoded/styles/base.css";
+@import "reactigoded/styles/components.css";
+@reactigoded utilities;
+```
+
+**Con una orden**, si no usas PostCSS. Escribe una hoja, para cargarla detrás de `design.css`:
+
+```bash
+npx reactigoded prefixes src index.html -o prefijos.css --watch
+```
+
+`npx reactigoded --help` dice lo demás.
+
+**Sin build**, en una página suelta: hay una hoja hecha por cada uno de los prefijos que más se usan, con todas las clases.
+Pesa cada una como `utilities.css`, unos 21 KB con gzip (la de `dark:`, el doble), y no traen dos prefijos a la vez.
 
 ```html
 <link rel="stylesheet" href="node_modules/reactigoded/dist/styles/igoded-design.css" />
@@ -1045,3 +1084,83 @@ doble), así que carga solo las que uses:
 Son estas, y si dos se contradicen gana la que se carga después, así que cárgalas en este orden: `group-open.css`,
 `group-hover.css`, `peer-checked.css`, `peer-user-invalid.css`, `focus-within.css`, `hover.css`, `focus.css`,
 `focus-visible.css`, `active.css`, `disabled.css`, `has-checked.css`, `sm.css`, `md.css`, `lg.css`, `xl.css` y `dark.css`.
+
+### El tamaño
+
+| Prefijo | Cuándo |
+|---|---|
+| `sm:`, `md:`, `lg:`, `xl:`, `2xl:` | La pantalla mide de ancho 640, 768, 1024, 1280 o 1536 px, o más |
+| `@xs:`, `@sm:`, `@md:`, `@lg:`, `@xl:`, `@2xl:`, `@3xl:`, `@4xl:`, `@5xl:`, `@6xl:`, `@7xl:` | El `ig-@container` más cercano mide 20, 24, 28, 32, 36, 42, 48, 56, 64, 72 u 80 rem, o más |
+| `max-md:`, `@max-md:` | Mide menos. Vale con todos |
+| `min-[900px]:`, `max-[900px]:`, `@min-[30rem]:`, `@max-[30rem]:` | Con otra medida, en `px`, `rem` o `em` |
+| `@md/ficha:` | Con varios contenedores, uno en otro, el que se llama así: `ig-@container/ficha` |
+
+### Cómo está el elemento
+
+| Prefijo | Cuándo |
+|---|---|
+| `hover:`, `active:` | Tiene el puntero encima, o pulsado. `hover:` no hace nada en una pantalla táctil: que no dependa de él llegar a algo |
+| `focus:`, `focus-visible:`, `focus-within:` | Tiene el foco, lo tiene y se nota, o lo tiene algo de dentro |
+| `disabled:`, `enabled:`, `read-only:`, `read-write:`, `inert:` | Se puede usar o no |
+| `checked:`, `indeterminate:`, `default:`, `placeholder-shown:`, `autofill:` | Es un campo, y está marcado, a medias, como venía, vacío o relleno por el navegador |
+| `required:`, `optional:`, `valid:`, `invalid:`, `in-range:`, `out-of-range:` | Es un campo y cumple eso |
+| `user-valid:`, `user-invalid:` | Lo mismo, pero solo cuando alguien ya lo ha tocado: nadie empieza un formulario en rojo |
+| `open:`, `target:`, `visited:`, `empty:` | Está abierto (`<details>`, `<dialog>`, un popover), es el destino del `#` de la dirección, es un enlace visitado o no tiene nada dentro |
+| `first:`, `last:`, `only:`, `odd:`, `even:`, `first-of-type:`, `last-of-type:`, `only-of-type:` | Ocupa ese lugar entre sus hermanos |
+| `nth-3:`, `nth-last-3:`, `nth-of-type-3:`, `nth-last-of-type-3:`, `nth-[3n+1]:` | Es el tercero, o el que diga la cuenta |
+| `aria-current:`, `aria-expanded:`, `aria-checked:`, `aria-selected:`, `aria-pressed:`, `aria-invalid:`, `aria-disabled:`, `aria-busy:`, `aria-hidden:`, `aria-readonly:`, `aria-required:` | Lleva ese atributo, y no dice `false` |
+| `aria-[sort=ascending]:`, `data-abierto:`, `data-[lado=derecha]:` | Lleva ese otro |
+
+### Cómo está otro
+
+Con el estado que quieras de la tabla anterior:
+
+| Prefijo | Cuándo |
+|---|---|
+| `group-hover:`, `group-open:`… | Está así un antepasado con la clase `ig-group` |
+| `peer-checked:`, `peer-user-invalid:`… | Está así un hermano que va delante, con la clase `ig-peer` |
+| `group-hover/menu:`, `peer-checked/plan:` | Con varios, el que se llama así: `ig-group/menu`, `ig-peer/plan` |
+| `has-checked:`, `has-[img]:`… | Tiene dentro algo que está así |
+| `in-open:`, `in-target:`, `in-focus:`, `in-focus-visible:`, `in-valid:`, `in-invalid:`, `in-disabled:`, `in-aria-expanded:`, `in-data-abierto:`, `in-[.menu]:` | Está dentro de algo así, sin tener que marcarlo |
+| `not-first:`, `not-group-open:`, `not-md:`, `not-[.menu]:`… | Lo contrario. Vale también con el tamaño y con lo que rodea a la página |
+
+En `Checkbox`, `Radio` y `Switch`, `className` va en la etiqueta y no en el campo. Al lado se escribe `peer-has-checked:`:
+
+```tsx
+<Checkbox className="ig-peer">Es un regalo</Checkbox>
+<p className="ig-hidden peer-has-checked:ig-block">Irá envuelto y sin precio.</p>
+```
+
+### Lo que rodea a la página
+
+| Prefijo | Cuándo |
+|---|---|
+| `light:`, `dark:` | El tema de esa parte de la página: el del `data-theme` más cercano o, si no hay, el del sistema |
+| `ltr:`, `rtl:` | Hacia dónde se escribe, según el `dir` más cercano. Sin ninguno, `ltr:` |
+| `portrait:`, `landscape:` | La pantalla está de pie o tumbada |
+| `pointer-fine:`, `pointer-coarse:`, `any-pointer-fine:`, `any-pointer-coarse:` | Se maneja con un ratón o con el dedo: sobre todo, o también |
+| `motion-safe:`, `motion-reduce:`, `contrast-more:`, `contrast-less:`, `forced-colors:` | Lo que ha pedido la persona en su sistema |
+| `print:`, `noscript:` | Se imprime, o no hay JavaScript |
+| `starting:` | Acaba de aparecer: con una transición, el punto del que sale |
+| `supports-backdrop-filter:`, `supports-[display:grid]:` | El navegador lo entiende |
+
+### A quién se le aplica
+
+| Prefijo | A quién |
+|---|---|
+| `*:`, `**:` | A sus hijos, o a todo lo que tiene dentro |
+| `before:`, `after:` | A una caja suya, delante o detrás de lo que tiene dentro. El texto va en `data-before` o `data-after`, y un lector de pantalla no lo dice |
+| `placeholder:`, `file:`, `marker:`, `selection:`, `first-letter:`, `first-line:`, `backdrop:`, `details-content:` | A esa parte suya |
+
+Y lo que no tiene nombre se escribe entre corchetes, con `_` donde vaya un espacio. En un selector, `&` es el elemento:
+`[&>svg]:`, `[.menu_&]:`, `[@media(display-mode:standalone)]:`.
+
+### Quién gana
+
+Da igual en qué orden escribas las clases. Si dos se contradicen:
+
+- una que dice cómo está el elemento le gana a las demás: `hover:ig-p-2`, a `md:ig-p-4`;
+- entre dos de esas, la que va más abajo en esta lista: `hover:`, `focus:`, `focus-visible:`, `active:`, `disabled:`,
+  `aria-*` y `data-*`;
+- entre dos tamaños, el más ajustado: `lg:` a `md:`, y `max-sm:` a `max-md:`;
+- lo que un elemento dice de sus hijos con `*:` pierde con lo que digan ellos.

@@ -1252,3 +1252,25 @@ export { useTheme, type Theme, type UseThemeReturn } from "./hooks/useTheme.js";
 
 // dist/styles/css-side-effect.d.ts
 export {};
+
+// dist/tools/options.d.ts
+export interface Options {
+content?: string | readonly string[];
+screens?: Readonly<Record<string, string>>;
+}
+
+// dist/tools/postcss.d.ts
+import type { Options } from "./options.js";
+export type { Options };
+interface Plugin {
+postcssPlugin: string;
+AtRule: {
+reactigoded: (rule: object, helpers: object) => void;
+};
+}
+declare function reactigoded(options?: Options): Plugin;
+declare namespace reactigoded {
+var postcss: true;
+}
+export default reactigoded;
+export { reactigoded as "module.exports" };

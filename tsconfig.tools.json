@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.build.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["src/tools/**/*"],
+  "exclude": ["src/**/*.test.*"],
+  "_doc": "Lo que se ejecuta en Node: el plugin de PostCSS y la orden `reactigoded`. Va aparte para que en los componentes, que son del navegador, `process` o `node:fs` sigan siendo un error."
+}

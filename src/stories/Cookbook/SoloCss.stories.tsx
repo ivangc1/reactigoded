@@ -25,7 +25,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Una página HTML con las clases del DS, sin React, sin Tailwind y sin build. Las que llevan prefijo (`hover:`, `md:`, `peer-checked:`…) salen de `reactigoded/styles/prefixes/*.css`, un fichero por cada uno. En «Fundamentos/CSS API pública», en «Clases con prefijo», está la lista entera.",
+          "Una página HTML con las clases del DS, sin React, sin Tailwind y sin build. Las que llevan prefijo (`hover:`, `md:`, `peer-checked:`…) salen de `reactigoded/styles/prefixes/*.css`, un fichero por cada uno. Con Node, `npx reactigoded prefixes pagina.html -o clases.css` hace un fichero solo con las que usa la página. En «Fundamentos/CSS API pública», en «Clases con prefijo», está la lista entera.",
       },
       source: { code: pagina, language: "html" },
     },

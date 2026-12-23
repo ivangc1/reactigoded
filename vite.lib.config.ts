@@ -2,7 +2,7 @@
  * La construcción de la librería (`npm run build`): el JS y el CSS de `dist/`. Para `npm run dev` y Storybook está
  * `vite.config.ts`.
  *
- * Los tipos los escribe después `tsc -p tsconfig.build.json`, en el mismo script. Después, porque `emptyOutDir` vacía
+ * Los tipos los escribe después `tsc`, en el mismo script. Después, porque `emptyOutDir` vacía
  * `dist/` al empezar y se los llevaría sin avisar.
  */
 import { defineConfig, type PluginOption } from "vite";
@@ -68,7 +68,12 @@ export default defineConfig({
     // DevTools y en sus trazas de error, los componentes salen con su nombre.
     minify: false,
     lib: {
-      entry: resolve(__dirname, "src/index.ts"),
+      entry: {
+        index: resolve(__dirname, "src/index.ts"),
+        // Se ejecutan en Node: el plugin de PostCSS (`reactigoded/postcss`) y la orden `reactigoded`.
+        "tools/postcss": resolve(__dirname, "src/tools/postcss.ts"),
+        "tools/cli": resolve(__dirname, "src/tools/cli.ts"),
+      },
       // Solo ESM: desde CommonJS, `require()` de un módulo ES funciona
       // en el Node mínimo que pide el paquete.
       formats: ["es"],
@@ -83,6 +88,7 @@ export default defineConfig({
         "react/jsx-runtime",
         "@floating-ui/react",
         "clsx",
+        /^node:/,
       ],
       output: {
         // Un fichero por módulo. Cada uno lleva su propia directiva

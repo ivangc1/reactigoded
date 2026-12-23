@@ -151,7 +151,7 @@ dale `selected` y `onSelectedChange`.
 | `utilities.css` | Clases que hacen una sola cosa, como `ig-flex` o `ig-p-4`. Ningún componente las necesita | 21 KB |
 | `reset.css` | Aparte: letra y fondo de la página, y el HTML suelto (títulos, enlaces, tablas) | 1,3 KB |
 | `fonts.css` | Aparte: las tres tipografías del sistema, desde Google Fonts | 0,2 KB |
-| `prefixes/*.css` | Aparte: las de `utilities.css` con un prefijo (`hover:ig-underline`), para HTML sin React | 21 KB cada una |
+| `prefixes/*.css` | Aparte: las de `utilities.css` con un prefijo (`hover:ig-underline`), para una página [sin build](#con-prefijo-md-hover-dark) | 21 KB cada una |
 
 Todas se importan como `reactigoded/styles/<hoja>`. Los componentes se ven igual con `reset.css` y sin él.
 
@@ -184,6 +184,33 @@ Con **Tailwind 4**, importa las hojas desde tu CSS y en su propia capa. Así gan
 @import "reactigoded/styles/base.css" layer(ig);
 @import "reactigoded/styles/components.css" layer(ig);
 ```
+
+### Con prefijo: `md:`, `hover:`, `dark:`…
+
+Un prefijo dice cuándo hace efecto una clase de `utilities.css`, y se pueden juntar varios:
+
+```tsx
+<ul className="ig-grid sm:ig-grid-cols-2 lg:ig-grid-cols-3">…</ul>
+<a className="ig-text-muted md:hover:ig-underline" href="/salas">Salas</a>
+```
+
+El CSS se escribe al construir tu app, y solo el de las que nombra tu código. Con PostCSS, que Vite y Next.js ya traen,
+en `postcss.config.mjs`:
+
+```js
+export default { plugins: { "reactigoded/postcss": {} } };
+```
+
+Y `design.css`, en vez de importarla donde arranca la aplicación, en tu hoja principal:
+
+```css
+@import "reactigoded/styles/design.css";
+@reactigoded prefixes;
+```
+
+Sin PostCSS lo hace una orden: `npx reactigoded prefixes src -o src/prefijos.css --watch`. Y sin build, con las hojas ya
+hechas de `prefixes/`. Todos los prefijos, con lo que hace cada uno, están en
+[CSS API pública](https://igoded.es/?path=/docs/fundamentos-css-api-pública--docs).
 
 ### Sin React
 

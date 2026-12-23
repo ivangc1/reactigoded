@@ -1,3 +1,6 @@
+/* Las clases con prefijo que usan las historias (`lg:ig-grid-cols-3`), como en una app. */
+@reactigoded prefixes;
+
 /* Clases para colocar los ejemplos (`ig-story-*`) y las páginas de docs/ (`ig-foundation-*`).
    Solo se cargan en Storybook: no se publican. */
 

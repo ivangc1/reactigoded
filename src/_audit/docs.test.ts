@@ -6,6 +6,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { toId } from "storybook/internal/csf";
 import { describe, expect, it } from "vitest";
+import { createGenerator } from "../tools/generator.ts";
 import { STATIC_PREFIXES } from "../tools/staticSheets.ts";
 
 const root = resolve(import.meta.dirname, "../..");
@@ -90,9 +91,29 @@ it("CSSAPI.mdx nombra todas las clases de los componentes", () => {
   expect(congelados.classes.filter((clase) => !dicha(clase))).toEqual([]);
 });
 
-it("CSSAPI.mdx nombra las hojas de `prefixes/`, en el orden en que se cargan", () => {
-  const parrafo = /^Son estas[^]*?\.$/m.exec(lee("docs/CSSAPI.mdx"))?.[0] ?? "";
-  expect([...parrafo.matchAll(/`([\w-]+)\.css`/g)].map(([, hoja]) => hoja)).toEqual(STATIC_PREFIXES);
+describe("los prefijos de CSSAPI.mdx", () => {
+  const seccion = lee("docs/CSSAPI.mdx").split(/^## /m).find((s) => s.startsWith("Clases con prefijo")) ?? "";
+  const { generate, prefixes } = createGenerator(
+    { utilities: lee("src/styles/igoded-utilities.css"), tokens: lee("src/styles/igoded-tokens.css") },
+    // El de su ejemplo.
+    { tablet: "56rem" },
+  );
+  const nombrados = [...seccion.matchAll(/`([^`\s]+):`/g)].map(([, prefijo = ""]) => prefijo);
+
+  it("existen", () => {
+    expect(nombrados.length).toBeGreaterThan(100);
+    expect([...generate(nombrados.map((prefijo) => `${prefijo}:ig-flex`)).unknown.keys()]).toEqual([]);
+  });
+
+  it("son todos", () => {
+    // `max-` vale con todos los anchos: se dice una vez.
+    expect(prefixes.filter((prefijo) => !/^@?max-/.test(prefijo) && !nombrados.includes(prefijo))).toEqual([]);
+  });
+
+  it("y las hojas ya hechas, en el orden en que se cargan", () => {
+    const parrafo = /^Son estas[^]*?\n\n/m.exec(seccion)?.[0] ?? "";
+    expect([...parrafo.matchAll(/`([\w-]+)\.css`/g)].map(([, hoja]) => hoja)).toEqual(STATIC_PREFIXES);
+  });
 });
 
 /** El título de cada página del catálogo, y su dirección en igoded.es. */

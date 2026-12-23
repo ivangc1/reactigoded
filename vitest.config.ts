@@ -4,6 +4,7 @@ import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import { playwright } from "@vitest/browser-playwright";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
+import viteConfig from "./vite.config.ts";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -57,6 +58,7 @@ export default defineConfig({
       // `sudo npx playwright install-deps chromium`.
       {
         plugins: [storybookTest({ configDir: resolve(__dirname, ".storybook") })],
+        ...(viteConfig.css && { css: viteConfig.css }),
         resolve: { alias: { "@": resolve(__dirname, "./src") } },
         test: {
           name: "storybook",

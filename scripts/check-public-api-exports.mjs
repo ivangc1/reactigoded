@@ -18,9 +18,10 @@
  * fixture congela lo que usa, no la superficie.
  *
  * ─── Qué congela ────────────────────────────────────────────────────────
- * Por cada entry del `exports` map con superficie TS (hoy solo `.`): el
- * conjunto de nombres exportados, separando **valores** de **tipos**. La separación importa: convertir un valor en type-only rompe a
- * quien lo importaba como valor aunque el nombre siga ahí, y al revés.
+ * Por cada entry del `exports` map con superficie TS (la librería, `.`, y su plugin
+ * de PostCSS, `./postcss`): el conjunto de nombres exportados, separando **valores** de
+ * **tipos**. La separación importa: convertir un valor en type-only rompe a quien lo
+ * importaba como valor aunque el nombre siga ahí, y al revés.
  *
  * ─── Qué es fallo y qué no ──────────────────────────────────────────────
  * • Falta un nombre congelado, o cambió de clase (valor ↔ tipo) → **FALLO**.
@@ -54,10 +55,12 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const JSON_PATH = join(root, "src/_audit/public-api-names.json");
 const SEED = process.argv.includes("--seed");
 
-/** Entries del `exports` map que tienen superficie TypeScript. */
-const ENTRIES = {
-  ".": "dist/index.d.ts",
-};
+/** Entries del `exports` map que tienen superficie TypeScript: todas menos las hojas de estilo y `package.json`. */
+const ENTRIES = Object.fromEntries(
+  Object.entries(JSON.parse(readFileSync(join(root, "package.json"), "utf8")).exports)
+    .filter(([entry]) => !/\.(?:css|json)$/.test(entry))
+    .map(([entry, { types }]) => [entry, types]),
+);
 
 const faltan = Object.entries(ENTRIES).filter(([, rel]) => !existsSync(join(root, rel)));
 if (faltan.length > 0) {
@@ -182,7 +185,7 @@ if (!congelado) {
 const rotos = sinResolver.map(
   ({ entry, name }) => `${entry} · \`${name}\` NO resuelve — re-export roto en los .d.ts publicados`,
 );
-const nuevos = [];
+const nuevos = Object.keys(actual).filter((entry) => !congelado[entry]);
 
 for (const [entry, esperado] of Object.entries(congelado)) {
   const hoy = actual[entry];

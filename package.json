@@ -76,7 +76,14 @@
       "types": "./dist/styles/css-side-effect.d.ts",
       "default": "./dist/styles/prefixes/*.css"
     },
+    "./postcss": {
+      "types": "./dist/tools/postcss.d.ts",
+      "default": "./dist/tools/postcss.js"
+    },
     "./package.json": "./package.json"
+  },
+  "bin": {
+    "reactigoded": "dist/tools/cli.js"
   },
   "files": [
     "dist",
@@ -86,7 +93,7 @@
   ],
   "scripts": {
     "dev": "vite",
-    "build": "vite build -c vite.lib.config.ts && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json && node scripts/fix-dts-esm-extensions.mjs && node scripts/clean-internal-dist.mjs",
+    "build": "vite build -c vite.lib.config.ts && tsc -p tsconfig.build.json && tsc -p tsconfig.tools.json && tsc-alias -p tsconfig.build.json && node scripts/fix-dts-esm-extensions.mjs && node scripts/clean-internal-dist.mjs",
     "preview": "vite preview",
     "lint": "oxlint",
     "test:lint-probes": "node scripts/check-lint-probes.mjs",

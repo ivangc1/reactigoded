@@ -8,7 +8,8 @@
  * emitted declarations contain specifiers such as `export * from "./components"`
  * while the package is ESM (`type: "module"`). Bundler resolution accepts
  * those declarations, but NodeNext requires an explicit runtime-looking
- * specifier: `./components/index.js` or `./Button.js`.
+ * specifier: `./components/index.js` or `./Button.js`. What runs in Node, `src/tools`,
+ * is written with `./options.ts`, which there becomes `./options.js`.
  *
  * Only `from "…"` clauses and `import("…")` types are rewritten. tsc also
  * keeps bare side-effect imports (`import "./x";`) in declarations; this
@@ -38,7 +39,7 @@ function walk(dir, out = []) {
 }
 
 function hasKnownExtension(specifier) {
-  return /\.[cm]?(?:js|jsx|ts|tsx|json|css|svg|png|jpg|jpeg|gif|webp|avif)$/i.test(
+  return /\.[cm]?(?:js|jsx|json|css|svg|png|jpg|jpeg|gif|webp|avif)$/i.test(
     specifier,
   );
 }
@@ -49,6 +50,8 @@ function resolveDtsSpecifier(fromFile, specifier) {
   }
 
   const fromDir = dirname(fromFile);
+  const written = specifier;
+  specifier = specifier.replace(/\.ts$/, "");
   const absBase = resolve(fromDir, specifier);
   if (existsSync(`${absBase}.d.ts`)) {
     return `${specifier}.js`;
@@ -58,7 +61,7 @@ function resolveDtsSpecifier(fromFile, specifier) {
   }
 
   throw new Error(
-    `[fix-dts-esm-extensions] No se pudo resolver "${specifier}" desde ${fromFile}`,
+    `[fix-dts-esm-extensions] No se pudo resolver "${written}" desde ${fromFile}`,
   );
 }
 

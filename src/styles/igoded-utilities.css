@@ -33,7 +33,8 @@ LADOS: `s` y `e` son donde empieza y donde acaba el texto: en español, izquierd
 PREFIJO `ig-`: para no chocar con Tailwind, Bootstrap u otros.
 
 PREFIJOS: todas las clases los admiten (`hover:ig-shadow-lg`, `md:ig-flex`, `dark:ig-hidden`).
-No están aquí: `src/tools/` genera al construir una hoja por prefijo, `prefixes/`.
+No están aquí: las genera, solo las que se usan, el plugin de PostCSS (`reactigoded/postcss`) o
+la orden `npx reactigoded`. El código está en `src/tools/`.
 
 REQUIERE: `igoded-tokens.css`.
 */

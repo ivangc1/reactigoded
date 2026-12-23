@@ -16,7 +16,7 @@ Trae, en este orden:
 Si ya tienes otras utilidades (Tailwind…), importa las tres primeras, cada una por su nombre.
 
 APARTE, y opcionales: `reset.css`, para el HTML sin clases; `fonts.css`, los tipos de letra; y
-`prefixes/hover.css` y las demás, las utilidades con un prefijo (`hover:ig-shadow-lg`).
+las utilidades con prefijo (`hover:ig-shadow-lg`), que genera el plugin `reactigoded/postcss`.
 
 TEMA: el del sistema. Para fijarlo, `data-theme="light"` o `"dark"` en `<html>` o en cualquier
 otro elemento.

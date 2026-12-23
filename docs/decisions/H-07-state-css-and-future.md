@@ -10,14 +10,16 @@ El caso de uso se queda: una página de HTML sin build. `state.css` no.
 
 Era un fichero de 7,4 MB en el repo que se mantenía a mano, y se había separado de las clases sueltas: le faltaban 229, 98 de
 sus nombres no eran de ninguna (`hover:ig-w-half`; la clase es `ig-w-1/2`), otros 64 eran de componentes, y las que separan
-a los hijos (`hover:ig-space-x-4`) movían al padre. Y aun bien hecho serían 880 KB.
+a los hijos (`hover:ig-space-x-4`) movían al padre. Aun bien hecho tenía dos límites: había que cargar 880 KB para usar
+unas pocas, y no traía ninguna combinación (`md:hover:`), que serían millones.
 
-Ahora las hace `src/tools/generator.ts` a partir de `igoded-utilities.css`, al construir el paquete: dieciséis hojas en
+Ahora las hace `src/tools/generator.ts` a partir de `igoded-utilities.css`, y solo las que nombra cada proyecto: con el
+plugin `reactigoded/postcss` o con la orden `npx reactigoded`. Para quien no tiene Node quedan dieciséis hojas hechas en
 `styles/prefixes/`, una por cada uno de los prefijos que más se usan.
 
 - **Por qué enteras.** Con solo «las clases que tienen sentido» pesarían menos de la mitad, pero esa lista habría que
   llevarla a mano, y una clase que faltara no haría nada, sin avisar. Es lo que pasaba con `state.css`.
-- **Por qué dieciséis.** Cada una pesa como `utilities.css`.
+- **Por qué dieciséis.** Cada una pesa como `utilities.css`. Quien necesite otro prefijo, o dos a la vez, tiene la orden.
 
 Con esto dejan de hacer falta los planes de abajo para un paquete aparte o un preset de Tailwind: lo que pesaba ya no viaja.
 

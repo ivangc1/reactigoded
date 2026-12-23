@@ -2,7 +2,8 @@
  * Las hojas de `reactigoded/styles/prefixes/`, para una página sin build: en cada una, todas las clases sueltas con un
  * prefijo.
  *
- * Solo los que más se usan, porque cada hoja pesa como `utilities.css`.
+ * Solo los que más se usan, porque cada hoja pesa como `utilities.css`. Los demás, y dos a la vez, salen con la orden
+ * `reactigoded` y con el plugin de PostCSS, que además escriben solo lo que se usa.
  */
 import type { createGenerator } from "./generator.ts";
 

@@ -688,6 +688,15 @@
         "UseThemeReturn",
         "UseToastReturn"
       ]
+    },
+    "./postcss": {
+      "values": [
+        "default",
+        "module.exports"
+      ],
+      "types": [
+        "Options"
+      ]
     }
   }
 }
