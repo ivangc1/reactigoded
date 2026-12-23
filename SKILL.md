@@ -228,7 +228,7 @@ el mismo bloque**. **Cubre**:
   no compone contra el fondo del padre. Ejemplo: `.ig-bg-vitreus-soft`
   (alpha 20%) sobre `bg-base` se evalúa como vitreus puro, no como mezcla.
 - **Combinators padre-hijo en reglas separadas**: si `color` lo declara
-  `.ig-card-title` y el `background` lo declara `.ig-card`, el script no
+  `.ig-card-header` y el `background` lo declara `.ig-card`, el script no
   cruza esas dos reglas. Solo ve pares dentro del mismo bloque.
 - **Gradients** (`linear-gradient`, `radial-gradient`): el script ignora
   el background si no es un color sólido.

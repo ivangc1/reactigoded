@@ -805,6 +805,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   aria-label="Favorito">★</Button>` pasa a ser `<IconButton aria-label="Favorito">★</IconButton>`.
 - **`IconButton block`**, que daba un cuadrado del ancho de la página.
 - **`children` en el tipo de `Avatar`.** Se aceptaba y no se pintaba.
+- **`<CardImage top>` y la clase `ig-card-image-top`.** Quítalos: la imagen que va la primera se ve
+  igual.
 
 ### Interno
 

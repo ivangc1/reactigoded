@@ -76,9 +76,12 @@ export const Compuesta: Story = {
       <CardHeader>
         <strong>Título de la card</strong>
       </CardHeader>
-      <CardDivider />
       <CardBody>
         Aquí va el contenido. Puede tener varios párrafos, listas, etc.
+      </CardBody>
+      <CardDivider />
+      <CardBody>
+        Otra parte, separada de la primera.
       </CardBody>
       <CardFooter>
         <Button size="sm">Acción</Button>
@@ -109,10 +112,10 @@ export const Variantes: Story = {
 export const ConImagen: Story = {
   render: () => (
     <Card className="ig-story-card-md" elevated>
-      <CardImage src={demoImage} alt="Decorativa" top />
+      <CardImage src={demoImage} alt="" />
       <CardBody>
         <strong>Card con imagen</strong>
-        <p>La imagen `top` se ancla a las esquinas superiores.</p>
+        <p>Va la primera, y sigue la curva de las esquinas.</p>
       </CardBody>
     </Card>
   ),

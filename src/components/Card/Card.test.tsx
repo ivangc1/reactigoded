@@ -143,13 +143,6 @@ describe("Card subcomponentes", () => {
     expect(screen.getByTestId("d").tagName).toBe("HR");
   });
 
-  it("CardImage con `top` ocupa el ancho como las demás y redondea las esquinas de arriba", () => {
-    render(<CardImage src="/x.png" alt="X" top data-testid="i" />);
-    const img = screen.getByTestId("i");
-    expect(img).toHaveClass("ig-card-image", "ig-card-image-top");
-    expect(img).toHaveAttribute("alt", "X");
-  });
-
   it("CardImage usa ig-card-image por defecto", () => {
     render(<CardImage src="/y.png" alt="Y" data-testid="i" />);
     expect(screen.getByTestId("i")).toHaveClass("ig-card-image");

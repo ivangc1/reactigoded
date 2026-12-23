@@ -5,7 +5,9 @@ export interface CardDividerProps extends HTMLAttributes<HTMLHRElement> {
   ref?: Ref<HTMLHRElement> | undefined;
 }
 
-/** CardDivider — separador horizontal entre secciones de una `Card`.  *
+/**
+ * Una línea entre dos `CardBody`. `CardHeader` y `CardFooter` ya llevan la suya.
+ *
  * @server-safe
  */
 export function CardDivider({ className, ref, ...rest }: CardDividerProps) {

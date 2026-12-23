@@ -2,21 +2,18 @@ import type { ImgHTMLAttributes, Ref } from "react";
 import { cn } from "@/utils/cn";
 
 export interface CardImageProps extends ImgHTMLAttributes<HTMLImageElement> {
-  /** Si la imagen va en la parte superior de la card (esquinas top redondeadas). */
-  top?: boolean | undefined;
-  /** Texto alternativo obligatorio para a11y. */
+  /** Lo que se ve en la imagen, para quien no la ve. `""` si solo decora. */
   alt: string;
   ref?: Ref<HTMLImageElement> | undefined;
 }
 
 /**
- * CardImage — imagen integrada en una `Card`. Con `top=true` se renderiza
- * pegada al borde superior con esquinas redondeadas a juego.
-  *
+ * Una imagen de todo el ancho de la `Card`. La que va la primera sigue la curva de
+ * sus esquinas.
+ *
  * @server-safe
  */
 export function CardImage({
-  top = false,
   alt,
   className,
   ref,
@@ -26,7 +23,7 @@ export function CardImage({
     <img
       ref={ref}
       alt={alt}
-      className={cn("ig-card-image", top && "ig-card-image-top", className)}
+      className={cn("ig-card-image", className)}
       {...rest}
     />
   );

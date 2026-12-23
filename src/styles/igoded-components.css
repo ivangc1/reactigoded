@@ -1308,7 +1308,7 @@ PARTES OPCIONALES:
 - ig-card-body: contenido principal
 - ig-card-footer: pie con acciones
 - ig-card-image: imagen que ocupa el ancho completo
-- ig-card-divider: línea separadora
+- ig-card-divider: línea entre dos ig-card-body (la cabecera y el pie ya llevan la suya)
 
 UN ENLACE EN TODA LA CARD, y botones aparte: dale al enlace un `::after` con
 `content: ""; position: absolute; inset: 0`, y a los botones, `ig-relative`.
@@ -1466,11 +1466,6 @@ button:is(button):where(.ig-card) {
   width: 100%;
   height: auto;
   display: block;
-}
-
-.ig-card-image-top {
-  border-start-start-radius: calc(var(--ig-card-radius) - 1px);
-  border-start-end-radius: calc(var(--ig-card-radius) - 1px);
 }
 
 .ig-card-divider {
