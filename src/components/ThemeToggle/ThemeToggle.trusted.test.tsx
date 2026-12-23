@@ -37,11 +37,11 @@ const pulsarInterruptor = () =>
 const esperarTema = (tema: "light" | "dark") =>
   expect
     .poll(() => [
-      interruptor().getAttribute("aria-checked"),
+      (interruptor() as HTMLInputElement).checked,
       document.documentElement.getAttribute("data-theme"),
       window.localStorage.getItem("theme"),
     ])
-    .toEqual([String(tema === "dark"), tema, tema]);
+    .toEqual([tema === "dark", tema, tema]);
 
 /** Un botón que cambia el tema con `useTheme` y unos ajustes que se abren. */
 function App({ abiertos = true }: { abiertos?: boolean }) {

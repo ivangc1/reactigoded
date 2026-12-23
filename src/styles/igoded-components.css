@@ -6642,13 +6642,13 @@ CÓMO FUNCIONA:
   opacity: var(--ig-disabled-opacity);
 }
 
-.ig-switch input[type="checkbox"]:disabled:not(:checked, :indeterminate) + .ig-switch-track {
+.ig-switch input[type="checkbox"]:disabled:not(:checked) + .ig-switch-track {
   background-color: transparent;
   box-shadow: inset 0 0 0 1px var(--ig-text-disabled);
   opacity: 1;
 }
 
-.ig-switch input[type="checkbox"]:disabled:not(:checked, :indeterminate) + .ig-switch-track::after {
+.ig-switch input[type="checkbox"]:disabled:not(:checked) + .ig-switch-track::after {
   background-color: var(--ig-text-disabled);
   box-shadow: none;
   transform: translateY(-50%) scale(0.7);
@@ -6676,38 +6676,6 @@ CÓMO FUNCIONA:
   background-color: var(--ig-malum);
 }
 .ig-switch-info input[type="checkbox"]:checked + .ig-switch-track {
-  background-color: var(--ig-kobalium);
-}
-
-/* Switch — estado :indeterminate (tri-state).
-   Thumb centrado en el track + background con color de variante.
-   Inspirado en Material Design: el thumb a media altura comunica
-   "ni on ni off" más claramente que cualquier glyph. */
-.ig-switch input[type="checkbox"]:indeterminate + .ig-switch-track {
-  background-color: var(--ig-axis);
-}
-
-.ig-switch input[type="checkbox"]:indeterminate + .ig-switch-track::after {
-  left: calc(50% - var(--ig-switch-thumb) / 2);
-  background-color: var(--ig-bg-base);
-}
-
-.ig-switch-brand input[type="checkbox"]:indeterminate + .ig-switch-track {
-  background-color: var(--ig-vitreus);
-}
-.ig-switch-secondary input[type="checkbox"]:indeterminate + .ig-switch-track {
-  background-color: var(--ig-axis);
-}
-.ig-switch-success input[type="checkbox"]:indeterminate + .ig-switch-track {
-  background-color: var(--ig-laurus);
-}
-.ig-switch-warning input[type="checkbox"]:indeterminate + .ig-switch-track {
-  background-color: var(--ig-rutilus);
-}
-.ig-switch-danger input[type="checkbox"]:indeterminate + .ig-switch-track {
-  background-color: var(--ig-malum);
-}
-.ig-switch-info input[type="checkbox"]:indeterminate + .ig-switch-track {
   background-color: var(--ig-kobalium);
 }
 
@@ -10117,12 +10085,11 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
     background-color: CanvasText;
   }
 
-  .ig-switch input[type="checkbox"]:disabled:not(:checked, :indeterminate) + .ig-switch-track {
+  .ig-switch input[type="checkbox"]:disabled:not(:checked) + .ig-switch-track {
     border-color: GrayText;
   }
 
-  .ig-switch input[type="checkbox"]:checked + .ig-switch-track::after,
-  .ig-switch input[type="checkbox"]:indeterminate + .ig-switch-track::after {
+  .ig-switch input[type="checkbox"]:checked + .ig-switch-track::after {
     background-color: Canvas;
   }
 

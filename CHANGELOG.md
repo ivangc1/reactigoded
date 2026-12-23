@@ -273,6 +273,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`asChild` con un hijo que viene de un Server Component** ya no desaparece: en Next, según cómo
   llegaran los datos, `<DialogTrigger asChild>` podía no pintar nada. También junta bien las clases con
   un enlace que las da como función, como `NavLink` de React Router.
+- **`Switch` se restablece con su formulario**, también para un lector de pantalla: se quedaba
+  anunciando el estado de antes. Ya no escribe `aria-checked`, que en un `<input>` sobra: en un test
+  usa `toBeChecked()`.
 
 ### Eliminado
 
@@ -283,6 +286,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`reactigoded/server-safe` y `reactigoded/cn`.** Importa lo mismo de `reactigoded`.
 - **`useControllableState`, sus tres tipos y `cn`**: eran piezas para escribir los componentes, no para
   usarlos. Para juntar clases, `clsx`.
+- **`Switch indeterminate`** (y, con él, `ThemeToggle indeterminate`): un interruptor no puede estar «en
+  parte» y con esa prop dejaba de anunciarse como interruptor. Usa `<Checkbox indeterminate>`.
 
 ### Interno
 

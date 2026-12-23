@@ -104,7 +104,6 @@ it.each(["dark", "light"])("tema %s: se ven las marcas, el tirador y hasta dónd
           <Radio variant={variant} aria-label="Sí" defaultChecked />
           <Switch variant={variant} aria-label="No" />
           <Switch variant={variant} aria-label="Sí" defaultChecked />
-          <Switch variant={variant} aria-label="En parte" indeterminate />
           <Progress variant={variant} aria-label="Carga" value={50} />
         </div>
       ))}
@@ -117,7 +116,7 @@ it.each(["dark", "light"])("tema %s: se ven las marcas, el tirador y hasta dónd
   expect(mide(":checked + .ig-checkbox-mark", "border-bottom-color", "::after")).toBe(6);
   expect(mide(":indeterminate + .ig-checkbox-mark", "background-color", "::after")).toBe(6);
   expect(mide(":checked + .ig-radio-mark", "background-color", "::after")).toBe(6);
-  expect(mide(".ig-switch-track", "background-color", "::after")).toBe(18);
+  expect(mide(".ig-switch-track", "background-color", "::after")).toBe(12);
   expect(mide(".ig-progress-bar", "background-color")).toBe(7);
 });
 
@@ -138,7 +137,6 @@ it.each(CASOS)("tema %s, fondo %s: lo deshabilitado se lee y se ve", (tema, detr
           <Checkbox variant={variant} aria-label="En parte" indeterminate disabled />
           <Radio variant={variant} aria-label="Sí" defaultChecked disabled />
           <Switch variant={variant} aria-label="Sí" defaultChecked disabled />
-          <Switch variant={variant} aria-label="En parte" indeterminate disabled />
           <div className={`ig-alert ig-alert-${variant}`}><button className="ig-alert-close" disabled>×</button></div>
         </div>
       ))}
@@ -170,9 +168,9 @@ it.each(CASOS)("tema %s, fondo %s: lo deshabilitado se lee y se ve", (tema, detr
   );
   expect(mide(".de-color button", "color")).toBe(42);
   expect(mide(".de-color .ig-btn[class*=outline], .de-color .ig-chip", "border-top-color")).toBe(18);
-  expect(mide(".de-color :is(.ig-checkbox-mark, .ig-radio-mark, .ig-switch-track)", "background-color")).toBe(30);
+  expect(mide(".de-color :is(.ig-checkbox-mark, .ig-radio-mark, .ig-switch-track)", "background-color")).toBe(24);
   expect(mide(".de-color :checked + .ig-checkbox-mark", "border-bottom-color", "::after")).toBe(6);
-  expect(mide(".de-color :is(.ig-radio-mark, .ig-switch-track)", "background-color", "::after")).toBe(18);
+  expect(mide(".de-color :is(.ig-radio-mark, .ig-switch-track)", "background-color", "::after")).toBe(12);
 
   const campos = ".ig-input, .ig-textarea, .ig-native-select, .nativo";
   const botones = ":is(.ig-btn-outline, .ig-chip, .ig-pagination-prev, .ig-sidebar-toggle):not(.de-color *)";
@@ -180,9 +178,9 @@ it.each(CASOS)("tema %s, fondo %s: lo deshabilitado se lee y se ve", (tema, detr
   expect(mide(`${campos}, ${botones}`, "color")).toBe(8);
   expect(mide(`${campos}, ${botones}, ${marcas}`, "border-top-color")).toBe(10);
   expect(mide(".ig-input, .ig-textarea, .nativo", "color", "::placeholder")).toBe(3);
-  expect(mide(".ig-checkbox:has(:disabled), .ig-radio:has(:disabled), .ig-switch:has(:disabled)", "color")).toBe(33);
-  expect(mide(":not(:checked, :indeterminate) + .ig-switch-track", "box-shadow")).toBe(1);
-  expect(mide(":not(:checked, :indeterminate) + .ig-switch-track", "background-color", "::after")).toBe(1);
+  expect(mide(".ig-checkbox:has(:disabled), .ig-radio:has(:disabled), .ig-switch:has(:disabled)", "color")).toBe(27);
+  expect(mide(":not(:checked) + .ig-switch-track", "box-shadow")).toBe(1);
+  expect(mide(":not(:checked) + .ig-switch-track", "background-color", "::after")).toBe(1);
   expect(mide(".ig-slider", "background-color")).toBe(1);
   expect(mide(".ig-accordion-header, .ig-tabs-trigger, .suelto", "color")).toBe(11);
 });

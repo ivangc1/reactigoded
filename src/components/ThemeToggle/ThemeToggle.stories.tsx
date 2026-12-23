@@ -119,7 +119,7 @@ export const ToggleInteraction: Story = {
     docs: {
       description: {
         story:
-          "Click alterna `aria-checked` entre `false` y `true` (light → dark).",
+          "Cada pulsación lo enciende o lo apaga (light → dark).",
       },
     },
   },
