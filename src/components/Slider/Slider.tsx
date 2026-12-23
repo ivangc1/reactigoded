@@ -1,53 +1,63 @@
 "use client";
 
-import type { InputHTMLAttributes, Ref } from "react";
-import { useEffect, useRef } from "react";
+import type { HTMLAttributes, InputHTMLAttributes, Ref } from "react";
+import { useCallback, useRef, useState } from "react";
 import { cn } from "@/utils/cn";
 import { mergeDescribedBy } from "@/utils/mergeDescribedBy";
-import { useControllableState } from "@/hooks/useControllableState";
+import { useFormReset } from "@/utils/useFormReset";
+import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
+import { composeRefs } from "@/components/Slot";
 
 export interface SliderProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "onChange"> {
-  /** Mostrar el valor actual junto al slider. */
+  extends Omit<HTMLAttributes<HTMLInputElement>, "defaultChecked">,
+    // De los atributos propios de `<input>`, los que hacen algo en un rango.
+    Pick<
+      InputHTMLAttributes<HTMLInputElement>,
+      "autoComplete" | "disabled" | "form" | "list" | "name"
+    > {
+  /** Valor, si lo llevas tú: guárdalo en `onValueChange`. */
+  value?: number | undefined;
+  /** Valor inicial, si lo lleva el componente. Por defecto, `min`. */
+  defaultValue?: number | undefined;
+  /** Por defecto, 0. */
+  min?: number | undefined;
+  /** Por defecto, 100. */
+  max?: number | undefined;
+  /** De cuánto en cuánto se mueve. Por defecto, 1; con `"any"`, sin saltos. */
+  step?: number | "any" | undefined;
+  /** Enseña el valor al lado. */
   showValue?: boolean | undefined;
-  /** Formateador opcional para el valor visible y para `aria-valuetext`. */
+  /** Cómo se escribe el valor, en la página y para un lector de pantalla. */
   formatValue?: ((value: number) => string) | undefined;
-  /**
-   * Callback con el valor numérico decodificado.
-   *
-   * B-02 / H-17 (RC1): pre-RC1 Slider exponía `onChange` (ChangeEvent
-   * nativo) Y `onValueChange` (number). Ambos en paralelo confundían al
-   * consumer (¿cuál uso?). RC1 estandariza con el resto del DS: queda
-   * solo `onValueChange<number>`. Si necesitas el ChangeEvent nativo
-   * por algún motivo (analytics del DOM event, e.g.), añade un wrapper
-   * `<input type="range" onChange={...}>` manual.
-   */
+  /** Se llama con el valor nuevo. */
   onValueChange?: ((value: number) => void) | undefined;
+  /** No está: el aviso es `onValueChange`, que da el número y no el evento. */
+  onChange?: never;
   /**
-   * Ids extra para `aria-describedby`. Pasar string para un único id o
-   * array para varios. Se concatenan con cualquier `aria-describedby`
-   * que el consumer pase por rest. Patrón canónico del DS para enlazar
-   * `Helper` / `ErrorText` / live-regions con tecnologías asistivas.
+   * Ids extra para `aria-describedby`: uno, o una lista. Se suman a los de
+   * `aria-describedby`.
    */
   describedBy?: string | string[] | undefined;
   ref?: Ref<HTMLInputElement> | undefined;
 }
 
 /**
- * Slider — `<input type="range">` estilizado. Con `showValue` muestra el
- * valor actual al lado (controlado o no). Soporta `formatValue` para
- * formatear (ej. `(v) => `${v}%``).
+ * Slider — un `<input type="range">` con el aspecto del sistema.
  *
- * `formatValue` también se aplica a `aria-valuetext` para que los lectores
- * de pantalla anuncien el formato (`50%` en vez de `50`).
+ * Si el valor se sale de `min` y `max` o no cae en un paso, el navegador lo
+ * ajusta, como en cualquier rango. `showValue` y el lector de pantalla dicen el
+ * valor ajustado, que es también el que se envía con el formulario.
+ *
+ * `className` y `style` van al elemento de fuera, que con `showValue` es la caja
+ * que lleva también el número. Lo demás, al `<input>`.
  *
  * @example
  * <Slider
  *   aria-label="Volumen"
- *   value={vol}
- *   onValueChange={setVol}
+ *   value={volumen}
+ *   onValueChange={setVolumen}
  *   showValue
- *   formatValue={(v) => `${v}%`}
+ *   formatValue={(v) => `${v} %`}
  * />
  */
 export function Slider({
@@ -55,170 +65,73 @@ export function Slider({
   max = 100,
   step = 1,
   value,
-  defaultValue,
+  defaultValue = min,
   showValue = false,
   formatValue,
-  className,
   onValueChange,
   describedBy,
+  "aria-describedby": ariaDescribedBy,
+  "aria-valuetext": ariaValueText,
+  className,
+  style,
   ref,
   ...rest
 }: SliderProps) {
-  const { "aria-describedby": ariaDescribedByNative, ...inputRest } = rest;
-  const describedByValue = mergeDescribedBy(
-    ariaDescribedByNative,
-    describedBy,
+  const inputRef = useRef<HTMLInputElement>(null);
+  const setRefs = useCallback(
+    (el: HTMLInputElement | null) => composeRefs(inputRef, ref)?.(el),
+    [ref],
   );
-  // `defaultValue` puede llegar como string ("60") o readonly array (que el
-  // <input> nativo no soporta para type="range"). Normalizamos a número
-  // finito; si no se puede, caemos a `min`. Antes de 1.0.0-beta.3 un
-  // defaultValue="60" dejaba `internal=0` mientras el DOM mostraba 60.
-  const minNum = Number(min);
-  const safeMin = Number.isFinite(minNum) ? minNum : 0;
-  const parsedDefault =
-    typeof defaultValue === "number"
-      ? defaultValue
-      : typeof defaultValue === "string" && defaultValue.length > 0
-        ? Number(defaultValue)
-        : NaN;
-  const initial = Number.isFinite(parsedDefault) ? parsedDefault : safeMin;
-  // `value` puede ser number|string|readonly number[] del tipo HTMLInput.
-  // Solo entra en controlled si es number/string parseable; el array
-  // (no soportado por type="range") cae a uncontrolled y se warn-ea
-  // abajo.
-  const controlledNum =
-    typeof value === "number"
-      ? value
-      : typeof value === "string" && value.length > 0
-        ? Number(value)
-        : undefined;
 
-  // H-16 (gate review): value no-finite (NaN, parsing fallido) ANTES
-  // hacía passControlled=undefined → componente caía a uncontrolled
-  // SILENCIOSAMENTE pese a que el consumer pasaba `value`. Bug de
-  // contrato: el consumer espera que el slider siga su state, no que
-  // se quede pegado en su último valor uncontrolled.
-  //
-  // Patrón Pagination del propio DS: clamp + warn + permanecer
-  // funcional (controlled). Si value es no-finite, clampamos a
-  // `safeMin` y MANTENEMOS controlled — el consumer ve el slider
-  // pegado en min y el dev-warn explica por qué. Nunca cambia de
-  // modo silenciosamente.
-  const passControlled =
-    controlledNum === undefined
-      ? undefined
-      : Number.isFinite(controlledNum)
-        ? controlledNum
-        : safeMin;
-  const { value: internal, setValue: setInternal, isControlled } =
-    useControllableState<number>({
-      component: "Slider",
-      prop: "value",
-      value: passControlled,
-      defaultValue: initial,
-      onChange: onValueChange,
-    });
+  // Se enseña lo que tiene el `<input>` y no lo que se le pasó: el navegador
+  // ajusta el valor, y lo cambia él solo al restablecer el formulario o al
+  // volver atrás. Hasta que se monta no hay de dónde leerlo.
+  const [shown, setShown] = useState(() =>
+    Math.min(Math.max(value ?? defaultValue, min), max),
+  );
+  const readInput = () => {
+    if (inputRef.current) setShown(Number(inputRef.current.value));
+  };
+  useIsoLayoutEffect(readInput);
+  useFormReset(inputRef, readInput);
+  const text = formatValue ? formatValue(shown) : String(shown);
 
-  // Dev-only warnings: capturan errores típicos del consumer que la
-  // plataforma ignora silenciosamente. En useEffect (no durante render)
-  // por el lint react-hooks/refs.
-  const warnedRef = useRef(false);
-  useEffect(() => {
-    if (!import.meta.env.DEV) return;
-    if (warnedRef.current) return;
-    if (Array.isArray(defaultValue)) {
-      warnedRef.current = true;
-      const allFinite = defaultValue.every((v) =>
-        Number.isFinite(typeof v === "number" ? v : Number(v)),
-      );
-      console.warn(
-        allFinite
-          ? "[reactigoded] <Slider> recibe defaultValue como array; <input type=\"range\"> es single-value y solo se usará el primero. Pasa un number o string."
-          : "[reactigoded] <Slider> defaultValue array contiene valores no-finitos; el slider arrancará en min.",
-      );
-    } else if (
-      defaultValue !== undefined &&
-      !Number.isFinite(parsedDefault)
-    ) {
-      warnedRef.current = true;
-      console.warn(
-        `[reactigoded] <Slider defaultValue=${JSON.stringify(defaultValue)}> no es un número finito; arrancando en min=${String(safeMin)}.`,
-      );
-    } else if (
-      // H-16: value controlado no-finito. ANTES dejaba el componente
-      // en uncontrolled silencioso; AHORA clampa a safeMin y mantiene
-      // controlled (patrón Pagination). El warn explica el clamp.
-      value !== undefined &&
-      controlledNum !== undefined &&
-      !Number.isFinite(controlledNum)
-    ) {
-      warnedRef.current = true;
-      console.warn(
-        `[reactigoded] <Slider value=${JSON.stringify(value)}> no es un número finito; clampando a min=${String(safeMin)} y manteniendo el modo controlled. Pasa un number válido para que el slider siga tu state correctamente.`,
-      );
-    }
-  }, [defaultValue, parsedDefault, safeMin, value, controlledNum]);
-
-  const rawCurrent = internal;
-  // Si `value="abc"` o `internal` quedó NaN por algún edge, no queremos
-  // pintar 'NaN' ni propagar NaN al aria-valuetext. Caemos a safeMin
-  // como hace el inicializador del defaultValue.
-  const current = Number.isFinite(rawCurrent) ? rawCurrent : safeMin;
-  const display = formatValue ? formatValue(current) : String(current);
-
-  // Normaliza prop pasada al DOM: <input type="range"> NO acepta arrays
-  // (el tipo InputHTMLAttributes lo permite por la unión genérica). Antes
-  // de 1.0.0-beta.4, un defaultValue/value array se reenviaba al DOM y
-  // generaba "[object Array]" como string. Ahora filtramos: solo number o
-  // string, ignoramos array.
-  //
-  // H-16: si controlled con value no-finite, el browser HTML5 clampa
-  // automáticamente al middle del range (50% por defecto), descartando
-  // nuestro clamp a safeMin. Forzamos el DOM a `current` (internal
-  // clamped) para que el slider visual respete el contrato del DS, no
-  // el comportamiento del browser.
-  const isPlain = (v: unknown): v is number | string =>
-    typeof v === "number" || typeof v === "string";
-  const domValueProp =
-    isControlled && isPlain(value) && Number.isFinite(controlledNum)
-      ? { value }
-      : isControlled
-        ? { value: String(current) }
-        : isPlain(defaultValue)
-          ? { defaultValue }
-          : { defaultValue: String(initial) };
-
-  const slider = (
+  const input = (
     <input
-      {...inputRest}
-      ref={ref}
+      {...rest}
+      ref={setRefs}
       type="range"
-      className={cn("ig-slider", className)}
+      className={cn("ig-slider", !showValue && className)}
+      style={showValue ? undefined : style}
       min={min}
       max={max}
       step={step}
-      aria-valuetext={formatValue ? display : undefined}
-      aria-describedby={describedByValue}
-      {...domValueProp}
-      onChange={(e) => {
-        const next = Number(e.target.value);
-        // setInternal dispara onValueChange vía el hook.
-        // B-02/H-17 (RC1): onChange pass-through eliminado.
-        setInternal(next);
-      }}
+      aria-valuetext={ariaValueText ?? (formatValue && text)}
+      aria-describedby={mergeDescribedBy(ariaDescribedBy, describedBy)}
+      {...(value === undefined ? { defaultValue } : { value })}
+      // Con `value` y sin `onValueChange`, React avisa de que no se podrá mover.
+      onChange={
+        onValueChange || value === undefined
+          ? (event) => {
+              const next = Number(event.target.value);
+              // Si el padre no acepta el valor, React repone el de antes y a
+              // veces lo cuenta como otro cambio.
+              if (next === shown) return;
+              if (value === undefined) setShown(next);
+              onValueChange?.(next);
+            }
+          : undefined
+      }
     />
   );
 
-  if (showValue) {
-    return (
-      <div className="ig-slider-group">
-        {slider}
-        <span className="ig-slider-value" aria-hidden="true">
-          {display}
-        </span>
-      </div>
-    );
-  }
-
-  return slider;
+  if (!showValue) return input;
+  return (
+    <div className={cn("ig-slider-group", className)} style={style}>
+      {input}
+      <span className="ig-slider-value" aria-hidden="true">
+        {text}
+      </span>
+    </div>
+  );
 }

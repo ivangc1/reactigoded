@@ -278,6 +278,7 @@
     "dist/utils/isShortcut.js",
     "dist/utils/mergeDescribedBy.js",
     "dist/utils/useA11yWarnInput.js",
+    "dist/utils/useFormReset.js",
     "dist/utils/useIsoLayoutEffect.js",
     "package.json"
   ]

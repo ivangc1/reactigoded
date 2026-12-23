@@ -198,6 +198,12 @@ versionado [SemVer](https://semver.org/lang/es/).
   envío</Button></TimelineItem>`.
 - **`Timeline` es una `<ol>` y `TimelineItem`, un `<li>`.** Solo lo nota quien tipa el `ref`:
   `useRef<HTMLOListElement>` y `useRef<HTMLLIElement>`.
+- **`Slider` solo admite números** en `value`, `defaultValue`, `min` y `max`; `step` admite además
+  `"any"`. Salen de su tipo los atributos de `<input>` que un rango no tiene (`required`,
+  `readOnly`, `size`, `placeholder`…) y `onChange`, que no se llamaba nunca: el aviso es
+  `onValueChange`. Si tienes el valor en texto, pásalo por `Number()`.
+- **`className` y `style` de `Slider` van a la caja cuando lleva `showValue`**; antes iban al
+  `<input>` de dentro.
 
 ### Corregido
 
@@ -471,6 +477,12 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **La `<ol class="ig-timeline">` de la documentación ya no pinta los números.**
 - **Una palabra larga se parte si no cabe en `Timeline` ni en `Table layout="fixed"`.** Se salía de
   la caja o pisaba la celda de al lado.
+- **`Slider` vuelve a su valor inicial con el formulario, y el número con él**, también tras cada
+  `<form action>` de React 19. Antes el campo volvía y el número se quedaba en el de antes.
+- **El número de `showValue` y lo que oye un lector de pantalla son el valor que se envía.** Con
+  `value={150}` y máximo 100 decía 150; con `defaultValue={33} step={10}`, 33. También se corrige al
+  bajar `max` y al volver atrás en el historial.
+- El `aria-valuetext` que le pasas a `Slider` gana al de `formatValue`.
 
 ### Eliminado
 
