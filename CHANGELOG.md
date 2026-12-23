@@ -750,6 +750,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - La web de documentación dice su nombre también a los buscadores (en el HTML ponía «storybook -
   Storybook»), el botón de fondo ofrece los del sistema, y una página abierta con el tema claro en
   la dirección sale en claro.
+- La página «Paleta» enseña los valores medidos de cada color (decía mal el tono de la marca), y la
+  prueba de los colores más parecidos ya no sale en la web.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 
