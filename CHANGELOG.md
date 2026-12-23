@@ -496,6 +496,13 @@ versionado [SemVer](https://semver.org/lang/es/).
 - En una pantalla estrecha, las estrellas de un `Rating` largo pasan a otra línea en vez de salirse.
 - `Rating` con `NaN` en `value` o en `max` se podía quedar sin estrellas o fuera del alcance de Tab,
   y enviaba «NaN».
+- **Al llegar con el teclado a un `Checkbox`, un `Radio` o un `Switch` que está fuera de la vista,
+  la página se desplaza hasta él.** Su `<input>` medía 0×0; ahora está encima de la marca,
+  transparente.
+- Por lo mismo, Testing Library en el navegador y Playwright ya pueden pulsarlos por su rol, y un
+  `Tooltip` sale al pasar el puntero por la marca.
+- Marcar un `Checkbox` o un `Radio` ya no mueve lo que tiene alrededor. Los dos, y `Switch`, van
+  centrados con el texto de su línea.
 
 ### Eliminado
 

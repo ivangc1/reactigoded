@@ -739,7 +739,7 @@ CÓMO USAR:
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Estilos personalizados para checkboxes y radios.
-El input nativo se oculta y se muestra un elemento visual personalizado.
+Lo que se ve es la marca. El input nativo va encima, transparente.
 
 ESTRUCTURA:
 <label class="ig-checkbox">
@@ -764,14 +764,17 @@ VARIANTES DE COLOR (6 colores):
 - ig-checkbox-info / ig-radio-info: kobalium
 
 CÓMO FUNCIONA:
-1. El label contiene el input oculto y el mark visible
+1. El label contiene el input y, detrás, el mark
 2. Al hacer click en el label, se activa el input
 3. Con :checked se estilizan el mark y el contenido
 */
 
 /* Checkbox */
 .ig-checkbox {
+  position: relative;
   display: inline-flex;
+  /* La línea base sale de la marca, que cambia al marcarla: la casilla saltaría. */
+  vertical-align: middle;
   align-items: center;
   gap: var(--ig-space-2);
   cursor: pointer;
@@ -780,11 +783,16 @@ CÓMO FUNCIONA:
   user-select: none;
 }
 
-.ig-checkbox :where(input) {
+/* Encima de la marca: el puntero lo encuentra, y al llegar con Tab se desplaza la
+   página hasta él. Sin `top` ni `left`, el navegador lo pone donde iría la marca. */
+.ig-checkbox :where(input),
+.ig-radio :where(input) {
   position: absolute;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
   opacity: 0;
-  width: 0;
-  height: 0;
+  cursor: inherit;
 }
 
 .ig-checkbox-mark {
@@ -882,20 +890,15 @@ CÓMO FUNCIONA:
 
 /* Radio */
 .ig-radio {
+  position: relative;
   display: inline-flex;
+  vertical-align: middle;
   align-items: center;
   gap: var(--ig-space-2);
   cursor: pointer;
   font-size: var(--ig-text-sm);
   color: var(--ig-text-body);
   user-select: none;
-}
-
-.ig-radio :where(input) {
-  position: absolute;
-  opacity: 0;
-  width: 0;
-  height: 0;
 }
 
 .ig-radio-mark {
@@ -993,21 +996,23 @@ ESTRUCTURA:
 VARIANTES DE COLOR (6 colores):
 <label class="ig-switch ig-switch-success">...</label>
 - ig-switch-brand: vitreus cuando activado
-- ig-switch-secondary: axis cuando activado
-- ig-switch-success: laurus cuando activado (por defecto)
+- ig-switch-secondary: axis cuando activado (por defecto)
+- ig-switch-success: laurus cuando activado
 - ig-switch-warning: rutilus cuando activado
 - ig-switch-danger: malum cuando activado
 - ig-switch-info: kobalium cuando activado
 
 CÓMO FUNCIONA:
-- El input checkbox se oculta
+- El input checkbox es transparente
 - El track es el fondo del switch
 - El thumb (bolita) se mueve con ::after
 - :checked cambia el color y mueve el thumb
 */
 
 .ig-switch {
+  position: relative;
   display: inline-flex;
+  vertical-align: middle;
   align-items: center;
   gap: var(--ig-space-3);
   cursor: pointer;
@@ -1016,15 +1021,20 @@ CÓMO FUNCIONA:
   user-select: none;
 }
 
+/* Encima de la pista, como en `Checkbox`. La pista queda por delante, así que deja
+   pasar el puntero. */
 .ig-switch :where(input) {
   position: absolute;
+  width: var(--ig-switch-w);
+  height: var(--ig-switch-h);
+  margin: 0;
   opacity: 0;
-  width: 0;
-  height: 0;
+  cursor: inherit;
 }
 
 .ig-switch-track {
   position: relative;
+  pointer-events: none;
   width: var(--ig-switch-w);
   height: var(--ig-switch-h);
   background-color: var(--ig-switch-bg);
