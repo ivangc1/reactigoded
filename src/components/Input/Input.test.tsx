@@ -5,7 +5,7 @@ import { NativeSelect } from "@/components/NativeSelect";
 import { Textarea } from "@/components/Textarea";
 import { Input } from "./Input";
 import { Label } from "./Label";
-import { Helper } from "./Helper";
+import { HelperText } from "./HelperText";
 import { ErrorText } from "./ErrorText";
 import { InputGroup } from "./InputGroup";
 import { InputAddon } from "./InputAddon";
@@ -73,9 +73,9 @@ describe("Label", () => {
   });
 });
 
-describe("Helper / ErrorText", () => {
-  it("Helper renderiza un <p> con `ig-helper-text`", () => {
-    render(<Helper>Texto de ayuda</Helper>);
+describe("HelperText / ErrorText", () => {
+  it("HelperText renderiza un <p> con `ig-helper-text`", () => {
+    render(<HelperText>Texto de ayuda</HelperText>);
     const el = screen.getByText("Texto de ayuda");
     expect(el.tagName).toBe("P");
     expect(el).toHaveClass("ig-helper-text");

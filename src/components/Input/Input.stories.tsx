@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { Input } from "./Input";
 import { Label } from "./Label";
-import { Helper } from "./Helper";
+import { HelperText } from "./HelperText";
 import { ErrorText } from "./ErrorText";
 import { InputGroup } from "./InputGroup";
 import { InputAddon } from "./InputAddon";
@@ -15,7 +15,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "`<input>` estilizado con tamaños y estados de validación. Combina con `Label`, `Helper`, `ErrorText`, `InputGroup` e `InputAddon` para formularios completos.",
+          "`<input>` estilizado con tamaños y estados de validación. Combina con `Label`, `HelperText`, `ErrorText`, `InputGroup` e `InputAddon` para formularios completos.",
       },
     },
   },
@@ -91,9 +91,9 @@ export const FormularioCompleto: Story = {
           placeholder="tu@email.com"
           aria-describedby="email-helper"
         />
-        <Helper id="email-helper">
+        <HelperText id="email-helper">
           Nunca compartiremos tu email con nadie.
-        </Helper>
+        </HelperText>
       </div>
       <div>
         <Label htmlFor="pwd" required>
@@ -138,9 +138,9 @@ export const ConAyudaYError: Story = {
               state="invalid"
               defaultValue="bad@email"
             />
-            <Helper id={`${id}-ayuda`}>
+            <HelperText id={`${id}-ayuda`}>
               Lo usaremos solo para enviarte verificación.
-            </Helper>
+            </HelperText>
             <ErrorText id={`${id}-error`}>Email no válido.</ErrorText>
           </div>
         </div>

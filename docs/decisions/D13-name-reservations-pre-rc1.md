@@ -28,9 +28,9 @@ Cada reserva lleva su **semántica explícita** + los nombres adyacentes contra 
 
 ### `Field`
 
-**Semántica reservada**: compound `Label + Input + Helper + ErrorText` con `FieldContext` (id, `aria-describedby` automático, validation state propagation).
+**Semántica reservada**: compound `Label + Input + HelperText + ErrorText` con `FieldContext` (id, `aria-describedby` automático, validation state propagation).
 
-- **NO usar para**: componente genérico "input wrapper" sin context — eso rompe la inversión actual donde el consumer compone Label/Input/Helper manualmente.
+- **NO usar para**: componente genérico "input wrapper" sin context — eso rompe la inversión actual donde el consumer compone Label/Input/HelperText manualmente.
 - **NO usar para**: un alias de `Input` con label encima.
 
 ### `RadioGroup`

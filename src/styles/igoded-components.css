@@ -681,14 +681,14 @@ CÓMO USAR:
   color: var(--ig-danger);
 }
 
-/* Helper text */
+/* HelperText */
 .ig-helper-text {
   margin: var(--ig-space-1) 0 0;
   font-size: var(--ig-text-xs);
   color: var(--ig-text-muted);
 }
 
-/* Error text */
+/* ErrorText */
 .ig-error-text {
   margin: var(--ig-space-1) 0 0;
   font-size: var(--ig-text-xs);

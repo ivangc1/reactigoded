@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 import { Input } from "./Input";
 import { Label } from "./Label";
-import { Helper } from "./Helper";
+import { HelperText } from "./HelperText";
 import { ErrorText } from "./ErrorText";
 import { InputGroup } from "./InputGroup";
 import { InputAddon } from "./InputAddon";
@@ -15,7 +15,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Composición completa del Input con `Label`, `Helper`, `ErrorText`, `InputGroup` y `InputAddon`. Cubre formularios reales con validación y addons.",
+          "Composición completa del Input con `Label`, `HelperText`, `ErrorText`, `InputGroup` y `InputAddon`. Cubre formularios reales con validación y addons.",
       },
     },
   },
@@ -54,7 +54,7 @@ export const AllStates: Story = {
             placeholder="tu@email.com"
             aria-describedby={help1}
           />
-          <Helper id={help1}>Nunca compartiremos tu email.</Helper>
+          <HelperText id={help1}>Nunca compartiremos tu email.</HelperText>
         </div>
         <div>
           <Label htmlFor={id2} required>

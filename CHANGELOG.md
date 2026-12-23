@@ -213,6 +213,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   reparte una librería de formularios da error en vez de ignorarse: el aviso es `onValueChange`.
 - **En `Checkbox`, `Radio` y `Switch`, `style` va a la etiqueta, con `className`.** Antes caía en el
   `<input>`, que no se ve. Lo demás sigue yendo al `<input>`.
+- **`Helper` pasa a llamarse `HelperText`**, y `HelperProps`, `HelperTextProps`. La clase sigue
+  siendo `ig-helper-text`.
 
 ### Corregido
 

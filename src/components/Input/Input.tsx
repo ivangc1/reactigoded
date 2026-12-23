@@ -38,7 +38,7 @@ export interface InputProps
  * @example
  * <Label htmlFor="correo" required>Correo</Label>
  * <Input id="correo" type="email" required aria-describedby="ayuda error" state="invalid" />
- * <Helper id="ayuda">Solo para avisarte del envío.</Helper>
+ * <HelperText id="ayuda">Solo para avisarte del envío.</HelperText>
  * <ErrorText id="error">Falta la arroba.</ErrorText>
  */
 export function Input({
