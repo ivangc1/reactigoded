@@ -936,6 +936,8 @@ las secciones que siguen.
   contaban también lo que tapa la barra del navegador: el final quedaba debajo, y una página corta
   se desplazaba.
 - Con `reset.css`, un iPhone en horizontal ya no agranda por su cuenta la letra de algunos bloques.
+- **`ig-glass-light`, `ig-glass-medium` e `ig-glass-heavy` siguen al fondo de la página.** Leían el
+  color de la paleta: al cambiar `--ig-bg-base` se quedaban con el de antes.
 
 ### Eliminado
 

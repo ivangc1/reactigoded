@@ -387,6 +387,7 @@
     "--ig-font-base",
     "--ig-font-heading",
     "--ig-font-mono",
+    "--ig-fundus",
     "--ig-fundus-lux",
     "--ig-fundus-nox",
     "--ig-info",

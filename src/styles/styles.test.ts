@@ -285,7 +285,7 @@ describe("color de `info`", () => {
 
 describe("los colores se leen por su papel", () => {
   // Una regla con `var(--ig-vitreus)` no se entera de que alguien cambia `--ig-brand`.
-  const deLaPaleta = /var\(--ig-(?:text-on-)?(?:vitreus|axis|laurus|rutilus|malum|kobalium)\)/;
+  const deLaPaleta = /var\(--ig-(?:text-on-)?(?:vitreus|axis|laurus|rutilus|malum|kobalium|cinis|fundus)\)/;
 
   it("ninguna regla lee el color de la paleta", () => {
     const reglas = sinComentarios(baseCss + componentsCss + utilitiesCss + resetCss).split(/[;{}]/);
@@ -297,8 +297,8 @@ describe("los colores se leen por su papel", () => {
       .filter(([, , valor = ""]) => deLaPaleta.test(valor))
       .map(([, nombre]) => nombre);
     const papeles = ["brand", "secondary", "success", "warning", "danger", "info"];
-    expect(nombres.sort()).toEqual(
-      [...papeles.flatMap((p) => [`--ig-${p}`, `--ig-text-on-${p}`]), "--ig-gradient-igoded"].sort(),
+    expect([...new Set(nombres)].sort()).toEqual(
+      [...papeles.flatMap((p) => [`--ig-${p}`, `--ig-text-on-${p}`]), "--ig-text-body", "--ig-gradient-igoded"].sort(),
     );
   });
 });
