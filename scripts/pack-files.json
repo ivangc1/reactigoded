@@ -270,6 +270,7 @@
     "dist/styles/state/required.css",
     "dist/styles/state/target.css",
     "dist/styles/state/valid.css",
+    "dist/utils/arrowKey.js",
     "dist/utils/cn.js",
     "dist/utils/hasContent.js",
     "dist/utils/isShortcut.js",

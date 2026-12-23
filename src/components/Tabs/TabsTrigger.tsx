@@ -2,6 +2,7 @@
 
 import type { ButtonHTMLAttributes, KeyboardEvent, Ref } from "react";
 import { cn } from "@/utils/cn";
+import { arrowKey } from "@/utils/arrowKey";
 import { isShortcut } from "@/utils/isShortcut";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { useTabs } from "./TabsContext";
@@ -96,12 +97,13 @@ export function TabsTrigger({
     const idx = tabs.indexOf(e.currentTarget);
     if (idx === -1) return;
 
+    const key = arrowKey(e);
     let target: HTMLButtonElement | undefined;
-    if (e.key === next) target = tabs[(idx + 1) % tabs.length];
-    else if (e.key === prev)
+    if (key === next) target = tabs[(idx + 1) % tabs.length];
+    else if (key === prev)
       target = tabs[(idx - 1 + tabs.length) % tabs.length];
-    else if (e.key === "Home") target = tabs[0];
-    else if (e.key === "End") target = tabs[tabs.length - 1];
+    else if (key === "Home") target = tabs[0];
+    else if (key === "End") target = tabs[tabs.length - 1];
     else return;
 
     e.preventDefault();

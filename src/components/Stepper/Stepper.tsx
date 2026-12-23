@@ -17,6 +17,7 @@ import {
   type Ref,
 } from "react";
 import { cn } from "@/utils/cn";
+import { arrowKey } from "@/utils/arrowKey";
 import { isShortcut } from "@/utils/isShortcut";
 import { composeRefs } from "@/components/Slot";
 import { useControllableState } from "@/hooks/useControllableState";
@@ -347,7 +348,7 @@ export function Stepper({
           ? datasetIdx
           : clampedActive;
       let nextIdx = -1;
-      switch (event.key) {
+      switch (arrowKey(event)) {
         case "ArrowLeft":
         case "ArrowUp":
           nextIdx = fromIdx > 0 ? fromIdx - 1 : lastIdx;

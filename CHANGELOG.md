@@ -373,6 +373,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Clases sueltas que no hacían lo que dicen.** `ig-transition-all` no duraba nada si no llevaba al
   lado otra con la duración: ahora 150 ms, como las de su familia. `ig-space-x-*` e `ig-divide-x-*`
   separan por el lado en el que empieza el texto, también con `dir="rtl"`.
+- **Con `dir="rtl"`, las flechas de `Tabs`, `Rating` y `Stepper` iban al revés**: la de la izquierda
+  volvía atrás aunque el siguiente estuviera a la izquierda. Ahora van hacia donde señalan.
 
 ### Eliminado
 

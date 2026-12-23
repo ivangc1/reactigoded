@@ -4,11 +4,15 @@
  */
 import { afterEach, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { userEvent } from "vitest/browser";
 import { Alert } from "@/components/Alert";
 import { Input, InputAddon, InputGroup } from "@/components/Input";
 import { NativeSelect } from "@/components/NativeSelect";
 import { Progress } from "@/components/Progress";
+import { Rating } from "@/components/Rating";
+import { Step, Stepper } from "@/components/Stepper";
 import { Switch } from "@/components/Switch";
+import { Tabs, TabsList, TabsTrigger } from "@/components/Tabs";
 
 afterEach(() => {
   document.documentElement.removeAttribute("dir");
@@ -47,4 +51,41 @@ it.each([
   expect(lee(".ig-input-addon", `border-top-${inicio}-radius`)).toBe("6px");
   expect(lee(".ig-input-addon", `border-top-${fin}-radius`)).toBe("0px");
   expect(getComputedStyle(screen.getByRole("progressbar")).direction).toBe("ltr");
+});
+
+it.each([
+  ["ltr", "{ArrowRight}", "{ArrowLeft}"],
+  ["rtl", "{ArrowLeft}", "{ArrowRight}"],
+] as const)("%s: la flecha va hacia donde señala", async (dir, siguiente, anterior) => {
+  render(
+    <div dir={dir}>
+      <Tabs defaultValue="ficha">
+        <TabsList aria-label="Vistas">
+          <TabsTrigger value="ficha">Ficha</TabsTrigger>
+          <TabsTrigger value="tabla">Tabla</TabsTrigger>
+          <TabsTrigger value="mapa">Mapa</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      <Rating aria-label="Nota" defaultValue={2} />
+      <Stepper defaultActive={0}>
+        <Step label="Datos" />
+        <Step label="Pago" />
+        <Step label="Fin" />
+      </Stepper>
+    </div>,
+  );
+  const elegida = () => screen.getByRole("tab", { selected: true }).textContent;
+  await userEvent.tab();
+  await userEvent.keyboard(siguiente);
+  expect(elegida()).toBe("Tabla");
+  await userEvent.keyboard(anterior);
+  expect(elegida()).toBe("Ficha");
+
+  await userEvent.tab();
+  await userEvent.keyboard(siguiente);
+  expect(screen.getByRole("radio", { checked: true })).toHaveAccessibleName(/3/);
+
+  await userEvent.tab();
+  await userEvent.keyboard(siguiente);
+  expect(document.querySelector("[aria-current=step]")).toHaveTextContent("2");
 });

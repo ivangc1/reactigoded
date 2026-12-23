@@ -3,6 +3,7 @@
 import type { HTMLAttributes, Ref, KeyboardEvent } from "react";
 import { useState } from "react";
 import { cn } from "@/utils/cn";
+import { arrowKey } from "@/utils/arrowKey";
 import { isShortcut } from "@/utils/isShortcut";
 import { mergeDescribedBy } from "@/utils/mergeDescribedBy";
 import { useControllableState } from "@/hooks/useControllableState";
@@ -147,7 +148,7 @@ export function Rating({
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, v: number) => {
     if (readOnly || isShortcut(event)) return;
     let next: number;
-    switch (event.key) {
+    switch (arrowKey(event)) {
       case "ArrowRight":
       case "ArrowDown":
         next = v < safeMax ? v + 1 : 1;
