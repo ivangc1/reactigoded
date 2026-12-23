@@ -1925,13 +1925,8 @@ ESTRUCTURA:
   <div class="ig-progress-bar" style="--ig-progress-percent: 60%"></div>
 </div>
 
-NOTA H-03 (CSP-friendly): el porcentaje se setea como custom
-property `--ig-progress-percent`. La regla `.ig-progress-bar` ya
-consume la variable via `width: var(--ig-progress-percent, 0%)`. El
-patrón equivalente `style="width: 60%"` también funciona (specificity
-del inline style gana), pero un CSP con `'unsafe-hashes'` sobre el
-conjunto finito de valores `--ig-progress-percent` requiere el
-formato custom-property.
+El porcentaje va en una variable, y no en `width`, para que una CSP con
+`'unsafe-hashes'` pueda llevar los 101 valores.
 
 VARIANTES (6 colores):
 - ig-progress-brand: vitreus (principal)
@@ -1944,7 +1939,8 @@ VARIANTES (6 colores):
 MODIFICADORES:
 - ig-progress-sm: más delgada
 - ig-progress-lg: más gruesa
-- ig-progress-indeterminate: animación cuando no sabes el progreso exacto
+- ig-progress-indeterminate: no se sabe cuánto falta. La barra se mueve; si no
+  puede, a rayas
 */
 
 .ig-progress {
@@ -1960,12 +1956,6 @@ MODIFICADORES:
 
 .ig-progress-bar {
   height: 100%;
-  /* H-03 (beta.24): width consume el custom property
-     `--ig-progress-percent` que `Progress.tsx` setea en el style
-     attribute con el valor runtime. Si la variable no está asignada
-     (modo indeterminate no emite style attribute), cae al fallback
-     `0%` y la regla `.ig-progress-indeterminate .ig-progress-bar`
-     con `width: 30% !important` toma el control. */
   width: var(--ig-progress-percent, 0%);
   background-color: var(--ig-progress-fill);
   border-radius: var(--ig-rounded-full);
@@ -1999,6 +1989,19 @@ MODIFICADORES:
 @keyframes ig-progress-indeterminate {
   0% { transform: translateX(-100%); }
   100% { transform: translateX(400%); }
+}
+
+/* Parada, una barra corta se lee como un valor. */
+@media print, (prefers-reduced-motion: reduce) {
+  :where(.ig-progress-indeterminate) .ig-progress-bar {
+    width: 100% !important;
+    animation: none;
+    background-image: repeating-linear-gradient(
+      135deg,
+      transparent 0 0.5rem,
+      var(--ig-progress-track) 0.5rem 1rem
+    );
+  }
 }
 
 
@@ -4502,8 +4505,11 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
     background-color: Canvas;
   }
 
+  /* Sin ajustar, para que no se pierdan las rayas de la indeterminada parada. */
   .ig-progress .ig-progress-bar {
+    forced-color-adjust: none;
     background-color: Highlight;
+    --ig-progress-track: Canvas;
   }
 
   .ig-spinner {

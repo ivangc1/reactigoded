@@ -436,6 +436,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   nada útil.
 - **`Progress` ya no se llena antes de tiempo.** Con un 99,6 % la barra se veía completa; ahora se
   queda en el 99 % hasta llegar a `max`.
+- **`<Progress indeterminate>` con movimiento reducido** se veía como un 30 % parado. Ahora, si la
+  barra no se puede mover, y también al imprimir, sale entera y a rayas.
 
 ### Eliminado
 

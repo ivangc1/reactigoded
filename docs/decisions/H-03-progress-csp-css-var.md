@@ -59,7 +59,7 @@ Inline custom properties siguen estando dentro del style attribute. Un CSP `styl
 
 ## Indeterminate mode
 
-Sin cambio: cuando `indeterminate`, `Progress.tsx` no emite style attribute. La regla `.ig-progress-indeterminate .ig-progress-bar { width: 30% !important }` toma el control y la transición a animación funciona igual que pre-fix.
+Sin cambio: cuando `indeterminate`, `Progress.tsx` no emite style attribute. La regla `.ig-progress-indeterminate .ig-progress-bar { width: 30% !important }` toma el control y la transición a animación funciona igual que pre-fix. Si la barra no se puede mover (movimiento reducido, o al imprimir), sale entera y a rayas, para que no parezca un 30 %.
 
 ## Tests añadidos
 
