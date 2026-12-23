@@ -4,7 +4,8 @@ import { render, screen } from "@testing-library/react";
 import { Progress } from "./Progress";
 
 const barra = () => screen.getByRole("progressbar");
-const relleno = () => barra().firstElementChild;
+/** El `style` de lo que se rellena. `toHaveStyle` da por buena cualquier variable. */
+const estilo = () => barra().firstElementChild?.getAttribute("style");
 
 /** Lo que le dice de su valor a un lector de pantalla. */
 const valor = () =>
@@ -17,7 +18,14 @@ describe("Progress", () => {
     render(<Progress value={1} max={3} />);
     expect(valor()).toEqual({ min: "0", max: "3", now: "1", text: null });
     // Solo la variable: con `'unsafe-hashes'`, una CSP admite los 101 valores.
-    expect(relleno()?.getAttribute("style")).toBe("--ig-progress-percent: 33%;");
+    expect(estilo()).toBe("--ig-progress-percent: 33%;");
+  });
+
+  it("no llena la barra hasta el final: un 99,6 % no sale como terminado", () => {
+    const { rerender } = render(<Progress value={99.6} />);
+    expect(estilo()).toBe("--ig-progress-percent: 99%;");
+    rerender(<Progress value={100} />);
+    expect(estilo()).toBe("--ig-progress-percent: 100%;");
   });
 
   it.each([
@@ -38,7 +46,7 @@ describe("Progress", () => {
     render(<Progress indeterminate value={40} formatValue={(value) => `${String(value)} %`} />);
     expect(valor()).toEqual({ min: "0", max: "100", now: null, text: null });
     expect(barra()).toHaveClass("ig-progress-indeterminate");
-    expect(relleno()).not.toHaveAttribute("style");
+    expect(estilo()).toBeNull();
   });
 
   it("se llama «Progreso», o «Cargando» si es `indeterminate`; `aria-label` y `aria-labelledby` mandan", () => {

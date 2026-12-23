@@ -434,6 +434,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`ThemeToggle` dentro de un formulario** ya no se mueve al vaciarlo, ni se envía con él. Dejan de
   estar en sus props `name`, `value`, `defaultValue`, `form`, `required` y `readOnly`, que no hacían
   nada útil.
+- **`Progress` ya no se llena antes de tiempo.** Con un 99,6 % la barra se veía completa; ahora se
+  queda en el 99 % hasta llegar a `max`.
 
 ### Eliminado
 

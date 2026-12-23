@@ -74,7 +74,11 @@ export function Progress({
   const safeMax = Number.isFinite(max) && max > 0 ? max : 100;
   const safeValue = Number.isNaN(value) ? 0 : value;
   const clamped = Math.min(Math.max(safeValue, 0), safeMax);
-  const percent = Math.round((clamped / safeMax) * 100);
+  // El 100 % es solo para el final: un 99,6 % no sale como terminado.
+  const percent = Math.min(
+    Math.round((clamped / safeMax) * 100),
+    clamped < safeMax ? 99 : 100,
+  );
 
   return (
     <div
