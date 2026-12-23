@@ -72,7 +72,7 @@ const clamp = (value: number, max: number) =>
  * @example
  * <Rating defaultValue={3} />
  * <Rating value={nota} onValueChange={setNota} aria-label="Tu nota" />
- * <Rating value={4} readOnly />
+ * <Rating value={4} readOnly className="ig-tone-brand" />
  */
 export function Rating({
   value: valueProp,

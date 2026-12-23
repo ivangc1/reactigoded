@@ -71,17 +71,27 @@ CÓMO USAR: Solo añade la clase al elemento.
    leerla. Y lo que multiplica por `--ig-toned` no cuenta: es como si no estuviera escrito. */
 :where(
   .ig-alert,
+  .ig-avatar,
   .ig-badge,
+  .ig-breadcrumb,
   .ig-btn,
   .ig-card,
   .ig-checkbox,
   .ig-chip,
   .ig-divider,
+  .ig-menu-item,
+  .ig-navbar,
   .ig-pagination,
   .ig-progress,
   .ig-radio,
+  .ig-rating,
+  .ig-sidebar,
+  .ig-slider-group,
+  .ig-slider:not(.ig-slider-group > *),
   .ig-spinner,
+  .ig-stepper,
   .ig-switch,
+  .ig-table,
   .ig-tabs,
   .ig-timeline,
   .ig-toast,
@@ -1711,6 +1721,8 @@ TAMAÑOS:
 VARIANTES:
 - ig-avatar-square: cuadrado con las esquinas redondeadas, en vez de un círculo
 
+COLOR, detrás de las iniciales: ig-tone-brand, ig-tone-info… Sin ninguno, gris.
+
 ESTADOS:
 - ig-avatar-status-online: punto verde
 - ig-avatar-status-offline: punto gris
@@ -1726,8 +1738,8 @@ ESTADOS:
   width: var(--ig-avatar-size, 2.5rem);
   height: var(--ig-avatar-size, 2.5rem);
   border-radius: var(--ig-rounded-full);
-  background-color: var(--ig-neutral-600);
-  color: var(--ig-neutral-100);
+  background-color: var(--ig-tone, var(--ig-neutral-600));
+  color: var(--ig-text-on-tone, var(--ig-neutral-100));
   font-size: calc(var(--ig-avatar-size, 2.5rem) * 0.4);
   font-weight: var(--ig-fw-medium);
   overflow: hidden;
@@ -2343,7 +2355,7 @@ ESTRUCTURA:
     <button class="ig-menu-item" role="menuitem">Editar</button>
     <button class="ig-menu-item" role="menuitem">Duplicar</button>
     <div class="ig-menu-divider" role="separator"></div>
-    <button class="ig-menu-item ig-menu-item-danger" role="menuitem">Eliminar</button>
+    <button class="ig-menu-item ig-tone-danger" role="menuitem">Eliminar</button>
   </div>
 </div>
 
@@ -2354,7 +2366,7 @@ CSS lleva `data-state="open"` y el lado y la alineación con los que ha quedado:
 
 LOS ITEMS:
 - `ig-menu-item-checked`: la opción elegida.
-- `ig-menu-item-danger`: borrar y compañía.
+- `ig-tone-danger`: borrar y compañía. Vale cualquier color, y va en cada uno.
 - `aria-disabled="true"`: deshabilitado. Recibe el foco, pero no se activa.
 */
 
@@ -2401,7 +2413,8 @@ LOS ITEMS:
   font-weight: inherit;
   line-height: normal;
   text-align: start;
-  color: var(--ig-text-body);
+  --ig-menu-item-tint: color-mix(in srgb, var(--ig-tone) 10%, transparent);
+  color: var(--ig-tone, var(--ig-text-body));
   background-color: transparent;
   border: none;
   text-decoration: none;
@@ -2412,25 +2425,14 @@ LOS ITEMS:
 
 /* La opción elegida */
 .ig-menu-item-checked {
-  background-color: color-mix(in srgb, var(--ig-secondary) 15%, transparent);
-  color: var(--ig-secondary);
+  background-color: color-mix(in srgb, var(--ig-tone, var(--ig-secondary)) 15%, transparent);
+  color: var(--ig-tone, var(--ig-secondary));
 }
 
 @media (hover: hover) {
   .ig-menu-item:where(:not([aria-disabled="true"]):hover) {
-    background-color: var(--ig-bg-muted);
-    color: var(--ig-text-heading);
-  }
-}
-
-.ig-menu-item-danger {
-  color: var(--ig-danger);
-}
-
-@media (hover: hover) {
-  .ig-menu-item-danger:where(:not([aria-disabled="true"]):hover) {
-    background-color: color-mix(in srgb, var(--ig-danger) 10%, transparent);
-    color: var(--ig-danger);
+    background-color: var(--ig-menu-item-tint, var(--ig-bg-muted));
+    color: var(--ig-tone, var(--ig-text-heading));
   }
 }
 
@@ -2515,7 +2517,7 @@ ESTRUCTURA:
 
 @media (hover: hover) {
   .ig-breadcrumb-item:where(a:hover) {
-    color: var(--ig-secondary);
+    color: var(--ig-tone, var(--ig-secondary));
   }
 }
 
@@ -2708,12 +2710,12 @@ ESTADOS:
    tinte, las líneas bajarían de 3:1. */
 @media (hover: hover) {
   .ig-table-hover > :where(tbody) > :where(tr:hover) {
-    background-color: color-mix(in oklch, var(--ig-bg-muted), var(--ig-secondary) 7%);
+    background-color: color-mix(in oklch, var(--ig-bg-muted), var(--ig-tone, var(--ig-secondary)) 7%);
   }
 }
 
 .ig-table > :where(tbody) > :where(tr[aria-selected="true"]) {
-  background-color: color-mix(in oklch, var(--ig-bg-base), var(--ig-brand) 13%);
+  background-color: color-mix(in oklch, var(--ig-bg-base), var(--ig-tone, var(--ig-brand)) 13%);
 }
 
 /* Bordered */
@@ -2961,6 +2963,9 @@ ESTADOS DE UN PASO:
 - ig-step-active: el actual
 - ig-step-complete: ya hecho. También pinta la línea que va al siguiente
 
+COLOR: ig-tone-brand, ig-tone-info… en la lista, para el actual y los hechos, o en un paso.
+Sin ninguno, el actual es del de secondary y los hechos, del de success.
+
 ETIQUETAS: sin ninguna, los círculos van de lado a lado. Con ellas, cada paso va en
 el centro de su columna.
 
@@ -3007,7 +3012,7 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
 }
 
 .ig-step-complete:where(:not(:last-child))::before {
-  background-color: var(--ig-success);
+  background-color: var(--ig-tone, var(--ig-success));
 }
 
 .ig-step-button {
@@ -3041,14 +3046,14 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
 }
 
 :where(.ig-step-active) .ig-step-dot {
-  background-color: var(--ig-secondary);
-  color: var(--ig-text-on-secondary);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ig-secondary) 20%, transparent);
+  background-color: var(--ig-tone, var(--ig-secondary));
+  color: var(--ig-text-on-tone, var(--ig-text-on-secondary));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ig-tone, var(--ig-secondary)) 20%, transparent);
 }
 
 :where(.ig-step-complete) .ig-step-dot {
-  background-color: var(--ig-success);
-  color: var(--ig-text-on-success);
+  background-color: var(--ig-tone, var(--ig-success));
+  color: var(--ig-text-on-tone, var(--ig-text-on-success));
   box-shadow: none;
 }
 
@@ -3127,9 +3132,9 @@ CÓMO FUNCIONA:
   content: "\2606"; /* ☆ */
 }
 
-/* Llena: con el color de `warning`. */
+/* Llena: de su color (`ig-tone-brand`…) o, si no tiene, del de `warning`. */
 .ig-rating-star-filled {
-  color: var(--ig-warning);
+  color: var(--ig-tone, var(--ig-warning));
 }
 
 .ig-rating-star-filled::before {
@@ -3182,6 +3187,7 @@ CÓMO USAR:
 1. Input type="range" con clase ig-slider
 2. Atributos min, max, value como siempre
 3. Opcional: ig-slider-group para mostrar valor
+4. Opcional: ig-tone-brand, ig-tone-info… para el color del tirador. En el grupo, si lo hay
 
 CUÁNDO USAR:
 - Controles de volumen/brillo
@@ -3229,7 +3235,7 @@ CUÁNDO USAR:
   height: var(--ig-slider-thumb-size, 18px);
   /* Empieza donde la barra: sube hasta quedar centrado en ella. */
   margin-top: calc((var(--ig-slider-track-h, 6px) - var(--ig-slider-thumb-size, 18px)) / 2);
-  background: var(--ig-slider-thumb, var(--ig-secondary));
+  background: var(--ig-slider-thumb, var(--ig-tone, var(--ig-secondary)));
   border: 2px solid var(--ig-bg-base);
   border-radius: var(--ig-rounded-full);
   box-shadow: var(--ig-shadow-md);
@@ -3241,7 +3247,7 @@ CUÁNDO USAR:
   box-sizing: border-box;
   width: var(--ig-slider-thumb-size, 18px);
   height: var(--ig-slider-thumb-size, 18px);
-  background: var(--ig-slider-thumb, var(--ig-secondary));
+  background: var(--ig-slider-thumb, var(--ig-tone, var(--ig-secondary)));
   border: 2px solid var(--ig-bg-base);
   border-radius: var(--ig-rounded-full);
   box-shadow: var(--ig-shadow-md);
@@ -3616,8 +3622,8 @@ CUÁNDO USAR:
 
 .ig-sidebar-item-active,
 .ig-sidebar-item:where([aria-current]:not([aria-current="false"])) {
-  background-color: color-mix(in srgb, var(--ig-secondary) 15%, transparent);
-  color: var(--ig-secondary);
+  background-color: color-mix(in srgb, var(--ig-tone, var(--ig-secondary)) 15%, transparent);
+  color: var(--ig-tone, var(--ig-secondary));
 }
 
 @media (hover: hover) {
@@ -3819,8 +3825,8 @@ CUÁNDO USAR:
 
 .ig-navbar-link-active,
 .ig-navbar-link:where([aria-current]:not([aria-current="false"])) {
-  background-color: color-mix(in srgb, var(--ig-secondary) 15%, transparent);
-  color: var(--ig-secondary);
+  background-color: color-mix(in srgb, var(--ig-tone, var(--ig-secondary)) 15%, transparent);
+  color: var(--ig-tone, var(--ig-secondary));
 }
 
 @media (hover: hover) {

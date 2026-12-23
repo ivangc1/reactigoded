@@ -312,8 +312,7 @@ describe("el color de un componente", () => {
 
   it("es la misma clase en todos: su hoja no tiene ninguna por color", () => {
     const deColor = clasesDe(componentsCss).filter((clase) => COLORES.some((color) => clase.endsWith(`-${color}`)));
-    // Un punto de un menú, o es rojo o no tiene color.
-    expect(deColor).toEqual(["ig-menu-item-danger"]);
+    expect(deColor).toEqual([]);
   });
 
   it("dice lo mismo en los seis, cada uno con el suyo", () => {
@@ -324,13 +323,18 @@ describe("el color de un componente", () => {
   });
 
   it("no les llega a los que lleva dentro: quien lo lee lo quita antes, y al revés", () => {
-    const quitan = /:where\(([^)]*)\) \{\s*--ig-tone: initial/.exec(sinComentarios(componentsCss))?.[1]?.match(/ig-[\w-]+/g) ?? [];
+    const quitan: string[] = [];
     const leen = new Set<string>();
     postcss.parse(componentsCss).walkRules((regla) => {
-      if (!/var\(--ig-(?:text-on-)?tone/.test(regla.nodes.map(String).join(";"))) return;
+      const dice = regla.nodes.map(String).join(";");
+      if (dice.includes("--ig-tone: initial")) quitan.push(...new Set(clasesDe(`${regla.selector} {`)));
+      if (!/var\(--ig-(?:text-on-)?tone/.test(dice)) return;
       for (const clase of clasesDe(`${regla.selector} {`)) leen.add(clase);
     });
-    const deEse = (clase: string, componente: string) => clase === componente || clase.startsWith(`${componente}-`);
+    // Lo de `ig-stepper` lo pintan sus `ig-step-…`, y lo de `ig-slider-group`, el `ig-slider` que lleva dentro.
+    const raiz = (componente: string) => componente.replace("stepper", "step").replace("slider-group", "slider");
+    const deEse = (clase: string, componente: string) =>
+      clase === raiz(componente) || clase.startsWith(`${raiz(componente)}-`);
     expect(quitan.length).toBeGreaterThan(10);
     expect([...leen].filter((clase) => !quitan.some((componente) => deEse(clase, componente)))).toEqual([]);
     expect(quitan.filter((componente) => ![...leen].some((clase) => deEse(clase, componente)))).toEqual([]);

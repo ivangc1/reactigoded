@@ -2,19 +2,27 @@
 import type { CSSProperties, ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { cdp } from "vitest/browser";
+import { cdp, userEvent } from "vitest/browser";
 import { Alert } from "@/components/Alert";
+import { Avatar } from "@/components/Avatar";
 import { Badge } from "@/components/Badge";
+import { Breadcrumb, BreadcrumbItem } from "@/components/Breadcrumb";
 import { Button, IconButton } from "@/components/Button";
 import { Card, CardBody, CardHeader } from "@/components/Card";
 import { Checkbox } from "@/components/Checkbox";
 import { Chip } from "@/components/Chip";
 import { Divider } from "@/components/Divider";
+import { Navbar, NavbarLink, NavbarNav } from "@/components/Navbar";
 import { Pagination } from "@/components/Pagination";
 import { Progress } from "@/components/Progress";
 import { Radio } from "@/components/Radio";
+import { Rating } from "@/components/Rating";
+import { Sidebar, SidebarItem, SidebarNav } from "@/components/Sidebar";
+import { Slider } from "@/components/Slider";
 import { Spinner } from "@/components/Spinner";
+import { Step, Stepper } from "@/components/Stepper";
 import { Switch } from "@/components/Switch";
+import { Table, TableBody, TableCell, TableRow } from "@/components/Table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/Tabs";
 import { Timeline, TimelineItem } from "@/components/Timeline";
 import { Toast } from "@/components/Toast";
@@ -28,7 +36,8 @@ import doc from "../../docs/DesignTokens.mdx?raw";
 /** «Un color más»: el color, el de su texto y su clase. */
 const [, receta = ""] = /```css\n([^`]*\.ig-tone-acme[^`]*)```/.exec(doc) ?? [];
 
-type Color = "brand" | "secondary" | "danger";
+const SEIS = ["brand", "secondary", "success", "warning", "danger", "info"] as const;
+type Color = (typeof SEIS)[number];
 interface Con<T> {
   variant?: T;
   className?: string;
@@ -173,11 +182,67 @@ const OTROS: Record<string, (con: Con<Color>) => ReactElement> = {
   ),
 };
 
+/** Los que no tienen `variant`: su color va solo en la clase. */
+const SIN_VARIANT: Record<string, (className: string) => ReactElement> = {
+  Avatar: (className) => <Avatar initials="AR" alt="Ana Ruiz" className={className} />,
+  // Un menú se pinta al abrirse: es la clase, en HTML.
+  MenuItem: (className) => (
+    <>
+      <button className={cn("ig-menu-item", className)}>Editar</button>
+      <button className={cn("ig-menu-item ig-menu-item-checked", className)}>Como lista</button>
+    </>
+  ),
+  Navbar: (className) => (
+    <Navbar className={className}>
+      <NavbarNav>
+        <NavbarLink href="#a" active>
+          Inicio
+        </NavbarLink>
+        <NavbarLink href="#b">Precios</NavbarLink>
+      </NavbarNav>
+    </Navbar>
+  ),
+  Rating: (className) => <Rating defaultValue={3} className={className} />,
+  Sidebar: (className) => (
+    <Sidebar className={className}>
+      <SidebarNav>
+        <SidebarItem href="#a" active>
+          Inicio
+        </SidebarItem>
+        <SidebarItem href="#b">Pedidos</SidebarItem>
+      </SidebarNav>
+    </Sidebar>
+  ),
+  Stepper: (className) => (
+    <Stepper active={1} className={className}>
+      <Step>Datos</Step>
+      <Step>Pago</Step>
+      <Step>Fin</Step>
+    </Stepper>
+  ),
+  Table: (className) => (
+    <Table className={className}>
+      <TableBody>
+        <TableRow aria-selected>
+          <TableCell>Uno</TableCell>
+        </TableRow>
+        <TableRow>
+          <TableCell>Dos</TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
+  ),
+};
+
 /** Su nombre, cómo es sin color, y cómo se pinta. */
 const PIEZAS = [
   ...Object.entries(GRISES).map(([nombre, pieza]) => [nombre, pieza({ variant: "neutral" }), pieza] as const),
   ...Object.entries(DE_SECONDARY).map(([nombre, pieza]) => [nombre, pieza({ variant: "secondary" }), pieza] as const),
   ...Object.entries(OTROS).map(([nombre, pieza]) => [nombre, pieza({}), pieza] as const),
+  ...Object.entries(SIN_VARIANT).map(([nombre, pieza]) => {
+    const pinta = ({ variant, className }: Con<Color>) => pieza(cn(variant && `ig-tone-${variant}`, className));
+    return [nombre, pinta({}), pinta] as const;
+  }),
 ];
 
 const raiz = document.documentElement;
@@ -231,6 +296,19 @@ describe.each(["light", "dark"])("tema %s", (tema) => {
     expect(contraste(barra!, detras!)).toBeGreaterThan(3);
   });
 
+  it.each(SEIS)("donde estás, la opción elegida y las iniciales se leen con el de %s", (color) => {
+    for (const [nombre, texto] of [
+      ["Navbar", "Inicio"],
+      ["Sidebar", "Inicio"],
+      ["MenuItem", "Como lista"],
+      ["Avatar", "AR"],
+    ] as const) {
+      const { unmount } = render(<div className="ig-bg-elevated">{SIN_VARIANT[nombre]!(`ig-tone-${color}`)}</div>);
+      expect.soft(contrasteDelTexto(screen.getByText(texto)), nombre).toBeGreaterThan(4.5);
+      unmount();
+    }
+  });
+
   it("una tarjeta suave sin color es un poco gris, y dentro se lee todo", () => {
     render(
       <Card appearance="soft" data-testid="suave">
@@ -253,6 +331,80 @@ it.each(PIEZAS)("%s sin color no toma el de lo que lo contiene, y `ig-tone-neutr
 it.each(PIEZAS)("con colores forzados, %s con un color tuyo se ve como el de marca", async (_, __, pieza) => {
   await cdp().send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value: "active" }] });
   expect(diferencias(ver(pieza({ className: "ig-tone-acme" })), ver(pieza({ variant: "brand" })))).toEqual([]);
+});
+
+it("en unos pasos, el color va en la lista o en uno", () => {
+  render(
+    <Stepper active={2} className="ig-tone-brand">
+      <Step>Datos</Step>
+      <Step className="ig-tone-danger">Pago</Step>
+      <Step>Fin</Step>
+    </Stepper>,
+  );
+  const circulos = [...document.querySelectorAll(".ig-step-dot")].map((el) => getComputedStyle(el).backgroundColor);
+  expect(circulos).toEqual(["brand", "danger", "brand"].map((color) => delSistema(`var(--ig-${color})`)));
+});
+
+it("el tirador de un deslizador es de su color, y no del de lo que lo contiene", async () => {
+  // Es una parte del navegador, que `getComputedStyle` no enseña: se mira en una foto.
+  const tirador = async (pieza: ReactElement) => {
+    const { unmount } = render(<div className="ig-tone-danger">{pieza}</div>);
+    const barra = screen.getByRole("slider");
+    const punto = await fotografiar(barra);
+    const visto = punto(Math.round(barra.clientWidth / 2), Math.round(barra.clientHeight / 2));
+    unmount();
+    return visto;
+  };
+  const de = (color: string) => apilar([delSistema(`var(--ig-${color})`)]);
+  expect(await tirador(<Slider aria-label="Volumen" defaultValue={50} />)).toEqual(de("secondary"));
+  expect(await tirador(<Slider aria-label="Volumen" defaultValue={50} className="ig-tone-success" />)).toEqual(de("success"));
+  // En HTML puede ir sin su caja, y entonces la clase va en él.
+  expect(await tirador(<input type="range" aria-label="Volumen" className="ig-slider" />)).toEqual(de("secondary"));
+  expect(await tirador(<input type="range" aria-label="Volumen" className="ig-slider ig-tone-success" />)).toEqual(de("success"));
+});
+
+it.each([
+  ["un enlace de las migas", "color"],
+  ["una opción de un menú", "color"],
+  ["una opción de un menú", "backgroundColor"],
+  ["una fila de una tabla", "backgroundColor"],
+] as const)("con el puntero encima, %s es de su color (%s)", async (que, propiedad) => {
+  const con = (className?: string) =>
+    ({
+      "un enlace de las migas": (
+        <Breadcrumb className={className}>
+          <BreadcrumbItem href="#a" data-testid="uno">
+            Inicio
+          </BreadcrumbItem>
+          <BreadcrumbItem>Pedidos</BreadcrumbItem>
+        </Breadcrumb>
+      ),
+      "una opción de un menú": (
+        <button className={cn("ig-menu-item", className)} data-testid="uno">
+          Borrar
+        </button>
+      ),
+      "una fila de una tabla": (
+        <Table hover className={className}>
+          <TableBody>
+            <TableRow data-testid="uno">
+              <TableCell>Uno</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      ),
+    })[que];
+  const senalado = async (className?: string) => {
+    const { unmount } = render(<div className="ig-tone-danger ig-p-4">{con(className)}</div>);
+    await userEvent.hover(screen.getByTestId("uno"));
+    const visto = getComputedStyle(screen.getByTestId("uno"))[propiedad];
+    unmount();
+    return visto;
+  };
+  const [sin, neutro, info, rojo] = [await senalado(), await senalado("ig-tone-neutral"), await senalado("ig-tone-info"), await senalado("ig-tone-danger")];
+  expect(neutro).toBe(sin);
+  expect(new Set([sin, info, rojo]).size).toBe(3);
+  if (propiedad === "color") expect(info).toBe(delSistema("var(--ig-info)"));
 });
 
 it("en una cronología, el color va en el punto, en el evento o en la lista", () => {

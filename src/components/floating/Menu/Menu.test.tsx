@@ -310,7 +310,7 @@ describe("Menu — keyboard", () => {
 });
 
 describe("MenuItem — variantes y href", () => {
-  it("aplica ig-menu-item-danger y -checked", () => {
+  it("el que borra lleva el color, y el elegido, ig-menu-item-checked", () => {
     render(
       <Menu defaultOpen>
         <MenuTrigger>x</MenuTrigger>
@@ -322,7 +322,7 @@ describe("MenuItem — variantes y href", () => {
       </Menu>,
     );
     expect(screen.getByRole("menuitem", { name: /del/i })).toHaveClass(
-      "ig-menu-item-danger",
+      "ig-tone-danger",
     );
     expect(screen.getByRole("menuitem", { name: /edi/i })).toHaveClass("ig-menu-item", { exact: true });
     expect(

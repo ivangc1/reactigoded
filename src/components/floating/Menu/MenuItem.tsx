@@ -180,7 +180,7 @@ export function MenuItem({
       tabIndex={-1}
       className={cn(
         "ig-menu-item",
-        variant === "danger" && "ig-menu-item-danger",
+        variant === "danger" && "ig-tone-danger",
         checked === true && "ig-menu-item-checked",
         className,
       )}

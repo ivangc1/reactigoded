@@ -110,15 +110,8 @@ Los pasos del espaciado están en [Espaciado](?path=/docs/fundamentos-espaciado-
 
 ### Un solo componente
 
-Tu clase en `className` le gana siempre a la suya. Para otro color, cambia el papel en él, y llega también a las partes de
-dentro:
-
-```css
-.mis-pasos {
-  --ig-secondary: #fde047;
-  --ig-text-on-secondary: black;
-}
-```
+Tu clase en `className` le gana siempre a la suya. Para otro color, [uno de los seis](?path=/docs/fundamentos-css-api-pública--docs)
+o [uno tuyo](#un-color-más): `<Stepper className="ig-tone-brand">`.
 
 Para lo que no alcanza una clase hay una variable. Vale en `:root`, en un trozo de la página y en un solo componente, con
 `style`:

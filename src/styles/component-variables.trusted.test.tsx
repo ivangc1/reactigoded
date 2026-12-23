@@ -1,7 +1,7 @@
 /** «Un solo componente» (docs/DesignTokens.mdx): lo que se cambia hace efecto donde se ponga. */
 import type { CSSProperties, ReactElement } from "react";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import { Alert } from "@/components/Alert";
 import { Avatar } from "@/components/Avatar";
 import { Card, CardBody, CardHeader } from "@/components/Card";
@@ -24,7 +24,6 @@ import { fotografiar } from "@/test/foto";
 import doc from "../../docs/DesignTokens.mdx?raw";
 
 const seccion = doc.slice(doc.indexOf("### Un solo componente"), doc.indexOf("## Fondos y textos"));
-const [, receta = ""] = /```css\n([^`]+)```/.exec(seccion) ?? [];
 /** La primera columna de la tabla. */
 const VARIABLES = [...seccion.matchAll(/^\| (`--ig-[^|]+) \|/gm)].flatMap(([, celda = ""]) => celda.match(/--ig-[\w-]+/g) ?? []);
 
@@ -218,18 +217,4 @@ it.each([12, 18, 40])("una casilla de %i px se pulsa en toda ella, y en 24 px po
     expect([zona!.width, zona!.height]).toEqual([Math.max(24, lado), Math.max(24, lado)]);
     expect([zona!.x + zona!.width / 2, zona!.y + zona!.height / 2]).toEqual([marca!.x + lado / 2, marca!.y + lado / 2]);
   }
-});
-
-it("la receta de la documentación llega a las partes de dentro", () => {
-  render(
-    <>
-      <style>{receta}</style>
-      <Stepper className="mis-pasos">
-        <Step>Datos</Step>
-        <Step>Pago</Step>
-      </Stepper>
-    </>,
-  );
-  const { backgroundColor, color } = getComputedStyle(screen.getAllByRole("img")[0]!);
-  expect([backgroundColor, color]).toEqual(["rgb(253, 224, 71)", "rgb(0, 0, 0)"]);
 });

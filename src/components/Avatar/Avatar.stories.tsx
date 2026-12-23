@@ -147,6 +147,11 @@ export const AllStates: Story = {
           <Avatar initials="AB" size={size} status="busy" />
         </div>
       ))}
+      <div style={{ display: "flex", gap: "0.75rem" }}>
+        {(["brand", "secondary", "success", "warning", "danger", "info"] as const).map((color) => (
+          <Avatar key={color} initials="AB" className={`ig-tone-${color}`} />
+        ))}
+      </div>
       <div>
         <strong>AvatarGroup</strong>
         <div style={{ display: "grid", gap: "0.75rem" }}>

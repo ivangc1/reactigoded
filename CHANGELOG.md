@@ -100,7 +100,7 @@ las secciones que siguen.
 | `ig-table-scroll-region` | `ig-table-scroll-area` |
 | `ig-toast-top-right` y las otras cinco | `ig-toast-container-top-right`… |
 | `ig-alert-neutral`, `ig-avatar-md`, `ig-dialog-md` | nada: es lo que sale sin ellas |
-| `ig-btn-danger`, `ig-alert-danger`… y así cada componente con cada color, menos `ig-menu-item-danger` | `ig-tone-danger`…: `ig-btn ig-tone-danger`, `ig-alert ig-tone-danger` |
+| `ig-btn-danger`, `ig-alert-danger`, `ig-menu-item-danger`… y así cada componente con cada color | `ig-tone-danger`…: `ig-btn ig-tone-danger`, `ig-alert ig-tone-danger` |
 | `ig-btn-outline-danger`, `ig-btn-ghost-danger`, `ig-badge-outline-danger`… | `ig-btn-outline ig-tone-danger`, `ig-btn-ghost ig-tone-danger`, `ig-badge-outline ig-tone-danger`… |
 | `ig-filter-vitreus`, `--ig-glow-vitreus`… | `ig-filter-brand`, `--ig-glow-brand`… |
 | `--ig-vitreus-alpha-20`… | `color-mix(in srgb, var(--ig-brand) 20%, transparent)`… |
@@ -239,6 +239,10 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   `ig-border-tone/50`… Una sección hecha con ellas cambia entera al cambiar su `ig-tone-warning` por
   otra.
 - **`appearance="soft"` de `Card` vale también sin color**: el fondo es un poco gris.
+- **El color vale también en los componentes que no tienen `variant`**: `Avatar`, `Breadcrumb`,
+  `MenuItem`, `Navbar`, `Rating`, `Sidebar`, `Slider`, `Stepper` y `Table`. Va en `className`:
+  `<Avatar className="ig-tone-info">`. En un `Stepper`, en la lista o en un solo `Step`; en un menú,
+  en cada opción.
 
 ### Cambiado
 

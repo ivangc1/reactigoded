@@ -64,7 +64,7 @@ const defaultStepLabel: NonNullable<StepperProps["getStepLabel"]> = (step, { com
  *
  * @example
  * // Solo informa.
- * <Stepper active={1}>
+ * <Stepper active={1} className="ig-tone-brand">
  *   <Step>Datos</Step>
  *   <Step>Pago</Step>
  *   <Step>Confirmación</Step>

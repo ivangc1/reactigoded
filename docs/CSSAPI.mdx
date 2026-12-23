@@ -36,6 +36,8 @@ Es la misma clase en todos, y va con la que da nombre al componente: `ig-tone-br
 Sin ella, un botón, una tarjeta o un aviso son neutros, y lo que siempre necesita un color para verse, como una casilla, va
 del de `secondary`. No pasa a los componentes de dentro: en una tarjeta roja, un botón sin color sigue neutro.
 
+En React la pone `variant`. Los que no la tienen la cogen de `className`: `<Stepper className="ig-tone-brand">`.
+
 `ig-tone-neutral` lo quita, y todas admiten [prefijos](#clases-con-prefijo-md-hover-dark):
 
 ```html
@@ -139,6 +141,7 @@ Pesan más, para que no los quites sin querer:
 |---|---|
 | Base | `.ig-avatar` · `.ig-avatar-group` |
 | Tallas | `.ig-avatar-{xs,sm,lg,xl,2xl}` |
+| Color | `.ig-tone-*`, detrás de las iniciales; sin ella, gris |
 | Forma | `.ig-avatar-square` (cuadrado con las esquinas redondeadas; sin ella, un círculo) |
 | Estado | `.ig-avatar-status` · `.ig-avatar-status-{online,offline,busy,away}` |
 
@@ -183,6 +186,7 @@ Pesan más, para que no los quites sin querer:
 | Base | `.ig-breadcrumb` (sobre un `<nav>` con una lista) |
 | Cada nivel | `.ig-breadcrumb-item` (un `<a>`, o un `<span>` si no enlaza) |
 | Donde estás | `.ig-breadcrumb-item-active`, o solo `aria-current="page"` |
+| Color | `.ig-tone-*`, el de un enlace con el puntero encima; sin ella, el de `secondary` |
 | Separador | `.ig-breadcrumb-separator` |
 
 ```html
@@ -346,7 +350,8 @@ Los estados son los del `<input>`: `checked`, `disabled`, `.indeterminate` y, co
 | Base | `.ig-menu` |
 | Botón | `.ig-menu-trigger` (sobre `<button>`) |
 | Lista | `.ig-menu-content` (`role="menu"`) |
-| Opción | `.ig-menu-item` (`role="menuitem"`) · `.ig-menu-item-checked` (opción elegida: `role="menuitemradio"`, o `"menuitemcheckbox"` si pueden ser varias, y `aria-checked="true"`) · `.ig-menu-item-danger` · `[aria-disabled="true"]` (deshabilitado; sin el atributo `disabled`, que no admite foco) |
+| Opción | `.ig-menu-item` (`role="menuitem"`) · `.ig-menu-item-checked` (opción elegida: `role="menuitemradio"`, o `"menuitemcheckbox"` si pueden ser varias, y `aria-checked="true"`) · `[aria-disabled="true"]` (deshabilitado; sin el atributo `disabled`, que no admite foco) |
+| Color | `.ig-tone-*` en cada opción: `.ig-tone-danger`, en la que borra; sin ella, neutra, y la elegida, del de `secondary` |
 | Grupo | sin clase: `role="group"`, con el nombre de su etiqueta (`aria-labelledby`) |
 | Partes | `.ig-menu-label` · `.ig-menu-divider` |
 | Estado | `[data-state="open"]` en `.ig-menu-content`; cerrado, no está en el DOM |
@@ -363,7 +368,7 @@ Los estados son los del `<input>`: `checked`, `disabled`, `.indeterminate` y, co
       <button class="ig-menu-item" role="menuitemradio" aria-checked="false">Tabla</button>
     </div>
     <div class="ig-menu-divider" role="separator"></div>
-    <button class="ig-menu-item ig-menu-item-danger" role="menuitem">Cerrar sesión</button>
+    <button class="ig-menu-item ig-tone-danger" role="menuitem">Cerrar sesión</button>
   </div>
 </div>
 ```
@@ -447,6 +452,7 @@ Mientras hay uno abierto con `showModal()`, la página de detrás no se desplaza
 | Partes | `.ig-navbar-logo` · `.ig-navbar-nav` · `.ig-navbar-actions` · `.ig-navbar-menu-button` |
 | Enlace | `.ig-navbar-link` |
 | Donde estás | `.ig-navbar-link-active`, o solo `aria-current="page"` |
+| Color | `.ig-tone-*`, el de donde estás; sin ella, el de `secondary` |
 
 ```html
 <header class="ig-navbar ig-navbar-sticky">
@@ -555,6 +561,7 @@ Con error, `aria-invalid="true"` va en el grupo: `<fieldset role="radiogroup" ar
 | Qué | Clases |
 |---|---|
 | Base | `.ig-rating` (`role="radiogroup"`) |
+| Color | `.ig-tone-*`; sin ella, el de `warning` |
 | Tallas | `.ig-rating-{sm,lg,xl}` |
 | Modificadores | `.ig-rating-readonly` (con `aria-readonly="true"`) |
 | Estrella | `.ig-rating-star` · `.ig-rating-star-filled` |
@@ -601,6 +608,7 @@ Los botones van vacíos: la estrella la pone el CSS. La marcada es la última ll
 | Partes | `.ig-sidebar-header` · `.ig-sidebar-nav` · `.ig-sidebar-label` · `.ig-sidebar-footer` · `.ig-sidebar-divider` · `.ig-sidebar-toggle` |
 | Opción | `.ig-sidebar-item` · `.ig-sidebar-icon` · `.ig-sidebar-text` |
 | Donde estás | `.ig-sidebar-item-active`, o solo `aria-current="page"` |
+| Color | `.ig-tone-*`, el de donde estás; sin ella, el de `secondary` |
 
 ```html
 <aside class="ig-sidebar" id="lateral" aria-label="Navegación lateral">
@@ -658,6 +666,7 @@ Los botones van vacíos: la estrella la pone el CSS. La marcada es la última ll
 | Base | `.ig-slider` (sobre `<input type="range">`) |
 | Caja | `.ig-slider-group` (`Slider` la pone siempre; a mano, solo hace falta con el valor al lado) |
 | Valor | `.ig-slider-value` (el número) |
+| Color | `.ig-tone-*`, el del tirador, en la caja si la hay; sin ella, el de `secondary` |
 
 ```html
 <input class="ig-slider" type="range" min="0" max="100" value="50" />
@@ -694,6 +703,7 @@ Los botones van vacíos: la estrella la pone el CSS. La marcada es la última ll
 | Qué | Clases |
 |---|---|
 | Lista | `.ig-stepper` |
+| Color | `.ig-tone-*` en la lista, para el actual y los hechos, o en un paso; sin ella, el de `secondary` y el de `success` |
 | Paso | `.ig-step` · `.ig-step-active` (el actual) · `.ig-step-complete` (ya hecho: pinta también la línea hasta el siguiente) |
 | Partes del paso | `.ig-step-dot` (el círculo) · `.ig-step-label` · `.ig-step-button` (los envuelve cuando el paso se puede pulsar) |
 
@@ -747,6 +757,7 @@ Con error, `aria-invalid="true"` en el `<input>`.
 | Tallas | `.ig-table-sm` |
 | Modificadores | `.ig-table-bordered` · `.ig-table-striped` · `.ig-table-hover` · `.ig-table-fixed` · `.ig-table-auto` (cada columna, según lo que lleva: lo mismo que sin clase) |
 | Filas | la elegida, con `aria-selected="true"` en el `<tr>` |
+| Color | `.ig-tone-*`, el tinte de la elegida y de la del puntero; sin ella, el de `brand` y el de `secondary` |
 | Celdas | `.ig-table-cell-center` · `.ig-table-cell-end` (en el `<th>` o el `<td>`, dónde va el texto) |
 | Título | `.ig-table-caption` · `.ig-table-caption-{top,bottom}` |
 | Desplazamiento | `.ig-table-scroll-area` (la caja que añade `scrollable`, quepa la tabla o no; con `role="region"`, `tabindex="0"` y un nombre) |
