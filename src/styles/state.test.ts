@@ -21,11 +21,16 @@ describe("hojasDeEstado", () => {
   `);
 
   it("repite cada clase con el prefijo, y lo que la sigue se queda detrás del estado", () => {
-    expect(hojas.get("hover")?.split("\n")).toEqual([
-      ".hover\\:ig-uno:hover, .hover\\:ig-dos:hover { color: red }",
-      ".hover\\:ig-hijos:hover > * + * { margin: 0 }",
-      ":where(.hover\\:ig-suave:hover) { margin: 0 }",
+    expect(hojas.get("focus")?.split("\n")).toEqual([
+      ".focus\\:ig-uno:focus, .focus\\:ig-dos:focus { color: red }",
+      ".focus\\:ig-hijos:focus > * + * { margin: 0 }",
+      ":where(.focus\\:ig-suave:focus) { margin: 0 }",
     ]);
+  });
+
+  it("las de `hover` solo valen con un puntero que pueda estar encima", () => {
+    const conPuntero = [...hojas].filter(([, hoja]) => /^@media \(hover: hover\) \{\n[^]+\n\}$/.test(hoja));
+    expect(conPuntero.map(([prefijo]) => prefijo)).toEqual(["group-hover", "peer-hover", "hover"]);
   });
 
   it("deja fuera las que ya dependen de la pantalla o de un estado", () => {

@@ -917,6 +917,12 @@ las secciones que siguen.
   tocar un campo, un iPhone acercaba la página, porque la letra medía menos de 16 px: ahora allí
   mide 16 o más, y los campos de una línea conservan su alto. El mínimo es
   `--ig-input-min-text-size`. Los campos sin clase, con `reset.css`, llevan los mismos arreglos.
+- **En una pantalla táctil, lo último que tocas ya no se queda marcado.** Un móvil deja puesto
+  `:hover` hasta que tocas otra cosa: un botón de contorno se quedaba relleno, un `Chip` que acabas
+  de quitar seguía gris y una tarjeta, levantada. Los estilos de `:hover`, también los de
+  `reset.css` y las clases `hover:`, `group-hover:` y `peer-hover:`, solo valen ahora donde hay un
+  puntero que pueda estar encima (`@media (hover: hover)`). Si algo tuyo solo aparece con
+  `hover:ig-block`, en un móvil ya no sale.
 
 ### Eliminado
 

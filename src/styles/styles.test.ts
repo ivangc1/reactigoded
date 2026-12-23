@@ -124,6 +124,19 @@ describe("con `dir=\"rtl\"`", () => {
   });
 });
 
+describe("`:hover`", () => {
+  it("solo vale con un puntero que pueda estar encima: al tocar, se quedaría puesto", () => {
+    let hay = 0;
+    const fuera: string[] = [];
+    postcss.parse(componentsCss + resetCss).walkRules(/:hover/, ({ selector, parent }) => {
+      hay += 1;
+      if (!(parent instanceof postcss.AtRule && parent.params === "(hover: hover)")) fuera.push(selector);
+    });
+    expect(hay).toBeGreaterThan(40);
+    expect(fuera).toEqual([]);
+  });
+});
+
 describe("lo que Safari pide con prefijo", () => {
   it("va también con él, y dice lo mismo", () => {
     let hay = 0;
@@ -316,8 +329,8 @@ describe("los seis colores de cada componente", () => {
       ".ig-btn-link-*",
       // Solo hay `danger`.
       ".ig-menu-item-*",
-      '.ig-menu-item-*:where(:not([aria-disabled="true"]):hover)',
-      '.ig-menu-item-*:where(a:hover[aria-disabled="true"])',
+      '@(hover: hover) .ig-menu-item-*:where(:not([aria-disabled="true"]):hover)',
+      '@(hover: hover) .ig-menu-item-*:where(a:hover[aria-disabled="true"])',
       // Sin color, un chip elegido ya es del de `secondary`.
       ".ig-chip-*:where(.ig-chip-selected)",
     ]);

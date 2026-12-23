@@ -16,8 +16,9 @@ de un servidor. Con React no hacen falta: las pone cada componente.
   `<button class="ig-btn ig-btn-brand ig-btn-sm">…</button>`.
 - Colores: `brand`, `secondary`, `success`, `warning`, `danger`, `info`. Sin ninguno, neutro.
 - Tallas: `sm` y `lg`; algunos componentes tienen también `xs`, `xl` o `2xl`. La normal no lleva clase.
-- `:hover`, `:focus-visible` y `:disabled` salen solos. Lo demás lo dice una clase
-  (`ig-pagination-item-active`), y el atributo ARIA que toque lo pones tú.
+- `:hover`, `:focus-visible` y `:disabled` salen solos; el primero, solo donde hay un puntero que
+  pueda estar encima. En una pantalla táctil se quedaría en lo último que se tocó.
+- Lo demás lo dice una clase (`ig-pagination-item-active`), y el atributo ARIA que toque lo pones tú.
 - Con `dir="rtl"` todo se refleja, menos la posición de los toasts: `ig-toast-container-top-right` es siempre arriba a la derecha.
 - Al imprimir salen con el tema claro, también en una página oscura, y sin lo que solo sirve en pantalla: botones, menús, navegación, diálogos y toasts.
 - La clase de cada parte dice todo su aspecto, anillo de foco incluido: se ve igual con `reset.css` y sin él.
@@ -1037,6 +1038,9 @@ import "reactigoded/styles/state/hover.css";
 mismo, así que con dos estados a la vez gana la hoja que va después. En `state.css`, primero
 los de `ig-group` e `ig-peer` y al final `hover`, `focus`, `focus-visible`, `active` y
 `disabled`.
+
+`hover:`, `group-hover:` y `peer-hover:` no hacen nada en una pantalla táctil: que no dependa de
+ellas llegar a algo.
 
 Las clases que ya cambian con la pantalla o al imprimir (`ig-container`, `ig-print-only`…) no
 tienen versión con estado.

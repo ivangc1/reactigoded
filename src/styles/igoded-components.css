@@ -165,10 +165,15 @@ CÓMO USAR:
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-.ig-dialog-trigger:where(:hover),
-.ig-menu-trigger:where(:hover) {
-  background-color: var(--ig-bg-muted);
+@media (hover: hover) {
+  .ig-dialog-trigger:where(:hover),
+  .ig-menu-trigger:where(:hover) {
+    background-color: var(--ig-bg-muted);
+  }
 }
+
+/* Lo que cambia con el puntero encima va siempre en `@media (hover: hover)`. En una pantalla
+   táctil, `:hover` se queda en lo último que se tocó, y un botón parecería elegido. */
 
 /* Base del botón. Sola, es el neutro. */
 .ig-btn {
@@ -202,8 +207,10 @@ CÓMO USAR:
   white-space: nowrap;
 }
 
-.ig-btn:where(:hover) {
-  background-color: color-mix(in srgb, var(--ig-bg-base), var(--ig-text-body) 20%);
+@media (hover: hover) {
+  .ig-btn:where(:hover) {
+    background-color: color-mix(in srgb, var(--ig-bg-base), var(--ig-text-body) 20%);
+  }
 }
 
 .ig-btn:where(:active) {
@@ -234,7 +241,9 @@ CÓMO USAR:
   background-color: var(--ig-brand);
   color: var(--ig-text-on-brand);
 }
-.ig-btn-brand:where(:hover) { filter: brightness(1.1); }
+@media (hover: hover) {
+  .ig-btn-brand:where(:hover) { filter: brightness(1.1); }
+}
 .ig-btn-brand:where(:active) { filter: brightness(0.95); }
 
 /* Secondary (axis) - Secundario */
@@ -242,7 +251,9 @@ CÓMO USAR:
   background-color: var(--ig-secondary);
   color: var(--ig-text-on-secondary);
 }
-.ig-btn-secondary:where(:hover) { filter: brightness(1.1); }
+@media (hover: hover) {
+  .ig-btn-secondary:where(:hover) { filter: brightness(1.1); }
+}
 .ig-btn-secondary:where(:active) { filter: brightness(0.95); }
 
 /* Success (laurus) - Confirmar */
@@ -250,7 +261,9 @@ CÓMO USAR:
   background-color: var(--ig-success);
   color: var(--ig-text-on-success);
 }
-.ig-btn-success:where(:hover) { filter: brightness(1.1); }
+@media (hover: hover) {
+  .ig-btn-success:where(:hover) { filter: brightness(1.1); }
+}
 .ig-btn-success:where(:active) { filter: brightness(0.95); }
 
 /* Warning (rutilus) - Precaución */
@@ -258,7 +271,9 @@ CÓMO USAR:
   background-color: var(--ig-warning);
   color: var(--ig-text-on-warning);
 }
-.ig-btn-warning:where(:hover) { filter: brightness(1.1); }
+@media (hover: hover) {
+  .ig-btn-warning:where(:hover) { filter: brightness(1.1); }
+}
 .ig-btn-warning:where(:active) { filter: brightness(0.95); }
 
 /* Danger (malum) - Eliminar */
@@ -266,7 +281,9 @@ CÓMO USAR:
   background-color: var(--ig-danger);
   color: var(--ig-text-on-danger);
 }
-.ig-btn-danger:where(:hover) { filter: brightness(1.1); }
+@media (hover: hover) {
+  .ig-btn-danger:where(:hover) { filter: brightness(1.1); }
+}
 .ig-btn-danger:where(:active) { filter: brightness(0.95); }
 
 /* Info (kobalium) - Información */
@@ -274,7 +291,9 @@ CÓMO USAR:
   background-color: var(--ig-info);
   color: var(--ig-text-on-info);
 }
-.ig-btn-info:where(:hover) { filter: brightness(1.1); }
+@media (hover: hover) {
+  .ig-btn-info:where(:hover) { filter: brightness(1.1); }
+}
 .ig-btn-info:where(:active) { filter: brightness(0.95); }
 
 /* ─── ESTILOS ALTERNATIVOS ─── */
@@ -285,8 +304,10 @@ CÓMO USAR:
   border-color: var(--ig-border-control);
   color: var(--ig-text-body);
 }
-.ig-btn-outline:where(:hover) {
-  background-color: color-mix(in srgb, var(--ig-text-body) 10%, transparent);
+@media (hover: hover) {
+  .ig-btn-outline:where(:hover) {
+    background-color: color-mix(in srgb, var(--ig-text-body) 10%, transparent);
+  }
 }
 
 /* Outline con colores */
@@ -295,9 +316,11 @@ CÓMO USAR:
   border-color: var(--ig-brand);
   color: var(--ig-brand);
 }
-.ig-btn-outline-brand:where(:hover) {
-  background-color: var(--ig-brand);
-  color: var(--ig-text-on-brand);
+@media (hover: hover) {
+  .ig-btn-outline-brand:where(:hover) {
+    background-color: var(--ig-brand);
+    color: var(--ig-text-on-brand);
+  }
 }
 
 .ig-btn-outline-secondary {
@@ -305,9 +328,11 @@ CÓMO USAR:
   border-color: var(--ig-secondary);
   color: var(--ig-secondary);
 }
-.ig-btn-outline-secondary:where(:hover) {
-  background-color: var(--ig-secondary);
-  color: var(--ig-text-on-secondary);
+@media (hover: hover) {
+  .ig-btn-outline-secondary:where(:hover) {
+    background-color: var(--ig-secondary);
+    color: var(--ig-text-on-secondary);
+  }
 }
 
 .ig-btn-outline-success {
@@ -315,9 +340,11 @@ CÓMO USAR:
   border-color: var(--ig-success);
   color: var(--ig-success);
 }
-.ig-btn-outline-success:where(:hover) {
-  background-color: var(--ig-success);
-  color: var(--ig-text-on-success);
+@media (hover: hover) {
+  .ig-btn-outline-success:where(:hover) {
+    background-color: var(--ig-success);
+    color: var(--ig-text-on-success);
+  }
 }
 
 .ig-btn-outline-warning {
@@ -325,9 +352,11 @@ CÓMO USAR:
   border-color: var(--ig-warning);
   color: var(--ig-warning);
 }
-.ig-btn-outline-warning:where(:hover) {
-  background-color: var(--ig-warning);
-  color: var(--ig-text-on-warning);
+@media (hover: hover) {
+  .ig-btn-outline-warning:where(:hover) {
+    background-color: var(--ig-warning);
+    color: var(--ig-text-on-warning);
+  }
 }
 
 .ig-btn-outline-danger {
@@ -335,9 +364,11 @@ CÓMO USAR:
   border-color: var(--ig-danger);
   color: var(--ig-danger);
 }
-.ig-btn-outline-danger:where(:hover) {
-  background-color: var(--ig-danger);
-  color: var(--ig-text-on-danger);
+@media (hover: hover) {
+  .ig-btn-outline-danger:where(:hover) {
+    background-color: var(--ig-danger);
+    color: var(--ig-text-on-danger);
+  }
 }
 
 .ig-btn-outline-info {
@@ -345,9 +376,11 @@ CÓMO USAR:
   border-color: var(--ig-info);
   color: var(--ig-info);
 }
-.ig-btn-outline-info:where(:hover) {
-  background-color: var(--ig-info);
-  color: var(--ig-text-on-info);
+@media (hover: hover) {
+  .ig-btn-outline-info:where(:hover) {
+    background-color: var(--ig-info);
+    color: var(--ig-text-on-info);
+  }
 }
 
 /* Ghost - Sin borde ni fondo */
@@ -355,8 +388,10 @@ CÓMO USAR:
   background-color: transparent;
   color: var(--ig-text-body);
 }
-.ig-btn-ghost:where(:hover) {
-  background-color: color-mix(in srgb, var(--ig-text-body) 10%, transparent);
+@media (hover: hover) {
+  .ig-btn-ghost:where(:hover) {
+    background-color: color-mix(in srgb, var(--ig-text-body) 10%, transparent);
+  }
 }
 
 /* Ghost con colores */
@@ -364,48 +399,60 @@ CÓMO USAR:
   background-color: transparent;
   color: var(--ig-brand);
 }
-.ig-btn-ghost-brand:where(:hover) {
-  background-color: color-mix(in srgb, var(--ig-brand) 10%, transparent);
+@media (hover: hover) {
+  .ig-btn-ghost-brand:where(:hover) {
+    background-color: color-mix(in srgb, var(--ig-brand) 10%, transparent);
+  }
 }
 
 .ig-btn-ghost-secondary {
   background-color: transparent;
   color: var(--ig-secondary);
 }
-.ig-btn-ghost-secondary:where(:hover) {
-  background-color: color-mix(in srgb, var(--ig-secondary) 10%, transparent);
+@media (hover: hover) {
+  .ig-btn-ghost-secondary:where(:hover) {
+    background-color: color-mix(in srgb, var(--ig-secondary) 10%, transparent);
+  }
 }
 
 .ig-btn-ghost-success {
   background-color: transparent;
   color: var(--ig-success);
 }
-.ig-btn-ghost-success:where(:hover) {
-  background-color: color-mix(in srgb, var(--ig-success) 10%, transparent);
+@media (hover: hover) {
+  .ig-btn-ghost-success:where(:hover) {
+    background-color: color-mix(in srgb, var(--ig-success) 10%, transparent);
+  }
 }
 
 .ig-btn-ghost-warning {
   background-color: transparent;
   color: var(--ig-warning);
 }
-.ig-btn-ghost-warning:where(:hover) {
-  background-color: color-mix(in srgb, var(--ig-warning) 10%, transparent);
+@media (hover: hover) {
+  .ig-btn-ghost-warning:where(:hover) {
+    background-color: color-mix(in srgb, var(--ig-warning) 10%, transparent);
+  }
 }
 
 .ig-btn-ghost-danger {
   background-color: transparent;
   color: var(--ig-danger);
 }
-.ig-btn-ghost-danger:where(:hover) {
-  background-color: color-mix(in srgb, var(--ig-danger) 10%, transparent);
+@media (hover: hover) {
+  .ig-btn-ghost-danger:where(:hover) {
+    background-color: color-mix(in srgb, var(--ig-danger) 10%, transparent);
+  }
 }
 
 .ig-btn-ghost-info {
   background-color: transparent;
   color: var(--ig-info);
 }
-.ig-btn-ghost-info:where(:hover) {
-  background-color: color-mix(in srgb, var(--ig-info) 10%, transparent);
+@media (hover: hover) {
+  .ig-btn-ghost-info:where(:hover) {
+    background-color: color-mix(in srgb, var(--ig-info) 10%, transparent);
+  }
 }
 
 /* ─── TAMAÑOS ─── */
@@ -450,14 +497,16 @@ CÓMO USAR:
   border: none;
 }
 
-.ig-btn-link:where(:hover),
-.ig-btn-link-brand:where(:hover),
-.ig-btn-link-secondary:where(:hover),
-.ig-btn-link-success:where(:hover),
-.ig-btn-link-warning:where(:hover),
-.ig-btn-link-danger:where(:hover),
-.ig-btn-link-info:where(:hover) {
-  text-decoration: underline;
+@media (hover: hover) {
+  .ig-btn-link:where(:hover),
+  .ig-btn-link-brand:where(:hover),
+  .ig-btn-link-secondary:where(:hover),
+  .ig-btn-link-success:where(:hover),
+  .ig-btn-link-warning:where(:hover),
+  .ig-btn-link-danger:where(:hover),
+  .ig-btn-link-info:where(:hover) {
+    text-decoration: underline;
+  }
 }
 
 .ig-btn-link {
@@ -1528,9 +1577,11 @@ button:is(button):where(.ig-card) {
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-.ig-card-interactive:where(:hover) {
-  transform: translateY(-2px);
-  box-shadow: var(--ig-shadow-lg);
+@media (hover: hover) {
+  .ig-card-interactive:where(:hover) {
+    transform: translateY(-2px);
+    box-shadow: var(--ig-shadow-lg);
+  }
 }
 
 .ig-card-header {
@@ -1697,9 +1748,14 @@ PARTES:
   color: currentColor;
 }
 
-.ig-alert-close:where(:hover),
 .ig-alert-close:focus-visible {
   opacity: 1;
+}
+
+@media (hover: hover) {
+  .ig-alert-close:where(:hover) {
+    opacity: 1;
+  }
 }
 
 
@@ -2056,9 +2112,11 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
   font-size: var(--ig-text-sm);
 }
 
-.ig-dialog-close:where(:hover) {
-  background-color: var(--ig-bg-muted);
-  color: var(--ig-text-heading);
+@media (hover: hover) {
+  .ig-dialog-close:where(:hover) {
+    background-color: var(--ig-bg-muted);
+    color: var(--ig-text-heading);
+  }
 }
 
 /* Estado de carga dentro del dialog */
@@ -2661,8 +2719,10 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-.ig-tabs-trigger:where(:hover) {
-  color: var(--ig-text-heading);
+@media (hover: hover) {
+  .ig-tabs-trigger:where(:hover) {
+    color: var(--ig-text-heading);
+  }
 }
 
 /* El borde solo se ve en el lado de la marca. */
@@ -2778,8 +2838,10 @@ NOTA: Necesitas JS para abrir/cerrar items (togglear ig-accordion-item-open).
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-.ig-accordion-trigger:where(:hover) {
-  background-color: var(--ig-bg-muted);
+@media (hover: hover) {
+  .ig-accordion-trigger:where(:hover) {
+    background-color: var(--ig-bg-muted);
+  }
 }
 
 /* Abierta y sin poder cerrarse: no está apagada, pero pulsarla no hace nada. */
@@ -2908,18 +2970,22 @@ LOS ITEMS:
   color: var(--ig-secondary);
 }
 
-.ig-menu-item:where(:not([aria-disabled="true"]):hover) {
-  background-color: var(--ig-menu-item-hover);
-  color: var(--ig-text-heading);
+@media (hover: hover) {
+  .ig-menu-item:where(:not([aria-disabled="true"]):hover) {
+    background-color: var(--ig-menu-item-hover);
+    color: var(--ig-text-heading);
+  }
 }
 
 .ig-menu-item-danger {
   color: var(--ig-danger);
 }
 
-.ig-menu-item-danger:where(:not([aria-disabled="true"]):hover) {
-  background-color: color-mix(in srgb, var(--ig-danger) 10%, transparent);
-  color: var(--ig-danger);
+@media (hover: hover) {
+  .ig-menu-item-danger:where(:not([aria-disabled="true"]):hover) {
+    background-color: color-mix(in srgb, var(--ig-danger) 10%, transparent);
+    color: var(--ig-danger);
+  }
 }
 
 /* Deshabilitado: recibe el foco y el puntero, pero no se puede elegir. Sin
@@ -2944,16 +3010,18 @@ LOS ITEMS:
 }
 
 /* reset.css da el color de los enlaces a cualquier `a:hover`, también sin `href`. */
-.ig-menu-item:where(a:hover[aria-disabled="true"]) {
-  color: var(--ig-text-body);
-}
+@media (hover: hover) {
+  .ig-menu-item:where(a:hover[aria-disabled="true"]) {
+    color: var(--ig-text-body);
+  }
 
-.ig-menu-item-checked:where(a:hover[aria-disabled="true"]) {
-  color: var(--ig-secondary);
-}
+  .ig-menu-item-checked:where(a:hover[aria-disabled="true"]) {
+    color: var(--ig-secondary);
+  }
 
-.ig-menu-item-danger:where(a:hover[aria-disabled="true"]) {
-  color: var(--ig-danger);
+  .ig-menu-item-danger:where(a:hover[aria-disabled="true"]) {
+    color: var(--ig-danger);
+  }
 }
 
 .ig-menu-separator {
@@ -3014,8 +3082,10 @@ ESTRUCTURA:
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-.ig-breadcrumb-item:where(a:hover) {
-  color: var(--ig-secondary);
+@media (hover: hover) {
+  .ig-breadcrumb-item:where(a:hover) {
+    color: var(--ig-secondary);
+  }
 }
 
 .ig-breadcrumb-item-active,
@@ -3084,8 +3154,10 @@ VARIANTES DE COLOR (6 colores):
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-.ig-pagination-item:where(:hover) {
-  background-color: var(--ig-bg-muted);
+@media (hover: hover) {
+  .ig-pagination-item:where(:hover) {
+    background-color: var(--ig-bg-muted);
+  }
 }
 
 .ig-pagination-item-active {
@@ -3094,9 +3166,11 @@ VARIANTES DE COLOR (6 colores):
   color: var(--ig-text-on-secondary);
 }
 
-.ig-pagination-item-active:where(:hover) {
-  background-color: var(--ig-secondary);
-  filter: brightness(1.1);
+@media (hover: hover) {
+  .ig-pagination-item-active:where(:hover) {
+    background-color: var(--ig-secondary);
+    filter: brightness(1.1);
+  }
 }
 
 /* Variantes de color */
@@ -3239,8 +3313,10 @@ ESTADOS:
 
 /* La del puntero y la elegida se distinguen también de una fila con raya. Con más
    tinte, las líneas bajarían de 3:1. */
-.ig-table-hover > :where(tbody) > :where(tr:hover) {
-  background-color: color-mix(in oklch, var(--ig-bg-muted), var(--ig-secondary) 7%);
+@media (hover: hover) {
+  .ig-table-hover > :where(tbody) > :where(tr:hover) {
+    background-color: color-mix(in oklch, var(--ig-bg-muted), var(--ig-secondary) 7%);
+  }
 }
 
 .ig-table > :where(tbody) > :where(tr[aria-selected="true"]) {
@@ -3415,9 +3491,14 @@ VARIANTES (6 colores; sin ninguno, gris):
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-.ig-toast-close:where(:hover),
 .ig-toast-close:focus-visible {
   color: var(--ig-text-heading);
+}
+
+@media (hover: hover) {
+  .ig-toast-close:where(:hover) {
+    color: var(--ig-text-heading);
+  }
 }
 
 
@@ -3795,12 +3876,14 @@ CUÁNDO USAR:
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-.ig-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.1);
-}
+@media (hover: hover) {
+  .ig-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+  }
 
-.ig-slider::-moz-range-thumb:hover {
-  transform: scale(1.1);
+  .ig-slider::-moz-range-thumb:hover {
+    transform: scale(1.1);
+  }
 }
 
 .ig-slider::-webkit-slider-thumb:active {
@@ -3986,9 +4069,11 @@ CUÁNDO USAR:
   inset: -4px;
 }
 
-.ig-chip-close:where(:hover) {
-  background-color: var(--ig-bg-muted);
-  color: var(--ig-text-body);
+@media (hover: hover) {
+  .ig-chip-close:where(:hover) {
+    background-color: var(--ig-bg-muted);
+    color: var(--ig-text-body);
+  }
 }
 
 /* Chip seleccionable */
@@ -4033,8 +4118,10 @@ CUÁNDO USAR:
   color: var(--ig-info);
 }
 
-.ig-chip-selectable:where(:not(.ig-chip-selected):hover) {
-  background-color: var(--ig-bg-muted);
+@media (hover: hover) {
+  .ig-chip-selectable:where(:not(.ig-chip-selected):hover) {
+    background-color: var(--ig-bg-muted);
+  }
 }
 
 /* Seleccionado: el color de la variante, sólido (sin variante, violeta).
@@ -4075,8 +4162,10 @@ CUÁNDO USAR:
   color: var(--ig-text-on-info);
 }
 
-.ig-chip-selectable:where(.ig-chip-selected:hover) {
-  filter: brightness(1.1);
+@media (hover: hover) {
+  .ig-chip-selectable:where(.ig-chip-selected:hover) {
+    filter: brightness(1.1);
+  }
 }
 
 :where(.ig-chip-selected) .ig-chip-close {
@@ -4084,10 +4173,16 @@ CUÁNDO USAR:
   opacity: 0.8;
 }
 
-:where(.ig-chip-selected) .ig-chip-close:where(:hover),
 :where(.ig-chip-selected) .ig-chip-close:focus-visible {
   opacity: 1;
   background-color: color-mix(in srgb, black 10%, transparent);
+}
+
+@media (hover: hover) {
+  :where(.ig-chip-selected) .ig-chip-close:where(:hover) {
+    opacity: 1;
+    background-color: color-mix(in srgb, black 10%, transparent);
+  }
 }
 
 /* Tamaños */
@@ -4214,8 +4309,10 @@ CUÁNDO USAR:
   color: var(--ig-sidebar-item-active);
 }
 
-.ig-sidebar-item:where(:hover) {
-  background-color: var(--ig-sidebar-item-hover);
+@media (hover: hover) {
+  .ig-sidebar-item:where(:hover) {
+    background-color: var(--ig-sidebar-item-hover);
+  }
 }
 
 .ig-sidebar-icon {
@@ -4274,9 +4371,11 @@ CUÁNDO USAR:
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-.ig-sidebar-toggle:where(:hover) {
-  background-color: var(--ig-bg-muted);
-  color: var(--ig-text-body);
+@media (hover: hover) {
+  .ig-sidebar-toggle:where(:hover) {
+    background-color: var(--ig-bg-muted);
+    color: var(--ig-text-body);
+  }
 }
 
 .ig-sidebar-divider {
@@ -4413,9 +4512,11 @@ CUÁNDO USAR:
   color: var(--ig-secondary);
 }
 
-.ig-navbar-link:where(:hover) {
-  background-color: var(--ig-bg-muted);
-  color: var(--ig-text-heading);
+@media (hover: hover) {
+  .ig-navbar-link:where(:hover) {
+    background-color: var(--ig-bg-muted);
+    color: var(--ig-text-heading);
+  }
 }
 
 .ig-navbar-actions {
@@ -4440,8 +4541,10 @@ CUÁNDO USAR:
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-.ig-navbar-menu-button:where(:hover) {
-  background-color: var(--ig-bg-muted);
+@media (hover: hover) {
+  .ig-navbar-menu-button:where(:hover) {
+    background-color: var(--ig-bg-muted);
+  }
 }
 
 @media (max-width: 768px) {
@@ -4914,17 +5017,25 @@ de los componentes.
   .ig-step-active .ig-step-dot,
   .ig-chip-selected,
   .ig-menu-item-checked,
-  .ig-menu-item:hover:not(:disabled, [aria-disabled="true"]),
   .ig-sidebar-item-active,
   .ig-sidebar-item:where([aria-current]:not([aria-current="false"])),
-  .ig-sidebar-item:hover,
   .ig-navbar-link-active,
-  .ig-navbar-link:where([aria-current]:not([aria-current="false"])),
-  .ig-navbar-link:hover {
+  .ig-navbar-link:where([aria-current]:not([aria-current="false"])) {
     forced-color-adjust: none;
     background-color: Highlight;
     border-color: Highlight;
     color: HighlightText;
+  }
+
+  @media (hover: hover) {
+    .ig-menu-item:hover:not(:disabled, [aria-disabled="true"]),
+    .ig-sidebar-item:hover,
+    .ig-navbar-link:hover {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      border-color: Highlight;
+      color: HighlightText;
+    }
   }
 
   .ig-menu-item[aria-disabled="true"] {
@@ -4993,8 +5104,10 @@ de los componentes.
     --ig-text-on-danger: Canvas !important;
   }
 
-  .ig-btn:hover {
-    border-color: Highlight;
+  @media (hover: hover) {
+    .ig-btn:hover {
+      border-color: Highlight;
+    }
   }
 
   .ig-btn:is(:disabled, [aria-disabled="true"]) {
