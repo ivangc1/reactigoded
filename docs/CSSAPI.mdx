@@ -910,6 +910,15 @@ Las de una misma familia se suman si dicen cosas distintas:
 | Cifras | `ig-tabular-nums ig-slashed-zero` |
 | Gestos táctiles | `ig-touch-pan-x ig-touch-pinch-zoom` |
 
+Si dos se contradicen gana la más concreta, la que decide menos cosas, y da igual en qué orden
+las escribas:
+
+```html
+<div class="ig-container ig-px-8">…</div>    <!-- el contenedor, con 32 px a los lados -->
+<div class="ig-p-4 ig-px-8 ig-ps-0">…</div>  <!-- 16 px, 32 a los lados y 0 al empezar la línea -->
+<div class="ig-size-8 ig-w-full">…</div>     <!-- 32 px de alto y todo el ancho -->
+```
+
 `ig-rotate-*`, `ig-scale-*` e `ig-translate-*` son las propiedades `rotate`, `scale` y
 `translate` de CSS: para animarlas con CSS tuyo, nombra esas y no `transform`.
 

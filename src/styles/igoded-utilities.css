@@ -22,6 +22,14 @@ DOS A LA VEZ: las de una misma familia se suman, si dicen cosas distintas:
 <div class="ig-ring-2 ig-ring-danger ig-shadow-md">
 <div class="ig-glass-brand ig-glass-heavy">
 
+SI SE CONTRADICEN GANA LA MÁS CONCRETA, la que decide menos cosas, estén escritas en el orden
+que estén: `ig-p-4 ig-px-8 ig-ps-0`, `ig-container ig-max-w-sm`, `ig-size-8 ig-w-full`. Por eso
+el orden de esta hoja importa: una clase nueva va detrás de las que deciden lo mismo y más.
+
+LADOS: `s` y `e` son donde empieza y donde acaba el texto: en español, izquierda y derecha; con
+`dir="rtl"`, al revés. `ig-mi-*` e `ig-pi-*` son los dos a la vez, e `ig-mblock-*` e
+`ig-pblock-*`, arriba y abajo.
+
 PREFIJO `ig-`: para no chocar con Tailwind, Bootstrap u otros.
 
 ESTADOS: de cada clase sale una versión por estado (`hover:ig-bg-brand`), que
@@ -91,7 +99,274 @@ tokens. Con `inherits: false`, lo que lleva un elemento no les llega a los de de
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-34. DISPLAY
+ATAJOS
+═══════════════════════════════════════════════════════════════════════════════
+
+QUÉ ES: Clases que deciden varias cosas de una vez. Van las primeras: así les gana la que
+solo decide una de ellas (`ig-center ig-items-start`, `ig-truncate ig-overflow-visible`).
+
+CLASES:
+- ig-center: centra lo de dentro. ig-center-x, ig-center-y: solo en horizontal o en vertical
+- ig-truncate: una sola línea, con «…» al final
+- ig-line-clamp-1 a ig-line-clamp-6: ese número de líneas. ig-line-clamp-none: todas
+- ig-not-sr-only: vuelve a enseñar un `ig-sr-only`
+
+CÓMO USAR:
+<div class="ig-center ig-h-64">Centrado</div>
+<p class="ig-line-clamp-3">Un texto largo…</p>
+<a class="ig-sr-only focus:ig-not-sr-only focus:ig-p-4" href="#contenido">Saltar al contenido</a>
+*/
+
+/* Centrar */
+.ig-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.ig-center-x {
+  display: flex;
+  justify-content: center;
+}
+.ig-center-y {
+  display: flex;
+  align-items: center;
+}
+
+/* Truncar texto con ... */
+.ig-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Limitar a N líneas (con ... al final) */
+.ig-line-clamp-1 {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ig-line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ig-line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ig-line-clamp-4 {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ig-line-clamp-5 {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ig-line-clamp-6 {
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ig-line-clamp-none {
+  display: block;
+  -webkit-line-clamp: unset;
+  -webkit-box-orient: horizontal;
+  overflow: visible;
+}
+
+/* Revertir sr-only */
+.ig-not-sr-only {
+  position: static;
+  width: auto;
+  height: auto;
+  padding: 0;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+}
+
+
+/*
+═══════════════════════════════════════════════════════════════════════════════
+CONTENEDORES
+═══════════════════════════════════════════════════════════════════════════════
+
+QUÉ ES: Clases para crear contenedores de contenido con ancho máximo.
+
+CLASES:
+- ig-container: contenedor básico con padding horizontal y centrado
+- ig-container-{size}: contenedores con anchos máximos específicos
+
+CÓMO USAR:
+<div class="ig-container">
+  Contenido centrado con ancho máximo responsive
+</div>
+
+<div class="ig-container-prose">
+  Texto con ancho óptimo para lectura
+</div>
+*/
+
+.ig-container {
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--ig-space-4);
+  padding-right: var(--ig-space-4);
+}
+
+@media (min-width: 640px) {
+  .ig-container { max-width: 640px; }
+}
+
+@media (min-width: 768px) {
+  .ig-container { max-width: 768px; }
+}
+
+@media (min-width: 1024px) {
+  .ig-container { max-width: 1024px; }
+}
+
+@media (min-width: 1280px) {
+  .ig-container { max-width: 1280px; }
+}
+
+@media (min-width: 1536px) {
+  .ig-container { max-width: 1536px; }
+}
+
+.ig-container-prose {
+  width: 100%;
+  max-width: var(--ig-container-prose);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--ig-space-4);
+  padding-right: var(--ig-space-4);
+}
+
+
+/*
+═══════════════════════════════════════════════════════════════════════════════
+GLASSMORPHISM
+═══════════════════════════════════════════════════════════════════════════════
+
+QUÉ ES: Clases para aplicar efecto "cristal esmerilado" (blur + transparencia).
+
+CLASES BÁSICAS:
+- ig-glass: glass neutro (el más usado)
+
+VARIANTES DE COLOR (6):
+- ig-glass-brand: con tinte vitreus
+- ig-glass-secondary: con tinte axis
+- ig-glass-success: con tinte laurus
+- ig-glass-warning: con tinte rutilus
+- ig-glass-danger: con tinte malum
+- ig-glass-info: con tinte kobalium
+
+VARIANTES DE INTENSIDAD (3):
+- ig-glass-light: blur sutil (4px), fondo 60%
+- ig-glass-medium: blur medio (12px), fondo 40%
+- ig-glass-heavy: blur intenso (20px), fondo 20%
+
+CÓMO USAR:
+<div class="ig-glass">Contenido con fondo glass</div>
+<div class="ig-glass-brand ig-glass-heavy">Glass intenso con tinte marca</div>
+
+CUÁNDO USAR:
+- Modales y overlays sobre imágenes o contenido visual
+- Headers fijos con contenido debajo
+- Sidebars flotantes
+- Funciona mejor cuando hay algo interesante detrás (imagen, gradiente)
+*/
+
+.ig-glass-light { --ig-glass-fill: color-mix(in srgb, var(--ig-fundus) 60%, transparent); --ig-glass-radius: 4px; }
+.ig-glass-medium { --ig-glass-fill: color-mix(in srgb, var(--ig-fundus) 40%, transparent); --ig-glass-radius: 12px; }
+.ig-glass-heavy { --ig-glass-fill: color-mix(in srgb, var(--ig-fundus) 20%, transparent); --ig-glass-radius: 20px; }
+.ig-glass-brand { --ig-glass-tint: var(--ig-brand); }
+.ig-glass-secondary { --ig-glass-tint: var(--ig-secondary); }
+.ig-glass-success { --ig-glass-tint: var(--ig-success); }
+.ig-glass-warning { --ig-glass-tint: var(--ig-warning); }
+.ig-glass-danger { --ig-glass-tint: var(--ig-danger); }
+.ig-glass-info { --ig-glass-tint: var(--ig-info); }
+
+.ig-glass, .ig-glass-brand, .ig-glass-secondary, .ig-glass-success, .ig-glass-warning,
+.ig-glass-danger, .ig-glass-info, .ig-glass-light, .ig-glass-medium, .ig-glass-heavy {
+  --ig-backdrop-blur: blur(var(--ig-glass-radius, var(--ig-glass-blur)));
+  background-color: var(--ig-glass-fill, var(--ig-glass-bg));
+  border: 1px solid var(--ig-glass-border);
+}
+
+/* Con color */
+.ig-glass-brand, .ig-glass-secondary, .ig-glass-success, .ig-glass-warning, .ig-glass-danger,
+.ig-glass-info {
+  background-color: color-mix(in srgb, var(--ig-glass-tint) 15%, var(--ig-glass-fill, var(--ig-glass-bg)));
+  border-color: color-mix(in srgb, var(--ig-glass-tint) 20%, var(--ig-glass-border));
+}
+
+
+/*
+═══════════════════════════════════════════════════════════════════════════════
+NEUMORPHISM
+═══════════════════════════════════════════════════════════════════════════════
+
+QUÉ ES: Clases para el efecto neumórfico (elementos que parecen "extruidos").
+
+CLASES BASE:
+- ig-neuo: aplica el fondo neumórfico neutro
+- ig-neuo-flat: sin efecto (al mismo nivel)
+- ig-neuo-raised: elemento que sobresale
+- ig-neuo-pressed: elemento hundido (para :active)
+
+VARIANTES DE COLOR (6):
+- ig-neuo-brand: fondo con tinte vitreus
+- ig-neuo-secondary: fondo con tinte axis
+- ig-neuo-success: fondo con tinte laurus
+- ig-neuo-warning: fondo con tinte rutilus
+- ig-neuo-danger: fondo con tinte malum
+- ig-neuo-info: fondo con tinte kobalium
+
+CÓMO USAR:
+<div class="ig-neuo ig-neuo-raised">Card neumórfica</div>
+<button class="ig-neuo ig-neuo-brand ig-neuo-raised">Botón neumórfico marca</button>
+<button class="ig-neuo ig-neuo-pressed">Presionado</button>
+
+OJO: El elemento debe tener el mismo color de fondo que su padre.
+El efecto funciona porque las sombras simulan luz y profundidad
+sobre un fondo uniforme.
+*/
+
+.ig-neuo { background-color: var(--ig-neuo-bg); }
+.ig-neuo-brand { background-color: color-mix(in srgb, var(--ig-brand) 8%, var(--ig-neuo-bg)); }
+.ig-neuo-secondary { background-color: color-mix(in srgb, var(--ig-secondary) 8%, var(--ig-neuo-bg)); }
+.ig-neuo-success { background-color: color-mix(in srgb, var(--ig-success) 8%, var(--ig-neuo-bg)); }
+.ig-neuo-warning { background-color: color-mix(in srgb, var(--ig-warning) 8%, var(--ig-neuo-bg)); }
+.ig-neuo-danger { background-color: color-mix(in srgb, var(--ig-danger) 8%, var(--ig-neuo-bg)); }
+.ig-neuo-info { background-color: color-mix(in srgb, var(--ig-info) 8%, var(--ig-neuo-bg)); }
+
+.ig-neuo-flat { --ig-box-shadow: 0 0 #0000; }
+.ig-neuo-raised { --ig-box-shadow: var(--ig-neuo-raised); }
+.ig-neuo-pressed { --ig-box-shadow: var(--ig-neuo-pressed); }
+
+
+/*
+═══════════════════════════════════════════════════════════════════════════════
+DISPLAY
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para controlar cómo se muestra un elemento.
@@ -131,7 +406,7 @@ CUÁNDO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-34b. FLOAT Y CLEAR (LAYOUT LEGACY)
+FLOAT Y CLEAR (LAYOUT LEGACY)
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Utilidades para float/clear, el sistema de layout pre-flexbox.
@@ -180,9 +455,10 @@ CÓMO USAR:
   clear: both;
 }
 
+
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-33c. SHAPE-OUTSIDE (TEXTO ALREDEDOR DE FORMAS)
+SHAPE-OUTSIDE (TEXTO ALREDEDOR DE FORMAS)
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Define una forma alrededor de la cual fluye el texto.
@@ -228,175 +504,7 @@ como forma tienes que definirlo directamente en tu CSS con shape-outside: url().
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-35. FLEXBOX
-═══════════════════════════════════════════════════════════════════════════════
-
-QUÉ ES: Clases para controlar layouts con flexbox.
-Flexbox es ideal para alinear elementos en una dirección (fila o columna).
-
-DIRECCIÓN:
-- ig-flex-row: elementos en fila (horizontal) ← por defecto
-- ig-flex-row-reverse: fila pero de derecha a izquierda
-- ig-flex-col: elementos en columna (vertical)
-- ig-flex-col-reverse: columna pero de abajo a arriba
-
-WRAP (qué pasa cuando no caben):
-- ig-flex-wrap: saltan a la siguiente línea
-- ig-flex-nowrap: se comprimen para caber
-- ig-flex-wrap-reverse: saltan pero hacia arriba
-
-CRECIMIENTO:
-- ig-flex-1: crece para llenar el espacio disponible
-- ig-flex-auto: crece según su contenido
-- ig-flex-initial: tamaño según contenido, puede encogerse
-- ig-flex-none: tamaño fijo, no crece ni encoge
-- ig-grow: puede crecer
-- ig-grow-0: no puede crecer
-- ig-shrink: puede encogerse
-- ig-shrink-0: no puede encogerse
-
-ALINEACIÓN HORIZONTAL (justify-content):
-- ig-justify-start: al inicio
-- ig-justify-end: al final
-- ig-justify-center: centrado
-- ig-justify-between: espacio entre elementos
-- ig-justify-around: espacio alrededor de elementos
-- ig-justify-evenly: espacio igual entre todos
-
-ALINEACIÓN VERTICAL (align-items):
-- ig-items-start: arriba
-- ig-items-end: abajo
-- ig-items-center: centrado verticalmente
-- ig-items-baseline: alineados por la línea base del texto
-- ig-items-stretch: estirados para llenar
-
-ALINEACIÓN INDIVIDUAL (align-self):
-- ig-self-auto, ig-self-start, ig-self-end, ig-self-center, ig-self-stretch
-
-CÓMO USAR:
-<div class="ig-flex ig-justify-between ig-items-center">
-  <span>Izquierda</span>
-  <span>Derecha</span>
-</div>
-
-CUÁNDO USAR:
-- justify-between: nav con logo a la izquierda y menú a la derecha
-- justify-center + items-center: centrar algo perfectamente
-- flex-col: sidebar, listas verticales
-- flex-1: hacer que un elemento llene el espacio restante
-*/
-
-/* Dirección */
-.ig-flex-row { flex-direction: row; }
-.ig-flex-row-reverse { flex-direction: row-reverse; }
-.ig-flex-col { flex-direction: column; }
-.ig-flex-col-reverse { flex-direction: column-reverse; }
-
-/* Wrap */
-.ig-flex-wrap { flex-wrap: wrap; }
-.ig-flex-nowrap { flex-wrap: nowrap; }
-.ig-flex-wrap-reverse { flex-wrap: wrap-reverse; }
-
-/* Flex sizing */
-.ig-flex-1 { flex: 1 1 0%; }
-.ig-flex-auto { flex: 1 1 auto; }
-.ig-flex-initial { flex: 0 1 auto; }
-.ig-flex-none { flex: none; }
-
-/* Grow & Shrink */
-.ig-grow { flex-grow: 1; }
-.ig-grow-0 { flex-grow: 0; }
-.ig-shrink { flex-shrink: 1; }
-.ig-shrink-0 { flex-shrink: 0; }
-
-/* Flex Basis - tamaño inicial antes de grow/shrink */
-.ig-basis-0 { flex-basis: 0; }
-.ig-basis-auto { flex-basis: auto; }
-.ig-basis-full { flex-basis: 100%; }
-.ig-basis-1\/2 { flex-basis: 50%; }
-.ig-basis-1\/3 { flex-basis: 33.333333%; }
-.ig-basis-2\/3 { flex-basis: 66.666667%; }
-.ig-basis-1\/4 { flex-basis: 25%; }
-.ig-basis-3\/4 { flex-basis: 75%; }
-.ig-basis-1\/5 { flex-basis: 20%; }
-.ig-basis-2\/5 { flex-basis: 40%; }
-.ig-basis-3\/5 { flex-basis: 60%; }
-.ig-basis-4\/5 { flex-basis: 80%; }
-.ig-basis-4 { flex-basis: var(--ig-space-4); }
-.ig-basis-8 { flex-basis: var(--ig-space-8); }
-.ig-basis-12 { flex-basis: var(--ig-space-12); }
-.ig-basis-16 { flex-basis: var(--ig-space-16); }
-.ig-basis-24 { flex-basis: var(--ig-space-24); }
-.ig-basis-32 { flex-basis: var(--ig-space-32); }
-.ig-basis-48 { flex-basis: var(--ig-space-48); }
-.ig-basis-64 { flex-basis: var(--ig-space-64); }
-
-/* Justify Content */
-.ig-justify-start { justify-content: flex-start; }
-.ig-justify-end { justify-content: flex-end; }
-.ig-justify-center { justify-content: center; }
-.ig-justify-between { justify-content: space-between; }
-.ig-justify-around { justify-content: space-around; }
-.ig-justify-evenly { justify-content: space-evenly; }
-
-/* Align Items */
-.ig-items-start { align-items: flex-start; }
-.ig-items-end { align-items: flex-end; }
-.ig-items-center { align-items: center; }
-.ig-items-baseline { align-items: baseline; }
-.ig-items-stretch { align-items: stretch; }
-
-/* Align Self */
-.ig-self-auto { align-self: auto; }
-.ig-self-start { align-self: flex-start; }
-.ig-self-end { align-self: flex-end; }
-.ig-self-center { align-self: center; }
-.ig-self-stretch { align-self: stretch; }
-
-/* Align Content (para flex-wrap) */
-.ig-content-start { align-content: flex-start; }
-.ig-content-end { align-content: flex-end; }
-.ig-content-center { align-content: center; }
-.ig-content-between { align-content: space-between; }
-.ig-content-around { align-content: space-around; }
-.ig-content-evenly { align-content: space-evenly; }
-
-/* Shortcuts de centrado (muy comunes) */
-.ig-center {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-.ig-center-x {
-  display: flex;
-  justify-content: center;
-}
-.ig-center-y {
-  display: flex;
-  align-items: center;
-}
-
-/* Order (reordenar elementos en flex sin cambiar HTML) */
-.ig-order-first { order: -9999; }
-.ig-order-last { order: 9999; }
-.ig-order-none { order: 0; }
-.ig-order-1 { order: 1; }
-.ig-order-2 { order: 2; }
-.ig-order-3 { order: 3; }
-.ig-order-4 { order: 4; }
-.ig-order-5 { order: 5; }
-.ig-order-6 { order: 6; }
-.ig-order-7 { order: 7; }
-.ig-order-8 { order: 8; }
-.ig-order-9 { order: 9; }
-.ig-order-10 { order: 10; }
-.ig-order-11 { order: 11; }
-.ig-order-12 { order: 12; }
-
-
-/*
-═══════════════════════════════════════════════════════════════════════════════
-36. GRID
+GRID
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para crear layouts de cuadrícula con CSS Grid.
@@ -441,6 +549,29 @@ CUÁNDO USAR:
 - col-span-*: elementos que ocupan varias columnas
 - place-items-center: centrar todo en el grid
 */
+
+/*
+SUBGRID (heredar tracks del grid padre)
+Permite que un elemento hijo use las líneas de grid del padre.
+Muy útil para alinear elementos anidados con el grid principal.
+
+SOPORTE: Chrome 117+, Firefox 71+, Safari 16+
+
+CÓMO USAR:
+<div class="ig-grid ig-grid-cols-3 ig-gap-4">
+  <div class="ig-col-span-2 ig-grid ig-subgrid-cols ig-gap-4">
+    <!-- Estos hijos se alinean con las columnas del padre -->
+    <div>Alineado con col 1</div>
+    <div>Alineado con col 2</div>
+  </div>
+</div>
+*/
+.ig-subgrid {
+  grid-template-columns: subgrid;
+  grid-template-rows: subgrid;
+}
+.ig-subgrid-cols { grid-template-columns: subgrid; }
+.ig-subgrid-rows { grid-template-rows: subgrid; }
 
 /* Grid Template Columns */
 .ig-grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
@@ -583,33 +714,164 @@ CUÁNDO USAR:
 .ig-place-self-center { place-self: center; }
 .ig-place-self-stretch { place-self: stretch; }
 
-/*
-SUBGRID (heredar tracks del grid padre)
-Permite que un elemento hijo use las líneas de grid del padre.
-Muy útil para alinear elementos anidados con el grid principal.
 
-SOPORTE: Chrome 117+, Firefox 71+, Safari 16+
+/*
+═══════════════════════════════════════════════════════════════════════════════
+FLEXBOX
+═══════════════════════════════════════════════════════════════════════════════
+
+QUÉ ES: Clases para controlar layouts con flexbox.
+Flexbox es ideal para alinear elementos en una dirección (fila o columna).
+
+DIRECCIÓN:
+- ig-flex-row: elementos en fila (horizontal) ← por defecto
+- ig-flex-row-reverse: fila pero de derecha a izquierda
+- ig-flex-col: elementos en columna (vertical)
+- ig-flex-col-reverse: columna pero de abajo a arriba
+
+WRAP (qué pasa cuando no caben):
+- ig-flex-wrap: saltan a la siguiente línea
+- ig-flex-nowrap: se comprimen para caber
+- ig-flex-wrap-reverse: saltan pero hacia arriba
+
+CRECIMIENTO:
+- ig-flex-1: crece para llenar el espacio disponible
+- ig-flex-auto: crece según su contenido
+- ig-flex-initial: tamaño según contenido, puede encogerse
+- ig-flex-none: tamaño fijo, no crece ni encoge
+- ig-grow: puede crecer
+- ig-grow-0: no puede crecer
+- ig-shrink: puede encogerse
+- ig-shrink-0: no puede encogerse
+
+ALINEACIÓN HORIZONTAL (justify-content):
+- ig-justify-start: al inicio
+- ig-justify-end: al final
+- ig-justify-center: centrado
+- ig-justify-between: espacio entre elementos
+- ig-justify-around: espacio alrededor de elementos
+- ig-justify-evenly: espacio igual entre todos
+
+ALINEACIÓN VERTICAL (align-items):
+- ig-items-start: arriba
+- ig-items-end: abajo
+- ig-items-center: centrado verticalmente
+- ig-items-baseline: alineados por la línea base del texto
+- ig-items-stretch: estirados para llenar
+
+ALINEACIÓN INDIVIDUAL (align-self):
+- ig-self-auto, ig-self-start, ig-self-end, ig-self-center, ig-self-stretch
 
 CÓMO USAR:
-<div class="ig-grid ig-grid-cols-3 ig-gap-4">
-  <div class="ig-col-span-2 ig-grid ig-subgrid-cols ig-gap-4">
-    <!-- Estos hijos se alinean con las columnas del padre -->
-    <div>Alineado con col 1</div>
-    <div>Alineado con col 2</div>
-  </div>
+<div class="ig-flex ig-justify-between ig-items-center">
+  <span>Izquierda</span>
+  <span>Derecha</span>
 </div>
+
+CUÁNDO USAR:
+- justify-between: nav con logo a la izquierda y menú a la derecha
+- justify-center + items-center: centrar algo perfectamente
+- flex-col: sidebar, listas verticales
+- flex-1: hacer que un elemento llene el espacio restante
 */
-.ig-subgrid-cols { grid-template-columns: subgrid; }
-.ig-subgrid-rows { grid-template-rows: subgrid; }
-.ig-subgrid {
-  grid-template-columns: subgrid;
-  grid-template-rows: subgrid;
-}
+
+/* Dirección */
+.ig-flex-row { flex-direction: row; }
+.ig-flex-row-reverse { flex-direction: row-reverse; }
+.ig-flex-col { flex-direction: column; }
+.ig-flex-col-reverse { flex-direction: column-reverse; }
+
+/* Wrap */
+.ig-flex-wrap { flex-wrap: wrap; }
+.ig-flex-nowrap { flex-wrap: nowrap; }
+.ig-flex-wrap-reverse { flex-wrap: wrap-reverse; }
+
+/* Flex sizing */
+.ig-flex-1 { flex: 1 1 0%; }
+.ig-flex-auto { flex: 1 1 auto; }
+.ig-flex-initial { flex: 0 1 auto; }
+.ig-flex-none { flex: none; }
+
+/* Grow & Shrink */
+.ig-grow { flex-grow: 1; }
+.ig-grow-0 { flex-grow: 0; }
+.ig-shrink { flex-shrink: 1; }
+.ig-shrink-0 { flex-shrink: 0; }
+
+/* Flex Basis - tamaño inicial antes de grow/shrink */
+.ig-basis-0 { flex-basis: 0; }
+.ig-basis-auto { flex-basis: auto; }
+.ig-basis-full { flex-basis: 100%; }
+.ig-basis-1\/2 { flex-basis: 50%; }
+.ig-basis-1\/3 { flex-basis: 33.333333%; }
+.ig-basis-2\/3 { flex-basis: 66.666667%; }
+.ig-basis-1\/4 { flex-basis: 25%; }
+.ig-basis-3\/4 { flex-basis: 75%; }
+.ig-basis-1\/5 { flex-basis: 20%; }
+.ig-basis-2\/5 { flex-basis: 40%; }
+.ig-basis-3\/5 { flex-basis: 60%; }
+.ig-basis-4\/5 { flex-basis: 80%; }
+.ig-basis-4 { flex-basis: var(--ig-space-4); }
+.ig-basis-8 { flex-basis: var(--ig-space-8); }
+.ig-basis-12 { flex-basis: var(--ig-space-12); }
+.ig-basis-16 { flex-basis: var(--ig-space-16); }
+.ig-basis-24 { flex-basis: var(--ig-space-24); }
+.ig-basis-32 { flex-basis: var(--ig-space-32); }
+.ig-basis-48 { flex-basis: var(--ig-space-48); }
+.ig-basis-64 { flex-basis: var(--ig-space-64); }
+
+/* Justify Content */
+.ig-justify-start { justify-content: flex-start; }
+.ig-justify-end { justify-content: flex-end; }
+.ig-justify-center { justify-content: center; }
+.ig-justify-between { justify-content: space-between; }
+.ig-justify-around { justify-content: space-around; }
+.ig-justify-evenly { justify-content: space-evenly; }
+
+/* Align Items */
+.ig-items-start { align-items: flex-start; }
+.ig-items-end { align-items: flex-end; }
+.ig-items-center { align-items: center; }
+.ig-items-baseline { align-items: baseline; }
+.ig-items-stretch { align-items: stretch; }
+
+/* Align Self */
+.ig-self-auto { align-self: auto; }
+.ig-self-start { align-self: flex-start; }
+.ig-self-end { align-self: flex-end; }
+.ig-self-center { align-self: center; }
+.ig-self-stretch { align-self: stretch; }
+
+/* Align Content (para flex-wrap) */
+.ig-content-start { align-content: flex-start; }
+.ig-content-end { align-content: flex-end; }
+.ig-content-center { align-content: center; }
+.ig-content-between { align-content: space-between; }
+.ig-content-around { align-content: space-around; }
+.ig-content-evenly { align-content: space-evenly; }
+
+
+/* Order (reordenar elementos en flex sin cambiar HTML) */
+.ig-order-first { order: -9999; }
+.ig-order-last { order: 9999; }
+.ig-order-none { order: 0; }
+.ig-order-1 { order: 1; }
+.ig-order-2 { order: 2; }
+.ig-order-3 { order: 3; }
+.ig-order-4 { order: 4; }
+.ig-order-5 { order: 5; }
+.ig-order-6 { order: 6; }
+.ig-order-7 { order: 7; }
+.ig-order-8 { order: 8; }
+.ig-order-9 { order: 9; }
+.ig-order-10 { order: 10; }
+.ig-order-11 { order: 11; }
+.ig-order-12 { order: 12; }
 
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-37. GAP
+GAP
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Espacio entre elementos en flex o grid.
@@ -714,7 +976,7 @@ Es la forma más limpia de espaciar elementos.
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-37b. SPACE BETWEEN (MARGIN ENTRE HIJOS)
+SPACE BETWEEN (MARGIN ENTRE HIJOS)
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Añade margin entre elementos hijos sin afectar al primero.
@@ -784,7 +1046,7 @@ Con el orden invertido (`ig-flex-row-reverse`), usa `ig-gap-*`, que no tiene lad
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-36c. DIVIDE (BORDES ENTRE HIJOS)
+DIVIDE (BORDES ENTRE HIJOS)
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Añade bordes entre elementos hijos, como space-x/y pero con borders.
@@ -823,17 +1085,17 @@ CUÁNDO USAR:
 
 /* Divide Y (border horizontal entre hijos verticales) */
 .ig-divide-y > * + * { border-top: 1px var(--ig-divide-style, solid) var(--ig-divide-color, currentColor); }
-.ig-divide-y-0 > * + * { border-top-width: 0; }
 .ig-divide-y-2 > * + * { border-top: 2px var(--ig-divide-style, solid) var(--ig-divide-color, currentColor); }
 .ig-divide-y-4 > * + * { border-top: 4px var(--ig-divide-style, solid) var(--ig-divide-color, currentColor); }
 .ig-divide-y-8 > * + * { border-top: 8px var(--ig-divide-style, solid) var(--ig-divide-color, currentColor); }
+.ig-divide-y-0 > * + * { border-top-width: 0; }
 
 /* Divide X (border vertical entre hijos horizontales) */
 .ig-divide-x > * + * { border-inline-start: 1px var(--ig-divide-style, solid) var(--ig-divide-color, currentColor); }
-.ig-divide-x-0 > * + * { border-inline-start-width: 0; }
 .ig-divide-x-2 > * + * { border-inline-start: 2px var(--ig-divide-style, solid) var(--ig-divide-color, currentColor); }
 .ig-divide-x-4 > * + * { border-inline-start: 4px var(--ig-divide-style, solid) var(--ig-divide-color, currentColor); }
 .ig-divide-x-8 > * + * { border-inline-start: 8px var(--ig-divide-style, solid) var(--ig-divide-color, currentColor); }
+.ig-divide-x-0 > * + * { border-inline-start-width: 0; }
 
 /* Colores de divide
    Semánticos: brand, secondary, success, warning, danger, info
@@ -860,7 +1122,7 @@ CUÁNDO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-38. PADDING
+PADDING
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Espacio interior de un elemento (entre el borde y el contenido).
@@ -873,6 +1135,9 @@ CLASES:
 - ig-pr-*: padding right (derecha)
 - ig-pb-*: padding bottom (abajo)
 - ig-pl-*: padding left (izquierda)
+- ig-ps-*, ig-pe-*: donde empieza y donde acaba el texto
+- ig-pi-*, ig-pblock-*: los dos lados de la línea, o arriba y abajo
+- ig-p-safe, ig-pt-safe…: lo que ocupa el notch (sección «SAFE AREA INSETS»)
 
 ESCALA: 0 a 24 (px, 0.5 a 3.5, y valores enteros).
 
@@ -907,6 +1172,12 @@ CUÁNDO USAR: Siempre que necesites espacio dentro de un elemento.
 .ig-p-16 { padding: var(--ig-space-16); }
 .ig-p-20 { padding: var(--ig-space-20); }
 .ig-p-24 { padding: var(--ig-space-24); }
+.ig-p-safe {
+  padding-top: env(safe-area-inset-top, 0);
+  padding-right: env(safe-area-inset-right, 0);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  padding-left: env(safe-area-inset-left, 0);
+}
 
 /* Padding horizontal */
 .ig-px-0 { padding-left: 0; padding-right: 0; }
@@ -926,6 +1197,17 @@ CUÁNDO USAR: Siempre que necesites espacio dentro de un elemento.
 .ig-px-16 { padding-left: var(--ig-space-16); padding-right: var(--ig-space-16); }
 .ig-px-20 { padding-left: var(--ig-space-20); padding-right: var(--ig-space-20); }
 .ig-px-24 { padding-left: var(--ig-space-24); padding-right: var(--ig-space-24); }
+.ig-pi-0 { padding-inline: 0; }
+.ig-pi-1 { padding-inline: var(--ig-space-1); }
+.ig-pi-2 { padding-inline: var(--ig-space-2); }
+.ig-pi-3 { padding-inline: var(--ig-space-3); }
+.ig-pi-4 { padding-inline: var(--ig-space-4); }
+.ig-pi-6 { padding-inline: var(--ig-space-6); }
+.ig-pi-8 { padding-inline: var(--ig-space-8); }
+.ig-px-safe {
+  padding-left: env(safe-area-inset-left, 0);
+  padding-right: env(safe-area-inset-right, 0);
+}
 
 /* Padding vertical */
 .ig-py-0 { padding-top: 0; padding-bottom: 0; }
@@ -945,6 +1227,17 @@ CUÁNDO USAR: Siempre que necesites espacio dentro de un elemento.
 .ig-py-16 { padding-top: var(--ig-space-16); padding-bottom: var(--ig-space-16); }
 .ig-py-20 { padding-top: var(--ig-space-20); padding-bottom: var(--ig-space-20); }
 .ig-py-24 { padding-top: var(--ig-space-24); padding-bottom: var(--ig-space-24); }
+.ig-pblock-0 { padding-block: 0; }
+.ig-pblock-1 { padding-block: var(--ig-space-1); }
+.ig-pblock-2 { padding-block: var(--ig-space-2); }
+.ig-pblock-3 { padding-block: var(--ig-space-3); }
+.ig-pblock-4 { padding-block: var(--ig-space-4); }
+.ig-pblock-6 { padding-block: var(--ig-space-6); }
+.ig-pblock-8 { padding-block: var(--ig-space-8); }
+.ig-py-safe {
+  padding-top: env(safe-area-inset-top, 0);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
 
 /* Padding individual */
 .ig-pt-0 { padding-top: 0; }
@@ -958,6 +1251,9 @@ CUÁNDO USAR: Siempre que necesites espacio dentro de un elemento.
 .ig-pt-10 { padding-top: var(--ig-space-10); }
 .ig-pt-12 { padding-top: var(--ig-space-12); }
 .ig-pt-16 { padding-top: var(--ig-space-16); }
+.ig-pt-safe { padding-top: env(safe-area-inset-top, 0); }
+.ig-pt-safe-4 { padding-top: calc(env(safe-area-inset-top, 0) + var(--ig-space-4)); }
+.ig-pt-safe-6 { padding-top: calc(env(safe-area-inset-top, 0) + var(--ig-space-6)); }
 
 .ig-pr-0 { padding-right: 0; }
 .ig-pr-1 { padding-right: var(--ig-space-1); }
@@ -967,6 +1263,7 @@ CUÁNDO USAR: Siempre que necesites espacio dentro de un elemento.
 .ig-pr-5 { padding-right: var(--ig-space-5); }
 .ig-pr-6 { padding-right: var(--ig-space-6); }
 .ig-pr-8 { padding-right: var(--ig-space-8); }
+.ig-pr-safe { padding-right: env(safe-area-inset-right, 0); }
 
 .ig-pb-0 { padding-bottom: 0; }
 .ig-pb-1 { padding-bottom: var(--ig-space-1); }
@@ -979,6 +1276,9 @@ CUÁNDO USAR: Siempre que necesites espacio dentro de un elemento.
 .ig-pb-10 { padding-bottom: var(--ig-space-10); }
 .ig-pb-12 { padding-bottom: var(--ig-space-12); }
 .ig-pb-16 { padding-bottom: var(--ig-space-16); }
+.ig-pb-safe { padding-bottom: env(safe-area-inset-bottom, 0); }
+.ig-pb-safe-4 { padding-bottom: calc(env(safe-area-inset-bottom, 0) + var(--ig-space-4)); }
+.ig-pb-safe-6 { padding-bottom: calc(env(safe-area-inset-bottom, 0) + var(--ig-space-6)); }
 
 .ig-pl-0 { padding-left: 0; }
 .ig-pl-1 { padding-left: var(--ig-space-1); }
@@ -988,11 +1288,31 @@ CUÁNDO USAR: Siempre que necesites espacio dentro de un elemento.
 .ig-pl-5 { padding-left: var(--ig-space-5); }
 .ig-pl-6 { padding-left: var(--ig-space-6); }
 .ig-pl-8 { padding-left: var(--ig-space-8); }
+.ig-pl-safe { padding-left: env(safe-area-inset-left, 0); }
+
+/* Padding del lado en el que empieza o acaba el texto */
+.ig-ps-0 { padding-inline-start: 0; }
+.ig-ps-1 { padding-inline-start: var(--ig-space-1); }
+.ig-ps-2 { padding-inline-start: var(--ig-space-2); }
+.ig-ps-3 { padding-inline-start: var(--ig-space-3); }
+.ig-ps-4 { padding-inline-start: var(--ig-space-4); }
+.ig-ps-5 { padding-inline-start: var(--ig-space-5); }
+.ig-ps-6 { padding-inline-start: var(--ig-space-6); }
+.ig-ps-8 { padding-inline-start: var(--ig-space-8); }
+
+.ig-pe-0 { padding-inline-end: 0; }
+.ig-pe-1 { padding-inline-end: var(--ig-space-1); }
+.ig-pe-2 { padding-inline-end: var(--ig-space-2); }
+.ig-pe-3 { padding-inline-end: var(--ig-space-3); }
+.ig-pe-4 { padding-inline-end: var(--ig-space-4); }
+.ig-pe-5 { padding-inline-end: var(--ig-space-5); }
+.ig-pe-6 { padding-inline-end: var(--ig-space-6); }
+.ig-pe-8 { padding-inline-end: var(--ig-space-8); }
 
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-39. MARGIN
+MARGIN
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Espacio exterior de un elemento (entre su borde y otros elementos).
@@ -1002,6 +1322,9 @@ CLASES:
 - ig-mx-*: margin horizontal
 - ig-my-*: margin vertical
 - ig-mt-*, ig-mr-*, ig-mb-*, ig-ml-*: margin individual
+- ig-ms-*, ig-me-*: donde empieza y donde acaba el texto
+- ig-mi-*, ig-mblock-*: los dos lados de la línea, o arriba y abajo
+- ig-mt-safe, ig-mx-safe…: lo que ocupa el notch (sección «SAFE AREA INSETS»)
 - ig-m-auto, ig-mx-auto: centrar horizontalmente
 
 MÁRGENES NEGATIVOS:
@@ -1062,6 +1385,18 @@ CUÁNDO USAR:
 .ig-mx-20 { margin-left: var(--ig-space-20); margin-right: var(--ig-space-20); }
 .ig-mx-24 { margin-left: var(--ig-space-24); margin-right: var(--ig-space-24); }
 .ig-mx-auto { margin-left: auto; margin-right: auto; }
+.ig-mi-0 { margin-inline: 0; }
+.ig-mi-1 { margin-inline: var(--ig-space-1); }
+.ig-mi-2 { margin-inline: var(--ig-space-2); }
+.ig-mi-3 { margin-inline: var(--ig-space-3); }
+.ig-mi-4 { margin-inline: var(--ig-space-4); }
+.ig-mi-6 { margin-inline: var(--ig-space-6); }
+.ig-mi-8 { margin-inline: var(--ig-space-8); }
+.ig-mi-auto { margin-inline: auto; }
+.ig-mx-safe {
+  margin-left: env(safe-area-inset-left, 0);
+  margin-right: env(safe-area-inset-right, 0);
+}
 
 /* Margin vertical */
 .ig-my-0 { margin-top: 0; margin-bottom: 0; }
@@ -1082,6 +1417,18 @@ CUÁNDO USAR:
 .ig-my-20 { margin-top: var(--ig-space-20); margin-bottom: var(--ig-space-20); }
 .ig-my-24 { margin-top: var(--ig-space-24); margin-bottom: var(--ig-space-24); }
 .ig-my-auto { margin-top: auto; margin-bottom: auto; }
+.ig-mblock-0 { margin-block: 0; }
+.ig-mblock-1 { margin-block: var(--ig-space-1); }
+.ig-mblock-2 { margin-block: var(--ig-space-2); }
+.ig-mblock-3 { margin-block: var(--ig-space-3); }
+.ig-mblock-4 { margin-block: var(--ig-space-4); }
+.ig-mblock-6 { margin-block: var(--ig-space-6); }
+.ig-mblock-8 { margin-block: var(--ig-space-8); }
+.ig-mblock-auto { margin-block: auto; }
+.ig-my-safe {
+  margin-top: env(safe-area-inset-top, 0);
+  margin-bottom: env(safe-area-inset-bottom, 0);
+}
 
 /* Margin individual */
 .ig-mt-0 { margin-top: 0; }
@@ -1096,6 +1443,7 @@ CUÁNDO USAR:
 .ig-mt-12 { margin-top: var(--ig-space-12); }
 .ig-mt-16 { margin-top: var(--ig-space-16); }
 .ig-mt-auto { margin-top: auto; }
+.ig-mt-safe { margin-top: env(safe-area-inset-top, 0); }
 
 .ig-mr-0 { margin-right: 0; }
 .ig-mr-1 { margin-right: var(--ig-space-1); }
@@ -1106,6 +1454,7 @@ CUÁNDO USAR:
 .ig-mr-6 { margin-right: var(--ig-space-6); }
 .ig-mr-8 { margin-right: var(--ig-space-8); }
 .ig-mr-auto { margin-right: auto; }
+.ig-mr-safe { margin-right: env(safe-area-inset-right, 0); }
 
 .ig-mb-0 { margin-bottom: 0; }
 .ig-mb-1 { margin-bottom: var(--ig-space-1); }
@@ -1119,6 +1468,7 @@ CUÁNDO USAR:
 .ig-mb-12 { margin-bottom: var(--ig-space-12); }
 .ig-mb-16 { margin-bottom: var(--ig-space-16); }
 .ig-mb-auto { margin-bottom: auto; }
+.ig-mb-safe { margin-bottom: env(safe-area-inset-bottom, 0); }
 
 .ig-ml-0 { margin-left: 0; }
 .ig-ml-1 { margin-left: var(--ig-space-1); }
@@ -1129,6 +1479,7 @@ CUÁNDO USAR:
 .ig-ml-6 { margin-left: var(--ig-space-6); }
 .ig-ml-8 { margin-left: var(--ig-space-8); }
 .ig-ml-auto { margin-left: auto; }
+.ig-ml-safe { margin-left: env(safe-area-inset-left, 0); }
 
 /* Márgenes negativos */
 .ig--mt-1 { margin-top: calc(var(--ig-space-unit) * -1); }
@@ -1154,45 +1505,7 @@ CUÁNDO USAR:
 .ig--ml-3 { margin-left: calc(var(--ig-space-unit) * -3); }
 .ig--ml-4 { margin-left: calc(var(--ig-space-unit) * -4); }
 
-
-/*
-═══════════════════════════════════════════════════════════════════════════════
-40b. PROPIEDADES LÓGICAS (RTL/LTR)
-═══════════════════════════════════════════════════════════════════════════════
-
-QUÉ ES: Versiones de margin/padding que se adaptan a la dirección del texto.
-En idiomas RTL (árabe, hebreo), "start" es derecha y "end" es izquierda.
-
-EQUIVALENCIAS en LTR (español, inglés):
-- inline-start = left
-- inline-end = right
-- block-start = top
-- block-end = bottom
-
-POR QUÉ USARLAS:
-- Tu CSS funciona automáticamente en cualquier dirección de texto
-- No necesitas duplicar reglas para RTL
-- Es el futuro de CSS (recomendado por W3C)
-
-CLASES DISPONIBLES:
-- ig-ms-*: margin-inline-start (margin-left en LTR)
-- ig-me-*: margin-inline-end (margin-right en LTR)
-- ig-ps-*: padding-inline-start (padding-left en LTR)
-- ig-pe-*: padding-inline-end (padding-right en LTR)
-- ig-mi-*: margin-inline (ambos lados horizontal)
-- ig-mblock-*: margin-block (ambos lados vertical)
-- ig-pi-*: padding-inline (ambos lados horizontal)
-- ig-pblock-*: padding-block (ambos lados vertical)
-
-NOTA: Para evitar conflictos con ig-mb (margin-bottom) y ig-pb (padding-bottom),
-usamos ig-mblock para margin-block y ig-pblock para padding-block.
-
-CÓMO USAR:
-<div class="ig-ms-4 ig-me-2">Margen start 1rem, end 0.5rem</div>
-<div dir="rtl" class="ig-ms-4">En RTL, el margen está a la derecha</div>
-*/
-
-/* Margin Inline Start (left en LTR, right en RTL) */
+/* Margin del lado en el que empieza o acaba el texto */
 .ig-ms-0 { margin-inline-start: 0; }
 .ig-ms-1 { margin-inline-start: var(--ig-space-1); }
 .ig-ms-2 { margin-inline-start: var(--ig-space-2); }
@@ -1203,7 +1516,6 @@ CÓMO USAR:
 .ig-ms-8 { margin-inline-start: var(--ig-space-8); }
 .ig-ms-auto { margin-inline-start: auto; }
 
-/* Margin Inline End (right en LTR, left en RTL) */
 .ig-me-0 { margin-inline-end: 0; }
 .ig-me-1 { margin-inline-end: var(--ig-space-1); }
 .ig-me-2 { margin-inline-end: var(--ig-space-2); }
@@ -1214,105 +1526,74 @@ CÓMO USAR:
 .ig-me-8 { margin-inline-end: var(--ig-space-8); }
 .ig-me-auto { margin-inline-end: auto; }
 
-/* Margin Inline (ambos lados horizontal) */
-.ig-mi-0 { margin-inline: 0; }
-.ig-mi-1 { margin-inline: var(--ig-space-1); }
-.ig-mi-2 { margin-inline: var(--ig-space-2); }
-.ig-mi-3 { margin-inline: var(--ig-space-3); }
-.ig-mi-4 { margin-inline: var(--ig-space-4); }
-.ig-mi-6 { margin-inline: var(--ig-space-6); }
-.ig-mi-8 { margin-inline: var(--ig-space-8); }
-.ig-mi-auto { margin-inline: auto; }
 
-/* Margin Block (ambos lados vertical) */
-.ig-mblock-0 { margin-block: 0; }
-.ig-mblock-1 { margin-block: var(--ig-space-1); }
-.ig-mblock-2 { margin-block: var(--ig-space-2); }
-.ig-mblock-3 { margin-block: var(--ig-space-3); }
-.ig-mblock-4 { margin-block: var(--ig-space-4); }
-.ig-mblock-6 { margin-block: var(--ig-space-6); }
-.ig-mblock-8 { margin-block: var(--ig-space-8); }
-.ig-mblock-auto { margin-block: auto; }
+/*
+═══════════════════════════════════════════════════════════════════════════════
+SIZE (WIDTH + HEIGHT)
+═══════════════════════════════════════════════════════════════════════════════
 
-/* Padding Inline Start */
-.ig-ps-0 { padding-inline-start: 0; }
-.ig-ps-1 { padding-inline-start: var(--ig-space-1); }
-.ig-ps-2 { padding-inline-start: var(--ig-space-2); }
-.ig-ps-3 { padding-inline-start: var(--ig-space-3); }
-.ig-ps-4 { padding-inline-start: var(--ig-space-4); }
-.ig-ps-5 { padding-inline-start: var(--ig-space-5); }
-.ig-ps-6 { padding-inline-start: var(--ig-space-6); }
-.ig-ps-8 { padding-inline-start: var(--ig-space-8); }
+QUÉ ES: Clases que establecen width Y height al mismo tiempo.
+Útil para elementos cuadrados: iconos, avatares, botones cuadrados.
 
-/* Padding Inline End */
-.ig-pe-0 { padding-inline-end: 0; }
-.ig-pe-1 { padding-inline-end: var(--ig-space-1); }
-.ig-pe-2 { padding-inline-end: var(--ig-space-2); }
-.ig-pe-3 { padding-inline-end: var(--ig-space-3); }
-.ig-pe-4 { padding-inline-end: var(--ig-space-4); }
-.ig-pe-5 { padding-inline-end: var(--ig-space-5); }
-.ig-pe-6 { padding-inline-end: var(--ig-space-6); }
-.ig-pe-8 { padding-inline-end: var(--ig-space-8); }
+EQUIVALENCIA:
+ig-size-8 = ig-w-8 ig-h-8 (pero en una sola clase)
 
-/* Padding Inline (ambos lados horizontal) */
-.ig-pi-0 { padding-inline: 0; }
-.ig-pi-1 { padding-inline: var(--ig-space-1); }
-.ig-pi-2 { padding-inline: var(--ig-space-2); }
-.ig-pi-3 { padding-inline: var(--ig-space-3); }
-.ig-pi-4 { padding-inline: var(--ig-space-4); }
-.ig-pi-6 { padding-inline: var(--ig-space-6); }
-.ig-pi-8 { padding-inline: var(--ig-space-8); }
+CÓMO USAR:
+<div class="ig-size-10">Cuadrado de 2.5rem</div>
+<svg class="ig-size-6">Icono de 1.5rem</svg>
+<button class="ig-size-12 ig-rounded-full">Botón circular</button>
 
-/* Padding Block (ambos lados vertical) */
-.ig-pblock-0 { padding-block: 0; }
-.ig-pblock-1 { padding-block: var(--ig-space-1); }
-.ig-pblock-2 { padding-block: var(--ig-space-2); }
-.ig-pblock-3 { padding-block: var(--ig-space-3); }
-.ig-pblock-4 { padding-block: var(--ig-space-4); }
-.ig-pblock-6 { padding-block: var(--ig-space-6); }
-.ig-pblock-8 { padding-block: var(--ig-space-8); }
+CUÁNDO USAR:
+- Iconos SVG
+- Avatares
+- Botones cuadrados/circulares
+- Loaders/spinners
+- Cualquier elemento que deba ser cuadrado
+*/
 
-/* Inset lógico (para position) */
-.ig-inset-inline-0 { inset-inline: 0; }
-.ig-inset-inline-auto { inset-inline: auto; }
-.ig-start-0 { inset-inline-start: 0; }
-.ig-start-auto { inset-inline-start: auto; }
-.ig-end-0 { inset-inline-end: 0; }
-.ig-end-auto { inset-inline-end: auto; }
+/* Tamaños fijos */
+.ig-size-0 { width: 0; height: 0; }
+.ig-size-1 { width: var(--ig-space-1); height: var(--ig-space-1); }
+.ig-size-2 { width: var(--ig-space-2); height: var(--ig-space-2); }
+.ig-size-3 { width: var(--ig-space-3); height: var(--ig-space-3); }
+.ig-size-4 { width: var(--ig-space-4); height: var(--ig-space-4); }
+.ig-size-5 { width: var(--ig-space-5); height: var(--ig-space-5); }
+.ig-size-6 { width: var(--ig-space-6); height: var(--ig-space-6); }
+.ig-size-7 { width: var(--ig-space-7); height: var(--ig-space-7); }
+.ig-size-8 { width: var(--ig-space-8); height: var(--ig-space-8); }
+.ig-size-9 { width: var(--ig-space-9); height: var(--ig-space-9); }
+.ig-size-10 { width: var(--ig-space-10); height: var(--ig-space-10); }
+.ig-size-11 { width: var(--ig-space-11); height: var(--ig-space-11); }
+.ig-size-12 { width: var(--ig-space-12); height: var(--ig-space-12); }
+.ig-size-14 { width: var(--ig-space-14); height: var(--ig-space-14); }
+.ig-size-16 { width: var(--ig-space-16); height: var(--ig-space-16); }
+.ig-size-20 { width: var(--ig-space-20); height: var(--ig-space-20); }
+.ig-size-24 { width: var(--ig-space-24); height: var(--ig-space-24); }
+.ig-size-28 { width: var(--ig-space-28); height: var(--ig-space-28); }
+.ig-size-32 { width: var(--ig-space-32); height: var(--ig-space-32); }
+.ig-size-36 { width: var(--ig-space-36); height: var(--ig-space-36); }
+.ig-size-40 { width: var(--ig-space-40); height: var(--ig-space-40); }
+.ig-size-44 { width: var(--ig-space-44); height: var(--ig-space-44); }
+.ig-size-48 { width: var(--ig-space-48); height: var(--ig-space-48); }
+.ig-size-52 { width: var(--ig-space-52); height: var(--ig-space-52); }
+.ig-size-56 { width: var(--ig-space-56); height: var(--ig-space-56); }
+.ig-size-60 { width: var(--ig-space-60); height: var(--ig-space-60); }
+.ig-size-64 { width: var(--ig-space-64); height: var(--ig-space-64); }
+.ig-size-72 { width: var(--ig-space-72); height: var(--ig-space-72); }
+.ig-size-80 { width: var(--ig-space-80); height: var(--ig-space-80); }
+.ig-size-96 { width: var(--ig-space-96); height: var(--ig-space-96); }
 
-.ig-inset-block-0 { inset-block: 0; }
-.ig-inset-block-auto { inset-block: auto; }
-
-/* Sizing lógico */
-.ig-inline-size-full { inline-size: 100%; }
-.ig-inline-size-auto { inline-size: auto; }
-.ig-block-size-full { block-size: 100%; }
-.ig-block-size-auto { block-size: auto; }
-.ig-min-inline-size-0 { min-inline-size: 0; }
-.ig-min-block-size-0 { min-block-size: 0; }
-.ig-max-inline-size-full { max-inline-size: 100%; }
-.ig-max-block-size-full { max-block-size: 100%; }
-
-/* Border lógico */
-.ig-border-s { border-inline-start-width: 1px; border-inline-start-style: var(--ig-border-style, solid); }
-.ig-border-e { border-inline-end-width: 1px; border-inline-end-style: var(--ig-border-style, solid); }
-.ig-border-s-0 { border-inline-start-width: 0; }
-.ig-border-e-0 { border-inline-end-width: 0; }
-.ig-border-s-2 { border-inline-start-width: 2px; border-inline-start-style: var(--ig-border-style, solid); }
-.ig-border-e-2 { border-inline-end-width: 2px; border-inline-end-style: var(--ig-border-style, solid); }
-
-/* Border radius lógico */
-.ig-rounded-s { border-start-start-radius: var(--ig-rounded); border-end-start-radius: var(--ig-rounded); }
-.ig-rounded-e { border-start-end-radius: var(--ig-rounded); border-end-end-radius: var(--ig-rounded); }
-.ig-rounded-ss { border-start-start-radius: var(--ig-rounded); }
-.ig-rounded-se { border-start-end-radius: var(--ig-rounded); }
-.ig-rounded-es { border-end-start-radius: var(--ig-rounded); }
-.ig-rounded-ee { border-end-end-radius: var(--ig-rounded); }
+/* Tamaños especiales */
+.ig-size-auto { width: auto; height: auto; }
+.ig-size-full { width: 100%; height: 100%; }
+.ig-size-min { width: min-content; height: min-content; }
+.ig-size-max { width: max-content; height: max-content; }
+.ig-size-fit { width: fit-content; height: fit-content; }
 
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-40. WIDTH
+WIDTH
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para controlar el ancho de elementos.
@@ -1407,11 +1688,13 @@ CUÁNDO USAR:
 .ig-w-min { width: min-content; }
 .ig-w-max { width: max-content; }
 .ig-w-fit { width: fit-content; }
+.ig-inline-size-full { inline-size: 100%; }
+.ig-inline-size-auto { inline-size: auto; }
 
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-41. HEIGHT
+HEIGHT
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para controlar la altura de elementos.
@@ -1501,75 +1784,13 @@ CUÁNDO USAR:
 .ig-h-min { height: min-content; }
 .ig-h-max { height: max-content; }
 .ig-h-fit { height: fit-content; }
+.ig-block-size-full { block-size: 100%; }
+.ig-block-size-auto { block-size: auto; }
 
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-42b. SIZE (WIDTH + HEIGHT)
-═══════════════════════════════════════════════════════════════════════════════
-
-QUÉ ES: Clases que establecen width Y height al mismo tiempo.
-Útil para elementos cuadrados: iconos, avatares, botones cuadrados.
-
-EQUIVALENCIA:
-ig-size-8 = ig-w-8 ig-h-8 (pero en una sola clase)
-
-CÓMO USAR:
-<div class="ig-size-10">Cuadrado de 2.5rem</div>
-<svg class="ig-size-6">Icono de 1.5rem</svg>
-<button class="ig-size-12 ig-rounded-full">Botón circular</button>
-
-CUÁNDO USAR:
-- Iconos SVG
-- Avatares
-- Botones cuadrados/circulares
-- Loaders/spinners
-- Cualquier elemento que deba ser cuadrado
-*/
-
-/* Tamaños fijos */
-.ig-size-0 { width: 0; height: 0; }
-.ig-size-1 { width: var(--ig-space-1); height: var(--ig-space-1); }
-.ig-size-2 { width: var(--ig-space-2); height: var(--ig-space-2); }
-.ig-size-3 { width: var(--ig-space-3); height: var(--ig-space-3); }
-.ig-size-4 { width: var(--ig-space-4); height: var(--ig-space-4); }
-.ig-size-5 { width: var(--ig-space-5); height: var(--ig-space-5); }
-.ig-size-6 { width: var(--ig-space-6); height: var(--ig-space-6); }
-.ig-size-7 { width: var(--ig-space-7); height: var(--ig-space-7); }
-.ig-size-8 { width: var(--ig-space-8); height: var(--ig-space-8); }
-.ig-size-9 { width: var(--ig-space-9); height: var(--ig-space-9); }
-.ig-size-10 { width: var(--ig-space-10); height: var(--ig-space-10); }
-.ig-size-11 { width: var(--ig-space-11); height: var(--ig-space-11); }
-.ig-size-12 { width: var(--ig-space-12); height: var(--ig-space-12); }
-.ig-size-14 { width: var(--ig-space-14); height: var(--ig-space-14); }
-.ig-size-16 { width: var(--ig-space-16); height: var(--ig-space-16); }
-.ig-size-20 { width: var(--ig-space-20); height: var(--ig-space-20); }
-.ig-size-24 { width: var(--ig-space-24); height: var(--ig-space-24); }
-.ig-size-28 { width: var(--ig-space-28); height: var(--ig-space-28); }
-.ig-size-32 { width: var(--ig-space-32); height: var(--ig-space-32); }
-.ig-size-36 { width: var(--ig-space-36); height: var(--ig-space-36); }
-.ig-size-40 { width: var(--ig-space-40); height: var(--ig-space-40); }
-.ig-size-44 { width: var(--ig-space-44); height: var(--ig-space-44); }
-.ig-size-48 { width: var(--ig-space-48); height: var(--ig-space-48); }
-.ig-size-52 { width: var(--ig-space-52); height: var(--ig-space-52); }
-.ig-size-56 { width: var(--ig-space-56); height: var(--ig-space-56); }
-.ig-size-60 { width: var(--ig-space-60); height: var(--ig-space-60); }
-.ig-size-64 { width: var(--ig-space-64); height: var(--ig-space-64); }
-.ig-size-72 { width: var(--ig-space-72); height: var(--ig-space-72); }
-.ig-size-80 { width: var(--ig-space-80); height: var(--ig-space-80); }
-.ig-size-96 { width: var(--ig-space-96); height: var(--ig-space-96); }
-
-/* Tamaños especiales */
-.ig-size-auto { width: auto; height: auto; }
-.ig-size-full { width: 100%; height: 100%; }
-.ig-size-min { width: min-content; height: min-content; }
-.ig-size-max { width: max-content; height: max-content; }
-.ig-size-fit { width: fit-content; height: fit-content; }
-
-
-/*
-═══════════════════════════════════════════════════════════════════════════════
-42. MIN/MAX SIZING
+MIN/MAX SIZING
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para establecer límites mínimos y máximos de tamaño.
@@ -1610,6 +1831,7 @@ CUÁNDO USAR:
 .ig-min-w-min { min-width: min-content; }
 .ig-min-w-max { min-width: max-content; }
 .ig-min-w-fit { min-width: fit-content; }
+.ig-min-inline-size-0 { min-inline-size: 0; }
 
 /* Max Width */
 .ig-max-w-none { max-width: none; }
@@ -1635,6 +1857,7 @@ CUÁNDO USAR:
 .ig-max-w-screen-lg { max-width: var(--ig-screen-lg); }
 .ig-max-w-screen-xl { max-width: var(--ig-screen-xl); }
 .ig-max-w-screen-2xl { max-width: var(--ig-screen-2xl); }
+.ig-max-inline-size-full { max-inline-size: 100%; }
 
 /* Min Height */
 .ig-min-h-0 { min-height: 0; }
@@ -1643,6 +1866,7 @@ CUÁNDO USAR:
 .ig-min-h-min { min-height: min-content; }
 .ig-min-h-max { min-height: max-content; }
 .ig-min-h-fit { min-height: fit-content; }
+.ig-min-block-size-0 { min-block-size: 0; }
 
 /* Max Height */
 .ig-max-h-none { max-height: none; }
@@ -1669,11 +1893,12 @@ CUÁNDO USAR:
 .ig-max-h-96 { max-height: var(--ig-space-96); }
 .ig-max-h-full { max-height: 100%; }
 .ig-max-h-screen { max-height: 100vh; }
+.ig-max-block-size-full { max-block-size: 100%; }
 
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-43. TIPOGRAFÍA (CLASES)
+TIPOGRAFÍA
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para controlar fuentes, tamaños, pesos y alineación de texto.
@@ -1739,12 +1964,12 @@ CÓMO USAR:
 Tipografía fluida - escala suavemente con el viewport
 Ideal para títulos que deben adaptarse sin media queries
 */
-.ig-text-fluid-xs { font-size: var(--ig-text-fluid-xs); }
-.ig-text-fluid-sm { font-size: var(--ig-text-fluid-sm); }
-.ig-text-fluid-base { font-size: var(--ig-text-fluid-base); }
-.ig-text-fluid-lg { font-size: var(--ig-text-fluid-lg); }
-.ig-text-fluid-xl { font-size: var(--ig-text-fluid-xl); }
-.ig-text-fluid-2xl { font-size: var(--ig-text-fluid-2xl); }
+.ig-text-fluid-xs { font-size: var(--ig-text-fluid-xs); line-height: var(--ig-leading-normal); }
+.ig-text-fluid-sm { font-size: var(--ig-text-fluid-sm); line-height: var(--ig-leading-normal); }
+.ig-text-fluid-base { font-size: var(--ig-text-fluid-base); line-height: var(--ig-leading-normal); }
+.ig-text-fluid-lg { font-size: var(--ig-text-fluid-lg); line-height: var(--ig-leading-normal); }
+.ig-text-fluid-xl { font-size: var(--ig-text-fluid-xl); line-height: var(--ig-leading-snug); }
+.ig-text-fluid-2xl { font-size: var(--ig-text-fluid-2xl); line-height: var(--ig-leading-snug); }
 .ig-text-fluid-3xl { font-size: var(--ig-text-fluid-3xl); line-height: var(--ig-leading-tight); }
 .ig-text-fluid-4xl { font-size: var(--ig-text-fluid-4xl); line-height: var(--ig-leading-tight); }
 .ig-text-fluid-5xl { font-size: var(--ig-text-fluid-5xl); line-height: 1; }
@@ -1834,63 +2059,6 @@ Si la fuente no las tiene, el navegador las simula (peor calidad).
 .ig-all-petite-caps { font-variant-caps: all-petite-caps; }
 .ig-unicase { font-variant-caps: unicase; }              /* Mezcla mayús/minús del mismo tamaño */
 .ig-titling-caps { font-variant-caps: titling-caps; }    /* Mayúsculas para títulos */
-
-/* Truncar texto con ... */
-.ig-truncate {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Limitar a N líneas (con ... al final) */
-.ig-line-clamp-1 {
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.ig-line-clamp-2 {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.ig-line-clamp-3 {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.ig-line-clamp-4 {
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.ig-line-clamp-5 {
-  display: -webkit-box;
-  -webkit-line-clamp: 5;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.ig-line-clamp-6 {
-  display: -webkit-box;
-  -webkit-line-clamp: 6;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.ig-line-clamp-none {
-  display: block;
-  -webkit-line-clamp: unset;
-  -webkit-box-orient: horizontal;
-  overflow: visible;
-}
 
 /* Control de saltos de palabra */
 .ig-break-normal {
@@ -2021,11 +2189,10 @@ Writing mode (dirección del texto)
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-44b. MULTI-COLUMN LAYOUT (TEXTO EN COLUMNAS)
+MULTI-COLUMN LAYOUT (TEXTO EN COLUMNAS)
 ═══════════════════════════════════════════════════════════════════════════════
 
 NOTA: Esta es una sección de LAYOUT, no de tipografía.
-Está numerada como 43b por legado, pero es independiente de la sección 43.
 
 QUÉ ES: Divide el contenido en columnas tipo periódico/revista.
 El texto fluye automáticamente de una columna a la siguiente.
@@ -2115,7 +2282,7 @@ usa ig-break-inside-avoid en ese elemento.
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-44. COLORES DE TEXTO
+COLORES DE TEXTO
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para aplicar colores al texto.
@@ -2190,7 +2357,7 @@ CÓMO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-45. COLORES DE FONDO
+COLORES DE FONDO
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para aplicar colores de fondo a elementos.
@@ -2262,7 +2429,7 @@ CÓMO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-46b. BACKGROUND ATTACHMENT (PARALLAX)
+BACKGROUND ATTACHMENT (PARALLAX)
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Controla si el fondo se mueve con el scroll o queda fijo.
@@ -2313,7 +2480,210 @@ iOS Safari lo ignora y usa scroll por defecto (comportamiento intencional de App
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-45c. GRADIENTES COMPOSABLES (FROM/VIA/TO)
+GRADIENTES PREDEFINIDOS (CLASES DIRECTAS)
+═══════════════════════════════════════════════════════════════════════════════
+
+QUÉ ES: Clases para aplicar los gradientes Igoded directamente como fondos o texto.
+A diferencia de las de `ig-from-*` e `ig-to-*`, estas son clases "todo en uno".
+
+GRADIENTES DE FONDO (6 semánticos):
+- ig-gradient-{color}: del color a transparente
+- ig-gradient-igoded: la firma Igoded, de tres colores
+
+DIRECCIONES (8 × 6 colores = 48):
+- ig-gradient-to-t-{color}: hacia arriba (↑)
+- ig-gradient-to-b-{color}: hacia abajo (↓)
+- ig-gradient-to-r-{color}: hacia derecha (→)
+- ig-gradient-to-l-{color}: hacia izquierda (←)
+- ig-gradient-to-tr-{color}: diagonal arriba-derecha (↗)
+- ig-gradient-to-tl-{color}: diagonal arriba-izquierda (↖)
+- ig-gradient-to-br-{color}: diagonal abajo-derecha (↘)
+- ig-gradient-to-bl-{color}: diagonal abajo-izquierda (↙)
+
+GRADIENTES RADIALES (6):
+- ig-gradient-radial-{color}: degradado circular desde centro
+
+GRADIENTES CÓNICOS (6):
+- ig-gradient-conic-{color}: degradado rotacional
+
+TEXTO CON GRADIENTE (7):
+- ig-text-gradient-brand, ig-text-gradient-secondary, etc.
+- ig-text-gradient-igoded: firma multicolor
+
+COMBINACIONES BICOLOR (9):
+- ig-gradient-brand-secondary, ig-gradient-brand-success, etc.
+
+EJEMPLOS:
+<div class="ig-gradient-igoded">Fondo con gradiente firma</div>
+<div class="ig-gradient-to-r-brand">Gradiente horizontal marca</div>
+<div class="ig-gradient-radial-success">Gradiente radial éxito</div>
+<h1 class="ig-text-gradient-brand">Texto con gradiente</h1>
+*/
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TEXTO CON GRADIENTE
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.ig-text-gradient-brand,
+.ig-text-gradient-secondary,
+.ig-text-gradient-success,
+.ig-text-gradient-warning,
+.ig-text-gradient-danger,
+.ig-text-gradient-info,
+.ig-text-gradient-igoded,
+.ig-text-gradient-brand-secondary,
+.ig-text-gradient-brand-success {
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* El segundo color también se lee sobre la página, en los dos temas. */
+.ig-text-gradient-brand { background-image: linear-gradient(135deg, var(--ig-brand), color-mix(in oklab, var(--ig-brand), var(--ig-neutral-500))); }
+.ig-text-gradient-secondary { background-image: linear-gradient(135deg, var(--ig-secondary), color-mix(in oklab, var(--ig-secondary), var(--ig-neutral-500))); }
+.ig-text-gradient-success { background-image: linear-gradient(135deg, var(--ig-success), color-mix(in oklab, var(--ig-success), var(--ig-neutral-500))); }
+.ig-text-gradient-warning { background-image: linear-gradient(135deg, var(--ig-warning), color-mix(in oklab, var(--ig-warning), var(--ig-neutral-500))); }
+.ig-text-gradient-danger { background-image: linear-gradient(135deg, var(--ig-danger), color-mix(in oklab, var(--ig-danger), var(--ig-neutral-500))); }
+.ig-text-gradient-info { background-image: linear-gradient(135deg, var(--ig-info), color-mix(in oklab, var(--ig-info), var(--ig-neutral-500))); }
+.ig-text-gradient-igoded { background-image: var(--ig-gradient-igoded); }
+.ig-text-gradient-brand-secondary { background-image: linear-gradient(135deg, var(--ig-brand), var(--ig-secondary)); }
+.ig-text-gradient-brand-success { background-image: linear-gradient(135deg, var(--ig-brand), var(--ig-success)); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   GRADIENTES DE FONDO - 6 colores semánticos
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Del color a transparente */
+.ig-gradient-brand { background-image: var(--ig-gradient-brand); }
+.ig-gradient-secondary { background-image: var(--ig-gradient-secondary); }
+.ig-gradient-success { background-image: var(--ig-gradient-success); }
+.ig-gradient-warning { background-image: var(--ig-gradient-warning); }
+.ig-gradient-danger { background-image: var(--ig-gradient-danger); }
+.ig-gradient-info { background-image: var(--ig-gradient-info); }
+
+/* Gradiente firma Igoded */
+.ig-gradient-igoded { background-image: var(--ig-gradient-igoded); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   GRADIENTES CON DIRECCIÓN - to-{dirección}-{color}
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* To Top (↑) */
+.ig-gradient-to-t-brand { background-image: linear-gradient(to top, var(--ig-vitreus-nox), var(--ig-vitreus-lux)); }
+.ig-gradient-to-t-secondary { background-image: linear-gradient(to top, var(--ig-axis-nox), var(--ig-axis-lux)); }
+.ig-gradient-to-t-success { background-image: linear-gradient(to top, var(--ig-laurus-nox), var(--ig-laurus-lux)); }
+.ig-gradient-to-t-warning { background-image: linear-gradient(to top, var(--ig-rutilus-nox), var(--ig-rutilus-lux)); }
+.ig-gradient-to-t-danger { background-image: linear-gradient(to top, var(--ig-malum-nox), var(--ig-malum-lux)); }
+.ig-gradient-to-t-info { background-image: linear-gradient(to top, var(--ig-kobalium-nox), var(--ig-kobalium-lux)); }
+
+/* To Bottom (↓) */
+.ig-gradient-to-b-brand { background-image: linear-gradient(to bottom, var(--ig-vitreus-lux), var(--ig-vitreus-nox)); }
+.ig-gradient-to-b-secondary { background-image: linear-gradient(to bottom, var(--ig-axis-lux), var(--ig-axis-nox)); }
+.ig-gradient-to-b-success { background-image: linear-gradient(to bottom, var(--ig-laurus-lux), var(--ig-laurus-nox)); }
+.ig-gradient-to-b-warning { background-image: linear-gradient(to bottom, var(--ig-rutilus-lux), var(--ig-rutilus-nox)); }
+.ig-gradient-to-b-danger { background-image: linear-gradient(to bottom, var(--ig-malum-lux), var(--ig-malum-nox)); }
+.ig-gradient-to-b-info { background-image: linear-gradient(to bottom, var(--ig-kobalium-lux), var(--ig-kobalium-nox)); }
+
+/* To Right (→) */
+.ig-gradient-to-r-brand { background-image: linear-gradient(to right, var(--ig-vitreus-nox), var(--ig-vitreus-lux)); }
+.ig-gradient-to-r-secondary { background-image: linear-gradient(to right, var(--ig-axis-nox), var(--ig-axis-lux)); }
+.ig-gradient-to-r-success { background-image: linear-gradient(to right, var(--ig-laurus-nox), var(--ig-laurus-lux)); }
+.ig-gradient-to-r-warning { background-image: linear-gradient(to right, var(--ig-rutilus-nox), var(--ig-rutilus-lux)); }
+.ig-gradient-to-r-danger { background-image: linear-gradient(to right, var(--ig-malum-nox), var(--ig-malum-lux)); }
+.ig-gradient-to-r-info { background-image: linear-gradient(to right, var(--ig-kobalium-nox), var(--ig-kobalium-lux)); }
+
+/* To Left (←) */
+.ig-gradient-to-l-brand { background-image: linear-gradient(to left, var(--ig-vitreus-nox), var(--ig-vitreus-lux)); }
+.ig-gradient-to-l-secondary { background-image: linear-gradient(to left, var(--ig-axis-nox), var(--ig-axis-lux)); }
+.ig-gradient-to-l-success { background-image: linear-gradient(to left, var(--ig-laurus-nox), var(--ig-laurus-lux)); }
+.ig-gradient-to-l-warning { background-image: linear-gradient(to left, var(--ig-rutilus-nox), var(--ig-rutilus-lux)); }
+.ig-gradient-to-l-danger { background-image: linear-gradient(to left, var(--ig-malum-nox), var(--ig-malum-lux)); }
+.ig-gradient-to-l-info { background-image: linear-gradient(to left, var(--ig-kobalium-nox), var(--ig-kobalium-lux)); }
+
+/* To Top Right (↗) */
+.ig-gradient-to-tr-brand { background-image: linear-gradient(to top right, var(--ig-vitreus-nox), var(--ig-vitreus-lux)); }
+.ig-gradient-to-tr-secondary { background-image: linear-gradient(to top right, var(--ig-axis-nox), var(--ig-axis-lux)); }
+.ig-gradient-to-tr-success { background-image: linear-gradient(to top right, var(--ig-laurus-nox), var(--ig-laurus-lux)); }
+.ig-gradient-to-tr-warning { background-image: linear-gradient(to top right, var(--ig-rutilus-nox), var(--ig-rutilus-lux)); }
+.ig-gradient-to-tr-danger { background-image: linear-gradient(to top right, var(--ig-malum-nox), var(--ig-malum-lux)); }
+.ig-gradient-to-tr-info { background-image: linear-gradient(to top right, var(--ig-kobalium-nox), var(--ig-kobalium-lux)); }
+
+/* To Top Left (↖) */
+.ig-gradient-to-tl-brand { background-image: linear-gradient(to top left, var(--ig-vitreus-nox), var(--ig-vitreus-lux)); }
+.ig-gradient-to-tl-secondary { background-image: linear-gradient(to top left, var(--ig-axis-nox), var(--ig-axis-lux)); }
+.ig-gradient-to-tl-success { background-image: linear-gradient(to top left, var(--ig-laurus-nox), var(--ig-laurus-lux)); }
+.ig-gradient-to-tl-warning { background-image: linear-gradient(to top left, var(--ig-rutilus-nox), var(--ig-rutilus-lux)); }
+.ig-gradient-to-tl-danger { background-image: linear-gradient(to top left, var(--ig-malum-nox), var(--ig-malum-lux)); }
+.ig-gradient-to-tl-info { background-image: linear-gradient(to top left, var(--ig-kobalium-nox), var(--ig-kobalium-lux)); }
+
+/* To Bottom Right (↘) */
+.ig-gradient-to-br-brand { background-image: linear-gradient(to bottom right, var(--ig-vitreus-lux), var(--ig-vitreus-nox)); }
+.ig-gradient-to-br-secondary { background-image: linear-gradient(to bottom right, var(--ig-axis-lux), var(--ig-axis-nox)); }
+.ig-gradient-to-br-success { background-image: linear-gradient(to bottom right, var(--ig-laurus-lux), var(--ig-laurus-nox)); }
+.ig-gradient-to-br-warning { background-image: linear-gradient(to bottom right, var(--ig-rutilus-lux), var(--ig-rutilus-nox)); }
+.ig-gradient-to-br-danger { background-image: linear-gradient(to bottom right, var(--ig-malum-lux), var(--ig-malum-nox)); }
+.ig-gradient-to-br-info { background-image: linear-gradient(to bottom right, var(--ig-kobalium-lux), var(--ig-kobalium-nox)); }
+
+/* To Bottom Left (↙) */
+.ig-gradient-to-bl-brand { background-image: linear-gradient(to bottom left, var(--ig-vitreus-lux), var(--ig-vitreus-nox)); }
+.ig-gradient-to-bl-secondary { background-image: linear-gradient(to bottom left, var(--ig-axis-lux), var(--ig-axis-nox)); }
+.ig-gradient-to-bl-success { background-image: linear-gradient(to bottom left, var(--ig-laurus-lux), var(--ig-laurus-nox)); }
+.ig-gradient-to-bl-warning { background-image: linear-gradient(to bottom left, var(--ig-rutilus-lux), var(--ig-rutilus-nox)); }
+.ig-gradient-to-bl-danger { background-image: linear-gradient(to bottom left, var(--ig-malum-lux), var(--ig-malum-nox)); }
+.ig-gradient-to-bl-info { background-image: linear-gradient(to bottom left, var(--ig-kobalium-lux), var(--ig-kobalium-nox)); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   GRADIENTES RADIALES - 6 colores
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.ig-gradient-radial-brand { background-image: radial-gradient(circle, var(--ig-vitreus-lux), var(--ig-vitreus-nox)); }
+.ig-gradient-radial-secondary { background-image: radial-gradient(circle, var(--ig-axis-lux), var(--ig-axis-nox)); }
+.ig-gradient-radial-success { background-image: radial-gradient(circle, var(--ig-laurus-lux), var(--ig-laurus-nox)); }
+.ig-gradient-radial-warning { background-image: radial-gradient(circle, var(--ig-rutilus-lux), var(--ig-rutilus-nox)); }
+.ig-gradient-radial-danger { background-image: radial-gradient(circle, var(--ig-malum-lux), var(--ig-malum-nox)); }
+.ig-gradient-radial-info { background-image: radial-gradient(circle, var(--ig-kobalium-lux), var(--ig-kobalium-nox)); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   GRADIENTES CÓNICOS - 6 colores
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.ig-gradient-conic-brand { background-image: conic-gradient(from 0deg, var(--ig-vitreus-lux), var(--ig-vitreus-nox), var(--ig-vitreus-lux)); }
+.ig-gradient-conic-secondary { background-image: conic-gradient(from 0deg, var(--ig-axis-lux), var(--ig-axis-nox), var(--ig-axis-lux)); }
+.ig-gradient-conic-success { background-image: conic-gradient(from 0deg, var(--ig-laurus-lux), var(--ig-laurus-nox), var(--ig-laurus-lux)); }
+.ig-gradient-conic-warning { background-image: conic-gradient(from 0deg, var(--ig-rutilus-lux), var(--ig-rutilus-nox), var(--ig-rutilus-lux)); }
+.ig-gradient-conic-danger { background-image: conic-gradient(from 0deg, var(--ig-malum-lux), var(--ig-malum-nox), var(--ig-malum-lux)); }
+.ig-gradient-conic-info { background-image: conic-gradient(from 0deg, var(--ig-kobalium-lux), var(--ig-kobalium-nox), var(--ig-kobalium-lux)); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   GRADIENTES DE COMBINACIÓN - bicolores populares
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.ig-gradient-brand-secondary { background-image: linear-gradient(135deg, var(--ig-brand), var(--ig-secondary)); }
+.ig-gradient-brand-success { background-image: linear-gradient(135deg, var(--ig-brand), var(--ig-success)); }
+.ig-gradient-brand-warning { background-image: linear-gradient(135deg, var(--ig-brand), var(--ig-warning)); }
+.ig-gradient-brand-danger { background-image: linear-gradient(135deg, var(--ig-brand), var(--ig-danger)); }
+.ig-gradient-secondary-success { background-image: linear-gradient(135deg, var(--ig-secondary), var(--ig-success)); }
+.ig-gradient-secondary-warning { background-image: linear-gradient(135deg, var(--ig-secondary), var(--ig-warning)); }
+/*
+ * L-04: cercanía perceptual deliberada (axis↔malum, ΔE ≈ 0.093 dark).
+ * Allowlistado en scripts/perceptual-allowlist.json. El gradient busca
+ * transición suave secondary→danger (escalado neutral→crítico); un ΔE
+ * alto rompería la lectura semántica del gradient bicolor.
+ */
+.ig-gradient-secondary-danger { background-image: linear-gradient(135deg, var(--ig-secondary), var(--ig-danger)); }
+.ig-gradient-success-warning { background-image: linear-gradient(135deg, var(--ig-success), var(--ig-warning)); }
+/*
+ * L-04: cercanía perceptual deliberada (rutilus↔malum, ΔE ≈ 0.094 light).
+ * Allowlistado en scripts/perceptual-allowlist.json. El gradient busca
+ * transición suave warning→danger (escalado de severidad); un ΔE alto
+ * rompería la lectura semántica del gradient bicolor.
+ */
+.ig-gradient-warning-danger { background-image: linear-gradient(135deg, var(--ig-warning), var(--ig-danger)); }
+
+
+/*
+═══════════════════════════════════════════════════════════════════════════════
+GRADIENTES COMPOSABLES (FROM/VIA/TO)
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Sistema para crear gradientes personalizados combinando clases.
@@ -2439,210 +2809,7 @@ Para lo más común hay degradados ya hechos: `ig-gradient-brand`, `ig-gradient-
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-45d. GRADIENTES PREDEFINIDOS (CLASES DIRECTAS)
-═══════════════════════════════════════════════════════════════════════════════
-
-QUÉ ES: Clases para aplicar los gradientes Igoded directamente como fondos o texto.
-A diferencia de 45c (from/via/to), estas son clases "todo en uno".
-
-GRADIENTES DE FONDO (6 semánticos):
-- ig-gradient-{color}: del color a transparente
-- ig-gradient-igoded: la firma Igoded, de tres colores
-
-DIRECCIONES (8 × 6 colores = 48):
-- ig-gradient-to-t-{color}: hacia arriba (↑)
-- ig-gradient-to-b-{color}: hacia abajo (↓)
-- ig-gradient-to-r-{color}: hacia derecha (→)
-- ig-gradient-to-l-{color}: hacia izquierda (←)
-- ig-gradient-to-tr-{color}: diagonal arriba-derecha (↗)
-- ig-gradient-to-tl-{color}: diagonal arriba-izquierda (↖)
-- ig-gradient-to-br-{color}: diagonal abajo-derecha (↘)
-- ig-gradient-to-bl-{color}: diagonal abajo-izquierda (↙)
-
-GRADIENTES RADIALES (6):
-- ig-gradient-radial-{color}: degradado circular desde centro
-
-GRADIENTES CÓNICOS (6):
-- ig-gradient-conic-{color}: degradado rotacional
-
-TEXTO CON GRADIENTE (7):
-- ig-text-gradient-brand, ig-text-gradient-secondary, etc.
-- ig-text-gradient-igoded: firma multicolor
-
-COMBINACIONES BICOLOR (9):
-- ig-gradient-brand-secondary, ig-gradient-brand-success, etc.
-
-EJEMPLOS:
-<div class="ig-gradient-igoded">Fondo con gradiente firma</div>
-<div class="ig-gradient-to-r-brand">Gradiente horizontal marca</div>
-<div class="ig-gradient-radial-success">Gradiente radial éxito</div>
-<h1 class="ig-text-gradient-brand">Texto con gradiente</h1>
-*/
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   GRADIENTES DE FONDO - 6 colores semánticos
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-/* Del color a transparente */
-.ig-gradient-brand { background-image: var(--ig-gradient-brand); }
-.ig-gradient-secondary { background-image: var(--ig-gradient-secondary); }
-.ig-gradient-success { background-image: var(--ig-gradient-success); }
-.ig-gradient-warning { background-image: var(--ig-gradient-warning); }
-.ig-gradient-danger { background-image: var(--ig-gradient-danger); }
-.ig-gradient-info { background-image: var(--ig-gradient-info); }
-
-/* Gradiente firma Igoded */
-.ig-gradient-igoded { background-image: var(--ig-gradient-igoded); }
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   GRADIENTES CON DIRECCIÓN - to-{dirección}-{color}
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-/* To Top (↑) */
-.ig-gradient-to-t-brand { background-image: linear-gradient(to top, var(--ig-vitreus-nox), var(--ig-vitreus-lux)); }
-.ig-gradient-to-t-secondary { background-image: linear-gradient(to top, var(--ig-axis-nox), var(--ig-axis-lux)); }
-.ig-gradient-to-t-success { background-image: linear-gradient(to top, var(--ig-laurus-nox), var(--ig-laurus-lux)); }
-.ig-gradient-to-t-warning { background-image: linear-gradient(to top, var(--ig-rutilus-nox), var(--ig-rutilus-lux)); }
-.ig-gradient-to-t-danger { background-image: linear-gradient(to top, var(--ig-malum-nox), var(--ig-malum-lux)); }
-.ig-gradient-to-t-info { background-image: linear-gradient(to top, var(--ig-kobalium-nox), var(--ig-kobalium-lux)); }
-
-/* To Bottom (↓) */
-.ig-gradient-to-b-brand { background-image: linear-gradient(to bottom, var(--ig-vitreus-lux), var(--ig-vitreus-nox)); }
-.ig-gradient-to-b-secondary { background-image: linear-gradient(to bottom, var(--ig-axis-lux), var(--ig-axis-nox)); }
-.ig-gradient-to-b-success { background-image: linear-gradient(to bottom, var(--ig-laurus-lux), var(--ig-laurus-nox)); }
-.ig-gradient-to-b-warning { background-image: linear-gradient(to bottom, var(--ig-rutilus-lux), var(--ig-rutilus-nox)); }
-.ig-gradient-to-b-danger { background-image: linear-gradient(to bottom, var(--ig-malum-lux), var(--ig-malum-nox)); }
-.ig-gradient-to-b-info { background-image: linear-gradient(to bottom, var(--ig-kobalium-lux), var(--ig-kobalium-nox)); }
-
-/* To Right (→) */
-.ig-gradient-to-r-brand { background-image: linear-gradient(to right, var(--ig-vitreus-nox), var(--ig-vitreus-lux)); }
-.ig-gradient-to-r-secondary { background-image: linear-gradient(to right, var(--ig-axis-nox), var(--ig-axis-lux)); }
-.ig-gradient-to-r-success { background-image: linear-gradient(to right, var(--ig-laurus-nox), var(--ig-laurus-lux)); }
-.ig-gradient-to-r-warning { background-image: linear-gradient(to right, var(--ig-rutilus-nox), var(--ig-rutilus-lux)); }
-.ig-gradient-to-r-danger { background-image: linear-gradient(to right, var(--ig-malum-nox), var(--ig-malum-lux)); }
-.ig-gradient-to-r-info { background-image: linear-gradient(to right, var(--ig-kobalium-nox), var(--ig-kobalium-lux)); }
-
-/* To Left (←) */
-.ig-gradient-to-l-brand { background-image: linear-gradient(to left, var(--ig-vitreus-nox), var(--ig-vitreus-lux)); }
-.ig-gradient-to-l-secondary { background-image: linear-gradient(to left, var(--ig-axis-nox), var(--ig-axis-lux)); }
-.ig-gradient-to-l-success { background-image: linear-gradient(to left, var(--ig-laurus-nox), var(--ig-laurus-lux)); }
-.ig-gradient-to-l-warning { background-image: linear-gradient(to left, var(--ig-rutilus-nox), var(--ig-rutilus-lux)); }
-.ig-gradient-to-l-danger { background-image: linear-gradient(to left, var(--ig-malum-nox), var(--ig-malum-lux)); }
-.ig-gradient-to-l-info { background-image: linear-gradient(to left, var(--ig-kobalium-nox), var(--ig-kobalium-lux)); }
-
-/* To Top Right (↗) */
-.ig-gradient-to-tr-brand { background-image: linear-gradient(to top right, var(--ig-vitreus-nox), var(--ig-vitreus-lux)); }
-.ig-gradient-to-tr-secondary { background-image: linear-gradient(to top right, var(--ig-axis-nox), var(--ig-axis-lux)); }
-.ig-gradient-to-tr-success { background-image: linear-gradient(to top right, var(--ig-laurus-nox), var(--ig-laurus-lux)); }
-.ig-gradient-to-tr-warning { background-image: linear-gradient(to top right, var(--ig-rutilus-nox), var(--ig-rutilus-lux)); }
-.ig-gradient-to-tr-danger { background-image: linear-gradient(to top right, var(--ig-malum-nox), var(--ig-malum-lux)); }
-.ig-gradient-to-tr-info { background-image: linear-gradient(to top right, var(--ig-kobalium-nox), var(--ig-kobalium-lux)); }
-
-/* To Top Left (↖) */
-.ig-gradient-to-tl-brand { background-image: linear-gradient(to top left, var(--ig-vitreus-nox), var(--ig-vitreus-lux)); }
-.ig-gradient-to-tl-secondary { background-image: linear-gradient(to top left, var(--ig-axis-nox), var(--ig-axis-lux)); }
-.ig-gradient-to-tl-success { background-image: linear-gradient(to top left, var(--ig-laurus-nox), var(--ig-laurus-lux)); }
-.ig-gradient-to-tl-warning { background-image: linear-gradient(to top left, var(--ig-rutilus-nox), var(--ig-rutilus-lux)); }
-.ig-gradient-to-tl-danger { background-image: linear-gradient(to top left, var(--ig-malum-nox), var(--ig-malum-lux)); }
-.ig-gradient-to-tl-info { background-image: linear-gradient(to top left, var(--ig-kobalium-nox), var(--ig-kobalium-lux)); }
-
-/* To Bottom Right (↘) */
-.ig-gradient-to-br-brand { background-image: linear-gradient(to bottom right, var(--ig-vitreus-lux), var(--ig-vitreus-nox)); }
-.ig-gradient-to-br-secondary { background-image: linear-gradient(to bottom right, var(--ig-axis-lux), var(--ig-axis-nox)); }
-.ig-gradient-to-br-success { background-image: linear-gradient(to bottom right, var(--ig-laurus-lux), var(--ig-laurus-nox)); }
-.ig-gradient-to-br-warning { background-image: linear-gradient(to bottom right, var(--ig-rutilus-lux), var(--ig-rutilus-nox)); }
-.ig-gradient-to-br-danger { background-image: linear-gradient(to bottom right, var(--ig-malum-lux), var(--ig-malum-nox)); }
-.ig-gradient-to-br-info { background-image: linear-gradient(to bottom right, var(--ig-kobalium-lux), var(--ig-kobalium-nox)); }
-
-/* To Bottom Left (↙) */
-.ig-gradient-to-bl-brand { background-image: linear-gradient(to bottom left, var(--ig-vitreus-lux), var(--ig-vitreus-nox)); }
-.ig-gradient-to-bl-secondary { background-image: linear-gradient(to bottom left, var(--ig-axis-lux), var(--ig-axis-nox)); }
-.ig-gradient-to-bl-success { background-image: linear-gradient(to bottom left, var(--ig-laurus-lux), var(--ig-laurus-nox)); }
-.ig-gradient-to-bl-warning { background-image: linear-gradient(to bottom left, var(--ig-rutilus-lux), var(--ig-rutilus-nox)); }
-.ig-gradient-to-bl-danger { background-image: linear-gradient(to bottom left, var(--ig-malum-lux), var(--ig-malum-nox)); }
-.ig-gradient-to-bl-info { background-image: linear-gradient(to bottom left, var(--ig-kobalium-lux), var(--ig-kobalium-nox)); }
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   GRADIENTES RADIALES - 6 colores
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-.ig-gradient-radial-brand { background-image: radial-gradient(circle, var(--ig-vitreus-lux), var(--ig-vitreus-nox)); }
-.ig-gradient-radial-secondary { background-image: radial-gradient(circle, var(--ig-axis-lux), var(--ig-axis-nox)); }
-.ig-gradient-radial-success { background-image: radial-gradient(circle, var(--ig-laurus-lux), var(--ig-laurus-nox)); }
-.ig-gradient-radial-warning { background-image: radial-gradient(circle, var(--ig-rutilus-lux), var(--ig-rutilus-nox)); }
-.ig-gradient-radial-danger { background-image: radial-gradient(circle, var(--ig-malum-lux), var(--ig-malum-nox)); }
-.ig-gradient-radial-info { background-image: radial-gradient(circle, var(--ig-kobalium-lux), var(--ig-kobalium-nox)); }
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   GRADIENTES CÓNICOS - 6 colores
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-.ig-gradient-conic-brand { background-image: conic-gradient(from 0deg, var(--ig-vitreus-lux), var(--ig-vitreus-nox), var(--ig-vitreus-lux)); }
-.ig-gradient-conic-secondary { background-image: conic-gradient(from 0deg, var(--ig-axis-lux), var(--ig-axis-nox), var(--ig-axis-lux)); }
-.ig-gradient-conic-success { background-image: conic-gradient(from 0deg, var(--ig-laurus-lux), var(--ig-laurus-nox), var(--ig-laurus-lux)); }
-.ig-gradient-conic-warning { background-image: conic-gradient(from 0deg, var(--ig-rutilus-lux), var(--ig-rutilus-nox), var(--ig-rutilus-lux)); }
-.ig-gradient-conic-danger { background-image: conic-gradient(from 0deg, var(--ig-malum-lux), var(--ig-malum-nox), var(--ig-malum-lux)); }
-.ig-gradient-conic-info { background-image: conic-gradient(from 0deg, var(--ig-kobalium-lux), var(--ig-kobalium-nox), var(--ig-kobalium-lux)); }
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   TEXTO CON GRADIENTE
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-.ig-text-gradient-brand,
-.ig-text-gradient-secondary,
-.ig-text-gradient-success,
-.ig-text-gradient-warning,
-.ig-text-gradient-danger,
-.ig-text-gradient-info,
-.ig-text-gradient-igoded,
-.ig-text-gradient-brand-secondary,
-.ig-text-gradient-brand-success {
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-/* El segundo color también se lee sobre la página, en los dos temas. */
-.ig-text-gradient-brand { background-image: linear-gradient(135deg, var(--ig-brand), color-mix(in oklab, var(--ig-brand), var(--ig-neutral-500))); }
-.ig-text-gradient-secondary { background-image: linear-gradient(135deg, var(--ig-secondary), color-mix(in oklab, var(--ig-secondary), var(--ig-neutral-500))); }
-.ig-text-gradient-success { background-image: linear-gradient(135deg, var(--ig-success), color-mix(in oklab, var(--ig-success), var(--ig-neutral-500))); }
-.ig-text-gradient-warning { background-image: linear-gradient(135deg, var(--ig-warning), color-mix(in oklab, var(--ig-warning), var(--ig-neutral-500))); }
-.ig-text-gradient-danger { background-image: linear-gradient(135deg, var(--ig-danger), color-mix(in oklab, var(--ig-danger), var(--ig-neutral-500))); }
-.ig-text-gradient-info { background-image: linear-gradient(135deg, var(--ig-info), color-mix(in oklab, var(--ig-info), var(--ig-neutral-500))); }
-.ig-text-gradient-igoded { background-image: var(--ig-gradient-igoded); }
-.ig-text-gradient-brand-secondary { background-image: linear-gradient(135deg, var(--ig-brand), var(--ig-secondary)); }
-.ig-text-gradient-brand-success { background-image: linear-gradient(135deg, var(--ig-brand), var(--ig-success)); }
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   GRADIENTES DE COMBINACIÓN - bicolores populares
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-.ig-gradient-brand-secondary { background-image: linear-gradient(135deg, var(--ig-brand), var(--ig-secondary)); }
-.ig-gradient-brand-success { background-image: linear-gradient(135deg, var(--ig-brand), var(--ig-success)); }
-.ig-gradient-brand-warning { background-image: linear-gradient(135deg, var(--ig-brand), var(--ig-warning)); }
-.ig-gradient-brand-danger { background-image: linear-gradient(135deg, var(--ig-brand), var(--ig-danger)); }
-.ig-gradient-secondary-success { background-image: linear-gradient(135deg, var(--ig-secondary), var(--ig-success)); }
-.ig-gradient-secondary-warning { background-image: linear-gradient(135deg, var(--ig-secondary), var(--ig-warning)); }
-/*
- * L-04: cercanía perceptual deliberada (axis↔malum, ΔE ≈ 0.093 dark).
- * Allowlistado en scripts/perceptual-allowlist.json. El gradient busca
- * transición suave secondary→danger (escalado neutral→crítico); un ΔE
- * alto rompería la lectura semántica del gradient bicolor.
- */
-.ig-gradient-secondary-danger { background-image: linear-gradient(135deg, var(--ig-secondary), var(--ig-danger)); }
-.ig-gradient-success-warning { background-image: linear-gradient(135deg, var(--ig-success), var(--ig-warning)); }
-/*
- * L-04: cercanía perceptual deliberada (rutilus↔malum, ΔE ≈ 0.094 light).
- * Allowlistado en scripts/perceptual-allowlist.json. El gradient busca
- * transición suave warning→danger (escalado de severidad); un ΔE alto
- * rompería la lectura semántica del gradient bicolor.
- */
-.ig-gradient-warning-danger { background-image: linear-gradient(135deg, var(--ig-warning), var(--ig-danger)); }
-
-
-/*
-═══════════════════════════════════════════════════════════════════════════════
-46. BORDES (CLASES)
+BORDES
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para añadir bordes a elementos.
@@ -2652,6 +2819,7 @@ ANCHO DE BORDE:
 - ig-border: borde de 1px (el más común)
 - ig-border-2, ig-border-4, ig-border-8: bordes más gruesos
 - ig-border-t/r/b/l: borde solo en un lado
+- ig-border-s, ig-border-e: solo donde empieza o donde acaba el texto
 - ig-border-x, ig-border-y: bordes horizontal/vertical
 
 COLORES DE BORDE:
@@ -2673,41 +2841,55 @@ CÓMO USAR:
 <div class="ig-border-t-2 ig-border-dashed ig-border-brand">Solo arriba, a rayas</div>
 */
 
-/* Ancho de borde (todos los lados) */
-.ig-border-0 { border-width: 0; }
+/* Los cuatro lados */
 .ig-border { border-width: 1px; border-style: var(--ig-border-style, solid); }
 .ig-border-2 { border-width: 2px; border-style: var(--ig-border-style, solid); }
 .ig-border-4 { border-width: 4px; border-style: var(--ig-border-style, solid); }
 .ig-border-8 { border-width: 8px; border-style: var(--ig-border-style, solid); }
+.ig-border-0 { border-width: 0; }
 
-/* Borde en lados específicos */
-.ig-border-t-0 { border-top-width: 0; }
+/* Su trazo */
+.ig-border-solid { --ig-border-style: solid; border-style: solid; }
+.ig-border-dashed { --ig-border-style: dashed; border-style: dashed; }
+.ig-border-dotted { --ig-border-style: dotted; border-style: dotted; }
+.ig-border-double { --ig-border-style: double; border-style: double; }
+.ig-border-none { border-style: none; }
+
+/* Dos lados */
+.ig-border-x { border-left-width: 1px; border-right-width: 1px; border-left-style: var(--ig-border-style, solid); border-right-style: var(--ig-border-style, solid); }
+.ig-border-x-2 { border-left-width: 2px; border-right-width: 2px; border-left-style: var(--ig-border-style, solid); border-right-style: var(--ig-border-style, solid); }
+.ig-border-x-0 { border-left-width: 0; border-right-width: 0; }
+.ig-border-y { border-top-width: 1px; border-bottom-width: 1px; border-top-style: var(--ig-border-style, solid); border-bottom-style: var(--ig-border-style, solid); }
+.ig-border-y-2 { border-top-width: 2px; border-bottom-width: 2px; border-top-style: var(--ig-border-style, solid); border-bottom-style: var(--ig-border-style, solid); }
+.ig-border-y-0 { border-top-width: 0; border-bottom-width: 0; }
+
+/* Uno */
 .ig-border-t { border-top-width: 1px; border-top-style: var(--ig-border-style, solid); }
 .ig-border-t-2 { border-top-width: 2px; border-top-style: var(--ig-border-style, solid); }
 .ig-border-t-4 { border-top-width: 4px; border-top-style: var(--ig-border-style, solid); }
-
-.ig-border-r-0 { border-right-width: 0; }
 .ig-border-r { border-right-width: 1px; border-right-style: var(--ig-border-style, solid); }
 .ig-border-r-2 { border-right-width: 2px; border-right-style: var(--ig-border-style, solid); }
 .ig-border-r-4 { border-right-width: 4px; border-right-style: var(--ig-border-style, solid); }
-
-.ig-border-b-0 { border-bottom-width: 0; }
 .ig-border-b { border-bottom-width: 1px; border-bottom-style: var(--ig-border-style, solid); }
 .ig-border-b-2 { border-bottom-width: 2px; border-bottom-style: var(--ig-border-style, solid); }
 .ig-border-b-4 { border-bottom-width: 4px; border-bottom-style: var(--ig-border-style, solid); }
-
-.ig-border-l-0 { border-left-width: 0; }
 .ig-border-l { border-left-width: 1px; border-left-style: var(--ig-border-style, solid); }
 .ig-border-l-2 { border-left-width: 2px; border-left-style: var(--ig-border-style, solid); }
 .ig-border-l-4 { border-left-width: 4px; border-left-style: var(--ig-border-style, solid); }
 
-.ig-border-x-0 { border-left-width: 0; border-right-width: 0; }
-.ig-border-x { border-left-width: 1px; border-right-width: 1px; border-left-style: var(--ig-border-style, solid); border-right-style: var(--ig-border-style, solid); }
-.ig-border-x-2 { border-left-width: 2px; border-right-width: 2px; border-left-style: var(--ig-border-style, solid); border-right-style: var(--ig-border-style, solid); }
+/* El lado en el que empieza o acaba el texto */
+.ig-border-s { border-inline-start-width: 1px; border-inline-start-style: var(--ig-border-style, solid); }
+.ig-border-s-2 { border-inline-start-width: 2px; border-inline-start-style: var(--ig-border-style, solid); }
+.ig-border-e { border-inline-end-width: 1px; border-inline-end-style: var(--ig-border-style, solid); }
+.ig-border-e-2 { border-inline-end-width: 2px; border-inline-end-style: var(--ig-border-style, solid); }
 
-.ig-border-y-0 { border-top-width: 0; border-bottom-width: 0; }
-.ig-border-y { border-top-width: 1px; border-bottom-width: 1px; border-top-style: var(--ig-border-style, solid); border-bottom-style: var(--ig-border-style, solid); }
-.ig-border-y-2 { border-top-width: 2px; border-bottom-width: 2px; border-top-style: var(--ig-border-style, solid); border-bottom-style: var(--ig-border-style, solid); }
+/* Quitar el de un lado */
+.ig-border-t-0 { border-top-width: 0; }
+.ig-border-r-0 { border-right-width: 0; }
+.ig-border-b-0 { border-bottom-width: 0; }
+.ig-border-l-0 { border-left-width: 0; }
+.ig-border-s-0 { border-inline-start-width: 0; }
+.ig-border-e-0 { border-inline-end-width: 0; }
 
 /* Color de borde */
 .ig-border-subtle { border-color: var(--ig-border-subtle); }
@@ -2726,13 +2908,6 @@ CÓMO USAR:
 .ig-border-white { border-color: #ffffff; }
 .ig-border-black { border-color: #000000; }
 
-/* Estilo de borde */
-.ig-border-solid { --ig-border-style: solid; border-style: solid; }
-.ig-border-dashed { --ig-border-style: dashed; border-style: dashed; }
-.ig-border-dotted { --ig-border-style: dotted; border-style: dotted; }
-.ig-border-double { --ig-border-style: double; border-style: double; }
-.ig-border-none { border-style: none; }
-
 /* En lo que no tiene borde propio, los lados que no nombra ninguna clase quedan a cero. */
 :where(.ig-border-s), :where(.ig-border-e), :where(.ig-border-s-2), :where(.ig-border-e-2),
 :where(.ig-border-t), :where(.ig-border-t-2), :where(.ig-border-t-4), :where(.ig-border-r),
@@ -2747,7 +2922,7 @@ CÓMO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-47. BORDER RADIUS (CLASES)
+BORDER RADIUS
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para redondear esquinas de elementos.
@@ -2768,7 +2943,8 @@ ESQUINAS INDIVIDUALES:
 - ig-rounded-r-*: derecha arriba y abajo
 - ig-rounded-b-*: abajo izquierda y derecha
 - ig-rounded-l-*: izquierda arriba y abajo
-- ig-rounded-tl-*, ig-rounded-tr-*, ig-rounded-bl-*, ig-rounded-br-*: individual
+- ig-rounded-s, ig-rounded-e: donde empieza o donde acaba el texto
+- ig-rounded-ss, ig-rounded-se, ig-rounded-es, ig-rounded-ee: una sola
 
 CÓMO USAR:
 <button class="ig-rounded-md">Botón redondeado</button>
@@ -2827,10 +3003,20 @@ CÓMO USAR:
 .ig-rounded-r-2xl { border-top-right-radius: var(--ig-rounded-2xl); border-bottom-right-radius: var(--ig-rounded-2xl); }
 .ig-rounded-r-full { border-top-right-radius: var(--ig-rounded-full); border-bottom-right-radius: var(--ig-rounded-full); }
 
+/* Radius del lado en el que empieza o acaba el texto */
+.ig-rounded-s { border-start-start-radius: var(--ig-rounded); border-end-start-radius: var(--ig-rounded); }
+.ig-rounded-e { border-start-end-radius: var(--ig-rounded); border-end-end-radius: var(--ig-rounded); }
+
+/* Una sola esquina: arriba (`s`) o abajo (`e`), donde empieza (`s`) o acaba (`e`) el texto */
+.ig-rounded-ss { border-start-start-radius: var(--ig-rounded); }
+.ig-rounded-se { border-start-end-radius: var(--ig-rounded); }
+.ig-rounded-es { border-end-start-radius: var(--ig-rounded); }
+.ig-rounded-ee { border-end-end-radius: var(--ig-rounded); }
+
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-48. SOMBRAS (CLASES)
+SOMBRAS
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para aplicar sombras a elementos.
@@ -2959,7 +3145,7 @@ NOTA: A diferencia de box-shadow, text-shadow no soporta spread ni inset.
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-49. GLOWS (CLASES)
+GLOWS
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para aplicar resplandores/efectos de luz a elementos.
@@ -3050,112 +3236,10 @@ CUÁNDO USAR: Con moderación. Los glows cansan la vista si hay muchos.
   50% { box-shadow: 0 0 30px color-mix(in srgb, var(--ig-info) 60%, transparent); }
 }
 
-/*
-═══════════════════════════════════════════════════════════════════════════════
-50. GLASSMORPHISM (CLASES)
-═══════════════════════════════════════════════════════════════════════════════
-
-QUÉ ES: Clases para aplicar efecto "cristal esmerilado" (blur + transparencia).
-
-CLASES BÁSICAS:
-- ig-glass: glass neutro (el más usado)
-
-VARIANTES DE COLOR (6):
-- ig-glass-brand: con tinte vitreus
-- ig-glass-secondary: con tinte axis
-- ig-glass-success: con tinte laurus
-- ig-glass-warning: con tinte rutilus
-- ig-glass-danger: con tinte malum
-- ig-glass-info: con tinte kobalium
-
-VARIANTES DE INTENSIDAD (3):
-- ig-glass-light: blur sutil (4px), fondo 60%
-- ig-glass-medium: blur medio (12px), fondo 40%
-- ig-glass-heavy: blur intenso (20px), fondo 20%
-
-CÓMO USAR:
-<div class="ig-glass">Contenido con fondo glass</div>
-<div class="ig-glass-brand ig-glass-heavy">Glass intenso con tinte marca</div>
-
-CUÁNDO USAR:
-- Modales y overlays sobre imágenes o contenido visual
-- Headers fijos con contenido debajo
-- Sidebars flotantes
-- Funciona mejor cuando hay algo interesante detrás (imagen, gradiente)
-*/
-
-.ig-glass-light { --ig-glass-fill: color-mix(in srgb, var(--ig-fundus) 60%, transparent); --ig-glass-radius: 4px; }
-.ig-glass-medium { --ig-glass-fill: color-mix(in srgb, var(--ig-fundus) 40%, transparent); --ig-glass-radius: 12px; }
-.ig-glass-heavy { --ig-glass-fill: color-mix(in srgb, var(--ig-fundus) 20%, transparent); --ig-glass-radius: 20px; }
-.ig-glass-brand { --ig-glass-tint: var(--ig-brand); }
-.ig-glass-secondary { --ig-glass-tint: var(--ig-secondary); }
-.ig-glass-success { --ig-glass-tint: var(--ig-success); }
-.ig-glass-warning { --ig-glass-tint: var(--ig-warning); }
-.ig-glass-danger { --ig-glass-tint: var(--ig-danger); }
-.ig-glass-info { --ig-glass-tint: var(--ig-info); }
-
-.ig-glass, .ig-glass-brand, .ig-glass-secondary, .ig-glass-success, .ig-glass-warning,
-.ig-glass-danger, .ig-glass-info, .ig-glass-light, .ig-glass-medium, .ig-glass-heavy {
-  --ig-backdrop-blur: blur(var(--ig-glass-radius, var(--ig-glass-blur)));
-  background-color: var(--ig-glass-fill, var(--ig-glass-bg));
-  border: 1px solid var(--ig-glass-border);
-}
-
-/* Con color */
-.ig-glass-brand, .ig-glass-secondary, .ig-glass-success, .ig-glass-warning, .ig-glass-danger,
-.ig-glass-info {
-  background-color: color-mix(in srgb, var(--ig-glass-tint) 15%, var(--ig-glass-fill, var(--ig-glass-bg)));
-  border-color: color-mix(in srgb, var(--ig-glass-tint) 20%, var(--ig-glass-border));
-}
-
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-51. NEUMORPHISM (CLASES)
-═══════════════════════════════════════════════════════════════════════════════
-
-QUÉ ES: Clases para el efecto neumórfico (elementos que parecen "extruidos").
-
-CLASES BASE:
-- ig-neuo: aplica el fondo neumórfico neutro
-- ig-neuo-flat: sin efecto (al mismo nivel)
-- ig-neuo-raised: elemento que sobresale
-- ig-neuo-pressed: elemento hundido (para :active)
-
-VARIANTES DE COLOR (6):
-- ig-neuo-brand: fondo con tinte vitreus
-- ig-neuo-secondary: fondo con tinte axis
-- ig-neuo-success: fondo con tinte laurus
-- ig-neuo-warning: fondo con tinte rutilus
-- ig-neuo-danger: fondo con tinte malum
-- ig-neuo-info: fondo con tinte kobalium
-
-CÓMO USAR:
-<div class="ig-neuo ig-neuo-raised">Card neumórfica</div>
-<button class="ig-neuo ig-neuo-brand ig-neuo-raised">Botón neumórfico marca</button>
-<button class="ig-neuo ig-neuo-pressed">Presionado</button>
-
-OJO: El elemento debe tener el mismo color de fondo que su padre.
-El efecto funciona porque las sombras simulan luz y profundidad
-sobre un fondo uniforme.
-*/
-
-.ig-neuo { background-color: var(--ig-neuo-bg); }
-.ig-neuo-brand { background-color: color-mix(in srgb, var(--ig-brand) 8%, var(--ig-neuo-bg)); }
-.ig-neuo-secondary { background-color: color-mix(in srgb, var(--ig-secondary) 8%, var(--ig-neuo-bg)); }
-.ig-neuo-success { background-color: color-mix(in srgb, var(--ig-success) 8%, var(--ig-neuo-bg)); }
-.ig-neuo-warning { background-color: color-mix(in srgb, var(--ig-warning) 8%, var(--ig-neuo-bg)); }
-.ig-neuo-danger { background-color: color-mix(in srgb, var(--ig-danger) 8%, var(--ig-neuo-bg)); }
-.ig-neuo-info { background-color: color-mix(in srgb, var(--ig-info) 8%, var(--ig-neuo-bg)); }
-
-.ig-neuo-flat { --ig-box-shadow: 0 0 #0000; }
-.ig-neuo-raised { --ig-box-shadow: var(--ig-neuo-raised); }
-.ig-neuo-pressed { --ig-box-shadow: var(--ig-neuo-pressed); }
-
-
-/*
-═══════════════════════════════════════════════════════════════════════════════
-52. OPACITY
+OPACITY
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para controlar la opacidad (transparencia) de elementos.
@@ -3195,7 +3279,7 @@ CUÁNDO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-53. POSITION
+POSITION
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para controlar el posicionamiento de elementos.
@@ -3255,6 +3339,8 @@ CUÁNDO USAR:
 .ig-inset-x-6 { left: var(--ig-space-6); right: var(--ig-space-6); }
 .ig-inset-x-8 { left: var(--ig-space-8); right: var(--ig-space-8); }
 .ig-inset-x-auto { left: auto; right: auto; }
+.ig-inset-inline-0 { inset-inline: 0; }
+.ig-inset-inline-auto { inset-inline: auto; }
 
 /* Inset Y (top + bottom) */
 .ig-inset-y-0 { top: 0; bottom: 0; }
@@ -3266,6 +3352,8 @@ CUÁNDO USAR:
 .ig-inset-y-6 { top: var(--ig-space-6); bottom: var(--ig-space-6); }
 .ig-inset-y-8 { top: var(--ig-space-8); bottom: var(--ig-space-8); }
 .ig-inset-y-auto { top: auto; bottom: auto; }
+.ig-inset-block-0 { inset-block: 0; }
+.ig-inset-block-auto { inset-block: auto; }
 
 /* Top */
 .ig-top-0 { top: 0; }
@@ -3372,10 +3460,16 @@ CUÁNDO USAR:
 .ig--left-1 { left: calc(var(--ig-space-unit) * -1); }
 .ig--left-2 { left: calc(var(--ig-space-unit) * -2); }
 
+/* Donde empieza y donde acaba el texto */
+.ig-start-0 { inset-inline-start: 0; }
+.ig-start-auto { inset-inline-start: auto; }
+.ig-end-0 { inset-inline-end: 0; }
+.ig-end-auto { inset-inline-end: auto; }
+
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-54b. SAFE AREA INSETS (NOTCH Y BARRAS DE NAVEGACIÓN)
+SAFE AREA INSETS (NOTCH Y BARRAS DE NAVEGACIÓN)
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Espaciado que respeta el "notch" de iPhone y las barras de navegación
@@ -3394,6 +3488,11 @@ CLASES DISPONIBLES:
 - ig-pr-safe: padding-right con safe area (landscape)
 - ig-p-safe: padding en los 4 lados
 - ig-m*-safe: margin equivalentes
+- ig-pt-safe-4, ig-pt-safe-6, ig-pb-safe-4, ig-pb-safe-6: además, ese espacio
+- ig-top-safe, ig-right-safe, ig-bottom-safe, ig-left-safe: para `fixed` y `absolute`
+- ig-h-screen-safe, ig-min-h-screen-safe: el alto de la pantalla sin esas zonas
+
+Las de padding y margin están con el resto de `ig-p-*` e `ig-m-*`, por el orden.
 
 IMPORTANTE: Requiere esta meta tag en tu HTML:
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -3417,46 +3516,6 @@ CUÁNDO USAR:
 - Cualquier elemento que toque los bordes de la pantalla
 */
 
-/* Padding con safe area */
-.ig-pt-safe { padding-top: env(safe-area-inset-top, 0); }
-.ig-pb-safe { padding-bottom: env(safe-area-inset-bottom, 0); }
-.ig-pl-safe { padding-left: env(safe-area-inset-left, 0); }
-.ig-pr-safe { padding-right: env(safe-area-inset-right, 0); }
-.ig-px-safe {
-  padding-left: env(safe-area-inset-left, 0);
-  padding-right: env(safe-area-inset-right, 0);
-}
-.ig-py-safe {
-  padding-top: env(safe-area-inset-top, 0);
-  padding-bottom: env(safe-area-inset-bottom, 0);
-}
-.ig-p-safe {
-  padding-top: env(safe-area-inset-top, 0);
-  padding-right: env(safe-area-inset-right, 0);
-  padding-bottom: env(safe-area-inset-bottom, 0);
-  padding-left: env(safe-area-inset-left, 0);
-}
-
-/* Margin con safe area */
-.ig-mt-safe { margin-top: env(safe-area-inset-top, 0); }
-.ig-mb-safe { margin-bottom: env(safe-area-inset-bottom, 0); }
-.ig-ml-safe { margin-left: env(safe-area-inset-left, 0); }
-.ig-mr-safe { margin-right: env(safe-area-inset-right, 0); }
-.ig-mx-safe {
-  margin-left: env(safe-area-inset-left, 0);
-  margin-right: env(safe-area-inset-right, 0);
-}
-.ig-my-safe {
-  margin-top: env(safe-area-inset-top, 0);
-  margin-bottom: env(safe-area-inset-bottom, 0);
-}
-
-/* Safe area + valor adicional (para headers con padding propio) */
-.ig-pt-safe-4 { padding-top: calc(env(safe-area-inset-top, 0) + var(--ig-space-4)); }
-.ig-pb-safe-4 { padding-bottom: calc(env(safe-area-inset-bottom, 0) + var(--ig-space-4)); }
-.ig-pt-safe-6 { padding-top: calc(env(safe-area-inset-top, 0) + var(--ig-space-6)); }
-.ig-pb-safe-6 { padding-bottom: calc(env(safe-area-inset-bottom, 0) + var(--ig-space-6)); }
-
 /* Inset con safe area (para position absolute/fixed) */
 .ig-top-safe { top: env(safe-area-inset-top, 0); }
 .ig-bottom-safe { bottom: env(safe-area-inset-bottom, 0); }
@@ -3474,7 +3533,7 @@ CUÁNDO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-54. Z-INDEX (CLASES)
+Z-INDEX
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para controlar qué elemento queda "encima" de cuál.
@@ -3519,7 +3578,7 @@ CÓMO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-55. OVERFLOW
+OVERFLOW
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para controlar qué pasa cuando el contenido es más grande que el contenedor.
@@ -3569,7 +3628,7 @@ CUÁNDO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-56b. SCROLL SNAP
+SCROLL SNAP
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para crear carruseles y sliders nativos con CSS puro.
@@ -3628,7 +3687,7 @@ CÓMO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-55c. ISOLATION Y RESIZE
+ISOLATION Y RESIZE
 ═══════════════════════════════════════════════════════════════════════════════
 
 NOTA: Esta sección es independiente de Overflow (55).
@@ -3664,7 +3723,7 @@ CÓMO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-56. VISIBILITY
+VISIBILITY
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para mostrar/ocultar elementos de diferentes maneras.
@@ -3687,7 +3746,7 @@ CUÁNDO USAR CADA UNA:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-57b. CONTENT-VISIBILITY (RENDIMIENTO)
+CONTENT-VISIBILITY (RENDIMIENTO)
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Permite al navegador saltarse el renderizado de contenido fuera de pantalla.
@@ -3729,7 +3788,7 @@ CÓMO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-57. TRANSICIONES (CLASES)
+TRANSICIONES
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para animar cambios de propiedades CSS.
@@ -3826,7 +3885,7 @@ CÓMO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-58b. WILL-CHANGE (RENDIMIENTO GPU)
+WILL-CHANGE (RENDIMIENTO GPU)
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Avisa al navegador qué propiedades vas a animar.
@@ -3867,7 +3926,7 @@ CÓMO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-58. TRANSFORMS
+TRANSFORMS
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para transformar elementos (escalar, rotar, mover, etc).
@@ -4016,7 +4075,7 @@ CUÁNDO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-59b. TRANSFORMS 3D (PERSPECTIVE, FLIP CARDS)
+TRANSFORMS 3D (PERSPECTIVE, FLIP CARDS)
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Utilidades para efectos 3D como flip cards, rotaciones en profundidad.
@@ -4132,7 +4191,7 @@ NOTA: Para animaciones suaves, combina con ig-transition y ig-will-change-transf
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-59. CURSOR
+CURSOR
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para cambiar el cursor del ratón al pasar sobre un elemento.
@@ -4201,7 +4260,7 @@ CUÁNDO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-60. POINTER EVENTS
+POINTER EVENTS
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para controlar si un elemento responde a eventos de ratón/touch.
@@ -4228,7 +4287,7 @@ CUÁNDO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-61b. TOUCH ACTION
+TOUCH ACTION
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para controlar gestos táctiles en móviles.
@@ -4251,8 +4310,6 @@ CUÁNDO USAR:
 - touch-manipulation: botones y links (mejora responsividad)
 */
 
-.ig-touch-auto { touch-action: auto; }
-.ig-touch-none { touch-action: none; }
 .ig-touch-pan-x { --ig-touch-x: pan-x; }
 .ig-touch-pan-y { --ig-touch-y: pan-y; }
 .ig-touch-pan-left { --ig-touch-x: pan-left; }
@@ -4264,12 +4321,16 @@ CUÁNDO USAR:
 .ig-touch-pan-down, .ig-touch-pinch-zoom {
   touch-action: var(--ig-touch-x,) var(--ig-touch-y,) var(--ig-touch-zoom,);
 }
+
+/* Estas lo deciden todo: van detrás y ganan. */
+.ig-touch-auto { touch-action: auto; }
+.ig-touch-none { touch-action: none; }
 .ig-touch-manipulation { touch-action: manipulation; }
 
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-61. USER SELECT
+USER SELECT
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para controlar si el usuario puede seleccionar texto.
@@ -4296,7 +4357,7 @@ CUÁNDO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-61c. CARET-COLOR (COLOR DEL CURSOR DE TEXTO)
+CARET-COLOR (COLOR DEL CURSOR DE TEXTO)
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: El color del cursor parpadeante en inputs y textareas.
@@ -4331,7 +4392,7 @@ CÓMO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-61d. ACCENT-COLOR (COLOR DE CONTROLES NATIVOS)
+ACCENT-COLOR (COLOR DE CONTROLES NATIVOS)
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: El color de los controles nativos del navegador:
@@ -4371,7 +4432,7 @@ En navegadores antiguos, simplemente se ignora y usa el color por defecto.
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-62. OBJECT FIT
+OBJECT FIT
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para controlar cómo una imagen/video se ajusta a su contenedor.
@@ -4416,7 +4477,7 @@ CUÁNDO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-63b. IMAGE-RENDERING Y TEXT-RENDERING
+IMAGE-RENDERING Y TEXT-RENDERING
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Controla cómo se renderizan imágenes y texto al escalar.
@@ -4473,7 +4534,7 @@ CUÁNDO USAR text-rendering:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-62c. FILL Y STROKE (COLORES SVG)
+FILL Y STROKE (COLORES SVG)
 ═══════════════════════════════════════════════════════════════════════════════
 
 NOTA: Esta sección es independiente de Object Fit (62).
@@ -4548,7 +4609,7 @@ Para iconos como imagen, usa filter o mask-image.
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-63. ASPECT RATIO (CLASES)
+ASPECT RATIO
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para mantener una proporción de aspecto fija.
@@ -4583,7 +4644,7 @@ CUÁNDO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-64. ANIMACIONES (CLASES)
+ANIMACIONES
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para aplicar animaciones predefinidas a elementos.
@@ -4633,66 +4694,7 @@ CÓMO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-65. CONTENEDORES
-═══════════════════════════════════════════════════════════════════════════════
-
-QUÉ ES: Clases para crear contenedores de contenido con ancho máximo.
-
-CLASES:
-- ig-container: contenedor básico con padding horizontal y centrado
-- ig-container-{size}: contenedores con anchos máximos específicos
-
-CÓMO USAR:
-<div class="ig-container">
-  Contenido centrado con ancho máximo responsive
-</div>
-
-<div class="ig-container-prose">
-  Texto con ancho óptimo para lectura
-</div>
-*/
-
-.ig-container {
-  width: 100%;
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: var(--ig-space-4);
-  padding-right: var(--ig-space-4);
-}
-
-@media (min-width: 640px) {
-  .ig-container { max-width: 640px; }
-}
-
-@media (min-width: 768px) {
-  .ig-container { max-width: 768px; }
-}
-
-@media (min-width: 1024px) {
-  .ig-container { max-width: 1024px; }
-}
-
-@media (min-width: 1280px) {
-  .ig-container { max-width: 1280px; }
-}
-
-@media (min-width: 1536px) {
-  .ig-container { max-width: 1536px; }
-}
-
-.ig-container-prose {
-  width: 100%;
-  max-width: var(--ig-container-prose);
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: var(--ig-space-4);
-  padding-right: var(--ig-space-4);
-}
-
-
-/*
-═══════════════════════════════════════════════════════════════════════════════
-66. FILTROS (CLASES)
+FILTROS
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para aplicar filtros visuales a elementos (como filtros de Instagram).
@@ -4908,7 +4910,7 @@ CÓMO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-67. BLEND MODES (CLASES)
+BLEND MODES
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para controlar cómo un elemento se mezcla con lo de detrás.
@@ -4970,7 +4972,7 @@ CÓMO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-68. CLIP-PATH (CLASES)
+CLIP-PATH
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para recortar elementos con formas.
@@ -5018,7 +5020,7 @@ CÓMO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-68b. MASK UTILITIES
+MASK UTILITIES
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Máscaras CSS para efectos de desvanecimiento, formas y recortes con
@@ -5030,85 +5032,11 @@ DIFERENCIA CON CLIP-PATH:
 - mask: gradientes de transparencia (0% a 100% opacidad)
 
 SOPORTE: Chrome 120+, Firefox 53+, Safari 15.4+ (con -webkit-)
-
-═══════════════════════════════════════════════════════════════════════════════
-PARTE 1: GRADIENTES DE DESVANECIMIENTO
-═══════════════════════════════════════════════════════════════════════════════
-
-CÓMO USAR:
-<!-- Lista que se desvanece al final (indica que hay más contenido) -->
-<div class="ig-mask-fade-bottom ig-h-64 ig-overflow-hidden">
-  <ul>...muchos items...</ul>
-</div>
-
-<!-- Carrusel horizontal que se desvanece en los bordes -->
-<div class="ig-mask-fade-x ig-overflow-x-auto">
-  <div class="ig-flex ig-gap-4">...cards...</div>
-</div>
 */
-
-/* Fade hacia abajo (contenido se desvanece en la parte inferior) */
-.ig-mask-fade-bottom {
-  -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
-  mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
-}
-
-/* Fade hacia arriba */
-.ig-mask-fade-top {
-  -webkit-mask-image: linear-gradient(to top, black 60%, transparent 100%);
-  mask-image: linear-gradient(to top, black 60%, transparent 100%);
-}
-
-/* Fade hacia la derecha */
-.ig-mask-fade-right {
-  -webkit-mask-image: linear-gradient(to right, black 60%, transparent 100%);
-  mask-image: linear-gradient(to right, black 60%, transparent 100%);
-}
-
-/* Fade hacia la izquierda */
-.ig-mask-fade-left {
-  -webkit-mask-image: linear-gradient(to left, black 60%, transparent 100%);
-  mask-image: linear-gradient(to left, black 60%, transparent 100%);
-}
-
-/* Fade en ambos lados horizontales (para carruseles) */
-.ig-mask-fade-x {
-  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
-  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
-}
-
-/* Fade en ambos lados verticales */
-.ig-mask-fade-y {
-  -webkit-mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
-}
-
-/* Fade en todos los bordes */
-.ig-mask-fade-edges {
-  -webkit-mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent),
-                      linear-gradient(to right, transparent, black 10%, black 90%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent),
-              linear-gradient(to right, transparent, black 10%, black 90%, transparent);
-  mask-composite: intersect;
-}
-
-/* Viñeta radial (oscurece bordes, claro en centro) */
-.ig-mask-radial {
-  -webkit-mask-image: radial-gradient(ellipse at center, black 50%, transparent 100%);
-  mask-image: radial-gradient(ellipse at center, black 50%, transparent 100%);
-}
-
-/* Spotlight (centro muy visible, bordes muy desvanecidos) */
-.ig-mask-spotlight {
-  -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
-  mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
-}
-
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-PARTE 2: FORMAS GEOMÉTRICAS
+PARTE 1: FORMAS GEOMÉTRICAS
 ═══════════════════════════════════════════════════════════════════════════════
 
 DIFERENCIA CON CLIP-PATH:
@@ -5192,6 +5120,80 @@ CÓMO USAR:
   mask-position: center;
 }
 
+/*
+═══════════════════════════════════════════════════════════════════════════════
+PARTE 2: GRADIENTES DE DESVANECIMIENTO
+═══════════════════════════════════════════════════════════════════════════════
+
+CÓMO USAR:
+<!-- Lista que se desvanece al final (indica que hay más contenido) -->
+<div class="ig-mask-fade-bottom ig-h-64 ig-overflow-hidden">
+  <ul>...muchos items...</ul>
+</div>
+
+<!-- Carrusel horizontal que se desvanece en los bordes -->
+<div class="ig-mask-fade-x ig-overflow-x-auto">
+  <div class="ig-flex ig-gap-4">...cards...</div>
+</div>
+*/
+
+/* Fade en todos los bordes */
+.ig-mask-fade-edges {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent),
+                      linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent),
+              linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  mask-composite: intersect;
+}
+
+/* Fade hacia abajo (contenido se desvanece en la parte inferior) */
+.ig-mask-fade-bottom {
+  -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+}
+
+/* Fade hacia arriba */
+.ig-mask-fade-top {
+  -webkit-mask-image: linear-gradient(to top, black 60%, transparent 100%);
+  mask-image: linear-gradient(to top, black 60%, transparent 100%);
+}
+
+/* Fade hacia la derecha */
+.ig-mask-fade-right {
+  -webkit-mask-image: linear-gradient(to right, black 60%, transparent 100%);
+  mask-image: linear-gradient(to right, black 60%, transparent 100%);
+}
+
+/* Fade hacia la izquierda */
+.ig-mask-fade-left {
+  -webkit-mask-image: linear-gradient(to left, black 60%, transparent 100%);
+  mask-image: linear-gradient(to left, black 60%, transparent 100%);
+}
+
+/* Fade en ambos lados horizontales (para carruseles) */
+.ig-mask-fade-x {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+
+/* Fade en ambos lados verticales */
+.ig-mask-fade-y {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+}
+
+/* Viñeta radial (oscurece bordes, claro en centro) */
+.ig-mask-radial {
+  -webkit-mask-image: radial-gradient(ellipse at center, black 50%, transparent 100%);
+  mask-image: radial-gradient(ellipse at center, black 50%, transparent 100%);
+}
+
+/* Spotlight (centro muy visible, bordes muy desvanecidos) */
+.ig-mask-spotlight {
+  -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
+}
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
@@ -5234,49 +5236,7 @@ Para headers, footers y elementos que se integran con el contenido.
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-PARTE 4: MÁSCARAS CON FORMAS
-═══════════════════════════════════════════════════════════════════════════════
-
-Formas decorativas para aplicar como máscaras a elementos.
-Cada forma tiene un propósito visual diferente.
-
-VITREUS (Teal/Marca) - Identidad, marca principal
-Forma: Hexágono - modernidad, tecnología, conexión
-
-AXIS (Indigo/Interacción) - Enlaces, interacción
-Forma: Portal/Arco - entrada, transición, invitación
-
-LAURUS (Verde/Success) - Éxito, confirmación
-Forma: Escudo/Check - victoria, protección, logro
-
-RUTILUS (Copper/Warning) - Advertencia, precaución
-Forma: Triángulo - alerta, atención, señal
-
-MALUM (Rojo/Danger) - Error, peligro
-Forma: Octágono - stop, prohibición, límite
-
-CÓMO USAR:
-<div class="ig-mask-hexagon ig-bg-brand">Contenido marca</div>
-<img class="ig-mask-squircle" src="avatar.jpg" />
-<div class="ig-mask-star ig-bg-success">Éxito</div>
-
-NOTA: Combina con ig-bg-brand, ig-bg-success, etc. para el color.
-*/
-
-/* Hexágono (marca, modernidad) */
-
-/* Squircle (moderno, apps) */
-
-/* Estrella (logro, destacado) */
-
-/* Diamante (premium, especial) */
-
-/* Corazón (favoritos, likes) */
-
-
-/*
-═══════════════════════════════════════════════════════════════════════════════
-69. ACCESIBILIDAD
+ACCESIBILIDAD
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Clases para mejorar la accesibilidad de tu sitio.
@@ -5284,11 +5244,11 @@ QUÉ ES: Clases para mejorar la accesibilidad de tu sitio.
 SCREEN READERS:
 - ig-sr-only: visible solo para lectores de pantalla. Está en `igoded-components.css`,
   porque la usan los componentes
-- ig-not-sr-only: revierte ig-sr-only
+- ig-not-sr-only: revierte ig-sr-only. Está al principio de esta hoja, con los atajos
 
 FOCUS:
-- ig-focus-visible: aplica estilos solo cuando el focus es "visible"
-  (cuando el usuario navega con teclado, no al hacer click)
+- ig-focus:outline-none, ig-focus:ring: solo cuando el foco se ve (al llegar con el teclado,
+  no al hacer clic)
 
 OUTLINE:
 - ig-outline-none: quita el outline (cuidado: añade un reemplazo visual)
@@ -5306,18 +5266,6 @@ CÓMO USAR:
   Botón con ring en vez de outline, solo con el foco del teclado
 </button>
 */
-
-/* Revertir sr-only */
-.ig-not-sr-only {
-  position: static;
-  width: auto;
-  height: auto;
-  padding: 0;
-  margin: 0;
-  overflow: visible;
-  clip: auto;
-  white-space: normal;
-}
 
 /* Outline */
 .ig-outline-none { outline: 2px solid transparent; outline-offset: 2px; }
@@ -5399,7 +5347,7 @@ CÓMO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-69b. CAMPOS DE FORMULARIO
+CAMPOS DE FORMULARIO
 ═══════════════════════════════════════════════════════════════════════════════
 */
 
@@ -5443,7 +5391,7 @@ UI: default (usa variables de tema)
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-70. CONTENEDORES PARA `@container`
+CONTENEDORES PARA `@container`
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Marcan el elemento cuyo ancho se mide. La regla que responde a ese ancho va en
@@ -5463,10 +5411,6 @@ tu hoja, porque depende de tu diseño:
   para `@container card (min-width: …)`
 */
 
-/* Contenedores */
-.ig-\@container { container-type: inline-size; }
-.ig-\@container-normal { container-type: normal; }
-
 /* Contenedores nombrados */
 .ig-\@container\/main { container-type: inline-size; container-name: main; }
 .ig-\@container\/sidebar { container-type: inline-size; container-name: sidebar; }
@@ -5475,10 +5419,14 @@ tu hoja, porque depende de tu diseño:
 .ig-\@container\/widget { container-type: inline-size; container-name: widget; }
 .ig-\@container\/hero { container-type: inline-size; container-name: hero; }
 
+/* Contenedores */
+.ig-\@container { container-type: inline-size; }
+.ig-\@container-normal { container-type: normal; }
+
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-70b. IMPRESIÓN
+IMPRESIÓN
 ═══════════════════════════════════════════════════════════════════════════════
 
 - ig-print-hidden: oculto solo al imprimir
@@ -5486,7 +5434,7 @@ tu hoja, porque depende de tu diseño:
 - ig-break-before, ig-break-after: salto de página antes o después (`-left`, `-right`:
   hasta la siguiente página par o impar)
 - ig-break-before-avoid-page, ig-break-after-avoid-page, ig-break-inside-avoid-page: sin
-  salto de página ahí. Las demás `ig-break-*` están en «44b», porque valen también para las
+  salto de página ahí. Las demás `ig-break-*` están con las columnas, porque valen también para las
   columnas
 
 ORPHANS Y WIDOWS:

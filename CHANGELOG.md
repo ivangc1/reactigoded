@@ -403,6 +403,11 @@ versionado [SemVer](https://semver.org/lang/es/).
   grosor. Ahora cada una pinta su lado y solo ese. Lo mismo entre los hijos: `ig-divide-dashed` e
   `ig-divide-danger` cambian la línea que los separa y ya no sus propios bordes. Sin un ancho al
   lado, `ig-border-dashed` no pinta nada, salvo en un componente que ya tiene borde.
+- **Entre dos clases sueltas gana siempre la más concreta**, la que decide menos cosas, estén en el
+  orden que estén en `className`. Antes dependía de su sitio en la hoja: `ig-container ig-px-8` se
+  quedaba con el relleno del contenedor, `ig-center ig-hidden` se seguía viendo e `ig-size-8
+  ig-w-full` no llenaba el ancho. `ig-text-fluid-xs` a `ig-text-fluid-2xl` ponen también el alto de
+  la línea, como las más grandes y las que no son fluidas.
 
 ### Eliminado
 

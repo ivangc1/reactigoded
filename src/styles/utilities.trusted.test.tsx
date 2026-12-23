@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogHeader } from "@/components/Dialog";
 import { Input } from "@/components/Input";
 import { Table, TableBody, TableCell, TableRow } from "@/components/Table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/Tabs";
+import utilidades from "@/styles/igoded-utilities.css?inline";
 
 const estilo = (el: Element) => getComputedStyle(el);
 
@@ -234,13 +235,85 @@ describe("dos clases de la misma familia", () => {
   });
 });
 
+describe("entre dos clases que se contradicen gana la más concreta", () => {
+  it.each<[string, CSSProperties]>([
+    ["ig-ps-0 ig-px-8 ig-p-4", { padding: "16px 32px 16px 0px" }],
+    ["ig-px-4 ig-p-safe", { padding: "0px 16px" }],
+    ["ig-w-px ig-size-8", { width: "1px", height: "32px" }],
+    ["ig-px-8 ig-max-w-sm ig-container", { paddingRight: "32px", maxWidth: "384px" }],
+    ["ig-hidden ig-center", { display: "none" }],
+    ["ig-items-start ig-place-items-center", { alignItems: "flex-start", justifyItems: "center" }],
+    ["ig-p-4 ig-not-sr-only", { padding: "16px" }],
+    ["ig-border-0 ig-bg-brand ig-glass", { borderWidth: "0px", backgroundColor: "var(--ig-brand)" }],
+    ["ig-leading-loose ig-text-fluid-sm", { lineHeight: "2" }],
+  ])("%s", (clases, aMano) => {
+    render(
+      <>
+        <p className={clases}>Con clases</p>
+        <p className={clases} style={aMano}>Con clases y a mano</p>
+      </>,
+    );
+    const [conClases, esperado] = ["Con clases", "Con clases y a mano"].map((texto) => {
+      const e = estilo(screen.getByText(texto));
+      return (Object.keys(aMano) as (keyof CSSStyleDeclaration)[]).map((propiedad) => e[propiedad]);
+    });
+    expect(conClases).toEqual(esperado);
+  });
+
+  /** Lo que pone cada clase y en qué regla de la hoja: `margin-inline-start` cuenta como `margin-left`. */
+  const queYDonde = () => {
+    const FISICAS = Object.entries({
+      "inline-start": "left", "inline-end": "right", "block-start": "top", "block-end": "bottom",
+      "inline-size": "width", "block-size": "height", "inset-": "",
+      "start-start-": "top-left-", "start-end-": "top-right-", "end-start-": "bottom-left-", "end-end-": "bottom-right-",
+    });
+    const fisica = (propiedad: string) => FISICAS.reduce((p, [logica, lado]) => p.replace(logica, lado), propiedad);
+    const clases = new Map<string, Map<string, number>>();
+    const mira = (reglas: CSSRuleList, puesto?: number) => {
+      [...reglas].forEach((regla, i) => {
+        if (regla instanceof CSSMediaRule) mira(regla.cssRules, i);
+        if (!(regla instanceof CSSStyleRule)) return;
+        for (const [, clase] of regla.selectorText.matchAll(/(?:^|, )\.((?:\\.|[^,])+)/g)) {
+          const suyas = clases.get(clase!) ?? new Map<string, number>();
+          for (const propiedad of regla.style) suyas.set(fisica(propiedad), puesto ?? i);
+          clases.set(clase!, suyas);
+        }
+      });
+    };
+    const hoja = new CSSStyleSheet();
+    hoja.replaceSync(utilidades);
+    mira(hoja.cssRules);
+    return [...clases];
+  };
+
+  it("la que decide menos cosas va detrás en la hoja", () => {
+    /** ` > * + *`, `::marker`…: las que no miran al mismo elemento no se contradicen. */
+    const aQuien = (clase: string) => /[ :].*/.exec(clase)?.[0];
+    const clases = queYDonde();
+    const pierden = clases.flatMap(([concreta, suyas]) =>
+      clases
+        .filter(
+          ([general, todas]) =>
+            todas.size > suyas.size &&
+            aQuien(general) === aQuien(concreta) &&
+            // `ig-ring-2` cambia algo de `ig-ring`: gana ella.
+            !general.startsWith(`${concreta}-`) &&
+            [...suyas.keys()].every((propiedad) => todas.has(propiedad)) &&
+            [...suyas].some(([propiedad, puesto]) => puesto < todas.get(propiedad)!),
+        )
+        .map(([general]) => `${concreta} va delante de ${general}`),
+    );
+    expect(pierden).toEqual([]);
+  });
+});
+
 describe("los bordes", () => {
   it.each([
     ["ig-border", "1px solid"],
     ["ig-border-2 ig-border-dashed", "2px dashed"],
     ["ig-border-t", "1px 0px 0px solid none none"],
     ["ig-border-t-2 ig-border-dotted", "2px 0px 0px dotted"],
-    ["ig-border-x", "0px 1px none solid"],
+    ["ig-border-x ig-border-s-2", "0px 1px 0px 2px none solid"],
     ["ig-border-2 ig-border-t-0", "0px 2px 2px solid"],
     ["ig-border-dashed", "0px dashed"],
   ])("`%s` pinta solo lo suyo", (clases, esperado) => {
