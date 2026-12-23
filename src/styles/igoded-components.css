@@ -2899,7 +2899,7 @@ ESTRUCTURA:
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-.ig-breadcrumb-item:where(:hover) {
+.ig-breadcrumb-item:where(a:hover) {
   color: var(--ig-secondary);
 }
 

@@ -170,7 +170,7 @@ it("el gris del sistema queda para lo deshabilitado y los textos de ejemplo", as
       <HelperText>Tal como sale en el DNI</HelperText>
       <Breadcrumb>
         <BreadcrumbItem href="#inicio">Inicio</BreadcrumbItem>
-        <BreadcrumbItem current>Alta</BreadcrumbItem>
+        <BreadcrumbItem active>Alta</BreadcrumbItem>
       </Breadcrumb>
       <Tabs defaultValue="ficha">
         <TabsList aria-label="Vistas">

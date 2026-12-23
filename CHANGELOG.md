@@ -375,6 +375,10 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **La ayuda del editor de `Dialog`, `Menu`, `Tooltip` y sus partes** es corta y dice lo que hacen
   hoy, con ejemplos que se pueden copiar. En `Tooltip` ya no sale el consejo de envolver un botón
   deshabilitado: sobre un `Button` con `disabled` la ayuda no sale en ningún navegador.
+- **`BreadcrumbItem current` se llama `active`**, como en `NavbarLink` y `SidebarItem`, y admite
+  `href`: con él, la página en la que estás es un enlace con `aria-current="page"`; sin él, un
+  texto, como hasta ahora. Cambia `current` por `active`.
+- **Un `BreadcrumbItem` sin `href` es un `<span>`** y no un `<a>` que no lleva a ningún sitio.
 
 ### Corregido
 

@@ -32,7 +32,7 @@ export function Demo() {
         <Breadcrumb>
           <BreadcrumbItem href="/">Inicio</BreadcrumbItem>
           <BreadcrumbItem href="/b">Libros</BreadcrumbItem>
-          <BreadcrumbItem current>Este</BreadcrumbItem>
+          <BreadcrumbItem active>Este</BreadcrumbItem>
         </Breadcrumb>
         <Stepper active={1}><Step>Datos</Step><><Step>Pago</Step><Step>Fin</Step></></Stepper>
         <Accordion type="single" defaultValue="a">

@@ -18,9 +18,6 @@ export interface BreadcrumbProps extends HTMLAttributes<HTMLElement> {
  * Breadcrumb — `<nav>` con jerarquía de navegación. Pasa `BreadcrumbItem`s
  * como children; el componente intercala el `separator` automáticamente.
  *
- * El último item debería tener `current=true` (renderiza `<span aria-current="page">`
- * en vez de `<a>`).
- *
  * @server-safe
  */
 export function Breadcrumb({
@@ -28,18 +25,15 @@ export function Breadcrumb({
   className,
   children,
   ref,
+  "aria-label": ariaLabel = "Migas de pan",
   ...rest
 }: BreadcrumbProps) {
   const items = Children.toArray(children).filter(isValidElement);
-  // 1.0.0-beta.4: aria-label del rest (HTML std).
-  const { "aria-label": ariaLabelOverride, ...navRest } = rest;
-  const resolvedAriaLabel = ariaLabelOverride ?? "Migas de pan";
-
   return (
     <nav
-      {...navRest}
+      {...rest}
       ref={ref}
-      aria-label={resolvedAriaLabel}
+      aria-label={ariaLabel}
       className={cn("ig-breadcrumb", className)}
     >
       {items.map((item, idx) => (

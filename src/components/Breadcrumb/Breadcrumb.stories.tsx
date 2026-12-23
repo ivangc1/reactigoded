@@ -10,7 +10,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "`<nav>` con jerarquía de navegación. Pasa `BreadcrumbItem`s como children; el separador se intercala solo. El último item suele llevar `current` (renderiza `<span aria-current=\"page\">`).",
+          "`<nav>` con jerarquía de navegación. Pasa `BreadcrumbItem`s como children; el separador se intercala solo. El de la página en la que estás lleva `active` (`aria-current=\"page\"`), con `href` o sin él.",
       },
     },
   },
@@ -29,7 +29,7 @@ export const PorDefecto: Story = {
     <Breadcrumb {...args}>
       <BreadcrumbItem href="/">Inicio</BreadcrumbItem>
       <BreadcrumbItem href="/cat">Categoría</BreadcrumbItem>
-      <BreadcrumbItem current>Página actual</BreadcrumbItem>
+      <BreadcrumbItem active>Página actual</BreadcrumbItem>
     </Breadcrumb>
   ),
 };
@@ -41,7 +41,7 @@ export const SeparatorIcono: Story = {
       <BreadcrumbItem href="/">Inicio</BreadcrumbItem>
       <BreadcrumbItem href="/blog">Blog</BreadcrumbItem>
       <BreadcrumbItem href="/blog/2026">2026</BreadcrumbItem>
-      <BreadcrumbItem current>Mi artículo</BreadcrumbItem>
+      <BreadcrumbItem active>Mi artículo</BreadcrumbItem>
     </Breadcrumb>
   ),
 };
@@ -50,7 +50,7 @@ export const Corto: Story = {
   render: () => (
     <Breadcrumb>
       <BreadcrumbItem href="/">Inicio</BreadcrumbItem>
-      <BreadcrumbItem current>Página</BreadcrumbItem>
+      <BreadcrumbItem active>Página</BreadcrumbItem>
     </Breadcrumb>
   ),
 };
@@ -73,13 +73,13 @@ export const AllStates: Story = {
     <div style={{ display: "grid", gap: "1.5rem" }}>
       <Breadcrumb aria-label="Migas: ruta corta">
         <BreadcrumbItem href="/">Home</BreadcrumbItem>
-        <BreadcrumbItem current>Actual</BreadcrumbItem>
+        <BreadcrumbItem active>Actual</BreadcrumbItem>
       </Breadcrumb>
       <Breadcrumb aria-label="Migas: ruta media">
         <BreadcrumbItem href="/">Home</BreadcrumbItem>
         <BreadcrumbItem href="/cat">Categoría</BreadcrumbItem>
         <BreadcrumbItem href="/cat/sub">Subcategoría</BreadcrumbItem>
-        <BreadcrumbItem current>Producto</BreadcrumbItem>
+        <BreadcrumbItem active>Producto</BreadcrumbItem>
       </Breadcrumb>
       <Breadcrumb aria-label="Migas: ruta larga" separator="›">
         <BreadcrumbItem href="/">Home</BreadcrumbItem>
@@ -87,7 +87,7 @@ export const AllStates: Story = {
         <BreadcrumbItem href="/a/b">B</BreadcrumbItem>
         <BreadcrumbItem href="/a/b/c">C</BreadcrumbItem>
         <BreadcrumbItem href="/a/b/c/d">D</BreadcrumbItem>
-        <BreadcrumbItem current>Final</BreadcrumbItem>
+        <BreadcrumbItem active>Final</BreadcrumbItem>
       </Breadcrumb>
     </div>
   ),
