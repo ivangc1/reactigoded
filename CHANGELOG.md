@@ -942,6 +942,9 @@ las secciones que siguen.
 - Con `reset.css`, un iPhone en horizontal ya no agranda por su cuenta la letra de algunos bloques.
 - **`ig-glass-light`, `ig-glass-medium` e `ig-glass-heavy` siguen al fondo de la página.** Leían el
   color de la paleta: al cambiar `--ig-bg-base` se quedaban con el de antes.
+- **Autoprefixer usa tus navegadores también con las hojas de `reactigoded`.** El paquete llevaba su
+  propia lista (`browserslist`), y para esas hojas ganaba a la tuya: si la necesitas para
+  navegadores más antiguos, se quedaban sin prefijos.
 
 ### Eliminado
 

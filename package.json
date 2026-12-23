@@ -88,13 +88,6 @@
     "CHANGELOG.md",
     "LICENSE"
   ],
-  "browserslist": [
-    "last 2 chrome versions",
-    "last 2 firefox versions",
-    "last 2 safari versions",
-    "last 2 edge versions",
-    "not dead"
-  ],
   "scripts": {
     "dev": "vite",
     "build": "vite build -c vite.lib.config.ts && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json && node scripts/fix-dts-esm-extensions.mjs && node scripts/clean-internal-dist.mjs",
