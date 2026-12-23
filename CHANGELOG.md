@@ -276,6 +276,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   no dentro de tu `container`.
 - **`.ig-badge` sin color** es del color del texto de la página: el gris que tenía no llegaba al
   contraste de los demás.
+- **La × de un `Chip` se llama «Eliminar Madrid»**, con el texto del chip, si es una cadena. Los
+  tests que la busquen por «Eliminar» tienen que cambiar el nombre. `removeLabel` sigue mandando.
 
 ### Corregido
 

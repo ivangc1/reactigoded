@@ -26,7 +26,7 @@ Si no, defaults ES permanentes. El cambio, si llega, es additive (los overrides 
 | Componente | String ES default | Override | Estado |
 |---|---|---|---|
 | Alert | `"Cerrar"` (botón close) | `closeLabel` | ✅ OK |
-| Chip | `"Eliminar"` (botón remove) | `removeLabel` | ✅ OK |
+| Chip | `"Eliminar"` y el texto del chip, si es una cadena (botón remove) | `removeLabel` | ✅ OK (2026-12-23) |
 | DialogClose | `"Cerrar"` (aria-label) | `aria-label` (HTML std) | ✅ OK |
 | Pagination | `"Anterior"` / `"Siguiente"` | `prevLabel`, `nextLabel` (se oyen también con `prevIcon` y `nextIcon`) | ✅ OK |
 | Pagination (por página) | `"Página N"` | `getPageLabel` | ✅ OK |

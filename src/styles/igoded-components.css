@@ -3597,7 +3597,7 @@ ESTRUCTURA:
 <!-- Chip con botón de cerrar -->
 <span class="ig-chip">
   JavaScript
-  <button class="ig-chip-close">×</button>
+  <button class="ig-chip-close" aria-label="Eliminar JavaScript">×</button>
 </span>
 
 <!-- Chip seleccionable -->
@@ -3608,7 +3608,7 @@ ESTRUCTURA:
 <!-- Chip seleccionable con botón de cerrar: un botón no puede ir dentro de otro -->
 <span class="ig-chip ig-chip-selectable">
   <button class="ig-chip-action" aria-pressed="false">Backend</button>
-  <button class="ig-chip-close" aria-label="Eliminar">×</button>
+  <button class="ig-chip-close" aria-label="Eliminar Backend">×</button>
 </span>
 
 CÓMO USAR:

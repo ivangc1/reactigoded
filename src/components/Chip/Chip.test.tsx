@@ -104,7 +104,7 @@ describe("Chip", () => {
     expect(elige).toHaveAttribute("aria-describedby", "ayuda");
     expect(elige).not.toHaveAttribute("style");
     // La × va al lado, no dentro.
-    expect([...chip.children]).toEqual([elige, screen.getByRole("button", { name: "Eliminar" })]);
+    expect([...chip.children]).toEqual([elige, screen.getByRole("button", { name: "Eliminar Madrid" })]);
   });
 
   it("solo se elige con `selectable`, y siempre es un `type=button`", () => {
@@ -134,20 +134,25 @@ describe("Chip", () => {
         </Chip>
       </div>,
     );
-    await userEvent.click(screen.getByRole("button", { name: "Eliminar" }));
+    await userEvent.click(screen.getByRole("button", { name: "Eliminar Tag" }));
     expect(onRemove).toHaveBeenCalledOnce();
     expect(onClickParent).not.toHaveBeenCalled();
   });
 
-  it("removeLabel personalizado", () => {
+  it("la × dice qué quita, si el chip es texto y `removeLabel` no dice otra cosa", () => {
     render(
-      <Chip onRemove={() => {}} removeLabel="Quitar tag">
-        x
-      </Chip>,
+      <>
+        <Chip onRemove={() => {}}>Madrid</Chip>
+        <Chip onRemove={() => {}}>
+          <b>Sevilla</b>
+        </Chip>
+        <Chip onRemove={() => {}} removeLabel="Quitar Bilbao">
+          Bilbao
+        </Chip>
+      </>,
     );
-    expect(
-      screen.getByRole("button", { name: "Quitar tag" }),
-    ).toBeInTheDocument();
+    const nombres = screen.getAllByRole("button").map((aspa) => aspa.getAttribute("aria-label"));
+    expect(nombres).toEqual(["Eliminar Madrid", "Eliminar", "Quitar Bilbao"]);
   });
 });
 

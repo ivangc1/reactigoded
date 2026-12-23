@@ -22,7 +22,10 @@ interface ChipBase {
    * el foco, llévalo a otro sitio: al chip de al lado, por ejemplo.
    */
   onRemove?: (() => void) | undefined;
-  /** El nombre de la ×, que se oye y no se ve. */
+  /**
+   * El nombre de la ×, que se oye y no se ve. Por defecto, `"Eliminar"` y el texto
+   * del chip, si es una cadena: `"Eliminar Novela"`.
+   */
   removeLabel?: string | undefined;
   children?: ReactNode | undefined;
 }
@@ -69,7 +72,7 @@ export function Chip(props: ChipProps) {
     selected = false,
     onSelectedChange,
     onRemove,
-    removeLabel = "Eliminar",
+    removeLabel,
     children,
     className,
     style,
@@ -94,7 +97,7 @@ export function Chip(props: ChipProps) {
       type="button"
       className="ig-chip-close"
       disabled={props.selectable && props.disabled}
-      aria-label={removeLabel}
+      aria-label={removeLabel ?? (typeof children === "string" ? `Eliminar ${children}` : "Eliminar")}
       onClick={(e) => {
         e.stopPropagation();
         onRemove();

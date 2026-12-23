@@ -67,7 +67,7 @@ export const ConRemove: Story = {
   args: { onRemove: fn() },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Eliminar" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Eliminar Etiqueta" }));
     await expect(args.onRemove).toHaveBeenCalledOnce();
   },
 };
@@ -124,7 +124,6 @@ export const SeleccionableConRemove: Story = {
               onSelectedChange={(elegido) => {
                 setElegida(elegido ? ciudad : "");
               }}
-              removeLabel={`Eliminar ${ciudad}`}
               onRemove={() => {
                 setCiudades((antes) => antes.filter((otra) => otra !== ciudad));
                 // La × se va con su chip: sin esto, el foco se perdería.

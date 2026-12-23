@@ -244,14 +244,14 @@ Los estados son los del `<input>`: `checked`, `disabled`, `.indeterminate` y, co
 ```html
 <span class="ig-chip ig-chip-brand">Etiqueta</span>
 <span class="ig-chip ig-chip-success ig-chip-sm">
-  Removible <button type="button" class="ig-chip-close" aria-label="Eliminar">×</button>
+  Novela <button type="button" class="ig-chip-close" aria-label="Eliminar Novela">×</button>
 </span>
 <button type="button" class="ig-chip ig-chip-secondary ig-chip-selectable ig-chip-selected" aria-pressed="true">Selección</button>
 
 <!-- Se elige y se quita: dos botones, uno al lado del otro -->
 <span class="ig-chip ig-chip-selectable">
-  <button type="button" class="ig-chip-action" aria-pressed="false">Selección</button>
-  <button type="button" class="ig-chip-close" aria-label="Eliminar">×</button>
+  <button type="button" class="ig-chip-action" aria-pressed="false">Novela</button>
+  <button type="button" class="ig-chip-close" aria-label="Eliminar Novela">×</button>
 </span>
 ```
 
@@ -817,7 +817,7 @@ El DS expone strings user-facing (a11y labels y texto visible mínimo) con **def
 | Componente | Default ES | Prop override |
 |---|---|---|
 | `Alert` | "Cerrar" | `closeLabel` |
-| `Chip` | "Eliminar" | `removeLabel` |
+| `Chip` | "Eliminar" y el texto del chip | `removeLabel` |
 | `DialogClose` | "Cerrar" | `aria-label` (HTML estándar) |
 | `Pagination` (el `<nav>`) | "Paginación" | `aria-label` (HTML estándar) |
 | `Pagination` | "Anterior" / "Siguiente" | `prevLabel`, `nextLabel` (se oyen también con `prevIcon` y `nextIcon`) |
