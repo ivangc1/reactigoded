@@ -79,8 +79,8 @@ además una app Next.js App Router (`test:next-consumer`).
 |---|---|
 | `Bundler` (Vite, webpack, Next.js…) | ✅ en CI |
 | `NodeNext` (ESM) | ✅ en CI |
-| `Node16` (ESM) | ✅ comprobado a mano |
-| CommonJS (`.cts`) + `NodeNext` | ✅ comprobado a mano: `import type` e `import … = require()` |
+| `Node16` (ESM) | ✅ en CI |
+| CommonJS (`.cts`) + `NodeNext` | ✅ en CI: `import type` e `import … = require()` |
 | CommonJS (`.cts`) + `Node16` | ⚠️ solo `import type` con `resolution-mode` (abajo) |
 | `Node10` / `node` | ❌ el paquete solo declara `exports` (`TS2307`); TS 7 ya no acepta la opción |
 

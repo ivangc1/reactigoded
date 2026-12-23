@@ -453,6 +453,10 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **El paquete ya no lleva seis `.d.ts` internos** (los contextos de `Accordion`, `Dialog`, `Menu`,
   `Sidebar` y `Tabs`, y `useFloatingNode`), que `exports` no dejaba importar. `npm run build` deja
   solo los que se alcanzan desde `exports`, sin una lista a mano.
+- **La CI prueba toda la tabla de TypeScript del README.** `test:consumer-pack` tipa el paquete
+  instalado también con `Node16` y desde CommonJS (`import type`, `import … = require()` y el
+  atributo `resolution-mode`), y después lo carga con `require()` en Node. Antes esas filas se
+  habían mirado una vez, a mano.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 
