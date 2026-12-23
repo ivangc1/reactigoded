@@ -57,8 +57,6 @@ Los nombres están guardados en [D13](./decisions/D13-name-reservations-pre-rc1.
 
 ## Estilos
 
-- **Clases sueltas que faltan**: algunos pasos de `ig-px-*`, `ig-py-*`, `ig-gap-x-*` y `ig-gap-y-*`,
-  `ig-bg-sunken`, `ig-hue-rotate-*`, `ig-ring-offset-*`, y volver a las cifras normales.
 - **El color del texto sobre una marca propia**, calculado por el navegador con `contrast-color()`.
 - **Nombres estables para las escalas** de espacio, sombra y texto, y variables por componente
   (`--ig-btn-radius`…). Hoy pueden cambiar en una versión menor.

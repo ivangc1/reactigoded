@@ -983,6 +983,9 @@ componentes, así que también valen en su `className`:
 <Button className="ig-w-full ig-shadow-lg">Reservar</Button>
 ```
 
+Se llaman casi como en Tailwind, con `ig-` delante: `p-4` es `ig-p-4` y `-mt-2`, `ig--mt-2`. Las que se parecen
+llevan los mismos pasos: si existe `ig-pt-6`, existe `ig-pr-6`. [Espaciado](?path=/docs/fundamentos-espaciado--docs) dice cuáles.
+
 Las de una misma familia se suman si dicen cosas distintas:
 
 | Familia | Por ejemplo |
@@ -1055,7 +1058,7 @@ Y en tu hoja principal, detrás de `design.css`:
 | `content` | Dónde buscar: carpetas o ficheros, como `["src", "index.html"]`. Si falta, en todo el proyecto, menos en `node_modules` y en lo que diga tu `.gitignore` |
 | `screens` | Otros anchos de pantalla: con `{ tablet: "56rem" }` tienes `tablet:` y `max-tablet:` |
 
-Con `@reactigoded utilities;` salen también las que no llevan prefijo. Va en lugar de `utilities.css`, y son unos 20 KB menos:
+Con `@reactigoded utilities;` salen también las que no llevan prefijo. Va en lugar de `utilities.css`, y son unos 25 KB menos:
 
 ```css
 @import "reactigoded/styles/tokens.css";
@@ -1073,7 +1076,7 @@ npx reactigoded prefixes src index.html -o prefijos.css --watch
 `npx reactigoded --help` dice lo demás.
 
 **Sin build**, en una página suelta: hay una hoja hecha por cada uno de los prefijos que más se usan, con todas las clases.
-Pesa cada una como `utilities.css`, unos 21 KB con gzip (la de `dark:`, el doble), y no traen dos prefijos a la vez.
+Pesa cada una como `utilities.css`, unos 28 KB con gzip (la de `dark:`, el doble), y no traen dos prefijos a la vez.
 
 ```html
 <link rel="stylesheet" href="node_modules/reactigoded/dist/styles/igoded-design.css" />

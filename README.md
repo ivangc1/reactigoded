@@ -144,14 +144,14 @@ dale `selected` y `onSelectedChange`.
 
 | Hoja | Qué trae | Con gzip |
 |---|---|---|
-| `design.css` | Las cuatro que siguen | 39 KB |
+| `design.css` | Las cuatro que siguen | 46 KB |
 | `tokens.css` | Las variables `--ig-*`: colores de los dos temas, letra, espacios, sombras | 6 KB |
 | `base.css` | Lo mínimo para toda la página: `box-sizing`, barras de desplazamiento, menos movimiento para quien lo pide | 0,4 KB |
 | `components.css` | Los componentes | 13 KB |
-| `utilities.css` | Clases que hacen una sola cosa, como `ig-flex` o `ig-p-4`. Ningún componente las necesita | 21 KB |
+| `utilities.css` | Clases que hacen una sola cosa, como `ig-flex` o `ig-p-4`. Ningún componente las necesita | 28 KB |
 | `reset.css` | Aparte: letra y fondo de la página, y el HTML suelto (títulos, enlaces, tablas) | 1,3 KB |
 | `fonts.css` | Aparte: las tres tipografías del sistema, desde Google Fonts | 0,2 KB |
-| `prefixes/*.css` | Aparte: las de `utilities.css` con un prefijo (`hover:ig-underline`), para una página [sin build](#con-prefijo-md-hover-dark) | 21 KB cada una |
+| `prefixes/*.css` | Aparte: las de `utilities.css` con un prefijo (`hover:ig-underline`), para una página [sin build](#con-prefijo-md-hover-dark) | 28 KB cada una |
 
 Todas se importan como `reactigoded/styles/<hoja>`. Los componentes se ven igual con `reset.css` y sin él.
 

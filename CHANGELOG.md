@@ -179,8 +179,18 @@ las secciones que siguen.
   `dark:ig-hidden`, `md:hover:ig-shadow-lg`, `group-open:ig-rotate-180`, `@md:ig-grid-cols-2`. Vale
   en Vite, en Next.js (con Turbopack y con webpack) y en todo lo que use PostCSS. Sin él, `npx
   reactigoded prefixes src -o prefijos.css`. Con `@reactigoded utilities;` en lugar de
-  `utilities.css` salen también las que no llevan prefijo, solo las tuyas: unos 20 KB menos. Todos
+  `utilities.css` salen también las que no llevan prefijo, solo las tuyas: unos 25 KB menos. Todos
   los prefijos están en [CSS API pública](docs/CSSAPI.mdx).
+- **Casi 1.200 clases sueltas más: ninguna familia se queda a medias.** Había `ig-pt-6` y no
+  `ig-pr-6`; `ig-bg-brand` y no `ig-decoration-brand`; `ig--mt-4` y no `ig--mx-4`. Las que se
+  parecen llevan ya los mismos pasos, y los que llegan a cada una están en
+  [Espaciado](docs/Spacing.mdx). Entre las nuevas del todo: `ig-grid-cols-fill-64` (las columnas que
+  quepan, sin `md:`), `ig-text-on-brand` (el color del texto encima de ese fondo), `ig-bg-danger/10`
+  e `ig-bg-black/50` (casi transparentes), `ig-bg-clip-text` (un degradado dentro de las letras),
+  `ig--space-x-2` (unos encima de otros), `ig--scale-x-100` (espejo), `ig--translate-1/2` (centrar),
+  `ig-scroll-mt-16` (que una barra fija no tape el título), `ig-scrollbar-none`, `ig-wrap-anywhere`,
+  `ig-delay-*`, `ig-hue-rotate-*` e `ig-justify-self-*`. `utilities.css` pasa de 21 a 28 KB con
+  gzip; con el plugin pagas solo las que usas.
 
 ### Cambiado
 
@@ -236,14 +246,14 @@ las secciones que siguen.
   los componentes: `<Button className="ig-p-8 ig-rounded-none">` cambia el relleno y las esquinas, y
   antes no hacía nada. El anillo del foco se mantiene. Quien ya tiene sus propias utilidades
   (Tailwind…) puede importar solo `tokens.css`, `base.css` y `components.css`: 18 KB con gzip en vez
-  de 39. **Si importabas `components.css` suelta y usabas estas clases, añade `utilities.css`
+  de 46. **Si importabas `components.css` suelta y usabas estas clases, añade `utilities.css`
   detrás.**
 - **Las clases con prefijo (`hover:ig-underline`, `peer-checked:ig-flex`…) se generan de las clases
   sueltas, y no falta ninguna.** Se escribían a mano: faltaban 229, 90 tenían mal el nombre
   (`hover:ig-w-half`; la clase es `ig-w-1/2`) y `hover:ig-space-x-4` movía la caja en vez de separar
   a sus hijos. Para una página sin build quedan dieciséis hojas hechas en
   `reactigoded/styles/prefixes/`, una por prefijo y con todas las clases, también del tamaño de la
-  pantalla (`md.css`) y del tema (`dark.css`). Cada una pesa unos 21 KB con gzip; la de `dark`, el
+  pantalla (`md.css`) y del tema (`dark.css`). Cada una pesa unos 28 KB con gzip; la de `dark`, el
   doble. El orden en que se cargan está en [CSS API pública](docs/CSSAPI.mdx). **Contrato:**
   desaparecen `styles/state.css` y `styles/state/*.css`, las versiones con prefijo de las clases de
   componentes (`hover:ig-spinner-brand`) y las de `ig-ring-offset-*`, que no tenían clase.

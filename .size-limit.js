@@ -29,9 +29,9 @@ export default [
   css("design.css meta-importer", "igoded-design.css", "256 B"),
   css("tokens.css solo (consumer minimal)", "igoded-tokens.css", "8.5 KB"),
   css("components.css publicado", "igoded-components.css", "15 KB"),
-  css("utilities.css publicado", "igoded-utilities.css", "24 KB"),
+  css("utilities.css publicado", "igoded-utilities.css", "31 KB"),
   css("base.css globales mínimos", "igoded-base.css", "600 B"),
   css("reset.css HTML nativo opt-in", "igoded-reset.css", "1.6 KB"),
   css("fonts.css Google Fonts opt-in", "igoded-fonts.css", "200 B"),
-  css("prefixes/hover.css, como las demás menos `dark`, que pesa el doble", "prefixes/hover.css", "25 KB"),
+  css("prefixes/hover.css, como las demás menos `dark`, que pesa el doble", "prefixes/hover.css", "32 KB"),
 ];

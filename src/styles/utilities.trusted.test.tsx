@@ -230,6 +230,10 @@ describe("dos clases de la misma familia", () => {
       "ig-gradient-brand ig-bg-surface",
       { backgroundImage: "var(--ig-gradient-brand)", backgroundColor: "var(--ig-bg-surface)" },
     ],
+    ["ig-gradient-brand ig-bg-clip-text ig-text-transparent", { backgroundClip: "text", color: "transparent" }],
+    ["ig--scale-x-100 ig-scale-y-50", { scale: "-1 0.5" }],
+    ["ig--translate-1/2", { translate: "-50% -50%" }],
+    ["ig-transition-opacity ig-transition-discrete ig-delay-75", { transition: "opacity 150ms ease 75ms allow-discrete" }],
   ])("se suman: %s", (clases, aMano) => {
     render(
       <>
@@ -273,6 +277,10 @@ describe("entre dos clases que se contradicen gana la más concreta", () => {
     ["ig-p-4 ig-not-sr-only", { padding: "16px" }],
     ["ig-border-0 ig-bg-brand ig-glass", { borderWidth: "0px", backgroundColor: "var(--ig-brand)" }],
     ["ig-leading-loose ig-text-fluid-sm", { lineHeight: "2" }],
+    ["ig-rounded-tl-none ig-rounded-s-lg ig-rounded-full", { borderTopLeftRadius: "0px", borderBottomLeftRadius: "var(--ig-rounded-lg)" }],
+    ["ig-justify-self-end ig-place-self-center", { alignSelf: "center", justifySelf: "end" }],
+    ["ig-normal-nums ig-tabular-nums", { fontVariantNumeric: "normal" }],
+    ["ig-scroll-mt-16 ig-scroll-my-4 ig-scroll-m-8", { scrollMargin: "64px 32px 16px" }],
   ])("%s", (clases, aMano) => {
     render(
       <>
