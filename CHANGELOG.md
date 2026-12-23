@@ -54,6 +54,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   defaultValue="perfil">`.
 - **`container` de `ToastProvider` admite una `RefObject`**, como `Tooltip` y `MenuContent`: para
   que se vean con un `Dialog` abierto, pon un `ToastProvider` dentro con la ref de `DialogContent`.
+- **`variant="neutral"` en `Badge`**, para lo que no lleva color, como «Borrador». En CSS son
+  `.ig-badge` y `.ig-badge-outline`, sin más clase.
 
 ### Cambiado
 
@@ -269,6 +271,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`<ToastProvider container={null}>` pinta en `document.body`**, igual que sin la prop. Antes
   pintaba los toasts donde estuviera el provider; si lo usabas en tus tests, búscalos con `screen` y
   no dentro de tu `container`.
+- **`.ig-badge` sin color** es del color del texto de la página: el gris que tenía no llegaba al
+  contraste de los demás.
 
 ### Corregido
 
@@ -700,6 +704,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   onOpenChange={() => { recordar(); }}>`.
 - **La clase `ig-alert-neutral`.** El aviso sin color es `ig-alert` sola, como en `Toast` y
   `Divider`. En React, `variant="neutral"` no cambia.
+- **`Badge outline`.** Usa `appearance="outline"`: `<Badge variant="danger" appearance="outline">`.
+  Las clases no cambian.
 
 ### Interno
 

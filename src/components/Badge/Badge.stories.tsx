@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 import { Badge } from "./Badge";
-import { MatrixGrid, type Variant } from "@/stories/_matrix";
+import { MatrixGrid, VARIANTS_LIST, type Variant } from "@/stories/_matrix";
 
 const meta = {
   title: "Componentes/Badge",
@@ -10,7 +10,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Etiqueta breve de estado o categoría. Inline, no clickeable. 6 variantes con relleno o outline, 3 tamaños y modo `pill`.",
+          "Un estado, una categoría o un contador. No se pulsa. Seis colores o ninguno, con fondo o solo con borde, tres tallas y, con `pill`, los extremos redondos.",
       },
     },
   },
@@ -18,8 +18,14 @@ const meta = {
     variant: {
       description: "Color de la badge.",
       control: "select",
-      options: ["brand", "secondary", "success", "warning", "danger", "info"],
+      options: ["neutral", "brand", "secondary", "success", "warning", "danger", "info"],
       table: { defaultValue: { summary: "brand" } },
+    },
+    appearance: {
+      description: "Con fondo o solo con borde.",
+      control: "select",
+      options: ["solid", "outline"],
+      table: { defaultValue: { summary: "solid" } },
     },
     size: {
       control: "select",
@@ -28,10 +34,6 @@ const meta = {
     },
     pill: {
       description: "Bordes totalmente redondeados.",
-      control: "boolean",
-    },
-    outline: {
-      description: "Bordeada en vez de rellena.",
       control: "boolean",
     },
   },
@@ -57,6 +59,7 @@ export const Variantes: Story = {
       <Badge variant="warning">Warning</Badge>
       <Badge variant="danger">Danger</Badge>
       <Badge variant="info">Info</Badge>
+      <Badge variant="neutral">Neutral</Badge>
     </div>
   ),
 };
@@ -104,17 +107,20 @@ export const Outline: Story = {
   args: { children: undefined },
   render: () => (
     <div className="ig-flex ig-flex-wrap ig-gap-2">
-      <Badge outline variant="brand">
+      <Badge appearance="outline" variant="brand">
         Brand
       </Badge>
-      <Badge outline variant="success">
+      <Badge appearance="outline" variant="success">
         Success
       </Badge>
-      <Badge outline variant="warning">
+      <Badge appearance="outline" variant="warning">
         Warning
       </Badge>
-      <Badge outline variant="danger">
+      <Badge appearance="outline" variant="danger">
         Danger
+      </Badge>
+      <Badge appearance="outline" variant="neutral">
+        Neutral
       </Badge>
     </div>
   ),
@@ -186,10 +192,11 @@ export const AllStates: Story = {
   render: () => (
     <div style={{ display: "grid", gap: "1rem" }}>
       <MatrixGrid
+        variants={["neutral", ...VARIANTS_LIST]}
         renderRow={(v) => (
           <>
-            <Badge variant={v as Variant}>filled</Badge>
-            <Badge variant={v as Variant} outline>
+            <Badge variant={v as Variant}>solid</Badge>
+            <Badge variant={v as Variant} appearance="outline">
               outline
             </Badge>
             <Badge variant={v as Variant} pill>

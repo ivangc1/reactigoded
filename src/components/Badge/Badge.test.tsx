@@ -20,14 +20,25 @@ describe("Badge", () => {
       expect(screen.getByText("x")).toHaveClass(`ig-badge-${v}`);
     });
 
-    it(`outline=true reemplaza por ig-badge-outline-${v}`, () => {
+    it(`con appearance=outline, en su lugar, ig-badge-outline-${v}`, () => {
       render(
-        <Badge outline variant={v}>
+        <Badge appearance="outline" variant={v}>
           x
         </Badge>,
       );
-      expect(screen.getByText("x")).toHaveClass(`ig-badge-outline-${v}`);
+      expect(screen.getByText("x")).toHaveClass("ig-badge", `ig-badge-outline-${v}`, { exact: true });
     });
+  });
+
+  it("`neutral` no lleva clase de color", () => {
+    render(
+      <>
+        <Badge variant="neutral">con fondo</Badge>
+        <Badge variant="neutral" appearance="outline">con borde</Badge>
+      </>,
+    );
+    expect(screen.getByText("con fondo")).toHaveClass("ig-badge", { exact: true });
+    expect(screen.getByText("con borde")).toHaveClass("ig-badge", "ig-badge-outline", { exact: true });
   });
 
   describe.each(SIZES)("size=%s", (s) => {
@@ -76,8 +87,6 @@ describe("Badge — AllStates regression", () => {
     const { container } = render(<Story />);
     for (const v of VARIANTS) {
       expect(container.querySelector(`.ig-badge-${v}`)).not.toBeNull();
-      // Badge emite `ig-badge-outline-{variant}` directamente, no
-      // `ig-badge-outline` suelta — la clase combina variant + estilo.
       expect(
         container.querySelector(`.ig-badge-outline-${v}`),
       ).not.toBeNull();

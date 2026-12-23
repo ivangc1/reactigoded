@@ -1505,16 +1505,19 @@ PARTES:
 QUÉ ES: Etiquetas pequeñas para mostrar estados, contadores o categorías.
 
 ESTRUCTURA:
-<span class="ig-badge">Default</span>
-<span class="ig-badge ig-badge-brand">Primary</span>
+<span class="ig-badge">Borrador</span>
 <span class="ig-badge ig-badge-success">Activo</span>
+<span class="ig-badge ig-badge-outline-danger">Bloqueado</span>
 
 VARIANTES DE COLOR:
 - (sin modificador): neutral
 - ig-badge-brand: vitreus (principal)
 - ig-badge-secondary: axis (secundario)
 - ig-badge-success, ig-badge-warning, ig-badge-danger, ig-badge-info: estados
-- ig-badge-outline: solo borde, sin fondo
+
+SOLO CON BORDE, SIN FONDO:
+- ig-badge-outline: neutral
+- ig-badge-outline-brand, etc.: los mismos colores, sin ig-badge-{color}
 
 TAMAÑOS:
 - ig-badge-sm: más pequeño
@@ -1532,12 +1535,9 @@ MODIFICADORES:
   font-size: var(--ig-text-xs);
   font-weight: var(--ig-fw-medium);
   line-height: 1.5;
-  /* Default ligeramente redondeado (chip estilo etiqueta). El modifier
-     .ig-badge-pill aplica rounded-full para forma cápsula. Antes ambos
-     usaban rounded-full y eran indistinguibles. */
   border-radius: var(--ig-rounded-md);
-  background-color: var(--ig-neutral-600);
-  color: var(--ig-neutral-100);
+  background-color: var(--ig-text-body);
+  color: var(--ig-bg-base);
   white-space: nowrap;
 }
 

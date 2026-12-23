@@ -316,7 +316,7 @@ tablas detalladas y ejemplos HTML por los 32 componentes](https://igoded.es/?pat
 | `Accordion`             | `.ig-accordion`           | `-item`, `-item-open`, `-heading`, `-trigger`, `-content`, `-icon`                     |
 | `Alert`                 | `.ig-alert`               | variants `-brand`/`-secondary`/`-success`/`-warning`/`-danger`/`-info`/`-neutral`, `-title`, `-description`, `-icon`, `-close` |
 | `Avatar` / `AvatarGroup`| `.ig-avatar`              | sizes `-xs`…`-xl`, `-square`, `-group`, `-status-online`/`-busy`/`-away`/`-offline`     |
-| `Badge`                 | `.ig-badge`               | variants color, sizes, `-pill`, `-dot`                                                  |
+| `Badge`                 | `.ig-badge`               | variants color, `-outline`, `-outline-<color>`, sizes, `-pill`, `-dot`                  |
 | `Breadcrumb`            | `.ig-breadcrumb`          | `-item`, `-current`, `-separator`                                                       |
 | `Button`                | `.ig-btn`                 | variants `-brand`/`-secondary`/`-success`/`-warning`/`-danger`/`-info`, `-outline-*`, `-ghost-*`, `-link`, sizes `-xs`…`-xl`, `-block`, `-icon`, `-loading` |
 | `Card`                  | `.ig-card`                | `-header`, `-body`, `-footer`, `-image`, `-divider`, `-bordered`                        |
