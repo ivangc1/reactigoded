@@ -521,7 +521,7 @@ Usa el contrato del `Input` para estados:
 |---|---|
 | Wrapper | `.ig-skeleton` |
 | Shapes | `.ig-skeleton-text` · `.ig-skeleton-avatar` · `.ig-skeleton-avatar-lg` · `.ig-skeleton-card` · `.ig-skeleton-image` · `.ig-skeleton-button` · `.ig-skeleton-title` |
-| Grupo | `.ig-skeleton-container` (envoltorio con `aria-busy`/`aria-live` que agrupa varios skeletons como una sola región de carga) |
+| Grupo | `.ig-skeleton-container` (`role="status"`, con el texto que se anuncia dentro; no añade caja) |
 
 ```html
 <div class="ig-skeleton ig-skeleton-title"></div>
@@ -560,8 +560,12 @@ Usa el contrato del `Input` para estados:
 | Sizes | `.ig-spinner-{xs,sm,lg,xl}` (md sin clase) |
 
 ```html
-<span class="ig-spinner ig-spinner-brand" role="status" aria-label="Cargando…"></span>
-<span class="ig-spinner ig-spinner-success ig-spinner-lg" role="status" aria-label="Procesando…"></span>
+<span class="ig-spinner ig-spinner-brand" role="status">
+  <span class="ig-sr-only">Cargando…</span>
+</span>
+<span class="ig-spinner ig-spinner-success ig-spinner-lg" role="status">
+  <span class="ig-sr-only">Procesando…</span>
+</span>
 ```
 
 ---
@@ -784,7 +788,8 @@ El DS expone strings user-facing (a11y labels y texto visible mínimo) con **def
 | `Toast` | "Cerrar" | `closeLabel` |
 | `ToastProvider` (en todos sus toasts) | "Cerrar" | `closeLabel` |
 | `Avatar` (status) | "en línea" / "sin conexión" / "ocupado" / "ausente" | `statusLabel` |
-| `SkeletonContainer` | "Cargando contenido…" | `label` |
+| `Spinner` | "Cargando…" | `aria-label` (HTML estándar) |
+| `SkeletonContainer` | "Cargando contenido…" | `aria-label` (HTML estándar) |
 | `Rating` (grupo) | "Puntuación" | `aria-label` (HTML estándar) |
 | `Rating` (por estrella) | "1 estrella" / "N estrellas" | `getStarLabel` |
 | `ThemeToggle` (se ve) | "Tema oscuro" | `children`; con solo un icono, `aria-label` (HTML estándar) |

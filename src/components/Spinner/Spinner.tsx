@@ -11,59 +11,51 @@ export type SpinnerVariant =
 
 export type SpinnerSize = "xs" | "sm" | "md" | "lg" | "xl";
 
-export interface SpinnerProps extends HTMLAttributes<HTMLSpanElement> {
-  /** Color del spinner. Por defecto `"brand"`. */
+export interface SpinnerProps
+  extends Omit<HTMLAttributes<HTMLSpanElement>, "children" | "role"> {
+  /** El color. Por defecto, `"brand"`. */
   variant?: SpinnerVariant | undefined;
-  /** Tamaño. `"md"` por defecto. */
+  /** El tamaño. Por defecto, `"md"`. */
   size?: SpinnerSize | undefined;
-  /**
-   * Etiqueta accesible para SR. Por defecto `"Cargando…"` (ES). Sustituye
-   * el `aria-label` del componente para i18n. Si pasas también
-   * `aria-label` directo (vía rest), `aria-label` gana sobre `label`.
-   */
-  label?: string | undefined;
   ref?: Ref<HTMLSpanElement> | undefined;
 }
 
 /**
- * Spinner — indicador de carga circular animado.
+ * Spinner — un aro que gira mientras algo carga, y que lo dice: es una zona de
+ * aviso (`role="status"`) con un texto que no se ve.
  *
- * Aplica `role="status"` y `aria-label` (default "Cargando…") para que los
- * lectores de pantalla anuncien el estado de carga. Pasa `aria-label` para
- * personalizar (i18n o contexto específico).
+ * El texto es «Cargando…»; pon el tuyo en `aria-label`. Si ya se lee al lado, que
+ * no se oiga dos veces: `aria-hidden="true"`.
  *
  * @example
  * <Spinner />
- * <Spinner variant="success" size="lg" />
- * <Spinner aria-label="Procesando pago…" />
+ * <Spinner variant="success" size="lg" aria-label="Procesando el pago…" />
+ * <p role="status"><Spinner size="sm" aria-hidden="true" /> Guardando…</p>
  *
  * @server-safe
  */
 export function Spinner({
   variant = "brand",
   size = "md",
-  label,
+  "aria-label": label = "Cargando…",
   className,
   ref,
   ...rest
 }: SpinnerProps) {
-  // 1.0.0-beta.4: aria-label se extrae del rest (HTML std). Antes existía
-  // una prop `ariaLabel` separada. Migration: rename ariaLabel→aria-label.
-  // Desde beta.19: prop `label` explícita para i18n. Precedencia:
-  // aria-label (rest) > label > default ES "Cargando…".
-  const { "aria-label": ariaLabelOverride, ...spanRest } = rest;
   return (
     <span
-      {...spanRest}
+      {...rest}
       ref={ref}
       role="status"
-      aria-label={ariaLabelOverride ?? label ?? "Cargando…"}
       className={cn(
         "ig-spinner",
         `ig-spinner-${variant}`,
         size !== "md" && `ig-spinner-${size}`,
         className,
       )}
-    />
+    >
+      {/* Dentro y no en `aria-label`: de una zona de aviso se lee el contenido. */}
+      <span className="ig-sr-only">{label}</span>
+    </span>
   );
 }

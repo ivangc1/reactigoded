@@ -318,7 +318,7 @@ const cases: SsrCase[] = [
   {
     name: "SkeletonContainer",
     jsx: () => (
-      <SkeletonContainer label="Cargando">
+      <SkeletonContainer aria-label="Cargando">
         <Skeleton />
         <Skeleton />
       </SkeletonContainer>

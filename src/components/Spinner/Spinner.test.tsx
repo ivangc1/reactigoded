@@ -1,87 +1,55 @@
-import { describe, it, expect } from "vitest";
 import { createRef } from "react";
+import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { Spinner } from "./Spinner";
 
+const aro = () => screen.getByRole("status");
+
 describe("Spinner", () => {
-  it("expone role=status con aria-label por defecto", () => {
-    render(<Spinner />);
-    const el = screen.getByRole("status");
-    expect(el).toHaveAttribute("aria-label", "Cargando…");
+  it("lleva dentro el texto que se anuncia: «Cargando…», o el `aria-label`", () => {
+    const { rerender } = render(<Spinner />);
+    expect(aro()).toHaveTextContent("Cargando…");
+    rerender(<Spinner aria-label="Procesando el pago…" />);
+    expect(aro()).toHaveTextContent("Procesando el pago…");
+    // No es también su nombre: se leería dos veces.
+    expect(aro()).not.toHaveAttribute("aria-label");
   });
 
-  it("permite ariaLabel personalizado", () => {
-    render(<Spinner aria-label="Procesando pago" />);
-    const el = screen.getByRole("status");
-    expect(el).toHaveAttribute("aria-label", "Procesando pago");
+  it("con `aria-hidden` no se oye", () => {
+    render(<Spinner aria-hidden="true" />);
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
-  describe.each([
-    ["brand"],
-    ["secondary"],
-    ["success"],
-    ["warning"],
-    ["danger"],
-    ["info"],
-  ] as const)("variant=%s", (v) => {
-    it(`aplica clase ig-spinner-${v}`, () => {
-      render(<Spinner variant={v} />);
-      expect(screen.getByRole("status")).toHaveClass(`ig-spinner-${v}`);
+  it.each(["brand", "secondary", "success", "warning", "danger", "info"] as const)(
+    "variant=%s pone su clase",
+    (variant) => {
+      render(<Spinner variant={variant} />);
+      expect(aro()).toHaveClass("ig-spinner", `ig-spinner-${variant}`, { exact: true });
+    },
+  );
+
+  it.each(["xs", "sm", "lg", "xl"] as const)("size=%s pone su clase", (size) => {
+    render(<Spinner size={size} />);
+    expect(aro()).toHaveClass("ig-spinner", "ig-spinner-brand", `ig-spinner-${size}`, {
+      exact: true,
     });
   });
 
-  describe.each(["sm", "lg", "xl"] as const)("size=%s", (s) => {
-    it(`aplica clase ig-spinner-${s}`, () => {
-      render(<Spinner size={s} />);
-      expect(screen.getByRole("status")).toHaveClass(`ig-spinner-${s}`);
-    });
-  });
-
-  it("forwarda ref al span", () => {
+  it("entrega el elemento en `ref`", () => {
     const ref = createRef<HTMLSpanElement>();
     render(<Spinner ref={ref} />);
-    expect(ref.current).toBeInstanceOf(HTMLSpanElement);
+    expect(ref.current).toBe(aro());
   });
 });
 
-describe("Spinner — AllStates regression", () => {
-  const VARIANTS = [
-    "brand",
-    "secondary",
-    "success",
-    "warning",
-    "danger",
-    "info",
-  ] as const;
-
-  it("AllStates renderiza variants × sizes", async () => {
+describe("Spinner — AllStates", () => {
+  it("enseña las variantes en todos los tamaños", async () => {
     const { composeStory } = await import("@storybook/react");
     const stories = await import("./Spinner.stories");
     const Story = composeStory(stories.AllStates, stories.default);
     const { container } = render(<Story />);
-    for (const v of VARIANTS) {
-      expect(container.querySelector(`.ig-spinner-${v}`)).not.toBeNull();
+    for (const v of ["brand", "secondary", "success", "warning", "danger", "info"]) {
+      expect(container.querySelectorAll(`.ig-spinner-${v}`)).toHaveLength(5);
     }
-    expect(container.querySelectorAll('[role="status"]').length).toBeGreaterThan(20);
-  });
-});
-
-describe("Spinner — i18n label prop", () => {
-  it("label custom override aria-label default", () => {
-    render(<Spinner label="Loading…" />);
-    expect(screen.getByRole("status")).toHaveAttribute("aria-label", "Loading…");
-  });
-
-  it("aria-label directo vía rest gana sobre label prop", () => {
-    render(<Spinner label="Loading…" aria-label="Custom override" />);
-    expect(screen.getByRole("status")).toHaveAttribute(
-      "aria-label",
-      "Custom override",
-    );
-  });
-
-  it("sin label ni aria-label cae a 'Cargando…' ES", () => {
-    render(<Spinner />);
-    expect(screen.getByRole("status")).toHaveAttribute("aria-label", "Cargando…");
   });
 });

@@ -438,6 +438,10 @@ versionado [SemVer](https://semver.org/lang/es/).
   queda en el 99 % hasta llegar a `max`.
 - **`<Progress indeterminate>` con movimiento reducido** se veía como un 30 % parado. Ahora, si la
   barra no se puede mover, y también al imprimir, sale entera y a rayas.
+- **`Spinner` y `SkeletonContainer` llevan dentro el texto de la carga.** Eran zonas de aviso
+  vacías, con el mensaje solo en `aria-label`, y `SkeletonContainer` tenía `aria-busy`, que hace
+  esperar al lector de pantalla. En tus tests, busca el texto y no el nombre:
+  `expect(getByRole("status")).toHaveTextContent("Cargando…")`.
 
 ### Eliminado
 
@@ -481,6 +485,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Progress loadingLabel`.** Usa `aria-label`: `<Progress indeterminate aria-label="Loading" />`.
   Salen también de sus props `children`, `role`, `aria-valuenow`, `aria-valuemin` y `aria-valuemax`,
   que no hacían nada.
+- **`Spinner label` y `SkeletonContainer label`.** Usa `aria-label`: `<Spinner
+  aria-label="Enviando…" />`. Salen también de las props `role` y, en `Spinner`, `children`.
 
 ### Interno
 
