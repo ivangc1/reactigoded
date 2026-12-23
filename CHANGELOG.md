@@ -327,6 +327,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   ahora se sale: usa `block`, y se reparten el ancho.
 - **El `Dialog` aparece con un fundido**, sin crecer ni bajar, para no recortar mientras tanto lo
   que flota dentro.
+- **`size` de `Dialog` da el ancho**: 24, 32, 48 o 64rem, sin pasar del 90 % de la ventana y haya lo
+  que haya dentro. Antes era un máximo y la caja medía lo que su contenido; para eso, `style={{
+  width: "fit-content" }}`.
 
 ### Corregido
 
@@ -734,6 +737,10 @@ versionado [SemVer](https://semver.org/lang/es/).
   parten. El botón, solo si no cabe en el ancho que tiene.
 - **`Menu` y `Tooltip` dentro de un `Dialog`** funcionan sin pasar `container`: salen por encima,
   enteros, y se pueden pulsar. Si les pasabas `container={dialogRef}`, puedes quitarlo.
+- **Un `Dialog` más alto que la ventana** deja llegar a todo: con un `<form>` que lleva dentro el
+  cuerpo y el pie, sin `DialogBody` y en ventanas bajas, el final quedaba cortado.
+- **Los botones de `DialogFooter`** que no caben pasan a otra línea. En un móvil, el primero se
+  salía por la izquierda.
 
 ### Eliminado
 

@@ -159,7 +159,7 @@ it("dentro de un Dialog más estrecho que ella se ve entera, también mientras a
       </style>
       <Dialog>
         <DialogTrigger>Abrir</DialogTrigger>
-        <DialogContent size="sm" aria-label="Ficha">
+        <DialogContent style={{ width: 120 }} aria-label="Ficha">
           <Tooltip text="Borra el archivo sin pasar por la papelera">
             <button type="button">Eliminar</button>
           </Tooltip>

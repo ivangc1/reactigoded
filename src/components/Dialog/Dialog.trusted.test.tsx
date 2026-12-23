@@ -1,15 +1,17 @@
 /**
- * Escape sobre diálogos abiertos, con teclado de confianza: a cuál llega y si lo
- * cierra lo decide el navegador, y un Escape sintético no lo dispara.
+ * Dialog en Chromium, con teclado y puntero de confianza. A qué diálogo llega un
+ * Escape y si lo cierra lo decide el navegador, y uno sintético no lo dispara; y
+ * happy-dom no calcula cajas ni desplaza nada.
  */
-import { StrictMode, useState } from "react";
+import { Fragment, StrictMode, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { userEvent } from "vitest/browser";
+import { cdp, page, userEvent } from "vitest/browser";
 import {
   AlertDialogContent,
   type AlertDialogContentProps,
 } from "@/components/AlertDialog";
+import { Button } from "@/components/Button";
 import {
   Dialog,
   DialogBody,
@@ -441,4 +443,102 @@ it("onCancel es solo el del propio diálogo, y su preventDefault() evita el cier
   });
   await esperarAbiertos("Ficha");
   expect(onOpenChange.mock.calls).toEqual([[true]]);
+});
+
+/** Una rueda de ratón de verdad en ese punto de la ventana del test. */
+async function rueda(x: number, y: number, deltaY: number): Promise<void> {
+  const marco = window.frameElement!.getBoundingClientRect();
+  const escala = marco.width / window.innerWidth;
+  await cdp().send("Input.dispatchMouseEvent", {
+    type: "mouseWheel",
+    x: marco.left + x * escala,
+    y: marco.top + y * escala,
+    deltaX: 0,
+    deltaY,
+  });
+}
+
+/** Si se puede pulsar: en su centro no hay otra cosa, ni está fuera de la ventana. */
+const seToca = (el: Element) => {
+  const { left, top, width, height } = el.getBoundingClientRect();
+  return el.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+};
+
+describe("caja", () => {
+  afterEach(() => page.viewport(1280, 800));
+
+  it.each([
+    [1280, [384, 512, 768, 1024]],
+    [320, [288, 288, 288, 288]],
+  ])("`size` da el ancho, haya lo que haya dentro (ventana de %i px)", async (ventana, anchos) => {
+    await page.viewport(ventana, 600);
+    const ancho = (size: "sm" | "md" | "lg" | "xl" | "full") => {
+      const { unmount } = render(
+        <Dialog defaultOpen>
+          <DialogContent size={size} aria-label="Ficha">Hola</DialogContent>
+        </Dialog>,
+      );
+      const { width } = screen.getByRole("dialog").getBoundingClientRect();
+      unmount();
+      return width;
+    };
+    expect((["sm", "md", "lg", "xl"] as const).map(ancho)).toEqual(anchos);
+    expect(ancho("full")).toBe(document.body.getBoundingClientRect().width);
+  });
+
+  const condiciones = Array.from({ length: 30 }, (_, i) => <p key={i}>Condición {i + 1}</p>);
+  const pie = (
+    <DialogFooter>
+      <Button>Cancelar</Button>
+      <Button>Guardar</Button>
+    </DialogFooter>
+  );
+
+  it.each([
+    ["un formulario lleva dentro el cuerpo y el pie", 600, true, <form key="f"><DialogBody>{condiciones}</DialogBody>{pie}</form>],
+    ["no hay DialogBody", 600, false, <div key="s">{condiciones}{pie}</div>],
+    ["la ventana es baja", 300, false, <Fragment key="b"><DialogBody>{condiciones}</DialogBody>{pie}</Fragment>],
+  ])("si no cabe y %s, se llega a «Guardar» con la rueda", async (_, alto, fijo, contenido) => {
+    await page.viewport(320, alto);
+    render(
+      <Dialog defaultOpen>
+        <DialogContent>
+          <DialogHeader>
+            <h2>Condiciones</h2>
+            <DialogClose />
+          </DialogHeader>
+          {contenido}
+        </DialogContent>
+      </Dialog>,
+    );
+    // Con el pie fijo está a la vista desde el principio, y la cabecera no se va.
+    expect(seToca(boton("Guardar"))).toBe(fijo);
+    await rueda(160, alto / 2, 3000);
+    await vi.waitFor(() => {
+      expect(seToca(boton("Guardar"))).toBe(true);
+      expect(seToca(screen.getByText("Condición 30"))).toBe(true);
+    });
+    expect(seToca(screen.getByText("Condiciones"))).toBe(fijo);
+  });
+
+  it("en un móvil, los botones del pie que no caben pasan a otra línea", async () => {
+    await page.viewport(320, 600);
+    render(
+      <Dialog defaultOpen>
+        <DialogContent aria-label="Borrador">
+          <DialogFooter>
+            <Button>Cancelar</Button>
+            <Button>Guardar borrador</Button>
+            <Button>Guardar y cerrar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>,
+    );
+    const dialogo = screen.getByRole("dialog").getBoundingClientRect();
+    for (const el of screen.getAllByRole("button")) {
+      const { left, right } = el.getBoundingClientRect();
+      expect.soft(left, el.textContent).toBeGreaterThan(dialogo.left);
+      expect.soft(right, el.textContent).toBeLessThan(dialogo.right);
+    }
+  });
 });

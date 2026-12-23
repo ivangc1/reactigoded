@@ -24,7 +24,10 @@ export type DialogContentBackdrop =
 
 export interface DialogContentProps
   extends Omit<DialogHTMLAttributes<HTMLDialogElement>, "open" | "id"> {
-  /** Tamaño del modal. Por defecto `"md"`. */
+  /**
+   * Ancho del diálogo: 24rem (`"sm"`), 32 (`"md"`), 48 (`"lg"`) o 64 (`"xl"`), sin
+   * pasar del 90 % de la ventana; `"full"` la ocupa entera. Por defecto `"md"`.
+   */
   size?: DialogContentSize | undefined;
   /** Estilo del backdrop. Por defecto `"default"`. */
   backdrop?: DialogContentBackdrop | undefined;

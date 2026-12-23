@@ -1765,12 +1765,11 @@ MODIFICADORES:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-78. DIALOG / MODAL (ELEMENTO NATIVO)
+78. DIALOG (ELEMENTO NATIVO)
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Estilos para el elemento <dialog> nativo de HTML, base del componente
-React `<Dialog>`. La variante legacy con `<div class="ig-modal">` se eliminó
-porque <dialog> es semántico y accesible por defecto (foco-trap, ESC, top-layer).
+React `<Dialog>`.
 
 VENTAJAS DE <dialog>:
 - Accesibilidad incorporada (traps focus, role="dialog")
@@ -1804,15 +1803,25 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
   position: fixed;
   /* Lo centra. Es lo que ya dice el navegador, pero cualquier `* { margin: 0 }` lo quita. */
   margin: auto;
+  width: 100%;
   max-width: min(90vw, 32rem);
-  max-height: min(90vh, 85vh);
+  max-height: 85dvh;
   padding: 0;
   border: none;
   border-radius: var(--ig-rounded-lg);
   background-color: var(--ig-bg-surface);
   color: var(--ig-text-body);
   box-shadow: var(--ig-shadow-xl);
-  overflow: hidden;
+  /* Con las partes sueltas se mueve solo el cuerpo; si no, el diálogo entero. */
+  overflow: auto;
+}
+
+/* Lo que envuelva al cuerpo (un formulario, casi siempre) no lo cambia: cabecera y pie, fijos. */
+:where(.ig-dialog > :has(> .ig-dialog-body)) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
 }
 
 /* Centrado y animación cuando está abierto con showModal() */
@@ -1850,7 +1859,7 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
   background-color: rgb(255 255 255 / 0.75);
 }
 
-/* Sin backdrop (para dialogs no-modales) */
+/* Fondo transparente: el diálogo sigue siendo modal */
 .ig-dialog-backdrop-none::backdrop {
   background-color: transparent;
   backdrop-filter: none;
@@ -1861,10 +1870,9 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
 .ig-dialog-lg { max-width: min(90vw, 48rem); }
 .ig-dialog-xl { max-width: min(90vw, 64rem); }
 .ig-dialog-full {
-  max-width: 100vw;
-  max-height: 100vh;
-  width: 100vw;
-  height: 100vh;
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
   border-radius: 0;
 }
 
@@ -1892,8 +1900,18 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
   overflow-y: auto;
 }
 
+/* En una ventana baja (un móvil tumbado, mucho zoom) la cabecera y el pie, fijos, no
+   le dejarían sitio: se desplaza el diálogo entero. */
+@media (max-height: 30rem) {
+  .ig-dialog-body {
+    flex: none;
+    overflow-y: visible;
+  }
+}
+
 .ig-dialog-footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: var(--ig-space-3);
