@@ -2896,7 +2896,7 @@ ESTRUCTURA:
   <div class="ig-menu-content" role="menu">
     <button class="ig-menu-item" role="menuitem">Editar</button>
     <button class="ig-menu-item" role="menuitem">Duplicar</button>
-    <div class="ig-menu-separator" role="separator"></div>
+    <div class="ig-menu-divider" role="separator"></div>
     <button class="ig-menu-item ig-menu-item-danger" role="menuitem">Eliminar</button>
   </div>
 </div>
@@ -3009,7 +3009,7 @@ LOS ITEMS:
   }
 }
 
-.ig-menu-separator {
+.ig-menu-divider {
   height: 1px;
   margin: var(--ig-space-1) 0;
   background-color: var(--ig-border-subtle);

@@ -311,7 +311,7 @@ Los estados son los del `<input>`: `checked`, `disabled`, `.indeterminate` y, co
 | Lista | `.ig-menu-content` (`role="menu"`) |
 | Opción | `.ig-menu-item` (`role="menuitem"`) · `.ig-menu-item-checked` (opción elegida: `role="menuitemradio"`, o `"menuitemcheckbox"` si pueden ser varias, y `aria-checked="true"`) · `.ig-menu-item-danger` · `[aria-disabled="true"]` (deshabilitado; sin el atributo `disabled`, que no admite foco) |
 | Grupo | sin clase: `role="group"`, con el nombre de su etiqueta (`aria-labelledby`) |
-| Partes | `.ig-menu-label` · `.ig-menu-separator` |
+| Partes | `.ig-menu-label` · `.ig-menu-divider` |
 | Estado | `[data-state="open"]` en `.ig-menu-content`; cerrado, no está en el DOM |
 | Posición | `[data-side]` (`top`, `bottom`…) · `[data-align]` (`start`, `center`, `end`) en `.ig-menu-content`; el sitio lo pone el componente con estilos en línea |
 | Alto máximo | `--ig-menu-max-height` en `.ig-menu-content`: lo que queda libre en la ventana, y lo que no cabe se desplaza. Con menos basta un `max-height` tuyo |
@@ -325,7 +325,7 @@ Los estados son los del `<input>`: `checked`, `disabled`, `.indeterminate` y, co
       <button class="ig-menu-item ig-menu-item-checked" role="menuitemradio" aria-checked="true">Lista</button>
       <button class="ig-menu-item" role="menuitemradio" aria-checked="false">Tabla</button>
     </div>
-    <div class="ig-menu-separator" role="separator"></div>
+    <div class="ig-menu-divider" role="separator"></div>
     <button class="ig-menu-item ig-menu-item-danger" role="menuitem">Cerrar sesión</button>
   </div>
 </div>

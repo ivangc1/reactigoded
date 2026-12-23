@@ -7,7 +7,7 @@ import { Menu } from "./Menu";
 import { MenuTrigger } from "./MenuTrigger";
 import { MenuContent } from "./MenuContent";
 import { MenuItem, type MenuItemProps } from "./MenuItem";
-import { MenuSeparator } from "./MenuSeparator";
+import { MenuDivider } from "./MenuDivider";
 import { MenuLabel } from "./MenuLabel";
 import { MenuGroup, type MenuGroupProps } from "./MenuGroup";
 import { useMenu } from "./MenuContext";
@@ -389,11 +389,11 @@ describe("MenuItem deshabilitado", () => {
   });
 });
 
-describe("MenuSeparator y MenuLabel", () => {
-  it("MenuSeparator tiene role=separator y clase", () => {
-    const { container } = render(<MenuSeparator />);
+describe("MenuDivider y MenuLabel", () => {
+  it("MenuDivider tiene role=separator y clase", () => {
+    const { container } = render(<MenuDivider />);
     const sep = container.querySelector('[role="separator"]');
-    expect(sep).toHaveClass("ig-menu-separator");
+    expect(sep).toHaveClass("ig-menu-divider");
   });
 
   it("MenuLabel aplica ig-menu-label", () => {

@@ -71,7 +71,7 @@ export interface MenuProps extends HTMLAttributes<HTMLDivElement> {
  *   </MenuTrigger>
  *   <MenuContent>
  *     <MenuItem onClick={editar}>Editar</MenuItem>
- *     <MenuSeparator />
+ *     <MenuDivider />
  *     <MenuItem variant="danger" onClick={borrar}>Borrar</MenuItem>
  *   </MenuContent>
  * </Menu>

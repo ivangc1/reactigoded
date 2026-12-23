@@ -19,6 +19,7 @@ las secciones que siguen.
 | `SidebarSection`, `SidebarSectionProps` | `SidebarLabel`, `SidebarLabelProps` |
 | `DialogSize`, `DialogBackdrop` | `DialogContentSize`, `DialogContentBackdrop` |
 | `MenuAlign`, `MenuDirection` | `MenuPlacement` |
+| `MenuSeparator`, `MenuSeparatorProps` | `MenuDivider`, `MenuDividerProps` |
 | `SkeletonVariant` | `SkeletonShape` |
 | `ToastContextValue`, `ToastEntry` | `UseToastReturn`, `ToastOptions` |
 | `cn` | [`clsx`](https://github.com/lukeed/clsx) |
@@ -78,6 +79,7 @@ las secciones que siguen.
 | `ig-input-invalid`, `ig-input-valid` en un textarea | `ig-textarea-invalid`, `ig-textarea-valid` |
 | `ig-input-invalid`, `ig-input-valid` en un select | `ig-native-select-invalid`, `ig-native-select-valid` |
 | `ig-menu-item-active` | `ig-menu-item-checked` |
+| `ig-menu-separator` | `ig-menu-divider` |
 | `ig-navbar-menu-btn` | `ig-navbar-menu-button` |
 | `ig-pagination-active` | `ig-pagination-item-active` |
 | `ig-sidebar-section` | `ig-sidebar-label` |

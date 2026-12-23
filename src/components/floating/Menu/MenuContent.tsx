@@ -33,7 +33,7 @@ export interface MenuContentProps
  * MenuContent — la lista del menú, `role="menu"`. Solo está en la página mientras está
  * abierto. Se llama como el `MenuTrigger`; para darle otro nombre, `aria-label`.
  *
- * Dentro van `MenuItem`, `MenuGroup`, `MenuLabel` y `MenuSeparator`. Otros controles, en
+ * Dentro van `MenuItem`, `MenuGroup`, `MenuLabel` y `MenuDivider`. Otros controles, en
  * otro sitio: las flechas no llegan a ellos.
  *
  * Dónde ha quedado lo dicen `data-side` y `data-align`, por si tu CSS lo necesita.

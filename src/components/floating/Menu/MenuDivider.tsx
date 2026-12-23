@@ -1,27 +1,27 @@
 import type { HTMLAttributes, Ref } from "react";
 import { cn } from "@/utils/cn";
 
-export interface MenuSeparatorProps
+export interface MenuDividerProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "role"> {
   ref?: Ref<HTMLDivElement> | undefined;
 }
 
 /**
- * MenuSeparator — separador horizontal entre grupos de items.
+ * MenuDivider — la línea que separa dos grupos de items.
  *
  * @server-safe
  */
-export function MenuSeparator({
+export function MenuDivider({
   className,
   ref,
   ...rest
-}: MenuSeparatorProps) {
+}: MenuDividerProps) {
   return (
     <div
       {...rest}
       ref={ref}
       role="separator"
-      className={cn("ig-menu-separator", className)}
+      className={cn("ig-menu-divider", className)}
     />
   );
 }

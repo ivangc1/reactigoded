@@ -1101,6 +1101,13 @@ container?: HTMLElement | RefObject<HTMLElement | null> | null | undefined;
 }
 export declare function MenuContent({…}: MenuContentProps): import("react").JSX.Element | null;
 
+// dist/components/floating/Menu/MenuDivider.d.ts
+import type { HTMLAttributes, Ref } from "react";
+export interface MenuDividerProps extends Omit<HTMLAttributes<HTMLDivElement>, "role"> {
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export declare function MenuDivider({…}: MenuDividerProps): import("react").JSX.Element;
+
 // dist/components/floating/Menu/MenuGroup.d.ts
 import { type HTMLAttributes, type Ref } from "react";
 export interface MenuGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, "role"> {
@@ -1141,13 +1148,6 @@ ref?: Ref<HTMLDivElement> | undefined;
 }
 export declare function MenuLabel({…}: MenuLabelProps): import("react").JSX.Element;
 
-// dist/components/floating/Menu/MenuSeparator.d.ts
-import type { HTMLAttributes, Ref } from "react";
-export interface MenuSeparatorProps extends Omit<HTMLAttributes<HTMLDivElement>, "role"> {
-ref?: Ref<HTMLDivElement> | undefined;
-}
-export declare function MenuSeparator({…}: MenuSeparatorProps): import("react").JSX.Element;
-
 // dist/components/floating/Menu/MenuTrigger.d.ts
 import { type ButtonHTMLAttributes, type Ref } from "react";
 export interface MenuTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -1163,12 +1163,12 @@ export { MenuTrigger } from "./MenuTrigger.js";
 export type { MenuTriggerProps } from "./MenuTrigger.js";
 export { MenuContent } from "./MenuContent.js";
 export type { MenuContentProps } from "./MenuContent.js";
+export { MenuDivider } from "./MenuDivider.js";
+export type { MenuDividerProps } from "./MenuDivider.js";
 export { MenuItem } from "./MenuItem.js";
 export type { MenuItemProps, MenuItemVariant } from "./MenuItem.js";
 export { MenuGroup } from "./MenuGroup.js";
 export type { MenuGroupProps } from "./MenuGroup.js";
-export { MenuSeparator } from "./MenuSeparator.js";
-export type { MenuSeparatorProps } from "./MenuSeparator.js";
 export { MenuLabel } from "./MenuLabel.js";
 export type { MenuLabelProps } from "./MenuLabel.js";
 

@@ -5,21 +5,21 @@ import {
   Menu,
   MenuTrigger,
   MenuContent,
+  MenuDivider,
   MenuItem,
   MenuGroup,
-  MenuSeparator,
   MenuLabel,
 } from "./index";
 
 const meta = {
   title: "Componentes/Menu",
   component: Menu,
-  subcomponents: { MenuTrigger, MenuContent, MenuItem, MenuGroup, MenuLabel, MenuSeparator },
+  subcomponents: { MenuTrigger, MenuContent, MenuItem, MenuGroup, MenuLabel, MenuDivider },
   parameters: {
     docs: {
       description: {
         component:
-          "Un botón que abre una lista de cosas que hacer, o de opciones entre las que elegir. Con el teclado: ↑ y ↓ la recorren, Inicio y Fin van a los extremos, una letra lleva al que empieza por ella, y Enter o Espacio lo eligen. Se cierra al elegir, con Escape, al salir con Tab y al pulsar fuera. Compón con `MenuTrigger`, `MenuContent`, `MenuItem`, `MenuGroup`, `MenuLabel` y `MenuSeparator`. Con `asChild`, `MenuTrigger` y `MenuItem` son el elemento que pongas dentro: un `Button`, el `Link` de tu router…",
+          "Un botón que abre una lista de cosas que hacer, o de opciones entre las que elegir. Con el teclado: ↑ y ↓ la recorren, Inicio y Fin van a los extremos, una letra lleva al que empieza por ella, y Enter o Espacio lo eligen. Se cierra al elegir, con Escape, al salir con Tab y al pulsar fuera. Compón con `MenuTrigger`, `MenuContent`, `MenuItem`, `MenuGroup`, `MenuLabel` y `MenuDivider`. Con `asChild`, `MenuTrigger` y `MenuItem` son el elemento que pongas dentro: un `Button`, el `Link` de tu router…",
       },
     },
   },
@@ -64,7 +64,7 @@ export const ConSeparador: Story = {
         <MenuContent>
           <MenuItem>Editar</MenuItem>
           <MenuItem>Duplicar</MenuItem>
-          <MenuSeparator />
+          <MenuDivider />
           <MenuItem variant="danger">Eliminar</MenuItem>
         </MenuContent>
       </Menu>
@@ -92,13 +92,13 @@ export const ConGrupos: Story = {
             <MenuItem href="#perfil">Perfil</MenuItem>
             <MenuItem href="#ajustes">Ajustes</MenuItem>
           </MenuGroup>
-          <MenuSeparator />
+          <MenuDivider />
           <MenuGroup>
             <MenuLabel>Workspace</MenuLabel>
             <MenuItem>Equipo</MenuItem>
             <MenuItem>Facturación</MenuItem>
           </MenuGroup>
-          <MenuSeparator />
+          <MenuDivider />
           <MenuItem variant="danger">Cerrar sesión</MenuItem>
         </MenuContent>
       </Menu>
@@ -300,7 +300,7 @@ export const Deshabilitado: Story = {
           <MenuItem>Editar</MenuItem>
           <MenuItem disabled>Duplicar (deshabilitado)</MenuItem>
           <MenuItem>Compartir</MenuItem>
-          <MenuSeparator />
+          <MenuDivider />
           <MenuItem variant="danger">Eliminar</MenuItem>
         </MenuContent>
       </Menu>
@@ -388,7 +388,7 @@ export const AllStates: Story = {
               <MenuItem checked>Ajustes (checked)</MenuItem>
               <MenuItem disabled>Bloqueado</MenuItem>
             </MenuGroup>
-            <MenuSeparator />
+            <MenuDivider />
             <MenuItem variant="danger">Cerrar sesión</MenuItem>
           </MenuContent>
         </Menu>
