@@ -357,6 +357,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Los tipos de `Menu` ya no aceptan lo que no hacía nada**: `role` en `MenuContent`, `MenuGroup`,
   `MenuSeparator` y `MenuItem`, y en este también `tabIndex` y `onSelect`. Para saber cuándo se
   elige una opción, `onClick`.
+- **`text` de `Tooltip` se llama `content`**: `<Tooltip text="Eliminar">` → `<Tooltip
+  content="Eliminar">`.
 
 ### Corregido
 

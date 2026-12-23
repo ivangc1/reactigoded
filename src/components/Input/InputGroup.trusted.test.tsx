@@ -67,7 +67,7 @@ it("redondea las esquinas de fuera, también con un Tooltip", () => {
       <InputGroup>{...piezas}</InputGroup>
       <InputGroup>
         {piezas.map((pieza) => (
-          <Tooltip key={pieza.key} text="Ayuda">
+          <Tooltip key={pieza.key} content="Ayuda">
             {pieza}
           </Tooltip>
         ))}

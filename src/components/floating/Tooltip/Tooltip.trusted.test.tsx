@@ -16,10 +16,10 @@ import { Dialog, DialogContent, DialogTrigger } from "@/components/Dialog";
 import { contrasteDelTexto } from "@/test/colores";
 import { Tooltip } from "./Tooltip";
 
-function Ejemplo({ text }: { text: ReactNode }) {
+function Ejemplo({ content }: { content: ReactNode }) {
   return (
     <div style={{ padding: 120 }}>
-      <Tooltip text={text}>
+      <Tooltip content={content}>
         <button type="button">Eliminar</button>
       </Tooltip>
       <button type="button">Otro</button>
@@ -59,7 +59,7 @@ const pausa = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 describe("Tooltip: contenido al pasar el puntero o al recibir el foco", () => {
   it("el puntero pasa del botón a la burbuja, sin prisa, y no se cierra hasta que sale de ella", async () => {
-    render(<Ejemplo text="Borra el archivo sin pasar por la papelera" />);
+    render(<Ejemplo content="Borra el archivo sin pasar por la papelera" />);
     await userEvent.hover(boton("Eliminar"));
     const globo = await burbujaColocada();
     const { x, y } = centro(boton("Eliminar"));
@@ -83,7 +83,7 @@ describe("Tooltip: contenido al pasar el puntero o al recibir el foco", () => {
   });
 
   it("Escape la quita con el puntero encima", async () => {
-    render(<Ejemplo text="Borra el archivo sin pasar por la papelera" />);
+    render(<Ejemplo content="Borra el archivo sin pasar por la papelera" />);
     await userEvent.hover(boton("Eliminar"));
     await apuntar(centro(await burbujaColocada()));
     expect(burbuja()).not.toBeNull();
@@ -92,7 +92,7 @@ describe("Tooltip: contenido al pasar el puntero o al recibir el foco", () => {
   });
 
   it("con el foco en el botón, sigue aunque el puntero pase por encima y se vaya", async () => {
-    render(<Ejemplo text="Borra el archivo sin pasar por la papelera" />);
+    render(<Ejemplo content="Borra el archivo sin pasar por la papelera" />);
     await apuntar(FUERA);
     await userEvent.tab();
     expect(boton("Eliminar")).toHaveFocus();
@@ -108,7 +108,7 @@ describe("Tooltip: contenido al pasar el puntero o al recibir el foco", () => {
   it("su contenido sigue sin recibir el foco ni el puntero", async () => {
     render(
       <Ejemplo
-        text={
+        content={
           <>
             Ver <button type="button">ayuda</button>
           </>
@@ -132,7 +132,7 @@ it("aparece en su sitio: su animación se suma a la posición, no la sustituye",
       <style>
         {".ig-tooltip { animation-play-state: paused !important; animation-delay: -75ms !important }"}
       </style>
-      <Ejemplo text="Borra el archivo sin pasar por la papelera" />
+      <Ejemplo content="Borra el archivo sin pasar por la papelera" />
     </>,
   );
   await userEvent.hover(boton("Eliminar"));
@@ -160,7 +160,7 @@ it("dentro de un Dialog más estrecho que ella se ve entera, también mientras a
       <Dialog>
         <DialogTrigger>Abrir</DialogTrigger>
         <DialogContent style={{ width: 120 }} aria-label="Ficha">
-          <Tooltip text="Borra el archivo sin pasar por la papelera">
+          <Tooltip content="Borra el archivo sin pasar por la papelera">
             <button type="button">Eliminar</button>
           </Tooltip>
         </DialogContent>
@@ -190,7 +190,7 @@ describe("Tooltip: el texto se lee sobre el fondo de cada variante", () => {
     const contrastes: Record<string, number> = {};
     for (const variant of [undefined, "brand", "secondary", "success", "warning", "danger", "info"] as const) {
       const { unmount } = render(
-        <Tooltip text="Se borra para siempre" variant={variant}>
+        <Tooltip content="Se borra para siempre" variant={variant}>
           <button type="button">Eliminar</button>
         </Tooltip>,
       );

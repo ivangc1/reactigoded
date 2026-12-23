@@ -39,7 +39,7 @@ const alertDialogProps: AlertDialogContentProps = {
 };
 
 const tooltipProps: TooltipProps = {
-  text: "Ayuda",
+  content: "Ayuda",
   children: <button type="button">?</button>,
 };
 

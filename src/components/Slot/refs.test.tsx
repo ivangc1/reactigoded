@@ -87,7 +87,7 @@ const componentes: Record<string, (ref: FuncionRef) => ReactElement> = {
   ),
   Textarea: (ref) => <Textarea aria-label="Notas" ref={ref} />,
   "Tooltip, en su hijo": (ref) => (
-    <Tooltip text="Guarda los cambios">
+    <Tooltip content="Guarda los cambios">
       <Button ref={ref}>Guardar</Button>
     </Tooltip>
   ),

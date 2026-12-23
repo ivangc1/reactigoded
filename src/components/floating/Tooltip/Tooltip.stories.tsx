@@ -31,7 +31,7 @@ const meta = {
     },
   },
   argTypes: {
-    text: { control: "text" },
+    content: { control: "text" },
     placement: {
       control: "select",
       options: [
@@ -63,7 +63,7 @@ const meta = {
     },
   },
   args: {
-    text: "Texto del tooltip",
+    content: "Texto del tooltip",
     placement: "top",
     children: <Button>Hover me</Button>,
   },
@@ -110,26 +110,26 @@ export const Placements: Story = {
     <div className="ig-story-stack ig-story-stack--md">
       <div className="ig-story-row ig-story-row--gap-lg">
         {(["top-start", "top", "top-end"] as const).map((p) => (
-          <Tooltip key={p} text={p} placement={p}>
+          <Tooltip key={p} content={p} placement={p}>
             <Button variant="secondary">{p}</Button>
           </Tooltip>
         ))}
       </div>
       <div className="ig-story-row ig-story-row--gap-lg">
         {(["left-start", "left", "left-end"] as const).map((p) => (
-          <Tooltip key={p} text={p} placement={p}>
+          <Tooltip key={p} content={p} placement={p}>
             <Button variant="secondary">{p}</Button>
           </Tooltip>
         ))}
         {(["right-start", "right", "right-end"] as const).map((p) => (
-          <Tooltip key={p} text={p} placement={p}>
+          <Tooltip key={p} content={p} placement={p}>
             <Button variant="secondary">{p}</Button>
           </Tooltip>
         ))}
       </div>
       <div className="ig-story-row ig-story-row--gap-lg">
         {(["bottom-start", "bottom", "bottom-end"] as const).map((p) => (
-          <Tooltip key={p} text={p} placement={p}>
+          <Tooltip key={p} content={p} placement={p}>
             <Button variant="secondary">{p}</Button>
           </Tooltip>
         ))}
@@ -141,13 +141,13 @@ export const Placements: Story = {
 export const Variantes: Story = {
   render: () => (
     <div className="ig-story-row">
-      <Tooltip text="Brand" variant="brand">
+      <Tooltip content="Brand" variant="brand">
         <Button>brand</Button>
       </Tooltip>
-      <Tooltip text="Success" variant="success">
+      <Tooltip content="Success" variant="success">
         <Button variant="success">success</Button>
       </Tooltip>
-      <Tooltip text="Danger" variant="danger">
+      <Tooltip content="Danger" variant="danger">
         <Button variant="danger">danger</Button>
       </Tooltip>
     </div>
@@ -155,7 +155,7 @@ export const Variantes: Story = {
 };
 
 export const A11yInteraction: Story = {
-  args: { text: "Eliminar elemento", placement: "top" },
+  args: { content: "Eliminar elemento", placement: "top" },
   parameters: {
     docs: {
       description: {
@@ -235,7 +235,7 @@ export const WithCustomContainer: Story = {
             </p>
             <div style={{ display: "flex", gap: "0.5rem" }}>
               <Tooltip
-                text="Se ve por encima del dialog"
+                content="Se ve por encima del dialog"
                 container={dialogRef}
               >
                 <Button>Hover me</Button>
@@ -282,7 +282,7 @@ export const TooltipDentroDeModal: Story = {
           <DialogClose />
         </DialogHeader>
         <DialogBody>
-          <Tooltip text="Esta acción no se puede deshacer">
+          <Tooltip content="Esta acción no se puede deshacer">
             <Button variant="danger">Eliminar permanente</Button>
           </Tooltip>
         </DialogBody>
@@ -338,13 +338,13 @@ export const TooltipDentroDeTabs: Story = {
       </TabsList>
       <TabsContent value="general">
         <p>Ajustes generales del perfil.</p>
-        <Tooltip text="Tu nombre completo público" placement="right">
+        <Tooltip content="Tu nombre completo público" placement="right">
           <Button variant="secondary">Editar nombre</Button>
         </Tooltip>
       </TabsContent>
       <TabsContent value="avanzado">
         <p>Ajustes avanzados (solo expertos).</p>
-        <Tooltip text="Acción irreversible — elimina cuenta" placement="right">
+        <Tooltip content="Acción irreversible — elimina cuenta" placement="right">
           <Button variant="danger">Eliminar cuenta</Button>
         </Tooltip>
       </TabsContent>
@@ -409,16 +409,16 @@ export const AllStates: Story = {
   render: () => (
     <div style={{ display: "grid", gap: "2rem" }}>
       <div className="ig-story-row ig-story-row--gap-lg">
-        <Tooltip text="Top" placement="top">
+        <Tooltip content="Top" placement="top">
           <Button variant="secondary">top</Button>
         </Tooltip>
-        <Tooltip text="Bottom" placement="bottom">
+        <Tooltip content="Bottom" placement="bottom">
           <Button variant="secondary">bottom</Button>
         </Tooltip>
-        <Tooltip text="Left" placement="left">
+        <Tooltip content="Left" placement="left">
           <Button variant="secondary">left</Button>
         </Tooltip>
-        <Tooltip text="Right" placement="right">
+        <Tooltip content="Right" placement="right">
           <Button variant="secondary">right</Button>
         </Tooltip>
       </div>
@@ -426,7 +426,7 @@ export const AllStates: Story = {
         {(
           ["brand", "secondary", "success", "warning", "danger", "info"] as const
         ).map((v) => (
-          <Tooltip key={v} text={v} variant={v} placement="top">
+          <Tooltip key={v} content={v} variant={v} placement="top">
             <Button variant={v}>{v}</Button>
           </Tooltip>
         ))}

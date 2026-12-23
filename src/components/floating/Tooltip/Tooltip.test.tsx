@@ -3,6 +3,7 @@ import { allowIncidentalConsoleError } from "@/test-utils/allowIncidentalConsole
 import {
   createRef,
   forwardRef,
+  Fragment,
   useEffect,
   useState,
   type HTMLProps,
@@ -31,7 +32,7 @@ allowIncidentalConsoleError(
 describe("Tooltip — Floating UI (post-RC1)", () => {
   it("renderiza el child y el span SR-only role=tooltip persistente", () => {
     render(
-      <Tooltip text="Eliminar">
+      <Tooltip content="Eliminar">
         <button>×</button>
       </Tooltip>,
     );
@@ -44,7 +45,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
 
   it("conecta child con el span SR-only via aria-describedby", () => {
     render(
-      <Tooltip text="Pista">
+      <Tooltip content="Pista">
         <button>x</button>
       </Tooltip>,
     );
@@ -58,7 +59,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
 
   it("aria-describedby concatena con el del child existente (no sobreescribe)", () => {
     render(
-      <Tooltip text="Tip">
+      <Tooltip content="Tip">
         <button aria-describedby="existing-id">x</button>
       </Tooltip>,
     );
@@ -69,7 +70,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
 
   it("aria-describedby único cuando el child no tenía uno", () => {
     render(
-      <Tooltip text="Tip">
+      <Tooltip content="Tip">
         <button>x</button>
       </Tooltip>,
     );
@@ -81,7 +82,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
 
   it("portal NO monta el tooltip flotante por defecto (cerrado)", () => {
     render(
-      <Tooltip text="Eliminar">
+      <Tooltip content="Eliminar">
         <button>×</button>
       </Tooltip>,
     );
@@ -91,7 +92,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
   it("portal monta el tooltip flotante al hover (open=true)", async () => {
     const user = userEvent.setup();
     render(
-      <Tooltip text="Eliminar">
+      <Tooltip content="Eliminar">
         <button>×</button>
       </Tooltip>,
     );
@@ -105,7 +106,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
   it("portal monta al focus (keyboard)", async () => {
     const user = userEvent.setup();
     render(
-      <Tooltip text="Eliminar">
+      <Tooltip content="Eliminar">
         <button>×</button>
       </Tooltip>,
     );
@@ -119,7 +120,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
     const user = userEvent.setup();
     render(
       <div>
-        <Tooltip text="Eliminar">
+        <Tooltip content="Eliminar">
           <button>×</button>
         </Tooltip>
         <button>otro</button>
@@ -141,7 +142,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
   ] as const)("placement=%s: la burbuja dice su lado y su alineación", async (p, side, align) => {
     const user = userEvent.setup();
     render(
-      <Tooltip text="x" placement={p}>
+      <Tooltip content="x" placement={p}>
         <button>x</button>
       </Tooltip>,
     );
@@ -162,7 +163,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
     it(`portal aplica clase ig-tooltip-${v} al abrir`, async () => {
       const user = userEvent.setup();
       render(
-        <Tooltip text="x" variant={v}>
+        <Tooltip content="x" variant={v}>
           <button>x</button>
         </Tooltip>,
       );
@@ -180,7 +181,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
   it("Slot pattern: no renderiza wrapper span sobre el child (D-01/M-05)", () => {
     render(
       <div data-testid="parent">
-        <Tooltip text="x">
+        <Tooltip content="x">
           <button data-testid="anchor">x</button>
         </Tooltip>
       </div>,
@@ -197,7 +198,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
   it("Escape cierra el tooltip abierto", async () => {
     const user = userEvent.setup();
     render(
-      <Tooltip text="Eliminar">
+      <Tooltip content="Eliminar">
         <button>×</button>
       </Tooltip>,
     );
@@ -215,7 +216,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
     const user = userEvent.setup();
     render(
       <div>
-        <Tooltip text="Eliminar">
+        <Tooltip content="Eliminar">
           <button>×</button>
         </Tooltip>
         <div data-testid="outside" style={{ width: 100, height: 100 }}>
@@ -243,7 +244,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
   it("preserva el ref del child (P1 codex review)", () => {
     const childRef = createRef<HTMLButtonElement>();
     render(
-      <Tooltip text="Eliminar">
+      <Tooltip content="Eliminar">
         <button ref={childRef}>×</button>
       </Tooltip>,
     );
@@ -257,7 +258,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
     const onMouseEnter = vi.fn();
     const onFocus = vi.fn();
     render(
-      <Tooltip text="Eliminar">
+      <Tooltip content="Eliminar">
         <button onMouseEnter={onMouseEnter} onFocus={onFocus}>
           ×
         </button>
@@ -281,7 +282,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
       document.body.appendChild(customRoot);
 
       render(
-        <Tooltip text="ayuda" container={customRoot}>
+        <Tooltip content="ayuda" container={customRoot}>
           <button>X</button>
         </Tooltip>,
       );
@@ -298,7 +299,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
     it("sin container, el portal va a body (comportamiento anterior intacto)", async () => {
       const user = userEvent.setup();
       render(
-        <Tooltip text="ayuda">
+        <Tooltip content="ayuda">
           <button>X</button>
         </Tooltip>,
       );
@@ -310,53 +311,38 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
     });
   });
 
-  // L-02 (gate review): dev warn cuando `text` es empty/whitespace.
-  describe("L-02 — text empty dev warn", () => {
-    it("warn en dev cuando text=\"\"", () => {
-      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-      render(
-        <Tooltip text="">
-          <button>x</button>
-        </Tooltip>,
-      );
-      expect(warn).toHaveBeenCalledWith(
-        expect.stringContaining("vacío o es solo whitespace"),
-      );
-      warn.mockRestore();
-    });
-
-    it("warn en dev cuando text es solo whitespace", () => {
-      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-      render(
-        <Tooltip text="   ">
-          <button>x</button>
-        </Tooltip>,
-      );
-      expect(warn).toHaveBeenCalledWith(
-        expect.stringContaining("vacío o es solo whitespace"),
-      );
-      warn.mockRestore();
-    });
-
-    it("NO warn cuando text es válido", () => {
-      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-      render(
-        <Tooltip text="Tooltip válido">
-          <button>x</button>
-        </Tooltip>,
-      );
-      expect(warn).not.toHaveBeenCalled();
-      warn.mockRestore();
-    });
+  it.each(["", "   "])("avisa si `content` es %j", (content) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(
+      <Tooltip content={content}>
+        <button>x</button>
+      </Tooltip>,
+    );
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining("<Tooltip content> está vacío"),
+    );
+    warn.mockRestore();
   });
 
-  // C-01 (gate review): text amplió a `string | ReactNode` para alinear
-  // con Popover/HoverCard futuros que usan content: ReactNode.
-  describe("C-01 — text como ReactNode", () => {
+  it.each([
+    ["un texto", "Se borra"],
+    ["elementos", <Fragment key="f" />],
+  ])("no avisa si `content` son %s", (_, content) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(
+      <Tooltip content={content}>
+        <button>x</button>
+      </Tooltip>,
+    );
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  describe("con elementos en `content`", () => {
     it("acepta ReactNode con formatting (string subset sigue funcionando)", () => {
       const { container } = render(
         <Tooltip
-          text={
+          content={
             <>
               <strong>Bold</strong> + texto plain
             </>
@@ -379,7 +365,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
       const user = userEvent.setup();
       render(
         <Tooltip
-          text={
+          content={
             <span data-testid="rich-content">
               <strong>Rich</strong> tooltip
             </span>
@@ -419,7 +405,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
       const user = userEvent.setup();
       render(
         <Tooltip
-          text={
+          content={
             <button data-testid="trap-en-portal">trap</button>
           }
         >
@@ -444,7 +430,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
       // texto plano via extractText(). Sin focusables dentro → no
       // se necesita `inert`. aria-describedby resuelve a string puro.
       const { container } = render(
-        <Tooltip text={<button data-testid="trap">trap</button>}>
+        <Tooltip content={<button data-testid="trap">trap</button>}>
           <button>x</button>
         </Tooltip>,
       );
@@ -461,7 +447,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
 
     it("SR-only con text string sigue funcionando idéntico", () => {
       const { container } = render(
-        <Tooltip text="hint">
+        <Tooltip content="hint">
           <button>x</button>
         </Tooltip>,
       );
@@ -472,7 +458,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
 
     it("extractText recorre fragmentos, arrays y elementos anidados", () => {
       const { container } = render(
-        <Tooltip text={<>Press <kbd>Enter</kbd> or <kbd>Space</kbd></>}>
+        <Tooltip content={<>Press <kbd>Enter</kbd> or <kbd>Space</kbd></>}>
           <button>x</button>
         </Tooltip>,
       );
@@ -488,7 +474,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
     // deben quedar contiguos (versiones, emails, números formateados).
     it("preserva adjacencia de tokens (no inyecta espacios espurios)", () => {
       const { container } = render(
-        <Tooltip text={<>Version <code>v1</code>.<code>2</code></>}>
+        <Tooltip content={<>Version <code>v1</code>.<code>2</code></>}>
           <button>x</button>
         </Tooltip>,
       );
@@ -500,19 +486,6 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
         container.querySelector('.ig-sr-only[role="tooltip"]')?.textContent,
       ).toBe("Version v1.2");
     });
-
-    it("L-02 dev warn NO se dispara con ReactNode no-string (false positive guard)", () => {
-      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-      render(
-        // Un fragment vacío técnicamente es "vacío" pero NO es string.
-        // El warn de L-02 solo aplica al caso string explícito.
-        <Tooltip text={<></>}>
-          <button>x</button>
-        </Tooltip>,
-      );
-      expect(warn).not.toHaveBeenCalled();
-      warn.mockRestore();
-    });
   });
 
   // H-01 / B-03 (RC1): cascade dismiss vía FloatingTreeRoot. El
@@ -522,7 +495,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
     it("funciona stand-alone sin FloatingTreeRoot (no rompe)", async () => {
       const user = userEvent.setup();
       render(
-        <Tooltip text="solo">
+        <Tooltip content="solo">
           <button>btn</button>
         </Tooltip>,
       );
@@ -536,7 +509,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
       const user = userEvent.setup();
       render(
         <FloatingTreeRoot>
-          <Tooltip text="con tree">
+          <Tooltip content="con tree">
             <button>btn</button>
           </Tooltip>
         </FloatingTreeRoot>,
@@ -550,7 +523,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
     it("aria-describedby sigue conectando al sr-only span dentro de tree", () => {
       render(
         <FloatingTreeRoot>
-          <Tooltip text="describelo">
+          <Tooltip content="describelo">
             <button>btn</button>
           </Tooltip>
         </FloatingTreeRoot>,
@@ -601,7 +574,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
       render(
         <FloatingTreeRoot>
           <SyntheticAncestor>
-            <Tooltip text="anidado">
+            <Tooltip content="anidado">
               <button>btn</button>
             </Tooltip>
           </SyntheticAncestor>
@@ -653,7 +626,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
       vi.useFakeTimers();
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
       try {
-        render(<Tooltip text="hint">{child}</Tooltip>);
+        render(<Tooltip content="hint">{child}</Tooltip>);
         await act(() => vi.advanceTimersByTimeAsync(1100));
         await act(() => vi.advanceTimersByTimeAsync(1000));
         return warn.mock.calls.map((c) => String(c[0]));
@@ -689,7 +662,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
 
     it("no añade ningún elemento alrededor del componente", () => {
       const { container } = render(
-        <Tooltip text="hint">
+        <Tooltip content="hint">
           <Todo>X</Todo>
         </Tooltip>,
       );
@@ -702,7 +675,7 @@ describe("Tooltip — nested asChild forwarding (D14 Bloque C beta.27)", () => {
   it("outer Slot props (onClick) propagan al child final via Slot interno", async () => {
     // Reproduce el nested case del D14 edge #6 que motivó Bloque C:
     //   <Slot {...outerProps}>
-    //     <Tooltip text="...">
+    //     <Tooltip content="...">
     //       <Button onClick={consumer}>X</Button>
     //     </Tooltip>
     //   </Slot>
@@ -724,7 +697,7 @@ describe("Tooltip — nested asChild forwarding (D14 Bloque C beta.27)", () => {
     // index signature acepta cualquier prop adicional.
     const outerSlotProps: Record<string, unknown> = { onClick: outerClick };
     render(
-      <Tooltip text="Cancela y cierra" {...outerSlotProps}>
+      <Tooltip content="Cancela y cierra" {...outerSlotProps}>
         <button data-testid="probe" onClick={consumerClick}>
           Aceptar
         </button>
@@ -748,7 +721,7 @@ describe("Tooltip — nested asChild forwarding (D14 Bloque C beta.27)", () => {
     // (TooltipProps usa index signature `[key: string]: unknown`).
     const outerSlotProps: Record<string, unknown> = { ref: outerRef };
     render(
-      <Tooltip text="Pista" {...outerSlotProps}>
+      <Tooltip content="Pista" {...outerSlotProps}>
         <button data-testid="probe" ref={consumerRef}>
           x
         </button>
@@ -777,7 +750,7 @@ describe("Tooltip — nested asChild forwarding (D14 Bloque C beta.27)", () => {
       "aria-describedby": "outer-help-text-id",
     };
     render(
-      <Tooltip text="Pista interna" {...outerSlotProps}>
+      <Tooltip content="Pista interna" {...outerSlotProps}>
         <button data-testid="probe" aria-describedby="child-id">
           x
         </button>
@@ -802,7 +775,7 @@ describe("Tooltip — nested asChild forwarding (D14 Bloque C beta.27)", () => {
       "aria-describedby": "outer-only-id",
     };
     render(
-      <Tooltip text="Pista" {...outerSlotProps}>
+      <Tooltip content="Pista" {...outerSlotProps}>
         <button data-testid="probe">x</button>
       </Tooltip>,
     );
@@ -819,7 +792,7 @@ describe("Tooltip — nested asChild forwarding (D14 Bloque C beta.27)", () => {
     // attribute aria-describedby está presente (señal de que cloneElement
     // de Tooltip aplicó su lógica sin Slot intermedio).
     render(
-      <Tooltip text="Pista">
+      <Tooltip content="Pista">
         <button data-testid="probe">x</button>
       </Tooltip>,
     );

@@ -67,8 +67,8 @@ export function Demo() {
             <MenuSeparator /><MenuItem variant="danger">Borrar</MenuItem>
           </MenuContent>
         </Menu>
-        <Tooltip text="Ayuda"><Button>Con ayuda</Button></Tooltip>
-        <Tooltip text="Icono"><IconButton aria-label="Buscar">b</IconButton></Tooltip>
+        <Tooltip content="Ayuda"><Button>Con ayuda</Button></Tooltip>
+        <Tooltip content="Icono"><IconButton aria-label="Buscar">b</IconButton></Tooltip>
         <Button asChild><a href="/alta">Crear cuenta</a></Button>
         <Button asChild disabled><a href="/pago">Pagar</a></Button>
         <IconButton asChild aria-label="Perfil"><a href="/perfil">p</a></IconButton>

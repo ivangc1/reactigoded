@@ -56,7 +56,7 @@ function TooltipEnDialogo() {
           <h2>Borrar archivo</h2>
         </DialogHeader>
         <DialogBody>
-          <Tooltip text="Se borra sin pasar por la papelera">
+          <Tooltip content="Se borra sin pasar por la papelera">
             <button type="button">Eliminar permanente</button>
           </Tooltip>
         </DialogBody>

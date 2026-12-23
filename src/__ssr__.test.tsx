@@ -449,7 +449,7 @@ const cases: SsrCase[] = [
   },
   {
     name: "Tooltip",
-    jsx: () => <Tooltip text="ayuda"><Button>btn</Button></Tooltip>,
+    jsx: () => <Tooltip content="ayuda"><Button>btn</Button></Tooltip>,
     // H-03 (gate review): no usar "ig-tooltip" sustring — antes
     // matcheaba "ig-tooltip-wrapper" (eliminado en RC1 con D-01/M-05).
     // Usar role="tooltip" del span sr-only persistente que el

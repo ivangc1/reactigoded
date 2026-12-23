@@ -79,7 +79,7 @@ declare const maybeTheme: Theme | undefined;
 // Tooltip.openDelay: simple `number` opcional. Pre-widening falla bajo
 // EOPT con `cond ? val : undefined`; post-widening pasa.
 export const Class1Sanity_TooltipOpenDelay = (
-  <Tooltip text="Pista" openDelay={maybeNum}>
+  <Tooltip content="Pista" openDelay={maybeNum}>
     <button type="button">x</button>
   </Tooltip>
 );

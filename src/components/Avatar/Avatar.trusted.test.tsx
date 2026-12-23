@@ -60,7 +60,7 @@ describe("AvatarGroup", () => {
         <AvatarGroup data-testid="solos">{avatares}</AvatarGroup>
         <AvatarGroup data-testid="con Tooltip">
           {avatares.map((avatar) => (
-            <Tooltip key={avatar.key} text="Nombre">
+            <Tooltip key={avatar.key} content="Nombre">
               {avatar}
             </Tooltip>
           ))}

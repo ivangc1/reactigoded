@@ -128,26 +128,11 @@ export type TooltipVariant =
 
 export interface TooltipProps {
   /**
-   * Contenido del tooltip. Acepta `string` (recomendado para a11y) o
-   * `ReactNode` para casos con formatting (negrita, links, fragmentos).
-   *
-   * **A11y — preferir string**: el SR-only `<span role="tooltip">` que
-   * contiene este valor es el referente de `aria-describedby` del child.
-   * Los SR (NVDA, VoiceOver, JAWS) leen el contenido del elemento. Con
-   * `string` el comportamiento está garantizado. Con `ReactNode`
-   * (`<strong>`, `<a>`, fragments) los SR pueden saltar nodos o leer
-   * en orden inesperado dependiendo del rol semántico — el consumer
-   * es responsable de que el contenido sea announce-friendly.
-   *
-   * Si necesitas formatting rich con interacción (links clickables,
-   * botones), considera `Popover` (1.1.0+) en lugar de Tooltip.
-   *
-   * C-01 (gate review): pre-RC1 era `string` puro. Ampliado a
-   * `string | ReactNode` para alinear con `Popover.content` y
-   * `HoverCard.content` futuros (evitar dos APIs hermanas con tipos
-   * incompatibles para conceptos similares).
+   * La ayuda: un texto, o elementos con texto (`<kbd>`, `<strong>`, `<Trans/>`). El
+   * lector de pantalla la lee con lo que envuelve. Sin enlaces ni botones: no se
+   * pueden pulsar.
    */
-  text: string | ReactNode;
+  content: ReactNode;
   /** Posición preferida relativa al child. Por defecto `"top"`. */
   placement?: TooltipPlacement | undefined;
   /** Color del tooltip. */
@@ -160,7 +145,7 @@ export interface TooltipProps {
    * elemento concreto.
    *
    * H-18 (gate review): el tipo previo `ReactNode` permitía
-   * `<Tooltip text="x">texto</Tooltip>` o arrays/fragments en
+   * `<Tooltip content="x">texto</Tooltip>` o arrays/fragments en
    * tiempo de tipos, pero el control no quedaba asociado al SR.
    * `ReactElement<HTMLProps<HTMLElement>>` rechaza ese caso en
    * compile-time.
@@ -193,7 +178,7 @@ export interface TooltipProps {
    *
    * ```tsx
    * <DialogClose asChild>
-   *   <Tooltip text="Cancela y cierra">
+   *   <Tooltip content="Cancela y cierra">
    *     <Button variant="danger">×</Button>
    *   </Tooltip>
    * </DialogClose>
@@ -223,7 +208,7 @@ export interface TooltipProps {
  *
  * **A11y**:
  * - El child recibe `aria-describedby` apuntando al span sr-only que
- *   contiene el `text`. Los lectores de pantalla siempre tienen
+ *   contiene el `content`. Los lectores de pantalla siempre tienen
  *   acceso al texto (incluso cuando el portal no está montado).
  * - **La burbuja se puede leer sin prisa** (WCAG 1.4.13): el puntero puede ir
  *   del child a la burbuja sin que se cierre, y si el child tiene el foco del
@@ -249,7 +234,7 @@ export interface TooltipProps {
  *     funcionando independiente.
  *
  * **Migración desde CSS-only (pre-1.0.0-rc.1)**: la API pública
- * (props text/placement/variant) NO cambia. Las clases
+ * (props content/placement/variant) NO cambia. Las clases
  * `ig-tooltip-*` ahora se aplican al
  * elemento del portal en lugar del wrapper. Si tenías reglas CSS
  * dirigidas al wrapper `.ig-tooltip-wrapper` o ref / className en el
@@ -266,7 +251,7 @@ export interface TooltipProps {
  * eventos):
  *
  * ```tsx
- * <Tooltip text="Acción no disponible">
+ * <Tooltip content="Acción no disponible">
  *   <span style={{ display: "inline-block" }}>
  *     <Button disabled style={{ pointerEvents: "none" }}>X</Button>
  *   </span>
@@ -277,26 +262,26 @@ export interface TooltipProps {
  * elementos extras silenciosos).
  *
  * @example
- * <Tooltip text="Eliminar" placement="top">
+ * <Tooltip content="Eliminar" placement="top">
  *   <IconButton aria-label="Eliminar">×</IconButton>
  * </Tooltip>
  *
  * @example // overflow:hidden ya NO recorta el tooltip (portal-out)
  * <div style={{ overflow: "hidden", width: 100 }}>
- *   <Tooltip text="Texto largo que escapa">
+ *   <Tooltip content="Texto largo que escapa">
  *     <Button>Hover</Button>
  *   </Tooltip>
  * </div>
  *
  * @example // cascade dismiss con FloatingTreeRoot
  * <FloatingTreeRoot>
- *   <Popover content={<Tooltip text="..."><Button>Y</Button></Tooltip>}>
+ *   <Popover content={<Tooltip content="..."><Button>Y</Button></Tooltip>}>
  *     <Button>X</Button>
  *   </Popover>
  * </FloatingTreeRoot>
  */
 export function Tooltip({
-  text,
+  content,
   placement = "top",
   variant,
   children,
@@ -308,27 +293,17 @@ export function Tooltip({
   const tooltipId = useId();
   const { nodeId } = useFloatingNode();
 
-  // L-02 (gate review): dev warn cuando `text` es empty / solo
-  // whitespace. Es prop requerida (TS no permite undefined) pero el
-  // consumer puede pasar "" o " " accidentalmente — el SR no lee
-  // nada y el portal visual queda vacío. El warn explícito ayuda a
-  // detectarlo antes de QA.
-  //
-  // C-01: text amplió a `string | ReactNode`. El warn solo aplica al
-  // caso string (ReactNode arbitrario puede ser un fragmento
-  // condicional legítimamente vacío en algún branch — no warneamos
-  // false positives para ese caso).
-  const warnedTextRef = useRef(false);
+  const warnedRef = useRef(false);
   useEffect(() => {
     if (!import.meta.env.DEV) return;
-    if (warnedTextRef.current) return;
-    if (typeof text === "string" && text.trim() === "") {
-      warnedTextRef.current = true;
+    if (warnedRef.current) return;
+    if (typeof content === "string" && content.trim() === "") {
+      warnedRef.current = true;
       console.warn(
-        `[reactigoded] <Tooltip text=${JSON.stringify(text)}> está vacío o es solo whitespace; el SR no anuncia nada y el tooltip visual queda vacío.`,
+        "[reactigoded] <Tooltip content> está vacío: no hay ayuda que ver ni que leer.",
       );
     }
-  }, [text]);
+  }, [content]);
 
   const [isOpen, setIsOpen] = useState(false);
   const dialogElement = useContext(DialogElementContext);
@@ -522,7 +497,7 @@ export function Tooltip({
   // montando) espera.
   //
   // C-01 extendido (codex P1 follow-up): `inert` neutraliza la interactividad
-  // si `text` es ReactNode con `<button>`/`<a>`: el contenido nunca debe ser
+  // si `content` lleva un `<button>` o un `<a>`: el contenido nunca debe ser
   // tab target. Para contenido interactivo usar Popover. Va en un span propio
   // y no en la burbuja, que entonces no recibiría el puntero; por lo mismo se
   // quita el `tabIndex={-1}` que pone Floating UI: un clic la enfocaría.
@@ -539,7 +514,7 @@ export function Tooltip({
         {...getFloatingProps({ tabIndex: undefined })}
       >
         <span inert style={DISPLAY_CONTENTS}>
-          {text}
+          {content}
         </span>
       </span>
     </FloatingPortal>
@@ -549,7 +524,7 @@ export function Tooltip({
   // Slot primitive. Habilita el patrón nested asChild (edge case #6
   // de D14):
   //   <DialogClose asChild>
-  //     <Tooltip text="...">
+  //     <Tooltip content="...">
   //       <Button>X</Button>
   //     </Tooltip>
   //   </DialogClose>
@@ -575,7 +550,7 @@ export function Tooltip({
     <>
       {slottedChild}
       {/* Codex P1 post-audit sobre PR #52: el sr-only contiene SOLO
-          string plano extraído del ReactNode `text`. Esta solución
+          string plano extraído de `content`. Esta solución
           resuelve simultáneamente:
             (a) el codex P1 original sobre #52 — ReactNode interactivo
                 aquí atrapaba focus invisible al teclado, y
@@ -591,7 +566,7 @@ export function Tooltip({
         role="tooltip"
         className="ig-sr-only"
       >
-        {extractText(text)}
+        {extractText(content)}
       </span>
       {nodeId === undefined ? (
         portal

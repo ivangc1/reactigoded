@@ -62,7 +62,7 @@ export function ConsumerApp(): React.ReactElement {
         <Step />
       </Stepper>
       <ThemeToggle />
-      <Tooltip text="hint">
+      <Tooltip content="hint">
         <span>target</span>
       </Tooltip>
     </>
