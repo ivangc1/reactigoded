@@ -302,8 +302,8 @@ las secciones que siguen.
   `"any"`. Si tienes el valor en texto, pásalo por `Number()`.
 - **`Slider` va siempre en una caja, y `className` y `style` van a ella**; antes iban al `<input>`.
   Lo demás, también `ref`, sigue en el `<input>`. Poner o quitar `showValue` ya no lo vuelve a
-  crear: se puede enseñar el número solo mientras se arrastra. **Cambio visual:** ocupa el alto de
-  una línea de texto, y el tirador ya no pisa lo que tenga encima o debajo.
+  crear: se puede enseñar el número solo mientras se arrastra. **Cambio visual:** mide 24 px de
+  alto, y el tirador ya no pisa lo que tenga encima o debajo.
 - **Un `Rating` sin nota no envía nada**; antes enviaba `"0"`. Donde leías `datos.get("nota") ===
   "0"`, ahora es `null`, igual que con un grupo de radios sin marcar.
 - **Los tipos ya no admiten lo que no hacía nada**, y TypeScript te lo dice. Se perdían, o las pisaba
@@ -756,7 +756,13 @@ las secciones que siguen.
   los dos; antes la × seguía quitándolo. **Contrato DOM:** con `selectable` y `onRemove`, `.ig-chip`
   es un `<span>` con dos botones, `.ig-chip-action` y `.ig-chip-close`. `className` y `style` van al
   `<span>`; la `ref`, el `id`, los `aria-*` y los eventos, al que elige.
-- **La × de `Chip` se pulsa en 24 × 24 px**, el mínimo de la WCAG 2.2. El dibujo no cambia.
+- **Lo que se pulsa mide 24 × 24 px o más**, el mínimo de la WCAG 2.2, aunque se vea más pequeño: la
+  × de `Alert` y `Toast` (se pulsaba en 12 × 20) y la de `Chip` (16 × 16), las casillas y los radios
+  (18 × 18) y la barra de `Slider`, que solo respondía en sus 6 px de alto. **Cambio visual:** una
+  casilla suelta mide 24 px de alto en vez de 21.
+- **`Slider` se ve en Firefox y en un iPhone como en Chrome.** En Firefox el tirador medía 22 px en
+  vez de 18 y no crecía con el puntero encima; en un iPhone, uno deshabilitado salía atenuado al
+  40 %.
 - **Los toasts caben en la pantalla del móvil.** A 320 px se salían por un lado, y con una palabra
   larga (un fichero, una URL) en cualquier ancho. Ahora el texto se parte.
 - **Con muchos toasts a la vez, se llega a todos.** Los que no cabían quedaban fuera de la ventana,

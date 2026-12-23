@@ -23,7 +23,7 @@ import { Switch } from "@/components/Switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/Tabs";
 import { Textarea } from "@/components/Textarea";
 import { Timeline, TimelineItem } from "@/components/Timeline";
-import { contraste, fondo, pintado } from "@/test/colores";
+import { contraste, delSistema, fondo, pintado } from "@/test/colores";
 
 const CASOS = ["dark", "light"].flatMap((tema) =>
   ["base", "surface", "sunken", "elevated", "muted"].map((detras) => [tema, detras] as const),
@@ -40,8 +40,10 @@ const mide = (selector: string, propiedad: string, pseudo?: string, minimo = 3) 
   const partes = document.querySelectorAll(selector);
   for (const el of partes) {
     const estilo = getComputedStyle(el, pseudo);
-    // De una sombra solo cuenta su color, que va el primero.
-    const [color = ""] = /^[a-z]+\([^)]*\)/.exec(estilo.getPropertyValue(propiedad)) ?? [];
+    // De una sombra solo cuenta su color, que va el primero. De la barra de `Slider`, que es una
+    // parte del navegador, solo se puede leer la variable: `Slider.trusted` mira si se pinta.
+    const valor = propiedad.startsWith("--") ? delSistema(`var(${propiedad})`) : estilo.getPropertyValue(propiedad);
+    const [color = ""] = /^[a-z]+\([^)]*\)/.exec(valor) ?? [];
     // Una línea que no se pinta también tiene color.
     const linea = /^(?:border|outline).*(?=-color$)/.exec(propiedad)?.[0];
     if (linea) expect.soft(estilo.getPropertyValue(`${linea}-style`), el.className).toBe("solid");
@@ -88,7 +90,8 @@ it.each(CASOS)("tema %s, fondo %s: se ven los bordes, las pistas y las líneas",
   expect(mide(campos, "border-top-color", undefined, 5)).toBe(6);
   expect(mide(otros, "border-top-color", undefined, 5)).toBe(6);
   expect(mide(".ig-pagination-item:enabled", "border-top-color", undefined, 5)).toBeGreaterThan(2);
-  expect(mide(".ig-switch-track, .ig-slider", "background-color")).toBe(2);
+  expect(mide(".ig-switch-track", "background-color")).toBe(1);
+  expect(mide(".ig-slider", "--ig-slider-track")).toBe(1);
   expect(mide(".ig-step:not(:last-child)", "background-color", "::before")).toBe(2);
   expect(mide(".ig-timeline", "background-color", "::before")).toBe(1);
   expect(mide(".ig-step:not(.ig-step-active) .ig-step-dot", "box-shadow")).toBe(2);
@@ -220,7 +223,7 @@ it.each(CASOS)("tema %s, fondo %s: lo deshabilitado se lee y se ve", (tema, detr
   expect(mide(".ig-checkbox:has(:disabled), .ig-radio:has(:disabled), .ig-switch:has(:disabled)", "color")).toBe(27);
   expect(mide(":not(:checked) + .ig-switch-track", "box-shadow")).toBe(1);
   expect(mide(":not(:checked) + .ig-switch-track", "background-color", "::after")).toBe(1);
-  expect(mide(".ig-slider", "background-color")).toBe(1);
+  expect(mide(".ig-slider", "--ig-slider-track")).toBe(1);
   expect(mide(".ig-accordion-trigger, .ig-tabs-trigger, .suelto", "color")).toBe(11);
 });
 

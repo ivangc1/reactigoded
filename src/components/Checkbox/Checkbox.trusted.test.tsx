@@ -22,15 +22,22 @@ describe.each([
     "direction: rtl",
     "width: 100px; align-items: flex-start",
     "display: flex; flex-direction: row-reverse; justify-content: space-between",
-  ])("el `<input>` está donde se ve la marca: { %s }", (css) => {
+  ])("el `<input>` está donde se ve la marca, y mide 24 px o más: { %s }", (css) => {
     render(
       <>
         <style>{`.mia { ${css} }`}</style>
         <Casilla className="mia">Un texto que no cabe en una línea de cien píxeles</Casilla>
       </>,
     );
-    const caja = (el: Element) => el.getBoundingClientRect().toJSON() as object;
-    expect(caja(casilla())).toEqual(caja(casilla().nextElementSibling!));
+    const [input, marca] = [casilla(), casilla().nextElementSibling!].map((el) => el.getBoundingClientRect());
+    expect(input!.height).toBe(24);
+    const sobra = (24 - marca!.height) / 2;
+    expect([input!.left, input!.top, input!.right, input!.bottom]).toEqual([
+      marca!.left - sobra,
+      marca!.top - sobra,
+      marca!.right + sobra,
+      marca!.bottom + sobra,
+    ]);
   });
 
   it("el puntero lo encuentra: sale su Tooltip y se marca", async () => {

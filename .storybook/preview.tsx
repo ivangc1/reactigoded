@@ -31,6 +31,8 @@ const preview: Preview = {
     a11y: {
       // Un fallo de accesibilidad hace fallar la prueba de su story.
       test: "error",
+      // axe la trae apagada: lo que se pulsa mide 24 × 24 px, o está lejos de lo demás.
+      config: { rules: [{ id: "target-size", enabled: true }] },
     },
     docs: {
       lang: "es",

@@ -6,7 +6,9 @@ import { Alert } from "./Alert";
 it.each([
   ["Alert", <Alert key="alert" title="Guardado" />],
   ["Toast", <Toast key="toast" title="Guardado" />],
-])("%s con solo el título deja debajo lo mismo que encima", (_nombre, aviso) => {
+  ["Alert con ×", <Alert key="alert" title="Guardado" dismissible />],
+  ["Toast con ×", <Toast key="toast" title="Guardado" onDismiss={() => {}} />],
+])("%s, con solo el título, deja debajo lo mismo que encima", (_nombre, aviso) => {
   render(aviso);
   const caja = screen.getByRole("status").getBoundingClientRect();
   const titulo = screen.getByText("Guardado").getBoundingClientRect();

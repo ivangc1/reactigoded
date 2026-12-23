@@ -6,6 +6,8 @@ import { hydrateRoot } from "react-dom/client";
 import { render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
+import { apilar, delSistema } from "@/test/colores";
+import { fotografiar } from "@/test/foto";
 import { Slider, type SliderProps } from "./index";
 
 const Precio = (props: SliderProps) => (
@@ -67,4 +69,25 @@ it("la caja mide lo mismo con el número y sin él, y el tirador cabe", () => {
   expect(height).toBeGreaterThanOrEqual(tirador);
   rerender(<Slider aria-label="Volumen" showValue />);
   expect(caja.getBoundingClientRect().height).toBe(height);
+});
+
+it("se pulsa en 24 px de alto; la barra, fina, y el tirador van en el medio", async () => {
+  render(<Slider aria-label="Volumen" defaultValue={0} />);
+  const slider = screen.getByRole<HTMLInputElement>("slider");
+  const { width, height } = slider.getBoundingClientRect();
+  expect(height).toBe(24);
+
+  const color = await fotografiar(slider);
+  /** Las filas de esa columna que tienen el color de `variable`. */
+  const filas = (x: number, variable: string) => {
+    const buscado = apilar([delSistema(`var(${variable})`)]).join();
+    return Array.from({ length: height }, (_, y) => y).filter((y) => color(x, y).join() === buscado);
+  };
+  expect(filas(Math.round(width * 0.75), "--ig-slider-track")).toEqual([9, 10, 11, 12, 13, 14]);
+  // Centrado: 18 px, con 2 de borde del color de la página. En las filas del extremo, el
+  // navegador suaviza la curva.
+  expect(filas(9, "--ig-slider-thumb-bg")).toEqual([6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]);
+
+  await userEvent.click(slider, { position: { x: width / 2, y: 1 } });
+  expect(slider.value).toBe("50");
 });

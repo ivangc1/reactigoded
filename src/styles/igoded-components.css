@@ -954,20 +954,22 @@ CÓMO FUNCIONA:
   vertical-align: middle;
   align-items: center;
   gap: var(--ig-space-2);
+  min-height: 1.5rem;
   cursor: pointer;
   font-size: var(--ig-text-sm);
   color: var(--ig-text-body);
   user-select: none;
 }
 
-/* Encima de la marca: el puntero lo encuentra, y al llegar con Tab se desplaza la
-   página hasta él. Sin `top` ni `left`, el navegador lo pone donde iría la marca. */
+/* Encima de la marca, y 3 px más por cada lado: 24 × 24 px donde pulsar. Al llegar con
+   Tab, la página se desplaza hasta él. Sin `top` ni `left`, el navegador lo pone donde
+   iría la marca. */
 .ig-checkbox :where(input),
 .ig-radio :where(input) {
   position: absolute;
-  width: 1.125rem;
-  height: 1.125rem;
-  margin: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: -0.1875rem;
   opacity: 0;
   cursor: inherit;
 }
@@ -1072,6 +1074,7 @@ CÓMO FUNCIONA:
   vertical-align: middle;
   align-items: center;
   gap: var(--ig-space-2);
+  min-height: 1.5rem;
   cursor: pointer;
   font-size: var(--ig-text-sm);
   color: var(--ig-text-body);
@@ -1616,8 +1619,18 @@ PARTES:
   opacity: 0.9;
 }
 
+/* 24 × 24 px donde pulsar, y la × donde quedaría sin ellos, a la altura del título: los
+   márgenes descuentan el aire que tiene alrededor. */
 .ig-alert-close {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-block: -0.125rem;
   margin-inline-start: auto;
+  margin-inline-end: calc(var(--ig-space-1-5) * -1);
   padding: 0;
   background: none;
   border: none;
@@ -3329,6 +3342,13 @@ VARIANTES (6 colores; sin ninguno, gris):
 
 .ig-toast-close {
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-block: -0.125rem;
+  margin-inline-end: calc(var(--ig-space-1-5) * -1);
   padding: 0;
   background: none;
   border: none;
@@ -3591,6 +3611,8 @@ CÓMO FUNCIONA:
   color: var(--ig-text-muted);
   cursor: pointer;
   line-height: 1;
+  /* Tan ancha como alta, mida lo que mida «★» en cada tipo de letra. */
+  min-width: calc(1em + 2 * var(--ig-space-1));
   padding: var(--ig-space-1);
   transition: color var(--ig-duration-150) var(--ig-ease);
 }
@@ -3662,32 +3684,60 @@ CUÁNDO USAR:
 - Cualquier selector numérico con rango
 */
 
+/* La barra y el tirador son partes del navegador, y cada uno las llama a su manera: van
+   dos veces, porque un selector que no conoce le hace descartar la lista entera. */
 .ig-slider {
-  -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: var(--ig-slider-track-h);
-  /* Los de un campo de texto, que `reset.css` da a todo `<input>`, engordarían la
-     barra y le pondrían un anillo además del suyo al tirador. */
+  /* La barra es fina, pero se pulsa en todo este alto. */
+  height: max(1.5rem, var(--ig-slider-thumb-size));
+  /* Los de un campo de texto, que `reset.css` da a todo `<input>`: engordarían la caja y
+     le pondrían un anillo además del suyo al tirador. */
   margin: 0;
   padding: 0;
   border: none;
   box-shadow: none;
-  background: var(--ig-slider-track);
+  background: none;
   border-radius: var(--ig-rounded-full);
   outline: none;
   cursor: pointer;
 }
 
+.ig-slider::-webkit-slider-runnable-track {
+  height: var(--ig-slider-track-h);
+  background: var(--ig-slider-track);
+  border-radius: var(--ig-rounded-full);
+}
+
+.ig-slider::-moz-range-track {
+  box-sizing: border-box;
+  height: var(--ig-slider-track-h);
+  background: var(--ig-slider-track);
+  border-radius: var(--ig-rounded-full);
+}
+
 .ig-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
   appearance: none;
+  box-sizing: border-box;
+  width: var(--ig-slider-thumb-size);
+  height: var(--ig-slider-thumb-size);
+  /* Empieza donde la barra: sube hasta quedar centrado en ella. */
+  margin-top: calc((var(--ig-slider-track-h) - var(--ig-slider-thumb-size)) / 2);
+  background: var(--ig-slider-thumb-bg);
+  border: 2px solid var(--ig-bg-base);
+  border-radius: var(--ig-rounded-full);
+  box-shadow: var(--ig-shadow-md);
+  transition: var(--ig-transition-fast), visibility 0s;
+}
+
+/* Firefox lo centra él. */
+.ig-slider::-moz-range-thumb {
+  box-sizing: border-box;
   width: var(--ig-slider-thumb-size);
   height: var(--ig-slider-thumb-size);
   background: var(--ig-slider-thumb-bg);
   border: 2px solid var(--ig-bg-base);
   border-radius: var(--ig-rounded-full);
-  cursor: pointer;
   box-shadow: var(--ig-shadow-md);
   transition: var(--ig-transition-fast), visibility 0s;
 }
@@ -3696,18 +3746,16 @@ CUÁNDO USAR:
   transform: scale(1.1);
 }
 
+.ig-slider::-moz-range-thumb:hover {
+  transform: scale(1.1);
+}
+
 .ig-slider::-webkit-slider-thumb:active {
   transform: scale(0.95);
 }
 
-.ig-slider::-moz-range-thumb {
-  width: var(--ig-slider-thumb-size);
-  height: var(--ig-slider-thumb-size);
-  background: var(--ig-slider-thumb-bg);
-  border: 2px solid var(--ig-bg-base);
-  border-radius: var(--ig-rounded-full);
-  cursor: pointer;
-  box-shadow: var(--ig-shadow-md);
+.ig-slider::-moz-range-thumb:active {
+  transform: scale(0.95);
 }
 
 .ig-slider:focus::-webkit-slider-thumb {
@@ -3718,14 +3766,19 @@ CUÁNDO USAR:
   box-shadow: var(--ig-focus-ring);
 }
 
-/* Sin atenuar: la pista está justo en 3:1. Lo que cambia es el tirador. */
+/* Sin atenuar, que es lo que hace un iPhone por su cuenta: la barra está justo en 3:1. Lo
+   que cambia es el tirador. */
 .ig-slider:where(:disabled) {
   --ig-slider-thumb-bg: var(--ig-text-disabled);
+  opacity: 1;
   cursor: not-allowed;
 }
 
 .ig-slider:where(:disabled)::-webkit-slider-thumb {
-  cursor: not-allowed;
+  transform: none;
+}
+
+.ig-slider:where(:disabled)::-moz-range-thumb {
   transform: none;
 }
 
@@ -3734,9 +3787,6 @@ CUÁNDO USAR:
   display: flex;
   align-items: center;
   gap: var(--ig-space-3);
-  /* El alto del número, esté o no: cabe el tirador, y nada se mueve al enseñarlo. */
-  min-height: 1lh;
-  font-size: var(--ig-text-sm);
 }
 
 :where(.ig-slider-group) .ig-slider {
@@ -4969,7 +5019,6 @@ de los componentes.
 
   .ig-avatar,
   .ig-avatar-group .ig-avatar,
-  .ig-slider,
   .ig-table > * > tr > th,
   .ig-table > * > tr > td {
     border: 1px solid CanvasText;
@@ -4980,7 +5029,24 @@ de los componentes.
     outline-offset: -2px;
   }
 
-  .ig-slider:disabled {
+  .ig-slider::-webkit-slider-runnable-track {
+    border: 1px solid CanvasText;
+  }
+
+  .ig-slider::-moz-range-track {
+    border: 1px solid CanvasText;
+  }
+
+  /* El tirador empieza dentro del borde de la barra: sube lo que mide. */
+  .ig-slider::-webkit-slider-thumb {
+    margin-top: calc((var(--ig-slider-track-h) - var(--ig-slider-thumb-size)) / 2 - 1px);
+  }
+
+  .ig-slider:disabled::-webkit-slider-runnable-track {
+    border-color: GrayText;
+  }
+
+  .ig-slider:disabled::-moz-range-track {
     border-color: GrayText;
   }
 

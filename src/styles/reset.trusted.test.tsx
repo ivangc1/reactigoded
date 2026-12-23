@@ -56,14 +56,14 @@ describe("con reset.css", () => {
     expect(getComputedStyle(screen.getByRole("link")).textDecorationLine).toBe("underline");
   });
 
-  it("la barra del Slider conserva su grosor, y con el foco solo lleva anillo el tirador", async () => {
+  it("Slider conserva su alto, y con el foco solo lleva anillo el tirador", async () => {
     render(<>{sinTransiciones}<Slider aria-label="Volumen" /></>);
     const slider = screen.getByRole("slider");
-    expect(slider.getBoundingClientRect().height).toBe(6);
+    expect(slider.getBoundingClientRect().height).toBe(24);
     await userEvent.tab();
     expect(slider).toHaveFocus();
     expect(getComputedStyle(slider).boxShadow).toBe("none");
-    expect(slider.getBoundingClientRect().height).toBe(6);
+    expect(slider.getBoundingClientRect().height).toBe(24);
   });
 
   it("un `<fieldset>` no lleva marco, y lo ancho que tenga dentro no ensancha la página", () => {

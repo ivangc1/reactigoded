@@ -20,6 +20,7 @@ están, ni una auditoría las cuente como descuido.
 | Mientras nadie elija un tema, `ThemeToggle` y `useTheme` siguen al sistema, y no se pone `data-theme` ni se guarda nada. Un `defaultTheme` se pone, pero tampoco se guarda | Es lo que ya hace el CSS, y montar un interruptor no es elegir: quien siga a su sistema debe seguir haciéndolo | Arrancar en oscuro: con el sistema en claro, montar el interruptor volteaba la página y lo dejaba guardado |
 | Los toasts de `ToastProvider` se anuncian desde su contenedor, que lleva `aria-live` y ningún rol | Un lector de pantalla solo anuncia bien lo que cambia en una región que ya conocía (técnica ARIA22 del W3C) | `role="status"` en el contenedor: se cuela en los `getByRole("status")` de la app |
 | En `Rating` las flechas mueven el foco y eligen; en `Stepper` cada paso es un botón y se llega con Tab ([D5](D5-stepper-defaultactive.md)) | `Rating` es un grupo de radios y hace lo que los nativos. `Stepper` es una lista de botones, como `Pagination` | Flechas en los dos: nada dice que un botón las tenga, y cada una cambiaba de paso |
+| Lo que se pulsa mide 24 × 24 px o más, aunque se vea más pequeño: la × de un aviso o de un chip, una casilla, la barra de `Slider`. No, un enlace en una línea de texto | WCAG 2.5.8 da por bueno uno más pequeño si está lejos de los demás, y eso depende de la página en la que caiga | Dibujarlo todo a 24 px: engorda una fila de casillas o de chips. Agrandarlo solo en pantallas táctiles: con un ratón también se falla |
 
 ## Aspecto
 
@@ -44,6 +45,8 @@ están, ni una auditoría las cuente como descuido.
 - `src/styles/contrast.trusted.test.tsx` también las recorre: ningún texto, borde ni separador baja de 3:1.
   `src/styles/controls.trusted.test.tsx` mide los 5:1 de los controles, sus marcas y sus pistas, y cada uno
   deshabilitado.
+- `src/styles/targets.trusted.test.tsx` mide lo que se pulsa en todas las stories, y la regla `target-size` de axe
+  corre en cada una.
 - `src/styles/forced-colors.trusted.test.tsx` y `src/styles/prefers-contrast.trusted.test.tsx`, los dos modos de
   contraste.
 - Los tests de cada componente, su contrato ARIA y su teclado.

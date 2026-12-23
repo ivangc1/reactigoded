@@ -68,6 +68,11 @@ sobre cualquier fondo, también uno tuyo, al menos uno se distingue.
 Donde se vería cortado (las cabeceras de `Accordion`, lo que se desplaza, unas `Tabs` dentro de una `Card`) va por dentro, solo
 con `--ig-secondary`. Una sombra tuya no lo borra: el tono de fuera es también un contorno.
 
+## Lo que se pulsa
+
+Mide 24 × 24 px o más, también cuando se ve más pequeño: la × de un aviso o de un chip, una casilla, la barra de `Slider`. Un
+enlace dentro de una línea de texto mide lo que su texto.
+
 ## Lo que pide cada persona
 
 - **Menos movimiento** (`prefers-reduced-motion`): `base.css` deja las animaciones y las transiciones sin duración, también las
@@ -101,7 +106,7 @@ En cada cambio, y en los dos temas:
 
 - axe mira todas las historias de estas páginas, con sus textos ya pintados;
 - las pruebas con teclado y puntero de verdad (`npm run test:trusted`) recorren esas mismas historias y miden lo que axe no mira: el
-  foco, los controles, las líneas, lo deshabilitado, más contraste y colores forzados;
+  foco, los controles, las líneas, lo que se pulsa, lo deshabilitado, más contraste y colores forzados;
 - `npm run test:contrast` mide la paleta y los pares de las hojas de estilos.
 
 Con lectores de pantalla no hay pruebas automáticas, y con Firefox y Safari tampoco.

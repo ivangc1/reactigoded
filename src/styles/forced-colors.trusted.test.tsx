@@ -33,6 +33,7 @@ import { Textarea } from "@/components/Textarea";
 import { Timeline, TimelineItem } from "@/components/Timeline";
 import { Toast } from "@/components/Toast";
 import { apilar, contraste, contrasteDelTexto, contrasteDentro, delSistema, fondo } from "@/test/colores";
+import { fotografiar } from "@/test/foto";
 
 /** Emula las preferencias del sistema; con `""` vuelven a ser las reales. */
 const emular = (forcedColors: string, colorScheme: string) =>
@@ -147,9 +148,9 @@ it.each(["dark", "light"])("paleta %s: se leen los textos y se distinguen los es
 
   // Lo que solo se separaba del fondo por su color o su sombra lleva un borde.
   const conBorde = document.querySelectorAll(
-    ".ig-slider, .ig-avatar, .ig-avatar-status-offline, .ig-card-elevated",
+    ".ig-avatar, .ig-avatar-status-offline, .ig-card-elevated",
   );
-  expect(conBorde).toHaveLength(5);
+  expect(conBorde).toHaveLength(4);
   for (const el of conBorde) {
     const { borderTopColor, borderTopStyle } = getComputedStyle(el);
     expect.soft([borderTopStyle, borderTopColor], el.className).toEqual(["solid", delSistema("CanvasText")]);
@@ -252,12 +253,31 @@ it("el gris del sistema queda para lo deshabilitado y los textos de ejemplo", as
   expect(getComputedStyle(deshabilitado).borderTopColor).toBe(gris);
 
   const controles = document.querySelectorAll(
-    ".deshabilitados :is(a, button, .ig-chip, .ig-checkbox-mark, .ig-radio-mark, .ig-switch-track, .ig-slider)",
+    ".deshabilitados :is(a, button, .ig-chip, .ig-checkbox-mark, .ig-radio-mark, .ig-switch-track)",
   );
-  expect([...controles].map((el) => getComputedStyle(el).borderTopColor)).toEqual(Array(11).fill(gris));
+  expect([...controles].map((el) => getComputedStyle(el).borderTopColor)).toEqual(Array(10).fill(gris));
   for (const el of document.querySelectorAll(".deshabilitados :is(a, button)")) {
     expect.soft(getComputedStyle(el).color, el.className).toBe(gris);
   }
   const tirador = getComputedStyle(document.querySelector(".ig-switch-track")!, "::after");
   expect(tirador.backgroundColor).toBe(gris);
+});
+
+it.each([
+  ["CanvasText", "LinkText", false],
+  ["GrayText", "GrayText", true],
+])("Slider: el borde de la barra en `%s` y el tirador en `%s` (disabled: %s)", async (borde, tirador, disabled) => {
+  await emular("active", "light");
+  render(<Slider aria-label="Volumen" defaultValue={0} disabled={disabled} />);
+  const slider = screen.getByRole("slider");
+  const { width, height } = slider.getBoundingClientRect();
+  const color = await fotografiar(slider);
+  const filas = (x: number, nombre: string) => {
+    const buscado = apilar([delSistema(nombre)]).join();
+    return Array.from({ length: height }, (_, y) => y).filter((y) => color(x, y).join() === buscado);
+  };
+  expect(filas(Math.round(width * 0.75), borde)).toEqual([9, 14]);
+  // Centrado: 18 px, con 2 de borde del color del fondo.
+  expect(filas(9, tirador)).toEqual(expect.arrayContaining([6, 11, 12, 17]));
+  expect(filas(9, "Canvas")).toEqual(expect.arrayContaining([3, 4, 19, 20]));
 });
