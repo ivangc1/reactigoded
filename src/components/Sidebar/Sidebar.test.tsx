@@ -189,10 +189,15 @@ describe("SidebarHeader / Divider / Section / Nav / Footer", () => {
     expect(screen.getByText("Mi App")).toHaveClass("ig-sidebar-text");
   });
 
-  it("Divider tiene role=separator", () => {
-    const { container } = render(<SidebarDivider />);
-    const sep = container.querySelector('[role="separator"]');
-    expect(sep).toHaveClass("ig-sidebar-divider");
+  it("Divider es un separador, salvo que digas otra cosa", () => {
+    const { container } = render(
+      <>
+        <SidebarDivider />
+        <SidebarDivider role="presentation" />
+      </>,
+    );
+    const lineas = [...container.querySelectorAll(".ig-sidebar-divider")];
+    expect(lineas.map((el) => el.getAttribute("role"))).toEqual(["separator", "presentation"]);
   });
 
   it("Section aplica ig-sidebar-section", () => {

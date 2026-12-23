@@ -1,12 +1,18 @@
-import { expect, it } from "vitest";
+import { afterEach, expect, it } from "vitest";
 import type { CSSProperties } from "react";
 import { render, screen } from "@testing-library/react";
 import { arbolDe } from "@/test/accesibilidad";
+import { conReset } from "@/test/reset";
 import { Navbar } from "@/components/Navbar";
 import { Sidebar } from "./Sidebar";
+import { SidebarDivider } from "./SidebarDivider";
 import { SidebarHeader } from "./SidebarHeader";
 import { SidebarItem } from "./SidebarItem";
 import { SidebarNav } from "./SidebarNav";
+
+afterEach(() => {
+  conReset(true);
+});
 
 const Nuevos = ({ cuantos }: { cuantos: number }) => <b>{cuantos}</b>;
 
@@ -81,3 +87,21 @@ it.each([false, true])(
     });
   },
 );
+
+it("la línea de SidebarDivider es la misma en un <hr>, con reset.css y sin él", () => {
+  render(
+    <>
+      <SidebarDivider data-testid="linea" />
+      <hr className="ig-sidebar-divider" data-testid="linea" />
+    </>,
+  );
+  const lineas = () =>
+    screen.getAllByTestId("linea").map((el) => {
+      const { margin, borderTop } = getComputedStyle(el);
+      return [el.offsetHeight, margin, borderTop];
+    });
+  const [linea] = lineas();
+  expect(lineas()).toEqual([linea, linea]);
+  conReset(false);
+  expect(lineas()).toEqual([linea, linea]);
+});

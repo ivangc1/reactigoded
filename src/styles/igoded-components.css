@@ -4136,9 +4136,10 @@ CUÁNDO USAR:
 
 /* Sidebar divider */
 .ig-sidebar-divider {
-  height: 1px;
-  background-color: var(--ig-border-subtle);
+  height: 0;
   margin: var(--ig-space-2) 0;
+  border: 0 solid var(--ig-border-subtle);
+  border-top-width: 1px;
 }
 
 /* Sidebar section title */

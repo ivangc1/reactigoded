@@ -880,6 +880,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   contenido ancho. Debajo de una `Navbar` con `position="sticky"`, pon `--ig-sidebar-top:
   var(--ig-navbar-h)`.
 - **El `aria-label` que le dabas a `SidebarToggle` se perdía.**
+- **El `role` que le dabas a `SidebarDivider` se perdía**, y un `<hr class="ig-sidebar-divider">`
+  sin `reset.css` salía con el borde del navegador.
 
 ### Eliminado
 
