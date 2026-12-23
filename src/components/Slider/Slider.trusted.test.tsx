@@ -2,6 +2,7 @@
  * Slider en Chromium: el navegador ajusta el valor de un `<input type="range">`,
  * y Slider enseña el que ha quedado.
  */
+import type { CSSProperties } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { render, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
@@ -70,22 +71,30 @@ it("la caja mide lo mismo con el número y sin él, y el tirador cabe", () => {
   expect(caja.getBoundingClientRect().height).toBe(height);
 });
 
-it("se pulsa en 24 px de alto; la barra, fina, y el tirador van en el medio", async () => {
-  render(<Slider aria-label="Volumen" defaultValue={0} />);
+it.each([
+  ["de serie", {}, { alto: 24, barra: [9, 14], tirador: [6, 17] }],
+  ["con `--ig-slider-track-h`", { "--ig-slider-track-h": "12px" } as CSSProperties, { alto: 24, barra: [6, 17], tirador: [6, 17] }],
+  ["con `--ig-slider-thumb-size`", { "--ig-slider-thumb-size": "30px" } as CSSProperties, { alto: 30, barra: [12, 17], tirador: [3, 26] }],
+])("%s, se pulsa en 24 px de alto o más, con la barra y el tirador en el medio", async (_, style, medidas) => {
+  render(<Slider aria-label="Volumen" defaultValue={0} style={style} />);
   const slider = screen.getByRole<HTMLInputElement>("slider");
   const { width, height } = slider.getBoundingClientRect();
-  expect(height).toBe(24);
 
   const color = await fotografiar(slider);
-  /** Las filas de esa columna que tienen el color de `variable`. */
+  /** De esa columna, la primera y la última fila del color de `variable`. */
   const filas = (x: number, variable: string) => {
     const buscado = apilar([delSistema(`var(${variable})`)]).join();
-    return Array.from({ length: height }, (_, y) => y).filter((y) => color(x, y).join() === buscado);
+    const suyas = Array.from({ length: height }, (_fila, y) => y).filter((y) => color(x, y).join() === buscado);
+    return [suyas[0], suyas.at(-1)];
   };
-  expect(filas(Math.round(width * 0.75), "--ig-neutral-500")).toEqual([9, 10, 11, 12, 13, 14]);
-  // Centrado: 18 px, con 2 de borde del color de la página. En las filas del extremo, el
-  // navegador suaviza la curva.
-  expect(filas(9, "--ig-secondary")).toEqual([6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]);
+  // Del tirador, sin su borde de 2 px, del color de la página, ni las filas de los extremos, donde el navegador
+  // suaviza la curva.
+  const centro = Number.parseInt(getComputedStyle(slider).getPropertyValue("--ig-slider-thumb-size") || "18", 10) / 2;
+  expect({
+    alto: height,
+    barra: filas(Math.round(width * 0.75), "--ig-neutral-500"),
+    tirador: filas(centro, "--ig-secondary"),
+  }).toEqual(medidas);
 
   await userEvent.click(slider, { position: { x: width / 2, y: 1 } });
   expect(slider.value).toBe("50");
