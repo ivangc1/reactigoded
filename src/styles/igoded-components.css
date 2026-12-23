@@ -189,6 +189,7 @@ CÓMO USAR:
   border: 1px solid var(--ig-border-control);
   cursor: pointer;
   transition: var(--ig-transition-fast), visibility 0s;
+  -webkit-user-select: none;
   user-select: none;
   /* El texto que no cabe se parte, pero en una fila el botón no se encoge por los demás. */
   max-width: 100%;
@@ -961,6 +962,7 @@ CÓMO FUNCIONA:
   cursor: pointer;
   font-size: var(--ig-text-sm);
   color: var(--ig-text-body);
+  -webkit-user-select: none;
   user-select: none;
 }
 
@@ -1081,6 +1083,7 @@ CÓMO FUNCIONA:
   cursor: pointer;
   font-size: var(--ig-text-sm);
   color: var(--ig-text-body);
+  -webkit-user-select: none;
   user-select: none;
 }
 
@@ -1201,6 +1204,7 @@ CÓMO FUNCIONA:
   cursor: pointer;
   font-size: var(--ig-text-sm);
   color: var(--ig-text-body);
+  -webkit-user-select: none;
   user-select: none;
 }
 
@@ -1922,6 +1926,7 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
 .ig-dialog-backdrop-none::backdrop {
   background-color: transparent;
   backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 /* Tamaños */

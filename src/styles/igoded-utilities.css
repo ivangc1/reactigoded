@@ -4329,10 +4329,11 @@ CUÁNDO USAR:
 - select-all: código, IDs, tokens que el usuario va a copiar
 */
 
-.ig-select-none { user-select: none; }
-.ig-select-text { user-select: text; }
-.ig-select-all { user-select: all; }
-.ig-select-auto { user-select: auto; }
+/* Con prefijo y sin él: Safari no entiende el segundo hasta la 27.3. */
+.ig-select-none { -webkit-user-select: none; user-select: none; }
+.ig-select-text { -webkit-user-select: text; user-select: text; }
+.ig-select-all { -webkit-user-select: all; user-select: all; }
+.ig-select-auto { -webkit-user-select: auto; user-select: auto; }
 
 
 /*

@@ -908,6 +908,9 @@ las secciones que siguen.
 - **Un `Alert` `brand` o `secondary` se ve como los otros cuatro colores**: el texto, del suyo, y el
   fondo, al 20 %. Salían con el texto de la página y la mitad de color, que en el tema oscuro casi
   no se veía. **Cambio visual.**
+- **Las clases `ig-select-*` no hacían nada en Safari**, que no entiende `user-select` sin prefijo
+  hasta la 27.3. Por lo mismo, al pulsar dos veces un `Button`, una casilla o un interruptor se
+  seleccionaba su texto. Ahora van con prefijo y sin él.
 
 ### Eliminado
 

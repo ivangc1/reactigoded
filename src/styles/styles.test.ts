@@ -124,6 +124,20 @@ describe("con `dir=\"rtl\"`", () => {
   });
 });
 
+describe("lo que Safari pide con prefijo", () => {
+  it("va también con él, y dice lo mismo", () => {
+    let hay = 0;
+    const solas: string[] = [];
+    postcss.parse(hojas).walkDecls(/^(?:user-select|backdrop-filter)$/, ({ prop, value, parent }) => {
+      hay += 1;
+      const pareja = parent?.nodes.some((otra) => otra.type === "decl" && otra.prop === `-webkit-${prop}` && otra.value === value);
+      if (!pareja && parent instanceof postcss.Rule) solas.push(`${parent.selector} { ${prop}: ${value} }`);
+    });
+    expect(hay).toBeGreaterThan(10);
+    expect(solas).toEqual([]);
+  });
+});
+
 describe("igoded-reset.css", () => {
   it("no le gana a ninguna clase: sus estados van dentro de `:where()`", () => {
     const deReset = selectores(resetCss);
