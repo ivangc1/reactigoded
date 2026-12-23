@@ -43,7 +43,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: ButtonSize | undefined;
   /** Cambia el contenido por un indicador de carga y no deja pulsarlo. Conserva el foco. */
   loading?: boolean | undefined;
-  /** Ocupa todo el ancho. */
+  /** Ocupa todo el ancho. En una fila, los que lo lleven se lo reparten. */
   block?: boolean | undefined;
   /**
    * Por defecto `"button"`, que no envía el formulario: el que lo envía lleva

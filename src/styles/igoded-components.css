@@ -190,6 +190,14 @@ CÓMO USAR:
   cursor: pointer;
   transition: var(--ig-transition-fast), visibility 0s;
   user-select: none;
+  /* El texto que no cabe se parte, pero en una fila el botón no se encoge por los demás. */
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  flex-shrink: 0;
+}
+
+/* Aquí la que se desplaza es la tabla. */
+:where(td, th) .ig-btn {
   white-space: nowrap;
 }
 
@@ -474,11 +482,11 @@ CÓMO USAR:
 .ig-btn-block {
   display: flex;
   width: 100%;
+  flex-shrink: 1;
 }
 
 /* Cuadrado, y del alto de un botón con texto: su línea, su relleno y su borde. */
 .ig-btn-icon {
-  flex-shrink: 0;
   width: calc(1.5em + 2 * var(--ig-space-2) + 2px);
   height: calc(1.5em + 2 * var(--ig-space-2) + 2px);
   padding: 0;
@@ -1312,6 +1320,7 @@ UN ENLACE EN TODA LA CARD, y botones aparte: dale al enlace un `::after` con
   border: 1px solid var(--ig-card-border);
   border-radius: var(--ig-card-radius);
   overflow: hidden;
+  overflow-wrap: break-word;
 }
 
 /* Un enlace o un `<button>` que es una card se ve como una card. El `:is()`

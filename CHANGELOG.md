@@ -323,6 +323,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   en un test, `getByRole("img", { name })` vale para los dos.
 - **`<Avatar rounded>` es `<Avatar shape="square">`**, y la clase `ig-avatar-rounded`,
   `ig-avatar-square`. Se ven igual que antes.
+- **Un `Button` no se encoge en una fila.** Si le dabas `width: 100%` al lado de otro elemento,
+  ahora se sale: usa `block`, y se reparten el ancho.
 
 ### Corregido
 
@@ -726,6 +728,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   pantalla: el «+5» del final sale el último. Si dabas la vuelta a la lista para que saliera bien,
   ya no hace falta.
 - **Un `Tooltip` en cada `Avatar` de un `AvatarGroup` no los descoloca.**
+- **Un texto largo no se sale de un `Button`, ni una palabra larga se corta en una `Card`.** Se
+  parten. El botón, solo si no cabe en el ancho que tiene.
 
 ### Eliminado
 

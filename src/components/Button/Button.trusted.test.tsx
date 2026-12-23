@@ -184,3 +184,41 @@ it("un botón con aspecto de enlace no lleva relleno en ninguna talla, y mide 24
     expect.soft(button.offsetHeight, button.textContent).toBeGreaterThanOrEqual(24);
   }
 });
+
+it("un texto que no cabe se parte sin salirse, y un botón corto se queda en una línea", () => {
+  const largo = "Guardar los cambios y volver al listado de entradas";
+  render(
+    <div style={{ width: 288 }}>
+      <Button>{largo}</Button>
+      <Button block>{largo}</Button>
+      <Button>informe_trimestral_de_ventas_version_definitiva.pdf</Button>
+      <div style={{ display: "flex" }}>
+        <Button block>Guardar los cambios</Button>
+        <Button block>Volver al listado</Button>
+      </div>
+      <div style={{ display: "flex" }}>
+        <p>Un título que ocupa más de una línea</p>
+        <Button style={{ alignSelf: "start" }}>Nueva entrada</Button>
+      </div>
+      <table>
+        <tbody>
+          <tr>
+            <td>Una descripción que ocupa más de una línea</td>
+            <td><Button>Ver el detalle</Button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>,
+  );
+  const lineas = screen.getAllByRole("button").map((button) => {
+    const texto = document.createRange();
+    texto.selectNodeContents(button);
+    const dentro = texto.getBoundingClientRect();
+    const caja = button.getBoundingClientRect();
+    expect.soft(dentro.left, button.textContent).toBeGreaterThanOrEqual(caja.left);
+    expect.soft(dentro.right, button.textContent).toBeLessThanOrEqual(caja.right);
+    expect.soft(caja.right, button.textContent).toBeLessThanOrEqual(button.closest("div")!.getBoundingClientRect().right);
+    return Math.round(dentro.height / 21);
+  });
+  expect(lineas).toEqual([2, 2, 2, 2, 1, 1, 1]);
+});

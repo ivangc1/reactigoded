@@ -59,3 +59,15 @@ it.each(["outline", "soft"] as const)("%s: `elevated` y `glass` se suman al colo
     unmount();
   }
 });
+
+it("una palabra larga se parte, y no se corta", () => {
+  render(
+    <div style={{ width: 200 }}>
+      <Card>
+        <CardBody>informe_trimestral_de_ventas_version_definitiva.pdf</CardBody>
+      </Card>
+    </div>,
+  );
+  const cuerpo = screen.getByText(/^informe/);
+  expect(cuerpo.scrollWidth).toBe(cuerpo.clientWidth);
+});
