@@ -1,8 +1,15 @@
 "use client";
 
 import { useMergeRefs } from "@floating-ui/react";
-import { useId, type ButtonHTMLAttributes, type Ref } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  type ButtonHTMLAttributes,
+  type Ref,
+} from "react";
 import { cn } from "@/utils/cn";
+import { lacksName } from "@/utils/lacksName";
 import { Slot } from "@/components/Slot";
 import { useMenu } from "./MenuContext";
 
@@ -21,8 +28,8 @@ export interface MenuTriggerProps
  * MenuTrigger — el botón que abre y cierra el menú, y que le da nombre: el menú se
  * llama como él. También lo abren ↓, por la primera opción, y ↑, por la última.
  *
- * Lleva `aria-haspopup="menu"`, `aria-expanded` y, mientras está abierto,
- * `aria-controls`.
+ * Si solo lleva un icono, ponle `aria-label`. Lleva `aria-haspopup="menu"`,
+ * `aria-expanded` y, mientras está abierto, `aria-controls`.
  */
 export function MenuTrigger({
   asChild = false,
@@ -33,7 +40,7 @@ export function MenuTrigger({
   ref,
   ...rest
 }: MenuTriggerProps) {
-  const { setReference, getReferenceProps } = useMenu();
+  const { setReference, getReferenceProps, context } = useMenu();
   const fallbackId = useId();
   const props = {
     ...getReferenceProps(rest),
@@ -41,6 +48,17 @@ export function MenuTrigger({
     id: id ?? fallbackId,
     ref: useMergeRefs([setReference, ref ?? null]),
   };
+
+  const warnedRef = useRef(false);
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const boton = context.refs.domReference.current;
+    if (warnedRef.current || !boton || !lacksName(boton, true)) return;
+    warnedRef.current = true;
+    console.warn(
+      "[reactigoded] <MenuTrigger> no tiene nombre, y el menú se llama como él: ponle texto o `aria-label`.",
+    );
+  }, [context.refs]);
 
   if (asChild) {
     return (

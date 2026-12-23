@@ -86,6 +86,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   Navega tu router, y el menú se cierra. También deshabilitado: no navega.
 - **`variant="neutral"` en `Tooltip`**: el color por defecto, ya con nombre, como en los demás
   componentes.
+- **Avisos de desarrollo**: un diálogo sin nombre, o que se llama también como sus botones, y un
+  `MenuTrigger` con solo un icono.
 
 ### Cambiado
 
@@ -820,6 +822,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   Uno corto no cambia.
 - **`Tooltip` con un botón que llega de un Server Component** podía tirar la página: `Cannot read
   properties of undefined (reading 'ref')`.
+- **`aria-label` en `DialogContent` y `MenuContent`** no hacía nada: ganaban el título de la
+  cabecera y el nombre del botón. Ahora gana el tuyo.
 
 ### Eliminado
 
@@ -901,6 +905,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   `MenuPlacement`.
 - **`FloatingTreeRoot`** y su tipo `FloatingTreeRootProps`: no cambiaban nada. Quita el envoltorio
   de la raíz de tu app y deja lo de dentro.
+- **El aviso de «más de un `DialogHeader`»**, que saltaba al cambiar de cabecera, y el de un título
+  que es un componente cuando no hay botones a su lado.
 
 ### Interno
 

@@ -24,21 +24,9 @@ export interface DialogContextValue {
    * relación al SR. Estable durante la vida del Dialog provider.
    */
   contentId: string;
-  /**
-   * ID del DialogHeader registrado. Detecta un segundo header y, si el header
-   * no registra título (`titleIds`), nombra el dialog vía `aria-labelledby`.
-   */
-  headerId: string | null;
-  /** Registra/limpia el id del header. Lo invoca DialogHeader al montar. */
-  setHeaderId: (id: string | null) => void;
-  /**
-   * IDREF(s) del título que DialogHeader separa de sus controles (el `h1`–`h6`
-   * hijo directo, o el texto y los elementos no interactivos), para el
-   * `aria-labelledby` del dialog. `null` cuando la cabecera entera es el
-   * título (no tiene controles) o no hay header.
-   */
+  /** Los ids del título, para el `aria-labelledby`. `null` si no hay `DialogHeader`. */
   titleIds: string | null;
-  /** Registra/limpia `titleIds`. Lo invoca DialogHeader. */
+  /** Lo apunta `DialogHeader`. */
   setTitleIds: (ids: string | null) => void;
   /** IDs de los `DialogBody` montados: el mensaje de un `AlertDialogContent`. */
   bodyIds: readonly string[];

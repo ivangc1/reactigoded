@@ -13,6 +13,7 @@ import {
   type SyntheticEvent,
 } from "react";
 import { cn } from "@/utils/cn";
+import { lacksName } from "@/utils/lacksName";
 import { usedPresses } from "@/utils/usedPresses";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { composeRefs } from "@/components/Slot";
@@ -92,6 +93,20 @@ function block(e: SyntheticEvent<HTMLDialogElement>): void {
   e.stopPropagation();
 }
 
+/** Qué le pasa al nombre del diálogo, para avisar en desarrollo. */
+function nameProblem(dialog: HTMLDialogElement): string | undefined {
+  if (lacksName(dialog)) {
+    return "<DialogContent> no tiene nombre: pon el título en un <DialogHeader>, o dale un `aria-label`.";
+  }
+  const labelledby = dialog.getAttribute("aria-labelledby");
+  const header = [...dialog.querySelectorAll(".ig-dialog-header")].find(
+    (el) => el.id === labelledby,
+  );
+  return header?.querySelector("a[href], button, input, select, textarea, summary")
+    ? "<DialogHeader> no distingue el título de los botones, y el diálogo se llama como todo junto: pon el título en un <h2> directamente dentro, o dale un `aria-label` a <DialogContent>."
+    : undefined;
+}
+
 /**
  * DialogContent — la ventana. Es el `<dialog>` del navegador, abierto como modal:
  * tapa la página, que no se puede tocar ni desplazar, y se cierra con Escape o al
@@ -99,7 +114,7 @@ function block(e: SyntheticEvent<HTMLDialogElement>): void {
  *
  * Al abrirse, el foco va al primer control (o a `initialFocus`) y no sale del
  * diálogo; al cerrarse, vuelve a lo que lo abrió. Su nombre es el título del
- * `<DialogHeader>`. Si no lleva cabecera, ponle un `aria-label`.
+ * `<DialogHeader>`. Si no lleva cabecera, o quieres otro, ponle un `aria-label`.
  *
  * Va dentro de `<Dialog>`. Si no cabe en la ventana se desplaza el `<DialogBody>`, y
  * la cabecera y el pie se quedan a la vista.
@@ -142,8 +157,7 @@ export function DialogContent({
   onClose: consumerOnClose,
   ...rest
 }: DialogContentProps) {
-  const { open, setOpen, contentId, headerId, titleIds } =
-    useDialogContextRequired();
+  const { open, setOpen, contentId, titleIds } = useDialogContextRequired();
   const innerRef = useRef<HTMLDialogElement>(null);
   // Un estado y no la ref: lo que flota dentro tiene que enterarse de que llega.
   const [element, setElement] = useState<HTMLDialogElement | null>(null);
@@ -204,14 +218,23 @@ export function DialogContent({
     if (dialog && open) openDialog(dialog, { closedby, initialFocus });
   });
 
+  const warnedRef = useRef(false);
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const dialog = innerRef.current;
+    if (warnedRef.current || !show || !dialog) return;
+    const problem = nameProblem(dialog);
+    if (problem === undefined) return;
+    warnedRef.current = true;
+    console.warn(`[reactigoded] ${problem}`);
+  }, [show]);
+
   const setRefs = useCallback(
     (node: HTMLDialogElement | null) => composeRefs(innerRef, ref)?.(node),
     [ref],
   );
 
   const backdropClass = backdrop === "default" ? undefined : `ig-dialog-backdrop-${backdrop}`;
-
-  const ariaLabelledByFromConsumer = rest["aria-labelledby"];
 
   return (
     // El `onClick` es solo para el fondo; con el teclado está Escape.
@@ -228,10 +251,9 @@ export function DialogContent({
         loading && "ig-dialog-loading",
         className,
       )}
-      // Nombre accesible: el del consumer; si no, el título que separa
-      // DialogHeader de sus controles; si no, la cabecera entera.
       aria-labelledby={
-        ariaLabelledByFromConsumer ?? titleIds ?? headerId ?? undefined
+        rest["aria-labelledby"] ??
+        (rest["aria-label"] ? undefined : (titleIds ?? undefined))
       }
       aria-busy={loading || undefined}
       onCancel={(e) => {

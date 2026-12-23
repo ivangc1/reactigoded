@@ -1,9 +1,9 @@
 import { describe, it, expect, vi } from "vitest";
-import { createRef, useLayoutEffect } from "react";
+import { createRef, useLayoutEffect, type ReactNode } from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Dialog } from "./Dialog";
-import { DialogContent } from "./DialogContent";
+import { DialogContent, type DialogContentProps } from "./DialogContent";
 import { DialogTrigger } from "./DialogTrigger";
 import { DialogHeader } from "./DialogHeader";
 import { DialogBody } from "./DialogBody";
@@ -705,19 +705,22 @@ describe("Dialog subcomponents", () => {
     expect(header).toHaveClass("ig-dialog-header");
   });
 
-  it("aria-labelledby pasado por el consumer prevalece sobre el del header", () => {
+  it.each([
+    ["aria-label", { "aria-label": "Editar el perfil de Ada" }],
+    ["aria-labelledby", { "aria-labelledby": "fuera" }],
+  ])("el nombre que le das con %s gana al de la cabecera", (_, props) => {
     render(
-      <Dialog open={false} onOpenChange={vi.fn()}>
-        <DialogContent aria-labelledby="custom-id" data-testid="m">
-          <DialogHeader>
-            <h2>Otro título</h2>
-          </DialogHeader>
-        </DialogContent>
-      </Dialog>,
+      <>
+        <p id="fuera">Editar el perfil de Ada</p>
+        <Dialog defaultOpen>
+          <DialogContent {...props}>
+            <DialogHeader>Editar</DialogHeader>
+          </DialogContent>
+        </Dialog>
+      </>,
     );
-    expect(screen.getByTestId("m")).toHaveAttribute(
-      "aria-labelledby",
-      "custom-id",
+    expect(screen.getByRole("dialog")).toHaveAccessibleName(
+      "Editar el perfil de Ada",
     );
   });
 
@@ -935,26 +938,64 @@ describe("nombre accesible del Dialog: el título de DialogHeader, sin sus contr
     expect(cabecera.children).toHaveLength(0);
   });
 
-  it("cabecera solo con componentes: cae a la cabecera entera y avisa en desarrollo", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    function Titulo() {
-      return <span>Título propio</span>;
+  describe("avisa si el nombre falta o no es el título", () => {
+    const Titulo = () => <span>Editar</span>;
+    function avisos(contenido: ReactNode, props?: DialogContentProps) {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      render(
+        <Dialog defaultOpen>
+          <DialogContent {...props}>{contenido}</DialogContent>
+        </Dialog>,
+      );
+      const dichos = warn.mock.calls.map(([texto]) => String(texto));
+      warn.mockRestore();
+      return dichos;
     }
-    render(
-      <Dialog defaultOpen>
-        <DialogContent>
-          <DialogHeader data-testid="cabecera">
-            <Titulo />
+
+    it.each([
+      ["sin cabecera", <p key="1">Hola</p>, "<DialogContent> no tiene nombre"],
+      [
+        "con un título que es un componente, y un botón",
+        <DialogHeader key="2">
+          <Titulo />
+          <DialogClose />
+        </DialogHeader>,
+        "<DialogHeader> no distingue el título",
+      ],
+      [
+        "con el título y el botón en un <div>",
+        <DialogHeader key="3">
+          <div>
+            <h2>Editar</h2>
             <DialogClose />
-          </DialogHeader>
-        </DialogContent>
-      </Dialog>,
-    );
-    expect(screen.getByRole("dialog")).toHaveAttribute(
-      "aria-labelledby",
-      screen.getByTestId("cabecera").id,
-    );
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining("<DialogHeader>"));
-    warn.mockRestore();
+          </div>
+        </DialogHeader>,
+        "<DialogHeader> no distingue el título",
+      ],
+    ])("%s, sí", (_, contenido, texto) => {
+      const dichos = avisos(contenido);
+      expect(dichos).toHaveLength(1);
+      expect(dichos[0]).toContain(texto);
+    });
+
+    it("con un título que es un componente, sin botones, no", () => {
+      const cabecera = (
+        <DialogHeader>
+          <Titulo />
+        </DialogHeader>
+      );
+      expect(avisos(cabecera)).toEqual([]);
+      expect(screen.getByRole("dialog")).toHaveAccessibleName("Editar");
+    });
+
+    it("con un `aria-label`, no, lleve lo que lleve", () => {
+      const cabecera = (
+        <DialogHeader>
+          <Titulo />
+          <DialogClose />
+        </DialogHeader>
+      );
+      expect(avisos(cabecera, { "aria-label": "Editar" })).toEqual([]);
+    });
   });
 });

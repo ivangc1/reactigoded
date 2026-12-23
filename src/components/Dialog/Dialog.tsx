@@ -99,14 +99,7 @@ export function Dialog({
   });
 
   const contentId = useId();
-  const [headerId, setHeaderId] = useState<string | null>(null);
-  const setHeaderIdStable = useCallback((id: string | null) => {
-    setHeaderId(id);
-  }, []);
   const [titleIds, setTitleIds] = useState<string | null>(null);
-  const setTitleIdsStable = useCallback((ids: string | null) => {
-    setTitleIds(ids);
-  }, []);
   const [bodyIds, setBodyIds] = useState<readonly string[]>([]);
   const addBody = useCallback((id: string) => {
     setBodyIds((ids) => [...ids, id]);
@@ -120,24 +113,12 @@ export function Dialog({
       open: openValue,
       setOpen,
       contentId,
-      headerId,
-      setHeaderId: setHeaderIdStable,
       titleIds,
-      setTitleIds: setTitleIdsStable,
+      setTitleIds,
       bodyIds,
       addBody,
     }),
-    [
-      openValue,
-      setOpen,
-      contentId,
-      headerId,
-      setHeaderIdStable,
-      titleIds,
-      setTitleIdsStable,
-      bodyIds,
-      addBody,
-    ],
+    [openValue, setOpen, contentId, titleIds, bodyIds, addBody],
   );
 
   return <DialogContext.Provider value={ctx}>{children}</DialogContext.Provider>;

@@ -828,6 +828,36 @@ describe("MenuTrigger", () => {
     expect(btn).not.toHaveAttribute("aria-controls");
   });
 
+  it.each([
+    ["aria-label", { "aria-label": "Acciones de Boreal" }],
+    ["aria-labelledby", { "aria-labelledby": "fuera" }],
+  ])("el nombre que le das al menú con %s gana al del botón", (_, props) => {
+    render(
+      <>
+        <p id="fuera">Acciones de Boreal</p>
+        <Menu defaultOpen>
+          <MenuTrigger>Más</MenuTrigger>
+          <MenuContent {...props}>
+            <MenuItem>Uno</MenuItem>
+          </MenuContent>
+        </Menu>
+      </>,
+    );
+    expect(screen.getByRole("menu")).toHaveAccessibleName("Acciones de Boreal");
+  });
+
+  it.each([
+    ["solo un icono", 1, <MenuTrigger key="1"><svg /></MenuTrigger>],
+    ["un icono y `aria-label`", 0, <MenuTrigger key="2" aria-label="Más"><svg /></MenuTrigger>],
+    ["un icono con nombre", 0, <MenuTrigger key="3"><img src="data:," alt="Más" /></MenuTrigger>],
+    ["texto", 0, <MenuTrigger key="4">Más</MenuTrigger>],
+  ])("con %s, avisa %d veces de que no tiene nombre", (_, avisos, trigger) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(<Menu>{trigger}</Menu>);
+    expect(warn).toHaveBeenCalledTimes(avisos);
+    warn.mockRestore();
+  });
+
   it("asChild + click abre el menú (FUI handlers propagados al child)", async () => {
     render(
       <Menu>

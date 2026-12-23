@@ -273,6 +273,7 @@
     "dist/utils/hasContent.js",
     "dist/utils/idPart.js",
     "dist/utils/isShortcut.js",
+    "dist/utils/lacksName.js",
     "dist/utils/useA11yWarnInput.js",
     "dist/utils/useFormReset.js",
     "dist/utils/useIsoLayoutEffect.js",

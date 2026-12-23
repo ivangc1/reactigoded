@@ -64,7 +64,8 @@ export interface MenuContentProps
  *   flechas y las letras siguen. Un control tuyo que no sea un `MenuItem` lo
  *   recogería antes que el menú: mejor fuera de él.
  *
- * Es `role="menu"`, y se llama como el `MenuTrigger`.
+ * Es `role="menu"`, y se llama como el `MenuTrigger`. Para darle otro nombre,
+ * `aria-label`.
  */
 export function MenuContent({
   className,
@@ -137,7 +138,10 @@ export function MenuContent({
           {...getFloatingProps({ ...rest, onKeyDown: handleKeyDown })}
           ref={refMerged}
           id={id ?? fallbackId}
-          aria-labelledby={context.elements.domReference?.id}
+          aria-labelledby={
+            rest["aria-labelledby"] ??
+            (rest["aria-label"] ? undefined : context.elements.domReference?.id)
+          }
           {...placementData(context.placement)}
           data-state="open"
           style={mergedStyle}
