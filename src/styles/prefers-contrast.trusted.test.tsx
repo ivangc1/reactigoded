@@ -5,7 +5,7 @@
 import { afterEach, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { cdp, userEvent } from "vitest/browser";
-import { Accordion, AccordionHeader, AccordionItem } from "@/components/Accordion";
+import { Accordion, AccordionItem, AccordionTrigger } from "@/components/Accordion";
 import { Alert } from "@/components/Alert";
 import { Badge } from "@/components/Badge";
 import { Breadcrumb, BreadcrumbItem } from "@/components/Breadcrumb";
@@ -209,7 +209,7 @@ const enfocables = (
     <NativeSelect aria-label="Ciudad" state="valid" />
     <Accordion>
       <AccordionItem value="envio">
-        <AccordionHeader>Envío</AccordionHeader>
+        <AccordionTrigger>Envío</AccordionTrigger>
       </AccordionItem>
     </Accordion>
   </>

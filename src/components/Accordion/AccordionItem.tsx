@@ -14,8 +14,8 @@ export interface AccordionItemProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * AccordionItem — sección colapsable. Provee context con `value`/`open` y
- * los IDs de header/content a los componentes anidados.
+ * AccordionItem — una sección del acordeón, con su `AccordionTrigger` y su
+ * `AccordionContent`.
  */
 export function AccordionItem({
   value,
@@ -32,7 +32,7 @@ export function AccordionItem({
       value,
       open,
       toggle: () => { toggle(value); },
-      headerId: `${baseId}-${value}-header`,
+      triggerId: `${baseId}-${value}-trigger`,
       contentId: `${baseId}-${value}-content`,
     }),
     [value, open, toggle, baseId],

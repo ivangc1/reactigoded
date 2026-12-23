@@ -6,7 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { cdp, userEvent } from "vitest/browser";
-import { Accordion, AccordionContent, AccordionHeader, AccordionItem } from "@/components/Accordion";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/Accordion";
 import { Checkbox } from "@/components/Checkbox";
 import { Input, Label } from "@/components/Input";
 import { Rating } from "@/components/Rating";
@@ -129,7 +129,7 @@ describe("TabsContent: el panel es parada de Tab solo si hace falta", () => {
       "Accordion",
       <Accordion key="1">
         <AccordionItem value="a">
-          <AccordionHeader>Envío</AccordionHeader>
+          <AccordionTrigger>Envío</AccordionTrigger>
           <AccordionContent>En dos días</AccordionContent>
         </AccordionItem>
       </Accordion>,

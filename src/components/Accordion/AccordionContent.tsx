@@ -15,8 +15,8 @@ export interface AccordionContentProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * AccordionContent — panel desplegable asociado a un AccordionItem.
- * Tiene `role="region"` y `aria-labelledby` apuntando al header.
+ * AccordionContent — el panel de un `AccordionItem`: `role="region"`, con el
+ * nombre de su `AccordionTrigger`.
  */
 export function AccordionContent({
   className,
@@ -26,7 +26,7 @@ export function AccordionContent({
   ref,
   ...rest
 }: AccordionContentProps) {
-  const { open, headerId, contentId } = useAccordionItem();
+  const { open, triggerId, contentId } = useAccordionItem();
 
   if (!open && !forceMount) return null;
 
@@ -36,7 +36,7 @@ export function AccordionContent({
       ref={ref}
       id={contentId}
       role="region"
-      aria-labelledby={headerId}
+      aria-labelledby={triggerId}
       className={cn("ig-accordion-content", className)}
       hidden={hidden ?? (!open && forceMount)}
     >

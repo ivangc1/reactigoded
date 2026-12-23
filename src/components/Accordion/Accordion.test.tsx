@@ -5,16 +5,11 @@ import userEvent from "@testing-library/user-event";
 import {
   Accordion,
   AccordionItem,
-  AccordionHeader,
+  AccordionTrigger,
   AccordionContent,
   type AccordionProps,
 } from "./index";
-// B-04 (RC1): useAccordion + useAccordionItem retirados del barrel.
-// Tests acceden vía path interno directo.
-import {
-  useAccordion,
-  useAccordionItem,
-} from "./AccordionContext";
+import { useAccordion, useAccordionItem } from "./AccordionContext";
 
 type SingleAccordionTestProps = {
   defaultValue?: string | null;
@@ -29,15 +24,15 @@ function basicAccordion(props: SingleAccordionTestProps = {}) {
   return (
     <Accordion type="single" data-testid={testId} {...rest}>
       <AccordionItem value="a">
-        <AccordionHeader>Alpha</AccordionHeader>
+        <AccordionTrigger>Alpha</AccordionTrigger>
         <AccordionContent>Contenido A</AccordionContent>
       </AccordionItem>
       <AccordionItem value="b">
-        <AccordionHeader>Beta</AccordionHeader>
+        <AccordionTrigger>Beta</AccordionTrigger>
         <AccordionContent>Contenido B</AccordionContent>
       </AccordionItem>
       <AccordionItem value="c">
-        <AccordionHeader>Gamma</AccordionHeader>
+        <AccordionTrigger>Gamma</AccordionTrigger>
         <AccordionContent>Contenido C</AccordionContent>
       </AccordionItem>
     </Accordion>
@@ -50,13 +45,13 @@ describe("Accordion", () => {
     expect(screen.getByTestId("acc")).toHaveClass("ig-accordion");
   });
 
-  it("headers usan aria-expanded y aria-controls cruzados con el panel", () => {
+  it("el botón lleva aria-expanded y aria-controls, y el panel, su nombre", () => {
     render(basicAccordion({ defaultValue: "a" }));
-    const header = screen.getByRole("button", { name: "Alpha" });
-    expect(header).toHaveAttribute("aria-expanded", "true");
+    const boton = screen.getByRole("button", { name: "Alpha" });
+    expect(boton).toHaveAttribute("aria-expanded", "true");
     const panel = screen.getByRole("region", { name: "Alpha" });
-    expect(header).toHaveAttribute("aria-controls", panel.id);
-    expect(panel).toHaveAttribute("aria-labelledby", header.id);
+    expect(boton).toHaveAttribute("aria-controls", panel.id);
+    expect(panel).toHaveAttribute("aria-labelledby", boton.id);
   });
 
   it("modo single: solo un panel visible", () => {
@@ -66,7 +61,7 @@ describe("Accordion", () => {
     expect(screen.queryByText("Contenido C")).not.toBeInTheDocument();
   });
 
-  it("click en header abre el item (uncontrolled, single)", async () => {
+  it("pulsar el botón abre el item (sin controlar, single)", async () => {
     const user = userEvent.setup();
     render(basicAccordion());
     await user.click(screen.getByRole("button", { name: "Beta" }));
@@ -80,18 +75,18 @@ describe("Accordion", () => {
   it("single sin collapsible: re-clicar el item abierto no lo cierra", async () => {
     const user = userEvent.setup();
     render(basicAccordion({ defaultValue: "a" }));
-    const header = screen.getByRole("button", { name: "Alpha" });
-    await user.click(header);
-    expect(header).toHaveAttribute("aria-expanded", "true");
+    const boton = screen.getByRole("button", { name: "Alpha" });
+    await user.click(boton);
+    expect(boton).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText("Contenido A")).toBeInTheDocument();
   });
 
   it("single + collapsible: re-clicar cierra el item", async () => {
     const user = userEvent.setup();
     render(basicAccordion({ defaultValue: "a", collapsible: true }));
-    const header = screen.getByRole("button", { name: "Alpha" });
-    await user.click(header);
-    expect(header).toHaveAttribute("aria-expanded", "false");
+    const boton = screen.getByRole("button", { name: "Alpha" });
+    await user.click(boton);
+    expect(boton).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByText("Contenido A")).not.toBeInTheDocument();
   });
 
@@ -100,11 +95,11 @@ describe("Accordion", () => {
     render(
       <Accordion type="multiple" defaultValue={["a"]}>
         <AccordionItem value="a">
-          <AccordionHeader>Alpha</AccordionHeader>
+          <AccordionTrigger>Alpha</AccordionTrigger>
           <AccordionContent>Contenido A</AccordionContent>
         </AccordionItem>
         <AccordionItem value="b">
-          <AccordionHeader>Beta</AccordionHeader>
+          <AccordionTrigger>Beta</AccordionTrigger>
           <AccordionContent>Contenido B</AccordionContent>
         </AccordionItem>
       </Accordion>,
@@ -130,11 +125,11 @@ describe("Accordion", () => {
           }}
         >
           <AccordionItem value="a">
-            <AccordionHeader>A</AccordionHeader>
+            <AccordionTrigger>A</AccordionTrigger>
             <AccordionContent>PA</AccordionContent>
           </AccordionItem>
           <AccordionItem value="b">
-            <AccordionHeader>B</AccordionHeader>
+            <AccordionTrigger>B</AccordionTrigger>
             <AccordionContent>PB</AccordionContent>
           </AccordionItem>
         </Accordion>
@@ -146,7 +141,7 @@ describe("Accordion", () => {
     expect(screen.getByText("PB")).toBeInTheDocument();
   });
 
-  it("flecha abajo mueve foco al siguiente header", async () => {
+  it("flecha abajo mueve el foco al siguiente botón", async () => {
     const user = userEvent.setup();
     render(basicAccordion({ defaultValue: "a" }));
     const alpha = screen.getByRole("button", { name: "Alpha" });
@@ -163,7 +158,7 @@ describe("Accordion", () => {
     expect(screen.getByRole("button", { name: "Gamma" })).toHaveFocus();
   });
 
-  it("Home/End saltan al primero/último header", async () => {
+  it("Home/End saltan al primero y al último", async () => {
     const user = userEvent.setup();
     render(basicAccordion({ defaultValue: "a" }));
     screen.getByRole("button", { name: "Beta" }).focus();
@@ -173,20 +168,20 @@ describe("Accordion", () => {
     expect(screen.getByRole("button", { name: "Alpha" })).toHaveFocus();
   });
 
-  it("headers disabled se saltan en la navegación por teclado", async () => {
+  it("los disabled se saltan en la navegación por teclado", async () => {
     const user = userEvent.setup();
     render(
       <Accordion type="single" defaultValue="a" collapsible>
         <AccordionItem value="a">
-          <AccordionHeader>A</AccordionHeader>
+          <AccordionTrigger>A</AccordionTrigger>
           <AccordionContent>PA</AccordionContent>
         </AccordionItem>
         <AccordionItem value="b">
-          <AccordionHeader disabled>B</AccordionHeader>
+          <AccordionTrigger disabled>B</AccordionTrigger>
           <AccordionContent>PB</AccordionContent>
         </AccordionItem>
         <AccordionItem value="c">
-          <AccordionHeader>C</AccordionHeader>
+          <AccordionTrigger>C</AccordionTrigger>
           <AccordionContent>PC</AccordionContent>
         </AccordionItem>
       </Accordion>,
@@ -200,11 +195,11 @@ describe("Accordion", () => {
     render(
       <Accordion type="single" defaultValue="a" collapsible>
         <AccordionItem value="a">
-          <AccordionHeader>A</AccordionHeader>
+          <AccordionTrigger>A</AccordionTrigger>
           <AccordionContent>PA</AccordionContent>
         </AccordionItem>
         <AccordionItem value="b">
-          <AccordionHeader>B</AccordionHeader>
+          <AccordionTrigger>B</AccordionTrigger>
           <AccordionContent forceMount>PB</AccordionContent>
         </AccordionItem>
       </Accordion>,
@@ -220,16 +215,16 @@ describe("Accordion", () => {
     render(
       <Accordion type="single" collapsible>
         <AccordionItem value="a">
-          <AccordionHeader hideIcon onOpenChange={onOpenChange}>
+          <AccordionTrigger hideIcon onOpenChange={onOpenChange}>
             Alpha
-          </AccordionHeader>
+          </AccordionTrigger>
           <AccordionContent>Contenido A</AccordionContent>
         </AccordionItem>
       </Accordion>,
     );
-    const header = screen.getByRole("button", { name: "Alpha" });
-    expect(header.querySelector(".ig-accordion-icon")).toBeNull();
-    await user.click(header);
+    const boton = screen.getByRole("button", { name: "Alpha" });
+    expect(boton.querySelector(".ig-accordion-icon")).toBeNull();
+    await user.click(boton);
     expect(onOpenChange).toHaveBeenCalledWith(true);
   });
 
@@ -243,7 +238,7 @@ describe("Accordion", () => {
   });
 });
 
-describe("AccordionHeader: onOpenChange", () => {
+describe("AccordionTrigger: onOpenChange", () => {
   const boton = (name: string) => screen.getByRole("button", { name });
 
   function conAvisos(
@@ -254,13 +249,13 @@ describe("AccordionHeader: onOpenChange", () => {
       <Accordion {...props}>
         {["A", "B"].map((v) => (
           <AccordionItem key={v} value={v}>
-            <AccordionHeader
+            <AccordionTrigger
               onOpenChange={(open) => {
                 onOpenChange(v, open);
               }}
             >
               {v}
-            </AccordionHeader>
+            </AccordionTrigger>
             <AccordionContent>{`Contenido ${v}`}</AccordionContent>
           </AccordionItem>
         ))}
@@ -308,7 +303,7 @@ describe("AccordionHeader: onOpenChange", () => {
   });
 });
 
-describe("AccordionHeader: aria-disabled", () => {
+describe("AccordionTrigger: aria-disabled", () => {
   const boton = (name: string) => screen.getByRole("button", { name });
   const conAriaDisabled = () =>
     screen
@@ -334,7 +329,7 @@ describe("AccordionHeader: aria-disabled", () => {
     render(
       <Accordion {...props}>
         <AccordionItem value="A">
-          <AccordionHeader>A</AccordionHeader>
+          <AccordionTrigger>A</AccordionTrigger>
           <AccordionContent>Contenido A</AccordionContent>
         </AccordionItem>
       </Accordion>,
@@ -346,10 +341,10 @@ describe("AccordionHeader: aria-disabled", () => {
     render(
       <Accordion defaultValue="A">
         <AccordionItem value="A">
-          <AccordionHeader aria-disabled={false}>A</AccordionHeader>
+          <AccordionTrigger aria-disabled={false}>A</AccordionTrigger>
         </AccordionItem>
         <AccordionItem value="B">
-          <AccordionHeader aria-disabled>B</AccordionHeader>
+          <AccordionTrigger aria-disabled>B</AccordionTrigger>
         </AccordionItem>
       </Accordion>,
     );
@@ -375,10 +370,10 @@ describe("Accordion: headingLevel", () => {
     const acordeon = (props: AccordionProps) => (
       <Accordion {...props}>
         <AccordionItem value="a">
-          <AccordionHeader>A</AccordionHeader>
+          <AccordionTrigger>A</AccordionTrigger>
         </AccordionItem>
         <AccordionItem value="b">
-          <AccordionHeader>B</AccordionHeader>
+          <AccordionTrigger>B</AccordionTrigger>
         </AccordionItem>
       </Accordion>
     );
@@ -400,15 +395,15 @@ describe("Accordion: headingLevel", () => {
       render(
         <Accordion headingLevel={headingLevel}>
           <AccordionItem value="a">
-            <AccordionHeader ref={ref} className="mia" data-testid="cabecera">
+            <AccordionTrigger ref={ref} className="mia" data-testid="cabecera">
               A
-            </AccordionHeader>
+            </AccordionTrigger>
           </AccordionItem>
         </Accordion>,
       );
       const boton = screen.getByRole("button", { name: "A" });
       expect(ref.current).toBe(boton);
-      expect(boton).toHaveClass("ig-accordion-header", "mia");
+      expect(boton).toHaveClass("ig-accordion-trigger", "mia");
       expect(screen.getByTestId("cabecera")).toBe(boton);
     },
   );

@@ -4,7 +4,7 @@
  */
 import { describe, expect, it, vi } from "vitest";
 import { createEvent, fireEvent, render, screen } from "@testing-library/react";
-import { Accordion, AccordionHeader, AccordionItem } from "@/components/Accordion";
+import { Accordion, AccordionItem, AccordionTrigger } from "@/components/Accordion";
 import { Rating } from "@/components/Rating";
 import { Tabs, TabsList, TabsTrigger } from "@/components/Tabs";
 
@@ -36,7 +36,7 @@ const COMPONENTES = [
       <Accordion>
         {["a", "b", "c"].map((v) => (
           <AccordionItem key={v} value={v}>
-            <AccordionHeader>{v}</AccordionHeader>
+            <AccordionTrigger>{v}</AccordionTrigger>
           </AccordionItem>
         ))}
       </Accordion>

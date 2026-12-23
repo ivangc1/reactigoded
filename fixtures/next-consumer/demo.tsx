@@ -1,5 +1,5 @@
 import {
-  Accordion, AccordionContent, AccordionHeader, AccordionItem, Alert, AlertDialog, AlertDialogBody, AlertDialogClose,
+  Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDialog, AlertDialogBody, AlertDialogClose,
   AlertDialogContent, AlertDialogFooter, AlertDialogHeader, AlertDialogTrigger, Avatar, AvatarGroup, Badge, Breadcrumb,
   BreadcrumbItem, Button, Card, CardBody, CardHeader, Checkbox, Chip, Dialog, DialogBody, DialogClose, DialogContent,
   DialogFooter, DialogHeader, DialogTrigger, Divider, ErrorText, HelperText, IconButton, Input, InputAddon, InputGroup,
@@ -36,8 +36,8 @@ export function Demo() {
         </Breadcrumb>
         <Stepper active={1}><Step>Datos</Step><><Step>Pago</Step><Step>Fin</Step></></Stepper>
         <Accordion type="single" defaultValue="a">
-          <AccordionItem value="a"><AccordionHeader>A</AccordionHeader><AccordionContent>contenido A</AccordionContent></AccordionItem>
-          <AccordionItem value="b"><AccordionHeader>B</AccordionHeader><AccordionContent>contenido B</AccordionContent></AccordionItem>
+          <AccordionItem value="a"><AccordionTrigger>A</AccordionTrigger><AccordionContent>contenido A</AccordionContent></AccordionItem>
+          <AccordionItem value="b"><AccordionTrigger>B</AccordionTrigger><AccordionContent>contenido B</AccordionContent></AccordionItem>
         </Accordion>
         <Tabs defaultValue="1">
           <TabsList aria-label="Pestañas"><TabsTrigger value="1">Una</TabsTrigger><TabsTrigger value="2">Otra</TabsTrigger></TabsList>

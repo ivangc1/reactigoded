@@ -228,6 +228,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   Para una lista abierta, `multiple`, o un `<select size={4}>` tuyo.
 - Las piezas de un `InputGroup` son sus hijos directos. Un `Input` dentro de un `<div>` tuyo se ve
   como uno suelto.
+- **`AccordionHeader` se llama `AccordionTrigger`**, y su clase, `ig-accordion-trigger`: es el
+  botón, como `TabsTrigger`, `MenuTrigger` y `DialogTrigger`. El tipo es `AccordionTriggerProps`. El
+  encabezado que lo envuelve sigue siendo `ig-accordion-heading`.
 
 ### Corregido
 

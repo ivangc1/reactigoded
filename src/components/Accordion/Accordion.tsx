@@ -55,7 +55,7 @@ export type AccordionProps = (SingleProps | MultipleProps) & BaseProps;
 /**
  * Accordion — secciones colapsables.
  *
- * Compón con `AccordionItem` (envuelve `AccordionHeader` y `AccordionContent`).
+ * Compón con `AccordionItem` (envuelve `AccordionTrigger` y `AccordionContent`).
  * Modo `"single"` (default): un único item abierto a la vez; `collapsible`
  * permite cerrarlo. Modo `"multiple"`: cualquier número.
  *
@@ -67,7 +67,7 @@ export type AccordionProps = (SingleProps | MultipleProps) & BaseProps;
  * @example
  * <Accordion type="single" defaultValue="a" collapsible>
  *   <AccordionItem value="a">
- *     <AccordionHeader>Pregunta 1</AccordionHeader>
+ *     <AccordionTrigger>Pregunta 1</AccordionTrigger>
  *     <AccordionContent>Respuesta 1</AccordionContent>
  *   </AccordionItem>
  * </Accordion>

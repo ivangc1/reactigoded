@@ -28,7 +28,7 @@ import { act } from "react";
 import {
   Accordion,
   AccordionContent,
-  AccordionHeader,
+  AccordionTrigger,
   AccordionItem,
   Alert,
   Avatar,
@@ -123,7 +123,7 @@ const cases: SsrCase[] = [
     jsx: () => (
       <Accordion type="single">
         <AccordionItem value="a">
-          <AccordionHeader>A</AccordionHeader>
+          <AccordionTrigger>A</AccordionTrigger>
           <AccordionContent>contenido a</AccordionContent>
         </AccordionItem>
       </Accordion>
@@ -570,7 +570,7 @@ const HYDRATE_CASES: HydrateCase[] = [
     jsx: () => (
       <Accordion type="single" defaultValue="a">
         <AccordionItem value="a">
-          <AccordionHeader>A</AccordionHeader>
+          <AccordionTrigger>A</AccordionTrigger>
           <AccordionContent>contenido a</AccordionContent>
         </AccordionItem>
       </Accordion>

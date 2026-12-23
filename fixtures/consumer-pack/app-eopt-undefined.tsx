@@ -36,7 +36,7 @@ import {
   Chip,
   Accordion,
   AccordionItem,
-  AccordionHeader,
+  AccordionTrigger,
   AccordionContent,
   Alert,
   Dialog,
@@ -90,7 +90,7 @@ export const Class1Sanity_TooltipOpenDelay = (
 export const Class2_AccordionSingleValue = (
   <Accordion type="single" value={maybeStr}>
     <AccordionItem value="a">
-      <AccordionHeader>A</AccordionHeader>
+      <AccordionTrigger>A</AccordionTrigger>
       <AccordionContent>x</AccordionContent>
     </AccordionItem>
   </Accordion>
@@ -99,7 +99,7 @@ export const Class2_AccordionSingleValue = (
 export const Class2_AccordionSingleDefaultValue = (
   <Accordion type="single" defaultValue={maybeStr}>
     <AccordionItem value="a">
-      <AccordionHeader>A</AccordionHeader>
+      <AccordionTrigger>A</AccordionTrigger>
       <AccordionContent>x</AccordionContent>
     </AccordionItem>
   </Accordion>
@@ -108,7 +108,7 @@ export const Class2_AccordionSingleDefaultValue = (
 export const Class2_AccordionSingleOnValueChange = (
   <Accordion type="single" onValueChange={maybeSingleFn}>
     <AccordionItem value="a">
-      <AccordionHeader>A</AccordionHeader>
+      <AccordionTrigger>A</AccordionTrigger>
       <AccordionContent>x</AccordionContent>
     </AccordionItem>
   </Accordion>
@@ -118,7 +118,7 @@ export const Class2_AccordionSingleOnValueChange = (
 export const Class2_AccordionMultipleValue = (
   <Accordion type="multiple" value={maybeArr}>
     <AccordionItem value="a">
-      <AccordionHeader>A</AccordionHeader>
+      <AccordionTrigger>A</AccordionTrigger>
       <AccordionContent>x</AccordionContent>
     </AccordionItem>
   </Accordion>
@@ -127,7 +127,7 @@ export const Class2_AccordionMultipleValue = (
 export const Class2_AccordionMultipleDefaultValue = (
   <Accordion type="multiple" defaultValue={maybeArr}>
     <AccordionItem value="a">
-      <AccordionHeader>A</AccordionHeader>
+      <AccordionTrigger>A</AccordionTrigger>
       <AccordionContent>x</AccordionContent>
     </AccordionItem>
   </Accordion>
@@ -136,7 +136,7 @@ export const Class2_AccordionMultipleDefaultValue = (
 export const Class2_AccordionMultipleOnValueChange = (
   <Accordion type="multiple" onValueChange={maybeMultiFn}>
     <AccordionItem value="a">
-      <AccordionHeader>A</AccordionHeader>
+      <AccordionTrigger>A</AccordionTrigger>
       <AccordionContent>x</AccordionContent>
     </AccordionItem>
   </Accordion>

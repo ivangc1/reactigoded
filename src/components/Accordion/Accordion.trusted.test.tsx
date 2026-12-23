@@ -10,7 +10,7 @@ import { conReset } from "@/test/reset";
 import {
   Accordion,
   AccordionContent,
-  AccordionHeader,
+  AccordionTrigger,
   AccordionItem,
   type AccordionProps,
 } from "./index";
@@ -22,7 +22,7 @@ function Preguntas({ onOpenChange, ...props }: AccordionProps & { onOpenChange?:
     <Accordion {...props}>
       {["Envío", "Pago", "Datos"].map((titulo) => (
         <AccordionItem key={titulo} value={titulo}>
-          <AccordionHeader onOpenChange={onOpenChange}>{titulo}</AccordionHeader>
+          <AccordionTrigger onOpenChange={onOpenChange}>{titulo}</AccordionTrigger>
           <AccordionContent>{`Texto de ${titulo}`}</AccordionContent>
         </AccordionItem>
       ))}
@@ -78,7 +78,7 @@ describe("Accordion: las cabeceras son encabezados", () => {
   function aspecto(testId: string) {
     const raiz = screen.getByTestId(testId);
     const { x, y } = raiz.getBoundingClientRect();
-    return [raiz, ...raiz.querySelectorAll(".ig-accordion-header, .ig-accordion-content")].map(
+    return [raiz, ...raiz.querySelectorAll(".ig-accordion-trigger, .ig-accordion-content")].map(
       (el) => {
         const caja = el.getBoundingClientRect();
         const { font, letterSpacing, color, textAlign } = getComputedStyle(el);
@@ -120,7 +120,7 @@ describe("Accordion: las cabeceras son encabezados", () => {
         {([null, 3] as const).map((nivel) => (
           <Accordion key={nivel} headingLevel={nivel}>
             <AccordionItem value="Uno" {...fila}>
-              <AccordionHeader>Uno</AccordionHeader>
+              <AccordionTrigger>Uno</AccordionTrigger>
             </AccordionItem>
           </Accordion>
         ))}
@@ -136,13 +136,13 @@ describe("Accordion: un acordeón dentro del panel de otro", () => {
     render(
       <Accordion defaultValue="Uno">
         <AccordionItem value="Uno">
-          <AccordionHeader>Uno</AccordionHeader>
+          <AccordionTrigger>Uno</AccordionTrigger>
           <AccordionContent>
             <Preguntas defaultValue="Envío" />
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="Dos">
-          <AccordionHeader>Dos</AccordionHeader>
+          <AccordionTrigger>Dos</AccordionTrigger>
           <AccordionContent>Texto de Dos</AccordionContent>
         </AccordionItem>
       </Accordion>,
@@ -166,7 +166,7 @@ it("dentro de otro abierto, lo cerrado se ve cerrado", () => {
     <Accordion defaultValue="Abierto">
       {["Abierto", "Cerrado"].map((titulo) => (
         <AccordionItem key={titulo} value={titulo}>
-          <AccordionHeader>{titulo}</AccordionHeader>
+          <AccordionTrigger>{titulo}</AccordionTrigger>
           <AccordionContent forceMount>{`Texto de ${titulo}`}</AccordionContent>
         </AccordionItem>
       ))}
@@ -177,7 +177,7 @@ it("dentro de otro abierto, lo cerrado se ve cerrado", () => {
       <style>{"* { animation: none !important; transition: none !important }"}</style>
       <Accordion defaultValue="Fuera">
         <AccordionItem value="Fuera">
-          <AccordionHeader>Fuera</AccordionHeader>
+          <AccordionTrigger>Fuera</AccordionTrigger>
           <AccordionContent>{dentro}</AccordionContent>
         </AccordionItem>
       </Accordion>

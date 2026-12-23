@@ -5,7 +5,7 @@
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "@testing-library/react";
-import { AccordionHeader, Accordion, AccordionItem } from "@/components/Accordion";
+import { Accordion, AccordionItem, AccordionTrigger } from "@/components/Accordion";
 import { Button } from "@/components/Button";
 import { Input } from "@/components/Input";
 import { NativeSelect } from "@/components/NativeSelect";
@@ -65,11 +65,11 @@ describe("un componente dentro de algo que se oculta con `visibility`", () => {
       ),
     },
     {
-      nombre: "AccordionHeader",
+      nombre: "AccordionTrigger",
       ui: (
         <Accordion>
           <AccordionItem value="uno">
-            <AccordionHeader>Uno</AccordionHeader>
+            <AccordionTrigger>Uno</AccordionTrigger>
           </AccordionItem>
         </Accordion>
       ),

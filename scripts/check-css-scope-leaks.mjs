@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * check-css-scope-leaks.mjs — beta.21
+ * check-css-scope-leaks.mjs
  *
  * Guardrail estático que detecta riesgo de "scope-leak" en
  * `igoded-components.css`: una clase global de variant/state
@@ -10,9 +10,9 @@
  *
  * Patrón histórico documentado:
  *
- *   - Divider beta.14: `.ig-divider-brand` pintaba el wrapper completo
+ *   - Divider: `.ig-divider-brand` pintaba el wrapper completo
  *     en variante "with text".
- *   - Stepper beta.20: `.ig-step-active` matcheaba `<span class="ig-step ig-step-active">`
+ *   - Stepper: `.ig-step-active` matcheaba `<span class="ig-step ig-step-active">`
  *     Y `<div class="ig-step-item ig-step-active">`, dejando el label
  *     en contraste 1.02. Fix: selector compound `.ig-step.ig-step-active`.
  *
@@ -24,11 +24,11 @@
  *   2. Filtrar a candidatas que sean **modificadores de estado/variant**
  *      (sufijos típicos: `-active`, `-complete`, `-selected`,
  *      `-disabled`, `-danger`, `-error`, `-success`, `-warning`, …).
- *      Clases base de wrapper/slot (`.ig-stepper`, `.ig-accordion-header`,
+ *      Clases base de wrapper/slot (`.ig-stepper`, `.ig-accordion-trigger`,
  *      `.ig-pagination-item`) NO son riesgo de scope-leak: son
  *      arquitectura del componente, emitirlas en >1 elemento es
  *      intencional. El bug real ocurre cuando un modificador se aplica
- *      en wrapper Y child (caso Stepper beta.20: `.ig-step-active` en
+ *      en wrapper Y child (caso Stepper: `.ig-step-active` en
  *      `<span class="ig-step ig-step-active">` Y en
  *      `<div class="ig-step-item ig-step-active">`).
  *   3. Por cada clase candidata filtrada, buscar en
@@ -43,7 +43,7 @@
  *
  *   - No captura "cascade reach" (clase global aplicada a un solo
  *     elemento que pinta también descendientes vía herencia color/bg
- *     o selectores `*`). Caso Divider beta.14 NO se captura aquí.
+ *     o selectores `*`). El caso de Divider NO se captura aquí.
  *     Cobertura adicional: `check-component-contrast.mjs` con DOM real.
  *   - Heurística sobre líneas distintas: una clase emitida en una
  *     iteración (`.map()` rendereando varios items) podría tener N

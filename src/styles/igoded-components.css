@@ -120,7 +120,7 @@ CÓMO USAR:
 /* Lo que tienen en común todas las partes que son un botón o un enlace. El navegador,
    `reset.css` y cualquier otra hoja de la página dan efectos a los suyos: aquí se
    quitan, y cada parte pone después los que lleve. */
-.ig-accordion-header,
+.ig-accordion-trigger,
 .ig-alert-close,
 .ig-breadcrumb-item,
 .ig-btn,
@@ -2456,7 +2456,7 @@ ESTRUCTURA:
 <div class="ig-accordion">
   <div class="ig-accordion-item">
     <h3 class="ig-accordion-heading">
-      <button class="ig-accordion-header">
+      <button class="ig-accordion-trigger">
         <span>Pregunta 1</span>
         <span class="ig-accordion-icon">▼</span>
       </button>
@@ -2467,7 +2467,7 @@ ESTRUCTURA:
   </div>
   <div class="ig-accordion-item ig-accordion-item-open">
     <h3 class="ig-accordion-heading">
-      <button class="ig-accordion-header">
+      <button class="ig-accordion-trigger">
         <span>Pregunta 2</span>
         <span class="ig-accordion-icon">▼</span>
       </button>
@@ -2504,7 +2504,7 @@ NOTA: Necesitas JS para abrir/cerrar items (togglear ig-accordion-item-open).
   color: inherit;
 }
 
-.ig-accordion-header {
+.ig-accordion-trigger {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2523,12 +2523,12 @@ NOTA: Necesitas JS para abrir/cerrar items (togglear ig-accordion-item-open).
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-.ig-accordion-header:where(:hover) {
+.ig-accordion-trigger:where(:hover) {
   background-color: var(--ig-bg-muted);
 }
 
 /* Abierta y sin poder cerrarse: pulsarla no hace nada. */
-.ig-accordion-header:where([aria-disabled="true"]) {
+.ig-accordion-trigger:where([aria-disabled="true"]) {
   cursor: default;
 }
 
@@ -4207,7 +4207,7 @@ POR QUÉ AQUÍ: vale para partes de muchos componentes y tiene que ganar a su co
 /* Lo que tiene color propio lo conserva, atenuado. `reset.css` da este aspecto a
    cualquier botón, pero es opcional. */
 .ig-btn:where(:disabled, [disabled]),
-.ig-accordion-header:where(:disabled),
+.ig-accordion-trigger:where(:disabled),
 .ig-alert-close:where(:disabled),
 .ig-chip:where(:disabled),
 .ig-chip-close:where(:disabled),
@@ -4312,7 +4312,7 @@ Con colores forzados no hay sombras: vale el contorno de `igoded-base.css`.
 
 /* Por fuera los recortaría lo que los contiene: el anillo va por dentro. */
 :is(
-  .ig-accordion-header,
+  .ig-accordion-trigger,
   .ig-dialog-body,
   .ig-dialog-full,
   .ig-sidebar-nav,
