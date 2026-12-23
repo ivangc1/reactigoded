@@ -1015,6 +1015,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`test:public-api-signatures`: ninguna prop ni ningún tipo publicado cambia sin que se vea.**
   Hasta ahora solo se guardaban los nombres. Las firmas están en
   `src/_audit/public-api-signatures.txt`, y lo que cambie sale en el PR.
+- Un test comprueba que el README y las páginas de `docs/` nombran solo clases, variables, páginas y
+  ficheros que existen, y que no se dejan ninguna clase publicada ni ningún componente.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

@@ -17,6 +17,8 @@ aquí, y `npm link reactigoded` allí.
 
 - El código, sus pruebas, su documentación y su línea en el `CHANGELOG.md` van en el mismo commit.
 - Una prueba nueva tiene que fallar sin el cambio.
+- La documentación nombra solo lo que existe: `src/_audit/docs.test.ts` falla si una página dice una clase, una variable o
+  un enlace que no hay, o si falta la fila de una clase nueva.
 - Antes de subirlo, `npm run verify`: es lo mismo que comprueba la CI, en Ubuntu y en Windows.
 
 ```bash
