@@ -631,6 +631,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`toast()` con un objeto que ya trae `id`** devolvía un id con el que `dismiss()` no cerraba
   nada.
 - **Un `duration` de más de 24 días** cerraba el toast al instante. Ahora no se cierra solo.
+- **`role` y `aria-live` llegan a `Alert` y `Toast`.** Antes se ignoraban. Un aviso que está siempre
+  en la página no tiene que anunciarse: `<Alert role="note">`.
 
 ### Eliminado
 

@@ -38,7 +38,8 @@ export interface AlertProps
  * Alert — un mensaje en la página, con color, título e icono si quieres.
  *
  * Se anuncia al aparecer: `danger` y `warning` con `role="alert"`, que interrumpe;
- * los demás con `role="status"`, que espera a que el lector de pantalla acabe.
+ * los demás con `role="status"`, que espera a que el lector de pantalla acabe. Uno
+ * que está siempre en la página no lo necesita: ponle `role="note"`.
  *
  * @example
  * <Alert variant="success" title="Guardado">
@@ -57,6 +58,10 @@ export function Alert({
   open,
   defaultOpen = true,
   onOpenChange,
+  role = variant === "danger" || variant === "warning" ? "alert" : "status",
+  // Un `alert` ya es una región viva. Con `aria-live` además, VoiceOver de iOS lo
+  // lee dos veces.
+  "aria-live": ariaLive = role === "status" ? "polite" : undefined,
   className,
   children,
   ref,
@@ -72,16 +77,12 @@ export function Alert({
 
   if (!visible) return null;
 
-  const isAlertRole = variant === "danger" || variant === "warning";
-
   return (
     <div
       {...rest}
       ref={ref}
-      role={isAlertRole ? "alert" : "status"}
-      // `role="alert"` ya es assertive: con los dos, VoiceOver de iOS lo lee dos
-      // veces.
-      aria-live={isAlertRole ? undefined : "polite"}
+      role={role}
+      aria-live={ariaLive}
       className={cn("ig-alert", `ig-alert-${variant}`, className)}
     >
       {icon && (

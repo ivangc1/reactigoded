@@ -38,6 +38,15 @@ describe("Toast — primitivo", () => {
     expect(screen.getByTestId("t")).toHaveAttribute("aria-live", "polite");
   });
 
+  it("tu `role` y tu `aria-live` ganan: con otro rol ya no es una región viva", () => {
+    const { rerender } = render(<Toast variant="danger" role="note" title="x" />);
+    expect(screen.getByRole("note")).not.toHaveAttribute("aria-live");
+    rerender(<Toast role="note" title="x" />);
+    expect(screen.getByRole("note")).not.toHaveAttribute("aria-live");
+    rerender(<Toast aria-live="off" title="x" />);
+    expect(screen.getByRole("status")).toHaveAttribute("aria-live", "off");
+  });
+
   it("muestra icono por defecto del variant y permite override / ocultar", () => {
     const { rerender, container } = render(
       <Toast variant="success" title="ok" />,

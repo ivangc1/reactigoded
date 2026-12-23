@@ -71,6 +71,8 @@ export function Toast({
   onDismiss,
   dismissible = onDismiss !== undefined,
   closeLabel = "Cerrar",
+  role: roleProp,
+  "aria-live": ariaLive,
   className,
   children,
   ref,
@@ -78,7 +80,7 @@ export function Toast({
 }: ToastProps) {
   const { inLiveRegion, ...divRest } = rest as typeof rest & ToastInternalProps;
   const isAlertRole = variant === "danger" || variant === "warning";
-  const role = isAlertRole ? "alert" : inLiveRegion ? undefined : "status";
+  const role = roleProp ?? (isAlertRole ? "alert" : inLiveRegion ? undefined : "status");
   const resolvedIcon =
     icon === false
       ? null
@@ -93,9 +95,9 @@ export function Toast({
       {...divRest}
       ref={ref}
       role={role}
-      // Un `alert` ya es una región viva. Con `aria-live` además, VoiceOver de
-      // iOS lo lee dos veces.
-      aria-live={role === "status" ? "polite" : undefined}
+      // Un `alert` ya es una región viva. Con `aria-live` además, VoiceOver de iOS
+      // lo lee dos veces.
+      aria-live={ariaLive ?? (role === "status" ? "polite" : undefined)}
       className={cn(
         "ig-toast",
         variant !== "neutral" && `ig-toast-${variant}`,

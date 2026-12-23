@@ -24,6 +24,15 @@ describe("Alert", () => {
     expect(screen.getByRole("alert")).toHaveClass("ig-alert-warning");
   });
 
+  it("tu `role` y tu `aria-live` ganan: con otro rol ya no es una región viva", () => {
+    const { rerender } = render(<Alert variant="danger" role="note">Fijo</Alert>);
+    expect(screen.getByRole("note")).not.toHaveAttribute("aria-live");
+    rerender(<Alert role="note">Fijo</Alert>);
+    expect(screen.getByRole("note")).not.toHaveAttribute("aria-live");
+    rerender(<Alert aria-live="off">Fijo</Alert>);
+    expect(screen.getByRole("status")).toHaveAttribute("aria-live", "off");
+  });
+
   it("renderiza title y description", () => {
     render(<Alert title="Cabecera">Detalle</Alert>);
     expect(screen.getByText("Cabecera")).toHaveClass("ig-alert-title");
