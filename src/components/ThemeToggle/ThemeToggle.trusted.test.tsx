@@ -42,8 +42,7 @@ afterEach(async () => {
 });
 
 /** El `<input>` está oculto a la vista: el clic va en su etiqueta. */
-const pulsarInterruptor = () =>
-  userEvent.click(screen.getAllByText(/^(Dark|Light)$/)[0]!);
+const pulsarInterruptor = () => userEvent.click(screen.getAllByText("Tema oscuro")[0]!);
 
 /** Los interruptores, `useTheme`, lo que pinta el CSS y lo guardado. */
 const esperarTema = (tema: Theme, guardado: Theme | null = tema) =>

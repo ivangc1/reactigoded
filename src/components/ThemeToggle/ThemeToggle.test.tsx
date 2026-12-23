@@ -125,6 +125,23 @@ describe("ThemeToggle — al usarlo", () => {
     expect(onThemeChange).toHaveBeenCalledExactlyOnceWith("dark");
   });
 
+  it("se llama como lo que se ve, encendido y apagado; con un icono, lo que diga `aria-label`", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<ThemeToggle />);
+    expect(interruptor()).toHaveAccessibleName("Tema oscuro");
+    await user.click(screen.getByText("Tema oscuro"));
+    expect(interruptor()).toBeChecked();
+    expect(interruptor()).toHaveAccessibleName("Tema oscuro");
+    rerender(<ThemeToggle>Modo noche</ThemeToggle>);
+    expect(interruptor()).toHaveAccessibleName("Modo noche");
+    rerender(
+      <ThemeToggle aria-label="Tema oscuro">
+        <svg aria-hidden="true" />
+      </ThemeToggle>,
+    );
+    expect(interruptor()).toHaveAccessibleName("Tema oscuro");
+  });
+
   it("lo guarda en `storageKey`; con `null`, en ningún sitio", async () => {
     const user = userEvent.setup();
     const { rerender } = render(<ThemeToggle storageKey="ig:theme" />);

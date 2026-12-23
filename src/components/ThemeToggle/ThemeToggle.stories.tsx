@@ -18,10 +18,7 @@ const meta = {
   argTypes: {
     defaultTheme: { control: "radio", options: [undefined, "light", "dark"] },
     storageKey: { control: "text" },
-    // `label` es `ReactNode | (theme) => ReactNode`: el docgen de servidor
-    // (Storybook 11) lo clasifica como función y no infiere control. Texto es
-    // el caso editable (el JSON de antes rompía el render con `{}`).
-    label: { control: "text" },
+    children: { control: "text" },
   },
 } satisfies Meta<typeof ThemeToggle>;
 
@@ -32,6 +29,16 @@ type Story = StoryObj<typeof meta>;
 function Suelto({ theme: inicial = "light", ...props }: ThemeToggleProps) {
   const [theme, setTheme] = useState<Theme>(inicial);
   return <ThemeToggle {...props} theme={theme} onThemeChange={setTheme} />;
+}
+
+/** Un icono que cambia con el tema. */
+function ConIconos() {
+  const [theme, setTheme] = useState<Theme>("light");
+  return (
+    <ThemeToggle aria-label="Tema oscuro" theme={theme} onThemeChange={setTheme}>
+      <span aria-hidden="true">{theme === "dark" ? "🌙" : "☀️"}</span>
+    </ThemeToggle>
+  );
 }
 
 export const PorDefecto: Story = { args: {} };
@@ -56,13 +63,16 @@ export const Controlado: Story = {
   },
 };
 
-export const LabelCustom: Story = {
-  args: {
-    label: (theme) => (theme === "dark" ? "🌙 Modo oscuro" : "☀️ Modo claro"),
+export const SoloIcono: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Con solo un icono, el nombre va en `aria-label` y no cambia. El icono sí puede cambiar: aquí el tema lo lleva la story; en tu app, léelo con `useTheme()`.",
+      },
+    },
   },
-  // El arg es una función: un control de texto no puede representarla.
-  argTypes: { label: { control: false } },
-  render: (args) => <Suelto {...args} />,
+  render: () => <ConIconos />,
 };
 
 export const Variantes: Story = {

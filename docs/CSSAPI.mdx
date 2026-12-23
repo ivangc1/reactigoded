@@ -681,15 +681,14 @@ Usa el contrato del `Input` para estados:
 
 ### ThemeToggle
 
-ThemeToggle reusa internamente el contrato de **Switch** (`.ig-switch`,
-variants, track). No emite clases propias adicionales — la lógica de
-tema vive en `data-theme="light|dark"` aplicado a `<html>`.
+No tiene clases propias: es un **Switch**, y el tema lo pone `data-theme` en
+`<html>`.
 
 ```html
 <label class="ig-switch ig-switch-brand">
   <input type="checkbox" role="switch" checked />
   <span class="ig-switch-track" aria-hidden="true"></span>
-  <span>Dark</span>
+  <span>Tema oscuro</span>
 </label>
 ```
 
@@ -791,6 +790,7 @@ El DS expone strings user-facing (a11y labels y texto visible mínimo) con **def
 | `SkeletonContainer` | "Cargando contenido…" | `label` |
 | `Rating` (grupo) | "Puntuación" | `aria-label` (HTML estándar) |
 | `Rating` (por estrella) | "1 estrella" / "N estrellas" | `getStarLabel` |
+| `ThemeToggle` (se ve) | "Tema oscuro" | `children`; con solo un icono, `aria-label` (HTML estándar) |
 
 ### Patrón de uso para apps multiidioma
 

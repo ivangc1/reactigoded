@@ -4,7 +4,7 @@ import {
   useCallback,
   useState,
   useSyncExternalStore,
-  type Ref,
+  type ReactNode,
 } from "react";
 import { Switch, type SwitchProps } from "@/components/Switch";
 import { useControllableState } from "@/hooks/useControllableState";
@@ -19,7 +19,7 @@ import {
 } from "@/hooks/useTheme";
 
 export interface ThemeToggleProps
-  extends Omit<SwitchProps, "checked" | "defaultChecked" | "onChange" | "ref"> {
+  extends Omit<SwitchProps, "checked" | "defaultChecked" | "onChange"> {
   /**
    * El tema, si lo llevas tú. El interruptor entonces solo avisa con
    * `onThemeChange`: ni cambia la página ni guarda nada.
@@ -41,12 +41,11 @@ export interface ThemeToggleProps
    */
   storageKey?: string | null | undefined;
   /**
-   * Etiqueta del switch. Por defecto muestra "Dark" / "Light" según el modo.
-   * Si se proporciona como string fija, se usa siempre; si es función, recibe
-   * el tema actual y devuelve el nodo a renderizar.
+   * Lo que se ve junto al interruptor, que es también su nombre. Por defecto,
+   * «Tema oscuro». Que no cambie con el tema: que esté puesto ya lo dice el
+   * interruptor. Si es solo un icono, pon el nombre en `aria-label`.
    */
-  label?: React.ReactNode | ((theme: Theme) => React.ReactNode) | undefined;
-  ref?: Ref<HTMLInputElement> | undefined;
+  children?: ReactNode | undefined;
 }
 
 /**
@@ -184,7 +183,8 @@ const followNobody = () => () => {};
  *
  * @example
  * <ThemeToggle />
- * <ThemeToggle defaultTheme="dark" label={(t) => t === "dark" ? "🌙" : "☀️"} />
+ * <ThemeToggle defaultTheme="dark">Modo noche</ThemeToggle>
+ * <ThemeToggle aria-label="Tema oscuro"><MoonIcon aria-hidden="true" /></ThemeToggle>
  *
  * @example
  * // Con next-themes, que guarda y cambia la página por su cuenta:
@@ -200,8 +200,7 @@ export function ThemeToggle({
   defaultTheme,
   onThemeChange,
   storageKey = "theme",
-  label,
-  ref,
+  children = "Tema oscuro",
   ...rest
 }: ThemeToggleProps) {
   const [store] = useState(createThemeStore);
@@ -226,34 +225,15 @@ export function ThemeToggle({
     onChange: onThemeChange,
   });
 
-  const toggle = useCallback(() => {
-    const next: Theme = current === "dark" ? "light" : "dark";
-    setTheme(next);
-  }, [current, setTheme]);
-
-  const renderedLabel =
-    typeof label === "function"
-      ? label(current)
-      : label !== undefined
-        ? label
-        : current === "dark"
-          ? "Dark"
-          : "Light";
-
-  // Permite que el consumer sobreescriba `aria-label` (i18n). Si no pasa
-  // nada, default ES. Antes de 1.0.0-beta.3 el hardcoded ganaba al rest
-  // por el orden de props, ahora respeta lo que venga.
-  const { "aria-label": ariaLabelOverride, ...switchRest } = rest;
-
   return (
     <Switch
-      {...switchRest}
-      {...(ref !== undefined ? { ref } : {})}
-      aria-label={ariaLabelOverride ?? "Cambiar entre tema claro y oscuro"}
+      {...rest}
       checked={current === "dark"}
-      onChange={toggle}
+      onChange={(e) => {
+        setTheme(e.target.checked ? "dark" : "light");
+      }}
     >
-      {renderedLabel}
+      {children}
     </Switch>
   );
 }

@@ -167,6 +167,11 @@ versionado [SemVer](https://semver.org/lang/es/).
   oscuro: con el sistema en claro, montarlo volteaba la página y lo dejaba guardado. Para lo de
   antes, `<ThemeToggle defaultTheme="dark" />`; `defaultTheme` ya no se guarda. Si usas el script
   del README para el `<head>`, cópialo otra vez: ahora solo pone un tema que esté guardado.
+- **`ThemeToggle label` pasa a ser `children`,** como en `Switch`: `<ThemeToggle>Modo
+  noche</ThemeToggle>`. Por defecto dice «Tema oscuro», y no «Dark» o «Light» según el tema; el
+  nombre para un lector de pantalla es ese mismo texto. Con solo un icono: `<ThemeToggle
+  aria-label="Tema oscuro"><Luna /></ThemeToggle>`. Ya no admite una función: si el icono cambia,
+  lee el tema con `useTheme()`.
 
 ### Corregido
 

@@ -39,6 +39,7 @@ Si no, defaults ES permanentes. El cambio, si llega, es additive (los overrides 
 | SkeletonContainer | `"Cargando contenido…"` | `label` | ✅ OK |
 | Rating (grupo) | `"Puntuación"` | `aria-label` (HTML std, prop renombrada internamente a `ariaLabelOverride`) | ✅ OK |
 | **Rating (por estrella)** | `"N estrella(s)"` | **`getStarLabel`** (nuevo en este PR) | ✅ Cerrado en D12 |
+| ThemeToggle | `"Tema oscuro"` (se ve, y le da nombre) | `children` (con un icono, `aria-label`) | ✅ OK (2026-12-23) |
 
 **Hueco previo a este PR**: `Rating.tsx:198` — el aria-label *por estrella individual* estaba hardcoded sin override mientras el del grupo sí era overrideable. Inconsistencia interna. Cerrado en este PR con prop `getStarLabel?: (n: number) => string`.
 

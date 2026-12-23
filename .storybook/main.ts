@@ -81,8 +81,8 @@ const config: StorybookConfig = {
   //   `strictNullChecks` lo elimina, pero también borra `| null` donde
   //   significa algo (`storageKey={null}` en ThemeToggle).
   // - Donde el control o la descripción inferidos empeoraban respecto a
-  //   react-docgen-typescript (Chip `children`/`ref`, ThemeToggle `label`,
-  //   Accordion, IconButton `ref`), la story declara argTypes explícitos.
+  //   react-docgen-typescript (Chip `children`/`ref`, Accordion, IconButton
+  //   `ref`), la story declara argTypes explícitos.
   viteFinal: (config, { configType }) => {
     // SOLO en build. `viteFinal` corre en los TRES contextos (dev, test-browser y
     // build), así que mutar el config sin acotar cambia también el de
