@@ -10,54 +10,28 @@ import {
 } from "react";
 import type { FloatingContext, useInteractions } from "@floating-ui/react";
 
+/** Lo que `Menu` reparte a sus partes. No se exporta: su forma puede cambiar. */
 export interface MenuContextValue {
-  /** Si el menú está visible. */
   open: boolean;
-  /** Cambia visibilidad y dispara `onOpenChange`. */
+  /** Cambia `open` y avisa en `onOpenChange`. */
   setOpen: (next: boolean) => void;
-  /** Si los items deben cerrar el menu al activarse. */
+  /** Si al elegir un item se cierra el menú. */
   closeOnSelect: boolean;
-  /**
-   * Helpers de @floating-ui/react para inyectar handlers/refs/aria.
-   * `MenuTrigger`, `MenuContent` y `MenuItem` los consumen para
-   * mergear listeners del consumer con los de FUI sin pisarlos.
-   *
-   * C-03 (RC1): migración a Floating UI internals sobre la capa
-   * `floating/primitives/`. La API pública del Menu no cambia; este
-   * shape de context sí es nuevo y se considera **interno** (no se
-   * exporta desde el barrel del DS — B-04 confirmó).
-   */
+  /** Las tres juntan lo de Floating UI con las props de quien usa el menú. */
   getReferenceProps: ReturnType<typeof useInteractions>["getReferenceProps"];
   getFloatingProps: ReturnType<typeof useInteractions>["getFloatingProps"];
   getItemProps: ReturnType<typeof useInteractions>["getItemProps"];
-  /** Refs de los items visibles, registrados por orden por `MenuItem`. */
+  /** Los elementos de los `MenuItem`. `Menu` los ordena antes de leer cada tecla. */
   listRef: RefObject<Array<HTMLElement | null>>;
   /** Si se está escribiendo el nombre de un item para ir a él. */
   typingRef: RefObject<boolean>;
-  /**
-   * Ref callback para que `MenuTrigger` registre su elemento.
-   *
-   * Se declara como ref callback y no como
-   * `ReturnType<typeof useFloating>["refs"]["setReference"]`: eso último es el
-   * tipo-MÉTODO de Floating UI, que arrastra un `this` implícito y acopla este
-   * contexto a un detalle de tipado de la librería. Lo que este contexto
-   * necesita —y lo que sus consumidores hacen con ello— es un ref callback.
-   */
+  /** La ref del botón. */
   setReference: (node: HTMLElement | null) => void;
-  /** Ref callback para que `MenuContent` registre su elemento. Ver arriba. */
+  /** La ref de la lista. */
   setFloating: (node: HTMLElement | null) => void;
-  /** Context FUI para `<FloatingFocusManager>` en MenuContent. */
+  /** Los elementos, y dónde ha quedado la lista. */
   context: FloatingContext;
-  /**
-   * D2 (RC1 gate review beta.24): `floatingStyles` inline (top/left/
-   * position) computado por `useFloating` con middleware flip+shift+offset
-   * aplicado. MenuContent los aplica via `style={floatingStyles}` en lugar
-   * de descartarlos como en C-03 (donde positioning era CSS-driven via
-   * `.ig-menu-up`/`.ig-menu-right` modifier classes). Combinado con
-   * data-side/data-align attributes, el consumer puede hookear estilos
-   * visuales (transform-origin, border-radius edge cases) por placement
-   * sin tocar geometría.
-   */
+  /** La posición de la lista. */
   floatingStyles: CSSProperties;
 }
 
@@ -74,27 +48,7 @@ export const MenuGroupContext = createContext<{
   setLabelIds: Dispatch<SetStateAction<string[]>>;
 } | null>(null);
 
-/**
- * Hook que expone el contexto de un `<Menu>` (open, setOpen, closeOnSelect, y los
- * `getReferenceProps`/`getFloatingProps`/`getItemProps` de Floating UI). Lo usan
- * internamente `MenuTrigger`, `MenuContent` y `MenuItem`.
- *
- * También útil si construyes tu propio item custom o quieres cerrar el
- * menu desde código en respuesta a algún evento externo.
- *
- * @example
- * function CustomItem() {
- *   const { setOpen } = useMenu();
- *   const router = useRouter();
- *   return (
- *     <MenuItem onClick={() => { router.push("/perfil"); setOpen(false); }}>
- *       Ir a perfil
- *     </MenuItem>
- *   );
- * }
- *
- * @throws Error si se usa fuera de `<Menu>`.
- */
+/** El `Menu` de alrededor. Lanza un error si no lo hay. */
 export function useMenu(): MenuContextValue {
   const ctx = useContext(MenuContext);
   if (!ctx) {

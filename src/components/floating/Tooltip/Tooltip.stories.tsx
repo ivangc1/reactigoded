@@ -68,9 +68,7 @@ const meta = {
     variant: "neutral",
     children: <Button>Hover me</Button>,
   },
-  // El tooltip flota fuera del trigger; necesita espacio en todos los lados
-  // para no recortarse contra el borde del iframe. `ig-story-frame` aporta
-  // padding generoso + min-height + un marco discreto.
+  // Con sitio alrededor, para que salga por el lado que se pide.
   decorators: [
     (Story) => (
       <div className="ig-story-frame">
@@ -96,7 +94,7 @@ export const Placements: Story = {
     docs: {
       description: {
         story:
-          "Los 12 placements de Floating UI: 4 sides (`top`, `right`, `bottom`, `left`) × 3 alignments (base, `-start`, `-end`). El `-start`/`-end` controla el offset de la flecha respecto al anchor.",
+          "Los cuatro lados y, en cada uno, centrada (`top`) o alineada con el principio (`top-start`) o el final (`top-end`) de lo que envuelve. Si ahí no cabe, sale por el otro lado.",
       },
     },
   },
@@ -308,7 +306,7 @@ export const TooltipDentroDeTabs: Story = {
     docs: {
       description: {
         story:
-          "Story cruzada H-08 (RC1 gate review): Tooltip envolviendo un control dentro de un `TabsContent`. Verifica que el portal funciona correctamente cuando el panel activo cambia: el Tooltip del panel inactivo NO debe aparecer en `document.body` (su content no se renderiza), y el del panel activo SÍ. Patrón usado para iconos de ayuda en formularios tab-eados.",
+          "Al cambiar de pestaña, la ayuda de lo que ya no está se va con ello.",
       },
     },
   },
@@ -340,11 +338,7 @@ export const TooltipDentroDeTabs: Story = {
     </Tabs>
   ),
   play: async ({ canvasElement }) => {
-    // H-08 (RC1): play test cruzado real Tooltip-en-Tabs.
     const canvas = within(canvasElement);
-
-    // (1) Panel "general" activo por defecto: hover sobre su tooltip
-    //     trigger monta el portal.
     const editBtn = canvas.getByRole("button", { name: "Editar nombre" });
     await userEvent.hover(editBtn);
     await expect(document.body.querySelector(".ig-tooltip")).not.toBeNull();
@@ -353,16 +347,12 @@ export const TooltipDentroDeTabs: Story = {
     ).toHaveTextContent("Tu nombre completo público");
     await userEvent.unhover(editBtn);
 
-    // (2) Cambiar a panel "avanzado" — el botón "Editar nombre" sale
-    //     del DOM (TabsContent keepMounted=false por defecto).
     const avanzadoTab = canvas.getByRole("tab", { name: "Avanzado" });
     await userEvent.click(avanzadoTab);
     await expect(
       canvas.queryByRole("button", { name: "Editar nombre" }),
     ).not.toBeInTheDocument();
 
-    // (3) Hover sobre el botón danger del nuevo panel monta su
-    //     tooltip propio (sin restos del anterior en document.body).
     const dangerBtn = canvas.getByRole("button", { name: "Eliminar cuenta" });
     await userEvent.hover(dangerBtn);
     const portalTooltip = document.body.querySelector(".ig-tooltip");
@@ -371,7 +361,6 @@ export const TooltipDentroDeTabs: Story = {
       "Acción irreversible — elimina cuenta",
     );
 
-    // (4) Escape cierra el tooltip.
     await userEvent.keyboard("{Escape}");
     await expect(document.body.querySelector(".ig-tooltip")).toBeNull();
   },

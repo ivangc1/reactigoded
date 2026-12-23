@@ -10,7 +10,7 @@ export interface DialogBodyProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * DialogBody — cuerpo del modal, con su propio scroll.
+ * DialogBody — el contenido. Si no cabe en la ventana, se desplaza él.
  *
  * Dentro de un `AlertDialogContent` es también su descripción: el lector de
  * pantalla lo lee al abrir, detrás del título.

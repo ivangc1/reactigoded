@@ -9,11 +9,7 @@ import {
   AlertDialogHeader,
   AlertDialogTrigger,
 } from "./index";
-// D14 Bloque B (beta.27): AlertDialogClose tiene `asChild` para CTAs
-// del footer. Para el X del header sirve tanto `<AlertDialogClose />`
-// (default styled) como `<DialogClose />` directo — comparten provider.
 import { Button } from "@/components/Button";
-import { DialogClose } from "@/components/Dialog";
 
 const meta = {
   title: "Componentes/AlertDialog",
@@ -22,7 +18,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "AlertDialog (D8 beta.24) — variante del compound Dialog (D6) para confirmaciones destructivas o acciones que demandan atención consciente del usuario. Hereda toda la infraestructura de `<Dialog>`: Provider + Trigger + Header/Body/Footer/Close son aliases directos. La diferencia semántica vive en `<AlertDialogContent>`: `role=\"alertdialog\"` (vs `role=\"dialog\"`) + `closeOnBackdrop={false}` por defecto (click outside NO cierra; el usuario DEBE pulsar Cancel o Confirm explícitamente).",
+          "Un `Dialog` que pide una decisión: borrar algo, salir sin guardar. El lector de pantalla avisa de que es importante (`role=\"alertdialog\"`) y lee también el mensaje. Pulsar fuera no lo cierra; Escape sí, como «Cancelar». Sus partes son las de `Dialog` con otro nombre.",
       },
     },
   },
@@ -37,7 +33,7 @@ export const PorDefecto: Story = {
     docs: {
       description: {
         story:
-          "Caso canónico: confirmar borrado permanente. `AlertDialogTrigger` abre el modal; el usuario DEBE pulsar `Cancelar` o `Sí, borrar` para cerrar — click fuera NO cierra (override del default Dialog).",
+          "Hay que elegir: pulsar fuera no lo cierra. El foco va a «Cancelar», que está delante, para que un Enter de más no borre nada.",
       },
     },
   },
@@ -55,7 +51,6 @@ export const PorDefecto: Story = {
           eliminarán permanentemente del sistema.
         </AlertDialogBody>
         <AlertDialogFooter>
-          {/* D14 Bloque B: asChild reemplaza el className="ig-btn..." pattern */}
           <AlertDialogClose asChild>
             <Button variant="secondary">Cancelar</Button>
           </AlertDialogClose>
@@ -71,7 +66,6 @@ export const PorDefecto: Story = {
     await userEvent.click(
       canvas.getByRole("button", { name: "Borrar permanentemente" }),
     );
-    // role=alertdialog (no dialog) cuando el browser interpreta el override.
     const alert = await canvas.findByRole("alertdialog");
     await expect(alert).toHaveAttribute("open");
   },
@@ -93,7 +87,7 @@ export const AllStates: Story = {
       <AlertDialogContent size="md">
         <AlertDialogHeader>
           Confirmar borrado
-          <DialogClose />
+          <AlertDialogClose />
         </AlertDialogHeader>
         <AlertDialogBody>
           Esta acción no se puede deshacer. Los datos seleccionados se

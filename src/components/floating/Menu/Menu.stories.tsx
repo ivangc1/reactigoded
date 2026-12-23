@@ -18,7 +18,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Menú desplegable accesible. Compón con `MenuTrigger`, `MenuContent`, `MenuItem`, `MenuGroup`, `MenuLabel`, `MenuSeparator`. Cierra con ESC, al hacer click fuera y al salir con Tab o Shift+Tab; navegación con ↑/↓/Home/End/Enter siguiendo el patrón WAI-ARIA menu button. Con `asChild`, `MenuTrigger` y `MenuItem` son el elemento que pongas dentro: un `<Button>`, el `<Link>` de tu router…",
+          "Un botón que abre una lista de cosas que hacer, o de opciones entre las que elegir. Con el teclado: ↑ y ↓ la recorren, Inicio y Fin van a los extremos, una letra lleva al que empieza por ella, y Enter o Espacio lo eligen. Se cierra al elegir, con Escape, al salir con Tab y al pulsar fuera. Compón con `MenuTrigger`, `MenuContent`, `MenuItem`, `MenuGroup`, `MenuLabel` y `MenuSeparator`. Con `asChild`, `MenuTrigger` y `MenuItem` son el elemento que pongas dentro: un `Button`, el `Link` de tu router…",
       },
     },
   },
@@ -225,18 +225,8 @@ export const VariasOpciones: Story = {
 
 export const Interaction: Story = {
   parameters: {
-    docs: {
-      description: {
-        story:
-          "Click en el trigger abre el menú (`aria-expanded=\"true\"`); ↓ mueve foco al primer item.",
-      },
-    },
     a11y: {
-      // D2 (RC1 gate review beta.24): Floating UI FloatingFocusManager inyecta
-      // focus-guard spans con tabindex=0 + aria-hidden=true para trap inicial
-      // y tab cycling. Patrón canónico FUI/Radix — axe flag-ea como
-      // aria-hidden-focus pero es comportamiento intencional documentado.
-      // Suppression scoped al pattern específico, no global.
+      // Los guardas de foco de Floating UI: axe los toma por controles escondidos.
       config: {
         rules: [{ id: "aria-hidden-focus", enabled: false }],
       },
@@ -259,8 +249,6 @@ export const Interaction: Story = {
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
     await userEvent.click(trigger);
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
-    // Tras abrir, el menu debe estar accesible (aria-controls apunta al
-    // `#menuId` que ahora tiene contenido visible).
     const menuId = trigger.getAttribute("aria-controls");
     await expect(menuId).toBeTruthy();
     const menu = document.getElementById(menuId ?? "");
@@ -323,7 +311,7 @@ export const HoverItemAndDanger: Story = {
     docs: {
       description: {
         story:
-          "Hover programático sobre item normal e item danger para que axe evalúe contraste en hover. Estados hover sub-perceptibles eran zona ciega — fondo claro + texto poco contrastante en hover puede degradar bajo umbral WCAG sin que axe lo capture en snapshot estática. Cierra capa 2.3 del debt doc.",
+          "Con el puntero encima cambia el fondo del item, y el texto se tiene que leer igual, también el de los que van en rojo.",
       },
     },
     chromatic: {
@@ -333,7 +321,7 @@ export const HoverItemAndDanger: Story = {
       },
     },
     a11y: {
-      // D2: ver Interaction story para razón. FUI focus guards canon.
+      // Los guardas de foco de Floating UI: axe los toma por controles escondidos.
       config: {
         rules: [{ id: "aria-hidden-focus", enabled: false }],
       },
@@ -352,8 +340,7 @@ export const HoverItemAndDanger: Story = {
     </Menu>
   ),
   play: async () => {
-    // D2 post-portal: MenuContent + items viven en document.body (portal),
-    // NO en canvasElement. Query global via within(document.body).
+    // El menú se monta en `body`, fuera de la story.
     const root = within(document.body);
     const item = root.getByTestId("hover-item");
     await userEvent.hover(item);
@@ -375,7 +362,7 @@ export const AllStates: Story = {
       },
     },
     a11y: {
-      // D2: ver Interaction story para razón. FUI focus guards canon.
+      // Los guardas de foco de Floating UI: axe los toma por controles escondidos.
       config: {
         rules: [{ id: "aria-hidden-focus", enabled: false }],
       },
@@ -439,12 +426,9 @@ export const AllStates: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
-    // 4 wrappers .ig-menu siguen en canvas (containers del trigger).
     const dropdowns = canvasElement.querySelectorAll(".ig-menu");
     await expect(dropdowns.length).toBe(4);
-    // D2 post-portal: MenuContent (role=menu) vive en document.body.
-    // 3 de los 4 Menus son defaultOpen → 3 role=menu en portal global.
-    // Pre-D2 contábamos `.ig-menu-open` en canvas; clase eliminada por D2.
+    // Se montan en `body`, y solo los abiertos.
     const opens = document.body.querySelectorAll('[role="menu"]');
     await expect(opens.length).toBe(3);
   },

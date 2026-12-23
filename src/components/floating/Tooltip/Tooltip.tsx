@@ -14,6 +14,7 @@ import {
   type ReactElement,
   type ReactNode,
   type Ref,
+  type RefObject,
 } from "react";
 import { Slot } from "@/components/Slot";
 import {
@@ -89,7 +90,7 @@ export interface TooltipProps {
    * pueden pulsar.
    */
   content: ReactNode;
-  /** Posición preferida relativa al child. Por defecto `"top"`. */
+  /** Dónde sale, si cabe: el lado y con qué borde se alinea. Por defecto `"top"`. */
   placement?: TooltipPlacement | undefined;
   /** De qué color es la burbuja. Por defecto `"neutral"`. */
   variant?: TooltipVariant | undefined;
@@ -100,93 +101,44 @@ export interface TooltipProps {
    * elemento.
    */
   children: ReactElement;
-  /** Delay en ms antes de mostrar al hover. Por defecto `0`. */
+  /**
+   * Cuánto hay que dejar el puntero encima para que salga, en ms. Con el teclado sale
+   * al momento. Por defecto `0`.
+   */
   openDelay?: number | undefined;
-  /** Delay en ms antes de ocultar al desactivar. Por defecto `0`. */
+  /** Cuánto tarda en irse al quitar el puntero, en ms. Por defecto `0`. */
   closeDelay?: number | undefined;
   /**
    * Dónde se monta la burbuja. Por defecto, el `Dialog` en el que esté y, si no
    * hay, `document.body`. Solo hace falta en un shadow root o en un `<dialog>` que
    * no sea del DS.
    */
-  container?: HTMLElement | React.RefObject<HTMLElement | null> | null | undefined;
+  container?: HTMLElement | RefObject<HTMLElement | null> | null | undefined;
 }
 
 /**
- * Tooltip — wrapper que muestra un texto contextual al hacer hover/focus
- * sobre el child. Usa **Floating UI** (`@floating-ui/react`) para
- * positioning robusto:
+ * Tooltip — una ayuda breve, que sale al pasar el puntero por algo o al enfocarlo con el
+ * teclado y se va con Escape. Nada de alrededor la recorta, y si no cabe donde pides,
+ * sale por otro lado.
  *
- * - **Portal-out**: el tooltip vive en un `<FloatingPortal>` al final
- *   de `<body>`, escapando overflow:hidden de cualquier ancestor.
- * - **`flip` + `shift`**: si no cabe en el placement preferido, salta
- *   al opuesto o se desplaza para mantenerse visible en el viewport.
- * - **`offset(8px)`**: separación entre el child y el tooltip.
- * - **`autoUpdate`**: reposicionamiento al scroll/resize/transform.
+ * El lector de pantalla la lee como descripción (`aria-describedby`), detrás del nombre
+ * y sin sustituirlo: un botón con solo un icono necesita además su `aria-label`.
  *
- * **A11y**:
- * - El child recibe `aria-describedby` apuntando a un `<span hidden>` con
- *   el `content`. Los lectores de pantalla siempre tienen acceso a él
- *   (incluso cuando el portal no está montado).
- * - **La burbuja se puede leer sin prisa** (WCAG 1.4.13): el puntero puede ir
- *   del child a la burbuja sin que se cierre, y si el child tiene el foco del
- *   teclado, sigue abierta aunque el puntero pase y se vaya. Su contenido va
- *   dentro de un `<span inert>`: no recibe ni el foco ni el puntero.
- * - `useLayerDismiss` (el `useDismiss` de FUI que consume el Escape con el
- *   que cierra) oculta el tooltip con Escape; dentro de un `Dialog`, ese
- *   Escape ya no cierra también el diálogo. `outsidePress` desactivado: un
- *   tooltip hover/focus-only no puede dejarse "abierto" por error —
- *   sale del hover/focus ya cierra. Sin esto, FUI montaría un listener
- *   global de pointerdown sobre `document` mientras open, ruido sin
- *   beneficio. Si en el futuro hay un Tooltip click-trigger (poco
- *   probable; usa Popover para eso), reabrir como prop opt-in.
+ * No dejes en ella nada imprescindible: con el dedo solo sale al pulsar, cuando ya es
+ * tarde. Para algo que se pulse, `Menu` o `Dialog`.
  *
- * **D-01 / M-05 / B-03 / H-01 (RC1)**: refactor a Slot pattern +
- * primitives layer. El Tooltip ya **no renderiza wrapper span**:
- * devuelve el child clonado + el span de la descripción + el portal.
- * Esto cierra:
- *   - **D-01 / M-05**: rompía block-level layouts del consumer porque
- *     todo se envolvía en `<span class="ig-tooltip-wrapper">`.
- *
- * **Migración desde CSS-only (pre-1.0.0-rc.1)**: la API pública
- * (props content/placement/variant) NO cambia. Las clases
- * `ig-tooltip-*` ahora se aplican al
- * elemento del portal en lugar del wrapper. Si tenías reglas CSS
- * dirigidas al wrapper `.ig-tooltip-wrapper` o ref / className en el
- * `<Tooltip>`, ese wrapper ya no existe: aplica los estilos directo
- * al child o envuélvelo manualmente.
- *
- * **Caveat — Tooltip sobre `<button disabled>` en Firefox** (L-03
- * gate review): Firefox NO dispara `mouseenter` / `pointerenter` /
- * `focus` sobre `<button disabled>` (Chrome/Safari sí). El span
- * con `aria-describedby` sigue funcionando para lectores de
- * pantalla, pero el portal visual no aparece al hover. Workaround
- * canónico: envolver el botón en un `<span>` y aplicar
- * `pointer-events: none` al botón disabled (el span recibe los
- * eventos):
- *
- * ```tsx
- * <Tooltip content="Acción no disponible">
- *   <span style={{ display: "inline-block" }}>
- *     <Button disabled style={{ pointerEvents: "none" }}>X</Button>
- *   </span>
- * </Tooltip>
- * ```
- *
- * El DS no aplica este wrapper automáticamente (Slot pattern: cero
- * elementos extras silenciosos).
+ * Sobre un `Button` con `disabled` no sale: no le llegan ni el puntero ni el foco. Si hay
+ * que decir por qué no se puede, escríbelo al lado.
  *
  * @example
- * <Tooltip content="Eliminar" placement="top">
- *   <IconButton aria-label="Eliminar">×</IconButton>
+ * <Tooltip content="Se borra sin pasar por la papelera">
+ *   <Button variant="danger">Borrar</Button>
  * </Tooltip>
  *
- * @example // overflow:hidden ya NO recorta el tooltip (portal-out)
- * <div style={{ overflow: "hidden", width: 100 }}>
- *   <Tooltip content="Texto largo que escapa">
- *     <Button>Hover</Button>
- *   </Tooltip>
- * </div>
+ * @example
+ * <Tooltip content="Ctrl + C" placement="right">
+ *   <IconButton aria-label="Copiar">⧉</IconButton>
+ * </Tooltip>
  */
 export function Tooltip({
   content,
@@ -263,21 +215,15 @@ export function Tooltip({
     outsidePress: false,
     bubbles: { escapeKey: true },
   });
-  // No usamos `useRole` porque añade un `aria-describedby` dinámico al
-  // referencia (apuntando al floating element) que se sobreescribiría
-  // con el nuestro al `cloneElement`. Nuestra estrategia a11y es:
-  // mantener un `<span role="tooltip">` oculto PERMANENTE como el
-  // referente estable de aria-describedby. El portal flotante es
-  // decoración visual.
+  // Sin `useRole`: su `aria-describedby` apunta a la burbuja, que solo está mientras
+  // se ve.
   const { getReferenceProps, getFloatingProps } = useInteractions([
     hover,
     focus,
     dismiss,
   ]);
 
-  // Ref callbacks explícitos, no `refs.setX` suelto: FUI los TIPA como
-  // métodos aunque los IMPLEMENTA como funciones estables sin `this`, así que
-  // extraerlos deja un método sin receptor a ojos de TypeScript.
+  // Envueltas y no sueltas: Floating UI las declara como métodos, aunque no usan `this`.
   const setReferenceRef = useCallback(
     (node: HTMLElement | null) => {
       refs.setReference(node);
@@ -334,24 +280,11 @@ export function Tooltip({
     .filter((id) => typeof id === "string" && id !== "")
     .join(" ");
 
-  // D-01 / M-05 (RC1): Slot pattern. Devolvemos un Fragment con:
-  //   1. El child clonado (anchor del tooltip).
-  //   2. El span oculto de la descripción, con id estable. SSR-friendly
-  //      (no portal).
-  //   3. Portal flotante condicional (solo cuando isOpen).
+  // Sin `root`, a `body`. Con `null` (el `<dialog>` se está montando) espera.
   //
-  // Sin `<span ig-tooltip-wrapper>` envolviendo: el child mantiene su
-  // contexto de layout original (block/inline/grid/etc) sin que el
-  // DS introduzca un inline-element silencioso.
-  //
-  // Sin `root`, el portal va a `body`. Con `null` (el `<dialog>` se está
-  // montando) espera.
-  //
-  // C-01 extendido (codex P1 follow-up): `inert` neutraliza la interactividad
-  // si `content` lleva un `<button>` o un `<a>`: el contenido nunca debe ser
-  // tab target. Para contenido interactivo usar Popover. Va en un span propio
-  // y no en la burbuja, que entonces no recibiría el puntero; por lo mismo se
-  // quita el `tabIndex={-1}` que pone Floating UI: un clic la enfocaría.
+  // `inert`, para que lo que lleve dentro no reciba el foco. Va en un span propio y no
+  // en la burbuja, que entonces no recibiría el puntero; y a ella se le quita el
+  // `tabIndex={-1}` de Floating UI, para que un clic no la enfoque.
   const portal = isOpen && (
     <FloatingPortal {...(root === undefined ? {} : { root })}>
       <span

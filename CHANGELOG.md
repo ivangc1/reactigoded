@@ -371,6 +371,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Tooltip` solo acepta sus props.** Antes compilaba cualquiera, también las mal escritas. Si le
   ponías `ref`, `onClick` o `className`, ponlos en su hijo. `data-*` y `aria-*` siguen valiendo, y
   `<DialogClose asChild><Tooltip>…` también.
+- **La ayuda del editor de `Dialog`, `Menu`, `Tooltip` y sus partes** es corta y dice lo que hacen
+  hoy, con ejemplos que se pueden copiar. En `Tooltip` ya no sale el consejo de envolver un botón
+  deshabilitado: sobre un `Button` con `disabled` la ayuda no sale en ningún navegador.
 
 ### Corregido
 
