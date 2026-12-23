@@ -167,9 +167,9 @@ it("lo que no lleva borde de 2 px también se marca más", async () => {
     </>,
   );
   expect(getComputedStyle(screen.getByRole("link")).textDecorationLine).toBe("underline");
-  const enlace = getComputedStyle(screen.getByRole("button", { name: "Deshacer" }));
-  expect(enlace.textDecorationLine).toBe("underline");
-  expect(enlace.borderColor).toBe("rgba(0, 0, 0, 0)");
+  const enlace = screen.getByRole("button", { name: "Deshacer" });
+  expect(getComputedStyle(enlace).textDecorationLine).toBe("underline");
+  expect(borde(enlace)).toBe("0px");
   expect(screen.getAllByRole("tab").map((tab) => getComputedStyle(tab).borderWidth)).toEqual(["0px 0px 3px", "0px 3px 0px 0px"]);
   expect(borde(screen.getByText("Nuevo"))).toBe("1px");
   const barra = getComputedStyle(screen.getByRole("progressbar"));

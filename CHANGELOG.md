@@ -68,6 +68,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`variant="neutral"` en `Button`, `IconButton` y `Card`.** Un botón sin color, con un relleno
   suave y borde, para lo que no tiene que destacar («Cancelar»); también con `appearance="outline"`
   y `"ghost"`. En `Card` es el valor por defecto.
+- **`appearance="link"` de `Button` admite `variant`.** «Eliminar» puede ser un enlace rojo:
+  `<Button variant="danger" appearance="link">`. En CSS, `ig-btn-link-{color}`.
 
 ### Cambiado
 
@@ -311,6 +313,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   de base para un botón tuyo, da esos tres valores en tu clase.
 - **`ig-btn-outline` e `ig-btn-ghost`, sin color detrás, se rellenan más al pasar por encima**, para
   que se note en el tema oscuro.
+- **La clase `ig-btn-link` sola es del color del texto.** Para el color de los enlaces, el de antes,
+  `ig-btn-link-brand`. Con `<Button appearance="link">` no cambia nada.
 
 ### Corregido
 
@@ -704,6 +708,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Button` borraba tu `aria-busy`.**
 - **`IconButton` no era cuadrado ni medía lo que el `Button` de al lado.** Ahora los dos tienen el
   mismo alto en todas las tallas: 28, 35, 39, 50 y 61 px.
+- **Un `Button` con aspecto de enlace no lleva relleno en ninguna talla.** Con `size` se separaba
+  del texto de al lado, y sin él medía 23 px de alto: ahora mide 24 px o más.
 
 ### Eliminado
 

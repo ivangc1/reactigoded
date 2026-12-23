@@ -40,12 +40,22 @@ describe("Button", () => {
       );
       expect(screen.getByRole("button")).toHaveClass(`ig-btn-ghost-${v}`);
     });
+
+    it(`appearance=link → ig-btn-link-${v}`, () => {
+      render(
+        <Button variant={v} appearance="link">
+          x
+        </Button>,
+      );
+      expect(screen.getByRole("button")).toHaveClass(`ig-btn-link-${v}`);
+    });
   });
 
   it.each([
     ["solid", "ig-btn"],
     ["outline", "ig-btn ig-btn-outline"],
     ["ghost", "ig-btn ig-btn-ghost"],
+    ["link", "ig-btn ig-btn-link"],
   ] as const)("neutral %s: sin clase de color", (appearance, className) => {
     render(
       <Button variant="neutral" appearance={appearance}>
@@ -60,15 +70,6 @@ describe("Button", () => {
       render(<Button size={s}>x</Button>);
       expect(screen.getByRole("button")).toHaveClass(`ig-btn-${s}`);
     });
-  });
-
-  it("appearance=link ignora variant y aplica ig-btn-link", () => {
-    render(
-      <Button variant="danger" appearance="link">
-        Saber más
-      </Button>,
-    );
-    expect(screen.getByRole("button")).toHaveClass("ig-btn", "ig-btn-link");
   });
 
   it("loading: se anuncia ocupado y deshabilitado, y el clic no llega a nadie", () => {

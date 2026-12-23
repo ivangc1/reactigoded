@@ -178,7 +178,7 @@ it.each(CASOS)("tema %s, fondo %s: lo deshabilitado se lee y se ve", (tema, detr
         </div>
       ))}
       {/* Lo neutro. */}
-      {(["solid", "outline", "ghost"] as const).map((appearance) => (
+      {(["solid", "outline", "ghost", "link"] as const).map((appearance) => (
         <Button key={appearance} variant="neutral" appearance={appearance} disabled>Dos</Button>
       ))}
       <Chip selectable disabled>Uno</Chip>
@@ -212,9 +212,9 @@ it.each(CASOS)("tema %s, fondo %s: lo deshabilitado se lee y se ve", (tema, detr
   expect(mide(".de-color :is(.ig-radio-mark, .ig-switch-track)", "background-color", "::after")).toBe(12);
 
   const campos = ".ig-input, .ig-textarea, .ig-native-select, .nativo";
-  const botones = ":is(.ig-btn:not(.ig-btn-ghost), .ig-chip, .ig-pagination-prev, .ig-sidebar-toggle):not(.de-color *)";
+  const botones = ":is(.ig-btn:not(.ig-btn-ghost, .ig-btn-link), .ig-chip, .ig-pagination-prev, .ig-sidebar-toggle):not(.de-color *)";
   const marcas = ":not(:checked, :indeterminate) + .ig-checkbox-mark, :not(:checked) + .ig-radio-mark";
-  expect(mide(`${campos}, ${botones}, .ig-btn-ghost`, "color")).toBe(10);
+  expect(mide(`${campos}, ${botones}, .ig-btn-ghost, .ig-btn-link`, "color")).toBe(11);
   expect(mide(`${campos}, ${botones}, ${marcas}`, "border-top-color")).toBe(11);
   expect(mide(".ig-input, .ig-textarea, .nativo", "color", "::placeholder")).toBe(3);
   expect(mide(".ig-checkbox:has(:disabled), .ig-radio:has(:disabled), .ig-switch:has(:disabled)", "color")).toBe(27);

@@ -22,7 +22,7 @@ export type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl";
  * - `"solid"`: relleno.
  * - `"outline"`: el borde y el texto.
  * - `"ghost"`: el texto, con un fondo suave al pasar por encima.
- * - `"link"`: como un enlace de texto. No usa `variant`.
+ * - `"link"`: como un enlace de texto, sin relleno.
  */
 export type ButtonAppearance = "solid" | "outline" | "ghost" | "link";
 
@@ -94,7 +94,7 @@ export function Button({
 }: ButtonProps) {
   const classes = cn(
     "ig-btn",
-    appearance === "link" || variant === "neutral"
+    variant === "neutral"
       ? appearance !== "solid" && `ig-btn-${appearance}`
       : appearance === "solid"
         ? `ig-btn-${variant}`

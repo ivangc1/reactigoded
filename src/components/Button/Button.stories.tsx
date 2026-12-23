@@ -190,15 +190,21 @@ export const AppearanceLink: Story = {
     docs: {
       description: {
         story:
-          "`appearance=\"link\"` aplica `.ig-btn-link` (aspecto de enlace de texto). El `variant` se ignora porque la clase es plana.",
+          "Como un enlace de texto: sin relleno en ninguna talla, para que se alinee con lo que tiene al lado. Con `variant=\"brand\"`, el de por defecto, es del color de los enlaces del DS.",
       },
     },
   },
   render: () => (
     <div className="ig-flex ig-flex-wrap ig-gap-3">
       <Button appearance="link">Saber más</Button>
+      <Button appearance="link" variant="danger">
+        Eliminar la cuenta
+      </Button>
+      <Button appearance="link" variant="neutral">
+        Ahora no
+      </Button>
       <Button appearance="link" disabled>
-        Disabled link
+        Deshabilitado
       </Button>
     </div>
   ),
@@ -270,7 +276,11 @@ export const AllStates: Story = {
       </div>
       <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
         <span style={{ minWidth: 80 }}>link</span>
-        <Button appearance="link">link variant</Button>
+        {[...VARIANTS_LIST, "neutral" as const].map((v) => (
+          <Button key={v} variant={v} appearance="link">
+            {v}
+          </Button>
+        ))}
       </div>
     </div>
   ),

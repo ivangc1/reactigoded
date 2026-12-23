@@ -14,7 +14,6 @@ afterEach(() => {
 });
 
 describe("Button loading", () => {
-
   it.each(["dark", "light"])("tema %s: el indicador se distingue en las 24 variantes", (tema) => {
     document.documentElement.dataset["theme"] = tema;
     render(
@@ -165,5 +164,23 @@ it.each(["dark", "light"])("tema %s: un botón neutro se lee a 7:1 en todos los 
     await userEvent.hover(button);
     expect.soft(getComputedStyle(button).backgroundColor, button.textContent).not.toBe(relleno);
     expect.soft(contrasteDelTexto(button), `${button.textContent}, encima`).toBeGreaterThanOrEqual(7);
+  }
+});
+
+it("un botón con aspecto de enlace no lleva relleno en ninguna talla, y mide 24 px o más", () => {
+  render(
+    <>
+      {(["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
+        <Button key={size} appearance="link" size={size}>
+          {size}
+        </Button>
+      ))}
+    </>,
+  );
+  for (const button of screen.getAllByRole("button")) {
+    const texto = document.createRange();
+    texto.selectNodeContents(button);
+    expect.soft(button.getBoundingClientRect().width, button.textContent).toBeCloseTo(texto.getBoundingClientRect().width);
+    expect.soft(button.offsetHeight, button.textContent).toBeGreaterThanOrEqual(24);
   }
 });

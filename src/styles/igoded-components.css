@@ -214,8 +214,7 @@ CÓMO USAR:
 .ig-btn-ghost-success,
 .ig-btn-ghost-warning,
 .ig-btn-ghost-danger,
-.ig-btn-ghost-info,
-.ig-btn-link {
+.ig-btn-ghost-info {
   border-color: transparent;
 }
 
@@ -400,17 +399,6 @@ CÓMO USAR:
   background-color: color-mix(in srgb, var(--ig-info) 10%, transparent);
 }
 
-/* Link - Parece enlace */
-.ig-btn-link {
-  background-color: transparent;
-  color: var(--ig-secondary);
-  padding: 0;
-  height: auto;
-}
-.ig-btn-link:where(:hover) {
-  text-decoration: underline;
-}
-
 /* ─── TAMAÑOS ─── */
 
 .ig-btn-xs {
@@ -432,6 +420,53 @@ CÓMO USAR:
 .ig-btn-xl {
   padding: var(--ig-space-4) var(--ig-space-8);
   font-size: var(--ig-text-lg);
+}
+
+/* ─── ENLACE ─── */
+
+/* Detrás de las tallas, que solo le cambian la letra. */
+.ig-btn-link,
+.ig-btn-link-brand,
+.ig-btn-link-secondary,
+.ig-btn-link-success,
+.ig-btn-link-warning,
+.ig-btn-link-danger,
+.ig-btn-link-info {
+  min-height: 24px;
+  padding: 0;
+  background-color: transparent;
+  border: none;
+}
+
+.ig-btn-link:where(:hover),
+.ig-btn-link-brand:where(:hover),
+.ig-btn-link-secondary:where(:hover),
+.ig-btn-link-success:where(:hover),
+.ig-btn-link-warning:where(:hover),
+.ig-btn-link-danger:where(:hover),
+.ig-btn-link-info:where(:hover) {
+  text-decoration: underline;
+}
+
+.ig-btn-link {
+  color: var(--ig-text-body);
+}
+/* Los enlaces del DS son de este color, y no del de la marca. */
+.ig-btn-link-brand,
+.ig-btn-link-secondary {
+  color: var(--ig-secondary);
+}
+.ig-btn-link-success {
+  color: var(--ig-success);
+}
+.ig-btn-link-warning {
+  color: var(--ig-warning);
+}
+.ig-btn-link-danger {
+  color: var(--ig-danger);
+}
+.ig-btn-link-info {
+  color: var(--ig-info);
 }
 
 /* ─── MODIFICADORES ─── */
@@ -4545,7 +4580,7 @@ contraste de Windows suele activar los dos.
 `src/styles/prefers-contrast.trusted.test.tsx` lo comprueba en Chromium.
 */
 @media (prefers-contrast: more) {
-  .ig-btn:where(:not(.ig-btn-link)),
+  .ig-btn:where(:not([class*="ig-btn-link"])),
   .ig-input,
   .ig-input-addon,
   .ig-textarea,
@@ -4582,7 +4617,7 @@ contraste de Windows suele activar los dos.
   }
 
   /* Neutro, y no el de su texto: el de un relleno suele ser el de la página. */
-  .ig-btn:where(:not(.ig-btn-link, [class*="ig-btn-outline-"])) {
+  .ig-btn:where(:not([class*="ig-btn-link"], [class*="ig-btn-outline-"])) {
     border-color: var(--ig-text-body);
   }
 
@@ -4598,7 +4633,7 @@ contraste de Windows suele activar los dos.
   }
 
   a:where([class^="ig-"], [class*=" ig-"]):not(.ig-btn, .ig-card),
-  .ig-btn-link {
+  .ig-btn:where([class*="ig-btn-link"]) {
     text-decoration: underline;
     text-underline-offset: 2px;
   }
