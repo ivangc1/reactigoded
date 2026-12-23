@@ -46,28 +46,11 @@ unit anti-regresión y entry en CHANGELOG.
 
 ### 1.1 Inputs sin label asociado ✅ aplicada en post-RC1
 
-**Solución aplicada**: hook `src/utils/useA11yWarnInput.ts` que warn
-en dev cuando Input/Textarea/NativeSelect se montan sin ningún mecanismo
-de label (htmlFor, aria-label, aria-labelledby, placeholder no vacío).
-Una vez por instancia. Aplicado a Input, Textarea, NativeSelect. Tests
-anti-regresión cubren los 4 mecanismos + componentName en mensaje.
-
-```tsx
-useEffect(() => {
-  if (!isDev()) return;
-  const id = inputRef.current?.id;
-  const hasLabel = id && document.querySelector(`label[for="${id}"]`);
-  const hasAriaLabel = inputRef.current?.getAttribute("aria-label");
-  const hasAriaLabelledby = inputRef.current?.getAttribute("aria-labelledby");
-  const hasPlaceholder = inputRef.current?.placeholder;
-  if (!hasLabel && !hasAriaLabel && !hasAriaLabelledby && !hasPlaceholder) {
-    console.warn(
-      "[ig-input] Input sin label asociado. Añade <Label htmlFor>, " +
-      "aria-label, aria-labelledby o placeholder para accesibilidad."
-    );
-  }
-}, []);
-```
+**Solución aplicada**: el hook `src/utils/useA11yWarnInput.ts` avisa en
+desarrollo, una vez por campo, cuando un Input, Textarea o NativeSelect no
+tiene nombre: ni `<Label htmlFor>`, ni un `<label>` alrededor, ni
+`aria-label`, ni `aria-labelledby`, ni `title`, ni `placeholder`. Lo que está
+puesto pero vacío no cuenta, y `hidden` y los botones no necesitan nombre.
 
 **Componentes afectados**: Input, Textarea, NativeSelect.
 **Estimación**: 1-2h.

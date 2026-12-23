@@ -265,6 +265,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`AlertDialogContent` encuentra su `AlertDialogBody` esté donde esté**, también dentro de un
   componente propio, y lo usa de descripción. Antes solo miraba entre sus hijos directos y el lector
   de pantalla no leía el mensaje. El nombre y la descripción están ya puestos cuando el diálogo se abre.
+- **Un `id` con comillas ya no rompe la página en desarrollo** en `Input`, `Textarea` y
+  `NativeSelect`: el aviso de los campos sin nombre lo usaba tal cual en un selector. El aviso acierta
+  además con `<label>` alrededor, `title`, campos ocultos y nombres vacíos.
 
 ### Eliminado
 

@@ -51,9 +51,8 @@ export interface InputProps
  * Acepta cualquier `type` válido de input nativo. Para enlazar `Helper` y
  * `ErrorText` a tecnologías asistivas, pasa sus `id` en `describedBy`.
  *
- * **A11y dev warn**: si en desarrollo se monta sin `<Label htmlFor>`,
- * `aria-label`, `aria-labelledby` ni `placeholder`, se emite warn
- * `[reactigoded] <Input> sin label asociado.` (capa 1.1 debt doc).
+ * En desarrollo avisa por consola si el campo no tiene nombre para un lector de
+ * pantalla: ponle un `<Label htmlFor>` o `aria-label`.
  */
 export function Input({
   size = "md",

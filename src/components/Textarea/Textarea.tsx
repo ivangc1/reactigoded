@@ -52,9 +52,8 @@ export interface TextareaProps
  * }
  * ```
  *
- * **A11y dev warn**: si en desarrollo se monta sin `<Label htmlFor>`,
- * `aria-label`, `aria-labelledby` ni `placeholder`, se emite warn
- * `[reactigoded] <Textarea> sin label asociado.` (capa 1.1 debt doc).
+ * En desarrollo avisa por consola si el campo no tiene nombre para un lector de
+ * pantalla: ponle un `<Label htmlFor>` o `aria-label`.
  *
  * @example
  * <Textarea placeholder="Cuéntanos…" rows={4} />
