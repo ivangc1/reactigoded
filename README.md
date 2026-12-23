@@ -220,6 +220,12 @@ Son dos tonos, uno para cada tema. Van en una hoja tuya, detrás de `design.css`
 Cómo sacarlos de un solo color, los demás colores, la letra y las esquinas:
 [Design Tokens](docs/DesignTokens.mdx#tu-marca).
 
+### Tu CSS encima
+
+Una clase tuya, en una hoja que vaya detrás de `design.css`, le gana siempre a las del DS:
+cada una de sus reglas pesa una sola clase. Lo que pesa más, y por qué, está en
+[CSS API pública](docs/CSSAPI.mdx#tu-css-encima).
+
 ### Globales aplicados por `base.css` (incluido en `design.css`)
 
 `design.css` **no estiliza** elementos HTML nativos como `h1`, `p`, `a`,

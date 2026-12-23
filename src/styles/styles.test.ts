@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
+import postcss from "postcss";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -75,6 +76,39 @@ describe("igoded-utilities.css", () => {
   });
 });
 
+describe("igoded-components.css — cada selector pesa una clase", () => {
+  // Así una tuya, en una hoja que vaya detrás, le gana siempre.
+  const sinWhere = (selector: string): string => {
+    const inicio = selector.indexOf(":where(");
+    if (inicio < 0) return selector;
+    let fin = inicio + ":where(".length;
+    for (let abiertos = 1; abiertos > 0; fin++) abiertos += { "(": 1, ")": -1 }[selector[fin]!] ?? 0;
+    return sinWhere(selector.slice(0, inicio) + selector.slice(fin));
+  };
+  const pesaMas = (selector: string): boolean => {
+    const suelto = sinWhere(selector).replace(/::[\w-]+(:[\w-]+)?/g, "");
+    const clases = suelto.match(/[.#][\w-]+|\[|:(?!is|not|has)[\w-]+/g) ?? [];
+    return clases.length > 1 || (clases.length === 1 && /(^|[\s>+~(])[a-z]/.test(suelto));
+  };
+
+  it("menos el foco, y lo que está cerrado", () => {
+    const hoja = postcss.parse(componentsCss);
+    // Estos modos sí tienen que ganar.
+    hoja.walkAtRules("media", (modo) => {
+      if (/forced-colors: active|prefers-contrast|print/.test(modo.params)) modo.remove();
+    });
+    const pesan: string[] = [];
+    hoja.walkRules((regla) => {
+      pesan.push(...regla.selectors.filter((selector) => pesaMas(selector) && !selector.includes(":focus")));
+    });
+    expect(pesan).toEqual([
+      ".ig-dialog:not([open])",
+      ".ig-tabs-content:not(.ig-tabs-content-active)",
+      ":where(.ig-accordion-item):not(.ig-accordion-item-open) .ig-accordion-content",
+    ]);
+  });
+});
+
 describe("igoded-reset.css", () => {
   it("no le gana a ninguna clase: sus estados van dentro de `:where()`", () => {
     const deReset = selectores(resetCss);
@@ -129,7 +163,7 @@ describe("igoded-components.css — Dialog y selectores específicos del DS", ()
     // dentro de @media (prefers-reduced-motion: reduce). Vive en components.css
     // porque depende de la clase `.ig-dialog`.
     expect(componentsCss).toMatch(
-      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.ig-dialog\[open\][\s\S]*?animation:\s*none/,
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.ig-dialog:where\(\[open\]\)[\s\S]*?animation:\s*none/,
     );
   });
 });

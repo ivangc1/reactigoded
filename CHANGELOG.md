@@ -107,6 +107,15 @@ versionado [SemVer](https://semver.org/lang/es/).
   Si no cambias nada, los componentes se ven igual. De las clases sueltas, `ig-gradient-{color}` va
   del color a transparente (en el tema claro no se veía ningún degradado), `ig-text-gradient-{color}`
   se lee en los dos temas y `ig-filter-{color}` tiñe del color que dice.
+- **Una clase tuya le gana siempre al DS.** Cada regla de `components.css` pesa una sola clase, así
+  que basta con que tu hoja vaya detrás. Antes no podías cambiar desde `className` el color, el
+  fondo o el relleno de las celdas de `Table`, las pestañas, el título de `DialogHeader`, el botón
+  con el puntero encima y otras 58 partes.
+  Pesan más el anillo de foco, lo que está cerrado (`Dialog`, `TabsContent`, `AccordionContent`) y
+  los modos de colores forzados, más contraste e impresión. Detalle en [CSS API
+  pública](docs/CSSAPI.mdx#tu-css-encima).
+  De paso, un botón deshabilitado ya no cambia con el puntero encima, el addon de un campo no gana
+  un borde doble con más contraste y `<Divider variant="brand" dashed />` sale discontinuo.
 
 ### Corregido
 

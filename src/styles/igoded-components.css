@@ -137,49 +137,6 @@ CÓMO USAR:
   white-space: nowrap;
 }
 
-/* Deshabilitado: lo que tiene color propio lo conserva, atenuado. `reset.css` da este
-   aspecto a cualquier botón, pero es opcional. */
-.ig-btn:disabled,
-.ig-btn[disabled],
-.ig-accordion-header:disabled,
-.ig-alert-close:disabled,
-.ig-chip:disabled,
-.ig-chip-close:disabled,
-.ig-dialog-close:disabled,
-.ig-menu-item:disabled,
-.ig-navbar-menu-btn:disabled,
-.ig-pagination-item:disabled,
-.ig-sidebar-item:disabled,
-.ig-sidebar-toggle:disabled,
-.ig-star:disabled,
-.ig-toast-close:disabled {
-  opacity: var(--ig-disabled-opacity);
-  cursor: not-allowed;
-  pointer-events: none;
-}
-
-/* Lo neutro va en gris y sin atenuar: el texto secundario bajaría de 3:1. */
-.ig-btn-outline:where(:not(.ig-btn-loading)):disabled,
-.ig-chip:where(:not(
-  .ig-chip-brand, .ig-chip-secondary, .ig-chip-success, .ig-chip-warning, .ig-chip-danger, .ig-chip-info,
-  .ig-chip-selected
-)):disabled,
-.ig-chip-close:disabled,
-.ig-dialog-close:disabled,
-.ig-pagination-item:where(:not(.ig-pagination-active)):disabled,
-.ig-sidebar-toggle:disabled,
-.ig-star:where(:not(.ig-star-filled)):disabled,
-.ig-toast-close:disabled {
-  border-color: var(--ig-text-disabled);
-  color: var(--ig-text-disabled);
-  opacity: 1;
-}
-
-/* `MenuTrigger` sin `asChild` es el botón del navegador, que deja el texto en 1,9:1. */
-:where(.ig-menu-trigger:disabled) {
-  color: var(--ig-text-disabled);
-}
-
 /* ─── VARIANTES DE COLOR (6 colores) ─── */
 
 /* Brand (vitreus) - Principal */
@@ -187,48 +144,48 @@ CÓMO USAR:
   background-color: var(--ig-brand);
   color: var(--ig-text-on-brand);
 }
-.ig-btn-brand:hover { filter: brightness(1.1); }
-.ig-btn-brand:active { filter: brightness(0.95); }
+.ig-btn-brand:where(:hover) { filter: brightness(1.1); }
+.ig-btn-brand:where(:active) { filter: brightness(0.95); }
 
 /* Secondary (axis) - Secundario */
 .ig-btn-secondary {
   background-color: var(--ig-secondary);
   color: var(--ig-text-on-secondary);
 }
-.ig-btn-secondary:hover { filter: brightness(1.1); }
-.ig-btn-secondary:active { filter: brightness(0.95); }
+.ig-btn-secondary:where(:hover) { filter: brightness(1.1); }
+.ig-btn-secondary:where(:active) { filter: brightness(0.95); }
 
 /* Success (laurus) - Confirmar */
 .ig-btn-success {
   background-color: var(--ig-success);
   color: var(--ig-text-on-success);
 }
-.ig-btn-success:hover { filter: brightness(1.1); }
-.ig-btn-success:active { filter: brightness(0.95); }
+.ig-btn-success:where(:hover) { filter: brightness(1.1); }
+.ig-btn-success:where(:active) { filter: brightness(0.95); }
 
 /* Warning (rutilus) - Precaución */
 .ig-btn-warning {
   background-color: var(--ig-warning);
   color: var(--ig-text-on-warning);
 }
-.ig-btn-warning:hover { filter: brightness(1.1); }
-.ig-btn-warning:active { filter: brightness(0.95); }
+.ig-btn-warning:where(:hover) { filter: brightness(1.1); }
+.ig-btn-warning:where(:active) { filter: brightness(0.95); }
 
 /* Danger (malum) - Eliminar */
 .ig-btn-danger {
   background-color: var(--ig-danger);
   color: var(--ig-text-on-danger);
 }
-.ig-btn-danger:hover { filter: brightness(1.1); }
-.ig-btn-danger:active { filter: brightness(0.95); }
+.ig-btn-danger:where(:hover) { filter: brightness(1.1); }
+.ig-btn-danger:where(:active) { filter: brightness(0.95); }
 
 /* Info (kobalium) - Información */
 .ig-btn-info {
   background-color: var(--ig-info);
   color: var(--ig-text-on-info);
 }
-.ig-btn-info:hover { filter: brightness(1.1); }
-.ig-btn-info:active { filter: brightness(0.95); }
+.ig-btn-info:where(:hover) { filter: brightness(1.1); }
+.ig-btn-info:where(:active) { filter: brightness(0.95); }
 
 /* ─── ESTILOS ALTERNATIVOS ─── */
 
@@ -238,10 +195,10 @@ CÓMO USAR:
   border-color: var(--ig-border-control);
   color: var(--ig-text-body);
 }
-.ig-btn-outline:hover {
+.ig-btn-outline:where(:hover) {
   background-color: var(--ig-bg-muted);
 }
-.ig-btn-outline:active {
+.ig-btn-outline:where(:active) {
   background-color: var(--ig-bg-surface);
 }
 
@@ -251,7 +208,7 @@ CÓMO USAR:
   border-color: var(--ig-brand);
   color: var(--ig-brand);
 }
-.ig-btn-outline-brand:hover {
+.ig-btn-outline-brand:where(:hover) {
   background-color: var(--ig-brand);
   color: var(--ig-text-on-brand);
 }
@@ -261,7 +218,7 @@ CÓMO USAR:
   border-color: var(--ig-secondary);
   color: var(--ig-secondary);
 }
-.ig-btn-outline-secondary:hover {
+.ig-btn-outline-secondary:where(:hover) {
   background-color: var(--ig-secondary);
   color: var(--ig-text-on-secondary);
 }
@@ -271,7 +228,7 @@ CÓMO USAR:
   border-color: var(--ig-success);
   color: var(--ig-success);
 }
-.ig-btn-outline-success:hover {
+.ig-btn-outline-success:where(:hover) {
   background-color: var(--ig-success);
   color: var(--ig-text-on-success);
 }
@@ -281,7 +238,7 @@ CÓMO USAR:
   border-color: var(--ig-warning);
   color: var(--ig-warning);
 }
-.ig-btn-outline-warning:hover {
+.ig-btn-outline-warning:where(:hover) {
   background-color: var(--ig-warning);
   color: var(--ig-text-on-warning);
 }
@@ -291,7 +248,7 @@ CÓMO USAR:
   border-color: var(--ig-danger);
   color: var(--ig-danger);
 }
-.ig-btn-outline-danger:hover {
+.ig-btn-outline-danger:where(:hover) {
   background-color: var(--ig-danger);
   color: var(--ig-text-on-danger);
 }
@@ -301,7 +258,7 @@ CÓMO USAR:
   border-color: var(--ig-info);
   color: var(--ig-info);
 }
-.ig-btn-outline-info:hover {
+.ig-btn-outline-info:where(:hover) {
   background-color: var(--ig-info);
   color: var(--ig-text-on-info);
 }
@@ -311,10 +268,10 @@ CÓMO USAR:
   background-color: transparent;
   color: var(--ig-text-body);
 }
-.ig-btn-ghost:hover {
+.ig-btn-ghost:where(:hover) {
   background-color: var(--ig-bg-muted);
 }
-.ig-btn-ghost:active {
+.ig-btn-ghost:where(:active) {
   background-color: var(--ig-bg-surface);
 }
 
@@ -323,7 +280,7 @@ CÓMO USAR:
   background-color: transparent;
   color: var(--ig-brand);
 }
-.ig-btn-ghost-brand:hover {
+.ig-btn-ghost-brand:where(:hover) {
   background-color: color-mix(in srgb, var(--ig-brand) 10%, transparent);
 }
 
@@ -331,7 +288,7 @@ CÓMO USAR:
   background-color: transparent;
   color: var(--ig-secondary);
 }
-.ig-btn-ghost-secondary:hover {
+.ig-btn-ghost-secondary:where(:hover) {
   background-color: color-mix(in srgb, var(--ig-secondary) 10%, transparent);
 }
 
@@ -339,7 +296,7 @@ CÓMO USAR:
   background-color: transparent;
   color: var(--ig-success);
 }
-.ig-btn-ghost-success:hover {
+.ig-btn-ghost-success:where(:hover) {
   background-color: color-mix(in srgb, var(--ig-success) 10%, transparent);
 }
 
@@ -347,7 +304,7 @@ CÓMO USAR:
   background-color: transparent;
   color: var(--ig-warning);
 }
-.ig-btn-ghost-warning:hover {
+.ig-btn-ghost-warning:where(:hover) {
   background-color: color-mix(in srgb, var(--ig-warning) 10%, transparent);
 }
 
@@ -355,7 +312,7 @@ CÓMO USAR:
   background-color: transparent;
   color: var(--ig-danger);
 }
-.ig-btn-ghost-danger:hover {
+.ig-btn-ghost-danger:where(:hover) {
   background-color: color-mix(in srgb, var(--ig-danger) 10%, transparent);
 }
 
@@ -363,7 +320,7 @@ CÓMO USAR:
   background-color: transparent;
   color: var(--ig-info);
 }
-.ig-btn-ghost-info:hover {
+.ig-btn-ghost-info:where(:hover) {
   background-color: color-mix(in srgb, var(--ig-info) 10%, transparent);
 }
 
@@ -374,7 +331,7 @@ CÓMO USAR:
   padding: 0;
   height: auto;
 }
-.ig-btn-link:hover {
+.ig-btn-link:where(:hover) {
   text-decoration: underline;
 }
 
@@ -413,11 +370,11 @@ CÓMO USAR:
   aspect-ratio: 1;
 }
 
-.ig-btn-icon.ig-btn-sm {
+.ig-btn-sm:where(.ig-btn-icon) {
   padding: var(--ig-space-1-5);
 }
 
-.ig-btn-icon.ig-btn-lg {
+.ig-btn-lg:where(.ig-btn-icon) {
   padding: var(--ig-space-3);
 }
 
@@ -434,11 +391,6 @@ CÓMO USAR:
 /* Los iconos. */
 .ig-btn-loading > * {
   opacity: 0;
-}
-
-/* Menos apagado que uno deshabilitado: está trabajando. */
-.ig-btn-loading:disabled {
-  opacity: 0.8;
 }
 
 .ig-btn-loading::after {
@@ -508,47 +460,6 @@ CÓMO USAR:
   color: var(--ig-input-placeholder);
 }
 
-.ig-input:focus {
-  outline: none;
-  border-color: var(--ig-input-border-focus);
-  box-shadow: var(--ig-input-ring);
-}
-
-.ig-input:disabled {
-  background-color: var(--ig-input-bg-disabled);
-  color: var(--ig-input-text-disabled);
-  cursor: not-allowed;
-}
-
-/* Estados de validación */
-.ig-input-invalid {
-  border-color: var(--ig-input-border-invalid);
-}
-
-.ig-input-invalid:focus {
-  border-color: var(--ig-input-border-invalid);
-  box-shadow:
-    0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
-    0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-danger);
-}
-
-.ig-input-valid {
-  border-color: var(--ig-input-border-valid);
-}
-
-.ig-input-valid:focus {
-  border-color: var(--ig-input-border-valid);
-  box-shadow:
-    0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
-    0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-success);
-}
-
-/*
-Las variantes de color del Input (`ig-input-{brand,secondary,info,danger,
-warning}`) se eliminaron porque ningún componente del DS las expone como prop
-y mantenerlas inflaba el bundle CSS sin valor para el consumer.
-*/
-
 /* Tamaños */
 .ig-input-sm {
   padding: var(--ig-space-1-5) var(--ig-space-2);
@@ -581,19 +492,6 @@ y mantenerlas inflaba el bundle CSS sin valor para el consumer.
   color: var(--ig-input-placeholder);
 }
 
-.ig-textarea:focus {
-  outline: none;
-  border-color: var(--ig-input-border-focus);
-  box-shadow: var(--ig-input-ring);
-}
-
-.ig-textarea:disabled,
-.ig-textarea-auto:disabled {
-  background-color: var(--ig-input-bg-disabled);
-  color: var(--ig-input-text-disabled);
-  cursor: not-allowed;
-}
-
 /*
 Textarea auto-creciente (field-sizing: content)
 Crece automáticamente con el contenido, sin necesidad de JavaScript.
@@ -621,47 +519,6 @@ SOPORTE: Chrome 123+, Edge 123+, Firefox 152+, Safari 26.2+
   color: var(--ig-input-placeholder);
 }
 
-.ig-textarea-auto:focus {
-  outline: none;
-  border-color: var(--ig-input-border-focus);
-  box-shadow: var(--ig-input-ring);
-}
-
-/* Estados de validación para textarea/select: las reglas .ig-input-invalid
-   y .ig-input-valid están definidas ANTES de .ig-textarea, .ig-textarea-auto
-   y .ig-native-select, así que el border de cada uno (mismo specificity 0,1,0)
-   las sobrescribía por orden. Reglas con doble clase (0,2,0) para que
-   ganen sin depender del orden de declaración. */
-.ig-textarea.ig-input-invalid,
-.ig-textarea-auto.ig-input-invalid,
-.ig-native-select.ig-input-invalid {
-  border-color: var(--ig-input-border-invalid);
-}
-
-.ig-textarea.ig-input-invalid:focus,
-.ig-textarea-auto.ig-input-invalid:focus,
-.ig-native-select.ig-input-invalid:focus {
-  border-color: var(--ig-input-border-invalid);
-  box-shadow:
-    0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
-    0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-danger);
-}
-
-.ig-textarea.ig-input-valid,
-.ig-textarea-auto.ig-input-valid,
-.ig-native-select.ig-input-valid {
-  border-color: var(--ig-input-border-valid);
-}
-
-.ig-textarea.ig-input-valid:focus,
-.ig-textarea-auto.ig-input-valid:focus,
-.ig-native-select.ig-input-valid:focus {
-  border-color: var(--ig-input-border-valid);
-  box-shadow:
-    0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
-    0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-success);
-}
-
 /* NativeSelect */
 .ig-native-select {
   display: block;
@@ -684,22 +541,48 @@ SOPORTE: Chrome 123+, Edge 123+, Firefox 152+, Safari 26.2+
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
+/* Foco, válido, inválido y deshabilitado, en los tres campos. */
+.ig-input:focus,
+.ig-textarea:focus,
+.ig-textarea-auto:focus,
 .ig-native-select:focus {
   outline: none;
   border-color: var(--ig-input-border-focus);
   box-shadow: var(--ig-input-ring);
 }
 
-.ig-native-select:disabled {
+.ig-input-invalid {
+  border-color: var(--ig-input-border-invalid);
+}
+
+.ig-input-invalid:focus {
+  border-color: var(--ig-input-border-invalid);
+  box-shadow:
+    0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
+    0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-danger);
+}
+
+.ig-input-valid {
+  border-color: var(--ig-input-border-valid);
+}
+
+.ig-input-valid:focus {
+  border-color: var(--ig-input-border-valid);
+  box-shadow:
+    0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
+    0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-success);
+}
+
+.ig-input:where(:disabled),
+.ig-textarea:where(:disabled),
+.ig-textarea-auto:where(:disabled),
+.ig-native-select:where(:disabled) {
+  --ig-input-border: var(--ig-text-disabled);
   background-color: var(--ig-input-bg-disabled);
   color: var(--ig-input-text-disabled);
   cursor: not-allowed;
-}
-
-/* Los campos ya van en gris. El navegador atenúa además algunos: Chromium, los
-   desplegables; Safari en iOS, todos. */
-:where(.ig-input, .ig-textarea, .ig-textarea-auto, .ig-native-select):where(:disabled) {
-  --ig-input-border: var(--ig-text-disabled);
+  /* Ya va en gris. El navegador atenúa además algunos: Chromium, los desplegables;
+     Safari en iOS, todos. */
   opacity: 1;
 }
 
@@ -731,7 +614,7 @@ SOPORTE: Chrome 123+, Edge 123+, Firefox 152+, Safari 26.2+
    asterisco que existía pre-beta.24 (codex P2 round 2 sobre PR #89).
    `:has` soportado en todos los targets de browserslist (Chrome 105+,
    Firefox 121+, Safari 15.4+). */
-.ig-label-required:not(:has(.ig-label-required-mark))::after {
+.ig-label-required:where(:not(:has(.ig-label-required-mark)))::after {
   content: ' *';
   color: var(--ig-danger);
 }
@@ -761,18 +644,18 @@ SOPORTE: Chrome 123+, Edge 123+, Firefox 152+, Safari 26.2+
   align-items: stretch;
 }
 
-.ig-input-group .ig-input {
+:where(.ig-input-group) .ig-input {
   flex: 1;
   min-width: 0;
   border-radius: 0;
 }
 
-.ig-input-group .ig-input:first-child {
+:where(.ig-input-group) .ig-input:where(:first-child) {
   border-top-left-radius: var(--ig-rounded-md);
   border-bottom-left-radius: var(--ig-rounded-md);
 }
 
-.ig-input-group .ig-input:last-child {
+:where(.ig-input-group) .ig-input:where(:last-child) {
   border-top-right-radius: var(--ig-rounded-md);
   border-bottom-right-radius: var(--ig-rounded-md);
 }
@@ -787,13 +670,13 @@ SOPORTE: Chrome 123+, Edge 123+, Firefox 152+, Safari 26.2+
   border: 1px solid var(--ig-input-border);
 }
 
-.ig-input-addon:first-child {
+.ig-input-addon:where(:first-child) {
   border-right: 0;
   border-top-left-radius: var(--ig-rounded-md);
   border-bottom-left-radius: var(--ig-rounded-md);
 }
 
-.ig-input-addon:last-child {
+.ig-input-addon:where(:last-child) {
   border-left: 0;
   border-top-right-radius: var(--ig-rounded-md);
   border-bottom-right-radius: var(--ig-rounded-md);
@@ -847,7 +730,7 @@ CÓMO FUNCIONA:
   user-select: none;
 }
 
-.ig-checkbox input[type="checkbox"] {
+.ig-checkbox :where(input) {
   position: absolute;
   opacity: 0;
   width: 0;
@@ -879,72 +762,17 @@ CÓMO FUNCIONA:
   margin-top: -2px;
 }
 
-.ig-checkbox input[type="checkbox"]:checked + .ig-checkbox-mark {
+:where(.ig-checkbox input:is(:checked, :indeterminate)) + .ig-checkbox-mark {
   background-color: var(--ig-secondary);
   border-color: var(--ig-secondary);
 }
 
-.ig-checkbox input[type="checkbox"]:checked + .ig-checkbox-mark::after {
+:where(.ig-checkbox input:checked) + .ig-checkbox-mark::after {
   display: block;
 }
 
-.ig-checkbox input[type="checkbox"]:focus-visible + .ig-checkbox-mark {
-  box-shadow: var(--ig-focus-ring);
-}
-
-/* Deshabilitada: marcada conserva su color, atenuado. Sin marcar no tiene: va en gris,
-   adelgaza y se rellena. */
-.ig-checkbox input[type="checkbox"]:disabled + .ig-checkbox-mark {
-  opacity: var(--ig-disabled-opacity);
-}
-
-.ig-checkbox input[type="checkbox"]:disabled:not(:checked, :indeterminate) + .ig-checkbox-mark {
-  background-color: color-mix(in srgb, var(--ig-text-disabled) 25%, transparent);
-  border: 1px solid var(--ig-text-disabled);
-  opacity: 1;
-}
-
-.ig-checkbox:has(> input:disabled) {
-  color: var(--ig-text-disabled);
-  cursor: not-allowed;
-}
-
-/* Checkbox - Variantes de color */
-.ig-checkbox-brand input[type="checkbox"]:checked + .ig-checkbox-mark {
-  background-color: var(--ig-brand);
-  border-color: var(--ig-brand);
-}
-.ig-checkbox-secondary input[type="checkbox"]:checked + .ig-checkbox-mark {
-  background-color: var(--ig-secondary);
-  border-color: var(--ig-secondary);
-}
-.ig-checkbox-success input[type="checkbox"]:checked + .ig-checkbox-mark {
-  background-color: var(--ig-success);
-  border-color: var(--ig-success);
-}
-.ig-checkbox-warning input[type="checkbox"]:checked + .ig-checkbox-mark {
-  background-color: var(--ig-warning);
-  border-color: var(--ig-warning);
-}
-.ig-checkbox-danger input[type="checkbox"]:checked + .ig-checkbox-mark {
-  background-color: var(--ig-danger);
-  border-color: var(--ig-danger);
-}
-.ig-checkbox-info input[type="checkbox"]:checked + .ig-checkbox-mark {
-  background-color: var(--ig-info);
-  border-color: var(--ig-info);
-}
-
-/* Checkbox — estado :indeterminate (tri-state).
-   Fondo lleno con color de variante (igual que :checked) pero glyph
-   distinto: línea horizontal centrada en vez de tick rotado. */
-.ig-checkbox input[type="checkbox"]:indeterminate + .ig-checkbox-mark {
-  background-color: var(--ig-secondary);
-  border-color: var(--ig-secondary);
-}
-
-.ig-checkbox input[type="checkbox"]:indeterminate + .ig-checkbox-mark::after {
-  content: '';
+/* A medias: el mismo fondo, con una raya en vez de la marca. */
+:where(.ig-checkbox input:indeterminate) + .ig-checkbox-mark::after {
   display: block;
   width: 0.625rem;
   height: 2px;
@@ -955,29 +783,51 @@ CÓMO FUNCIONA:
   margin-top: 0;
 }
 
-.ig-checkbox-brand input[type="checkbox"]:indeterminate + .ig-checkbox-mark {
+/* Checkbox - Variantes de color */
+:where(.ig-checkbox-brand input:is(:checked, :indeterminate)) + .ig-checkbox-mark {
   background-color: var(--ig-brand);
   border-color: var(--ig-brand);
 }
-.ig-checkbox-secondary input[type="checkbox"]:indeterminate + .ig-checkbox-mark {
+:where(.ig-checkbox-secondary input:is(:checked, :indeterminate)) + .ig-checkbox-mark {
   background-color: var(--ig-secondary);
   border-color: var(--ig-secondary);
 }
-.ig-checkbox-success input[type="checkbox"]:indeterminate + .ig-checkbox-mark {
+:where(.ig-checkbox-success input:is(:checked, :indeterminate)) + .ig-checkbox-mark {
   background-color: var(--ig-success);
   border-color: var(--ig-success);
 }
-.ig-checkbox-warning input[type="checkbox"]:indeterminate + .ig-checkbox-mark {
+:where(.ig-checkbox-warning input:is(:checked, :indeterminate)) + .ig-checkbox-mark {
   background-color: var(--ig-warning);
   border-color: var(--ig-warning);
 }
-.ig-checkbox-danger input[type="checkbox"]:indeterminate + .ig-checkbox-mark {
+:where(.ig-checkbox-danger input:is(:checked, :indeterminate)) + .ig-checkbox-mark {
   background-color: var(--ig-danger);
   border-color: var(--ig-danger);
 }
-.ig-checkbox-info input[type="checkbox"]:indeterminate + .ig-checkbox-mark {
+:where(.ig-checkbox-info input:is(:checked, :indeterminate)) + .ig-checkbox-mark {
   background-color: var(--ig-info);
   border-color: var(--ig-info);
+}
+
+:where(.ig-checkbox input):focus-visible + .ig-checkbox-mark {
+  box-shadow: var(--ig-focus-ring);
+}
+
+/* Deshabilitada: marcada conserva su color, atenuado. Sin marcar no tiene: va en gris,
+   adelgaza y se rellena. */
+:where(.ig-checkbox input:disabled) + .ig-checkbox-mark {
+  opacity: var(--ig-disabled-opacity);
+}
+
+:where(.ig-checkbox input:disabled:not(:checked, :indeterminate)) + .ig-checkbox-mark {
+  background-color: color-mix(in srgb, var(--ig-text-disabled) 25%, transparent);
+  border: 1px solid var(--ig-text-disabled);
+  opacity: 1;
+}
+
+.ig-checkbox:where(:has(> input:disabled)) {
+  color: var(--ig-text-disabled);
+  cursor: not-allowed;
 }
 
 /* Radio */
@@ -991,7 +841,7 @@ CÓMO FUNCIONA:
   user-select: none;
 }
 
-.ig-radio input[type="radio"] {
+.ig-radio :where(input) {
   position: absolute;
   opacity: 0;
   width: 0;
@@ -1020,59 +870,59 @@ CÓMO FUNCIONA:
   border-radius: var(--ig-rounded-full);
 }
 
-.ig-radio input[type="radio"]:checked + .ig-radio-mark {
+:where(.ig-radio input:checked) + .ig-radio-mark {
   background-color: var(--ig-secondary);
   border-color: var(--ig-secondary);
 }
 
-.ig-radio input[type="radio"]:checked + .ig-radio-mark::after {
+:where(.ig-radio input:checked) + .ig-radio-mark::after {
   display: block;
 }
 
-.ig-radio input[type="radio"]:focus-visible + .ig-radio-mark {
+/* Radio - Variantes de color */
+:where(.ig-radio-brand input:checked) + .ig-radio-mark {
+  background-color: var(--ig-brand);
+  border-color: var(--ig-brand);
+}
+:where(.ig-radio-secondary input:checked) + .ig-radio-mark {
+  background-color: var(--ig-secondary);
+  border-color: var(--ig-secondary);
+}
+:where(.ig-radio-success input:checked) + .ig-radio-mark {
+  background-color: var(--ig-success);
+  border-color: var(--ig-success);
+}
+:where(.ig-radio-warning input:checked) + .ig-radio-mark {
+  background-color: var(--ig-warning);
+  border-color: var(--ig-warning);
+}
+:where(.ig-radio-danger input:checked) + .ig-radio-mark {
+  background-color: var(--ig-danger);
+  border-color: var(--ig-danger);
+}
+:where(.ig-radio-info input:checked) + .ig-radio-mark {
+  background-color: var(--ig-info);
+  border-color: var(--ig-info);
+}
+
+:where(.ig-radio input):focus-visible + .ig-radio-mark {
   box-shadow: var(--ig-focus-ring);
 }
 
 /* Deshabilitado, como `Checkbox`. */
-.ig-radio input[type="radio"]:disabled + .ig-radio-mark {
+:where(.ig-radio input:disabled) + .ig-radio-mark {
   opacity: var(--ig-disabled-opacity);
 }
 
-.ig-radio input[type="radio"]:disabled:not(:checked) + .ig-radio-mark {
+:where(.ig-radio input:disabled:not(:checked)) + .ig-radio-mark {
   background-color: color-mix(in srgb, var(--ig-text-disabled) 25%, transparent);
   border: 1px solid var(--ig-text-disabled);
   opacity: 1;
 }
 
-.ig-radio:has(> input:disabled) {
+.ig-radio:where(:has(> input:disabled)) {
   color: var(--ig-text-disabled);
   cursor: not-allowed;
-}
-
-/* Radio - Variantes de color */
-.ig-radio-brand input[type="radio"]:checked + .ig-radio-mark {
-  background-color: var(--ig-brand);
-  border-color: var(--ig-brand);
-}
-.ig-radio-secondary input[type="radio"]:checked + .ig-radio-mark {
-  background-color: var(--ig-secondary);
-  border-color: var(--ig-secondary);
-}
-.ig-radio-success input[type="radio"]:checked + .ig-radio-mark {
-  background-color: var(--ig-success);
-  border-color: var(--ig-success);
-}
-.ig-radio-warning input[type="radio"]:checked + .ig-radio-mark {
-  background-color: var(--ig-warning);
-  border-color: var(--ig-warning);
-}
-.ig-radio-danger input[type="radio"]:checked + .ig-radio-mark {
-  background-color: var(--ig-danger);
-  border-color: var(--ig-danger);
-}
-.ig-radio-info input[type="radio"]:checked + .ig-radio-mark {
-  background-color: var(--ig-info);
-  border-color: var(--ig-info);
 }
 
 
@@ -1116,7 +966,7 @@ CÓMO FUNCIONA:
   user-select: none;
 }
 
-.ig-switch input[type="checkbox"] {
+.ig-switch :where(input) {
   position: absolute;
   opacity: 0;
   width: 0;
@@ -1147,62 +997,62 @@ CÓMO FUNCIONA:
   box-shadow: var(--ig-shadow-sm);
 }
 
-.ig-switch input[type="checkbox"]:checked + .ig-switch-track {
+:where(.ig-switch input:checked) + .ig-switch-track {
   background-color: var(--ig-switch-bg-on);
 }
 
 /* Encendido, el tirador va del color del fondo: blanco, en el tema oscuro se
    perdería sobre la pista. */
-.ig-switch input[type="checkbox"]:checked + .ig-switch-track::after {
+:where(.ig-switch input:checked) + .ig-switch-track::after {
   left: calc(100% - var(--ig-switch-thumb) - 2px);
   background-color: var(--ig-bg-base);
 }
 
-.ig-switch input[type="checkbox"]:focus-visible + .ig-switch-track {
-  box-shadow: var(--ig-focus-ring);
+/* Variantes de color */
+:where(.ig-switch-brand input:checked) + .ig-switch-track {
+  background-color: var(--ig-brand);
+}
+:where(.ig-switch-secondary input:checked) + .ig-switch-track {
+  background-color: var(--ig-secondary);
+}
+:where(.ig-switch-success input:checked) + .ig-switch-track {
+  background-color: var(--ig-success);
+}
+:where(.ig-switch-warning input:checked) + .ig-switch-track {
+  background-color: var(--ig-warning);
+}
+:where(.ig-switch-danger input:checked) + .ig-switch-track {
+  background-color: var(--ig-danger);
+}
+:where(.ig-switch-info input:checked) + .ig-switch-track {
+  background-color: var(--ig-info);
 }
 
 /* Deshabilitado: encendido conserva su color, atenuado; apagado se queda hueco, con
    el tirador pequeño. */
-.ig-switch input[type="checkbox"]:disabled + .ig-switch-track {
+:where(.ig-switch input:disabled) + .ig-switch-track {
   opacity: var(--ig-disabled-opacity);
 }
 
-.ig-switch input[type="checkbox"]:disabled:not(:checked) + .ig-switch-track {
+:where(.ig-switch input:disabled:not(:checked)) + .ig-switch-track {
   background-color: transparent;
   box-shadow: inset 0 0 0 1px var(--ig-text-disabled);
   opacity: 1;
 }
 
-.ig-switch input[type="checkbox"]:disabled:not(:checked) + .ig-switch-track::after {
+:where(.ig-switch input:disabled:not(:checked)) + .ig-switch-track::after {
   background-color: var(--ig-text-disabled);
   box-shadow: none;
   transform: translateY(-50%) scale(0.7);
 }
 
-.ig-switch:has(> input:disabled) {
-  color: var(--ig-text-disabled);
-  cursor: not-allowed;
+:where(.ig-switch input):focus-visible + .ig-switch-track {
+  box-shadow: var(--ig-focus-ring);
 }
 
-/* Variantes de color */
-.ig-switch-brand input[type="checkbox"]:checked + .ig-switch-track {
-  background-color: var(--ig-brand);
-}
-.ig-switch-secondary input[type="checkbox"]:checked + .ig-switch-track {
-  background-color: var(--ig-secondary);
-}
-.ig-switch-success input[type="checkbox"]:checked + .ig-switch-track {
-  background-color: var(--ig-success);
-}
-.ig-switch-warning input[type="checkbox"]:checked + .ig-switch-track {
-  background-color: var(--ig-warning);
-}
-.ig-switch-danger input[type="checkbox"]:checked + .ig-switch-track {
-  background-color: var(--ig-danger);
-}
-.ig-switch-info input[type="checkbox"]:checked + .ig-switch-track {
-  background-color: var(--ig-info);
+.ig-switch:where(:has(> input:disabled)) {
+  color: var(--ig-text-disabled);
+  cursor: not-allowed;
 }
 
 
@@ -1344,7 +1194,7 @@ button:is(button):where(.ig-card) {
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-.ig-card-interactive:hover {
+.ig-card-interactive:where(:hover) {
   transform: translateY(-2px);
   box-shadow: var(--ig-shadow-lg);
 }
@@ -1489,7 +1339,7 @@ PARTES:
   color: currentColor;
 }
 
-.ig-alert-close:hover,
+.ig-alert-close:where(:hover),
 .ig-alert-close:focus-visible {
   opacity: 1;
 }
@@ -1678,7 +1528,7 @@ CÓMO USAR:
   Abrir diálogo
 </button>
 
-\3c !-- Con clases de tamaño -->
+<!-- Con clases de tamaño -->
 <dialog class="ig-dialog ig-dialog-lg">...</dialog>
 
 BACKDROP:
@@ -1703,7 +1553,7 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
 }
 
 /* Centrado y animación cuando está abierto con showModal() */
-.ig-dialog[open] {
+.ig-dialog:where([open]) {
   display: flex;
   flex-direction: column;
   animation: ig-dialog-show 0.2s ease-out;
@@ -1769,8 +1619,7 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
   border-bottom: 1px solid var(--ig-border-subtle);
 }
 
-.ig-dialog-header h2,
-.ig-dialog-header h3 {
+.ig-dialog-header :where(h2, h3) {
   margin: 0;
   font-size: var(--ig-text-lg);
   font-weight: var(--ig-fw-semibold);
@@ -1812,7 +1661,7 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-.ig-dialog-close:hover {
+.ig-dialog-close:where(:hover) {
   background-color: var(--ig-bg-muted);
   color: var(--ig-text-heading);
 }
@@ -1826,7 +1675,7 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
 
 /* Respetar reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .ig-dialog[open] {
+  .ig-dialog:where([open]) {
     animation: none;
   }
 }
@@ -1844,12 +1693,12 @@ ESTRUCTURA:
   <img src="user.jpg" alt="Usuario" />
 </div>
 
-\3c !-- Con fallback de iniciales -->
+<!-- Con fallback de iniciales -->
 <div class="ig-avatar ig-avatar-lg">
   <span>JD</span>
 </div>
 
-\3c !-- Con indicador de estado -->
+<!-- Con indicador de estado -->
 <div class="ig-avatar ig-avatar-md">
   <img src="user.jpg" alt="Usuario" />
   <span class="ig-avatar-status ig-avatar-status-online"></span>
@@ -1889,18 +1738,18 @@ ESTADOS:
   flex-shrink: 0;
 }
 
-.ig-avatar img {
+.ig-avatar :where(img) {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
 /* El punto de estado asoma por el borde: aquí se recorta la imagen, no la caja. */
-.ig-avatar:has(> .ig-avatar-status) {
+.ig-avatar:where(:has(> .ig-avatar-status)) {
   overflow: visible;
 }
 
-.ig-avatar:has(> .ig-avatar-status) img {
+.ig-avatar:where(:has(> .ig-avatar-status)) :where(img) {
   border-radius: inherit;
 }
 
@@ -1939,12 +1788,12 @@ ESTADOS:
   justify-content: flex-end;
 }
 
-.ig-avatar-group .ig-avatar {
+:where(.ig-avatar-group) .ig-avatar {
   border: 2px solid var(--ig-bg-surface);
   margin-left: -0.5rem;
 }
 
-.ig-avatar-group .ig-avatar:last-child {
+:where(.ig-avatar-group) .ig-avatar:where(:last-child) {
   margin-left: 0;
 }
 
@@ -2073,17 +1922,17 @@ MODIFICADORES:
    los oscuros del tema claro parecen todos iguales. Por eso la pista es oscura también en el
    claro: sobre una clara, estos colores se quedan en 1,1:1. Son la única pieza que lee la
    paleta: para que siga a tu marca, cambia `--ig-vitreus-nox` y no solo `--ig-brand`. */
-.ig-progress-brand .ig-progress-bar { background-color: var(--ig-vitreus-nox); }
-.ig-progress-secondary .ig-progress-bar { background-color: var(--ig-axis-nox); }
-.ig-progress-success .ig-progress-bar { background-color: var(--ig-laurus-nox); }
-.ig-progress-warning .ig-progress-bar { background-color: var(--ig-rutilus-nox); }
-.ig-progress-danger .ig-progress-bar { background-color: var(--ig-malum-nox); }
-.ig-progress-info .ig-progress-bar { background-color: var(--ig-kobalium-nox); }
+:where(.ig-progress-brand) .ig-progress-bar { background-color: var(--ig-vitreus-nox); }
+:where(.ig-progress-secondary) .ig-progress-bar { background-color: var(--ig-axis-nox); }
+:where(.ig-progress-success) .ig-progress-bar { background-color: var(--ig-laurus-nox); }
+:where(.ig-progress-warning) .ig-progress-bar { background-color: var(--ig-rutilus-nox); }
+:where(.ig-progress-danger) .ig-progress-bar { background-color: var(--ig-malum-nox); }
+:where(.ig-progress-info) .ig-progress-bar { background-color: var(--ig-kobalium-nox); }
 
 .ig-progress-sm { height: 0.25rem; }
 .ig-progress-lg { height: 0.75rem; }
 
-.ig-progress-indeterminate .ig-progress-bar {
+:where(.ig-progress-indeterminate) .ig-progress-bar {
   width: 30% !important;
   animation: ig-progress-indeterminate 1.5s ease-in-out infinite;
 }
@@ -2344,55 +2193,38 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-.ig-tabs-trigger:hover {
-  color: var(--ig-text-heading);
-}
-
 .ig-tabs-trigger-active {
   color: var(--ig-tab-text-active);
   background: var(--ig-tab-bg-active);
   border-bottom-color: var(--ig-tab-border-active);
 }
 
-/* Con las clases de fuera, para ganar a las variantes y a las píldoras también
-   cuando la deshabilitada es la seleccionada. */
-.ig-tabs .ig-tabs-list .ig-tabs-trigger:is(:disabled, [aria-disabled="true"]) {
-  color: var(--ig-text-disabled);
-  cursor: not-allowed;
-  /* El reset aclara y encoge los botones al pasar por encima y al pulsar, y
-     atenúa los deshabilitados. */
-  filter: none;
-  transform: none;
-  opacity: 1;
-}
-
-/* Y en píldoras, sin el relleno de color: el gris no se leería encima. */
-.ig-tabs-pills .ig-tabs-list .ig-tabs-trigger-active:is(:disabled, [aria-disabled="true"]) {
-  background-color: var(--ig-bg-surface);
+.ig-tabs-trigger:where(:hover) {
+  color: var(--ig-text-heading);
 }
 
 /* Variantes de color */
-.ig-tabs-brand .ig-tabs-trigger-active {
+:where(.ig-tabs-brand) .ig-tabs-trigger-active {
   color: var(--ig-brand);
   border-bottom-color: var(--ig-brand);
 }
-.ig-tabs-secondary .ig-tabs-trigger-active {
+:where(.ig-tabs-secondary) .ig-tabs-trigger-active {
   color: var(--ig-secondary);
   border-bottom-color: var(--ig-secondary);
 }
-.ig-tabs-success .ig-tabs-trigger-active {
+:where(.ig-tabs-success) .ig-tabs-trigger-active {
   color: var(--ig-success);
   border-bottom-color: var(--ig-success);
 }
-.ig-tabs-warning .ig-tabs-trigger-active {
+:where(.ig-tabs-warning) .ig-tabs-trigger-active {
   color: var(--ig-warning);
   border-bottom-color: var(--ig-warning);
 }
-.ig-tabs-danger .ig-tabs-trigger-active {
+:where(.ig-tabs-danger) .ig-tabs-trigger-active {
   color: var(--ig-danger);
   border-bottom-color: var(--ig-danger);
 }
-.ig-tabs-info .ig-tabs-trigger-active {
+:where(.ig-tabs-info) .ig-tabs-trigger-active {
   color: var(--ig-info);
   border-bottom-color: var(--ig-info);
 }
@@ -2403,16 +2235,14 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
    para preservar el spacing visual entre TabsList y el contenido. */
 .ig-tabs-content {
   padding-top: var(--ig-space-4);
-  display: none;
 }
 
 .ig-tabs-content-active {
-  display: block;
   animation: var(--ig-anim-fade-in);
 }
 
 /* Variante Pills */
-.ig-tabs-pills .ig-tabs-list {
+:where(.ig-tabs-pills) .ig-tabs-list {
   border-bottom: none;
   background-color: var(--ig-bg-muted);
   padding: var(--ig-space-1);
@@ -2420,39 +2250,39 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
   gap: var(--ig-space-1);
 }
 
-.ig-tabs-pills .ig-tabs-trigger {
+:where(.ig-tabs-pills) .ig-tabs-trigger {
   border-bottom: none;
   margin-bottom: 0;
   border-radius: var(--ig-rounded-md);
 }
 
-.ig-tabs-pills .ig-tabs-trigger-active {
+:where(.ig-tabs-pills) .ig-tabs-trigger-active {
   background-color: var(--ig-bg-surface);
   box-shadow: var(--ig-shadow-sm);
 }
 
 /* Pills con color */
-.ig-tabs-pills.ig-tabs-brand .ig-tabs-trigger-active {
+:where(.ig-tabs-pills.ig-tabs-brand) .ig-tabs-trigger-active {
   background-color: var(--ig-brand);
   color: var(--ig-text-on-brand);
 }
-.ig-tabs-pills.ig-tabs-secondary .ig-tabs-trigger-active {
+:where(.ig-tabs-pills.ig-tabs-secondary) .ig-tabs-trigger-active {
   background-color: var(--ig-secondary);
   color: var(--ig-text-on-secondary);
 }
-.ig-tabs-pills.ig-tabs-success .ig-tabs-trigger-active {
+:where(.ig-tabs-pills.ig-tabs-success) .ig-tabs-trigger-active {
   background-color: var(--ig-success);
   color: var(--ig-text-on-success);
 }
-.ig-tabs-pills.ig-tabs-warning .ig-tabs-trigger-active {
+:where(.ig-tabs-pills.ig-tabs-warning) .ig-tabs-trigger-active {
   background-color: var(--ig-warning);
   color: var(--ig-text-on-warning);
 }
-.ig-tabs-pills.ig-tabs-danger .ig-tabs-trigger-active {
+:where(.ig-tabs-pills.ig-tabs-danger) .ig-tabs-trigger-active {
   background-color: var(--ig-danger);
   color: var(--ig-text-on-danger);
 }
-.ig-tabs-pills.ig-tabs-info .ig-tabs-trigger-active {
+:where(.ig-tabs-pills.ig-tabs-info) .ig-tabs-trigger-active {
   background-color: var(--ig-info);
   color: var(--ig-text-on-info);
 }
@@ -2463,14 +2293,14 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
   gap: var(--ig-space-4);
 }
 
-.ig-tabs-vertical .ig-tabs-list {
+:where(.ig-tabs-vertical) .ig-tabs-list {
   flex-direction: column;
   border-bottom: none;
   border-right: 1px solid var(--ig-border-subtle);
   padding-right: var(--ig-space-4);
 }
 
-.ig-tabs-vertical .ig-tabs-trigger {
+:where(.ig-tabs-vertical) .ig-tabs-trigger {
   border-bottom: none;
   border-right: 2px solid transparent;
   margin-right: -1px;
@@ -2478,39 +2308,54 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
   text-align: left;
 }
 
-.ig-tabs-vertical .ig-tabs-trigger-active {
+:where(.ig-tabs-vertical) .ig-tabs-trigger-active {
   border-right-color: var(--ig-tab-border-active);
 }
 
 /* Vertical con color */
-.ig-tabs-vertical.ig-tabs-brand .ig-tabs-trigger-active {
+:where(.ig-tabs-vertical.ig-tabs-brand) .ig-tabs-trigger-active {
   color: var(--ig-brand);
   border-right-color: var(--ig-brand);
 }
-.ig-tabs-vertical.ig-tabs-secondary .ig-tabs-trigger-active {
+:where(.ig-tabs-vertical.ig-tabs-secondary) .ig-tabs-trigger-active {
   color: var(--ig-secondary);
   border-right-color: var(--ig-secondary);
 }
-.ig-tabs-vertical.ig-tabs-success .ig-tabs-trigger-active {
+:where(.ig-tabs-vertical.ig-tabs-success) .ig-tabs-trigger-active {
   color: var(--ig-success);
   border-right-color: var(--ig-success);
 }
-.ig-tabs-vertical.ig-tabs-warning .ig-tabs-trigger-active {
+:where(.ig-tabs-vertical.ig-tabs-warning) .ig-tabs-trigger-active {
   color: var(--ig-warning);
   border-right-color: var(--ig-warning);
 }
-.ig-tabs-vertical.ig-tabs-danger .ig-tabs-trigger-active {
+:where(.ig-tabs-vertical.ig-tabs-danger) .ig-tabs-trigger-active {
   color: var(--ig-danger);
   border-right-color: var(--ig-danger);
 }
-.ig-tabs-vertical.ig-tabs-info .ig-tabs-trigger-active {
+:where(.ig-tabs-vertical.ig-tabs-info) .ig-tabs-trigger-active {
   color: var(--ig-info);
   border-right-color: var(--ig-info);
 }
 
-.ig-tabs-vertical .ig-tabs-content {
+:where(.ig-tabs-vertical) .ig-tabs-content {
   padding-top: 0;
   flex: 1;
+}
+
+.ig-tabs-trigger:where(:disabled, [aria-disabled="true"]) {
+  color: var(--ig-text-disabled);
+  cursor: not-allowed;
+  /* El reset aclara y encoge los botones al pasar por encima y al pulsar, y
+     atenúa los deshabilitados. */
+  filter: none;
+  transform: none;
+  opacity: 1;
+}
+
+/* En píldoras, sin el relleno de color: el gris no se leería encima. */
+:where(.ig-tabs-pills) .ig-tabs-trigger-active:where(:disabled, [aria-disabled="true"]) {
+  background-color: var(--ig-bg-surface);
 }
 
 
@@ -2561,7 +2406,7 @@ NOTA: Necesitas JS para abrir/cerrar items (togglear ig-accordion-item-open).
   border-bottom: 1px solid var(--ig-border-subtle);
 }
 
-.ig-accordion-item:last-child {
+.ig-accordion-item:where(:last-child) {
   border-bottom: none;
 }
 
@@ -2589,12 +2434,12 @@ NOTA: Necesitas JS para abrir/cerrar items (togglear ig-accordion-item-open).
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-.ig-accordion-header:hover {
+.ig-accordion-header:where(:hover) {
   background-color: var(--ig-bg-muted);
 }
 
 /* Abierta y sin poder cerrarse: pulsarla no hace nada. */
-.ig-accordion-header[aria-disabled="true"] {
+.ig-accordion-header:where([aria-disabled="true"]) {
   cursor: default;
 }
 
@@ -2603,30 +2448,23 @@ NOTA: Necesitas JS para abrir/cerrar items (togglear ig-accordion-item-open).
   transition: transform var(--ig-duration-200) ease;
 }
 
-.ig-accordion-item-open .ig-accordion-icon {
+:where(.ig-accordion-item-open) .ig-accordion-icon {
   transform: rotate(180deg);
 }
 
+/* Uno cerrado dentro de otro abierto. */
+:where(.ig-accordion-item-open .ig-accordion-item:not(.ig-accordion-item-open)) .ig-accordion-icon {
+  transform: none;
+}
+
 .ig-accordion-content {
-  display: none;
   padding: 0 var(--ig-space-4) var(--ig-space-4);
   font-size: var(--ig-text-sm);
   color: var(--ig-text-body);
 }
 
-.ig-accordion-item-open .ig-accordion-content {
-  display: block;
+:where(.ig-accordion-item-open) .ig-accordion-content {
   animation: var(--ig-anim-fade-in);
-}
-
-/* Un acordeón dentro de otro: lo cerrado sigue cerrado aunque lo de fuera esté
-   abierto. */
-.ig-accordion-item-open :where(.ig-accordion-item:not(.ig-accordion-item-open)) .ig-accordion-icon {
-  transform: none;
-}
-
-.ig-accordion-item-open :where(.ig-accordion-item:not(.ig-accordion-item-open)) .ig-accordion-content {
-  display: none;
 }
 
 
@@ -2744,22 +2582,22 @@ CUÁNDO USAR:
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-.ig-menu-item:where(:not([aria-disabled="true"])):hover {
-  background-color: var(--ig-menu-item-hover);
-  color: var(--ig-text-heading);
-}
-
 /* Estado activo (item seleccionado) */
 .ig-menu-item-active {
   background-color: color-mix(in srgb, var(--ig-secondary) 15%, transparent);
   color: var(--ig-secondary);
 }
 
+.ig-menu-item:where(:not([aria-disabled="true"]):hover) {
+  background-color: var(--ig-menu-item-hover);
+  color: var(--ig-text-heading);
+}
+
 .ig-menu-item-danger {
   color: var(--ig-danger);
 }
 
-.ig-menu-item-danger:where(:not([aria-disabled="true"])):hover {
+.ig-menu-item-danger:where(:not([aria-disabled="true"]):hover) {
   background-color: color-mix(in srgb, var(--ig-danger) 10%, transparent);
   color: var(--ig-danger);
 }
@@ -2767,7 +2605,7 @@ CUÁNDO USAR:
 /* Deshabilitado: recibe el foco y el puntero, pero no se puede elegir. Fuera el
    brillo y la pulsación que reset.css da a cualquier botón. Sin transición: con
    el foco, la opacidad pasa de golpe del item a su contenido. */
-.ig-menu-item[aria-disabled="true"] {
+.ig-menu-item:where([aria-disabled="true"]) {
   opacity: var(--ig-disabled-opacity);
   cursor: not-allowed;
   filter: none;
@@ -2777,7 +2615,7 @@ CUÁNDO USAR:
 
 /* La opacidad atenuaría también el anillo: con el foco se apaga el contenido. */
 @media (forced-colors: none) {
-  .ig-menu-item[aria-disabled="true"]:where(:focus-visible) {
+  .ig-menu-item:where([aria-disabled="true"]:focus-visible) {
     opacity: 1;
     -webkit-text-fill-color: color-mix(in srgb, currentcolor var(--ig-disabled-opacity), transparent);
   }
@@ -2789,16 +2627,16 @@ CUÁNDO USAR:
 }
 
 /* reset.css da el color de los enlaces a cualquier `a:hover`, también sin `href`. */
-.ig-menu-item[aria-disabled="true"]:where(a:hover) {
+.ig-menu-item:where(a:hover[aria-disabled="true"]) {
   color: var(--ig-text-body);
   text-shadow: none;
 }
 
-.ig-menu-item-active[aria-disabled="true"]:where(a:hover) {
+.ig-menu-item-active:where(a:hover[aria-disabled="true"]) {
   color: var(--ig-secondary);
 }
 
-.ig-menu-item-danger[aria-disabled="true"]:where(a:hover) {
+.ig-menu-item-danger:where(a:hover[aria-disabled="true"]) {
   color: var(--ig-danger);
 }
 
@@ -2850,7 +2688,7 @@ ESTRUCTURA:
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-.ig-breadcrumb-item:hover {
+.ig-breadcrumb-item:where(:hover) {
   color: var(--ig-secondary);
 }
 
@@ -2916,7 +2754,7 @@ VARIANTES DE COLOR (6 colores):
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-.ig-pagination-item:hover {
+.ig-pagination-item:where(:hover) {
   background-color: var(--ig-bg-muted);
 }
 
@@ -2926,33 +2764,33 @@ VARIANTES DE COLOR (6 colores):
   color: var(--ig-text-on-secondary);
 }
 
-.ig-pagination-active:hover {
+.ig-pagination-active:where(:hover) {
   background-color: var(--ig-secondary);
   filter: brightness(1.1);
 }
 
 /* Variantes de color */
-.ig-pagination-brand .ig-pagination-active {
+:where(.ig-pagination-brand) .ig-pagination-active {
   background-color: var(--ig-brand);
   border-color: var(--ig-brand);
 }
-.ig-pagination-secondary .ig-pagination-active {
+:where(.ig-pagination-secondary) .ig-pagination-active {
   background-color: var(--ig-secondary);
   border-color: var(--ig-secondary);
 }
-.ig-pagination-success .ig-pagination-active {
+:where(.ig-pagination-success) .ig-pagination-active {
   background-color: var(--ig-success);
   border-color: var(--ig-success);
 }
-.ig-pagination-warning .ig-pagination-active {
+:where(.ig-pagination-warning) .ig-pagination-active {
   background-color: var(--ig-warning);
   border-color: var(--ig-warning);
 }
-.ig-pagination-danger .ig-pagination-active {
+:where(.ig-pagination-danger) .ig-pagination-active {
   background-color: var(--ig-danger);
   border-color: var(--ig-danger);
 }
-.ig-pagination-info .ig-pagination-active {
+:where(.ig-pagination-info) .ig-pagination-active {
   background-color: var(--ig-info);
   border-color: var(--ig-info);
 }
@@ -3006,20 +2844,19 @@ VARIANTES:
   font-size: var(--ig-text-sm);
 }
 
-.ig-table th,
-.ig-table td {
+.ig-table :where(th, td) {
   padding: var(--ig-space-3) var(--ig-space-4);
   text-align: left;
   border-bottom: 1px solid var(--ig-border-subtle);
 }
 
-.ig-table th {
+.ig-table :where(th) {
   font-weight: var(--ig-fw-semibold);
   color: var(--ig-text-heading);
   background-color: var(--ig-bg-muted);
 }
 
-.ig-table td {
+.ig-table :where(td) {
   color: var(--ig-text-body);
 }
 
@@ -3037,24 +2874,22 @@ VARIANTES:
 .ig-caption-bottom { caption-side: bottom; }
 
 /* Striped */
-.ig-table-striped tbody tr:nth-child(odd) {
+.ig-table-striped :where(tbody tr:nth-child(odd)) {
   background-color: var(--ig-bg-muted);
 }
 
 /* Hover */
-.ig-table-hover tbody tr:hover {
+.ig-table-hover :where(tbody tr:hover) {
   background-color: var(--ig-bg-muted);
 }
 
 /* Bordered */
-.ig-table-bordered th,
-.ig-table-bordered td {
+.ig-table-bordered :where(th, td) {
   border: 1px solid var(--ig-border-subtle);
 }
 
 /* Compact */
-.ig-table-compact th,
-.ig-table-compact td {
+.ig-table-compact :where(th, td) {
   padding: var(--ig-space-2) var(--ig-space-3);
 }
 
@@ -3138,12 +2973,12 @@ VARIANTES:
   height: 1.25rem;
 }
 
-.ig-toast-success .ig-toast-icon { color: var(--ig-success); }
-.ig-toast-warning .ig-toast-icon { color: var(--ig-warning); }
-.ig-toast-danger .ig-toast-icon { color: var(--ig-danger); }
-.ig-toast-info .ig-toast-icon { color: var(--ig-info); }
-.ig-toast-brand .ig-toast-icon { color: var(--ig-brand); }
-.ig-toast-secondary .ig-toast-icon { color: var(--ig-secondary); }
+:where(.ig-toast-success) .ig-toast-icon { color: var(--ig-success); }
+:where(.ig-toast-warning) .ig-toast-icon { color: var(--ig-warning); }
+:where(.ig-toast-danger) .ig-toast-icon { color: var(--ig-danger); }
+:where(.ig-toast-info) .ig-toast-icon { color: var(--ig-info); }
+:where(.ig-toast-brand) .ig-toast-icon { color: var(--ig-brand); }
+:where(.ig-toast-secondary) .ig-toast-icon { color: var(--ig-secondary); }
 
 .ig-toast-content {
   flex: 1;
@@ -3174,7 +3009,7 @@ VARIANTES:
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-.ig-toast-close:hover,
+.ig-toast-close:where(:hover),
 .ig-toast-close:focus-visible {
   color: var(--ig-text-heading);
 }
@@ -3216,16 +3051,13 @@ VARIANTES DE COLOR (6 colores):
   margin: var(--ig-space-4) 0;
 }
 
-/* Variantes de color: scope a .ig-divider para que NO aplique al
-   .ig-divider-with-text (que también lleva .ig-divider-brand etc. y
-   acababa pintando el div padre entero con el color de variante,
-   tapando el texto del divider con texto). */
-.ig-divider.ig-divider-brand { background-color: var(--ig-brand); }
-.ig-divider.ig-divider-secondary { background-color: var(--ig-secondary); }
-.ig-divider.ig-divider-success { background-color: var(--ig-success); }
-.ig-divider.ig-divider-warning { background-color: var(--ig-warning); }
-.ig-divider.ig-divider-danger { background-color: var(--ig-danger); }
-.ig-divider.ig-divider-info { background-color: var(--ig-info); }
+/* Con `.ig-divider`: en la línea con texto, el color es del texto. */
+.ig-divider-brand:where(.ig-divider) { background-color: var(--ig-brand); }
+.ig-divider-secondary:where(.ig-divider) { background-color: var(--ig-secondary); }
+.ig-divider-success:where(.ig-divider) { background-color: var(--ig-success); }
+.ig-divider-warning:where(.ig-divider) { background-color: var(--ig-warning); }
+.ig-divider-danger:where(.ig-divider) { background-color: var(--ig-danger); }
+.ig-divider-info:where(.ig-divider) { background-color: var(--ig-info); }
 
 .ig-divider-vertical {
   display: inline-block;
@@ -3237,12 +3069,12 @@ VARIANTES DE COLOR (6 colores):
 }
 
 /* Vertical con color */
-.ig-divider-vertical.ig-divider-brand { background-color: var(--ig-brand); }
-.ig-divider-vertical.ig-divider-secondary { background-color: var(--ig-secondary); }
-.ig-divider-vertical.ig-divider-success { background-color: var(--ig-success); }
-.ig-divider-vertical.ig-divider-warning { background-color: var(--ig-warning); }
-.ig-divider-vertical.ig-divider-danger { background-color: var(--ig-danger); }
-.ig-divider-vertical.ig-divider-info { background-color: var(--ig-info); }
+.ig-divider-brand:where(.ig-divider-vertical) { background-color: var(--ig-brand); }
+.ig-divider-secondary:where(.ig-divider-vertical) { background-color: var(--ig-secondary); }
+.ig-divider-success:where(.ig-divider-vertical) { background-color: var(--ig-success); }
+.ig-divider-warning:where(.ig-divider-vertical) { background-color: var(--ig-warning); }
+.ig-divider-danger:where(.ig-divider-vertical) { background-color: var(--ig-danger); }
+.ig-divider-info:where(.ig-divider-vertical) { background-color: var(--ig-info); }
 
 .ig-divider-dashed {
   background: none;
@@ -3250,12 +3082,12 @@ VARIANTES DE COLOR (6 colores):
 }
 
 /* Dashed con color */
-.ig-divider-dashed.ig-divider-brand { border-top-color: var(--ig-brand); }
-.ig-divider-dashed.ig-divider-secondary { border-top-color: var(--ig-secondary); }
-.ig-divider-dashed.ig-divider-success { border-top-color: var(--ig-success); }
-.ig-divider-dashed.ig-divider-warning { border-top-color: var(--ig-warning); }
-.ig-divider-dashed.ig-divider-danger { border-top-color: var(--ig-danger); }
-.ig-divider-dashed.ig-divider-info { border-top-color: var(--ig-info); }
+.ig-divider-brand:where(.ig-divider-dashed) { border-top-color: var(--ig-brand); }
+.ig-divider-secondary:where(.ig-divider-dashed) { border-top-color: var(--ig-secondary); }
+.ig-divider-success:where(.ig-divider-dashed) { border-top-color: var(--ig-success); }
+.ig-divider-warning:where(.ig-divider-dashed) { border-top-color: var(--ig-warning); }
+.ig-divider-danger:where(.ig-divider-dashed) { border-top-color: var(--ig-danger); }
+.ig-divider-info:where(.ig-divider-dashed) { border-top-color: var(--ig-info); }
 
 .ig-divider-with-text {
   display: flex;
@@ -3280,12 +3112,12 @@ VARIANTES DE COLOR (6 colores):
    color semántico vive en el texto. Pintar las líneas brillantes y el
    texto neutro hace que la atención vaya a las líneas, no al label, que
    es lo opuesto de lo que se quiere comunicar. */
-.ig-divider-with-text.ig-divider-brand { color: var(--ig-brand); }
-.ig-divider-with-text.ig-divider-secondary { color: var(--ig-secondary); }
-.ig-divider-with-text.ig-divider-success { color: var(--ig-success); }
-.ig-divider-with-text.ig-divider-warning { color: var(--ig-warning); }
-.ig-divider-with-text.ig-divider-danger { color: var(--ig-danger); }
-.ig-divider-with-text.ig-divider-info { color: var(--ig-info); }
+.ig-divider-brand:where(.ig-divider-with-text) { color: var(--ig-brand); }
+.ig-divider-secondary:where(.ig-divider-with-text) { color: var(--ig-secondary); }
+.ig-divider-success:where(.ig-divider-with-text) { color: var(--ig-success); }
+.ig-divider-warning:where(.ig-divider-with-text) { color: var(--ig-warning); }
+.ig-divider-danger:where(.ig-divider-with-text) { color: var(--ig-danger); }
+.ig-divider-info:where(.ig-divider-with-text) { color: var(--ig-info); }
 
 
 /*
@@ -3350,19 +3182,14 @@ CUÁNDO USAR:
   transition: var(--ig-transition-normal), visibility 0s;
 }
 
-/* Selector compound `.ig-step.ig-step-active` (en lugar de `.ig-step-active`
-   suelto) limita la regla al DOT — el wrapper `.ig-step-item.ig-step-active`
-   también lleva la clase pero NO debe heredar el background del dot.
-   Bug latente desde beta.5: `.ig-step-active` global pintaba el wrapper de
-   axis-nox dejando el `.ig-step-label` (color cinis-nox via
-   `var(--ig-text-body)`) en contraste 1.02. Detectado por AllStates Ola 2. */
-.ig-step.ig-step-active {
+/* Con `.ig-step`: en `labeled`, el paso entero lleva la misma clase y no se pinta. */
+.ig-step-active:where(.ig-step) {
   background-color: var(--ig-stepper-dot-bg-active);
   color: var(--ig-text-on-secondary);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--ig-secondary) 20%, transparent);
 }
 
-.ig-step.ig-step-complete {
+.ig-step-complete:where(.ig-step) {
   background-color: var(--ig-stepper-dot-bg-complete);
   color: var(--ig-text-on-success);
   box-shadow: none;
@@ -3394,7 +3221,7 @@ CUÁNDO USAR:
   position: relative;
 }
 
-.ig-step-item:not(:last-child)::after {
+.ig-step-item:where(:not(:last-child))::after {
   content: '';
   position: absolute;
   top: 1rem;
@@ -3404,7 +3231,7 @@ CUÁNDO USAR:
   background-color: var(--ig-stepper-line);
 }
 
-.ig-step-item.ig-step-complete:not(:last-child)::after {
+.ig-step-complete:where(.ig-step-item:not(:last-child))::after {
   background-color: var(--ig-stepper-line-complete);
 }
 
@@ -3414,8 +3241,8 @@ CUÁNDO USAR:
   text-align: center;
 }
 
-.ig-step-item.ig-step-active .ig-step-label,
-.ig-step-item.ig-step-complete .ig-step-label {
+:where(.ig-step-item.ig-step-active) .ig-step-label,
+:where(.ig-step-item.ig-step-complete) .ig-step-label {
   color: var(--ig-text-body);
 }
 
@@ -3444,7 +3271,7 @@ ESTRUCTURA:
   <span class="ig-star" aria-hidden="true"></span>
 </div>
 
-\3c !-- Solo lectura -->
+<!-- Solo lectura -->
 <div class="ig-rating ig-rating-readonly">
   <span class="ig-star ig-star-filled" aria-hidden="true"></span>
   ...
@@ -3522,14 +3349,14 @@ CUÁNDO USAR:
  * a las primeras N estrellas del display (hover ?? value). */
 
 /* Solo lectura */
-.ig-rating-readonly .ig-star {
+:where(.ig-rating-readonly) .ig-star {
   cursor: default;
 }
 
 /* Tamaños */
-.ig-rating-sm .ig-star { font-size: 1rem; }
-.ig-rating-lg .ig-star { font-size: 2rem; }
-.ig-rating-xl .ig-star { font-size: 2.5rem; }
+:where(.ig-rating-sm) .ig-star { font-size: 1rem; }
+:where(.ig-rating-lg) .ig-star { font-size: 2rem; }
+:where(.ig-rating-xl) .ig-star { font-size: 2.5rem; }
 
 
 /*
@@ -3552,7 +3379,7 @@ USOS COMUNES:
 ESTRUCTURA:
 <input type="range" class="ig-slider" min="0" max="100" value="50" />
 
-\3c !-- Con valor visible -->
+<!-- Con valor visible -->
 <div class="ig-slider-group">
   <input type="range" class="ig-slider" id="vol" min="0" max="100" value="50" />
   <span class="ig-slider-value">50</span>
@@ -3626,12 +3453,12 @@ CUÁNDO USAR:
 }
 
 /* Sin atenuar: la pista está justo en 3:1. Lo que cambia es el tirador. */
-.ig-slider:disabled {
+.ig-slider:where(:disabled) {
   --ig-slider-thumb-bg: var(--ig-text-disabled);
   cursor: not-allowed;
 }
 
-.ig-slider:disabled::-webkit-slider-thumb {
+.ig-slider:where(:disabled)::-webkit-slider-thumb {
   cursor: not-allowed;
   transform: none;
 }
@@ -3643,7 +3470,7 @@ CUÁNDO USAR:
   gap: var(--ig-space-3);
 }
 
-.ig-slider-group .ig-slider {
+:where(.ig-slider-group) .ig-slider {
   flex: 1;
 }
 
@@ -3672,16 +3499,16 @@ DIFERENCIA CON BADGE:
 - Chip: elemento interactivo (filtro, tag, selección)
 
 ESTRUCTURA:
-\3c !-- Chip básico -->
+<!-- Chip básico -->
 <span class="ig-chip">React</span>
 
-\3c !-- Chip con botón de cerrar -->
+<!-- Chip con botón de cerrar -->
 <span class="ig-chip">
   JavaScript
   <button class="ig-chip-close">×</button>
 </span>
 
-\3c !-- Chip seleccionable -->
+<!-- Chip seleccionable -->
 <button class="ig-chip ig-chip-selectable ig-chip-selected">
   Frontend
 </button>
@@ -3735,7 +3562,7 @@ CUÁNDO USAR:
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-.ig-chip-close:hover {
+.ig-chip-close:where(:hover) {
   background-color: var(--ig-bg-muted);
   color: var(--ig-text-body);
 }
@@ -3743,10 +3570,6 @@ CUÁNDO USAR:
 /* Chip seleccionable */
 .ig-chip-selectable {
   cursor: pointer;
-}
-
-.ig-chip-selectable:where(:not(.ig-chip-selected)):hover {
-  background-color: var(--ig-bg-muted);
 }
 
 /* Variantes de color (6 colores) */
@@ -3784,6 +3607,10 @@ CUÁNDO USAR:
   background-color: color-mix(in srgb, var(--ig-info) 15%, transparent);
   border-color: var(--ig-info);
   color: var(--ig-info);
+}
+
+.ig-chip-selectable:where(:not(.ig-chip-selected):hover) {
+  background-color: var(--ig-bg-muted);
 }
 
 /* Seleccionado: el color de la variante, sólido (sin variante, violeta).
@@ -3824,17 +3651,17 @@ CUÁNDO USAR:
   color: var(--ig-text-on-info);
 }
 
-.ig-chip-selectable:where(.ig-chip-selected):hover {
+.ig-chip-selectable:where(.ig-chip-selected:hover) {
   filter: brightness(1.1);
 }
 
-.ig-chip-selected .ig-chip-close {
+:where(.ig-chip-selected) .ig-chip-close {
   color: inherit;
   opacity: 0.8;
 }
 
-.ig-chip-selected .ig-chip-close:hover,
-.ig-chip-selected .ig-chip-close:focus-visible {
+:where(.ig-chip-selected) .ig-chip-close:where(:hover),
+:where(.ig-chip-selected) .ig-chip-close:focus-visible {
   opacity: 1;
   background-color: var(--ig-black-alpha-10);
 }
@@ -3925,11 +3752,11 @@ CUÁNDO USAR:
   border-bottom: 1px solid var(--ig-border-subtle);
 }
 
-.ig-sidebar-collapsed .ig-sidebar-header {
+:where(.ig-sidebar-collapsed) .ig-sidebar-header {
   justify-content: center;
 }
 
-.ig-sidebar-collapsed .ig-sidebar-header span {
+:where(.ig-sidebar-collapsed) .ig-sidebar-header :where(span) {
   display: none;
 }
 
@@ -3957,13 +3784,13 @@ CUÁNDO USAR:
   cursor: pointer;
 }
 
-.ig-sidebar-item:hover {
-  background-color: var(--ig-sidebar-item-hover);
-}
-
 .ig-sidebar-item-active {
   background-color: color-mix(in srgb, var(--ig-secondary) 15%, transparent);
   color: var(--ig-secondary);
+}
+
+.ig-sidebar-item:where(:hover) {
+  background-color: var(--ig-sidebar-item-hover);
 }
 
 .ig-sidebar-icon {
@@ -3981,11 +3808,11 @@ CUÁNDO USAR:
   text-overflow: ellipsis;
 }
 
-.ig-sidebar-collapsed .ig-sidebar-text {
+:where(.ig-sidebar-collapsed) .ig-sidebar-text {
   display: none;
 }
 
-.ig-sidebar-collapsed .ig-sidebar-item {
+:where(.ig-sidebar-collapsed) .ig-sidebar-item {
   justify-content: center;
   padding: var(--ig-space-3);
 }
@@ -4010,7 +3837,7 @@ CUÁNDO USAR:
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-.ig-sidebar-toggle:hover {
+.ig-sidebar-toggle:where(:hover) {
   background-color: var(--ig-bg-muted);
   color: var(--ig-text-body);
 }
@@ -4032,7 +3859,7 @@ CUÁNDO USAR:
   letter-spacing: var(--ig-tracking-wider);
 }
 
-.ig-sidebar-collapsed .ig-sidebar-section {
+:where(.ig-sidebar-collapsed) .ig-sidebar-section {
   display: none;
 }
 
@@ -4119,7 +3946,7 @@ CUÁNDO USAR:
   text-decoration: none;
 }
 
-.ig-navbar-logo img {
+.ig-navbar-logo :where(img) {
   height: 32px;
   width: auto;
 }
@@ -4140,14 +3967,14 @@ CUÁNDO USAR:
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-.ig-navbar-link:hover {
-  background-color: var(--ig-bg-muted);
-  color: var(--ig-text-heading);
-}
-
 .ig-navbar-link-active {
   background-color: color-mix(in srgb, var(--ig-secondary) 15%, transparent);
   color: var(--ig-secondary);
+}
+
+.ig-navbar-link:where(:hover) {
+  background-color: var(--ig-bg-muted);
+  color: var(--ig-text-heading);
 }
 
 .ig-navbar-actions {
@@ -4238,7 +4065,7 @@ CUÁNDO USAR:
   padding-bottom: var(--ig-space-6);
 }
 
-.ig-timeline-item:last-child {
+.ig-timeline-item:where(:last-child) {
   padding-bottom: 0;
 }
 
@@ -4262,16 +4089,16 @@ CUÁNDO USAR:
 
 /* Un número o un icono necesitan más sitio. La línea y los puntos vacíos de la
    misma lista se centran con el que lo lleva. */
-.ig-timeline-dot:not(:empty) {
+.ig-timeline-dot:where(:not(:empty)) {
   width: max(var(--ig-timeline-dot-size), 1.5rem);
   height: max(var(--ig-timeline-dot-size), 1.5rem);
 }
 
-.ig-timeline:has(.ig-timeline-dot:not(:empty))::before {
+.ig-timeline:where(:has(.ig-timeline-dot:not(:empty)))::before {
   left: calc((max(var(--ig-timeline-dot-size), 1.5rem) - var(--ig-timeline-line-w)) / 2);
 }
 
-.ig-timeline:has(.ig-timeline-dot:not(:empty)) .ig-timeline-dot:empty {
+:where(.ig-timeline:has(.ig-timeline-dot:not(:empty))) .ig-timeline-dot:where(:empty) {
   margin: calc((max(var(--ig-timeline-dot-size), 1.5rem) - var(--ig-timeline-dot-size)) / 2);
 }
 
@@ -4301,6 +4128,69 @@ CUÁNDO USAR:
 .ig-timeline-description {
   font-size: var(--ig-text-sm);
   color: var(--ig-text-body);
+}
+
+
+/*
+═══════════════════════════════════════════════════════════════════════════════
+DESHABILITADO Y CERRADO
+═══════════════════════════════════════════════════════════════════════════════
+
+POR QUÉ AQUÍ: vale para partes de muchos componentes y tiene que ganar a su color.
+*/
+
+/* Lo que tiene color propio lo conserva, atenuado. `reset.css` da este aspecto a
+   cualquier botón, pero es opcional. */
+.ig-btn:where(:disabled, [disabled]),
+.ig-accordion-header:where(:disabled),
+.ig-alert-close:where(:disabled),
+.ig-chip:where(:disabled),
+.ig-chip-close:where(:disabled),
+.ig-dialog-close:where(:disabled),
+.ig-menu-item:where(:disabled),
+.ig-navbar-menu-btn:where(:disabled),
+.ig-pagination-item:where(:disabled),
+.ig-sidebar-item:where(:disabled),
+.ig-sidebar-toggle:where(:disabled),
+.ig-star:where(:disabled),
+.ig-toast-close:where(:disabled) {
+  opacity: var(--ig-disabled-opacity);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Lo neutro va en gris y sin atenuar: el texto secundario bajaría de 3:1. */
+.ig-btn-outline:where(:disabled:not(.ig-btn-loading)),
+.ig-chip:where(:disabled:not(
+  .ig-chip-brand, .ig-chip-secondary, .ig-chip-success, .ig-chip-warning, .ig-chip-danger, .ig-chip-info,
+  .ig-chip-selected
+)),
+.ig-chip-close:where(:disabled:not(.ig-chip-selected *)),
+.ig-dialog-close:where(:disabled),
+.ig-pagination-item:where(:disabled:not(.ig-pagination-active)),
+.ig-sidebar-toggle:where(:disabled),
+.ig-star:where(:disabled:not(.ig-star-filled)),
+.ig-toast-close:where(:disabled) {
+  border-color: var(--ig-text-disabled);
+  color: var(--ig-text-disabled);
+  opacity: 1;
+}
+
+/* Menos apagado que uno deshabilitado: está trabajando. */
+.ig-btn-loading:where(:disabled) {
+  opacity: 0.8;
+}
+
+/* `MenuTrigger` sin `asChild` es el botón del navegador, que deja el texto en 1,9:1. */
+:where(.ig-menu-trigger:disabled) {
+  color: var(--ig-text-disabled);
+}
+
+/* Pesa más que una clase: una tuya con `display` no enseña lo que está cerrado. */
+.ig-dialog:not([open]),
+.ig-tabs-content:not(.ig-tabs-content-active),
+:where(.ig-accordion-item):not(.ig-accordion-item-open) .ig-accordion-content {
+  display: none;
 }
 
 
@@ -4400,6 +4290,15 @@ contraste de Windows suele activar los dos.
     border-width: 2px;
   }
 
+  /* El lado que toca al campo, sin él. */
+  .ig-input-addon:where(:first-child) {
+    border-right: 0;
+  }
+
+  .ig-input-addon:where(:last-child) {
+    border-left: 0;
+  }
+
   /* El lado izquierdo ya medía 4 px, con el color de la variante. */
   .ig-alert,
   .ig-toast,
@@ -4459,9 +4358,9 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
   .ig-textarea-auto:focus,
   .ig-native-select:focus,
   .ig-slider:focus-visible,
-  .ig-checkbox input[type="checkbox"]:focus-visible + .ig-checkbox-mark,
-  .ig-radio input[type="radio"]:focus-visible + .ig-radio-mark,
-  .ig-switch input[type="checkbox"]:focus-visible + .ig-switch-track {
+  .ig-checkbox input:focus-visible + .ig-checkbox-mark,
+  .ig-radio input:focus-visible + .ig-radio-mark,
+  .ig-switch input:focus-visible + .ig-switch-track {
     outline: 3px solid Highlight;
     outline-offset: 1px;
   }
@@ -4471,7 +4370,7 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
   .ig-pagination .ig-pagination-active,
   .ig-step.ig-step-active,
   .ig-chip-selected,
-  .ig-tabs.ig-tabs-pills .ig-tabs-trigger-active,
+  .ig-tabs.ig-tabs-pills .ig-tabs-trigger-active:not([aria-disabled="true"]),
   .ig-menu-item-active,
   .ig-menu-item:hover:not(:disabled, [aria-disabled="true"]),
   .ig-sidebar-item-active,
@@ -4553,8 +4452,8 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
   .ig-pagination-item:disabled,
   .ig-sidebar-toggle:disabled,
   .ig-textarea:disabled,
-  .ig-checkbox input[type="checkbox"]:disabled:not(:checked, :indeterminate) + .ig-checkbox-mark,
-  .ig-radio input[type="radio"]:disabled:not(:checked) + .ig-radio-mark {
+  .ig-checkbox input:disabled:not(:checked, :indeterminate) + .ig-checkbox-mark,
+  .ig-radio input:disabled:not(:checked) + .ig-radio-mark {
     border-color: GrayText;
   }
 
@@ -4571,11 +4470,15 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
     background-color: CanvasText;
   }
 
-  .ig-switch input[type="checkbox"]:disabled:not(:checked) + .ig-switch-track {
+  .ig-switch input:disabled:not(:checked) + .ig-switch-track {
     border-color: GrayText;
   }
 
-  .ig-switch input[type="checkbox"]:checked + .ig-switch-track::after {
+  .ig-switch input:disabled:not(:checked) + .ig-switch-track::after {
+    background-color: GrayText;
+  }
+
+  .ig-switch input:checked + .ig-switch-track::after {
     background-color: Canvas;
   }
 

@@ -6,8 +6,12 @@ import { afterEach, describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { cdp, userEvent } from "vitest/browser";
 import { Button } from "@/components/Button";
+import { Accordion, AccordionContent, AccordionHeader, AccordionItem } from "@/components/Accordion";
 import { Card } from "@/components/Card";
+import { Dialog, DialogContent, DialogHeader } from "@/components/Dialog";
 import { Input } from "@/components/Input";
+import { Table, TableBody, TableCell, TableRow } from "@/components/Table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/Tabs";
 
 const estilo = (el: Element) => getComputedStyle(el);
 
@@ -39,6 +43,83 @@ describe("una utilidad en el `className` de un componente", () => {
     expect(tarjeta.borderRadius).toBe("0px");
     expect(tarjeta.backgroundColor).toBe(estilo(screen.getByTestId("muestra")).backgroundColor);
     expect(estilo(screen.getByRole("textbox")).padding).toBe("32px");
+  });
+
+  it("también en las partes, y con el puntero encima", async () => {
+    render(
+      <>
+        {sinTransiciones}
+        <Dialog defaultOpen>
+          <DialogContent>
+            <DialogHeader>
+              <h2 className="ig-text-3xl">Título</h2>
+            </DialogHeader>
+            <Table>
+              <TableBody>
+                <TableRow>
+                  <TableCell className="ig-text-right ig-p-8">Celda</TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+            <Tabs variant="brand" defaultValue="una">
+              <TabsList aria-label="Pestañas">
+                <TabsTrigger value="una" className="ig-bg-muted ig-text-left">Una</TabsTrigger>
+              </TabsList>
+            </Tabs>
+            <Button appearance="outline" className="ig-bg-muted">Botón</Button>
+          </DialogContent>
+        </Dialog>
+        <p className="ig-bg-muted" data-testid="muestra">Muestra</p>
+      </>,
+    );
+    const fondo = estilo(screen.getByTestId("muestra")).backgroundColor;
+    expect(estilo(screen.getByRole("heading")).fontSize).toBe("30px");
+    const celda = estilo(screen.getByRole("cell"));
+    expect([celda.textAlign, celda.padding]).toEqual(["right", "32px"]);
+    const pestana = estilo(screen.getByRole("tab"));
+    expect([pestana.textAlign, pestana.backgroundColor]).toEqual(["left", fondo]);
+    const boton = screen.getByRole("button", { name: "Botón" });
+    await userEvent.hover(boton);
+    expect(boton.matches(":hover")).toBe(true);
+    expect(estilo(boton).backgroundColor).toBe(fondo);
+  });
+
+  it("no enseña lo que está cerrado", () => {
+    render(
+      <>
+        <Tabs defaultValue="una">
+          <TabsList aria-label="Pestañas">
+            <TabsTrigger value="una">Una</TabsTrigger>
+            <TabsTrigger value="dos">Dos</TabsTrigger>
+          </TabsList>
+          <TabsContent value="una" keepMounted className="ig-flex">Panel uno</TabsContent>
+          <TabsContent value="dos" keepMounted className="ig-flex">Panel dos</TabsContent>
+        </Tabs>
+        <Accordion type="multiple" defaultValue={["una"]}>
+          <AccordionItem value="una">
+            <AccordionHeader>Una</AccordionHeader>
+            <AccordionContent forceMount className="ig-flex">
+              Sección una
+              <Accordion type="single">
+                <AccordionItem value="dentro">
+                  <AccordionHeader>Dentro</AccordionHeader>
+                  <div>
+                    <AccordionContent forceMount className="ig-flex">Sección de dentro</AccordionContent>
+                  </div>
+                </AccordionItem>
+              </Accordion>
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
+        <Dialog>
+          <DialogContent aria-label="Diálogo" className="ig-flex">Diálogo</DialogContent>
+        </Dialog>
+      </>,
+    );
+    const display = (selector: string) => [...document.querySelectorAll(selector)].map((el) => estilo(el).display);
+    expect(display(".ig-tabs-content")).toEqual(["flex", "none"]);
+    expect(display(".ig-accordion-content")).toEqual(["flex", "none"]);
+    expect(display(".ig-dialog")).toEqual(["none"]);
   });
 
   it("no le quita el anillo del foco", async () => {

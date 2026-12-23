@@ -18,6 +18,29 @@ Hugo, templates server-side, otros frameworks).
 - El anillo de foco viene con la clase de cada parte que lo recibe, también sin `reset.css`.
 - Algunas clases de variant se construyen dinámicamente — se documentan los patrones (`ig-btn-{variant}`) en lugar de listar las 6 explícitamente.
 
+## Tu CSS encima
+
+Cada regla de los componentes pesa una sola clase. Una tuya, en una hoja que vaya detrás de
+`design.css`, le gana siempre: en cualquier parte y también con el puntero encima.
+
+```css
+.importe {
+  text-align: right; /* <TableCell className="importe"> */
+}
+
+.reservar {
+  background: #1d4ed8; /* <Button className="reservar">: tampoco cambia al pasar por encima */
+}
+```
+
+Pesan más, para que no los quites sin querer:
+
+- el anillo de foco: se cambia con `--ig-focus-ring-width`, `--ig-focus-ring-offset` y
+  `--ig-focus-ring`;
+- lo que está cerrado (un diálogo, una pestaña, una sección de acordeón): tu `display` vale
+  cuando se abre;
+- los modos que pide cada cual: colores forzados, más contraste e impresión.
+
 ## Componentes (32)
 
 ---
