@@ -573,35 +573,28 @@ Usa el contrato del `Input` para estados:
 
 | Categoría | Clases |
 |---|---|
-| Wrapper | `.ig-stepper` · `.ig-stepper-labeled` (con label debajo) |
-| Step | `.ig-step` · `.ig-step-active` · `.ig-step-complete` · `.ig-step-interactive` (hook de keyboard-nav: emitido por JS, sin regla CSS propia) |
-| Con etiqueta | `.ig-step-item` · `.ig-step-item-active` · `.ig-step-item-complete` · `.ig-step-label` |
-| Connector | `.ig-step-line` · `.ig-step-line-complete` |
+| Lista | `.ig-stepper` |
+| Paso | `.ig-step` · `.ig-step-active` (el actual) · `.ig-step-complete` (ya hecho: pinta también la línea hasta el siguiente) |
+| Partes del paso | `.ig-step-dot` (el círculo) · `.ig-step-label` · `.ig-step-button` (los envuelve cuando el paso se puede pulsar) |
 
-> **Modo interactive**: cuando el componente recibe `onActiveChange`,
-> cada `.ig-step` añade `.ig-step-interactive` y se vuelve focuseable
-> (`role="button"` + roving tabIndex). `.ig-step-interactive` es un **hook**:
-> el DS lo emite pero no lo estiliza — existe para que lo apuntes desde tu CSS. Soporta ArrowLeft/Right/Up/Down
-> + Home/End + Enter/Space. Sin `onActiveChange` el Stepper es
-> presentational (no focus, no keyboard).
+> Con una etiqueta en algún paso, todos van en el centro de su columna. Sin ninguna, los
+> círculos van de lado a lado.
 
 ```html
-<div class="ig-stepper ig-stepper-labeled" role="group" aria-label="Progreso">
-  <div class="ig-step-item ig-step-item-complete">
-    <div class="ig-step ig-step-complete">1</div>
-    <div class="ig-step-label">Carrito</div>
-  </div>
-  <span class="ig-step-line ig-step-line-complete" aria-hidden="true"></span>
-  <div class="ig-step-item ig-step-item-active">
-    <div class="ig-step ig-step-active" aria-current="step">2</div>
-    <div class="ig-step-label">Pago</div>
-  </div>
-  <span class="ig-step-line" aria-hidden="true"></span>
-  <div class="ig-step-item">
-    <div class="ig-step">3</div>
-    <div class="ig-step-label">Confirmación</div>
-  </div>
-</div>
+<ol class="ig-stepper" role="list" aria-label="Progreso">
+  <li class="ig-step ig-step-complete">
+    <span class="ig-step-dot" role="img" aria-label="Paso 1, completado">✓</span>
+    <span class="ig-step-label">Carrito</span>
+  </li>
+  <li class="ig-step ig-step-active">
+    <span class="ig-step-dot" role="img" aria-label="Paso 2" aria-current="step">2</span>
+    <span class="ig-step-label">Pago</span>
+  </li>
+  <li class="ig-step">
+    <span class="ig-step-dot" role="img" aria-label="Paso 3">3</span>
+    <span class="ig-step-label">Confirmación</span>
+  </li>
+</ol>
 ```
 
 ---
@@ -791,7 +784,7 @@ El DS expone strings user-facing (a11y labels y texto visible mínimo) con **def
 | `Pagination` (por página) | "Página N" | `getPageLabel` |
 | `Progress` | "Cargando" / "X por ciento completado" | `loadingLabel`, `formatLabel` |
 | `Stepper` (grupo) | "Progreso" | `aria-label` (HTML estándar) |
-| `Stepper` (por paso, modo interactivo) | "Paso N" / "Paso N: etiqueta", con ", completado" en los anteriores al activo | `getStepLabel` |
+| `Stepper` (por paso, antes de su etiqueta) | "Paso N" / "Paso N, completado" | `getStepLabel` |
 | `Toast` | "Cerrar" | `closeLabel` |
 | `ToastProvider` (en todos sus toasts) | "Cerrar" | `closeLabel` |
 | `Avatar` (status) | "en línea" / "sin conexión" / "ocupado" / "ausente" | `statusLabel` |

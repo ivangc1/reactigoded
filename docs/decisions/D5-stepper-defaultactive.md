@@ -1,8 +1,21 @@
 # D5 — Stepper `defaultActive` + modo uncontrolled
 
 **Fecha**: 2026-05-17
-**Estado**: ✅ **IMPLEMENTADO en beta.24** (gate review claudegate3)
+**Estado**: ✅ **IMPLEMENTADO en beta.24** (gate review claudegate3). En rc.5 (2026-12-23) cambia lo que es un
+paso; `active`, `defaultActive` y `onActiveChange` siguen igual.
 **Origen**: C.2 callback rename + patrón controlled/uncontrolled DS-wide
+
+## Desde rc.5: una lista de botones
+
+| Decisión | Por qué | Descartado |
+|---|---|---|
+| Cada paso que se puede pulsar es un `<button>`, y Tab va de uno a otro | Es una lista de botones, como `Pagination`. Un `<fieldset disabled>` los bloquea y el navegador hace el resto | Un solo paso en el orden de Tab y las flechas para los demás: eso es de las pestañas y los radios, y nada avisa de que aquí también. Una flecha cambiaba de paso, y con un padre que tarda el foco se quedaba atrás |
+| `<ol>` y `<li>`, también cuando solo informa | Se oye cuántos pasos son y en cuál se está | `role="group"`: no dice cuántos |
+| La etiqueta es el contenido de `Step`, y se ve siempre | Con una prop `label` que solo se pintaba con `labeled`, lo fácil era perderla sin aviso | Deducir `labeled` de las etiquetas en React: no ve las de un `Step` que va dentro de un componente tuyo. Lo mira el CSS |
+| `active` igual al número de pasos: todos completados | Es como termina un asistente | Una prop más. Dejarlo en el último: nunca salía completado |
+| `Step` lee su número y su estado de un contexto | Vale dentro de un componente tuyo, de un Fragment y desde un Server Component | `cloneElement`: solo llega al hijo directo |
+
+Las flechas y el foco que se nombran más abajo ya no existen.
 
 ## Contexto
 

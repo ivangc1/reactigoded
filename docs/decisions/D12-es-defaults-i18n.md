@@ -31,8 +31,8 @@ Si no, defaults ES permanentes. El cambio, si llega, es additive (los overrides 
 | Pagination | `"Anterior"` / `"Siguiente"` | `prevLabel`, `nextLabel` (con un icono, `prevAriaLabel` y `nextAriaLabel`) | ✅ OK |
 | Pagination (por página) | `"Página N"` | `getPageLabel` | ✅ OK |
 | Progress | `"Cargando"` / formato `"X por ciento completado"` | `loadingLabel`, `formatLabel` | ✅ OK |
-| Stepper (grupo) | `"Progreso"` | `aria-label` (HTML std, prop renombrada internamente a `ariaLabelOverride`) | ✅ OK |
-| Stepper (por paso, modo interactive) | `"Paso N"`, `"Paso N: etiqueta"`, con `", completado"` en los anteriores al activo | `getStepLabel` | ✅ OK (2026-12-21) |
+| Stepper (grupo) | `"Progreso"` | `aria-label` (HTML std) | ✅ OK |
+| Stepper (por paso, antes de su etiqueta) | `"Paso N"`, `"Paso N, completado"` | `getStepLabel` | ✅ OK (2026-12-23) |
 | Toast | `"Cerrar"` (botón close) | `closeLabel` | ✅ OK |
 | ToastProvider (en todos sus toasts) | `"Cerrar"` (botón close) | `closeLabel` | ✅ OK (2026-12-22) |
 | Avatar (status) | `"en línea"` / `"sin conexión"` / `"ocupado"` / `"ausente"` | `statusLabel` | ✅ OK |

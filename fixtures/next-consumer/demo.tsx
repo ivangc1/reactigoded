@@ -5,7 +5,7 @@ import {
   DialogFooter, DialogHeader, DialogTrigger, Divider, ErrorText, Helper, IconButton, Input, InputAddon, InputGroup,
   Label, Menu, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuTrigger, Navbar, NavbarActions,
   NavbarLink, NavbarLogo, NavbarNav, NativeSelect, Pagination, Progress, Radio, Rating, Sidebar, SidebarHeader,
-  SidebarItem, SidebarNav, SidebarSection, SidebarToggle, Skeleton, Slider, Spinner, Switch, Table,
+  SidebarItem, SidebarNav, SidebarSection, SidebarToggle, Skeleton, Slider, Spinner, Step, Stepper, Switch, Table,
   TableBody, TableCell, TableHead, TableHeaderCell, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Textarea,
   ThemeToggle, Timeline, TimelineItem, ToastProvider, Tooltip,
 } from "reactigoded";
@@ -34,6 +34,7 @@ export function Demo() {
           <BreadcrumbItem href="/b">Libros</BreadcrumbItem>
           <BreadcrumbItem current>Este</BreadcrumbItem>
         </Breadcrumb>
+        <Stepper active={1}><Step>Datos</Step><><Step>Pago</Step><Step>Fin</Step></></Stepper>
         <Accordion type="single" defaultValue="a">
           <AccordionItem value="a"><AccordionHeader>A</AccordionHeader><AccordionContent>contenido A</AccordionContent></AccordionItem>
           <AccordionItem value="b"><AccordionHeader>B</AccordionHeader><AccordionContent>contenido B</AccordionContent></AccordionItem>

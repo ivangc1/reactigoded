@@ -16,8 +16,7 @@
  *     override que pierde su `jsPlugins` y sus reglas no avisa de nada;
  *   • la semántica de las reglas: 3 nursery activadas a propósito, el port
  *     nativo de React Compiler (con un falso positivo conocido de
- *     preserve-manual-memoization: las 3 directivas de Stepper.tsx) y las
- *     opciones migradas de ESLint.
+ *     preserve-manual-memoization: pmm.tsx) y las opciones migradas de ESLint.
  * fixtures/lint-probes/ es un corpus de sondas positivas (cada una debe dar SU
  * diagnóstico en SU línea) y negativas (deben callar). Este script lo lintea
  * con la config del repo, normaliza la salida a una lista ordenada de
@@ -87,7 +86,6 @@ const FIXTURE = join(root, FIXTURE_REL);
 const CONFIG_REL = `${FIXTURE_REL}/oxlint-probes.json`;
 const ESPERADO = join(FIXTURE, "expected.json");
 const ESPERADO_REL = `${FIXTURE_REL}/expected.json`;
-const STEPPER_REL = "src/components/Stepper/Stepper.tsx";
 const SEED = process.argv.includes("--seed");
 const PMM = "react(preserve-manual-memoization)";
 const DIRECTIVA = "(directiva sin uso)";
@@ -279,7 +277,7 @@ function sobrantes(a, b) {
  * Empareja, en orden, los que sobran a cada lado con el mismo fichero y regla:
  * son sondas que solo cambiaron de línea (se editó la fixture por encima).
  * Así una sonda nueva no se ve como "todo lo de debajo cambió", y un simple
- * desplazamiento no dispara las pistas de abajo (p. ej. la de Stepper.tsx).
+ * desplazamiento no dispara las pistas de abajo.
  */
 function emparejar(sobranEsperados, sobranActuales) {
   const grupo = (x) => `${x.file}\u0000${x.rule}`;
@@ -383,18 +381,9 @@ for (const [scope, lista] of deJs) {
 }
 const pmmPerdidas = perdidos.filter((x) => x.rule === PMM);
 if (pmmPerdidas.length > 0) {
-  const stepper = join(root, STEPPER_REL);
-  const lineas = existsSync(stepper)
-    ? readFileSync(stepper, "utf8")
-        .split(/\r?\n/)
-        .flatMap((l, i) => (/oxlint-disable\S*\s+react-hooks\/preserve-manual-memoization/.test(l) ? [i + 1] : []))
-    : [];
   pistas.push(
     `Oxlint ya no reporta el falso positivo conocido de ${PMM} (${pmmPerdidas.map((x) => `${x.file}:${String(x.line)}`).join(", ")}).\n` +
-      `    Si es porque Oxlint lo ha corregido: QUITA las ${String(lineas.length)} directivas\n` +
-      `    \`oxlint-disable-next-line react-hooks/preserve-manual-memoization\` de ${STEPPER_REL}\n` +
-      `    (líneas ${lineas.join(", ") || "?"}; \`npm run lint\` ya las marca como directivas sin uso), actualiza la\n` +
-      `    cabecera de ${FIXTURE_REL}/pmm.tsx y vuelve a sembrar.`,
+      `    Si es porque Oxlint lo ha corregido: actualiza la cabecera de ${FIXTURE_REL}/pmm.tsx y vuelve a sembrar.`,
   );
 }
 const antes = esperado.seededWith ?? {};

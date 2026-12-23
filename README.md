@@ -335,7 +335,7 @@ tablas detalladas y ejemplos HTML por los 32 componentes](https://igoded.es/?pat
 | `Skeleton`              | `.ig-skeleton`            | `-avatar`, `-avatar-lg`, `-text`, `-rect`, `-circle`                                    |
 | `Slider`                | `.ig-slider`              | `-group`, `-value`                                                                      |
 | `Spinner`               | `.ig-spinner`             | variants color, sizes                                                                   |
-| `Stepper`               | `.ig-stepper`             | `-labeled`                                                                              |
+| `Stepper`               | `.ig-stepper`             | `.ig-step`, `-active`, `-complete`                                                      |
 | `Switch` / `ThemeToggle`| `.ig-switch`              | variants color, sizes                                                                   |
 | `Table`                 | `.ig-table`               | `-bordered`, `-auto`, `-row`, `-header-cell`, `-cell`, `-caption`                       |
 | `Tabs`                  | `.ig-tabs`                | variants color, `-list`, `-trigger`, `-content`, `-pills`, `-vertical`                  |

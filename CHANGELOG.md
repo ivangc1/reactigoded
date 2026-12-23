@@ -141,13 +141,23 @@ versionado [SemVer](https://semver.org/lang/es/).
   `ig-pagination-item-active` · `ig-breadcrumb-current` → `ig-breadcrumb-item-active` ·
   `ig-navbar-menu-btn` → `ig-navbar-menu-button` · `ig-dialog-no-backdrop` →
   `ig-dialog-backdrop-none` · `ig-toast-{top,bottom}-…` → `ig-toast-container-{top,bottom}-…` ·
-  `ig-input-{invalid,valid}` en un textarea o un select → `ig-textarea-…`, `ig-native-select-…` ·
-  `ig-step-{active,complete}` en el envoltorio con etiqueta → `ig-step-item-…`. `ig-avatar-md` e
-  `ig-dialog-md` desaparecen: la talla normal no lleva clase. `ig-textarea-auto`,
-  `ig-stepper-labeled` e `ig-breadcrumb-item-active` se suman a su clase base en vez de sustituirla.
+  `ig-input-{invalid,valid}` en un textarea o un select → `ig-textarea-…`, `ig-native-select-…`.
+  `ig-avatar-md` e `ig-dialog-md` desaparecen: la talla normal no lleva clase. `ig-textarea-auto` e
+  `ig-breadcrumb-item-active` se suman a su clase base en vez de sustituirla. Las de `Stepper`, más
+  abajo.
 - **`Divider`: `orientation="vertical"` en vez de `vertical`**, como en `Tabs`, y
   `variant="neutral"` en vez de `"default"`, como en `Alert` y `Toast`. En HTML, las clases se
   suman: `ig-divider ig-divider-vertical`, `ig-divider ig-divider-with-text`.
+- **`Stepper` es una lista, y cada paso que se puede pulsar, un `<button>`.** La etiqueta va dentro
+  del paso y se ve siempre: `<Step label="Datos" />` → `<Step>Datos</Step>`, y `labeled` desaparece.
+  A cada paso se llega con Tab y se elige con Intro, con Espacio o con un clic, también en la
+  etiqueta; un `<fieldset disabled>` los bloquea. Las flechas ya no hacen nada: cada pulsación
+  cambiaba de paso y nada avisaba de que existían. Con `active` igual al número de pasos salen todos
+  completados. `getStepLabel` ya no recibe `label`: la etiqueta se lee aparte. **Contrato
+  DOM/ARIA:** es un `<ol>` con sus `<li>`, y eso reciben los `ref`; también cuando solo informa se
+  oye qué pasos están completados. En HTML, `ig-step` es ahora el paso entero, con su
+  `ig-step-active` o `ig-step-complete`, e `ig-step-dot`, su círculo; el paso pinta su línea y
+  desaparecen `ig-step-item*`, `ig-step-line*`, `ig-stepper-labeled` e `ig-step-interactive`.
 
 ### Corregido
 
@@ -216,7 +226,7 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Tabs` podía empezar en una pestaña deshabilitada.** Sin `value` ni `defaultValue`, o con un
   `defaultValue` que no existe, se selecciona la primera que no lo esté; si lo están todas, la
   primera.
-- **`Rating`, `Tabs`, `Accordion` y `Stepper` se quedaban con atajos del navegador.** Con el foco en
+- **`Rating`, `Tabs` y `Accordion` se quedaban con atajos del navegador.** Con el foco en
   uno de ellos, Alt+← no volvía a la página anterior ni Ctrl+Fin iba al final. Ahora dejan pasar las
   flechas, Inicio y Fin que lleven Alt, Ctrl o Meta.
 - **Se ejecuta la limpieza que devuelve tu `ref` (React 19).** En `Checkbox`, `Switch`, `Input`,
@@ -373,8 +383,11 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Clases sueltas que no hacían lo que dicen.** `ig-transition-all` no duraba nada si no llevaba al
   lado otra con la duración: ahora 150 ms, como las de su familia. `ig-space-x-*` e `ig-divide-x-*`
   separan por el lado en el que empieza el texto, también con `dir="rtl"`.
-- **Con `dir="rtl"`, las flechas de `Tabs`, `Rating` y `Stepper` iban al revés**: la de la izquierda
+- **Con `dir="rtl"`, las flechas de `Tabs` y `Rating` iban al revés**: la de la izquierda
   volvía atrás aunque el siguiente estuviera a la izquierda. Ahora van hacia donde señalan.
+- **`Stepper` contaba como uno solo los pasos de un Fragment** y no daba su número a uno que fuera
+  dentro de un componente tuyo. En una pantalla de 320 px, además, se salía o pegaba las etiquetas
+  unas a otras.
 
 ### Eliminado
 

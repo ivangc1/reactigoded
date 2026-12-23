@@ -35,8 +35,8 @@ const colores = (pagina: Tema, trozo?: Tema) => {
       <Pagination totalPages={3} />
       <Progress aria-label="Subida" value={40} />
       <Stepper defaultActive={1}>
-        <Step label="Datos" />
-        <Step label="Pago" />
+        <Step>Datos</Step>
+        <Step>Pago</Step>
       </Stepper>
       <Tabs defaultValue="a">
         <TabsList aria-label="Vistas">

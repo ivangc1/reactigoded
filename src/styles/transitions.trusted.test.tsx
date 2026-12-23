@@ -78,7 +78,7 @@ describe("un componente dentro de algo que se oculta con `visibility`", () => {
       nombre: "Step",
       ui: (
         <Stepper onActiveChange={() => {}}>
-          <Step title="Uno" />
+          <Step>Uno</Step>
         </Stepper>
       ),
     },

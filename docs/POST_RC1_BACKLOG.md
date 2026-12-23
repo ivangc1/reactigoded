@@ -599,21 +599,3 @@ Esa máquina no tiene otro navegador ni un lector de pantalla.
 - **`ErrorText` lleva `role="alert"` y `aria-live="polite"`**, que se contradicen. En `Alert` y `Toast`
   se quitó el `aria-live`; aquí eso haría que cada error interrumpiera. *Acción*: elegir después de
   oírlo.
-
----
-
-## `Stepper`: dos teclas seguidas con un padre que tarda
-
-**De dónde sale**: el arreglo de las flechas de `Rating` en la `rc.5`. Ya pasaba en la `rc.4`.
-
-**Qué pasa**: en modo controlado, si el padre tarda en cambiar `active` (guarda en un servidor, o usa
-`startTransition`) y se pulsan dos teclas distintas antes de que responda, como flecha derecha y Fin,
-el paso activo acaba en el último y el foco se queda en el primero al que se movió. Y una tecla que
-lleva al paso que ya está activo no mueve el foco.
-
-**Por qué no se arregla ahora**: `Stepper` espera al valor nuevo para mover el foco, a propósito: si el
-padre rechaza el paso, el foco no debe irse a él. `Rating` mueve el foco con la tecla, como los radios
-nativos, pero un paso no es un radio. Hay que decidir cuál de los dos comportamientos es el suyo.
-
-*Acción*: decidirlo. Si se queda como está, basta con no olvidar el destino pendiente mientras el foco
-siga dentro del `Stepper`.

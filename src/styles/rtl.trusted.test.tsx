@@ -10,7 +10,6 @@ import { Input, InputAddon, InputGroup } from "@/components/Input";
 import { NativeSelect } from "@/components/NativeSelect";
 import { Progress } from "@/components/Progress";
 import { Rating } from "@/components/Rating";
-import { Step, Stepper } from "@/components/Stepper";
 import { Switch } from "@/components/Switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/Tabs";
 
@@ -67,11 +66,6 @@ it.each([
         </TabsList>
       </Tabs>
       <Rating aria-label="Nota" defaultValue={2} />
-      <Stepper defaultActive={0}>
-        <Step label="Datos" />
-        <Step label="Pago" />
-        <Step label="Fin" />
-      </Stepper>
     </div>,
   );
   const elegida = () => screen.getByRole("tab", { selected: true }).textContent;
@@ -84,8 +78,4 @@ it.each([
   await userEvent.tab();
   await userEvent.keyboard(siguiente);
   expect(screen.getByRole("radio", { checked: true })).toHaveAccessibleName(/3/);
-
-  await userEvent.tab();
-  await userEvent.keyboard(siguiente);
-  expect(document.querySelector("[aria-current=step]")).toHaveTextContent("2");
 });

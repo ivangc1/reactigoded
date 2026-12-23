@@ -38,9 +38,9 @@
  * en el contrato, no una excepción.
  *
  * Matiz medido: solo se exige derivar la expresión cuando cae DENTRO de un
- * token de clase. `` `.ig-step[data-step-index="${String(idx)}"]` `` no lo
- * está —el literal previo acaba en `="`— así que `ig-step` se deriva entero
- * y el valor del atributo no afecta a ningún nombre de clase.
+ * token de clase. `` `.ig-chip[data-n="${String(n)}"]` `` no lo está —el
+ * literal previo acaba en `="`— así que `ig-chip` se deriva entero y el valor
+ * del atributo no afecta a ningún nombre de clase.
  *
  * ─── Contrato de invocación ─────────────────────────────────────────────
  * • Invoker: `npm run test:emitted-classes`, encadenado en `verify:unit`.
@@ -203,10 +203,7 @@ if (ficherosEscaneados === 0 || clases.size === 0) {
 // ─── Comparación contra el freeze ───────────────────────────────────────
 
 const freeze = JSON.parse(readFileSync(join(root, "src/_audit/public-api-names.json"), "utf8"));
-const congeladas = new Set([
-  ...freeze.classes,
-  ...freeze.classHooks,
-]);
+const congeladas = new Set(freeze.classes);
 const congeladasProps = new Set(freeze.componentCustomProperties ?? []);
 
 const clasesFuera = [...clases.keys()].filter((n) => !congeladas.has(n) && !EXCLUSIONES.has(n)).sort();

@@ -15,6 +15,7 @@ export function A11y() {
       <span role="article" tabIndex={0}>a</span> {/* [V20] jsx-a11y(no-noninteractive-tabindex) — `article` no está en `roles` */}
       <div role="tabpanel" tabIndex={0}>panel</div> {/* [NEG V15n] no-noninteractive-tabindex: roles ["tabpanel"] */}
       <Propio onClick={() => undefined} /> {/* [NEG V19n] click-events-have-key-events: componente propio */}
+      <ol role="list"><li>uno</li></ol> {/* [NEG] no-redundant-roles: `list` en `ol` y `ul`, por Safari */}
     </div>
   );
 }

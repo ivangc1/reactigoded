@@ -1,5 +1,5 @@
 {
-  "_doc": "Los nombres públicos de reactigoded. `classes`: las clases de los componentes. `classHooks`: las que pone el JS sin regla en el CSS. `dataAttributes`: los atributos que sirven para dar estilo. `tokensTier2`: los tokens que se pueden cambiar. `componentCustomProperties`: las propiedades que el JS escribe y el CSS lee. `exports`: los exports, con los tipos aparte. Quitar o renombrar uno rompe a quien lo usa: versión MAYOR y entrada en el CHANGELOG; añadir uno es una menor. Lo comprueban, contra `dist/`, scripts/check-public-api-names.mjs, check-emitted-classes.mjs y check-public-api-exports.mjs. Fuera de la lista, y puede cambiar en una menor: las clases de `utilities.css` con sus estados, y cualquier otro token, clase o atributo.",
+  "_doc": "Los nombres públicos de reactigoded. `classes`: las clases de los componentes. `dataAttributes`: los atributos que sirven para dar estilo. `tokensTier2`: los tokens que se pueden cambiar. `componentCustomProperties`: las propiedades que el JS escribe y el CSS lee. `exports`: los exports, con los tipos aparte. Quitar o renombrar uno rompe a quien lo usa: versión MAYOR y entrada en el CHANGELOG; añadir uno es una menor. Lo comprueban, contra `dist/`, scripts/check-public-api-names.mjs, check-emitted-classes.mjs y check-public-api-exports.mjs. Fuera de la lista, y puede cambiar en una menor: las clases de `utilities.css` con sus estados, y cualquier otro token, clase o atributo.",
   "version": 1,
   "classes": [
     "ig-accordion",
@@ -263,15 +263,11 @@
     "ig-sr-only",
     "ig-step",
     "ig-step-active",
+    "ig-step-button",
     "ig-step-complete",
-    "ig-step-item",
-    "ig-step-item-active",
-    "ig-step-item-complete",
+    "ig-step-dot",
     "ig-step-label",
-    "ig-step-line",
-    "ig-step-line-complete",
     "ig-stepper",
-    "ig-stepper-labeled",
     "ig-switch",
     "ig-switch-brand",
     "ig-switch-danger",
@@ -348,9 +344,6 @@
     "ig-tooltip-secondary",
     "ig-tooltip-success",
     "ig-tooltip-warning"
-  ],
-  "classHooks": [
-    "ig-step-interactive"
   ],
   "dataAttributes": [
     "data-align",

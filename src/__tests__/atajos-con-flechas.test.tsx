@@ -6,7 +6,6 @@ import { describe, expect, it, vi } from "vitest";
 import { createEvent, fireEvent, render, screen } from "@testing-library/react";
 import { Accordion, AccordionHeader, AccordionItem } from "@/components/Accordion";
 import { Rating } from "@/components/Rating";
-import { Step, Stepper } from "@/components/Stepper";
 import { Tabs, TabsList, TabsTrigger } from "@/components/Tabs";
 
 const cambia = vi.fn();
@@ -43,17 +42,6 @@ const COMPONENTES = [
       </Accordion>
     ),
     primero: () => screen.getByRole("button", { name: "b" }),
-  },
-  {
-    nombre: "Stepper",
-    ui: (
-      <Stepper defaultActive={1} onActiveChange={cambia}>
-        <Step title="a" />
-        <Step title="b" />
-        <Step title="c" />
-      </Stepper>
-    ),
-    primero: () => document.querySelector<HTMLElement>('[data-step-index="1"]')!,
   },
 ];
 

@@ -41,7 +41,6 @@ const atributos = nombres(js, /(data-[a-z0-9-]+)/g);
 /** @type {string[]} */
 const faltan = [
   ...json.classes.filter((c) => !clases.has(c)).map((c) => `clase .${c}`),
-  ...json.classHooks.filter((c) => !js.includes(c)).map((c) => `clase .${c}, que pone el JS`),
   ...json.tokensTier2.filter((t) => !tokens.has(t)).map((t) => `token ${t}`),
   ...json.dataAttributes.filter((a) => !atributos.has(a)).map((a) => `atributo ${a}`),
   // Las escribe el JS y las lee el CSS: sin una de las dos mitades, el nombre ya no hace nada.
@@ -79,7 +78,7 @@ if (problemas.length > 0) {
 }
 
 console.log(
-  `✓ public-api-names: ${String(json.classes.length)} clases, ${String(json.classHooks.length)} que solo pone el JS, ` +
-    `${String(json.tokensTier2.length)} tokens, ${String(json.dataAttributes.length)} atributos y ` +
-    `${String(json.componentCustomProperties.length)} propiedades. Existen todos y no falta ninguna clase.`,
+  `✓ public-api-names: ${String(json.classes.length)} clases, ${String(json.tokensTier2.length)} tokens, ` +
+    `${String(json.dataAttributes.length)} atributos y ${String(json.componentCustomProperties.length)} propiedades. ` +
+    `Existen todos y no falta ninguna clase.`,
 );

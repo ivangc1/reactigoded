@@ -138,6 +138,7 @@ CÓMO USAR:
 .ig-sidebar-item,
 .ig-sidebar-toggle,
 .ig-rating-star,
+.ig-step-button,
 .ig-tabs-trigger,
 .ig-toast-close {
   margin: 0;
@@ -3113,123 +3114,139 @@ La línea es un borde, que se imprime y se ve con colores forzados sin ayuda.
 92. STEPPER / WIZARD
 ═══════════════════════════════════════════════════════════════════════════════
 
-QUÉ ES: Indicador visual de progreso en pasos (1 → 2 → 3 → ✓).
-Usado en formularios largos, onboarding, checkouts.
-
-POR QUÉ USARLO: Ayuda al usuario a saber dónde está en un proceso largo,
-cuánto falta y qué pasos ya completó.
-
-TRES ESTADOS POR PASO:
-- Pendiente: gris, inactivo (aún no llegó)
-- Activo: color accent, el paso actual
-- Completado: verde/success, ya terminado
+QUÉ ES: Por qué paso va un proceso (1 → 2 → 3 → ✓): un pedido, un alta, un
+formulario largo.
 
 ESTRUCTURA:
-<div class="ig-stepper">
-  <div class="ig-step ig-step-complete">1</div>
-  <div class="ig-step-line ig-step-line-complete"></div>
-  <div class="ig-step ig-step-active">2</div>
-  <div class="ig-step-line"></div>
-  <div class="ig-step">3</div>
-</div>
+<ol class="ig-stepper" role="list" aria-label="Progreso">
+  <li class="ig-step ig-step-complete">
+    <span class="ig-step-dot" role="img" aria-label="Paso 1, completado">✓</span>
+    <span class="ig-step-label">Datos</span>
+  </li>
+  <li class="ig-step ig-step-active">
+    <span class="ig-step-dot" role="img" aria-label="Paso 2" aria-current="step">2</span>
+    <span class="ig-step-label">Pago</span>
+  </li>
+</ol>
 
-CÓMO USAR:
-1. Contenedor con clase ig-stepper
-2. Cada paso con ig-step (número o icono dentro)
-3. Líneas entre pasos con ig-step-line
-4. Añadir ig-step-active al paso actual
-5. Añadir ig-step-complete a los pasos terminados
+ESTADOS DE UN PASO:
+- (sin modificador): pendiente
+- ig-step-active: el actual
+- ig-step-complete: ya hecho. También pinta la línea que va al siguiente
 
-CUÁNDO USAR:
-- Formularios de varios pasos
-- Procesos de checkout (carrito → datos → pago → confirmación)
-- Wizards de configuración
-- Onboarding de usuarios nuevos
+ETIQUETAS: sin ninguna, los círculos van de lado a lado. Con ellas, cada paso va en
+el centro de su columna.
+
+SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
+<button type="button" class="ig-step-button">.
 */
 
 .ig-stepper {
   display: flex;
-  align-items: center;
-  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .ig-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--ig-text-sm);
+  color: var(--ig-text-muted);
+}
+
+.ig-step:where(:last-child) {
+  flex: none;
+}
+
+.ig-step-active,
+.ig-step-complete {
+  color: var(--ig-text-body);
+}
+
+/* La línea hasta el paso siguiente. Va antes en el árbol para que el anillo de foco
+   del botón quede por encima. */
+.ig-step:where(:not(:last-child))::before {
+  content: '';
+  order: 1;
+  flex: 1;
+  min-width: var(--ig-space-2);
+  height: 2px;
+  background-color: var(--ig-stepper-line);
+}
+
+.ig-step-complete:where(:not(:last-child))::before {
+  background-color: var(--ig-stepper-line-complete);
+}
+
+.ig-step-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  /* Un círculo si solo está el número. */
+  border-radius: calc(var(--ig-stepper-dot-size) / 2);
+  cursor: pointer;
+}
+
+.ig-step-dot {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   width: var(--ig-stepper-dot-size);
   height: var(--ig-stepper-dot-size);
-  border-radius: var(--ig-rounded-full);
-  background-color: var(--ig-stepper-dot-bg);
-  color: var(--ig-text-muted);
-  font-size: var(--ig-text-sm);
   font-weight: var(--ig-fw-semibold);
-  /* El círculo de un paso pendiente: su relleno casi no se distingue del fondo. */
+  background-color: var(--ig-stepper-dot-bg);
+  border-radius: var(--ig-rounded-full);
+  /* El de un paso pendiente: su relleno casi no se distingue del fondo. */
   box-shadow: inset 0 0 0 2px var(--ig-stepper-line);
-  flex-shrink: 0;
   transition: var(--ig-transition-normal), visibility 0s;
 }
 
-.ig-step-active {
+:where(.ig-step-active) .ig-step-dot {
   background-color: var(--ig-stepper-dot-bg-active);
   color: var(--ig-text-on-secondary);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--ig-secondary) 20%, transparent);
 }
 
-.ig-step-complete {
+:where(.ig-step-complete) .ig-step-dot {
   background-color: var(--ig-stepper-dot-bg-complete);
   color: var(--ig-text-on-success);
   box-shadow: none;
 }
 
-.ig-step-line {
-  flex: 1;
-  height: 2px;
-  background-color: var(--ig-stepper-line);
-  min-width: 2rem;
-}
-
-.ig-step-line-complete {
-  background-color: var(--ig-stepper-line-complete);
-}
-
-/* Stepper con labels */
-.ig-stepper-labeled {
-  align-items: normal;
-  justify-content: space-between;
-}
-
-.ig-step-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--ig-space-2);
-  flex: 1;
-  position: relative;
-}
-
-.ig-step-item:where(:not(:last-child))::after {
-  content: '';
-  position: absolute;
-  top: 1rem;
-  inset-inline-start: calc(50% + 1rem);
-  inset-inline-end: calc(-50% + 1rem);
-  height: 2px;
-  background-color: var(--ig-stepper-line);
-}
-
-.ig-step-item-complete:where(:not(:last-child))::after {
-  background-color: var(--ig-stepper-line-complete);
-}
-
 .ig-step-label {
-  font-size: var(--ig-text-sm);
-  color: var(--ig-text-muted);
+  max-width: 100%;
+  padding-inline: var(--ig-space-1);
   text-align: center;
+  overflow-wrap: anywhere;
 }
 
-:where(.ig-step-item-active, .ig-step-item-complete) .ig-step-label {
-  color: var(--ig-text-body);
+/* Con etiquetas, cada paso en su columna y la línea de círculo a círculo. */
+:where(.ig-stepper:has(.ig-step-label)) .ig-step {
+  flex: 1;
+}
+
+:where(.ig-stepper:has(.ig-step-label)) .ig-step,
+:where(.ig-stepper:has(.ig-step-label)) .ig-step-button {
+  flex-direction: column;
+  gap: var(--ig-space-2);
+}
+
+:where(.ig-stepper:has(.ig-step-label)) .ig-step::before {
+  position: absolute;
+  top: calc(var(--ig-stepper-dot-size) / 2 - 1px);
+  inset-inline: calc(50% + var(--ig-stepper-dot-size) / 2) calc(var(--ig-stepper-dot-size) / 2 - 50%);
 }
 
 
@@ -4158,6 +4175,7 @@ POR QUÉ AQUÍ: vale para partes de muchos componentes y tiene que ganar a su co
 .ig-sidebar-item:where(:disabled),
 .ig-sidebar-toggle:where(:disabled),
 .ig-rating-star:where(:disabled),
+.ig-step-button:where(:disabled),
 .ig-toast-close:where(:disabled) {
   opacity: var(--ig-disabled-opacity);
   cursor: not-allowed;
@@ -4177,6 +4195,7 @@ POR QUÉ AQUÍ: vale para partes de muchos componentes y tiene que ganar a su co
 .ig-pagination-item:where(:disabled:not(.ig-pagination-item-active)),
 .ig-sidebar-toggle:where(:disabled),
 .ig-rating-star:where(:disabled:not(.ig-rating-star-filled)),
+.ig-step-button:where(:disabled:not(.ig-step-active *, .ig-step-complete *)),
 .ig-toast-close:where(:disabled) {
   border-color: var(--ig-text-disabled);
   color: var(--ig-text-disabled);
@@ -4233,7 +4252,7 @@ Con colores forzados no hay sombras: vale el contorno de `igoded-base.css`.
     .ig-sidebar-item,
     .ig-sidebar-toggle,
     .ig-rating-star,
-    .ig-step,
+    .ig-step-button,
     .ig-tabs-content,
     .ig-tabs-trigger,
     .ig-toast-close
@@ -4369,7 +4388,7 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
   /* Lo elegido o actual, con la pareja que el sistema usa para eso. Sin
      `forced-color-adjust`, la placa taparía el relleno justo detrás del texto. */
   .ig-pagination .ig-pagination-item-active,
-  .ig-step.ig-step-active,
+  .ig-step-active .ig-step-dot,
   .ig-chip-selected,
   .ig-tabs.ig-tabs-pills .ig-tabs-trigger-active:not([aria-disabled="true"]),
   .ig-menu-item-active,
@@ -4411,7 +4430,7 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
 
   /* Texto sobre un relleno: el relleno pasa a borde. */
   .ig-badge:not(.ig-badge-dot, [class*="ig-badge-outline"]),
-  .ig-step.ig-step-complete,
+  .ig-step-complete .ig-step-dot,
   .ig-timeline-dot:not(:empty),
   .ig-tooltip {
     background-color: Canvas;
@@ -4553,8 +4572,6 @@ en `igoded-utilities.css`.
   .ig-radio-mark,
   .ig-slider,
   .ig-step,
-  .ig-step-item,
-  .ig-step-line,
   .ig-switch-track,
   .ig-tabs-trigger-active,
   .ig-timeline {

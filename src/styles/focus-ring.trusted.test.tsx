@@ -126,8 +126,8 @@ it.each([
       <Card as="a" href="#ficha" interactive aria-label="Ficha">…</Card>
       <Card role="button" elevated interactive onClick={() => {}}>Tarjeta que es un botón</Card>
       <Stepper>
-        <Step />
-        <Step />
+        <Step>Datos</Step>
+        <Step>Pago</Step>
       </Stepper>
       {/* La tarjeta recorta lo que se sale de ella. */}
       <Card>
@@ -145,7 +145,7 @@ it.each([
   );
 
   const vistos: Record<string, string[]> = {};
-  for (let i = 0; i < 19; i++) {
+  for (let i = 0; i < 20; i++) {
     await userEvent.tab();
     const control = document.activeElement!;
     vistos[control.getAttribute("aria-label") ?? control.textContent] = defectos();
@@ -166,7 +166,8 @@ it.each([
     "Quitar filtro": [],
     Ficha: [],
     "Tarjeta que es un botón": [],
-    "Paso 1": [],
+    "1 Datos": [],
+    "2 Pago": [],
     "Tabla ancha": [],
     "Pestaña en una tarjeta": [],
     "Panel en una tarjeta": [],

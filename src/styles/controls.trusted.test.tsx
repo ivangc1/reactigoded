@@ -77,7 +77,7 @@ it.each(CASOS)("tema %s, fondo %s: se ven los bordes, las pistas y las líneas",
       <Progress aria-label="Carga" value={50} />
       <Sidebar><SidebarToggle /></Sidebar>
       <Stepper><Step /><Step /></Stepper>
-      <Stepper labeled><Step label="Datos" /><Step label="Pago" /></Stepper>
+      <Stepper><Step>Datos</Step><Step>Pago</Step></Stepper>
       <Timeline><TimelineItem title="Alta" /></Timeline>
     </div>,
   );
@@ -86,10 +86,10 @@ it.each(CASOS)("tema %s, fondo %s: se ven los bordes, las pistas y las líneas",
   expect(mide(campos, "border-top-color", undefined, 5)).toBe(6);
   expect(mide(otros, "border-top-color", undefined, 5)).toBe(5);
   expect(mide(".ig-pagination-item:enabled", "border-top-color", undefined, 5)).toBeGreaterThan(2);
-  expect(mide(".ig-switch-track, .ig-slider, .ig-step-line", "background-color")).toBe(3);
-  expect(mide(".ig-step-item:not(:last-child)", "background-color", "::after")).toBe(1);
+  expect(mide(".ig-switch-track, .ig-slider", "background-color")).toBe(2);
+  expect(mide(".ig-step:not(:last-child)", "background-color", "::before")).toBe(2);
   expect(mide(".ig-timeline", "background-color", "::before")).toBe(1);
-  expect(mide(".ig-step:not(.ig-step-active)", "box-shadow")).toBe(2);
+  expect(mide(".ig-step:not(.ig-step-active) .ig-step-dot", "box-shadow")).toBe(2);
   expect(mide(".ig-progress", "outline-color")).toBe(1);
 });
 

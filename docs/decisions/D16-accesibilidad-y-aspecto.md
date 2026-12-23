@@ -16,7 +16,7 @@ están, ni una auditoría las cuente como descuido.
 | Un `Dialog` controlado solo se cierra si el padre cambia `open`, también con Escape | Permite preguntar antes de cerrar. Antes la página y React acababan diciendo cosas distintas | Dejar que cierre el navegador y avisar después |
 | Con `ThemeToggle` y `useTheme` a la vez manda el último cambio, y `ThemeToggle` lo guarda | Es lo que ve el usuario. El tema guardado solo decide al arrancar la página | Que el guardado gane siempre: el interruptor dice una cosa y la página otra. Que guarde `useTheme`: escribiría en `localStorage` sin que nadie lo pida |
 | Los toasts de `ToastProvider` se anuncian desde su contenedor, que lleva `aria-live` y ningún rol | Un lector de pantalla solo anuncia bien lo que cambia en una región que ya conocía (técnica ARIA22 del W3C) | `role="status"` en el contenedor: se cuela en los `getByRole("status")` de la app |
-| En `Rating` el foco se mueve con la tecla; en `Stepper`, cuando el padre acepta el paso | `Rating` es un grupo de radios y hace lo que los nativos. Un paso puede estar bloqueado | Una sola regla para los dos. Lo que falta en `Stepper`, en el backlog |
+| En `Rating` las flechas mueven el foco y eligen; en `Stepper` cada paso es un botón y se llega con Tab ([D5](D5-stepper-defaultactive.md)) | `Rating` es un grupo de radios y hace lo que los nativos. `Stepper` es una lista de botones, como `Pagination` | Flechas en los dos: nada dice que un botón las tenga, y cada una cambiaba de paso |
 
 ## Aspecto
 
@@ -48,4 +48,3 @@ están, ni una auditoría las cuente como descuido.
 
 - Safari publica `closedby` → sobra cancelar `cancel` en `DialogContent`.
 - Alguien oye los toasts con un lector de pantalla y no se anuncian una sola vez → la fila de `ToastProvider`.
-- Se decide qué hace `Stepper` con un padre que tarda → la fila de `Rating` y `Stepper`.
