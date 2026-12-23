@@ -10,15 +10,15 @@ import { Textarea } from "@/components/Textarea";
 import { Input } from "./Input";
 
 it.each([
-  ["invalid", "error"],
-  ["valid", "success"],
-] as const)("con el foco, un campo %s conserva el color de su borde", async (state, clase) => {
+  "invalid",
+  "valid",
+] as const)("con el foco, un campo %s conserva el color de su borde", async (state) => {
   render(
     <>
       {/* Se mira el estado final, no el camino. */}
       <style>{"* { transition: none !important }"}</style>
       <Input state={state} aria-label="Input" />
-      <input className={`ig-input ${clase}`} aria-label="Solo clases" />
+      <input className={`ig-input ig-input-${state}`} aria-label="Solo clases" />
       <Textarea state={state} aria-label="Textarea" />
       <NativeSelect state={state} aria-label="NativeSelect" />
     </>,

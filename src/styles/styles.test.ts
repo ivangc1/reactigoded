@@ -34,6 +34,12 @@ const resetCss = readFileSync(
 
 const sinComentarios = (css: string): string => css.replace(/\/\*[\s\S]*?\*\//g, "");
 
+/** Los selectores de cada regla, sin las de `@`. */
+const selectores = (css: string): string[] =>
+  [...sinComentarios(css).matchAll(/([^{}]+)\{/g)]
+    .map(([, selector = ""]) => selector.trim())
+    .filter((selector) => !selector.startsWith("@"));
+
 /** Todas las hojas seguidas, sin comentarios. */
 const hojas = readdirSync(__dirname)
   .filter((nombre) => nombre.endsWith(".css"))
@@ -44,6 +50,16 @@ describe("igoded-design.css — meta-importer", () => {
   it("trae tokens, base, components y utilities, en ese orden", () => {
     const importadas = [...sinComentarios(designCss).matchAll(/@import "\.\/igoded-([\w-]+)\.css";/g)];
     expect(importadas.map(([, hoja]) => hoja)).toEqual(["tokens", "base", "components", "utilities"]);
+  });
+});
+
+describe("clases", () => {
+  it("todas empiezan por `ig-`: `.active` o `.error` son de quien usa el DS", () => {
+    const clases = selectores(baseCss + componentsCss + utilitiesCss + resetCss).flatMap(
+      (selector) => selector.match(/\.(?:[\w-]|\\.)+/g) ?? [],
+    );
+    expect(clases.length).toBeGreaterThan(3000);
+    expect(clases.filter((clase) => !clase.startsWith(".ig-"))).toEqual([]);
   });
 });
 
@@ -61,11 +77,9 @@ describe("igoded-utilities.css", () => {
 
 describe("igoded-reset.css", () => {
   it("no le gana a ninguna clase: sus estados van dentro de `:where()`", () => {
-    const selectores = [...sinComentarios(resetCss).matchAll(/([^{}]+)\{/g)]
-      .map(([, selector = ""]) => selector.trim())
-      .filter((selector) => !selector.startsWith("@"));
-    expect(selectores.length).toBeGreaterThan(30);
-    const suman = selectores.filter((selector) =>
+    const deReset = selectores(resetCss);
+    expect(deReset.length).toBeGreaterThan(30);
+    const suman = deReset.filter((selector) =>
       /[.#[]|(?<!:):(?!:)/.test(selector.replace(/:where\([^()]*\)/g, "")),
     );
     expect(suman).toEqual([]);

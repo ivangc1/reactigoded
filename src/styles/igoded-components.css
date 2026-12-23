@@ -149,7 +149,6 @@ CÓMO USAR:
 .ig-menu-item:disabled,
 .ig-navbar-menu-btn:disabled,
 .ig-pagination-item:disabled,
-.ig-pagination-item.disabled,
 .ig-sidebar-item:disabled,
 .ig-sidebar-toggle:disabled,
 .ig-star:disabled,
@@ -163,14 +162,13 @@ CÓMO USAR:
 .ig-btn-outline:where(:not(.ig-btn-loading)):disabled,
 .ig-chip:where(:not(
   .ig-chip-brand, .ig-chip-secondary, .ig-chip-success, .ig-chip-warning, .ig-chip-danger, .ig-chip-info,
-  .ig-chip-selected, .selected
+  .ig-chip-selected
 )):disabled,
 .ig-chip-close:disabled,
 .ig-dialog-close:disabled,
 .ig-pagination-item:where(:not(.ig-pagination-active)):disabled,
-.ig-pagination-item:where(:not(.ig-pagination-active)).disabled,
 .ig-sidebar-toggle:disabled,
-.ig-star:where(:not(.ig-star-filled, .filled)):disabled,
+.ig-star:where(:not(.ig-star-filled)):disabled,
 .ig-toast-close:disabled {
   border-color: var(--ig-text-disabled);
   color: var(--ig-text-disabled);
@@ -523,26 +521,22 @@ CÓMO USAR:
 }
 
 /* Estados de validación */
-.ig-input-invalid,
-.ig-input.error {
+.ig-input-invalid {
   border-color: var(--ig-input-border-invalid);
 }
 
-.ig-input-invalid:focus,
-.ig-input.error:focus {
+.ig-input-invalid:focus {
   border-color: var(--ig-input-border-invalid);
   box-shadow:
     0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
     0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-danger);
 }
 
-.ig-input-valid,
-.ig-input.success {
+.ig-input-valid {
   border-color: var(--ig-input-border-valid);
 }
 
-.ig-input-valid:focus,
-.ig-input.success:focus {
+.ig-input-valid:focus {
   border-color: var(--ig-input-border-valid);
   box-shadow:
     0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
@@ -2354,8 +2348,7 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
   color: var(--ig-text-heading);
 }
 
-.ig-tabs-trigger-active,
-.ig-tabs-trigger.active {
+.ig-tabs-trigger-active {
   color: var(--ig-tab-text-active);
   background: var(--ig-tab-bg-active);
   border-bottom-color: var(--ig-tab-border-active);
@@ -2379,33 +2372,27 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
 }
 
 /* Variantes de color */
-.ig-tabs-brand .ig-tabs-trigger-active,
-.ig-tabs-brand .ig-tabs-trigger.active {
+.ig-tabs-brand .ig-tabs-trigger-active {
   color: var(--ig-brand);
   border-bottom-color: var(--ig-brand);
 }
-.ig-tabs-secondary .ig-tabs-trigger-active,
-.ig-tabs-secondary .ig-tabs-trigger.active {
+.ig-tabs-secondary .ig-tabs-trigger-active {
   color: var(--ig-secondary);
   border-bottom-color: var(--ig-secondary);
 }
-.ig-tabs-success .ig-tabs-trigger-active,
-.ig-tabs-success .ig-tabs-trigger.active {
+.ig-tabs-success .ig-tabs-trigger-active {
   color: var(--ig-success);
   border-bottom-color: var(--ig-success);
 }
-.ig-tabs-warning .ig-tabs-trigger-active,
-.ig-tabs-warning .ig-tabs-trigger.active {
+.ig-tabs-warning .ig-tabs-trigger-active {
   color: var(--ig-warning);
   border-bottom-color: var(--ig-warning);
 }
-.ig-tabs-danger .ig-tabs-trigger-active,
-.ig-tabs-danger .ig-tabs-trigger.active {
+.ig-tabs-danger .ig-tabs-trigger-active {
   color: var(--ig-danger);
   border-bottom-color: var(--ig-danger);
 }
-.ig-tabs-info .ig-tabs-trigger-active,
-.ig-tabs-info .ig-tabs-trigger.active {
+.ig-tabs-info .ig-tabs-trigger-active {
   color: var(--ig-info);
   border-bottom-color: var(--ig-info);
 }
@@ -2419,8 +2406,7 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
   display: none;
 }
 
-.ig-tabs-content-active,
-.ig-tabs-content.active {
+.ig-tabs-content-active {
   display: block;
   animation: var(--ig-anim-fade-in);
 }
@@ -2440,40 +2426,33 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
   border-radius: var(--ig-rounded-md);
 }
 
-.ig-tabs-pills .ig-tabs-trigger-active,
-.ig-tabs-pills .ig-tabs-trigger.active {
+.ig-tabs-pills .ig-tabs-trigger-active {
   background-color: var(--ig-bg-surface);
   box-shadow: var(--ig-shadow-sm);
 }
 
 /* Pills con color */
-.ig-tabs-pills.ig-tabs-brand .ig-tabs-trigger-active,
-.ig-tabs-pills.ig-tabs-brand .ig-tabs-trigger.active {
+.ig-tabs-pills.ig-tabs-brand .ig-tabs-trigger-active {
   background-color: var(--ig-brand);
   color: var(--ig-text-on-brand);
 }
-.ig-tabs-pills.ig-tabs-secondary .ig-tabs-trigger-active,
-.ig-tabs-pills.ig-tabs-secondary .ig-tabs-trigger.active {
+.ig-tabs-pills.ig-tabs-secondary .ig-tabs-trigger-active {
   background-color: var(--ig-secondary);
   color: var(--ig-text-on-secondary);
 }
-.ig-tabs-pills.ig-tabs-success .ig-tabs-trigger-active,
-.ig-tabs-pills.ig-tabs-success .ig-tabs-trigger.active {
+.ig-tabs-pills.ig-tabs-success .ig-tabs-trigger-active {
   background-color: var(--ig-success);
   color: var(--ig-text-on-success);
 }
-.ig-tabs-pills.ig-tabs-warning .ig-tabs-trigger-active,
-.ig-tabs-pills.ig-tabs-warning .ig-tabs-trigger.active {
+.ig-tabs-pills.ig-tabs-warning .ig-tabs-trigger-active {
   background-color: var(--ig-warning);
   color: var(--ig-text-on-warning);
 }
-.ig-tabs-pills.ig-tabs-danger .ig-tabs-trigger-active,
-.ig-tabs-pills.ig-tabs-danger .ig-tabs-trigger.active {
+.ig-tabs-pills.ig-tabs-danger .ig-tabs-trigger-active {
   background-color: var(--ig-danger);
   color: var(--ig-text-on-danger);
 }
-.ig-tabs-pills.ig-tabs-info .ig-tabs-trigger-active,
-.ig-tabs-pills.ig-tabs-info .ig-tabs-trigger.active {
+.ig-tabs-pills.ig-tabs-info .ig-tabs-trigger-active {
   background-color: var(--ig-info);
   color: var(--ig-text-on-info);
 }
@@ -2499,39 +2478,32 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
   text-align: left;
 }
 
-.ig-tabs-vertical .ig-tabs-trigger-active,
-.ig-tabs-vertical .ig-tabs-trigger.active {
+.ig-tabs-vertical .ig-tabs-trigger-active {
   border-right-color: var(--ig-tab-border-active);
 }
 
 /* Vertical con color */
-.ig-tabs-vertical.ig-tabs-brand .ig-tabs-trigger-active,
-.ig-tabs-vertical.ig-tabs-brand .ig-tabs-trigger.active {
+.ig-tabs-vertical.ig-tabs-brand .ig-tabs-trigger-active {
   color: var(--ig-brand);
   border-right-color: var(--ig-brand);
 }
-.ig-tabs-vertical.ig-tabs-secondary .ig-tabs-trigger-active,
-.ig-tabs-vertical.ig-tabs-secondary .ig-tabs-trigger.active {
+.ig-tabs-vertical.ig-tabs-secondary .ig-tabs-trigger-active {
   color: var(--ig-secondary);
   border-right-color: var(--ig-secondary);
 }
-.ig-tabs-vertical.ig-tabs-success .ig-tabs-trigger-active,
-.ig-tabs-vertical.ig-tabs-success .ig-tabs-trigger.active {
+.ig-tabs-vertical.ig-tabs-success .ig-tabs-trigger-active {
   color: var(--ig-success);
   border-right-color: var(--ig-success);
 }
-.ig-tabs-vertical.ig-tabs-warning .ig-tabs-trigger-active,
-.ig-tabs-vertical.ig-tabs-warning .ig-tabs-trigger.active {
+.ig-tabs-vertical.ig-tabs-warning .ig-tabs-trigger-active {
   color: var(--ig-warning);
   border-right-color: var(--ig-warning);
 }
-.ig-tabs-vertical.ig-tabs-danger .ig-tabs-trigger-active,
-.ig-tabs-vertical.ig-tabs-danger .ig-tabs-trigger.active {
+.ig-tabs-vertical.ig-tabs-danger .ig-tabs-trigger-active {
   color: var(--ig-danger);
   border-right-color: var(--ig-danger);
 }
-.ig-tabs-vertical.ig-tabs-info .ig-tabs-trigger-active,
-.ig-tabs-vertical.ig-tabs-info .ig-tabs-trigger.active {
+.ig-tabs-vertical.ig-tabs-info .ig-tabs-trigger-active {
   color: var(--ig-info);
   border-right-color: var(--ig-info);
 }
@@ -2778,8 +2750,7 @@ CUÁNDO USAR:
 }
 
 /* Estado activo (item seleccionado) */
-.ig-menu-item-active,
-.ig-menu-item.active {
+.ig-menu-item-active {
   background-color: color-mix(in srgb, var(--ig-secondary) 15%, transparent);
   color: var(--ig-secondary);
 }
@@ -2823,8 +2794,7 @@ CUÁNDO USAR:
   text-shadow: none;
 }
 
-.ig-menu-item-active[aria-disabled="true"]:where(a:hover),
-.ig-menu-item.active[aria-disabled="true"]:where(a:hover) {
+.ig-menu-item-active[aria-disabled="true"]:where(a:hover) {
   color: var(--ig-secondary);
 }
 
@@ -3539,16 +3509,12 @@ CUÁNDO USAR:
   content: "\2606"; /* ☆ U+2606 WHITE STAR (empty default) */
 }
 
-/* Filled — color cardinal `rutilus` + glifo ★ U+2605 BLACK STAR.
- * Cubre ambos caminos: CSS-only (`.ig-star.filled`) y JSX
- * (`.ig-star-filled` del button). */
-.ig-star-filled,
-.ig-star.filled {
+/* Rellena: el color de `warning` y ★ (U+2605). */
+.ig-star-filled {
   color: var(--ig-rating-filled);
 }
 
-.ig-star-filled::before,
-.ig-star.filled::before {
+.ig-star-filled::before {
   content: "\2605"; /* ★ U+2605 BLACK STAR (filled) */
 }
 
@@ -3779,7 +3745,7 @@ CUÁNDO USAR:
   cursor: pointer;
 }
 
-.ig-chip-selectable:where(:not(.ig-chip-selected, .selected)):hover {
+.ig-chip-selectable:where(:not(.ig-chip-selected)):hover {
   background-color: var(--ig-bg-muted);
 }
 
@@ -3822,62 +3788,53 @@ CUÁNDO USAR:
 
 /* Seleccionado: el color de la variante, sólido (sin variante, violeta).
    Va después de las variantes: con la misma especificidad, gana lo último. */
-.ig-chip-selected,
-.ig-chip.selected {
+.ig-chip-selected {
   background-color: var(--ig-secondary);
   border-color: var(--ig-secondary);
   color: var(--ig-text-on-secondary);
 }
 
-.ig-chip-brand:where(.ig-chip-selected),
-.ig-chip-brand.selected {
+.ig-chip-brand:where(.ig-chip-selected) {
   background-color: var(--ig-brand);
   border-color: var(--ig-brand);
   color: var(--ig-text-on-brand);
 }
 
-.ig-chip-success:where(.ig-chip-selected),
-.ig-chip-success.selected {
+.ig-chip-success:where(.ig-chip-selected) {
   background-color: var(--ig-success);
   border-color: var(--ig-success);
   color: var(--ig-text-on-success);
 }
 
-.ig-chip-warning:where(.ig-chip-selected),
-.ig-chip-warning.selected {
+.ig-chip-warning:where(.ig-chip-selected) {
   background-color: var(--ig-warning);
   border-color: var(--ig-warning);
   color: var(--ig-text-on-warning);
 }
 
-.ig-chip-danger:where(.ig-chip-selected),
-.ig-chip-danger.selected {
+.ig-chip-danger:where(.ig-chip-selected) {
   background-color: var(--ig-danger);
   border-color: var(--ig-danger);
   color: var(--ig-text-on-danger);
 }
 
-.ig-chip-info:where(.ig-chip-selected),
-.ig-chip-info.selected {
+.ig-chip-info:where(.ig-chip-selected) {
   background-color: var(--ig-info);
   border-color: var(--ig-info);
   color: var(--ig-text-on-info);
 }
 
-.ig-chip-selectable:where(.ig-chip-selected, .selected):hover {
+.ig-chip-selectable:where(.ig-chip-selected):hover {
   filter: brightness(1.1);
 }
 
-.ig-chip-selected .ig-chip-close,
-.ig-chip.selected .ig-chip-close {
+.ig-chip-selected .ig-chip-close {
   color: inherit;
   opacity: 0.8;
 }
 
 .ig-chip-selected .ig-chip-close:hover,
-.ig-chip.selected .ig-chip-close:hover,
-.ig-chip-selected .ig-chip-close:focus-visible,
-.ig-chip.selected .ig-chip-close:focus-visible {
+.ig-chip-selected .ig-chip-close:focus-visible {
   opacity: 1;
   background-color: var(--ig-black-alpha-10);
 }
@@ -4004,8 +3961,7 @@ CUÁNDO USAR:
   background-color: var(--ig-sidebar-item-hover);
 }
 
-.ig-sidebar-item-active,
-.ig-sidebar-item.active {
+.ig-sidebar-item-active {
   background-color: color-mix(in srgb, var(--ig-secondary) 15%, transparent);
   color: var(--ig-secondary);
 }
@@ -4189,8 +4145,7 @@ CUÁNDO USAR:
   color: var(--ig-text-heading);
 }
 
-.ig-navbar-link-active,
-.ig-navbar-link.active {
+.ig-navbar-link-active {
   background-color: color-mix(in srgb, var(--ig-secondary) 15%, transparent);
   color: var(--ig-secondary);
 }
@@ -4516,17 +4471,12 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
   .ig-pagination .ig-pagination-active,
   .ig-step.ig-step-active,
   .ig-chip-selected,
-  .ig-chip.selected,
   .ig-tabs.ig-tabs-pills .ig-tabs-trigger-active,
-  .ig-tabs.ig-tabs-pills .ig-tabs-trigger.active,
   .ig-menu-item-active,
-  .ig-menu-item.active,
   .ig-menu-item:hover:not(:disabled, [aria-disabled="true"]),
   .ig-sidebar-item-active,
-  .ig-sidebar-item.active,
   .ig-sidebar-item:hover,
   .ig-navbar-link-active,
-  .ig-navbar-link.active,
   .ig-navbar-link:hover {
     forced-color-adjust: none;
     background-color: Highlight;
@@ -4540,15 +4490,13 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
   }
 
   /* Elegido y deshabilitado: el gris pasa a ser el relleno. */
-  .ig-menu-item-active[aria-disabled="true"],
-  .ig-menu-item.active[aria-disabled="true"] {
+  .ig-menu-item-active[aria-disabled="true"] {
     background-color: GrayText;
     color: Canvas;
   }
 
   /* El foco de la ×, sobre ese mismo relleno. */
-  .ig-chip-selected .ig-chip-close:focus-visible,
-  .ig-chip.selected .ig-chip-close:focus-visible {
+  .ig-chip-selected .ig-chip-close:focus-visible {
     outline: 3px solid HighlightText;
     outline-offset: 1px;
   }
@@ -4557,8 +4505,7 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
     border-color: Canvas;
   }
 
-  .ig-tabs .ig-tabs-trigger-active,
-  .ig-tabs .ig-tabs-trigger.active {
+  .ig-tabs .ig-tabs-trigger-active {
     border-color: Highlight;
   }
 
@@ -4600,11 +4547,10 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
     opacity: 1;
   }
 
-  .ig-chip:where(:not(.ig-chip-selected, .selected)):disabled,
+  .ig-chip:where(:not(.ig-chip-selected)):disabled,
   .ig-input:disabled,
   .ig-native-select:disabled,
   .ig-pagination-item:disabled,
-  .ig-pagination-item.disabled,
   .ig-sidebar-toggle:disabled,
   .ig-textarea:disabled,
   .ig-checkbox input[type="checkbox"]:disabled:not(:checked, :indeterminate) + .ig-checkbox-mark,

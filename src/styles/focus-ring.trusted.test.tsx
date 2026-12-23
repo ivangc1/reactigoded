@@ -181,14 +181,6 @@ it.each([
 it.each([
   ["una tarjeta que es un botón", <Card key="t" role="button" interactive onClick={() => {}} style={{ boxShadow: "0 1px 4px #0003" }}>Ficha</Card>],
   ["un botón", <Button key="b" style={{ boxShadow: "0 1px 4px #0003" }}>Guardar</Button>],
-  [
-    "la píldora activa en HTML, con `.active`",
-    <div key="p" className="ig-tabs ig-tabs-pills">
-      <div className="ig-tabs-list">
-        <button className="ig-tabs-trigger active">Una</button>
-      </div>
-    </div>,
-  ],
 ])("una sombra propia no borra el foco: %s", async (_caso, ui) => {
   render(
     <>
@@ -197,7 +189,7 @@ it.each([
     </>,
   );
   await userEvent.tab();
-  expect(getComputedStyle(document.activeElement!).boxShadow).toMatch(/0px 1px 4px|0px 1px 2px/);
+  expect(getComputedStyle(document.activeElement!).boxShadow).toContain("0px 1px 4px");
   expect(defectos({ sombraPropia: true })).toEqual([]);
 });
 

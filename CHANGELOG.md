@@ -336,6 +336,10 @@ versionado [SemVer](https://semver.org/lang/es/).
   (`--ig-vitreus-alpha-20`), que son `color-mix(in srgb, var(--ig-brand) 20%, transparent)`, y
   `--ig-gradient-vitreus-axis` y los otros dos de dos colores, que son clases
   (`ig-gradient-brand-secondary`).
+- Los nombres de estado sin `ig-` que el CSS aceptaba además de los suyos: `.active`, `.selected`,
+  `.filled`, `.error`, `.success` y `.disabled`. No estaban en la documentación, y chocaban con las
+  clases de la aplicación. En HTML a mano usa `ig-tabs-trigger-active`, `ig-chip-selected`,
+  `ig-input-invalid`…
 
 ### Interno
 
