@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { createRef, useState } from "react";
+import { createRef, useState, type MouseEvent } from "react";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
@@ -51,6 +51,8 @@ describe("Accordion", () => {
     expect(boton).toHaveAttribute("aria-expanded", "true");
     const panel = screen.getByRole("region", { name: "Alpha" });
     expect(boton).toHaveAttribute("aria-controls", panel.id);
+    // Cerrado no hay panel al que apuntar.
+    expect(screen.getByRole("button", { name: "Beta" })).not.toHaveAttribute("aria-controls");
     expect(panel).toHaveAttribute("aria-labelledby", boton.id);
   });
 
@@ -207,23 +209,16 @@ describe("Accordion", () => {
     expect(pb).not.toBeVisible();
   });
 
-  it("hideIcon oculta el icono y onOpenChange dispara con el siguiente estado", async () => {
-    const user = userEvent.setup();
-    const onOpenChange = vi.fn();
+  it("hideIcon oculta el icono", () => {
     render(
       <Accordion>
         <AccordionItem value="a">
-          <AccordionTrigger hideIcon onOpenChange={onOpenChange}>
-            Alpha
-          </AccordionTrigger>
-          <AccordionContent>Contenido A</AccordionContent>
+          <AccordionTrigger hideIcon>Alpha</AccordionTrigger>
         </AccordionItem>
       </Accordion>,
     );
     const boton = screen.getByRole("button", { name: "Alpha" });
     expect(boton.querySelector(".ig-accordion-icon")).toBeNull();
-    await user.click(boton);
-    expect(onOpenChange).toHaveBeenCalledWith(true);
   });
 
   it("AccordionItem-open class se aplica al item abierto", () => {
@@ -236,68 +231,43 @@ describe("Accordion", () => {
   });
 });
 
-describe("AccordionTrigger: onOpenChange", () => {
+describe("AccordionTrigger: onClick", () => {
   const boton = (name: string) => screen.getByRole("button", { name });
 
-  function conAvisos(
-    props: AccordionProps,
-    onOpenChange: (item: string, open: boolean) => void,
-  ) {
-    return (
-      <Accordion {...props}>
-        {["A", "B"].map((v) => (
-          <AccordionItem key={v} value={v}>
-            <AccordionTrigger
-              onOpenChange={(open) => {
-                onOpenChange(v, open);
-              }}
-            >
-              {v}
-            </AccordionTrigger>
-            <AccordionContent>{`Contenido ${v}`}</AccordionContent>
-          </AccordionItem>
-        ))}
-      </Accordion>
-    );
-  }
-
-  it("collapsible={false}: pulsar la cabecera abierta no avisa, porque no cambia nada", async () => {
+  it("se llama antes de abrir, y con preventDefault() no abre", async () => {
     const user = userEvent.setup();
-    const onOpenChange = vi.fn();
-    render(conAvisos({ defaultValue: "A", collapsible: false }, onOpenChange));
-    await user.click(boton("A"));
-    expect(onOpenChange).not.toHaveBeenCalled();
-
-    await user.click(boton("B"));
-    await user.click(boton("B"));
-    expect(onOpenChange.mock.calls).toEqual([["B", true]]);
-  });
-
-  it("controlado: avisa del cambio que se pide, aunque el padre lo rechace", async () => {
-    const user = userEvent.setup();
-    const onOpenChange = vi.fn();
     const onValueChange = vi.fn();
-    render(conAvisos({ value: "A", collapsible: false, onValueChange }, onOpenChange));
+    const onClick = vi.fn((e: MouseEvent) => {
+      if (e.shiftKey) e.preventDefault();
+    });
+    render(
+      <Accordion onValueChange={onValueChange}>
+        <AccordionItem value="a">
+          <AccordionTrigger onClick={onClick}>A</AccordionTrigger>
+        </AccordionItem>
+      </Accordion>,
+    );
+    await user.keyboard("{Shift>}");
     await user.click(boton("A"));
+    await user.keyboard("{/Shift}");
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(boton("A")).toHaveAttribute("aria-expanded", "false");
     expect(onValueChange).not.toHaveBeenCalled();
-    expect(onOpenChange).not.toHaveBeenCalled();
 
-    await user.click(boton("B"));
-    expect(onValueChange.mock.calls).toEqual([["B"]]);
-    expect(onOpenChange.mock.calls).toEqual([["B", true]]);
-    expect(boton("B")).toHaveAttribute("aria-expanded", "false");
+    await user.click(boton("A"));
+    expect(boton("A")).toHaveAttribute("aria-expanded", "true");
+    expect(onValueChange.mock.calls).toEqual([["a"]]);
   });
 
-  it.each<[string, AccordionProps]>([
-    ["single", { defaultValue: "A" }],
-    ["multiple", { type: "multiple", defaultValue: ["A"] }],
-  ])("%s: al cerrar avisa con false", async (_, props) => {
+  it("onValueChange cuenta lo que se pide, aunque el padre lo rechace", async () => {
     const user = userEvent.setup();
-    const onOpenChange = vi.fn();
-    render(conAvisos(props, onOpenChange));
-    await user.click(boton("A"));
-    expect(onOpenChange.mock.calls).toEqual([["A", false]]);
-    expect(boton("A")).toHaveAttribute("aria-expanded", "false");
+    const onValueChange = vi.fn();
+    render(basicAccordion({ value: "a", onValueChange }));
+    await user.click(boton("Beta"));
+    await user.click(boton("Alpha"));
+    expect(onValueChange.mock.calls).toEqual([["b"], [null]]);
+    expect(boton("Alpha")).toHaveAttribute("aria-expanded", "true");
+    expect(boton("Beta")).toHaveAttribute("aria-expanded", "false");
   });
 });
 
@@ -348,6 +318,25 @@ describe("AccordionTrigger: aria-disabled", () => {
     );
     expect(boton("A")).toHaveAttribute("aria-disabled", "true");
     expect(boton("B")).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it.each([true, "true"] as const)("con aria-disabled=%s no se abre ni llama a onClick", async (ariaDisabled) => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    render(
+      <Accordion>
+        <AccordionItem value="A">
+          <AccordionTrigger aria-disabled={ariaDisabled} onClick={onClick}>
+            A
+          </AccordionTrigger>
+        </AccordionItem>
+      </Accordion>,
+    );
+    await user.click(boton("A"));
+    await user.keyboard("{Enter} ");
+    expect(boton("A")).toHaveFocus();
+    expect(boton("A")).toHaveAttribute("aria-expanded", "false");
+    expect(onClick).not.toHaveBeenCalled();
   });
 });
 

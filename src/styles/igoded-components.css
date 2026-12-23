@@ -2527,9 +2527,17 @@ NOTA: Necesitas JS para abrir/cerrar items (togglear ig-accordion-item-open).
   background-color: var(--ig-bg-muted);
 }
 
-/* Abierta y sin poder cerrarse: pulsarla no hace nada. */
+/* Abierta y sin poder cerrarse: no está apagada, pero pulsarla no hace nada. */
 .ig-accordion-trigger:where([aria-disabled="true"]) {
   cursor: default;
+}
+
+/* Cerrada y sin poder abrirse. En gris y sin atenuar: recibe el foco, y la
+   opacidad apagaría también su anillo. */
+.ig-accordion-trigger:where([aria-disabled="true"][aria-expanded="false"]) {
+  background-color: var(--ig-bg-surface);
+  color: var(--ig-text-disabled);
+  cursor: not-allowed;
 }
 
 .ig-accordion-icon {

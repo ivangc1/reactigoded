@@ -233,6 +233,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   encabezado que lo envuelve sigue siendo `ig-accordion-heading`.
 - **En `Accordion`, volver a pulsar la sección abierta la cierra**: `collapsible` es `true` por
   defecto. Si quieres que solo se cierre al abrir otra, `collapsible={false}`.
+- **`AccordionTrigger` recibe el `onClick` nativo**, que se llama antes de abrir o cerrar; con
+  `preventDefault()` no cambia nada. `onOpenChange` desaparece: no avisaba si la sección la cerraba
+  otra. Para saber qué está abierto, `onValueChange` en `Accordion`.
 
 ### Corregido
 
@@ -557,6 +560,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   subrayadas.
 - **La marca de la pestaña elegida en `Tabs orientation="vertical"` va sobre la línea**, como en
   horizontal, y no 16 px antes. Con `prefers-contrast: more` mide 3 px también en vertical.
+- **Una cabecera de `Accordion` con `aria-disabled` se abría igual.** Ahora no se abre y se ve
+  apagada; con `disabled`, además, no recibe el foco. Con la sección cerrada ya no lleva un
+  `aria-controls` hacia un panel que no existe.
 
 ### Eliminado
 

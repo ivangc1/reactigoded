@@ -13,19 +13,13 @@ import { isShortcut } from "@/utils/isShortcut";
 import { composeRefs } from "@/components/Slot";
 import { useAccordion, useAccordionItem } from "./AccordionContext";
 
-export interface AccordionTriggerProps
-  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onClick"> {
+export interface AccordionTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** El texto del botón. */
   children: ReactNode;
   /** Si `true`, oculta el icono indicador. */
   hideIcon?: boolean | undefined;
   /** Reemplaza el icono por defecto (▼). */
   icon?: ReactNode | undefined;
-  /**
-   * Callback al abrir o cerrar el item desde esta cabecera (además del toggle
-   * interno). Si el item no se puede cerrar, pulsarla no lo llama.
-   */
-  onOpenChange?: ((open: boolean) => void) | undefined;
   ref?: Ref<HTMLButtonElement> | undefined;
 }
 
@@ -33,7 +27,8 @@ export interface AccordionTriggerProps
  * AccordionTrigger — el botón que abre y cierra su item.
  *
  * ↑ y ↓ pasan a los demás del mismo acordeón, e Inicio y Fin, a los extremos.
- * Los que tienen `disabled` se saltan.
+ * Los que tienen `disabled` se saltan; con `aria-disabled` tampoco se abren,
+ * pero reciben el foco.
  *
  * Es un `<button>` dentro de un encabezado (`headingLevel` de `Accordion`); el
  * `ref` y las props van al botón. El abierto que no se puede cerrar
@@ -47,7 +42,7 @@ export function AccordionTrigger({
   icon,
   disabled,
   "aria-disabled": ariaDisabled,
-  onOpenChange,
+  onClick,
   onKeyDown,
   ref,
   ...rest
@@ -55,18 +50,13 @@ export function AccordionTrigger({
   const { collapsible, headingLevel } = useAccordion();
   const { open, toggle, triggerId, contentId } = useAccordionItem();
   const locked = open && !collapsible;
+  const isDisabled = disabled || ariaDisabled === true || ariaDisabled === "true";
   const internalRef = useRef<HTMLButtonElement | null>(null);
 
   const setRefs = useCallback(
     (node: HTMLButtonElement | null) => composeRefs(internalRef, ref)?.(node),
     [ref],
   );
-
-  const handleClick = () => {
-    if (locked) return;
-    toggle();
-    onOpenChange?.(!open);
-  };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     onKeyDown?.(event);
@@ -114,10 +104,14 @@ export function AccordionTrigger({
       type="button"
       className={cn("ig-accordion-trigger", className)}
       aria-expanded={open}
-      aria-controls={contentId}
+      aria-controls={open ? contentId : undefined}
       aria-disabled={locked || ariaDisabled}
       disabled={disabled}
-      onClick={handleClick}
+      onClick={(e) => {
+        if (isDisabled) return;
+        onClick?.(e);
+        if (!e.defaultPrevented && !locked) toggle();
+      }}
       onKeyDown={handleKeyDown}
     >
       <span>{children}</span>

@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "vitest/browser";
 import { arbolDe } from "@/test/accesibilidad";
+import { contrasteDelTexto, delSistema } from "@/test/colores";
 import { conReset } from "@/test/reset";
 import {
   Accordion,
@@ -17,12 +18,12 @@ import {
 
 const boton = (name: string) => screen.getByRole("button", { name });
 
-function Preguntas({ onOpenChange, ...props }: AccordionProps & { onOpenChange?: (open: boolean) => void }) {
+function Preguntas(props: AccordionProps) {
   return (
     <Accordion {...props}>
       {["Envío", "Pago", "Datos"].map((titulo) => (
         <AccordionItem key={titulo} value={titulo}>
-          <AccordionTrigger onOpenChange={onOpenChange}>{titulo}</AccordionTrigger>
+          <AccordionTrigger>{titulo}</AccordionTrigger>
           <AccordionContent>{`Texto de ${titulo}`}</AccordionContent>
         </AccordionItem>
       ))}
@@ -42,15 +43,15 @@ describe("Accordion: la cabecera abierta que no se puede cerrar", () => {
   });
 
   it("recibe el foco con Tab y con las flechas, y pulsarla no hace nada", async () => {
-    const onOpenChange = vi.fn();
-    render(<Preguntas defaultValue="Envío" collapsible={false} onOpenChange={onOpenChange} />);
+    const onValueChange = vi.fn();
+    render(<Preguntas defaultValue="Envío" collapsible={false} onValueChange={onValueChange} />);
     await userEvent.tab();
     expect(boton("Envío")).toHaveFocus();
     await userEvent.keyboard("{Enter} ");
     // Sin `force`, Playwright espera a que deje de estar deshabilitada.
     await userEvent.click(boton("Envío"), { force: true });
     expect(screen.getByText("Texto de Envío")).toBeVisible();
-    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
 
     await userEvent.keyboard("{ArrowDown}");
     expect(boton("Pago")).toHaveFocus();
@@ -59,6 +60,34 @@ describe("Accordion: la cabecera abierta que no se puede cerrar", () => {
     await userEvent.keyboard("{End}{Home}");
     expect(boton("Envío")).toHaveFocus();
   });
+});
+
+it("una cabecera cerrada con aria-disabled se ve apagada, también con el puntero encima, y su foco no", async () => {
+  render(
+    <>
+      <style>{"* { transition: none !important }"}</style>
+      <Accordion>
+        <AccordionItem value="Pago">
+          <AccordionTrigger aria-disabled>Pago</AccordionTrigger>
+        </AccordionItem>
+      </Accordion>
+    </>,
+  );
+  const aspecto = () => {
+    const { backgroundColor, color, cursor, opacity } = getComputedStyle(boton("Pago"));
+    return { backgroundColor, color, cursor, opacity };
+  };
+  const apagada = {
+    backgroundColor: delSistema("var(--ig-bg-surface)"),
+    color: delSistema("var(--ig-text-disabled)"),
+    cursor: "not-allowed",
+    opacity: "1",
+  };
+  expect(aspecto()).toEqual(apagada);
+  await userEvent.hover(boton("Pago"), { force: true });
+  expect(boton("Pago").matches(":hover")).toBe(true);
+  expect(aspecto()).toEqual(apagada);
+  expect(contrasteDelTexto(boton("Pago"))).toBeGreaterThanOrEqual(3);
 });
 
 describe("Accordion: las cabeceras son encabezados", () => {
