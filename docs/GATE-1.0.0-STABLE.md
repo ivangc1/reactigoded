@@ -86,6 +86,12 @@ la última hora.
 Caza que un nombre congelado desaparezca o se renombre. **No caza lo contrario**: superficie pública que
 existe en `dist` y **no** está en el freeze shippea **sin congelar** y sin que nadie se entere.
 
+> **Corrección de registro (2026-12-23).** Desde rc.5 va en los dos sentidos para las clases de los
+> componentes: una que no esté en la lista hace fallar el gate. Y `scripts/check-public-api-signatures.mjs`
+> guarda las props y los tipos que se publican: cualquier cambio sale en el PR. Siguen fuera, a
+> propósito, las clases de `utilities.css` y las variables `--ig-*` que no están en la lista: pueden
+> cambiar en una versión menor (`docs/CSSAPI.mdx` y `docs/DesignTokens.mdx` lo dicen).
+
 Preguntas a responder con datos: ¿qué hay hoy en `dist` (clases `ig-*`, data-attrs emitidos, custom
 properties, exports de tipos) que **no** esté en `public-api-names.json`? ¿Algo de eso es de facto público —
 lo usaría un consumer razonable, aparece en docs o stories? En 1.0.0, ¿queda congelado *de hecho* aunque no
@@ -186,6 +192,10 @@ Se rechazan, y se dicen rechazados:
   > data-attrs, **41** tokens Tier-2 y **1** custom property de componente (`--ig-progress-percent`),
   > más el inventario nominal de exports por entry. Y la última versión publicada, a esa fecha, es
   > `1.0.0-rc.3`.
+  >
+  > **Desde rc.5** la lista cambia mucho, porque el paquete aún no lo usaba nadie: el CHANGELOG de
+  > `[1.0.0-rc.5]` dice qué nombres se van y por cuáles se cambian. Las cifras salen de
+  > `npm run test:public-api`.
 - **Lectura previa obligatoria**: `CHANGELOG.md` (sección `1.0.0-rc.1`, incluidas *Limitaciones conocidas* y
   *Diferido*), `docs/server-safe-limitations.md` entero, `docs/RC1_DECISIONS.md`, `docs/POST_RC1_BACKLOG.md`.
 - **Deriva conocida sin cerrar**: `docs/RC1_GATE_REVIEW.md` (líneas 95 y 1719) documenta
@@ -213,7 +223,7 @@ se mide al cortar la rc, no al cortar `1.0.0`. Cualquier otro cambio exige otra 
 Comprobación, con el bump de `1.0.0` ya commiteado y el tag de la última rc en `RC` (Git Bash):
 
 ```bash
-RC=v1.0.0-rc.4
+RC=v1.0.0-rc.5   # la última publicada
 # 1. Nada fuera de la lista: exit 0 y sin salida.
 git diff --exit-code "$RC" HEAD -- . ':!package.json' ':!package-lock.json' ':!README.md' ':!CHANGELOG.md' ':!docs'
 # 2. En package.json y en el lock, solo la versión: 3 líneas quitadas y 3 añadidas, todas `"version"`.

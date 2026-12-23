@@ -50,8 +50,8 @@ de toda la suite según se invoque.
 
 ## Dev warns
 
-Patrón canónico del DS (ver `Slider.tsx`, `Pagination.tsx`,
-`Stepper.tsx`):
+Patrón canónico del DS (ver `Stepper.tsx`, `Pagination.tsx`,
+`MenuTrigger.tsx`):
 
 ```tsx
 const warnedRef = useRef(false);
