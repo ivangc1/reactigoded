@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, onTestFinished, vi } from "vitest";
 import { createRef, useLayoutEffect, type ReactNode } from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -465,6 +465,37 @@ describe("Dialog (Provider compound) — D6", () => {
     await user.click(screen.getByRole("button", { name: "Abrir" }));
     expect(spy).toHaveBeenCalledOnce();
     spy.mockRestore();
+  });
+
+  it("en jsdom, que no tiene `showModal` ni `close`, se abre y se cierra igual", async () => {
+    const { showModal, close } = Object.getOwnPropertyDescriptors(
+      HTMLDialogElement.prototype,
+    );
+    onTestFinished(() => {
+      Object.defineProperties(HTMLDialogElement.prototype, { showModal, close });
+    });
+    Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal");
+    Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
+
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(
+      <Dialog>
+        <DialogTrigger>Editar</DialogTrigger>
+        <DialogContent onClose={onClose}>
+          <DialogHeader>
+            Perfil <DialogClose />
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>,
+    );
+    const boton = screen.getByRole("button", { name: "Editar" });
+    await user.click(boton);
+    expect(screen.getByRole("dialog", { name: "Perfil" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Cerrar" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(boton).toHaveFocus();
   });
 
   it("DialogTrigger anuncia aria-haspopup=dialog + aria-controls", () => {

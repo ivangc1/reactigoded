@@ -824,6 +824,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   properties of undefined (reading 'ref')`.
 - **`aria-label` en `DialogContent` y `MenuContent`** no hacía nada: ganaban el título de la
   cabecera y el nombre del botón. Ahora gana el tuyo.
+- **`Dialog` y `AlertDialog` se pueden probar en jsdom**, el entorno habitual de Jest y Vitest:
+  abrirlos lanzaba `showModal is not a function`. Si rellenabas `showModal` a mano, ya no hace
+  falta.
 
 ### Eliminado
 

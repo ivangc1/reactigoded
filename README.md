@@ -554,6 +554,30 @@ un hook (`useTheme`, `useToast`) y pasar una función (`onClick`,
 - Los effects (`useEffect`, `useLayoutEffect`) corren solo en
   cliente — comportamiento React estándar.
 
+### Pruebas
+
+Con Testing Library, en jsdom o en happy-dom, sin preparar nada:
+
+```tsx
+await user.click(screen.getByRole("button", { name: "Editar" }));
+const dialogo = screen.getByRole("dialog", { name: "Editar el perfil" });
+await user.click(within(dialogo).getByRole("button", { name: "Cerrar" }));
+expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+```
+
+Los dos imitan un navegador, y de un `Dialog` les falta casi todo: Escape no lo cierra, al
+abrirse no recibe el foco (salvo con `initialFocus`) y lo de detrás se puede pulsar. Eso se prueba
+en uno de verdad, con Playwright o el modo navegador de Vitest.
+
+Jest no lee módulos ES: hay que decirle que traduzca la librería, y que se salte el CSS.
+
+```json
+{
+  "transformIgnorePatterns": ["/node_modules/(?!reactigoded/)"],
+  "moduleNameMapper": { "\\.css$": "identity-obj-proxy" }
+}
+```
+
 ## Browserslist
 
 Targets oficiales (últimas 2 versiones de Chrome, Firefox, Safari, Edge):

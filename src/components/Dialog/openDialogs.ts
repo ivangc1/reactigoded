@@ -61,6 +61,22 @@ function sync(): void {
   for (const listener of listeners) listener();
 }
 
+// jsdom, donde muchas apps prueban sus pantallas, no tiene `showModal` ni `close`: ahí
+// se abre y se cierra con el atributo.
+function show(dialog: HTMLDialogElement): void {
+  if ("showModal" in HTMLDialogElement.prototype) dialog.showModal();
+  else dialog.setAttribute("open", "");
+}
+
+function hide(dialog: HTMLDialogElement): void {
+  if ("close" in HTMLDialogElement.prototype) {
+    dialog.close();
+  } else {
+    dialog.removeAttribute("open");
+    dialog.dispatchEvent(new Event("close"));
+  }
+}
+
 /**
  * Lo pone encima de todos. Si está abierto, solo cambia de sitio cerrándolo, y
  * mientras tanto sale de la lista: happy-dom avisa del cierre en el acto, y no es
@@ -68,13 +84,13 @@ function sync(): void {
  */
 function raise(dialog: HTMLDialogElement, entry: OpenDialog): void {
   openDialogs.delete(dialog);
-  if (dialog.open) dialog.close();
+  if (dialog.open) hide(dialog);
   // Con el atributo, el navegador lo enfoca directamente. Con `focus()` después de
   // abrirlo, el primer control ganaría el foco y lo perdería, y los formularios que
   // validan al salir de un campo empezarían con un error.
   const target = entry.initialFocus?.current;
   target?.setAttribute("autofocus", "");
-  dialog.showModal();
+  show(dialog);
   target?.removeAttribute("autofocus");
   // Si aun así no lo tiene: happy-dom y jsdom, por ejemplo, no enfocan nada al abrir.
   if (target && document.activeElement !== target) target.focus();
@@ -120,7 +136,7 @@ export function closeDialog(dialog: HTMLDialogElement): void {
   const entry = openDialogs.get(dialog);
   if (!entry) return;
   openDialogs.delete(dialog);
-  if (dialog.open) dialog.close();
+  if (dialog.open) hide(dialog);
   for (const opener of entry.openers) {
     const focused = document.activeElement;
     if (focused && focused !== document.body && !dialog.contains(focused)) break;
