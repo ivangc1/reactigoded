@@ -78,6 +78,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **El aviso de un valor que nadie guarda** dice qué componente y qué prop falta («`<Tabs value>` no
   ha cambiado: falta `onValueChange`…») y sale al intentar cambiarlo, no al montar: en lo que solo
   se mira ya no salta.
+- **`npm install reactigoded` lo trae todo.** `clsx` y `@floating-ui/react` ya no se instalan a
+  mano: pasan de `peerDependencies` a `dependencies`. Si los tenías solo por esto, puedes quitarlos
+  de tu `package.json`. React lo sigue poniendo tu app.
 
 ### Corregido
 

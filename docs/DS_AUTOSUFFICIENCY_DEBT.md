@@ -471,4 +471,4 @@ permanente (Punto 35 del plan beta.19, decisión pendiente).
 - **Tooltip Floating UI**: cambio arquitectónico mayor, post-1.0.0
   según `reactigoded_post_beta20_deferred.md`.
 - **Fragmentar `state.css`**: breaking estructural, 1.1.0+.
-- **clsx peer-dep**: decisión cerrada NO. No reabrir.
+- **`clsx`**: va en `dependencies` desde rc.5 (D10).

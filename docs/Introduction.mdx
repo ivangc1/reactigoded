@@ -18,7 +18,7 @@ export const estado = esPrerelease
 
 export const instalar =
   "```bash\n" +
-  `npm install reactigoded${esPrerelease ? "@rc" : ""} react react-dom @floating-ui/react clsx\n` +
+  `npm install reactigoded${esPrerelease ? "@rc" : ""}\n` +
   "```";
 
 export const avisoRc =
@@ -47,9 +47,7 @@ Componentes React tipados + sistema CSS utility-first state-driven.
 
 {esPrerelease && <Markdown>{avisoRc}</Markdown>}
 
-`react` / `react-dom` (>= 19), `@floating-ui/react` (^0.27) y `clsx` (^2.1)
-son **peer-deps requeridos** — el README del repo explica por qué se
-externalizan y qué pasa si falta alguno.
+Tu app pone `react` y `react-dom` (>= 19). Lo demás se instala con la librería.
 
 Para trabajar **sobre** la librería (o probar cambios sin publicar):
 

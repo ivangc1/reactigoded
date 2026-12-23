@@ -69,11 +69,12 @@ lo que añade la librería a una app. Los presupuestos viven ahora en `.size-lim
 
 | Import | Real | Presupuesto |
 |---|---|---|
-| `Button` | 532 B | 800 B |
-| `Dialog` y sus partes | 3,1 KB | 4 KB |
-| todo | 19,23 KB | 25 KB |
+| `Button` | 448 B | 800 B |
+| `Dialog` y sus partes | 3 KB | 4 KB |
+| todo | 43,5 KB | 58 KB |
 
-Los de CSS no cambian. La entrada `server-safe` desaparece con el fichero que medía.
+`clsx` y `@floating-ui/react` cuentan desde que van en `dependencies` (D10): son 24 KB de «todo», y solo
+los paga quien usa `Tooltip` o `Menu`. Los de CSS no cambian. La entrada `server-safe` desaparece con el fichero que medía.
 
 ## Budget creep policy
 

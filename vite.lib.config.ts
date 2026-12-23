@@ -139,8 +139,8 @@ export default defineConfig({
       fileName: (_format, entryName) => `${entryName}.js`,
     },
     rolldownOptions: {
-      // Las instala quien usa la librería (`peerDependencies`): si fueran
-      // dentro, una app que ya las usa las cargaría dos veces.
+      // No van dentro: las instala npm (`dependencies`) o las pone la app (React).
+      // Una app que ya las usa las cargaría dos veces.
       external: [
         "react",
         "react-dom",

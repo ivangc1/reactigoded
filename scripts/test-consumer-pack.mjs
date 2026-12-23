@@ -14,8 +14,7 @@
  *     un consumer real va a hacer. Caza issues que solo emergen con la
  *     publicación real:
  *       (a) `exports` field map aplicado por node/npm.
- *       (b) Peer deps resueltos por npm (incluida la cadena
- *           `@floating-ui/react` ^0.27 pre-1.0).
+ *       (b) Dependencias que npm trae solas: el sandbox solo declara React.
  *       (c) `.d.ts` paths resueltos desde `node_modules/reactigoded/`
  *           bajo NodeNext (sin trampolín de `paths` que enmascare
  *           extensiones relative ESM).
@@ -46,14 +45,14 @@
  * Una CELDA = un sandbox limpio con UN `typescript` instalado con su nombre
  * real, como lo tendría un consumer, y las dos configs de `CONFIGS`
  * (Bundler y NodeNext):
- *   • `ts-<versión>` — una por versión de la lista, con los peers que fija el
- *     lockfile del repo.
- *   • `peers-suelo` — los SUELOS de `peerDependencies` (react/react-dom
+ *   • `ts-<versión>` — una por versión de la lista, con lo que fija el lockfile
+ *     del repo.
+ *   • `suelo` — los SUELOS de `peerDependencies` y `dependencies` (react/react-dom
  *     19.0.0 = `>=19.0.0`; `@floating-ui/react` 0.27.0; `clsx` 2.1.0) más
  *     `@types/react` / `@types/react-dom` de la línea 19.0. Con la versión de
  *     TS más alta de la lista. Cuesta como otra celda (instalación + un tsc
  *     por config: ~35 s medidos en local) y es lo único que comprueba que los
- *     `.d.ts` publicados no usan tipos de peers más nuevos que el rango que
+ *     `.d.ts` publicados no usan tipos más nuevos que el rango que
  *     declaramos.
  *
  * Cada celda imprime el `tsc --version` del propio sandbox y FALLA si no es
@@ -155,12 +154,12 @@ const CONFIGS = [
 ];
 
 /**
- * Suelos de `peerDependencies` (package.json). `@types/*` no son peers, pero
+ * Suelos de `peerDependencies` y `dependencies` (package.json). `@types/*` no lo son, pero
  * son lo que un consumer con React 19.0 tiene instalado: la última 19.0.x
  * publicada, pineada EXACTA por la misma razón que el resto del sandbox.
- * Si se cambia un rango de `peerDependencies`, este objeto va en el mismo PR.
+ * Si se cambia uno de esos rangos, este objeto va en el mismo PR.
  */
-const PEERS_SUELO = Object.freeze({
+const SUELO = Object.freeze({
   "@floating-ui/react": "0.27.0",
   clsx: "2.1.0",
   react: "19.0.0",
@@ -233,6 +232,7 @@ const seg = (ms) => `${(ms / 1000).toFixed(1)}s`;
 function correrCelda(celda, tarballPath, filas) {
   const sandbox = mkdtempSync(join(tmpdir(), SANDBOX_PREFIX));
   console.log(`\n[consumer-pack] celda ${celda.id} — sandbox ${sandbox}`);
+  const { "@types/react": tiposReact, "@types/react-dom": tiposReactDom, ...enMarcha } = celda.fijas;
   const t0 = Date.now();
   try {
     const sandboxPkg = {
@@ -242,15 +242,12 @@ function correrCelda(celda, tarballPath, filas) {
       type: "module",
       dependencies: {
         reactigoded: `file:${tarballPath}`,
-        "@floating-ui/react": celda.peers["@floating-ui/react"],
-        clsx: celda.peers.clsx,
-        react: celda.peers.react,
-        "react-dom": celda.peers["react-dom"],
+        ...enMarcha,
       },
       devDependencies: {
         typescript: celda.ts,
-        "@types/react": celda.peers["@types/react"],
-        "@types/react-dom": celda.peers["@types/react-dom"],
+        "@types/react": tiposReact,
+        "@types/react-dom": tiposReactDom,
       },
     };
     writeFileSync(
@@ -265,7 +262,7 @@ function correrCelda(celda, tarballPath, filas) {
     // futuras que el repo no ha visto). El lockfile principal está
     // resuelto a SHAs exactos por `npm ci` del CI principal — el sandbox
     // hereda esa resolución íntegra. `reactigoded` (file:tarball) y lo que
-    // la celda fija distinto del repo (otro `typescript`, los peers suelo)
+    // la celda fija distinto del repo (otro `typescript`, los suelos)
     // no están en el lockfile principal; npm install lo añade fresh sin
     // tocar el resto del grafo.
     cpSync(
@@ -274,7 +271,7 @@ function correrCelda(celda, tarballPath, filas) {
     );
 
     // npm install PLANO — sin --legacy-peer-deps: el sandbox instala solo
-    // el tarball + peers de runtime; el conflicto devDep del repo no viaja,
+    // el tarball y React; el conflicto devDep del repo no viaja,
     // así que replica fielmente lo que hace un consumer real.
     // NO usamos --no-package-lock: queremos que npm reconcile el lockfile
     // copiado del repo + el package.json del sandbox.
@@ -373,9 +370,7 @@ try {
   console.log(`Tarball: ${tarballs[0]}`);
 
   // ─── 2. Celdas ─────────────────────────────────────────────────
-  const peersRepo = {
-    "@floating-ui/react": installedVersion("@floating-ui/react"),
-    clsx: installedVersion("clsx"),
+  const delRepo = {
     react: installedVersion("react"),
     "react-dom": installedVersion("react-dom"),
     "@types/react": installedVersion("@types/react"),
@@ -383,8 +378,8 @@ try {
   };
   const tsMasAlta = [...versionesTs].sort(compararVersiones).at(-1);
   const celdas = [
-    ...versionesTs.map((ts) => ({ id: `ts-${ts}`, ts, peers: peersRepo })),
-    { id: "peers-suelo", ts: tsMasAlta, peers: PEERS_SUELO },
+    ...versionesTs.map((ts) => ({ id: `ts-${ts}`, ts, fijas: delRepo })),
+    { id: "suelo", ts: tsMasAlta, fijas: SUELO },
   ];
   console.log(
     `[consumer-pack] TypeScript del consumer: ${versionesTs.join(", ")}` +

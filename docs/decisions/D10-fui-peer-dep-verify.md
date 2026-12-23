@@ -1,10 +1,28 @@
 # D10 — `@floating-ui/react` peer-dep policy
 
 **Fecha**: 2026-05-16
-**Estado**: ✅ DONE — verificado empíricamente.
+**Estado**: sustituida en rc.5 (2026-12-23): `@floating-ui/react` y `clsx` van en `dependencies`.
 **Origen**: gate review § H-09 + sesión Bloque 0 reopened D10.
 
-## Decisión
+## Desde rc.5: `dependencies`
+
+Lo de abajo compara «peer obligatorio» con «peer opcional» y acierta: opcional rompe. No comparó
+con la tercera opción, una dependencia normal, que es la que quita el problema:
+
+- Son detalle interno: ningún tipo público los nombra. Como peers, pasar a FUI 0.28 o cambiarlo por
+  otra cosa obligaba a tocar cada aplicación.
+- **npm 11**: con `clsx@1`, con FUI 0.26 o con otra librería que lleve FUI 0.26 en la aplicación,
+  instalar `reactigoded` fallaba con `ERESOLVE`. En `dependencies`, comparte la copia si el rango
+  encaja y, si no, instala la suya al lado.
+- **Yarn 4** no instala los peers: la aplicación no arrancaba hasta ponerlos a mano.
+- Siguen fuera de los ficheros publicados (`external` en `vite.lib.config.ts`), así que una
+  aplicación que ya los usa no los carga dos veces.
+
+El rango no cambia: `^0.27.0` y `^2.1.0`, cuyos suelos se prueban en `test:consumer-pack`. Al salir FUI
+0.28 se comprueba y se amplía aquí, sin que nadie más se entere. En `peerDependencies` queda React,
+que sí tiene que ser uno solo.
+
+## Decisión de 2026-05-16
 
 **Mantener `@floating-ui/react` como required peer-dep** (status quo). NO marcar optional.
 

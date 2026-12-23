@@ -151,16 +151,17 @@
       "typescript": "$typescript"
     }
   },
-  "peerDependencies": {
+  "dependencies": {
     "@floating-ui/react": "^0.27.0",
-    "clsx": "^2.1.0",
+    "clsx": "^2.1.0"
+  },
+  "peerDependencies": {
     "react": ">=19.0.0",
     "react-dom": ">=19.0.0"
   },
-  "_comment_dependencies": "Política de rangos de devDependencies: ^ por defecto, con el suelo en la versión probada (el lockfile fija la exacta y npm outdated debe salir vacío salvo la excepción de abajo). Con tilde, por su motivo: typescript ~7.1.x (los gates AST y su guarda están validados en 7.1) y oxlint-tsgolint ~7.1.x (7.1.2000 es typescript-go 7.1.2: el lint type-aware va en la misma 7.1 que tsc). Exactas, con su motivo: la familia Storybook (storybook, @storybook/*, eslint-plugin-storybook), que se sube entera de una vez porque su peer storybook ^11 no detecta un core por delante de los addons y un npm update dirigido la desalinearía; y esbuild, 0.x, que minifica el JS y los CSS publicados y hace de proxy de emisión en server-safe-gate.test.ts, así que cada subida es un cambio de dist deliberado. Excepción escrita a la última versión: @types/node sigue la línea del suelo de Node (engines.node >=24.24.0), no la latest: ^24 con la última 24.x (24.19.5). Con los tipos de Node 26, una API que solo existe en Node 26 pasaría el typecheck y fallaría en la celda 24.24.0 de CI; npm outdated la lista a propósito (latest 26.x). Cambia de línea cuando cambia el suelo, y src/_audit/ci-workflows.test.ts ata las dos. Prerelease que el repo no elige (transitiva de desarrollo; no llega al consumer): @polka/url 1.0.0-next.29, que pide sirv 3.0.2 (^1.0.0-next.24) desde @vitest/browser y @vitest/ui 5.1.2, y cuya latest es 0.5.0, así que no hay una estable que la sustituya. peerDependencies es el contrato con el consumidor y no sigue esta política.",
+  "_comment_dependencies": "Política de rangos de devDependencies: ^ por defecto, con el suelo en la versión probada (el lockfile fija la exacta y npm outdated debe salir vacío salvo la excepción de abajo). Con tilde, por su motivo: typescript ~7.1.x (los gates AST y su guarda están validados en 7.1) y oxlint-tsgolint ~7.1.x (7.1.2000 es typescript-go 7.1.2: el lint type-aware va en la misma 7.1 que tsc). Exactas, con su motivo: la familia Storybook (storybook, @storybook/*, eslint-plugin-storybook), que se sube entera de una vez porque su peer storybook ^11 no detecta un core por delante de los addons y un npm update dirigido la desalinearía; y esbuild, 0.x, que minifica el JS y los CSS publicados y hace de proxy de emisión en server-safe-gate.test.ts, así que cada subida es un cambio de dist deliberado. Excepción escrita a la última versión: @types/node sigue la línea del suelo de Node (engines.node >=24.24.0), no la latest: ^24 con la última 24.x (24.19.5). Con los tipos de Node 26, una API que solo existe en Node 26 pasaría el typecheck y fallaría en la celda 24.24.0 de CI; npm outdated la lista a propósito (latest 26.x). Cambia de línea cuando cambia el suelo, y src/_audit/ci-workflows.test.ts ata las dos. Prerelease que el repo no elige (transitiva de desarrollo; no llega al consumer): @polka/url 1.0.0-next.29, que pide sirv 3.0.2 (^1.0.0-next.24) desde @vitest/browser y @vitest/ui 5.1.2, y cuya latest es 0.5.0, así que no hay una estable que la sustituya. dependencies y peerDependencies son el contrato con quien instala el paquete y no siguen esta política: su suelo es la versión más antigua con la que se prueba (celda suelo de test:consumer-pack).",
   "_comment_typescript": "typescript se queda en 7.1.x: el guard de scripts/lib/ts-api.mjs (VALIDATED_TS_MAJOR_MINOR) hace fallar los gates AST con otra major.minor. Subir a 7.2+ exige cambiar esa constante y pasar antes el corpus de paridad (npx vitest run --project unit src/_audit/server-safe-ts-parity.test.ts) y npm run verify con la versión nueva.",
   "devDependencies": {
-    "@floating-ui/react": "^0.27.20",
     "@size-limit/esbuild": "^14.3.0",
     "@size-limit/file": "^14.3.0",
     "@storybook/addon-a11y": "11.0.8",
@@ -181,7 +182,6 @@
     "@vitest/browser-playwright": "^5.1.2",
     "@vitest/coverage-v8": "^5.1.2",
     "chromatic": "^19.0.3",
-    "clsx": "^2.1.1",
     "culori": "^4.0.2",
     "esbuild": "0.28.2",
     "eslint": "^10.17.0",

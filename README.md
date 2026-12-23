@@ -26,7 +26,7 @@ sobre un CSS modular utility-first state-driven (`tokens` / `base` /
 > (§5.13, protegida por gate): cambiarla exige un bump MAJOR.
 
 ```bash
-npm install reactigoded@rc react react-dom @floating-ui/react clsx
+npm install reactigoded@rc
 ```
 
 > ⚠️ **El `@rc` es necesario.** El dist-tag `latest` quedó apuntando a
@@ -57,76 +57,9 @@ cd /tu/app
 npm link reactigoded
 ```
 
-`react` y `react-dom` >= 19 son `peerDependencies`.
-
-**`@floating-ui/react` (^0.27) es peer-dep requerido** — lo usa
-internamente `Tooltip` (y futuros `Popover`, `HoverCard`, etc.).
-Instálalo **siempre** junto a la librería:
-
-```bash
-npm install reactigoded@rc react react-dom @floating-ui/react clsx
-```
-
-**`clsx` (^2.1) también es peer-dep requerido** — lo usa el helper `cn`.
-Sin él, importar la librería falla con `ERR_MODULE_NOT_FOUND`. Se
-externaliza como peer (D1-P2, beta.24) para no duplicar `clsx` en
-consumers que ya lo traen vía Tailwind/shadcn.
-
-Aunque el tree-shaking elimina `Tooltip` + `@floating-ui/react`
-del bundle final si no los importas, el peer-dep no satisfecho
-rompe la resolución de módulos del bundler **antes** de que el
-tree-shake ocurra. No es opcional para el install, solo para el
-bundle.
-
-Razón: `@floating-ui/react` ocupa ~17 KB gz; bundlearla duplicaba
-la dep si el consumer ya la tenía vía Radix/Headless UI/otra DS.
-Externalizarla mantiene el bundle ESM de reactigoded en ~20 KB gz
-(presupuesto en CI: 25 KB, D9).
-
-### ⚠ Riesgo pre-1.0 — qué pasa cuando FUI publique 0.28
-
-`@floating-ui/react` está actualmente en `0.27.x` (pre-1.0). En semver
-pre-1.0 el caret `^0.27.0` se comporta distinto que en versiones
-mayores estables:
-
-```
-^0.27.0  →  matchea 0.27.x SOLAMENTE  (NO matchea 0.28.0)
-^1.27.0  →  matchea 1.x.x  (sí matchearía 1.28.0)
-```
-
-Es decir: una vez FUI publique `0.28.0`, los consumers haciendo
-`npm install reactigoded` con la rango `^0.27.0` de nuestro
-peerDependencies verán warning de peer-dep no satisfecho si tienen
-`@floating-ui/react@0.28.x` ya instalado por otra dep. Eso es
-intencional — un minor bump en `0.x` puede traer breaking changes
-(la convención semver de pre-1.0).
-
-**Política del DS** (decision doc `D10-fui-peer-dep-verify.md`):
-
-1. Mantenemos `^0.27.0` cerrado hasta verificar compatibilidad
-   con la nueva minor.
-2. Cuando FUI publique `0.28.0`, hacemos cross-check de los 20
-   símbolos que usamos (`autoUpdate`, `useFloating`, `flip`, etc.).
-3. Si la nueva minor no rompe nuestros uses, ampliamos el rango a
-   `^0.27.0 || ^0.28.0` en un patch release del DS.
-4. Si rompe, evaluamos: pinar `0.27.x` permanente, o adoptar `0.28`
-   con un minor bump del DS (breaking si el cambio toca API expuesta).
-
-**Si tu app YA usa `@floating-ui/react` directamente**: pinea
-explícitamente `0.27.x` en tu `package.json` para evitar que un `npm
-install` de tu app traiga `0.28.0` automático y rompa la resolución
-del peer-dep antes de que actualicemos el rango.
-
-```jsonc
-// tu package.json
-"dependencies": {
-  "@floating-ui/react": "~0.27.0", // tilde — solo patches dentro de 0.27
-  "reactigoded": "^1.0.0"
-}
-```
-
-Una vez FUI llegue a `1.0.0`, este riesgo desaparece (`^1.0.0`
-permite minor bumps con backwards compat semver-standard).
+**React 19** (`react` y `react-dom`) lo pone tu app: son `peerDependencies`. Lo demás
+que usa la librería, `clsx` y `@floating-ui/react` (en `Tooltip` y `Menu`), se instala
+con ella. Al navegador solo llega si usas un componente que lo necesita.
 
 ### TypeScript
 
@@ -138,7 +71,7 @@ Los tipos viajan dentro del paquete (cada entry de `exports` declara sus
 librería, la instala en un proyecto limpio y la tipa con `strict`,
 `exactOptionalPropertyTypes` y `skipLibCheck: false` usando TypeScript
 5.9.3, 6.0.3 y 7.1.2 (`test:consumer-pack`; una celda más lo repite con 7.1.2
-y los peers en su suelo: `react`/`react-dom` 19.0.0, `@types/react` 19.0,
+y lo más antiguo que admite: `react`/`react-dom` 19.0.0, `@types/react` 19.0,
 `@floating-ui/react` 0.27.0, `clsx` 2.1.0). Con esas tres versiones construye
 además una app Next.js App Router (`test:next-consumer`).
 
@@ -687,8 +620,7 @@ scripts/
 - **`sideEffects: ["**/*.css"]`** — bundlers tree-shake JS pero conservan
   CSS imports.
 - **`console.error` legítimos de `tabbable`** — `tabbable` es dep
-  transitiva de `@floating-ui/react` (vía `Tooltip` y futuros
-  `Popover`/`HoverCard`). Para focus management sobre nodos sin
+  transitiva de `@floating-ui/react` (vía `Tooltip` y `Menu`). Para focus management sobre nodos sin
   tabIndex válido, emite `console.error` del propio upstream. **No
   es bug del DS** — viene del ecosistema Floating UI. El gate de CI
   `bundle-no-dev-warns` filtra solo el prefijo `[reactigoded]` para
@@ -739,9 +671,8 @@ install-scripts approve esbuild` actualiza la aprobación (lo vigila
 `src/_audit/install-scripts.test.ts`).
 
 **No afecta a los consumidores del paquete**: cuando alguien instala
-`reactigoded` como dep, solo se resuelven `peerDependencies` (`react`,
-`react-dom`, `@floating-ui/react`, `clsx`). Las devDependencies del repo
-no viajan al consumer.
+`reactigoded` como dep, solo se resuelven `clsx`, `@floating-ui/react` y React.
+Las devDependencies del repo no viajan al consumer.
 
 **Editor.** `.vscode/` deja VS Code con lo mismo que la CI: TypeScript 7.1
 del `node_modules` (extensión «TypeScript 7», `TypeScriptTeam.native-preview`;

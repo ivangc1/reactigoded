@@ -25,7 +25,7 @@ const css = (name, fichero, limit) => ({
 export default [
   js("Button", "{ Button }", "800 B"),
   js("Dialog con sus partes", "{ Dialog, DialogTrigger, DialogContent, DialogHeader, DialogBody, DialogFooter, DialogClose }", "4 KB"),
-  js("todo", "*", "25 KB"),
+  js("todo", "*", "58 KB"),
   css("design.css meta-importer", "igoded-design.css", "256 B"),
   css("tokens.css solo (consumer minimal)", "igoded-tokens.css", "8.5 KB"),
   css("components.css publicado", "igoded-components.css", "36 KB"),
