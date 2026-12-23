@@ -547,6 +547,11 @@ versionado [SemVer](https://semver.org/lang/es/).
   Edge eran 2 px más altos.
 - Un `ErrorText` vacío no deja hueco debajo del campo. Déjalo puesto: así un lector de pantalla
   anuncia el error cuando aparece.
+- **`Tabs` en vertical, con píldoras y color, no enseñaba el texto de la pestaña elegida**: salía
+  del color de su relleno. Esa combinación tampoco lleva ya la línea ni la marca de las pestañas
+  subrayadas.
+- **La marca de la pestaña elegida en `Tabs orientation="vertical"` va sobre la línea**, como en
+  horizontal, y no 16 px antes. Con `prefers-contrast: more` mide 3 px también en vertical.
 
 ### Eliminado
 

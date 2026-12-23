@@ -82,6 +82,23 @@ export const Vertical: Story = {
   ),
 };
 
+export const VerticalPills: Story = {
+  render: () => (
+    <div style={{ display: "grid", gap: "2rem" }}>
+      {(["brand", "secondary", "success", "warning", "danger", "info"] as const).map((variant) => (
+        <Tabs key={variant} defaultValue="perfil" orientation="vertical" pills variant={variant}>
+          <TabsList aria-label={`Cuenta, ${variant}`}>
+            <TabsTrigger value="perfil">Perfil</TabsTrigger>
+            <TabsTrigger value="seguridad">Seguridad</TabsTrigger>
+          </TabsList>
+          <TabsContent value="perfil">Datos personales</TabsContent>
+          <TabsContent value="seguridad">Contraseña</TabsContent>
+        </Tabs>
+      ))}
+    </div>
+  ),
+};
+
 export const ConDisabled: Story = {
   parameters: {
     docs: {

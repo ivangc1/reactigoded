@@ -155,11 +155,13 @@ it("lo que no lleva borde de 2 px también se marca más", async () => {
       {sinTransiciones}
       <a href="#ayuda">Ayuda</a>
       <Button appearance="link">Deshacer</Button>
-      <Tabs defaultValue="ficha">
-        <TabsList aria-label="Vistas">
-          <TabsTrigger value="ficha">Ficha</TabsTrigger>
-        </TabsList>
-      </Tabs>
+      {(["horizontal", "vertical"] as const).map((orientation) => (
+        <Tabs key={orientation} defaultValue="ficha" orientation={orientation}>
+          <TabsList aria-label={orientation}>
+            <TabsTrigger value="ficha">Ficha</TabsTrigger>
+          </TabsList>
+        </Tabs>
+      ))}
       <Badge>Nuevo</Badge>
       <Progress value={40} aria-label="Carga" />
     </>,
@@ -168,7 +170,7 @@ it("lo que no lleva borde de 2 px también se marca más", async () => {
   const enlace = getComputedStyle(screen.getByRole("button", { name: "Deshacer" }));
   expect(enlace.textDecorationLine).toBe("underline");
   expect(enlace.borderColor).toBe("rgba(0, 0, 0, 0)");
-  expect(getComputedStyle(screen.getByRole("tab")).borderBottomWidth).toBe("3px");
+  expect(screen.getAllByRole("tab").map((tab) => getComputedStyle(tab).borderWidth)).toEqual(["0px 0px 3px", "0px 3px 0px 0px"]);
   expect(borde(screen.getByText("Nuevo"))).toBe("1px");
   const barra = getComputedStyle(screen.getByRole("progressbar"));
   expect([barra.outlineWidth, barra.outlineColor]).toEqual(["1px", barra.color]);

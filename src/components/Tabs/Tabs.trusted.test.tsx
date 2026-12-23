@@ -257,6 +257,48 @@ function Pedido({
   );
 }
 
+const VARIANTES = [undefined, "brand", "secondary", "success", "warning", "danger", "info"] as const;
+
+describe("la pestaña elegida", () => {
+  it.each(["dark", "light"])("se lee en todos sus aspectos, en el tema %s", (tema) => {
+    render(
+      <section data-theme={tema} style={{ background: "var(--ig-bg-base)" }}>
+        {VARIANTES.flatMap((variant) =>
+          [false, true].flatMap((pills) =>
+            (["horizontal", "vertical"] as const).map((orientation) => {
+              const nombre = `${orientation}, ${pills ? "píldoras" : "línea"}, ${variant ?? "sin color"}`;
+              return (
+                <Tabs key={nombre} defaultValue="a" orientation={orientation} pills={pills} variant={variant}>
+                  <TabsList aria-label={nombre}>
+                    <TabsTrigger value="a">{nombre}</TabsTrigger>
+                  </TabsList>
+                </Tabs>
+              );
+            }),
+          ),
+        )}
+      </section>,
+    );
+    const elegidas = screen.getAllByRole("tab", { selected: true });
+    expect(elegidas).toHaveLength(28);
+    expect(elegidas.filter((tab) => contrasteDelTexto(tab) < 7).map((tab) => tab.textContent)).toEqual([]);
+  });
+
+  it.each([
+    ["ltr", "right"],
+    ["rtl", "left"],
+  ] as const)("en vertical, su marca va sobre la línea de la lista (%s)", (dir, lado) => {
+    const { rerender } = render(<div dir={dir}><Pedido orientation="vertical" /></div>);
+    const lista = screen.getByRole("tablist");
+    expect(pestana("Envío").getBoundingClientRect()[lado]).toBeCloseTo(lista.getBoundingClientRect()[lado]);
+    expect(getComputedStyle(pestana("Envío")).borderInlineEndWidth).toBe("2px");
+    // En píldoras la elegida lleva relleno: ni línea ni marca.
+    rerender(<div dir={dir}><Pedido orientation="vertical" pills /></div>);
+    expect(getComputedStyle(lista).borderWidth).toBe("0px");
+    expect(getComputedStyle(pestana("Envío")).borderWidth).toBe("0px");
+  });
+});
+
 describe("TabsTrigger deshabilitada: recibe el foco y no se selecciona", () => {
   const elegida = () => screen.getByRole("tab", { selected: true });
 
@@ -350,7 +392,6 @@ describe("TabsTrigger deshabilitada: recibe el foco y no se selecciona", () => {
   });
 
   describe("su aspecto", () => {
-    const VARIANTES = [undefined, "brand", "secondary", "success", "warning", "danger", "info"] as const;
     const forzarColores = (value: "active" | "none") =>
       cdp().send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
     afterEach(async () => {

@@ -2316,10 +2316,31 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
+/* En vertical, la línea y la marca van al lado del panel. */
+.ig-tabs-vertical {
+  display: flex;
+  gap: var(--ig-space-4);
+}
+
+:where(.ig-tabs-vertical) .ig-tabs-list {
+  flex-direction: column;
+  border-bottom: none;
+  border-inline-end: 1px solid var(--ig-border-subtle);
+}
+
+:where(.ig-tabs-vertical) .ig-tabs-trigger {
+  border-bottom: none;
+  border-inline-end: 2px solid transparent;
+  margin-inline-end: -1px;
+  margin-bottom: 0;
+  text-align: start;
+}
+
+/* El borde solo se ve en el lado de la marca. */
 .ig-tabs-trigger-active {
   color: var(--ig-tab-text-active);
   background: var(--ig-tab-bg-active);
-  border-bottom-color: var(--ig-tab-border-active);
+  border-color: var(--ig-tab-border-active);
 }
 
 .ig-tabs-trigger:where(:hover) {
@@ -2329,44 +2350,45 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
 /* Variantes de color */
 :where(.ig-tabs-brand) .ig-tabs-trigger-active {
   color: var(--ig-brand);
-  border-bottom-color: var(--ig-brand);
+  border-color: var(--ig-brand);
 }
 :where(.ig-tabs-secondary) .ig-tabs-trigger-active {
   color: var(--ig-secondary);
-  border-bottom-color: var(--ig-secondary);
+  border-color: var(--ig-secondary);
 }
 :where(.ig-tabs-success) .ig-tabs-trigger-active {
   color: var(--ig-success);
-  border-bottom-color: var(--ig-success);
+  border-color: var(--ig-success);
 }
 :where(.ig-tabs-warning) .ig-tabs-trigger-active {
   color: var(--ig-warning);
-  border-bottom-color: var(--ig-warning);
+  border-color: var(--ig-warning);
 }
 :where(.ig-tabs-danger) .ig-tabs-trigger-active {
   color: var(--ig-danger);
-  border-bottom-color: var(--ig-danger);
+  border-color: var(--ig-danger);
 }
 :where(.ig-tabs-info) .ig-tabs-trigger-active {
   color: var(--ig-info);
-  border-bottom-color: var(--ig-info);
+  border-color: var(--ig-info);
 }
 
-/* PR 4 RC1: wrapper TabsContent eliminado (era estructural sin lógica).
-   TabPanel renombrado a TabsContent. El padding-top que aplicaba el
-   wrapper antes se mueve a `.ig-tabs-content` (que antes era `.ig-tab-panel`)
-   para preservar el spacing visual entre TabsList y el contenido. */
 .ig-tabs-content {
   padding-top: var(--ig-space-4);
+}
+
+:where(.ig-tabs-vertical) .ig-tabs-content {
+  padding-top: 0;
+  flex: 1;
 }
 
 .ig-tabs-content-active {
   animation: var(--ig-anim-fade-in);
 }
 
-/* Variante Pills */
+/* En píldoras, sin línea ni marca: la elegida lleva relleno. */
 :where(.ig-tabs-pills) .ig-tabs-list {
-  border-bottom: none;
+  border: none;
   background-color: var(--ig-bg-muted);
   padding: var(--ig-space-1);
   border-radius: var(--ig-rounded-lg);
@@ -2374,9 +2396,9 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
 }
 
 :where(.ig-tabs-pills) .ig-tabs-trigger {
-  border-bottom: none;
-  margin-bottom: 0;
+  border: none;
   border-radius: var(--ig-rounded-md);
+  margin: 0;
 }
 
 :where(.ig-tabs-pills) .ig-tabs-trigger-active {
@@ -2408,62 +2430,6 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
 :where(.ig-tabs-pills.ig-tabs-info) .ig-tabs-trigger-active {
   background-color: var(--ig-info);
   color: var(--ig-text-on-info);
-}
-
-/* Variante Vertical */
-.ig-tabs-vertical {
-  display: flex;
-  gap: var(--ig-space-4);
-}
-
-:where(.ig-tabs-vertical) .ig-tabs-list {
-  flex-direction: column;
-  border-bottom: none;
-  border-inline-end: 1px solid var(--ig-border-subtle);
-  padding-inline-end: var(--ig-space-4);
-}
-
-:where(.ig-tabs-vertical) .ig-tabs-trigger {
-  border-bottom: none;
-  border-inline-end: 2px solid transparent;
-  margin-inline-end: -1px;
-  margin-bottom: 0;
-  text-align: start;
-}
-
-:where(.ig-tabs-vertical) .ig-tabs-trigger-active {
-  border-inline-end-color: var(--ig-tab-border-active);
-}
-
-/* Vertical con color */
-:where(.ig-tabs-vertical.ig-tabs-brand) .ig-tabs-trigger-active {
-  color: var(--ig-brand);
-  border-inline-end-color: var(--ig-brand);
-}
-:where(.ig-tabs-vertical.ig-tabs-secondary) .ig-tabs-trigger-active {
-  color: var(--ig-secondary);
-  border-inline-end-color: var(--ig-secondary);
-}
-:where(.ig-tabs-vertical.ig-tabs-success) .ig-tabs-trigger-active {
-  color: var(--ig-success);
-  border-inline-end-color: var(--ig-success);
-}
-:where(.ig-tabs-vertical.ig-tabs-warning) .ig-tabs-trigger-active {
-  color: var(--ig-warning);
-  border-inline-end-color: var(--ig-warning);
-}
-:where(.ig-tabs-vertical.ig-tabs-danger) .ig-tabs-trigger-active {
-  color: var(--ig-danger);
-  border-inline-end-color: var(--ig-danger);
-}
-:where(.ig-tabs-vertical.ig-tabs-info) .ig-tabs-trigger-active {
-  color: var(--ig-info);
-  border-inline-end-color: var(--ig-info);
-}
-
-:where(.ig-tabs-vertical) .ig-tabs-content {
-  padding-top: 0;
-  flex: 1;
 }
 
 .ig-tabs-trigger:where(:disabled, [aria-disabled="true"]) {
@@ -4423,7 +4389,7 @@ contraste de Windows suele activar los dos.
   }
 
   .ig-tabs-trigger-active {
-    border-bottom-width: 3px;
+    border-width: 3px;
   }
 
   a:where([class^="ig-"], [class*=" ig-"]):not(.ig-btn, .ig-card),
