@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "./index";
+import { Textarea } from "@/components/Textarea";
 
 const meta = {
   title: "Componentes/Tabs",
@@ -10,7 +11,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Tabs accesibles con `role=\"tablist\"`/`role=\"tab\"`/`role=\"tabpanel\"`, `aria-selected`, roving tabindex y keyboard nav (←→/↑↓ + Home/End). El panel es parada de Tab solo si no empieza por algo que ya se enfoca (un botón, un campo con su `<label>`); `tabIndex` en `TabsContent` lo fija. Con `value` lo controlas tú; con `defaultValue`, ellas: si quitas la elegida, eligen la de al lado y llaman a `onValueChange`. `appearance` y `variant` cambian cómo se ve la elegida; `orientation=\"vertical\"` pone la lista al lado del panel.",
+          "Varias vistas en el mismo sitio, de una en una. ← y → eligen la de al lado (↑ y ↓ con `orientation=\"vertical\"`), e Inicio y Fin, la primera y la última. Con `value`, la elegida la lleva tu app; con `defaultValue` se lleva sola, y si quitas la elegida pasa a la de al lado y avisa en `onValueChange`. El tabulador para en el panel solo si no empieza por algo en lo que ya para, como un botón o un campo; `tabIndex` en `TabsContent` lo decide.",
       },
     },
   },
@@ -44,9 +45,9 @@ export const PorDefecto: Story = {
         <TabsTrigger value="notificaciones">Notificaciones</TabsTrigger>
         <TabsTrigger value="seguridad">Seguridad</TabsTrigger>
       </TabsList>
-      <TabsContent value="perfil">Datos personales del usuario.</TabsContent>
-      <TabsContent value="notificaciones">Email, push, in-app.</TabsContent>
-      <TabsContent value="seguridad">Contraseña y 2FA.</TabsContent>
+      <TabsContent value="perfil">Nombre, foto y correo.</TabsContent>
+      <TabsContent value="notificaciones">Por correo y en el móvil.</TabsContent>
+      <TabsContent value="seguridad">Contraseña y segundo factor.</TabsContent>
     </Tabs>
   ),
 };
@@ -55,14 +56,14 @@ export const Pills: Story = {
   args: { appearance: "pills", variant: "brand" },
   render: (args) => (
     <Tabs {...args}>
-      <TabsList>
+      <TabsList aria-label="Cuenta">
         <TabsTrigger value="perfil">Perfil</TabsTrigger>
         <TabsTrigger value="notificaciones">Notificaciones</TabsTrigger>
         <TabsTrigger value="seguridad">Seguridad</TabsTrigger>
       </TabsList>
-      <TabsContent value="perfil">Perfil</TabsContent>
-      <TabsContent value="notificaciones">Notif</TabsContent>
-      <TabsContent value="seguridad">Seg</TabsContent>
+      <TabsContent value="perfil">Nombre, foto y correo.</TabsContent>
+      <TabsContent value="notificaciones">Por correo y en el móvil.</TabsContent>
+      <TabsContent value="seguridad">Contraseña y segundo factor.</TabsContent>
     </Tabs>
   ),
 };
@@ -71,14 +72,14 @@ export const Vertical: Story = {
   args: { orientation: "vertical", variant: "secondary" },
   render: (args) => (
     <Tabs {...args}>
-      <TabsList aria-label="Settings">
+      <TabsList aria-label="Cuenta">
         <TabsTrigger value="perfil">Perfil</TabsTrigger>
         <TabsTrigger value="notificaciones">Notificaciones</TabsTrigger>
         <TabsTrigger value="seguridad">Seguridad</TabsTrigger>
       </TabsList>
-      <TabsContent value="perfil">Perfil contenido</TabsContent>
-      <TabsContent value="notificaciones">Notif contenido</TabsContent>
-      <TabsContent value="seguridad">Seg contenido</TabsContent>
+      <TabsContent value="perfil">Nombre, foto y correo.</TabsContent>
+      <TabsContent value="notificaciones">Por correo y en el móvil.</TabsContent>
+      <TabsContent value="seguridad">Contraseña y segundo factor.</TabsContent>
     </Tabs>
   ),
 };
@@ -105,22 +106,22 @@ export const Deshabilitada: Story = {
     docs: {
       description: {
         story:
-          "Las flechas pasan por la pestaña deshabilitada: recibe el foco (`aria-disabled`, no el `disabled` nativo) y no se selecciona.",
+          "Las flechas pasan por ella, para que se sepa que está, y no se elige. Sale como `aria-disabled=\"true\"`, sin el `disabled` nativo.",
       },
     },
   },
   render: () => (
-    <Tabs defaultValue="a">
-      <TabsList>
-        <TabsTrigger value="a">Alpha</TabsTrigger>
-        <TabsTrigger value="b" disabled>
-          Beta (off)
+    <Tabs defaultValue="resumen">
+      <TabsList aria-label="Informe">
+        <TabsTrigger value="resumen">Resumen</TabsTrigger>
+        <TabsTrigger value="detalle" disabled>
+          Detalle
         </TabsTrigger>
-        <TabsTrigger value="c">Gamma</TabsTrigger>
+        <TabsTrigger value="historial">Historial</TabsTrigger>
       </TabsList>
-      <TabsContent value="a">A</TabsContent>
-      <TabsContent value="b">B</TabsContent>
-      <TabsContent value="c">C</TabsContent>
+      <TabsContent value="resumen">Marzo, 1.240 €.</TabsContent>
+      <TabsContent value="detalle">Factura a factura.</TabsContent>
+      <TabsContent value="historial">Enero, 980 €. Febrero, 1.105 €.</TabsContent>
     </Tabs>
   ),
 };
@@ -130,38 +131,20 @@ export const KeepMounted: Story = {
     docs: {
       description: {
         story:
-          "`keepMounted` mantiene el `TabsContent` en el DOM aunque no esté activo. Útil para preservar estado interno (formularios, scroll, video pausado).",
+          "Al cambiar de pestaña, lo de la otra se quita. Con `keepMounted` sigue montado aunque no se vea, y al volver está lo escrito, o el vídeo por donde iba.",
       },
     },
   },
   render: () => (
-    <Tabs defaultValue="a">
-      <TabsList aria-label="Demo keepMounted">
-        <TabsTrigger value="a">A (mounted)</TabsTrigger>
-        <TabsTrigger value="b">B (mounted)</TabsTrigger>
-        <TabsTrigger value="c">C (lazy)</TabsTrigger>
+    <Tabs defaultValue="mensaje">
+      <TabsList aria-label="Correo">
+        <TabsTrigger value="mensaje">Mensaje</TabsTrigger>
+        <TabsTrigger value="adjuntos">Adjuntos</TabsTrigger>
       </TabsList>
-      <TabsContent value="a" keepMounted>
-        <input
-          type="text"
-          placeholder="Escribe algo y cambia de tab"
-          style={{ padding: 6 }}
-        />
-        <p style={{ marginTop: 8 }}>
-          Este panel persiste con <code>keepMounted</code>: el valor del input
-          sobrevive al cambio de tab.
-        </p>
+      <TabsContent value="mensaje" keepMounted>
+        <Textarea aria-label="Mensaje" placeholder="Escribe algo, cambia de pestaña y vuelve." />
       </TabsContent>
-      <TabsContent value="b" keepMounted>
-        <input
-          type="text"
-          placeholder="Idéntico"
-          style={{ padding: 6 }}
-        />
-      </TabsContent>
-      <TabsContent value="c">
-        <p>Este panel es lazy: se monta solo al activarse.</p>
-      </TabsContent>
+      <TabsContent value="adjuntos">Ninguno todavía.</TabsContent>
     </Tabs>
   ),
 };

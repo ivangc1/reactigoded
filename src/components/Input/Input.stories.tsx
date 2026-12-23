@@ -16,7 +16,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "`<input>` estilizado con tamaños y estados de validación. Combina con `Label`, `HelperText`, `ErrorText`, `InputGroup` e `InputAddon` para formularios completos.",
+          "Un campo de una línea: el `<input>` del navegador, en tres tallas y, con `state`, con aspecto de correcto o de error. Lleva su `Label` y, si hacen falta, `HelperText` y `ErrorText`; con algo pegado, va en un `InputGroup`.",
       },
     },
   },

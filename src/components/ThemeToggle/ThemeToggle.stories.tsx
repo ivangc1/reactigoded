@@ -68,7 +68,7 @@ export const SoloIcono: Story = {
     docs: {
       description: {
         story:
-          "Con solo un icono, el nombre va en `aria-label` y no cambia. El icono sí puede cambiar: aquí el tema lo lleva la story; en tu app, léelo con `useTheme()`.",
+          "Con solo un icono, el nombre va en `aria-label` y no cambia. El icono sí puede cambiar: aquí el tema lo lleva el ejemplo; en tu app, léelo con `useTheme()`.",
       },
     },
   },

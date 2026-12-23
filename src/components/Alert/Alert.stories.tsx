@@ -47,7 +47,7 @@ export const Variantes: Story = {
   render: () => (
     <div className="ig-story-stack ig-story-stack--xl">
       <Alert variant="success" title="Guardado">
-        Cambios persistidos correctamente.
+        Los cambios ya están guardados.
       </Alert>
       <Alert variant="warning" title="Advertencia">
         Tu plan vence en 3 días.
@@ -65,7 +65,7 @@ export const Variantes: Story = {
         Variante secundaria.
       </Alert>
       <Alert variant="neutral" title="Neutral">
-        Aviso neutral sin color semántico.
+        Sin color, para lo que no es bueno ni malo.
       </Alert>
     </div>
   ),
@@ -104,7 +104,7 @@ export const Controlado: Story = {
     docs: {
       description: {
         story:
-          "Modo controlado: la app gestiona el `open` y reacciona a `onOpenChange`. Re-mostrar requiere setear `open=true`.",
+          "Con `open`, si se ve lo decide tu app: guárdalo en `onOpenChange`, y ponlo en `true` para que vuelva.",
       },
     },
   },
@@ -167,10 +167,10 @@ export const AllStates: Story = {
         Información adicional para el usuario.
       </Alert>
       <Alert variant="neutral" title="Neutral">
-        Comentario neutro sin variant semántica.
+        Sin color.
       </Alert>
       <Alert variant="success" title="Con icono" icon="✓">
-        Variante con icono custom.
+        Con tu icono.
       </Alert>
       <Alert variant="warning" title="Dismissible" dismissible>
         Se puede cerrar.

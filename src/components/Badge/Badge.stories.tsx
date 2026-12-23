@@ -132,16 +132,16 @@ export const Dot: Story = {
   render: () => (
     <div className="ig-flex ig-items-center ig-gap-3">
       <span>
-        Online <Badge dot variant="success">Conectado</Badge>
+        Ana Gil <Badge dot variant="success">Conectada</Badge>
       </span>
       <span>
-        Ausente <Badge dot variant="warning">Inactivo</Badge>
+        Luis Paz <Badge dot variant="warning">Ausente</Badge>
       </span>
       <span>
-        Offline <Badge dot variant="secondary">Desconectado</Badge>
+        Eva Ruiz <Badge dot variant="secondary">Desconectada</Badge>
       </span>
       <span>
-        Notificación{" "}
+        Buzón{" "}
         <Badge dot size="lg" variant="danger">
           {3} mensajes nuevos
         </Badge>

@@ -47,11 +47,11 @@ export const PorDefecto: Story = {
           Inicio
         </NavbarLink>
         <NavbarLink href="#">Componentes</NavbarLink>
-        <NavbarLink href="#">Docs</NavbarLink>
+        <NavbarLink href="#">Guías</NavbarLink>
       </NavbarNav>
       <NavbarActions>
-        <Button appearance="ghost">Login</Button>
-        <Button variant="brand">Sign Up</Button>
+        <Button appearance="ghost">Entrar</Button>
+        <Button variant="brand">Crear cuenta</Button>
       </NavbarActions>
     </Navbar>
   ),

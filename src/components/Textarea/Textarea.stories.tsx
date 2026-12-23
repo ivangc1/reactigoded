@@ -9,7 +9,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "`<textarea>` estilizado. Con `autoSize` crece con lo que se escribe.",
+          "Un campo de varias líneas. Con `autoSize` crece con lo que se escribe.",
       },
     },
   },

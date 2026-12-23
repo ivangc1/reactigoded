@@ -150,7 +150,7 @@ export const Controlado: Story = {
     docs: {
       description: {
         story:
-          "Modo controlado: la app gestiona `collapsed` y reacciona a `onCollapsedChange`. Permite forzar el estado desde fuera (p.ej. al cambiar de página).",
+          "Con `collapsed`, si está plegada lo decide tu app: guárdalo en `onCollapsedChange`.",
       },
     },
   },
@@ -199,8 +199,8 @@ export const ConBotones: Story = {
         </SidebarFooter>
       </Sidebar>
       <main className="ig-story-shell__main">
-        <h2>Items como botones</h2>
-        <p>Los items sin <code>href</code> renderizan un <code>&lt;button&gt;</code>.</p>
+        <h2>Sin enlaces</h2>
+        <p>Sin <code>href</code>, cada uno es un botón.</p>
       </main>
     </div>
   ),

@@ -98,17 +98,17 @@ export const AllStates: Story = {
     // marcaría como ambiguos para SR.
     <div style={{ display: "grid", gap: "1.5rem" }}>
       <Breadcrumb aria-label="Migas: ruta corta">
-        <BreadcrumbItem href="/">Home</BreadcrumbItem>
+        <BreadcrumbItem href="/">Inicio</BreadcrumbItem>
         <BreadcrumbItem active>Actual</BreadcrumbItem>
       </Breadcrumb>
       <Breadcrumb aria-label="Migas: ruta media">
-        <BreadcrumbItem href="/">Home</BreadcrumbItem>
+        <BreadcrumbItem href="/">Inicio</BreadcrumbItem>
         <BreadcrumbItem href="/cat">Categoría</BreadcrumbItem>
         <BreadcrumbItem href="/cat/sub">Subcategoría</BreadcrumbItem>
         <BreadcrumbItem active>Producto</BreadcrumbItem>
       </Breadcrumb>
       <Breadcrumb aria-label="Migas: ruta larga" separator="›">
-        <BreadcrumbItem href="/">Home</BreadcrumbItem>
+        <BreadcrumbItem href="/">Inicio</BreadcrumbItem>
         <BreadcrumbItem href="/a">A</BreadcrumbItem>
         <BreadcrumbItem href="/a/b">B</BreadcrumbItem>
         <BreadcrumbItem href="/a/b/c">C</BreadcrumbItem>

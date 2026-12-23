@@ -112,8 +112,8 @@ export const Estados: Story = {
   render: () => (
     <div className="ig-flex ig-flex-wrap ig-gap-3">
       <Button>Normal</Button>
-      <Button disabled>Disabled</Button>
-      <Button loading>Loading</Button>
+      <Button disabled>Deshabilitado</Button>
+      <Button loading>Guardando…</Button>
     </div>
   ),
 };

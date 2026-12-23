@@ -25,10 +25,10 @@ const meta = {
     onChange: fn(),
     children: (
       <>
-        <option value="">— elige —</option>
-        <option value="free">Free</option>
+        <option value="">Elige uno…</option>
+        <option value="free">Gratis</option>
         <option value="pro">Pro</option>
-        <option value="enterprise">Enterprise</option>
+        <option value="enterprise">Empresa</option>
       </>
     ),
   },

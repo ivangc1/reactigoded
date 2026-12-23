@@ -30,7 +30,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "`<table class=\"ig-table\">` con `striped`, `hover` y `bordered`, que se suman, `size` (`sm` o `md`) y `layout` (`auto` o `fixed`). Con `scrollable`, si no cabe se desplaza a lo ancho dentro de su caja, que se llama como la tabla. Por dentro lleva `TableCaption`, `TableHead`, `TableBody`, `TableFoot`, `TableRow`, `TableHeaderCell` y `TableCell`, o las etiquetas de HTML a secas.",
+          "Una tabla. `striped`, `hover` y `bordered` se suman, y con `size=\"sm\"` las filas quedan más juntas. Con `scrollable`, si no cabe se desplaza a lo ancho dentro de su caja, que se llama como la tabla. Por dentro lleva `TableCaption`, `TableHead`, `TableBody`, `TableFoot`, `TableRow`, `TableHeaderCell` y `TableCell`, o las etiquetas de HTML a secas.",
       },
     },
   },
