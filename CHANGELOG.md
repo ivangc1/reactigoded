@@ -40,6 +40,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   `ig-textarea-lg`.
 - **`InputGroup` admite `NativeSelect` y `Button`**: un prefijo de teléfono, un buscador. Al lado de
   un `Input`, el desplegable mide lo que su texto y como mucho la mitad del grupo.
+- **`AccordionContent` respeta tu `role`**: con más de unos seis paneles que puedan estar abiertos a
+  la vez, pasa `role="group"` para no llenar la página de regiones.
 
 ### Cambiado
 
@@ -236,6 +238,7 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`AccordionTrigger` recibe el `onClick` nativo**, que se llama antes de abrir o cerrar; con
   `preventDefault()` no cambia nada. `onOpenChange` desaparece: no avisaba si la sección la cerraba
   otra. Para saber qué está abierto, `onValueChange` en `Accordion`.
+- **`AccordionContent forceMount` se llama `keepMounted`**, como en `TabsContent`.
 
 ### Corregido
 

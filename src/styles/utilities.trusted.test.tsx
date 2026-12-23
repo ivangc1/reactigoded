@@ -100,13 +100,13 @@ describe("una utilidad en el `className` de un componente", () => {
         <Accordion type="multiple" defaultValue={["una"]}>
           <AccordionItem value="una">
             <AccordionTrigger>Una</AccordionTrigger>
-            <AccordionContent forceMount className="ig-flex">
+            <AccordionContent keepMounted className="ig-flex">
               Sección una
               <Accordion type="single">
                 <AccordionItem value="dentro">
                   <AccordionTrigger>Dentro</AccordionTrigger>
                   <div>
-                    <AccordionContent forceMount className="ig-flex">Sección de dentro</AccordionContent>
+                    <AccordionContent keepMounted className="ig-flex">Sección de dentro</AccordionContent>
                   </div>
                 </AccordionItem>
               </Accordion>

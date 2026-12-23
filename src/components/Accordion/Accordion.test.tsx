@@ -191,7 +191,7 @@ describe("Accordion", () => {
     expect(screen.getByRole("button", { name: "C" })).toHaveFocus();
   });
 
-  it("forceMount mantiene el panel en el DOM cuando está cerrado", () => {
+  it("keepMounted deja el panel en el DOM cuando está cerrado", () => {
     render(
       <Accordion defaultValue="a">
         <AccordionItem value="a">
@@ -200,13 +200,30 @@ describe("Accordion", () => {
         </AccordionItem>
         <AccordionItem value="b">
           <AccordionTrigger>B</AccordionTrigger>
-          <AccordionContent forceMount>PB</AccordionContent>
+          <AccordionContent keepMounted>PB</AccordionContent>
         </AccordionItem>
       </Accordion>,
     );
     const pb = screen.getByText("PB");
     expect(pb).toBeInTheDocument();
     expect(pb).not.toBeVisible();
+  });
+
+  it("el rol del panel es region, salvo que pases otro, y su nombre no cambia", () => {
+    render(
+      <Accordion type="multiple" defaultValue={["a", "b"]}>
+        <AccordionItem value="a">
+          <AccordionTrigger>Alpha</AccordionTrigger>
+          <AccordionContent>Contenido A</AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="b">
+          <AccordionTrigger>Beta</AccordionTrigger>
+          <AccordionContent role="group">Contenido B</AccordionContent>
+        </AccordionItem>
+      </Accordion>,
+    );
+    expect(screen.getByRole("region", { name: "Alpha" })).toHaveTextContent("Contenido A");
+    expect(screen.getByRole("group", { name: "Beta" })).toHaveTextContent("Contenido B");
   });
 
   it("hideIcon oculta el icono", () => {

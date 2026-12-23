@@ -196,7 +196,7 @@ it("dentro de otro abierto, lo cerrado se ve cerrado", () => {
       {["Abierto", "Cerrado"].map((titulo) => (
         <AccordionItem key={titulo} value={titulo}>
           <AccordionTrigger>{titulo}</AccordionTrigger>
-          <AccordionContent forceMount>{`Texto de ${titulo}`}</AccordionContent>
+          <AccordionContent keepMounted>{`Texto de ${titulo}`}</AccordionContent>
         </AccordionItem>
       ))}
     </Accordion>
