@@ -1458,6 +1458,9 @@ PARTES:
 
 .ig-alert-title {
   font-weight: var(--ig-fw-semibold);
+}
+
+.ig-alert-title:where(:not(:last-child)) {
   margin-bottom: var(--ig-space-1);
 }
 
@@ -3154,6 +3157,9 @@ VARIANTES:
 .ig-toast-title {
   font-weight: var(--ig-fw-semibold);
   color: var(--ig-text-heading);
+}
+
+.ig-toast-title:where(:not(:last-child)) {
   margin-bottom: var(--ig-space-1);
 }
 
