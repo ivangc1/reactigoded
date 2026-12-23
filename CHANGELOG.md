@@ -382,7 +382,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   `role="presentation"` si solo es un adorno.
 - **Clases sueltas que no hacían lo que dicen.** `ig-transition-all` no duraba nada si no llevaba al
   lado otra con la duración: ahora 150 ms, como las de su familia. `ig-space-x-*` e `ig-divide-x-*`
-  separan por el lado en el que empieza el texto, también con `dir="rtl"`.
+  separan por el lado en el que empieza el texto, también con `dir="rtl"`. Un degradado `ig-from-*
+  ig-to-*` se quedaba en el primer color hasta la mitad; ahora cambia desde el principio.
 - **Con `dir="rtl"`, las flechas de `Tabs` y `Rating` iban al revés**: la de la izquierda
   volvía atrás aunque el siguiente estuviera a la izquierda. Ahora van hacia donde señalan.
 - **`Stepper` contaba como uno solo los pasos de un Fragment** y no daba su número a uno que fuera
@@ -397,6 +398,11 @@ versionado [SemVer](https://semver.org/lang/es/).
   las animas con CSS tuyo, nombra esas. `ig-gradient-*` ya no borra el color de `ig-bg-*`. El
   relieve con color (`ig-neuo-brand ig-neuo-raised`) lleva la misma sombra que el normal: la suya
   deslumbraba en el tema oscuro.
+- **`ig-border` no pintaba nada.** Las clases de ancho no decían que la línea fuera continua, y sin
+  eso no se ve; con `ig-border-dashed` detrás, `ig-border-t` salía por los cuatro lados y con otro
+  grosor. Ahora cada una pinta su lado y solo ese. Lo mismo entre los hijos: `ig-divide-dashed` e
+  `ig-divide-danger` cambian la línea que los separa y ya no sus propios bordes. Sin un ancho al
+  lado, `ig-border-dashed` no pinta nada, salvo en un componente que ya tiene borde.
 
 ### Eliminado
 

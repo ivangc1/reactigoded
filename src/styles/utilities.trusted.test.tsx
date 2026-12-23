@@ -234,6 +234,65 @@ describe("dos clases de la misma familia", () => {
   });
 });
 
+describe("los bordes", () => {
+  it.each([
+    ["ig-border", "1px solid"],
+    ["ig-border-2 ig-border-dashed", "2px dashed"],
+    ["ig-border-t", "1px 0px 0px solid none none"],
+    ["ig-border-t-2 ig-border-dotted", "2px 0px 0px dotted"],
+    ["ig-border-x", "0px 1px none solid"],
+    ["ig-border-2 ig-border-t-0", "0px 2px 2px solid"],
+    ["ig-border-dashed", "0px dashed"],
+  ])("`%s` pinta solo lo suyo", (clases, esperado) => {
+    render(<p className={clases}>Texto</p>);
+    const { borderWidth, borderStyle } = estilo(screen.getByText("Texto"));
+    expect(`${borderWidth} ${borderStyle}`).toBe(esperado);
+  });
+
+  it("en un componente, el estilo no cambia el grosor y un lado no quita los demás", () => {
+    render(
+      <>
+        <Card className="ig-border-dashed">Rayas</Card>
+        <Card className="ig-border-t-4">Arriba</Card>
+      </>,
+    );
+    const rayas = estilo(screen.getByText("Rayas"));
+    expect([rayas.borderWidth, rayas.borderStyle]).toEqual(["1px", "dashed"]);
+    expect(estilo(screen.getByText("Arriba")).borderWidth).toBe("4px 1px 1px");
+  });
+
+  it("`ig-divide-*` cambia la línea entre los hijos, no sus bordes", () => {
+    render(
+      <div className="ig-divide-y-2 ig-divide-dashed ig-divide-danger">
+        <p>Uno</p>
+        <p>Dos</p>
+        <Card>Tres</Card>
+        <p className="ig-text-danger">Color</p>
+      </div>,
+    );
+    const { color } = estilo(screen.getByText("Color"));
+    const dos = estilo(screen.getByText("Dos"));
+    expect([dos.borderWidth, dos.borderTopStyle, dos.borderTopColor]).toEqual(["2px 0px 0px", "dashed", color]);
+    const tres = estilo(screen.getByText("Tres"));
+    expect([tres.borderTopStyle, tres.borderBottomStyle]).toEqual(["dashed", "solid"]);
+    expect(tres.borderBottomColor).not.toBe(color);
+  });
+});
+
+it.each([
+  ["ig-from-black ig-to-white", "linear-gradient(to right, black, white)"],
+  ["ig-from-black ig-via-brand ig-to-white", "linear-gradient(to right, black, var(--ig-brand), white)"],
+])("`ig-bg-gradient-to-r %s` va de un color a otro sin pararse", (clases, aMano) => {
+  render(
+    <>
+      <p className={`ig-bg-gradient-to-r ${clases}`}>Con clases</p>
+      <p style={{ backgroundImage: aMano }}>A mano</p>
+    </>,
+  );
+  const [conClases, esperado] = ["Con clases", "A mano"].map((texto) => estilo(screen.getByText(texto)).backgroundImage);
+  expect(conClases).toBe(esperado);
+});
+
 it("no hay ninguna regla que el navegador no entienda", () => {
   const vacias: string[] = [];
   const mira = (reglas: CSSRuleList) => {

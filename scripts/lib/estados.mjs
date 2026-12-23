@@ -63,8 +63,8 @@ export const ESTADOS = {
   disabled: "&:disabled",
 };
 
-/** La clase con la que empieza un selector y lo que la sigue: `.ig-space-x-2`, ` > * + *`. */
-const partes = (selector) => /^\.((?:[\w-]|\\.)+)([^]*)$/.exec(selector)?.slice(1) ?? ["", ""];
+/** La clase de un selector y lo que lleva alrededor: `:where(`, `ig-border-t`, `)`. */
+const partes = (selector) => /^(:where\()?\.((?:[\w-]|\\.)+)([^]*)$/.exec(selector)?.slice(1) ?? ["", "", ""];
 
 /** @returns {Map<string, string>} prefijo → su hoja, en el orden de `ESTADOS`. */
 export function hojasDeEstado(css = readFileSync(UTILIDADES, "utf8")) {
@@ -75,7 +75,7 @@ export function hojasDeEstado(css = readFileSync(UTILIDADES, "utf8")) {
   postcss.parse(css).walkRules((regla) => {
     if (regla.parent.type === "atrule" && regla.parent.name === "keyframes") return;
     for (const selector of regla.selectors) {
-      const [clase] = partes(selector);
+      const [, clase] = partes(selector);
       if (regla.parent.type !== "root" || clase.includes(":")) fuera.add(clase);
     }
     const cuerpo = regla.nodes.filter((nodo) => nodo.type === "decl").join("; ");
@@ -86,8 +86,8 @@ export function hojasDeEstado(css = readFileSync(UTILIDADES, "utf8")) {
       const hoja = [];
       for (const { selectores, cuerpo } of reglas) {
         const con = selectores
-          .filter(([clase]) => !fuera.has(clase))
-          .map(([clase, resto]) => cuando.replace("&", `.${prefijo}\\:${clase}`) + resto);
+          .filter(([, clase]) => !fuera.has(clase))
+          .map(([abre = "", clase, resto]) => abre + cuando.replace("&", `.${prefijo}\\:${clase}`) + resto);
         if (con.length > 0) hoja.push(`${con.join(", ")} { ${cuerpo} }`);
       }
       return [prefijo, hoja.join("\n")];

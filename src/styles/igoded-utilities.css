@@ -74,6 +74,9 @@ tokens. Con `inherits: false`, lo que lleva un elemento no les llega a los de de
 @property --ig-column-rule-width { syntax: "*"; inherits: false; }
 @property --ig-column-rule-style { syntax: "*"; inherits: false; }
 @property --ig-column-rule-color { syntax: "*"; inherits: false; }
+@property --ig-border-style { syntax: "*"; inherits: false; }
+@property --ig-divide-style { syntax: "*"; inherits: false; }
+@property --ig-divide-color { syntax: "*"; inherits: false; }
 @property --ig-gradient-from { syntax: "*"; inherits: false; }
 @property --ig-gradient-via { syntax: "*"; inherits: false; }
 @property --ig-gradient-to { syntax: "*"; inherits: false; }
@@ -794,7 +797,7 @@ sin borde antes del primero ni después del último.
 CLASES:
 - ig-divide-x-*: border vertical entre hijos (para layouts horizontales)
 - ig-divide-y-*: border horizontal entre hijos (para layouts verticales)
-- ig-divide-*-color: color del borde
+- ig-divide-{color}, ig-divide-dashed…: color y estilo, solo de esa línea
 
 CÓMO USAR:
 <!-- Lista vertical con líneas entre items -->
@@ -819,40 +822,40 @@ CUÁNDO USAR:
 */
 
 /* Divide Y (border horizontal entre hijos verticales) */
-.ig-divide-y > * + * { border-top-width: 1px; border-top-style: solid; }
+.ig-divide-y > * + * { border-top: 1px var(--ig-divide-style, solid) var(--ig-divide-color, currentColor); }
 .ig-divide-y-0 > * + * { border-top-width: 0; }
-.ig-divide-y-2 > * + * { border-top-width: 2px; border-top-style: solid; }
-.ig-divide-y-4 > * + * { border-top-width: 4px; border-top-style: solid; }
-.ig-divide-y-8 > * + * { border-top-width: 8px; border-top-style: solid; }
+.ig-divide-y-2 > * + * { border-top: 2px var(--ig-divide-style, solid) var(--ig-divide-color, currentColor); }
+.ig-divide-y-4 > * + * { border-top: 4px var(--ig-divide-style, solid) var(--ig-divide-color, currentColor); }
+.ig-divide-y-8 > * + * { border-top: 8px var(--ig-divide-style, solid) var(--ig-divide-color, currentColor); }
 
 /* Divide X (border vertical entre hijos horizontales) */
-.ig-divide-x > * + * { border-inline-start-width: 1px; border-inline-start-style: solid; }
+.ig-divide-x > * + * { border-inline-start: 1px var(--ig-divide-style, solid) var(--ig-divide-color, currentColor); }
 .ig-divide-x-0 > * + * { border-inline-start-width: 0; }
-.ig-divide-x-2 > * + * { border-inline-start-width: 2px; border-inline-start-style: solid; }
-.ig-divide-x-4 > * + * { border-inline-start-width: 4px; border-inline-start-style: solid; }
-.ig-divide-x-8 > * + * { border-inline-start-width: 8px; border-inline-start-style: solid; }
+.ig-divide-x-2 > * + * { border-inline-start: 2px var(--ig-divide-style, solid) var(--ig-divide-color, currentColor); }
+.ig-divide-x-4 > * + * { border-inline-start: 4px var(--ig-divide-style, solid) var(--ig-divide-color, currentColor); }
+.ig-divide-x-8 > * + * { border-inline-start: 8px var(--ig-divide-style, solid) var(--ig-divide-color, currentColor); }
 
 /* Colores de divide
    Semánticos: brand, secondary, success, warning, danger, info
    Semánticos UI: subtle, default, strong
    Básicos: transparent, current */
-.ig-divide-transparent > * + * { border-color: transparent; }
-.ig-divide-current > * + * { border-color: currentColor; }
-.ig-divide-subtle > * + * { border-color: var(--ig-border-subtle); }
-.ig-divide-default > * + * { border-color: var(--ig-border-default); }
-.ig-divide-strong > * + * { border-color: var(--ig-border-strong); }
-.ig-divide-brand > * + * { border-color: var(--ig-brand); }
-.ig-divide-secondary > * + * { border-color: var(--ig-secondary); }
-.ig-divide-success > * + * { border-color: var(--ig-success); }
-.ig-divide-warning > * + * { border-color: var(--ig-warning); }
-.ig-divide-danger > * + * { border-color: var(--ig-danger); }
-.ig-divide-info > * + * { border-color: var(--ig-info); }
+.ig-divide-transparent > * + * { --ig-divide-color: transparent; }
+.ig-divide-current > * + * { --ig-divide-color: currentColor; }
+.ig-divide-subtle > * + * { --ig-divide-color: var(--ig-border-subtle); }
+.ig-divide-default > * + * { --ig-divide-color: var(--ig-border-default); }
+.ig-divide-strong > * + * { --ig-divide-color: var(--ig-border-strong); }
+.ig-divide-brand > * + * { --ig-divide-color: var(--ig-brand); }
+.ig-divide-secondary > * + * { --ig-divide-color: var(--ig-secondary); }
+.ig-divide-success > * + * { --ig-divide-color: var(--ig-success); }
+.ig-divide-warning > * + * { --ig-divide-color: var(--ig-warning); }
+.ig-divide-danger > * + * { --ig-divide-color: var(--ig-danger); }
+.ig-divide-info > * + * { --ig-divide-color: var(--ig-info); }
 
 /* Estilos de divide */
-.ig-divide-solid > * + * { border-style: solid; }
-.ig-divide-dashed > * + * { border-style: dashed; }
-.ig-divide-dotted > * + * { border-style: dotted; }
-.ig-divide-none > * + * { border-style: none; }
+.ig-divide-solid > * + * { --ig-divide-style: solid; }
+.ig-divide-dashed > * + * { --ig-divide-style: dashed; }
+.ig-divide-dotted > * + * { --ig-divide-style: dotted; }
+.ig-divide-none > * + * { --ig-divide-style: none; }
 
 
 /*
@@ -1291,12 +1294,12 @@ CÓMO USAR:
 .ig-max-block-size-full { max-block-size: 100%; }
 
 /* Border lógico */
-.ig-border-s { border-inline-start-width: 1px; }
-.ig-border-e { border-inline-end-width: 1px; }
+.ig-border-s { border-inline-start-width: 1px; border-inline-start-style: var(--ig-border-style, solid); }
+.ig-border-e { border-inline-end-width: 1px; border-inline-end-style: var(--ig-border-style, solid); }
 .ig-border-s-0 { border-inline-start-width: 0; }
 .ig-border-e-0 { border-inline-end-width: 0; }
-.ig-border-s-2 { border-inline-start-width: 2px; }
-.ig-border-e-2 { border-inline-end-width: 2px; }
+.ig-border-s-2 { border-inline-start-width: 2px; border-inline-start-style: var(--ig-border-style, solid); }
+.ig-border-e-2 { border-inline-end-width: 2px; border-inline-end-style: var(--ig-border-style, solid); }
 
 /* Border radius lógico */
 .ig-rounded-s { border-start-start-radius: var(--ig-rounded); border-end-start-radius: var(--ig-rounded); }
@@ -2352,20 +2355,20 @@ Para lo más común hay degradados ya hechos: `ig-gradient-brand`, `ig-gradient-
 */
 
 /* Direcciones de gradiente */
-.ig-bg-gradient-to-t { background-image: linear-gradient(to top, var(--ig-gradient-from, transparent), var(--ig-gradient-via, var(--ig-gradient-from, transparent)), var(--ig-gradient-to, transparent)); }
-.ig-bg-gradient-to-tr { background-image: linear-gradient(to top right, var(--ig-gradient-from, transparent), var(--ig-gradient-via, var(--ig-gradient-from, transparent)), var(--ig-gradient-to, transparent)); }
-.ig-bg-gradient-to-r { background-image: linear-gradient(to right, var(--ig-gradient-from, transparent), var(--ig-gradient-via, var(--ig-gradient-from, transparent)), var(--ig-gradient-to, transparent)); }
-.ig-bg-gradient-to-br { background-image: linear-gradient(to bottom right, var(--ig-gradient-from, transparent), var(--ig-gradient-via, var(--ig-gradient-from, transparent)), var(--ig-gradient-to, transparent)); }
-.ig-bg-gradient-to-b { background-image: linear-gradient(to bottom, var(--ig-gradient-from, transparent), var(--ig-gradient-via, var(--ig-gradient-from, transparent)), var(--ig-gradient-to, transparent)); }
-.ig-bg-gradient-to-bl { background-image: linear-gradient(to bottom left, var(--ig-gradient-from, transparent), var(--ig-gradient-via, var(--ig-gradient-from, transparent)), var(--ig-gradient-to, transparent)); }
-.ig-bg-gradient-to-l { background-image: linear-gradient(to left, var(--ig-gradient-from, transparent), var(--ig-gradient-via, var(--ig-gradient-from, transparent)), var(--ig-gradient-to, transparent)); }
-.ig-bg-gradient-to-tl { background-image: linear-gradient(to top left, var(--ig-gradient-from, transparent), var(--ig-gradient-via, var(--ig-gradient-from, transparent)), var(--ig-gradient-to, transparent)); }
+.ig-bg-gradient-to-t { background-image: linear-gradient(to top, var(--ig-gradient-from, transparent), var(--ig-gradient-via,) var(--ig-gradient-to, transparent)); }
+.ig-bg-gradient-to-tr { background-image: linear-gradient(to top right, var(--ig-gradient-from, transparent), var(--ig-gradient-via,) var(--ig-gradient-to, transparent)); }
+.ig-bg-gradient-to-r { background-image: linear-gradient(to right, var(--ig-gradient-from, transparent), var(--ig-gradient-via,) var(--ig-gradient-to, transparent)); }
+.ig-bg-gradient-to-br { background-image: linear-gradient(to bottom right, var(--ig-gradient-from, transparent), var(--ig-gradient-via,) var(--ig-gradient-to, transparent)); }
+.ig-bg-gradient-to-b { background-image: linear-gradient(to bottom, var(--ig-gradient-from, transparent), var(--ig-gradient-via,) var(--ig-gradient-to, transparent)); }
+.ig-bg-gradient-to-bl { background-image: linear-gradient(to bottom left, var(--ig-gradient-from, transparent), var(--ig-gradient-via,) var(--ig-gradient-to, transparent)); }
+.ig-bg-gradient-to-l { background-image: linear-gradient(to left, var(--ig-gradient-from, transparent), var(--ig-gradient-via,) var(--ig-gradient-to, transparent)); }
+.ig-bg-gradient-to-tl { background-image: linear-gradient(to top left, var(--ig-gradient-from, transparent), var(--ig-gradient-via,) var(--ig-gradient-to, transparent)); }
 
 /* Gradiente radial */
-.ig-bg-gradient-radial { background-image: radial-gradient(var(--ig-gradient-from, transparent), var(--ig-gradient-via, var(--ig-gradient-from, transparent)), var(--ig-gradient-to, transparent)); }
+.ig-bg-gradient-radial { background-image: radial-gradient(var(--ig-gradient-from, transparent), var(--ig-gradient-via,) var(--ig-gradient-to, transparent)); }
 
 /* Gradiente cónico */
-.ig-bg-gradient-conic { background-image: conic-gradient(var(--ig-gradient-from, transparent), var(--ig-gradient-via, var(--ig-gradient-from, transparent)), var(--ig-gradient-to, transparent)); }
+.ig-bg-gradient-conic { background-image: conic-gradient(var(--ig-gradient-from, transparent), var(--ig-gradient-via,) var(--ig-gradient-to, transparent)); }
 
 /* FROM - color inicial
    Colores: brand, secondary, success, warning, danger, info
@@ -2396,17 +2399,18 @@ Para lo más común hay degradados ya hechos: `ig-gradient-brand`, `ig-gradient-
 /* VIA - color intermedio (opcional)
    Colores: brand, secondary, success, warning, danger, info
    Básicos: transparent, current, black, white
-   Ejemplo: ig-from-brand ig-via-warning ig-to-danger */
-.ig-via-transparent { --ig-gradient-via: transparent; }
-.ig-via-current { --ig-gradient-via: currentColor; }
-.ig-via-black { --ig-gradient-via: #000000; }
-.ig-via-white { --ig-gradient-via: #ffffff; }
-.ig-via-brand { --ig-gradient-via: var(--ig-brand); }
-.ig-via-secondary { --ig-gradient-via: var(--ig-secondary); }
-.ig-via-success { --ig-gradient-via: var(--ig-success); }
-.ig-via-warning { --ig-gradient-via: var(--ig-warning); }
-.ig-via-danger { --ig-gradient-via: var(--ig-danger); }
-.ig-via-info { --ig-gradient-via: var(--ig-info); }
+   Ejemplo: ig-from-brand ig-via-warning ig-to-danger
+   La coma va en el valor: sin una de estas, el degradado es de dos colores. */
+.ig-via-transparent { --ig-gradient-via: transparent,; }
+.ig-via-current { --ig-gradient-via: currentColor,; }
+.ig-via-black { --ig-gradient-via: #000000,; }
+.ig-via-white { --ig-gradient-via: #ffffff,; }
+.ig-via-brand { --ig-gradient-via: var(--ig-brand),; }
+.ig-via-secondary { --ig-gradient-via: var(--ig-secondary),; }
+.ig-via-success { --ig-gradient-via: var(--ig-success),; }
+.ig-via-warning { --ig-gradient-via: var(--ig-warning),; }
+.ig-via-danger { --ig-gradient-via: var(--ig-danger),; }
+.ig-via-info { --ig-gradient-via: var(--ig-info),; }
 
 /* TO - color final
    Colores: brand, secondary, success, warning, danger, info
@@ -2656,7 +2660,7 @@ COLORES DE BORDE:
 - ig-border-success, ig-border-warning, ig-border-danger, ig-border-info: estados
 - ig-border-transparent: borde invisible (útil para mantener tamaño)
 
-ESTILO:
+ESTILO (con un ancho, o en un componente que ya tiene borde):
 - ig-border-solid: línea sólida (por defecto)
 - ig-border-dashed: línea discontinua
 - ig-border-dotted: línea de puntos
@@ -2666,43 +2670,44 @@ CÓMO USAR:
 <div class="ig-border ig-border-default">Borde normal</div>
 <div class="ig-border-2 ig-border-brand">Borde grueso primario</div>
 <div class="ig-border-b ig-border-subtle">Solo borde abajo sutil</div>
+<div class="ig-border-t-2 ig-border-dashed ig-border-brand">Solo arriba, a rayas</div>
 */
 
 /* Ancho de borde (todos los lados) */
 .ig-border-0 { border-width: 0; }
-.ig-border { border-width: 1px; }
-.ig-border-2 { border-width: 2px; }
-.ig-border-4 { border-width: 4px; }
-.ig-border-8 { border-width: 8px; }
+.ig-border { border-width: 1px; border-style: var(--ig-border-style, solid); }
+.ig-border-2 { border-width: 2px; border-style: var(--ig-border-style, solid); }
+.ig-border-4 { border-width: 4px; border-style: var(--ig-border-style, solid); }
+.ig-border-8 { border-width: 8px; border-style: var(--ig-border-style, solid); }
 
 /* Borde en lados específicos */
 .ig-border-t-0 { border-top-width: 0; }
-.ig-border-t { border-top-width: 1px; }
-.ig-border-t-2 { border-top-width: 2px; }
-.ig-border-t-4 { border-top-width: 4px; }
+.ig-border-t { border-top-width: 1px; border-top-style: var(--ig-border-style, solid); }
+.ig-border-t-2 { border-top-width: 2px; border-top-style: var(--ig-border-style, solid); }
+.ig-border-t-4 { border-top-width: 4px; border-top-style: var(--ig-border-style, solid); }
 
 .ig-border-r-0 { border-right-width: 0; }
-.ig-border-r { border-right-width: 1px; }
-.ig-border-r-2 { border-right-width: 2px; }
-.ig-border-r-4 { border-right-width: 4px; }
+.ig-border-r { border-right-width: 1px; border-right-style: var(--ig-border-style, solid); }
+.ig-border-r-2 { border-right-width: 2px; border-right-style: var(--ig-border-style, solid); }
+.ig-border-r-4 { border-right-width: 4px; border-right-style: var(--ig-border-style, solid); }
 
 .ig-border-b-0 { border-bottom-width: 0; }
-.ig-border-b { border-bottom-width: 1px; }
-.ig-border-b-2 { border-bottom-width: 2px; }
-.ig-border-b-4 { border-bottom-width: 4px; }
+.ig-border-b { border-bottom-width: 1px; border-bottom-style: var(--ig-border-style, solid); }
+.ig-border-b-2 { border-bottom-width: 2px; border-bottom-style: var(--ig-border-style, solid); }
+.ig-border-b-4 { border-bottom-width: 4px; border-bottom-style: var(--ig-border-style, solid); }
 
 .ig-border-l-0 { border-left-width: 0; }
-.ig-border-l { border-left-width: 1px; }
-.ig-border-l-2 { border-left-width: 2px; }
-.ig-border-l-4 { border-left-width: 4px; }
+.ig-border-l { border-left-width: 1px; border-left-style: var(--ig-border-style, solid); }
+.ig-border-l-2 { border-left-width: 2px; border-left-style: var(--ig-border-style, solid); }
+.ig-border-l-4 { border-left-width: 4px; border-left-style: var(--ig-border-style, solid); }
 
 .ig-border-x-0 { border-left-width: 0; border-right-width: 0; }
-.ig-border-x { border-left-width: 1px; border-right-width: 1px; }
-.ig-border-x-2 { border-left-width: 2px; border-right-width: 2px; }
+.ig-border-x { border-left-width: 1px; border-right-width: 1px; border-left-style: var(--ig-border-style, solid); border-right-style: var(--ig-border-style, solid); }
+.ig-border-x-2 { border-left-width: 2px; border-right-width: 2px; border-left-style: var(--ig-border-style, solid); border-right-style: var(--ig-border-style, solid); }
 
 .ig-border-y-0 { border-top-width: 0; border-bottom-width: 0; }
-.ig-border-y { border-top-width: 1px; border-bottom-width: 1px; }
-.ig-border-y-2 { border-top-width: 2px; border-bottom-width: 2px; }
+.ig-border-y { border-top-width: 1px; border-bottom-width: 1px; border-top-style: var(--ig-border-style, solid); border-bottom-style: var(--ig-border-style, solid); }
+.ig-border-y-2 { border-top-width: 2px; border-bottom-width: 2px; border-top-style: var(--ig-border-style, solid); border-bottom-style: var(--ig-border-style, solid); }
 
 /* Color de borde */
 .ig-border-subtle { border-color: var(--ig-border-subtle); }
@@ -2722,11 +2727,22 @@ CÓMO USAR:
 .ig-border-black { border-color: #000000; }
 
 /* Estilo de borde */
-.ig-border-solid { border-style: solid; }
-.ig-border-dashed { border-style: dashed; }
-.ig-border-dotted { border-style: dotted; }
-.ig-border-double { border-style: double; }
+.ig-border-solid { --ig-border-style: solid; border-style: solid; }
+.ig-border-dashed { --ig-border-style: dashed; border-style: dashed; }
+.ig-border-dotted { --ig-border-style: dotted; border-style: dotted; }
+.ig-border-double { --ig-border-style: double; border-style: double; }
 .ig-border-none { border-style: none; }
+
+/* En lo que no tiene borde propio, los lados que no nombra ninguna clase quedan a cero. */
+:where(.ig-border-s), :where(.ig-border-e), :where(.ig-border-s-2), :where(.ig-border-e-2),
+:where(.ig-border-t), :where(.ig-border-t-2), :where(.ig-border-t-4), :where(.ig-border-r),
+:where(.ig-border-r-2), :where(.ig-border-r-4), :where(.ig-border-b), :where(.ig-border-b-2),
+:where(.ig-border-b-4), :where(.ig-border-l), :where(.ig-border-l-2), :where(.ig-border-l-4),
+:where(.ig-border-x), :where(.ig-border-x-2), :where(.ig-border-y), :where(.ig-border-y-2),
+:where(.ig-border-solid), :where(.ig-border-dashed), :where(.ig-border-dotted),
+:where(.ig-border-double) {
+  border-width: 0;
+}
 
 
 /*

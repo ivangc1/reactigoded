@@ -13,6 +13,7 @@ describe("hojasDeEstado", () => {
   const hojas = hojasDeEstado(`
     .ig-uno, .ig-dos { color: red; }
     .ig-hijos > * + * { margin: 0; }
+    :where(.ig-suave) { margin: 0; }
     .ig-ancho { width: 100%; }
     @media print { .ig-ancho { width: auto; } }
     .ig-focus\\:ring:focus-visible { outline: none; }
@@ -23,6 +24,7 @@ describe("hojasDeEstado", () => {
     expect(hojas.get("hover")?.split("\n")).toEqual([
       ".hover\\:ig-uno:hover, .hover\\:ig-dos:hover { color: red }",
       ".hover\\:ig-hijos:hover > * + * { margin: 0 }",
+      ":where(.hover\\:ig-suave:hover) { margin: 0 }",
     ]);
   });
 
