@@ -6,7 +6,9 @@ import { contrasteDelTexto } from "@/test/colores";
 import { conReset } from "@/test/reset";
 import { Timeline, TimelineItem, type TimelineDotVariant } from "./index";
 
-const VARIANTES: TimelineDotVariant[] = ["default", "brand", "secondary", "success", "warning", "danger", "info"];
+const VARIANTES: (TimelineDotVariant | undefined)[] = [
+  undefined, "brand", "secondary", "success", "warning", "danger", "info",
+];
 
 afterEach(async () => {
   conReset(true);
@@ -19,7 +21,7 @@ function monta(): { lista: Element; puntos: Element[]; numeros: Element[] } {
   const { container } = render(
     <Timeline>
       {VARIANTES.map((variante, i) => (
-        <TimelineItem key={variante} dotVariant={variante} title={variante} dotContent={<b>{10 + i}</b>} />
+        <TimelineItem key={i} dotVariant={variante} title={variante} dotContent={<b>{10 + i}</b>} />
       ))}
       <TimelineItem title="Vacío" />
     </Timeline>,

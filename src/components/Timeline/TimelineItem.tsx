@@ -3,7 +3,6 @@ import { cn } from "@/utils/cn";
 import { hasContent } from "@/utils/hasContent";
 
 export type TimelineDotVariant =
-  | "default"
   | "brand"
   | "secondary"
   | "success"
@@ -19,7 +18,7 @@ export interface TimelineItemProps
   title?: ReactNode | undefined;
   /** Descripción del evento. */
   description?: ReactNode | undefined;
-  /** Variante de color del punto del timeline. */
+  /** El color del punto. Sin él, el de `secondary`. */
   dotVariant?: TimelineDotVariant | undefined;
   /**
    * Un número o un icono dentro del punto, que crece para que quepa y le da el
@@ -48,7 +47,7 @@ export function TimelineItem({
   date,
   title,
   description,
-  dotVariant = "default",
+  dotVariant,
   dotContent,
   children,
   ref,
@@ -62,10 +61,7 @@ export function TimelineItem({
       className={cn("ig-timeline-item", className)}
     >
       <span
-        className={cn(
-          "ig-timeline-dot",
-          dotVariant !== "default" && `ig-timeline-dot-${dotVariant}`,
-        )}
+        className={cn("ig-timeline-dot", dotVariant && `ig-timeline-dot-${dotVariant}`)}
         aria-hidden="true"
       >
         {dotContent}

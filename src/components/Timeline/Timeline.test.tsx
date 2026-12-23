@@ -29,9 +29,7 @@ describe("Timeline", () => {
     expect(first?.querySelector(".ig-timeline-dot")).toHaveClass(
       "ig-timeline-dot-brand",
     );
-    expect(second?.querySelector(".ig-timeline-dot")).not.toHaveClass(
-      "ig-timeline-dot-default",
-    );
+    expect(second?.firstElementChild).toHaveClass("ig-timeline-dot", { exact: true });
   });
 
   it("muestra date/title/description por defecto", () => {

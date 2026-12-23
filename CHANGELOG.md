@@ -509,6 +509,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   que no hacían nada.
 - **`Spinner label` y `SkeletonContainer label`.** Usa `aria-label`: `<Spinner
   aria-label="Enviando…" />`. Salen también de las props `role` y, en `Spinner`, `children`.
+- **`dotVariant="default"` de `TimelineItem`:** quítalo y el punto se ve igual. Pintaba lo mismo que
+  `secondary`.
 
 ### Interno
 

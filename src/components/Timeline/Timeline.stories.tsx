@@ -10,7 +10,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Lista vertical de eventos. `Timeline` actúa como `role=\"list\"` y `TimelineItem` como `role=\"listitem\"`. Cada evento lleva `date`, `title` y `description`, y debajo sus `children`. Los puntos tienen variantes de color (`brand`, `success`, `warning`, `danger`...).",
+          "Lista vertical de eventos. `Timeline` actúa como `role=\"list\"` y `TimelineItem` como `role=\"listitem\"`. Cada evento lleva `date`, `title` y `description`, y debajo sus `children`. El punto es de color `secondary`, o del que diga `dotVariant`.",
       },
     },
   },
@@ -102,7 +102,7 @@ export const ConContenidoDebajo: Story = {
 export const TodasLasVariantes: Story = {
   render: () => (
     <Timeline aria-label="Variantes">
-      <TimelineItem date="default" title="Default" dotVariant="default" />
+      <TimelineItem date="sin dotVariant" title="Como secondary" />
       <TimelineItem date="brand" title="Brand" dotVariant="brand" />
       <TimelineItem date="secondary" title="Secondary" dotVariant="secondary" />
       <TimelineItem date="success" title="Success" dotVariant="success" />
@@ -130,10 +130,9 @@ export const AllStates: Story = {
         <strong>Variantes</strong>
         <Timeline aria-label="Timeline variantes">
           <TimelineItem
-            date="default"
-            title="Default"
-            description="Sin variant semántico"
-            dotVariant="default"
+            date="sin dotVariant"
+            title="Como secondary"
+            description="Sin dotVariant"
           />
           <TimelineItem
             date="brand"
