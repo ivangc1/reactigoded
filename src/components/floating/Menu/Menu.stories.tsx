@@ -363,7 +363,8 @@ export const AllStates: Story = {
         display: "grid",
         gap: "3rem",
         gridTemplateColumns: "1fr 1fr",
-        minHeight: 360,
+        // Hueco para cada menú abierto: que ninguno tape a otro.
+        gridTemplateRows: "15rem 8rem",
       }}
     >
       <div>
@@ -393,9 +394,9 @@ export const AllStates: Story = {
         </Menu>
       </div>
       <div>
-        <strong>Alineado con el final</strong>
-        <Menu defaultOpen placement="bottom-end">
-          <MenuTrigger>Opciones del documento ▼</MenuTrigger>
+        <strong>Hacia arriba</strong>
+        <Menu defaultOpen placement="top-start">
+          <MenuTrigger>Exportar ▲</MenuTrigger>
           <MenuContent>
             <MenuItem>Uno</MenuItem>
             <MenuItem>Dos</MenuItem>
@@ -403,9 +404,9 @@ export const AllStates: Story = {
         </Menu>
       </div>
       <div>
-        <strong>Hacia arriba</strong>
-        <Menu defaultOpen placement="top-start">
-          <MenuTrigger>Exportar ▲</MenuTrigger>
+        <strong>Alineado con el final</strong>
+        <Menu defaultOpen placement="bottom-end">
+          <MenuTrigger>Opciones del documento ▼</MenuTrigger>
           <MenuContent>
             <MenuItem>Uno</MenuItem>
             <MenuItem>Dos</MenuItem>
