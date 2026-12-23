@@ -1391,7 +1391,7 @@ ESTRUCTURA:
   <button class="ig-alert-close">×</button>
 </div>
 
-VARIANTES (6 colores):
+VARIANTES (6 colores; sin ninguno, gris):
 Estados semánticos:
 - ig-alert-success: laurus (confirmaciones, éxito)
 - ig-alert-warning: rutilus (advertencias, precaución)
@@ -1401,7 +1401,6 @@ Estados semánticos:
 Colores de marca:
 - ig-alert-brand: vitreus (principal)
 - ig-alert-secondary: axis (secundario)
-- ig-alert-neutral: gris (información sin categoría)
 
 PARTES:
 - ig-alert-icon: icono a la izquierda
@@ -1415,8 +1414,10 @@ PARTES:
   align-items: flex-start;
   gap: var(--ig-alert-gap);
   padding: var(--ig-alert-padding);
+  background-color: var(--ig-bg-muted);
   border-radius: var(--ig-alert-radius);
-  border-inline-start: 4px solid;
+  border-inline-start: 4px solid var(--ig-border-default);
+  color: var(--ig-text-body);
 }
 
 .ig-alert-success {
@@ -1485,23 +1486,14 @@ PARTES:
   opacity: 1;
 }
 
-/* Variantes adicionales (brand, secondary, neutral) */
 .ig-alert-brand {
   background-color: color-mix(in srgb, var(--ig-brand) 10%, transparent);
   border-inline-start-color: var(--ig-brand);
-  color: var(--ig-text-body);
 }
 
 .ig-alert-secondary {
   background-color: color-mix(in srgb, var(--ig-secondary) 10%, transparent);
   border-inline-start-color: var(--ig-secondary);
-  color: var(--ig-text-body);
-}
-
-.ig-alert-neutral {
-  background-color: var(--ig-bg-muted);
-  border-inline-start-color: var(--ig-neutral-500);
-  color: var(--ig-text-body);
 }
 
 

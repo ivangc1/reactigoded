@@ -698,6 +698,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   listo</Toast>`. En `toast({ title, message })` sigue igual.
 - **`Alert onClose`.** Usa `onOpenChange`, que recibe `false` al pulsar la ×: `<Alert dismissible
   onOpenChange={() => { recordar(); }}>`.
+- **La clase `ig-alert-neutral`.** El aviso sin color es `ig-alert` sola, como en `Toast` y
+  `Divider`. En React, `variant="neutral"` no cambia.
 
 ### Interno
 

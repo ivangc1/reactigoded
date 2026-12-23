@@ -84,7 +84,7 @@ export function Alert({
       ref={ref}
       role={role}
       aria-live={ariaLive}
-      className={cn("ig-alert", `ig-alert-${variant}`, className)}
+      className={cn("ig-alert", variant !== "neutral" && `ig-alert-${variant}`, className)}
     >
       {hasContent(icon) && (
         <span className="ig-alert-icon" aria-hidden="true">
