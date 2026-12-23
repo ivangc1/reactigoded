@@ -336,7 +336,7 @@ tablas detalladas y ejemplos HTML por los 32 componentes](https://igoded.es/?pat
 | `Slider`                | `.ig-slider`              | `-group`, `-value`                                                                      |
 | `Spinner`               | `.ig-spinner`             | variants color, sizes                                                                   |
 | `Stepper`               | `.ig-stepper`             | `.ig-step`, `-active`, `-complete`                                                      |
-| `Switch` / `ThemeToggle`| `.ig-switch`              | variants color, sizes                                                                   |
+| `Switch` / `ThemeToggle`| `.ig-switch`              | variants color, `-track`                                                                |
 | `Table`                 | `.ig-table`               | `-sm`, `-striped`, `-hover`, `-bordered`, `-auto`, `-fixed`, `-cell-center`, `-cell-end`, `-caption`, `-scroll-region` |
 | `Tabs`                  | `.ig-tabs`                | variants color, `-list`, `-trigger`, `-content`, `-pills`, `-vertical`                  |
 | `Timeline`              | `.ig-timeline`            | `-item`, `-dot` (con color), `-content`, `-date`, `-title`, `-description`              |
@@ -609,8 +609,8 @@ sobre el DOM final ya pintado.
 ```
 src/
 ├── components/         # 32 carpetas (1 por componente raíz)
-├── hooks/              # useTheme
-├── utils/              # cn (wrapper de clsx)
+├── hooks/              # useTheme, y los que solo usan los componentes
+├── utils/              # cn (wrapper de clsx) y otras ayudas internas
 ├── styles/             # igoded-{tokens,base,components,utilities,design,fonts,reset}.css
 └── index.ts            # entry del paquete
 scripts/                # guardas del CI y lo que `npm run build` genera (estados, tipos)

@@ -1860,8 +1860,9 @@ ESTADOS:
 QUÉ ES: Indicador de carga animado (círculo giratorio).
 
 ESTRUCTURA:
-<div class="ig-spinner"></div>
-<div class="ig-spinner ig-spinner-brand ig-spinner-lg"></div>
+<span class="ig-spinner ig-spinner-brand ig-spinner-lg" role="status">
+  <span class="ig-sr-only">Cargando…</span>
+</span>
 
 VARIANTES DE COLOR (6 colores):
 - ig-spinner-brand: vitreus
@@ -1872,6 +1873,7 @@ VARIANTES DE COLOR (6 colores):
 - ig-spinner-info: kobalium
 
 TAMAÑOS:
+- ig-spinner-xs: muy pequeño (0.75rem)
 - ig-spinner-sm: pequeño (1rem)
 - (sin modificador): normal (1.5rem)
 - ig-spinner-lg: grande (2rem)
@@ -1879,15 +1881,7 @@ TAMAÑOS:
 */
 
 .ig-spinner {
-  /* `<span>` es display:inline por defecto y en inline elements
-     width/height NO aplican — el span colapsa a 0×0 y solo el
-     border se renderiza, dejando una línea vertical fina como
-     artefacto. inline-block resuelve el caso de "spinner suelto en
-     flujo de texto" (consumer real); en flex/grid containers el
-     bug quedaba enmascarado porque el flex item adopta layout
-     block-like. vertical-align:middle alinea al x-height del texto
-     adyacente (ej. <Spinner /> + "Cargando…" inline) — sin él, el
-     spinner cae al baseline y visualmente "cuelga". */
+  /* En línea no tendría ancho ni alto. Y centrado con el texto de al lado. */
   display: inline-block;
   vertical-align: middle;
   width: 1.5rem;

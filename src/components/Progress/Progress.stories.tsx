@@ -53,7 +53,7 @@ export const Variantes: Story = {
     docs: {
       description: {
         story:
-          "Las 6 variantes de color. Se renderizan en `size=\"lg\"` con label visible para distinguirlas — en `size=\"md\"` (8 px de alto) los matices oscuros del modo light pueden parecer iguales.",
+          "Los 6 colores, los mismos en los dos temas. Aquí en `size=\"lg\"`, para que se distingan mejor.",
       },
     },
   },
