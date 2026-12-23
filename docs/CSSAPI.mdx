@@ -938,8 +938,14 @@ Por qué en español: [D12](https://github.com/ivangc1/reactigoded/blob/main/doc
 ## Qué no cambia sin una versión mayor
 
 Las clases de los componentes, los atributos `data-*` y las variables que enumera
-[public-api-names.json](https://github.com/ivangc1/reactigoded/blob/main/src/_audit/public-api-names.json). Las clases de
-`utilities.css` y sus estados pueden cambiar en una versión menor, y el CHANGELOG lo dice.
+[public-api-names.json](https://github.com/ivangc1/reactigoded/blob/main/src/_audit/public-api-names.json). Y el HTML de los
+ejemplos de esta página: escrito así, seguirá valiendo.
+
+En una versión menor, avisado en el CHANGELOG, pueden cambiar:
+
+- las clases de `utilities.css` y sus estados;
+- lo que pinta por dentro cada componente de React: qué etiqueta es cada parte y cuál va dentro de cuál. Para darle estilo a una,
+  usa su clase (`.ig-card-body`) y no el sitio que ocupa (`.ig-card > div`).
 
 ---
 

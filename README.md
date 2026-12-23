@@ -280,7 +280,8 @@ está en [CSS API pública](https://igoded.es/?path=/docs/fundamentos-css-api-p�
 ## TypeScript
 
 **Versiones soportadas: TypeScript 5.9, 6.0 y 7.1.** En cada cambio, el paquete se instala en un proyecto limpio y se
-tipa con 5.9.3, 6.0.3 y 7.1.2, con `strict`, `exactOptionalPropertyTypes` y sin `skipLibCheck`.
+tipa con 5.9.3, 6.0.3 y 7.1.2, con `strict`, `exactOptionalPropertyTypes` y sin `skipLibCheck`. Dejar de admitir la más
+antigua va en una versión menor, avisado en el CHANGELOG.
 
 | `moduleResolution` | |
 |---|---|
