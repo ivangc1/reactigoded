@@ -325,6 +325,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   `ig-avatar-square`. Se ven igual que antes.
 - **Un `Button` no se encoge en una fila.** Si le dabas `width: 100%` al lado de otro elemento,
   ahora se sale: usa `block`, y se reparten el ancho.
+- **El `Dialog` aparece con un fundido**, sin crecer ni bajar, para no recortar mientras tanto lo
+  que flota dentro.
 
 ### Corregido
 
@@ -730,6 +732,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Un `Tooltip` en cada `Avatar` de un `AvatarGroup` no los descoloca.**
 - **Un texto largo no se sale de un `Button`, ni una palabra larga se corta en una `Card`.** Se
   parten. El botón, solo si no cabe en el ancho que tiene.
+- **`Menu` y `Tooltip` dentro de un `Dialog`** funcionan sin pasar `container`: salen por encima,
+  enteros, y se pueden pulsar. Si les pasabas `container={dialogRef}`, puedes quitarlo.
 
 ### Eliminado
 

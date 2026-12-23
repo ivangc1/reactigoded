@@ -4,6 +4,7 @@ import {
   cloneElement,
   isValidElement,
   useCallback,
+  useContext,
   useEffect,
   useId,
   useRef,
@@ -76,6 +77,7 @@ import {
   useMergeRefs,
 } from "@floating-ui/react";
 import { cn } from "@/utils/cn";
+import { DialogElementContext } from "@/components/Dialog/DialogContext";
 import { placementData } from "../primitives/placement";
 import { useFloatingNode } from "../primitives/useFloatingNode";
 import { useLayerDismiss } from "../primitives/useLayerDismiss";
@@ -188,41 +190,9 @@ export interface TooltipProps {
   /** Delay en ms antes de ocultar al desactivar. Por defecto `0`. */
   closeDelay?: number | undefined;
   /**
-   * Contenedor donde se monta el portal del tooltip. Por defecto
-   * `document.body`. También aplica para CSS containment / shadow roots.
-   *
-   * **Caso típico — Tooltip dentro de Dialog**: `<Dialog>` usa
-   * `<dialog>.showModal()` que crea un top-layer del browser. Si el
-   * portal del tooltip queda en `document.body`, aparece *detrás* del
-   * backdrop del dialog (invisible al usuario). Pasar el ref del
-   * dialog como container hace que el portal viva dentro del top-layer
-   * y se renderice por encima del backdrop.
-   *
-   * Patrón canónico (decisión C-02 documentada en
-   * `docs/decisions/C-02-modal-tooltip-portal.md`):
-   *
-   * ```tsx
-   * function MiPantalla({ open, onOpenChange }: MiPantallaProps) {
-   *   const dialogRef = useRef<HTMLDialogElement>(null);
-   *   return (
-   *     <Dialog open={open} onOpenChange={onOpenChange}>
-   *       <DialogContent ref={dialogRef}>
-   *         <DialogBody>
-   *           <Tooltip text="Eliminar" container={dialogRef}>
-   *             <Button>×</Button>
-   *           </Tooltip>
-   *         </DialogBody>
-   *       </DialogContent>
-   *     </Dialog>
-   *   );
-   * }
-   * ```
-   *
-   * El `ref` va en `DialogContent`, que es el `<dialog>`. `Dialog` es solo el
-   * provider: no crea DOM ni acepta `ref`.
-   *
-   * Acepta `HTMLElement` directo o un `RefObject` (Floating UI
-   * resuelve ambos).
+   * Dónde se monta la burbuja. Por defecto, el `Dialog` en el que esté y, si no
+   * hay, `document.body`. Solo hace falta en un shadow root o en un `<dialog>` que
+   * no sea del DS.
    */
   container?: HTMLElement | React.RefObject<HTMLElement | null> | null | undefined;
   /**
@@ -373,6 +343,8 @@ export function Tooltip({
   }, [text]);
 
   const [isOpen, setIsOpen] = useState(false);
+  const dialogElement = useContext(DialogElementContext);
+  const root = container ?? dialogElement;
 
   const { refs, floatingStyles, context } = useFloating({
     // Spread condicional: `useFloatingNodeId` devuelve `string | undefined`
@@ -395,6 +367,8 @@ export function Tooltip({
       setIsOpen(open);
     },
     placement,
+    // Con `absolute`, un diálogo recorta lo que cuelga de él.
+    strategy: root === undefined ? "absolute" : "fixed",
     middleware: [offset(8), flip(), shift({ padding: 8 })],
     whileElementsMounted: autoUpdate,
   });
@@ -556,14 +530,8 @@ export function Tooltip({
   // Si no hay FloatingTreeRoot ancestor, `nodeId` es `undefined` y
   // omitimos `<FloatingNode>` — el portal funciona igual independiente.
   //
-  // H-04 (gate review): `container` permite anclar el portal a otro
-  // contenedor que no sea `document.body`. Caso típico: Tooltip
-  // dentro de un Dialog (<dialog>.showModal() crea top-layer); sin
-  // root, el portal va a body y queda detrás del backdrop. Spread
-  // condicional (NO `root={container ?? null}`): exactOptionalPropertyTypes
-  // prohíbe `undefined` explícito y `root={null}` FUI lo trata como
-  // "no montar el portal" (verificado: 15 tests rotos con esa firma).
-  // Solo OMITIR la prop activa el default (body).
+  // Sin `root`, el portal va a `body`. Con `null` (el `<dialog>` se está
+  // montando) espera.
   //
   // C-01 extendido (codex P1 follow-up): `inert` neutraliza la interactividad
   // si `text` es ReactNode con `<button>`/`<a>`: el contenido nunca debe ser
@@ -571,7 +539,7 @@ export function Tooltip({
   // y no en la burbuja, que entonces no recibiría el puntero; por lo mismo se
   // quita el `tabIndex={-1}` que pone Floating UI: un clic la enfocaría.
   const portal = isOpen && (
-    <FloatingPortal {...(container ? { root: container } : {})}>
+    <FloatingPortal {...(root === undefined ? {} : { root })}>
       <span
         ref={setFloatingRef}
         style={floatingStyles}

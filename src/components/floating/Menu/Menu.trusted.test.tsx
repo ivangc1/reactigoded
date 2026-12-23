@@ -3,11 +3,11 @@
  * estilos que happy-dom no tiene.
  */
 import { act, render, screen } from "@testing-library/react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cdp, userEvent } from "vitest/browser";
 import { Button } from "@/components/Button";
-import { Dialog, DialogContent } from "@/components/Dialog";
+import { Dialog, DialogBody, DialogContent, DialogTrigger } from "@/components/Dialog";
 import { contrasteDelTexto, delSistema } from "@/test/colores";
 import {
   Menu,
@@ -261,24 +261,20 @@ describe("Menu: salir con Tab", () => {
   });
 
   it("dentro de un Dialog y con `asChild`, cierra el menú y no el diálogo", async () => {
-    function EnDialogo() {
-      const ref = useRef<HTMLDialogElement>(null);
-      return (
-        <Dialog defaultOpen>
-          <DialogContent ref={ref} aria-label="Ficha">
-            <Menu>
-              <MenuTrigger asChild>
-                <Button>Abrir</Button>
-              </MenuTrigger>
-              <MenuContent container={ref}>
-                <MenuItem>Ana</MenuItem>
-              </MenuContent>
-            </Menu>
-          </DialogContent>
-        </Dialog>
-      );
-    }
-    render(<EnDialogo />);
+    render(
+      <Dialog defaultOpen>
+        <DialogContent aria-label="Ficha">
+          <Menu>
+            <MenuTrigger asChild>
+              <Button>Abrir</Button>
+            </MenuTrigger>
+            <MenuContent>
+              <MenuItem>Ana</MenuItem>
+            </MenuContent>
+          </Menu>
+        </DialogContent>
+      </Dialog>,
+    );
     await abreYBajaHasta("Ana");
     await atras();
     await seCierra();
@@ -337,6 +333,67 @@ describe("Menu: salir con Tab", () => {
     await userEvent.tab();
     await seCierra();
     expect(screen.getByRole("button", { name: "Después" })).toHaveFocus();
+  });
+});
+
+// Colgado de `body`, el menú queda detrás del diálogo; y con `absolute`, o si el
+// diálogo se mueve al aparecer, el diálogo lo recorta.
+describe("Menu: dentro de un Dialog más pequeño que él", () => {
+  const OCHO = ["Ver", "Editar", "Duplicar", "Mover", "Compartir", "Descargar", "Archivar", "Borrar"];
+
+  // A media aparición: si no, la mitad de las veces ya habría terminado.
+  const aMedias = ".ig-dialog { animation-play-state: paused !important; animation-delay: -100ms !important }";
+
+  const ficha = (elegir: () => void, abiertos: boolean) => (
+    <Dialog defaultOpen={abiertos}>
+      <DialogTrigger>Ficha</DialogTrigger>
+      <DialogContent size="sm" aria-label="Ficha">
+        <DialogBody>
+          <Menu defaultOpen={abiertos}>
+            <MenuTrigger>Abrir</MenuTrigger>
+            <MenuContent>
+              {OCHO.map((n) => <MenuItem key={n} onClick={elegir}>{n}</MenuItem>)}
+            </MenuContent>
+          </Menu>
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
+  );
+
+  const seTocan = () =>
+    screen.getAllByRole("menuitem").filter((el) => {
+      const { left, top, width, height } = el.getBoundingClientRect();
+      return document.elementFromPoint(left + width / 2, top + height / 2) === el;
+    });
+
+  it.each([
+    ["abiertos los dos de entrada", true, false],
+    ["abierto con el botón, en un diálogo dentro de otro", false, true],
+  ])("%s, todos sus items se pueden tocar", async (_, abiertos, dentroDeOtro) => {
+    const elegir = vi.fn();
+    render(
+      <>
+        <style>{aMedias}</style>
+        {dentroDeOtro ? (
+          <Dialog defaultOpen>
+            <DialogContent aria-label="Lista">{ficha(elegir, abiertos)}</DialogContent>
+          </Dialog>
+        ) : (
+          ficha(elegir, abiertos)
+        )}
+      </>,
+    );
+    if (!abiertos) {
+      await userEvent.click(screen.getByRole("button", { name: "Ficha" }));
+      await userEvent.click(boton());
+    }
+    await vi.waitFor(() => {
+      expect(seTocan()).toHaveLength(8);
+    });
+    await userEvent.click(item("Borrar"));
+    expect(elegir).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Ficha" })).toBeInTheDocument();
   });
 });
 

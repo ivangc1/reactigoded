@@ -2,6 +2,7 @@
 
 import {
   useCallback,
+  useContext,
   useId,
   useMemo,
   useRef,
@@ -25,6 +26,7 @@ import {
   type Placement,
 } from "@floating-ui/react";
 import { cn } from "@/utils/cn";
+import { DialogElementContext } from "@/components/Dialog/DialogContext";
 import { useControllableState } from "@/hooks/useControllableState";
 import { useFloatingNode } from "@/components/floating/primitives/useFloatingNode";
 import { useLayerDismiss } from "@/components/floating/primitives/useLayerDismiss";
@@ -138,6 +140,8 @@ export function Menu({
         ? "bottom-end"
         : "bottom-start";
 
+  const enDialogo = useContext(DialogElementContext) !== undefined;
+
   const { refs, context, floatingStyles } = useFloating({
     ...(nodeId !== undefined ? { nodeId } : {}),
     open,
@@ -149,6 +153,8 @@ export function Menu({
       setOpen(next);
     },
     placement: fuiPlacement,
+    // Con `absolute`, un diálogo recorta lo que cuelga de él.
+    strategy: enDialogo ? "fixed" : "absolute",
     middleware: [offset(4), flip(), shift({ padding: 4 })],
     whileElementsMounted: autoUpdate,
   });

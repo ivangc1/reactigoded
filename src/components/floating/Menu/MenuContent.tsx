@@ -6,27 +6,24 @@ import {
   FloatingPortal,
   useMergeRefs,
 } from "@floating-ui/react";
-import type { HTMLAttributes, KeyboardEvent, Ref, RefObject } from "react";
+import {
+  useContext,
+  type HTMLAttributes,
+  type KeyboardEvent,
+  type Ref,
+  type RefObject,
+} from "react";
 import { cn } from "@/utils/cn";
+import { DialogElementContext } from "@/components/Dialog/DialogContext";
 import { placementData } from "../primitives/placement";
 import { useMenu } from "./MenuContext";
 
 export interface MenuContentProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement> | undefined;
   /**
-   * **D2 + H-04 paralelo (RC1 gate review beta.24)**: target HTMLElement
-   * para el `<FloatingPortal>`. Default `document.body`.
-   *
-   * **Caso típico — Menu dentro de Dialog**: `<Dialog>` usa
-   * `<dialog>.showModal()` que crea un top-layer del browser. Si el
-   * portal del Menu queda en `document.body`, aparece *detrás* del
-   * backdrop del dialog (invisible al usuario). Pasar el ref del
-   * dialog como container ancla el portal al top-layer del dialog y
-   * el menu se renderiza visible sobre el backdrop. Patrón canónico
-   * idéntico al de Tooltip (gate review H-04, decision C-02).
-   *
-   * Acepta `HTMLElement` directo o un `RefObject` (Floating UI resuelve
-   * ambos).
+   * Dónde se monta el menú. Por defecto, el `Dialog` en el que esté y, si no hay,
+   * `document.body`. Solo hace falta en un shadow root o en un `<dialog>` que no
+   * sea del DS.
    */
   container?: HTMLElement | RefObject<HTMLElement | null> | null | undefined;
 }
@@ -97,6 +94,8 @@ export function MenuContent({
   } = useMenu();
 
   const refMerged = useMergeRefs([setFloating, ref ?? null]);
+  const dialogElement = useContext(DialogElementContext);
+  const root = container ?? dialogElement;
 
   // D2: unmount-on-close. Pre-D2 renderizaba div siempre + CSS hide
   // cuando !open. Post-D2 no DOM cuando !open. Más limpio + matches
@@ -154,20 +153,14 @@ export function MenuContent({
     </FloatingFocusManager>
   );
 
-  // <FloatingPortal> escapa ancestor overflow:hidden (problema pre-D2).
-  // Codex P1 post-D2: `container` prop permite anclar el portal a otro
-  // root distinto de document.body — caso crítico es Menu-dentro-de-Dialog
-  // (showModal top-layer): portal a body queda detrás del backdrop,
-  // unusable. Spread condicional (NO `root={container ?? null}`):
-  // exactOptionalPropertyTypes prohíbe `undefined` explícito en JSX
-  // prop. Patrón idéntico al H-04 fix de Tooltip.
+  // Sin `root`, a `body`. Con `null` (el `<dialog>` se está montando) espera.
   //
   // <FloatingNode> wraps por fuera del Portal (React tree, no DOM tree)
   // para que cascade dismiss del FloatingTree registre este menu como
   // child del ancestor — el portal mueve DOM placement, no jerarquía
   // de tree React.
   const portaled = (
-    <FloatingPortal {...(container ? { root: container } : {})}>
+    <FloatingPortal {...(root === undefined ? {} : { root })}>
       {inner}
     </FloatingPortal>
   );

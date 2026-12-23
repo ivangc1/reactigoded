@@ -1,8 +1,28 @@
-# C-02 — Tooltip dentro de Dialog
+# C-02 — Tooltip y Menu dentro de Dialog
 
 **Fecha**: 2026-05-10
-**Estado**: decisión consciente con trigger de re-evaluación
+**Estado**: sustituida en rc.5 (2026-12-23) por la opción D, con el contexto sin exportar
 **Origen**: gate review § VI línea 1343
+
+## En rc.5: opción D
+
+`Tooltip` y `Menu` funcionan dentro de un `Dialog` sin decir nada. `DialogContent` reparte su
+`<dialog>` por `DialogElementContext` (`src/components/Dialog/DialogContext.ts`, interno), y ellos se
+montan en él con `position: fixed`.
+
+Se reabrió por lo tercero de la lista de abajo y porque el patrón manual no llegaba:
+
+- Sin `container` no avisaba nadie: el menú se veía detrás del diálogo, no se podía pulsar y no estaba
+  en el árbol de accesibilidad. Pulsar donde se veía cerraba el diálogo.
+- Con `container={dialogRef}` el diálogo los recortaba, porque iban con `position: absolute`.
+
+`container` se queda para un shadow root y para un `<dialog>` que no sea del DS, y le gana al
+contexto. El diálogo aparece con un fundido y sin moverse: con una animación de `transform`, mientras
+dura, es él quien coloca y recorta lo `fixed` de dentro.
+
+Los toasts no usan este contexto: su `ToastProvider` está fuera del diálogo.
+
+Lo que sigue es la decisión anterior.
 
 ## Decisión
 
@@ -40,13 +60,3 @@ Reabrir si ocurre cualquiera de estos:
 
 Si se reabre, la opción a evaluar es **D con context interno NO exportado**. Nunca C ni D con context público.
 
-## Documentación al consumer
-
-Aplicada en este PR:
-- Story `TooltipDentroDeModal` en `src/components/floating/Tooltip/Tooltip.stories.tsx` con código de ejemplo pasando `container={dialogRef}`. Verificable visualmente en Storybook.
-- JSDoc del prop `container` ampliado: frase explícita sobre el caso Dialog con snippet copy-paste.
-
-## Próxima revisión
-
-- **Programada**: rc.1 + 6 meses (tentativo: 2026-11-10).
-- **Anticipada**: si se cumple algún trigger antes.

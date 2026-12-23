@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { Tooltip } from "./Tooltip";
@@ -10,6 +10,7 @@ import {
   DialogClose,
   DialogFooter,
   DialogHeader,
+  DialogTrigger,
 } from "@/components/Dialog";
 import {
   Tabs,
@@ -200,7 +201,7 @@ export const WithCustomContainer: Story = {
     docs: {
       description: {
         story:
-          "Caso del roadmap RC1 (H-04 gate review): Tooltip dentro de un `<dialog>` con `showModal()`. Sin la prop `container` el `<FloatingPortal>` se monta en `document.body` y el tooltip queda detrás del backdrop top-layer del dialog. Pasar el elemento del dialog como `container` ancla el portal al top-layer y el tooltip aparece visible. Patrón canónico para Tooltip en Dialog, y blueprint para futuros `<Popover>`/`<HoverCard>` que tendrán la misma prop.",
+          "En un `<dialog>` tuyo, que no es el `Dialog` del DS, pásale en `container` la ref del `<dialog>`: colgada de `document.body`, la burbuja quedaría detrás de él. También sirve para un shadow root.",
       },
     },
   },
@@ -214,24 +215,11 @@ export const WithCustomContainer: Story = {
   render: () => {
     function DemoDialog() {
       const dialogRef = useRef<HTMLDialogElement>(null);
-      const [open, setOpen] = useState(false);
-      // Re-render para que el container apunte al dialog real tras el
-      // primer mount (el ref se asigna en el mismo paint).
-      const [, force] = useState(0);
-      useEffect(() => {
-        force(1);
-      }, []);
-      const openDialog = () => {
-        setOpen(true);
-        dialogRef.current?.showModal();
-      };
-      const closeDialog = () => {
-        setOpen(false);
-        dialogRef.current?.close();
-      };
       return (
         <>
-          <Button onClick={openDialog}>Abrir dialog</Button>
+          <Button onClick={() => dialogRef.current?.showModal()}>
+            Abrir dialog
+          </Button>
           <dialog
             ref={dialogRef}
             style={{
@@ -243,27 +231,22 @@ export const WithCustomContainer: Story = {
             }}
           >
             <p>
-              Este Tooltip recibe <code>container={"{dialogRef.current}"}</code>.
-              Su portal se ancla al top-layer del dialog y queda visible.
+              Este Tooltip recibe <code>{"container={dialogRef}"}</code>.
             </p>
             <div style={{ display: "flex", gap: "0.5rem" }}>
               <Tooltip
-                text="Visible aunque el dialog cubra body"
-                placement="top"
-                container={dialogRef.current}
+                text="Se ve por encima del dialog"
+                container={dialogRef}
               >
                 <Button>Hover me</Button>
               </Tooltip>
-              <Button variant="secondary" onClick={closeDialog}>
+              <Button
+                variant="secondary"
+                onClick={() => dialogRef.current?.close()}
+              >
                 Cerrar
               </Button>
             </div>
-            <p
-              aria-hidden
-              style={{ marginTop: "1rem", fontSize: 12, opacity: 0.7 }}
-            >
-              {open ? "(open)" : ""}
-            </p>
           </dialog>
         </>
       );
@@ -277,7 +260,7 @@ export const TooltipDentroDeModal: Story = {
     docs: {
       description: {
         story:
-          "Patrón canónico documentado en `docs/decisions/C-02-modal-tooltip-portal.md`: cuando un `<Tooltip>` vive dentro de un `<Dialog>`, el consumer DEBE pasar `container={dialogRef}` para que el portal del tooltip se ancle al top-layer del dialog. Sin esto, el portal va a `document.body` y el tooltip queda *detrás* del backdrop, invisible. Decisión consciente RC1: mantenemos esto manual para preservar la opción de migrar a context interno post-RC1 sin breaking change. Ver C-02 para criterios de re-evaluación.",
+          "Dentro de un `Dialog` no hay que hacer nada: la burbuja se monta en el propio diálogo y se ve por encima, sin recortes.",
       },
     },
   },
@@ -288,105 +271,46 @@ export const TooltipDentroDeModal: Story = {
       </div>
     ),
   ],
-  render: () => {
-    function DemoModal() {
-      const dialogRef = useRef<HTMLDialogElement>(null);
-      const [open, setOpen] = useState(false);
-      // Re-render para que `container` apunte al dialog real tras
-      // el primer mount (el ref se asigna en el mismo paint).
-      const [, force] = useState(0);
-      useEffect(() => {
-        if (open) force((n) => n + 1);
-      }, [open]);
-      return (
-        <>
-          <Button
-            onClick={() => {
-              setOpen(true);
-            }}
-          >
-            Abrir Dialog
-          </Button>
-          {/* D6 (beta.24): Dialog compound — Provider + DialogContent.
-              El ref del <dialog> se forwardea via DialogContent (no
-              via Dialog Provider, que solo renderiza contexto). */}
-          <Dialog
-            open={open}
-            onOpenChange={() => {
-              setOpen(false);
-            }}
-          >
-            <DialogContent ref={dialogRef} size="md">
-              <DialogHeader>
-                Confirmar acción
-                <DialogClose />
-              </DialogHeader>
-              <DialogBody>
-                <p>
-                  El Tooltip de abajo recibe{" "}
-                  <code>{"container={dialogRef.current}"}</code>. Su
-                  portal se monta dentro del top-layer del{" "}
-                  <code>{"<dialog>"}</code> y aparece visible por encima
-                  del backdrop. Hover o focus en el botón.
-                </p>
-                <Tooltip
-                  text="Esta acción no se puede deshacer"
-                  placement="top"
-                  container={dialogRef.current}
-                >
-                  <Button variant="danger">Eliminar permanente</Button>
-                </Tooltip>
-              </DialogBody>
-              <DialogFooter>
-                <DialogClose asChild>
-                  <Button variant="secondary">Cancelar</Button>
-                </DialogClose>
-                <DialogClose asChild>
-                  <Button>Aceptar</Button>
-                </DialogClose>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </>
-      );
-    }
-    return <DemoModal />;
-  },
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Abrir Dialog</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          Confirmar acción
+          <DialogClose />
+        </DialogHeader>
+        <DialogBody>
+          <Tooltip text="Esta acción no se puede deshacer">
+            <Button variant="danger">Eliminar permanente</Button>
+          </Tooltip>
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="secondary">Cancelar</Button>
+          </DialogClose>
+          <DialogClose asChild>
+            <Button>Aceptar</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
   play: async ({ canvasElement }) => {
-    // H-08 (RC1): play test cruzado real Tooltip-en-Dialog.
-    const canvas = within(canvasElement);
-    const openBtn = canvas.getByRole("button", { name: "Abrir Dialog" });
-
-    // (1) Abrir el Dialog — sin esto el Tooltip child no está en DOM.
-    await userEvent.click(openBtn);
-
-    // (2) El Dialog usa <dialog> nativo con top-layer; queryAll en
-    //     document.body (no canvasElement) porque dialog se eleva.
-    const dangerBtn = await within(document.body).findByRole("button", {
+    await userEvent.click(
+      within(canvasElement).getByRole("button", { name: "Abrir Dialog" }),
+    );
+    const boton = await within(document.body).findByRole("button", {
       name: "Eliminar permanente",
     });
-
-    // (3) Hover el botón danger → Tooltip portal debe montar dentro
-    //     del <dialog> (top-layer), NO en document.body. Codex P2: si
-    //     `container={dialogRef.current}` regresiona, FloatingPortal
-    //     cae a document.body y el tooltip queda detrás del backdrop;
-    //     un assert solo sobre document.body lo dejaría pasar. Verify
-    //     literal del descendant chain con dialog.querySelector.
-    await userEvent.hover(dangerBtn);
-    const dialogEl = document.body.querySelector("dialog");
-    if (!dialogEl) throw new Error("Dialog element no encontrado");
-    const tooltipInDialog = dialogEl.querySelector(".ig-tooltip");
-    await expect(tooltipInDialog).not.toBeNull();
-    await expect(tooltipInDialog).toHaveTextContent(
-      "Esta acción no se puede deshacer",
-    );
-
-    // (4) Escape cierra el tooltip. Que el Dialog siga abierto no se puede
-    //     ver aquí: este Escape es sintético y nunca dispara la petición de
-    //     cierre del <dialog>. Lo comprueba, con teclado real,
-    //     floating/primitives/useLayerDismiss.trusted.test.tsx.
+    await userEvent.hover(boton);
+    const burbuja = () => boton.closest("dialog")?.querySelector(".ig-tooltip");
+    await expect(burbuja()).toHaveTextContent("Esta acción no se puede deshacer");
+    // Que el Dialog siga abierto lo comprueba, con teclado de verdad,
+    // floating/primitives/useLayerDismiss.trusted.test.tsx.
     await userEvent.keyboard("{Escape}");
-    await expect(dialogEl.querySelector(".ig-tooltip")).toBeNull();
+    await expect(burbuja()).toBeNull();
   },
 };
 

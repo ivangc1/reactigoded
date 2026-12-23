@@ -3,30 +3,19 @@
 import { createContext, useContext } from "react";
 
 /**
- * Valor del Dialog context. Compartido entre `Dialog` (provider) y todos
- * los subcomponentes (`DialogContent`, `DialogTrigger`, `DialogHeader`,
- * `DialogBody`, `DialogClose`, `AlertDialogContent`, `AlertDialogClose`).
+ * Lo que `Dialog` (el provider) reparte a sus partes: `DialogContent`,
+ * `DialogTrigger`, `DialogHeader`, `DialogBody`, `DialogClose` y
+ * `AlertDialogContent`. No se exporta: su forma puede cambiar.
  *
- * **NO exportado al consumer**: el barrel `Dialog/index.ts` y el root
- * `src/index.ts` lo omiten deliberadamente. El context es detalle de
- * implementación — el consumer no necesita acoplarse a la forma exacta
- * del valor para usar `<Dialog>` y sus subcomponentes.
- *
- * @internal Beta.27 (#162): marcado `@internal` junto con el resto del
- *   módulo para que `stripInternal: true` borre el `.d.ts` publicado
- *   completo y el consumer no pueda hacer deep-import de tipos vía
- *   `node_modules/reactigoded/dist/components/Dialog/DialogContext.d.ts`.
- *   El `.js` runtime sigue intacto porque `stripInternal` solo afecta
- *   al `.d.ts` emitido.
+ * @internal
  */
 export interface DialogContextValue {
   /** Estado abierto/cerrado del Dialog. */
   open: boolean;
   /**
    * Actualiza el estado de apertura. En modo uncontrolled actualiza el
-   * state interno; en controlled dispara `onOpenChange`. Acepta `options.silent`
-   * para sincronizaciones prop-driven que no son interacción del usuario
-   * (D5 pattern, ver Stepper.tsx).
+   * state interno; en controlled dispara `onOpenChange`. Con `options.silent`
+   * no avisa: para sincronizar con una prop, que no es cosa del usuario.
    */
   setOpen: (open: boolean, options?: { silent?: boolean | undefined }) => void;
   /**
@@ -57,19 +46,26 @@ export interface DialogContextValue {
   addBody: (id: string) => () => void;
 }
 
-/**
- * React Context que comparte `DialogContextValue` entre `Dialog` y sus
- * subcomponentes. Detalle de implementación, no API pública.
- *
- * @internal Ver `DialogContextValue` para la justificación del marker.
- */
+/** @internal */
 export const DialogContext = createContext<DialogContextValue | null>(null);
+
+/**
+ * El `<dialog>` de alrededor, para lo que flota dentro (`Menu`, `Tooltip`):
+ * colgado de `body` quedaría detrás del diálogo y no se podría tocar.
+ * `undefined` fuera de un diálogo; `null`, dentro, hasta que el `<dialog>` está
+ * montado.
+ *
+ * @internal
+ */
+export const DialogElementContext = createContext<
+  HTMLDialogElement | null | undefined
+>(undefined);
 
 /**
  * Hook interno usado por subcomponentes del Dialog. Devuelve `null` cuando se
  * usa fuera de Dialog (los subcomponentes son tolerantes, no obligan a Dialog).
  *
- * @internal Ver `DialogContextValue` para la justificación del marker.
+ * @internal
  */
 export function useDialogContextOptional(): DialogContextValue | null {
   return useContext(DialogContext);

@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "vitest/browser";
+import { Dialog, DialogContent, DialogTrigger } from "@/components/Dialog";
 import { contrasteDelTexto } from "@/test/colores";
 import { Tooltip } from "./Tooltip";
 
@@ -32,10 +33,9 @@ const burbuja = () => document.querySelector<HTMLElement>(".ig-tooltip");
 /** La burbuja, ya colocada encima del botón «Eliminar». */
 async function burbujaColocada(): Promise<HTMLElement> {
   await vi.waitFor(() => {
-    expect(burbuja()?.getBoundingClientRect().bottom).toBeCloseTo(
-      boton("Eliminar").getBoundingClientRect().top - 8,
-      0,
-    );
+    const abajo = boton("Eliminar").getBoundingClientRect().top - 8;
+    // Va en un píxel entero, y el botón puede no estarlo.
+    expect(Math.abs((burbuja()?.getBoundingClientRect().bottom ?? NaN) - abajo)).toBeLessThan(1);
   });
   return burbuja()!;
 }
@@ -146,6 +146,38 @@ it("aparece en su sitio: su animación se suma a la posición, no la sustituye",
     expect(hueco).toBeLessThan(8);
     expect(Number(getComputedStyle(globo).opacity)).toBeLessThan(1);
   });
+});
+
+// Colgada de `body`, la burbuja queda detrás del diálogo; y con `absolute`, o si el
+// diálogo se mueve al aparecer, el diálogo la recorta.
+it("dentro de un Dialog más estrecho que ella se ve entera, también mientras aparece", async () => {
+  render(
+    <>
+      {/* Parado a la mitad. */}
+      <style>
+        {".ig-dialog { animation-play-state: paused !important; animation-delay: -100ms !important }"}
+      </style>
+      <Dialog>
+        <DialogTrigger>Abrir</DialogTrigger>
+        <DialogContent size="sm" aria-label="Ficha">
+          <Tooltip text="Borra el archivo sin pasar por la papelera">
+            <button type="button">Eliminar</button>
+          </Tooltip>
+        </DialogContent>
+      </Dialog>
+    </>,
+  );
+  boton("Abrir").focus();
+  // El diálogo da el foco a su primer botón, y con él sale la burbuja.
+  await userEvent.keyboard("{Enter}");
+  const globo = await burbujaColocada();
+  const { left, right, top, bottom } = globo.getBoundingClientRect();
+  const dialogo = screen.getByRole("dialog").getBoundingClientRect();
+  expect(left).toBeLessThan(dialogo.left);
+  expect(right).toBeGreaterThan(dialogo.right);
+  const alto = (top + bottom) / 2;
+  expect(document.elementFromPoint(left + 4, alto)).toBe(globo);
+  expect(document.elementFromPoint(right - 4, alto)).toBe(globo);
 });
 
 describe("Tooltip: el texto se lee sobre el fondo de cada variante", () => {

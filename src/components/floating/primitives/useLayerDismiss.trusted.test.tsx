@@ -9,7 +9,6 @@
  * los `play()`) nunca la dispara. No hay submenús en el DS; cuando los haya,
  * entran aquí.
  */
-import { useRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "vitest/browser";
@@ -30,18 +29,17 @@ import { Tooltip } from "@/components/floating/Tooltip";
 import { FloatingTreeRoot } from "@/components/floating/primitives";
 
 function MenuEnDialogo({ closeOnEsc = true }: { closeOnEsc?: boolean }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   return (
     <Dialog>
       <DialogTrigger>Abrir diálogo</DialogTrigger>
-      <DialogContent ref={dialogRef} closeOnEsc={closeOnEsc}>
+      <DialogContent closeOnEsc={closeOnEsc}>
         <DialogHeader>
           <h2>Editar documento</h2>
         </DialogHeader>
         <DialogBody>
           <Menu>
             <MenuTrigger>Acciones</MenuTrigger>
-            <MenuContent container={dialogRef}>
+            <MenuContent>
               <MenuItem>Duplicar</MenuItem>
               <MenuItem>Archivar</MenuItem>
             </MenuContent>
@@ -53,16 +51,15 @@ function MenuEnDialogo({ closeOnEsc = true }: { closeOnEsc?: boolean }) {
 }
 
 function TooltipEnDialogo() {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   return (
     <Dialog>
       <DialogTrigger>Abrir diálogo</DialogTrigger>
-      <DialogContent ref={dialogRef}>
+      <DialogContent>
         <DialogHeader>
           <h2>Borrar archivo</h2>
         </DialogHeader>
         <DialogBody>
-          <Tooltip text="Se borra sin pasar por la papelera" container={dialogRef}>
+          <Tooltip text="Se borra sin pasar por la papelera">
             <button type="button">Eliminar permanente</button>
           </Tooltip>
         </DialogBody>

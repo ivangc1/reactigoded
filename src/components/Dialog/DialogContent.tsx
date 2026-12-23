@@ -12,7 +12,7 @@ import {
 import { cn } from "@/utils/cn";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { composeRefs } from "@/components/Slot";
-import { useDialogContextRequired } from "./DialogContext";
+import { DialogElementContext, useDialogContextRequired } from "./DialogContext";
 
 export type DialogContentSize = "sm" | "md" | "lg" | "xl" | "full";
 export type DialogContentBackdrop =
@@ -128,12 +128,15 @@ export function DialogContent({
   const { open, setOpen, contentId, headerId, titleIds } =
     useDialogContextRequired();
   const innerRef = useRef<HTMLDialogElement>(null);
+  // Un estado y no la ref: lo que flota dentro tiene que enterarse de que llega.
+  const [element, setElement] = useState<HTMLDialogElement | null>(null);
 
   // Al abrirse es cuando el lector de pantalla lee el nombre y la descripción.
   // Si se monta ya abierto, el título y el mensaje se apuntan en un layout effect
   // y el `<dialog>` no los lleva hasta el render siguiente: se espera a él.
   const [named, setNamed] = useState(false);
   useIsoLayoutEffect(() => {
+    setElement(innerRef.current);
     setNamed(true);
   }, []);
   const show = open && named;
@@ -279,7 +282,9 @@ export function DialogContent({
         }
       }}
     >
-      {children}
+      <DialogElementContext.Provider value={element}>
+        {children}
+      </DialogElementContext.Provider>
     </dialog>
   );
 }

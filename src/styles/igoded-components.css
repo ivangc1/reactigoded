@@ -1822,14 +1822,10 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
   animation: ig-dialog-show 0.2s ease-out;
 }
 
+/* Sin `transform`: mientras dura, recortaría el menú o la ayuda que se abran dentro. */
 @keyframes ig-dialog-show {
   from {
     opacity: 0;
-    transform: scale(0.95) translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
   }
 }
 
