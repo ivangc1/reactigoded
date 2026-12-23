@@ -17,7 +17,10 @@ export interface TextareaProps
   extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   /** Auto-resize basado en contenido. */
   auto?: boolean | undefined;
-  /** Estado de validación visual. */
+  /**
+   * `invalid` pinta el borde de error y pone `aria-invalid`; `valid` solo pinta el
+   * suyo. Un `aria-invalid` tuyo pinta también el de error.
+   */
   state?: TextareaState | undefined;
   /**
    * IDs de elementos descriptivos (`Helper`/`ErrorText`) combinados en
@@ -64,6 +67,7 @@ export function Textarea({
   auto = false,
   state = "default",
   describedBy,
+  "aria-invalid": ariaInvalid = state === "invalid" ? true : undefined,
   className,
   ref,
   ...rest
@@ -89,7 +93,7 @@ export function Textarea({
         state === "valid" && "ig-textarea-valid",
         className,
       )}
-      aria-invalid={state === "invalid" ? true : undefined}
+      aria-invalid={ariaInvalid}
       aria-describedby={describedByValue}
     />
   );

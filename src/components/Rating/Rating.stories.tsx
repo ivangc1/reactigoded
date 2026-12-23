@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
+import { ErrorText } from "@/components/Input";
 import { Rating } from "./Rating";
 
 const meta = {
@@ -47,6 +48,15 @@ export const SoloLectura: Story = {
 
 export const Deshabilitado: Story = {
   args: { disabled: true },
+};
+
+export const ConError: Story = {
+  render: () => (
+    <div>
+      <Rating aria-label="Tu nota" aria-invalid aria-describedby="nota-error" />
+      <ErrorText id="nota-error">Pon una nota para enviar la opinión.</ErrorText>
+    </div>
+  ),
 };
 
 export const Controlado: Story = {

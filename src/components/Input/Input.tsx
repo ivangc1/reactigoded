@@ -19,13 +19,8 @@ export interface InputProps
   /** Tamaño del input. `md` no añade clase. */
   size?: InputSize | undefined;
   /**
-   * Estado de validación visual. `invalid` y `valid` aplican color, borde y
-   * `aria-invalid`; `default` no añade clase.
-   *
-   * Si pasas un valor fuera de la unión desde JS sin tipos (por ejemplo los
-   * antiguos `"error"`/`"success"`), **no hay error visible en ningún canal**:
-   * no se aplica clase de estado, no se emite `aria-invalid` y no se avisa por
-   * consola — el input queda igual que si no pasaras `state`.
+   * `invalid` pinta el borde de error y pone `aria-invalid`; `valid` solo pinta el
+   * suyo. Un `aria-invalid` tuyo pinta también el de error.
    */
   state?: InputState | undefined;
   /**
@@ -58,6 +53,7 @@ export function Input({
   size = "md",
   state = "default",
   describedBy,
+  "aria-invalid": ariaInvalid = state === "invalid" ? true : undefined,
   className,
   ref,
   ...rest
@@ -86,7 +82,7 @@ export function Input({
         state === "valid" && "ig-input-valid",
         className,
       )}
-      aria-invalid={state === "invalid" ? true : undefined}
+      aria-invalid={ariaInvalid}
       aria-describedby={describedByValue}
     />
   );

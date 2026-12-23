@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn } from "storybook/test";
+import { ErrorText } from "@/components/Input";
 import { Checkbox } from "./Checkbox";
 import { MatrixGrid, type Variant } from "@/stories/_matrix";
 
@@ -51,6 +52,17 @@ export const Variantes: Story = {
 
 export const Deshabilitado: Story = {
   args: { disabled: true, defaultChecked: true },
+};
+
+export const ConError: Story = {
+  render: () => (
+    <div>
+      <Checkbox required aria-invalid aria-describedby="terminos-error">
+        Acepto los términos
+      </Checkbox>
+      <ErrorText id="terminos-error">Acéptalos para crear la cuenta.</ErrorText>
+    </div>
+  ),
 };
 
 /**

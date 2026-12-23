@@ -5,7 +5,7 @@
  * texto, y de lo que se puede usar.
  */
 import { afterEach, expect, it } from "vitest";
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { Accordion, AccordionHeader, AccordionItem } from "@/components/Accordion";
 import { Button } from "@/components/Button";
 import { Checkbox } from "@/components/Checkbox";
@@ -15,6 +15,7 @@ import { NativeSelect } from "@/components/NativeSelect";
 import { Pagination } from "@/components/Pagination";
 import { Progress } from "@/components/Progress";
 import { Radio } from "@/components/Radio";
+import { Rating } from "@/components/Rating";
 import { Sidebar, SidebarToggle } from "@/components/Sidebar";
 import { Slider } from "@/components/Slider";
 import { Step, Stepper } from "@/components/Stepper";
@@ -118,6 +119,41 @@ it.each(["dark", "light"])("tema %s: se ven las marcas, el tirador y hasta dónd
   expect(mide(":checked + .ig-radio-mark", "background-color", "::after")).toBe(6);
   expect(mide(".ig-switch-track", "background-color", "::after")).toBe(12);
   expect(mide(".ig-progress-bar", "background-color")).toBe(7);
+});
+
+it.each(CASOS)("tema %s, fondo %s: con `aria-invalid` se ve el error", (tema, detras) => {
+  document.documentElement.dataset["theme"] = tema;
+  render(
+    <div
+      data-testid="error"
+      style={{ backgroundColor: `var(--ig-bg-${detras})`, color: "var(--ig-input-border-invalid)" }}
+    >
+      <style>{"* { transition: none !important }"}</style>
+      <Input aria-label="Nombre" aria-invalid />
+      <Input aria-label="Correo" aria-invalid state="valid" />
+      <Textarea aria-label="Notas" aria-invalid />
+      <NativeSelect aria-label="País" aria-invalid />
+      <Checkbox aria-label="Acepto" aria-invalid />
+      <Checkbox aria-label="Avisos" aria-invalid defaultChecked />
+      <div role="radiogroup" aria-label="Plan" aria-invalid>
+        <Radio aria-label="Libre" />
+      </div>
+      <Switch aria-label="Sonido" aria-invalid />
+      <Rating aria-invalid max={1} />
+    </div>,
+  );
+  const { color } = getComputedStyle(screen.getByTestId("error"));
+  const campos = ".ig-input, .ig-textarea, .ig-native-select, .ig-checkbox-mark, .ig-radio-mark";
+  for (const [selector, propiedad, cuantos] of [
+    [campos, "border-top-color", 7],
+    [".ig-switch-track", "outline-color", 1],
+    [".ig-rating-star", "color", 1],
+  ] as const) {
+    expect(mide(selector, propiedad, undefined, 5)).toBe(cuantos);
+    for (const el of document.querySelectorAll(selector)) {
+      expect.soft(getComputedStyle(el).getPropertyValue(propiedad), el.className).toBe(color);
+    }
+  }
 });
 
 it.each(CASOS)("tema %s, fondo %s: lo deshabilitado se lee y se ve", (tema, detras) => {

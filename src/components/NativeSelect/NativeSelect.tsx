@@ -14,7 +14,10 @@ import { composeRefs } from "@/components/Slot";
 export type NativeSelectState = "default" | "invalid" | "valid";
 
 export interface NativeSelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
-  /** Estado de validación visual. */
+  /**
+   * `invalid` pinta el borde de error y pone `aria-invalid`; `valid` solo pinta el
+   * suyo. Un `aria-invalid` tuyo pinta también el de error.
+   */
   state?: NativeSelectState | undefined;
   /**
    * IDs de elementos descriptivos (`Helper`/`ErrorText`) combinados en
@@ -53,6 +56,7 @@ export interface NativeSelectProps extends SelectHTMLAttributes<HTMLSelectElemen
 export function NativeSelect({
   state = "default",
   describedBy,
+  "aria-invalid": ariaInvalid = state === "invalid" ? true : undefined,
   className,
   children,
   ref,
@@ -78,7 +82,7 @@ export function NativeSelect({
         state === "valid" && "ig-native-select-valid",
         className,
       )}
-      aria-invalid={state === "invalid" ? true : undefined}
+      aria-invalid={ariaInvalid}
       aria-describedby={describedByValue}
     >
       {children}

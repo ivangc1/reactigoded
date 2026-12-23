@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { NativeSelect } from "@/components/NativeSelect";
+import { Textarea } from "@/components/Textarea";
 import { Input } from "./Input";
 import { Label } from "./Label";
 import { Helper } from "./Helper";
@@ -23,14 +25,21 @@ describe("Input", () => {
     });
   });
 
-  it("state=error aplica clase y aria-invalid", () => {
-    render(<Input state="invalid" placeholder="x" />);
-    const el = screen.getByPlaceholderText("x");
-    expect(el).toHaveClass("ig-input-invalid");
-    expect(el).toHaveAttribute("aria-invalid", "true");
+  it.each([
+    ["Input", Input],
+    ["Textarea", Textarea],
+    ["NativeSelect", NativeSelect],
+  ])("%s: `state=\"invalid\"` pone `aria-invalid`, pero manda el tuyo", (_nombre, Campo) => {
+    const { rerender } = render(<Campo aria-label="Correo" state="invalid" />);
+    const campo = screen.getByLabelText("Correo");
+    expect(campo).toHaveAttribute("aria-invalid", "true");
+    rerender(<Campo aria-label="Correo" aria-invalid />);
+    expect(campo).toHaveAttribute("aria-invalid", "true");
+    rerender(<Campo aria-label="Correo" state="invalid" aria-invalid={false} />);
+    expect(campo).toHaveAttribute("aria-invalid", "false");
   });
 
-  it("state=success aplica clase y no añade aria-invalid", () => {
+  it("state=valid aplica clase y no añade aria-invalid", () => {
     render(<Input state="valid" placeholder="x" />);
     const el = screen.getByPlaceholderText("x");
     expect(el).toHaveClass("ig-input-valid");

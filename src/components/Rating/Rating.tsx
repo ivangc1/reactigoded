@@ -69,7 +69,8 @@ const clamp = (value: number, max: number) =>
  * elegida, las flechas cambian de una a otra dando la vuelta, e Inicio y Fin van
  * a la primera y a la última. Se llama «Puntuación»; dale otro nombre con
  * `aria-label` o `aria-labelledby`. En un formulario se porta como un campo: con
- * `name` se envía, y al restablecerlo vuelve a `defaultValue`.
+ * `name` se envía, y al restablecerlo vuelve a `defaultValue`. Con `aria-invalid`,
+ * las estrellas vacías se pintan como un error.
  *
  * Una nota fuera de 0 a `max` se queda en el límite. Con decimales, como una
  * media de 3,5, llena las estrellas enteras y se envía sin redondear.

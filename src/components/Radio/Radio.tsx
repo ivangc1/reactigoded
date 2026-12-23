@@ -30,6 +30,9 @@ export interface RadioProps
  * Radio — `<input type="radio">` con punto visual personalizado.
  * Recuerda agrupar varios con el mismo `name`.
  *
+ * El error de un grupo va en el grupo, no en cada radio:
+ * `<div role="radiogroup" aria-invalid>`.
+ *
  * @example
  * <Radio name="plan" value="free" defaultChecked>Free</Radio>
  * <Radio name="plan" value="pro" variant="success">Pro</Radio>

@@ -33,6 +33,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **El título de un `TimelineItem` puede ser un encabezado:** `title={<h3>Preparado</h3>}` se ve
   como los demás.
 - **`Rating` tiene `disabled` y `form`**, como cualquier campo.
+- **`Checkbox`, `Switch` y `Rating` se pintan como un error con `aria-invalid`.** En los radios va
+  en el grupo: `<div role="radiogroup" aria-invalid>`.
 
 ### Cambiado
 
@@ -503,6 +505,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   `Tooltip` sale al pasar el puntero por la marca.
 - Marcar un `Checkbox` o un `Radio` ya no mueve lo que tiene alrededor. Los dos, y `Switch`, van
   centrados con el texto de su línea.
+- **`aria-invalid` llega a `Input`, `Textarea` y `NativeSelect`, y pinta el borde de error.** Antes
+  se perdía sin avisar. Si pasas también `state`, manda el atributo.
 
 ### Eliminado
 

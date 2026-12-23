@@ -594,21 +594,6 @@ CÓMO USAR:
   box-shadow: var(--ig-input-ring);
 }
 
-.ig-input-invalid,
-.ig-textarea-invalid,
-.ig-native-select-invalid {
-  border-color: var(--ig-input-border-invalid);
-}
-
-.ig-input-invalid:focus,
-.ig-textarea-invalid:focus,
-.ig-native-select-invalid:focus {
-  border-color: var(--ig-input-border-invalid);
-  box-shadow:
-    0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
-    0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-danger);
-}
-
 .ig-input-valid,
 .ig-textarea-valid,
 .ig-native-select-valid {
@@ -622,6 +607,28 @@ CÓMO USAR:
   box-shadow:
     0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
     0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-success);
+}
+
+/* Con la clase o con el atributo, que es lo que oye un lector de pantalla. */
+.ig-input-invalid,
+.ig-input:where([aria-invalid="true"]),
+.ig-textarea-invalid,
+.ig-textarea:where([aria-invalid="true"]),
+.ig-native-select-invalid,
+.ig-native-select:where([aria-invalid="true"]) {
+  border-color: var(--ig-input-border-invalid);
+}
+
+.ig-input-invalid:focus,
+.ig-input:where([aria-invalid="true"]):focus,
+.ig-textarea-invalid:focus,
+.ig-textarea:where([aria-invalid="true"]):focus,
+.ig-native-select-invalid:focus,
+.ig-native-select:where([aria-invalid="true"]):focus {
+  border-color: var(--ig-input-border-invalid);
+  box-shadow:
+    0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
+    0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-danger);
 }
 
 .ig-input:where(:disabled),
@@ -1113,6 +1120,19 @@ CÓMO FUNCIONA:
 .ig-switch:where(:has(> input:disabled)) {
   color: var(--ig-text-disabled);
   cursor: not-allowed;
+}
+
+/* Con error, los tres. En los radios lo lleva su grupo, porque ARIA no lo admite en
+   cada uno. */
+:where(.ig-checkbox input[aria-invalid="true"]:not(:disabled)) + .ig-checkbox-mark,
+:where([role="radiogroup"][aria-invalid="true"] .ig-radio input:not(:disabled)) + .ig-radio-mark {
+  border-color: var(--ig-input-border-invalid);
+}
+
+/* La pista no tiene borde. Este va por dentro: por fuera está el anillo de foco. */
+:where(.ig-switch input[aria-invalid="true"]:not(:disabled)) + .ig-switch-track {
+  outline: 2px solid var(--ig-input-border-invalid);
+  outline-offset: -2px;
 }
 
 
@@ -3381,6 +3401,11 @@ CUÁNDO USAR:
 
 .ig-rating-star-filled::before {
   content: "\2605"; /* ★ U+2605 BLACK STAR (filled) */
+}
+
+/* Con error, las que faltan. */
+:where(.ig-rating[aria-invalid="true"]) .ig-rating-star:where(:not(.ig-rating-star-filled)) {
+  color: var(--ig-input-border-invalid);
 }
 
 /* Hover preview lo gestiona JSX vía `setHover` aplicando `ig-rating-star-filled`

@@ -33,7 +33,8 @@ export interface SwitchProps
  * `onChange` y `ref` son los del `<input>`.
  *
  * Para «algunos sí y otros no» usa `Checkbox` con `indeterminate`: un
- * interruptor solo está encendido o apagado.
+ * interruptor solo está encendido o apagado. Con `aria-invalid` se pinta como un
+ * error.
  *
  * @example
  * <Switch defaultChecked>Recibir notificaciones</Switch>

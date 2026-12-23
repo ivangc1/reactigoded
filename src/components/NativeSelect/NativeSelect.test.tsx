@@ -16,7 +16,7 @@ describe("NativeSelect", () => {
     expect(sel).toHaveClass("ig-native-select");
   });
 
-  it("state=error aplica clase y aria-invalid", () => {
+  it("state=invalid aplica clase y aria-invalid", () => {
     render(
       <NativeSelect aria-label="plan" state="invalid">
         <option>A</option>

@@ -17,7 +17,7 @@ describe("Textarea", () => {
     expect(el).toHaveClass("ig-textarea", "ig-textarea-auto");
   });
 
-  it("state=error aplica clase y aria-invalid", () => {
+  it("state=invalid aplica clase y aria-invalid", () => {
     render(<Textarea state="invalid" aria-label="bio" />);
     const el = screen.getByLabelText("bio");
     expect(el).toHaveClass("ig-textarea-invalid");
