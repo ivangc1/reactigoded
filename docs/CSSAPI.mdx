@@ -175,9 +175,14 @@ Pesan más, para que no los quites sin querer:
 <button class="ig-btn ig-btn-brand">Guardar</button>
 <button class="ig-btn ig-btn-outline-danger ig-btn-sm">Eliminar</button>
 <button class="ig-btn ig-btn-ghost-secondary" disabled>Disabled</button>
-<a href="#" class="ig-btn ig-btn-link">Link variant</a>
+<a href="/alta" class="ig-btn ig-btn-brand">Crear cuenta</a>
 <button class="ig-btn ig-btn-brand ig-btn-block ig-btn-loading">Procesando…</button>
 ```
+
+> Las mismas clases valen para un enlace. En React, `<Button asChild>`:
+> `<Button asChild><a href="/alta">Crear cuenta</a></Button>`. Un enlace no tiene
+> `disabled`: con `aria-disabled="true"` se ve deshabilitado y no se puede pulsar
+> con el ratón, y con `tabindex="-1"` el tabulador lo salta.
 
 ---
 

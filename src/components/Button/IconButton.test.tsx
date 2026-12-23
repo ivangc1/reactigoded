@@ -72,6 +72,17 @@ describe("IconButton", () => {
     expect(ref.current).toBeInstanceOf(HTMLButtonElement);
   });
 
+  it("con `asChild`, tu enlace lleva el aspecto y el nombre", () => {
+    render(
+      <IconButton asChild aria-label="Perfil" appearance="ghost">
+        <a href="/perfil">@</a>
+      </IconButton>,
+    );
+    const link = screen.getByRole("link", { name: "Perfil" });
+    expect(link).toHaveClass("ig-btn", "ig-btn-ghost-brand", "ig-btn-icon");
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
   it("onClick se dispara con click normal", async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();

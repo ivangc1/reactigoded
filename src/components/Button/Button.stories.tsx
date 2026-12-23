@@ -10,11 +10,12 @@ const meta = {
     docs: {
       description: {
         component:
-          "Botón base del design system. **API en dos ejes ortogonales**: `variant` (color semántico, 6 opciones) × `appearance` (estilo visual: `solid`/`outline`/`ghost`/`link`). 5 tamaños, estado `loading`, modo `block` (ancho completo) y modo `icon` (cuadrado).",
+          "`variant` le da el color y `appearance`, el aspecto. Con `asChild` el aspecto se lo lleva tu elemento, por ejemplo un enlace.",
       },
     },
   },
   argTypes: {
+    asChild: { control: false },
     variant: {
       description:
         "Color semántico. `appearance=\"solid\"` → `.ig-btn-<variant>`; combinado con `outline`/`ghost` → `.ig-btn-<appearance>-<variant>`.",
@@ -105,6 +106,24 @@ export const Estados: Story = {
       <Button>Normal</Button>
       <Button disabled>Disabled</Button>
       <Button loading>Loading</Button>
+    </div>
+  ),
+};
+
+/** Un enlace que parece un botón: vale también el `Link` de tu router. */
+export const ComoEnlace: Story = {
+  args: { children: undefined },
+  render: () => (
+    <div className="ig-flex ig-flex-wrap ig-gap-3">
+      <Button asChild>
+        <a href="#alta">Crear cuenta</a>
+      </Button>
+      <Button asChild appearance="outline" variant="secondary">
+        <a href="#precios">Ver precios</a>
+      </Button>
+      <Button asChild disabled>
+        <a href="#pago">Pagar</a>
+      </Button>
     </div>
   ),
 };

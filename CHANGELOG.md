@@ -61,6 +61,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`variant="neutral"` en `Chip`**, que es lo que ya pintaba sin `variant`.
 - **Story «Deshacer» de `Toast`.** Un botón en `message` que cierra su toast con el id que devuelve
   `toast()`, y `duration: 0` para que dé tiempo a llegar a él.
+- **`Button` e `IconButton` admiten `asChild`**: el aspecto se lo lleva el elemento que pongas
+  dentro, por ejemplo un enlace: `<Button asChild><a href="/alta">Crear cuenta</a></Button>`. Con
+  `disabled` o `loading`, el enlace se anuncia deshabilitado y no se puede seguir.
 
 ### Cambiado
 
@@ -284,6 +287,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`reset.css` le quita a `<fieldset>` el marco y el relleno del navegador.** Tampoco ensancha ya
   la página en una pantalla estrecha. Si lo usas para agrupar campos, puedes borrar los `ig-m-0
   ig-p-0 ig-border-0` que le pusieras.
+- **Un elemento con la clase `ig-btn` y `aria-disabled="true"` se ve deshabilitado y no se puede
+  pulsar con el ratón.** Antes se veía y se pulsaba como los demás.
 
 ### Corregido
 

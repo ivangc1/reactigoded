@@ -345,6 +345,12 @@ Estos se pasan a Slot como props normales y se mergean en el cloneElement.
 - **`wrapChildren`.** Lo que el componente pone dentro además del contenido (el icono de un item, por
   ejemplo) se mete dentro del elemento. Es el hueco que en el caso 8 se dejó como `Slottable`.
 
+`Button` e `IconButton` también tienen `asChild`: el aspecto se lo lleva el elemento de dentro
+(`<Button asChild><a href="/alta">…</a></Button>`), que es como un enlace parece un botón. Un enlace no tiene
+`disabled`, así que `Button` lo anuncia con `aria-disabled` y para el clic en la fase de captura: `Slot`
+llama primero al `onClick` del elemento, y el de un `Link` ya habría navegado. En un Server Component no se
+pueden pasar funciones; allí el clic lo para solo el CSS.
+
 Cambian además dos casos de la lista de arriba. Con `null` o `false` (caso 5 de la tabla de riesgos)
 `Slot` calla: `{condición && <Button />}` es un uso normal. Y los mensajes hablan de `asChild`, que es
 lo que se escribe, y no de `<Slot>`, que nadie ve.

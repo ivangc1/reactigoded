@@ -247,6 +247,44 @@ it.each([
 it.each([
   ["con", true],
   ["sin", false],
+] as const)("%s reset.css, un Button es igual en un enlace que en un botón", async (_caso, reset) => {
+  conReset(reset);
+  const casos = [
+    ...(["solid", "outline", "ghost", "link"] as const).map((appearance) => ({ appearance })),
+    { block: true },
+    { disabled: true },
+    { loading: true },
+  ];
+  render(
+    <>
+      {sinTransiciones}
+      {casos.map((props) => (
+        <div key={JSON.stringify(props)}>
+          <Button {...props}>Guardar</Button>
+          <Button {...props} asChild><a href="#guardar">Guardar</a></Button>
+        </div>
+      ))}
+    </>,
+  );
+  const aspecto = (el: Element) => {
+    const { width, height, color, textAlign, userSelect, pointerEvents, ...estilo } = getComputedStyle(el);
+    return [width, height, color, textAlign, userSelect, pointerEvents, ...ASPECTO.map((propiedad) => estilo[propiedad])];
+  };
+  const parejas = [...document.querySelectorAll("div:has(> .ig-btn)")];
+  expect(parejas).toHaveLength(7);
+  for (const [i, pareja] of parejas.entries()) {
+    const [boton, enlace] = [...pareja.children];
+    expect.soft(aspecto(enlace!), JSON.stringify(casos[i])).toEqual(aspecto(boton!));
+  }
+  await userEvent.hover(screen.getAllByRole("link")[0]!);
+  const encima = aspecto(screen.getAllByRole("link")[0]!);
+  await userEvent.hover(screen.getAllByRole("button")[0]!);
+  expect(encima, "con el puntero encima").toEqual(aspecto(screen.getAllByRole("button")[0]!));
+});
+
+it.each([
+  ["con", true],
+  ["sin", false],
 ] as const)("%s reset.css, una card es igual si es un enlace o un botón que si no", async (_caso, reset) => {
   conReset(reset);
   const dentro = [<CardHeader key="titulo">Título</CardHeader>, <CardBody key="cuerpo">Contenido</CardBody>];

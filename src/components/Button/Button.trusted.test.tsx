@@ -1,10 +1,9 @@
-/**
- * El botón «cargando» como se ve en el navegador: el texto y el icono se esconden
- * y el indicador se distingue de su botón en todas las variantes.
- */
+/** El botón en el navegador: cargando, y con el aspecto puesto en un enlace. */
 import { afterEach, describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { userEvent } from "vitest/browser";
 import { Button } from "./Button";
+import { arbolDe } from "@/test/accesibilidad";
 import { contrasteDentro } from "@/test/colores";
 
 const VARIANTES = ["brand", "secondary", "success", "warning", "danger", "info"] as const;
@@ -48,5 +47,38 @@ describe("Button loading", () => {
     const boton = screen.getByRole("button", { name: "Enviando" });
     expect(getComputedStyle(boton).webkitTextFillColor).toBe("rgba(0, 0, 0, 0)");
     expect(getComputedStyle(screen.getByTestId("icono")).opacity).toBe("0");
+  });
+});
+
+describe("Button asChild", () => {
+  afterEach(() => {
+    history.replaceState(null, "", " ");
+  });
+
+  it("un enlace deshabilitado no se sigue: el Tab lo salta, y con Enter no va a ningún sitio", async () => {
+    render(
+      <>
+        <Button asChild>
+          <a href="#alta">Crear cuenta</a>
+        </Button>
+        <Button asChild disabled>
+          <a href="#pago">Pagar</a>
+        </Button>
+        <Button>Ayuda</Button>
+      </>,
+    );
+    const [alta, pago] = screen.getAllByRole("link");
+    await userEvent.tab();
+    expect(alta).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    expect(location.hash).toBe("#alta");
+    await userEvent.tab();
+    expect(screen.getByRole("button", { name: "Ayuda" })).toHaveFocus();
+
+    // Un lector de pantalla sí puede llegar hasta él.
+    pago!.focus();
+    await userEvent.keyboard("{Enter}");
+    expect(location.hash).toBe("#alta");
+    expect((await arbolDe(pago!))[0]).toMatch(/^link "Pagar" disabled focusable focused/);
   });
 });

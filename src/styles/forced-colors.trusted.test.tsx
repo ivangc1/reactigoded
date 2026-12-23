@@ -184,6 +184,7 @@ it("el gris del sistema queda para lo deshabilitado y los textos de ejemplo", as
       <Input aria-label="Nombre" placeholder="Ana" />
       <Input aria-label="Apellido" defaultValue="Ruiz" disabled />
       <div className="deshabilitados">
+        <Button asChild disabled><a href="#pago">Pagar</a></Button>
         <Chip selectable disabled>Filtro</Chip>
         <Chip selectable disabled onRemove={() => {}}>Etiqueta</Chip>
         <button className="ig-pagination-item" disabled>2</button>
@@ -207,10 +208,10 @@ it("el gris del sistema queda para lo deshabilitado y los textos de ejemplo", as
   expect(getComputedStyle(deshabilitado).borderTopColor).toBe(gris);
 
   const controles = document.querySelectorAll(
-    ".deshabilitados :is(button, .ig-chip, .ig-checkbox-mark, .ig-radio-mark, .ig-switch-track, .ig-slider)",
+    ".deshabilitados :is(a, button, .ig-chip, .ig-checkbox-mark, .ig-radio-mark, .ig-switch-track, .ig-slider)",
   );
-  expect([...controles].map((el) => getComputedStyle(el).borderTopColor)).toEqual(Array(10).fill(gris));
-  for (const el of document.querySelectorAll(".deshabilitados button")) {
+  expect([...controles].map((el) => getComputedStyle(el).borderTopColor)).toEqual(Array(11).fill(gris));
+  for (const el of document.querySelectorAll(".deshabilitados :is(a, button)")) {
     expect.soft(getComputedStyle(el).color, el.className).toBe(gris);
   }
   const tirador = getComputedStyle(document.querySelector(".ig-switch-track")!, "::after");

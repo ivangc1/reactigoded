@@ -181,6 +181,7 @@ CÓMO USAR:
   font-size: var(--ig-text-sm);
   font-weight: var(--ig-fw-medium);
   line-height: 1.5;
+  text-align: center;
   text-decoration: none;
   border-radius: var(--ig-rounded-md);
   border: 1px solid transparent;
@@ -4323,7 +4324,7 @@ POR QUÉ AQUÍ: vale para partes de muchos componentes y tiene que ganar a su co
 
 /* Lo que tiene color propio lo conserva, atenuado. `reset.css` da este aspecto a
    cualquier botón, pero es opcional. */
-.ig-btn:where(:disabled, [disabled]),
+.ig-btn:where(:disabled, [disabled], [aria-disabled="true"]),
 .ig-accordion-trigger:where(:disabled),
 .ig-alert-close:where(:disabled),
 .ig-chip:where(:disabled, :has(> .ig-chip-action:disabled)),
@@ -4345,7 +4346,7 @@ POR QUÉ AQUÍ: vale para partes de muchos componentes y tiene que ganar a su co
 }
 
 /* Lo neutro va en gris y sin atenuar: el texto secundario bajaría de 3:1. */
-.ig-btn-outline:where(:disabled:not(.ig-btn-loading)),
+.ig-btn-outline:where(:disabled, [aria-disabled="true"]):where(:not(.ig-btn-loading)),
 .ig-chip:where(:disabled, :has(> .ig-chip-action:disabled)):where(:not(
   .ig-chip-brand, .ig-chip-secondary, .ig-chip-success, .ig-chip-warning, .ig-chip-danger, .ig-chip-info,
   .ig-chip-selected
@@ -4371,8 +4372,19 @@ POR QUÉ AQUÍ: vale para partes de muchos componentes y tiene que ganar a su co
 }
 
 /* Menos apagado que uno deshabilitado: está trabajando. */
-.ig-btn-loading:where(:disabled) {
+.ig-btn-loading:where(:disabled, [aria-disabled="true"]) {
   opacity: 0.8;
+}
+
+/* Lo que se deshabilita con `aria-disabled` puede recibir el foco, y la opacidad
+   atenuaría también su anillo: mientras lo tiene, va en gris. */
+.ig-btn:where([aria-disabled="true"]:focus-visible) {
+  opacity: 1;
+}
+
+.ig-btn:where([aria-disabled="true"]:focus-visible:not(.ig-btn-loading)) {
+  background-color: transparent;
+  color: var(--ig-text-disabled);
 }
 
 /* Pesa más que una clase: una tuya con `display` no enseña lo que está cerrado. */
@@ -4646,7 +4658,7 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
     border-color: Highlight;
   }
 
-  .ig-btn:disabled {
+  .ig-btn:is(:disabled, [aria-disabled="true"]) {
     background-color: Canvas;
     border-color: GrayText;
     color: GrayText;

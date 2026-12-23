@@ -1,16 +1,9 @@
-import type { ButtonHTMLAttributes, Ref } from "react";
+import * as React from "react";
+import type { ButtonHTMLAttributes, MouseEvent, Ref } from "react";
 import { cn } from "@/utils/cn";
+import { Slot } from "@/components/Slot";
 
-/**
- * Variantes semánticas de color (las 6 cardinales del DS). Cada una
- * corresponde a una clase `.ig-btn-<variant>` (solid) y a su par
- * `.ig-btn-outline-<variant>` / `.ig-btn-ghost-<variant>` para apariencias.
- *
- * `outline`, `ghost` y `link` ya NO viven aquí — pasaron a `appearance`
- * (1.0.0-beta.1) para separar el eje "color/semántica" del eje
- * "estilo visual". Antes se podía hacer `variant="outline"` Y
- * `appearance="outline"`: redundante y confuso.
- */
+/** Color del botón. */
 export type ButtonVariant =
   | "brand"
   | "secondary"
@@ -19,58 +12,75 @@ export type ButtonVariant =
   | "danger"
   | "info";
 
-/**
- * Tamaños del botón. `md` es el por defecto (sin clase de tamaño aplicada).
- * Los demás corresponden a `.ig-btn-<size>`.
- */
+/** Talla del botón. */
 export type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl";
 
 /**
- * Apariencia visual del botón. Combina con `variant` para producir la clase
- * CSS final.
+ * Aspecto del botón, en el color de `variant`:
  *
- * - `"solid"` (default): fondo sólido del color de la variant → `ig-btn-<variant>`.
- * - `"outline"`: borde del color, fondo transparente → `ig-btn-outline-<variant>`.
- * - `"ghost"`: sin borde, hover sutil → `ig-btn-ghost-<variant>`.
- * - `"link"`: aspecto de link de texto → `ig-btn-link` (variant ignorado).
+ * - `"solid"`: relleno.
+ * - `"outline"`: el borde y el texto.
+ * - `"ghost"`: el texto, con un fondo suave al pasar por encima.
+ * - `"link"`: como un enlace de texto. No usa `variant`.
  */
 export type ButtonAppearance = "solid" | "outline" | "ghost" | "link";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** Variante semántica de color. Por defecto `"brand"`. */
+  /**
+   * El aspecto del botón se lo lleva el elemento que pongas dentro, y no se
+   * pinta ningún `<button>`. Es la forma de que un enlace parezca un botón.
+   *
+   * @example
+   * <Button asChild><a href="/alta">Crear cuenta</a></Button>
+   */
+  asChild?: boolean | undefined;
+  /** Color. Por defecto `"brand"`. */
   variant?: ButtonVariant | undefined;
-  /** Apariencia visual. Por defecto `"solid"`. */
+  /** Aspecto. Por defecto `"solid"`. */
   appearance?: ButtonAppearance | undefined;
-  /** Tamaño. `"md"` (default) no añade clase modificadora. */
+  /** Talla. Por defecto `"md"`. */
   size?: ButtonSize | undefined;
-  /** Muestra spinner y bloquea clicks. */
+  /** Cambia el contenido por un indicador de carga y no deja pulsarlo. */
   loading?: boolean | undefined;
-  /** Ocupa el ancho completo del contenedor. */
+  /** Ocupa todo el ancho. */
   block?: boolean | undefined;
   /** Botón solo-icono (cuadrado, padding equilibrado). */
   icon?: boolean | undefined;
-  /** Ref al `<button>` subyacente. En React 19 es prop normal. */
+  /**
+   * Por defecto `"button"`, que no envía el formulario: el que lo envía lleva
+   * `type="submit"`.
+   */
+  type?: ButtonHTMLAttributes<HTMLButtonElement>["type"];
+  /** Ref al `<button>`. */
   ref?: Ref<HTMLButtonElement> | undefined;
 }
 
+// En un Server Component no se pueden pasar funciones, y a su React le falta `useState`.
+const CAN_PASS_FUNCTIONS = "useState" in React;
+
+/** El clic no llega a nadie: ni sigue el enlace ni lo oye quien lo escucha. */
+function swallow(event: MouseEvent) {
+  event.preventDefault();
+  event.stopPropagation();
+}
+
 /**
- * Botón base del design system.
- *
- * API en dos ejes ortogonales: `variant` (color/semántica) × `appearance`
- * (estilo visual). Junto con `size`/`loading`/`block`/`icon` cubre todos los
- * casos sin combinaciones redundantes.
+ * Un botón. `variant` le da el color y `appearance`, el aspecto.
  *
  * @example
- * <Button onClick={save}>Guardar</Button>
- * <Button variant="danger" loading>Eliminando…</Button>
- * <Button variant="success" appearance="outline">OK</Button>
- * <Button appearance="link">Saber más</Button>
- * <Button icon aria-label="Favorito">★</Button>
+ * <Button onClick={guardar}>Guardar</Button>
+ * <Button type="submit" loading={enviando}>Enviar</Button>
+ * <Button variant="danger" appearance="outline">Borrar</Button>
  *
- * @server-safe Renderiza determinísticamente en server (sin DOM access
- * en render path). Compatible con React Server Components y SSR puro.
+ * @example // Un enlace con aspecto de botón
+ * <Button asChild>
+ *   <a href="/alta">Crear cuenta</a>
+ * </Button>
+ *
+ * @server-safe
  */
 export function Button({
+  asChild = false,
   variant = "brand",
   appearance = "solid",
   size = "md",
@@ -83,12 +93,38 @@ export function Button({
   ref,
   ...rest
 }: ButtonProps) {
-  const variantClass =
+  const classes = cn(
+    "ig-btn",
     appearance === "link"
       ? "ig-btn-link"
       : appearance === "solid"
         ? `ig-btn-${variant}`
-        : `ig-btn-${appearance}-${variant}`;
+        : `ig-btn-${appearance}-${variant}`,
+    size !== "md" && `ig-btn-${size}`,
+    loading && "ig-btn-loading",
+    block && "ig-btn-block",
+    icon && "ig-btn-icon",
+    className,
+  );
+
+  if (asChild) {
+    // Un enlace no se puede deshabilitar: se anuncia así, y no se sigue.
+    const off = disabled === true || loading;
+    return (
+      <Slot
+        {...rest}
+        {...(off && { "aria-disabled": true })}
+        {...(off && CAN_PASS_FUNCTIONS && { onClickCapture: swallow })}
+        {...(disabled === true && { tabIndex: -1 })}
+        ref={ref}
+        aria-busy={loading || undefined}
+        className={classes}
+      >
+        {children}
+      </Slot>
+    );
+  }
+
   return (
     <button
       {...rest}
@@ -96,15 +132,7 @@ export function Button({
       type={rest.type ?? "button"}
       disabled={disabled === true || loading}
       aria-busy={loading || undefined}
-      className={cn(
-        "ig-btn",
-        variantClass,
-        size !== "md" && `ig-btn-${size}`,
-        loading && "ig-btn-loading",
-        block && "ig-btn-block",
-        icon && "ig-btn-icon",
-        className,
-      )}
+      className={classes}
     >
       {children}
     </button>
