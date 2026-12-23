@@ -32,7 +32,7 @@ function Preguntas({ onOpenChange, ...props }: AccordionProps & { onOpenChange?:
 
 describe("Accordion: la cabecera abierta que no se puede cerrar", () => {
   it("lo dice al lector de pantalla y con el cursor, y las demás no", async () => {
-    render(<Preguntas defaultValue="Envío" />);
+    render(<Preguntas defaultValue="Envío" collapsible={false} />);
     expect(await arbolDe(boton("Envío"))).toEqual([
       'button "Envío" disabled focusable expanded controls',
     ]);
@@ -43,7 +43,7 @@ describe("Accordion: la cabecera abierta que no se puede cerrar", () => {
 
   it("recibe el foco con Tab y con las flechas, y pulsarla no hace nada", async () => {
     const onOpenChange = vi.fn();
-    render(<Preguntas defaultValue="Envío" onOpenChange={onOpenChange} />);
+    render(<Preguntas defaultValue="Envío" collapsible={false} onOpenChange={onOpenChange} />);
     await userEvent.tab();
     expect(boton("Envío")).toHaveFocus();
     await userEvent.keyboard("{Enter} ");

@@ -72,18 +72,18 @@ describe("Accordion", () => {
     );
   });
 
-  it("single sin collapsible: re-clicar el item abierto no lo cierra", async () => {
+  it("single con collapsible={false}: volver a pulsar el abierto no lo cierra", async () => {
     const user = userEvent.setup();
-    render(basicAccordion({ defaultValue: "a" }));
+    render(basicAccordion({ defaultValue: "a", collapsible: false }));
     const boton = screen.getByRole("button", { name: "Alpha" });
     await user.click(boton);
     expect(boton).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText("Contenido A")).toBeInTheDocument();
   });
 
-  it("single + collapsible: re-clicar cierra el item", async () => {
+  it("single: volver a pulsar el abierto lo cierra", async () => {
     const user = userEvent.setup();
-    render(basicAccordion({ defaultValue: "a", collapsible: true }));
+    render(basicAccordion({ defaultValue: "a" }));
     const boton = screen.getByRole("button", { name: "Alpha" });
     await user.click(boton);
     expect(boton).toHaveAttribute("aria-expanded", "false");
@@ -116,8 +116,6 @@ describe("Accordion", () => {
       const [v, setV] = useState<string | null>("a");
       return (
         <Accordion
-          type="single"
-          collapsible
           value={v}
           onValueChange={(next) => {
             onChange(next);
@@ -171,7 +169,7 @@ describe("Accordion", () => {
   it("los disabled se saltan en la navegación por teclado", async () => {
     const user = userEvent.setup();
     render(
-      <Accordion type="single" defaultValue="a" collapsible>
+      <Accordion defaultValue="a">
         <AccordionItem value="a">
           <AccordionTrigger>A</AccordionTrigger>
           <AccordionContent>PA</AccordionContent>
@@ -193,7 +191,7 @@ describe("Accordion", () => {
 
   it("forceMount mantiene el panel en el DOM cuando está cerrado", () => {
     render(
-      <Accordion type="single" defaultValue="a" collapsible>
+      <Accordion defaultValue="a">
         <AccordionItem value="a">
           <AccordionTrigger>A</AccordionTrigger>
           <AccordionContent>PA</AccordionContent>
@@ -213,7 +211,7 @@ describe("Accordion", () => {
     const user = userEvent.setup();
     const onOpenChange = vi.fn();
     render(
-      <Accordion type="single" collapsible>
+      <Accordion>
         <AccordionItem value="a">
           <AccordionTrigger hideIcon onOpenChange={onOpenChange}>
             Alpha
@@ -263,10 +261,10 @@ describe("AccordionTrigger: onOpenChange", () => {
     );
   }
 
-  it("single sin collapsible: pulsar la cabecera abierta no avisa, porque no cambia nada", async () => {
+  it("collapsible={false}: pulsar la cabecera abierta no avisa, porque no cambia nada", async () => {
     const user = userEvent.setup();
     const onOpenChange = vi.fn();
-    render(conAvisos({ defaultValue: "A" }, onOpenChange));
+    render(conAvisos({ defaultValue: "A", collapsible: false }, onOpenChange));
     await user.click(boton("A"));
     expect(onOpenChange).not.toHaveBeenCalled();
 
@@ -279,7 +277,7 @@ describe("AccordionTrigger: onOpenChange", () => {
     const user = userEvent.setup();
     const onOpenChange = vi.fn();
     const onValueChange = vi.fn();
-    render(conAvisos({ value: "A", onValueChange }, onOpenChange));
+    render(conAvisos({ value: "A", collapsible: false, onValueChange }, onOpenChange));
     await user.click(boton("A"));
     expect(onValueChange).not.toHaveBeenCalled();
     expect(onOpenChange).not.toHaveBeenCalled();
@@ -291,7 +289,7 @@ describe("AccordionTrigger: onOpenChange", () => {
   });
 
   it.each<[string, AccordionProps]>([
-    ["single con collapsible", { collapsible: true, defaultValue: "A" }],
+    ["single", { defaultValue: "A" }],
     ["multiple", { type: "multiple", defaultValue: ["A"] }],
   ])("%s: al cerrar avisa con false", async (_, props) => {
     const user = userEvent.setup();
@@ -311,9 +309,9 @@ describe("AccordionTrigger: aria-disabled", () => {
       .filter((b) => b.getAttribute("aria-disabled") === "true")
       .map((b) => b.textContent);
 
-  it("single sin collapsible: solo en la cabecera abierta, y pasa a la que se abre", async () => {
+  it("collapsible={false}: solo en la cabecera abierta, y pasa a la que se abre", async () => {
     const user = userEvent.setup();
-    render(basicAccordion({ defaultValue: "a" }));
+    render(basicAccordion({ defaultValue: "a", collapsible: false }));
     expect(conAriaDisabled()).toEqual(["Alpha▼"]);
     // No es `disabled`: sigue recibiendo el foco.
     expect(boton("Alpha")).toBeEnabled();
@@ -322,7 +320,7 @@ describe("AccordionTrigger: aria-disabled", () => {
   });
 
   it.each<[string, AccordionProps]>([
-    ["single con collapsible", { collapsible: true, defaultValue: "A" }],
+    ["single", { defaultValue: "A" }],
     ["multiple", { type: "multiple", defaultValue: ["A"] }],
     ["single sin ninguno abierto", {}],
   ])("%s: en ninguna", (_, props) => {
@@ -339,7 +337,7 @@ describe("AccordionTrigger: aria-disabled", () => {
 
   it("el del consumer se conserva, salvo en la que no se puede cerrar", () => {
     render(
-      <Accordion defaultValue="A">
+      <Accordion defaultValue="A" collapsible={false}>
         <AccordionItem value="A">
           <AccordionTrigger aria-disabled={false}>A</AccordionTrigger>
         </AccordionItem>

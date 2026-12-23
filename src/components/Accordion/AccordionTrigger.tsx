@@ -36,8 +36,9 @@ export interface AccordionTriggerProps
  * Los que tienen `disabled` se saltan.
  *
  * Es un `<button>` dentro de un encabezado (`headingLevel` de `Accordion`); el
- * `ref` y las props van al botón. El abierto que no se puede cerrar (`single`
- * sin `collapsible`) lleva `aria-disabled="true"` y sigue recibiendo el foco.
+ * `ref` y las props van al botón. El abierto que no se puede cerrar
+ * (`collapsible={false}`) lleva `aria-disabled="true"` y sigue recibiendo el
+ * foco.
  */
 export function AccordionTrigger({
   className,

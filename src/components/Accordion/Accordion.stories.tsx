@@ -15,7 +15,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Secciones colapsables compuestas: `Accordion` + `AccordionItem` + `AccordionTrigger` + `AccordionContent`. Modo `single` (uno abierto, opcionalmente `collapsible`; si no lo es, la cabecera abierta lleva `aria-disabled`) o `multiple`. Cada cabecera es un encabezado (`<h3>`; `headingLevel` cambia el nivel o, con `null`, lo quita) con un botón dentro. El botón lleva `aria-expanded` y `aria-controls`; el panel, `role=\"region\"`. ↑ y ↓ pasan de un botón a otro, e Inicio y Fin, a los extremos; los que tienen `disabled` se saltan.",
+          "Secciones colapsables compuestas: `Accordion` + `AccordionItem` + `AccordionTrigger` + `AccordionContent`. Modo `single` (uno abierto, que se cierra al volver a pulsarlo; con `collapsible={false}` no, y su botón lleva `aria-disabled`) o `multiple`. Cada cabecera es un encabezado (`<h3>`; `headingLevel` cambia el nivel o, con `null`, lo quita) con un botón dentro. El botón lleva `aria-expanded` y `aria-controls`; el panel, `role=\"region\"`. ↑ y ↓ pasan de un botón a otro, e Inicio y Fin, a los extremos; los que tienen `disabled` se saltan.",
       },
     },
   },
@@ -50,7 +50,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Single: Story = {
-  args: { type: "single", defaultValue: "a", collapsible: true },
+  args: { type: "single", defaultValue: "a" },
   render: (args) => (
     <Accordion {...args}>
       <AccordionItem value="a">
@@ -68,6 +68,22 @@ export const Single: Story = {
         <AccordionContent>
           No, tiene su propio CSS (`igoded-design.css`).
         </AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  ),
+};
+
+export const SiempreUnoAbierto: Story = {
+  args: { type: "single", defaultValue: "envio", collapsible: false },
+  render: (args) => (
+    <Accordion {...args}>
+      <AccordionItem value="envio">
+        <AccordionTrigger>Envío</AccordionTrigger>
+        <AccordionContent>En dos días. Se cierra al abrir otra.</AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="pago">
+        <AccordionTrigger>Pago</AccordionTrigger>
+        <AccordionContent>Con tarjeta o por transferencia.</AccordionContent>
       </AccordionItem>
     </Accordion>
   ),
@@ -95,7 +111,7 @@ export const Multiple: Story = {
 
 export const ConDisabled: Story = {
   render: () => (
-    <Accordion type="single" defaultValue="a" collapsible>
+    <Accordion defaultValue="a">
       <AccordionItem value="a">
         <AccordionTrigger>Disponible</AccordionTrigger>
         <AccordionContent>Este item está activo.</AccordionContent>
@@ -121,12 +137,7 @@ export const Controlado: Story = {
           <div>
             Abierto: <strong>{value ?? "ninguno"}</strong>
           </div>
-          <Accordion
-            type="single"
-            collapsible
-            value={value}
-            onValueChange={setValue}
-          >
+          <Accordion value={value} onValueChange={setValue}>
             <AccordionItem value="a">
               <AccordionTrigger>Item A</AccordionTrigger>
               <AccordionContent>Contenido A</AccordionContent>
@@ -149,7 +160,7 @@ export const Controlado: Story = {
 
 export const SinIcono: Story = {
   render: () => (
-    <Accordion type="single" defaultValue="a" collapsible>
+    <Accordion defaultValue="a">
       <AccordionItem value="a">
         <AccordionTrigger hideIcon>Sin icono</AccordionTrigger>
         <AccordionContent>El icono ▼ se oculta con `hideIcon`.</AccordionContent>
@@ -163,7 +174,7 @@ export const SinIcono: Story = {
 };
 
 export const Interaction: Story = {
-  args: { type: "single", collapsible: true },
+  args: { type: "single" },
   parameters: {
     docs: {
       description: {
@@ -216,8 +227,8 @@ export const AllStates: Story = {
   render: () => (
     <div style={{ display: "grid", gap: "2rem", maxWidth: 600 }}>
       <div>
-        <strong>Single — collapsible</strong>
-        <Accordion type="single" defaultValue="a" collapsible>
+        <strong>Single</strong>
+        <Accordion defaultValue="a">
           <AccordionItem value="a">
             <AccordionTrigger>Pregunta abierta</AccordionTrigger>
             <AccordionContent>Respuesta visible.</AccordionContent>

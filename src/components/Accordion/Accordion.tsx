@@ -21,9 +21,8 @@ type SingleProps = {
   /** Callback al cambiar el item abierto. */
   onValueChange?: ((value: string | null) => void) | undefined;
   /**
-   * Si `true`, permite cerrar el único item abierto pulsándolo de nuevo.
-   * En `false` (por defecto en single) solo se cierra al abrir otro, y su
-   * cabecera lleva `aria-disabled="true"`.
+   * Volver a pulsar el item abierto lo cierra (por defecto). Con `false` solo
+   * se cierra al abrir otro, y su botón lleva `aria-disabled="true"`.
    */
   collapsible?: boolean | undefined;
 };
@@ -56,8 +55,8 @@ export type AccordionProps = (SingleProps | MultipleProps) & BaseProps;
  * Accordion — secciones colapsables.
  *
  * Compón con `AccordionItem` (envuelve `AccordionTrigger` y `AccordionContent`).
- * Modo `"single"` (default): un único item abierto a la vez; `collapsible`
- * permite cerrarlo. Modo `"multiple"`: cualquier número.
+ * Modo `"single"` (por defecto): un solo item abierto a la vez. Modo
+ * `"multiple"`: cualquier número.
  *
  * Soporta controlled (`value`+`onValueChange`) y uncontrolled (`defaultValue`).
  *
@@ -65,7 +64,7 @@ export type AccordionProps = (SingleProps | MultipleProps) & BaseProps;
  * como se recorre la página con un lector de pantalla.
  *
  * @example
- * <Accordion type="single" defaultValue="a" collapsible>
+ * <Accordion defaultValue="a">
  *   <AccordionItem value="a">
  *     <AccordionTrigger>Pregunta 1</AccordionTrigger>
  *     <AccordionContent>Respuesta 1</AccordionContent>
@@ -86,7 +85,7 @@ function AccordionSingle({
   value: valueProp,
   defaultValue = null,
   onValueChange,
-  collapsible = false,
+  collapsible = true,
   headingLevel = 3,
   className,
   children,

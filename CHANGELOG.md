@@ -231,6 +231,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`AccordionHeader` se llama `AccordionTrigger`**, y su clase, `ig-accordion-trigger`: es el
   botón, como `TabsTrigger`, `MenuTrigger` y `DialogTrigger`. El tipo es `AccordionTriggerProps`. El
   encabezado que lo envuelve sigue siendo `ig-accordion-heading`.
+- **En `Accordion`, volver a pulsar la sección abierta la cierra**: `collapsible` es `true` por
+  defecto. Si quieres que solo se cierre al abrir otra, `collapsible={false}`.
 
 ### Corregido
 
