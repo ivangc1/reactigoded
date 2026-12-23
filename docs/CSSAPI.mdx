@@ -29,8 +29,8 @@ Cada regla de los componentes pesa una sola clase. Una tuya, en una hoja que vay
 `design.css`, le gana siempre: en cualquier parte y también con el puntero encima.
 
 ```css
-.importe {
-  text-align: right; /* <TableCell className="importe"> */
+.fecha {
+  color: var(--ig-text-muted); /* <TableCell className="fecha"> */
 }
 
 .reservar {
@@ -630,6 +630,7 @@ Usa el contrato del `Input` para estados:
 |---|---|
 | Wrapper | `.ig-table` (sobre `<table>`) |
 | Modifiers | `.ig-table-bordered` · `.ig-table-striped` · `.ig-table-hover` · `.ig-table-compact` · `.ig-table-fixed` · `.ig-table-auto` (ancho de columna automático; es el valor por defecto de `layout`) |
+| Cells | `.ig-table-cell-center` · `.ig-table-cell-end` (en el `<th>` o el `<td>`, dónde va el texto) |
 | Caption | `.ig-table-caption` · `.ig-table-caption-{top,bottom}` |
 | Scroll | `.ig-table-scroll-region` (contenedor con overflow que el componente añade cuando la tabla desborda) |
 
@@ -637,10 +638,10 @@ Usa el contrato del `Input` para estados:
 <table class="ig-table ig-table-bordered ig-table-striped ig-table-hover">
   <caption class="ig-table-caption ig-table-caption-top">Pedidos recientes</caption>
   <thead>
-    <tr><th>ID</th><th>Cliente</th><th>Total</th></tr>
+    <tr><th>ID</th><th>Cliente</th><th class="ig-table-cell-end">Total</th></tr>
   </thead>
   <tbody>
-    <tr><td>#001</td><td>Ana</td><td>€42.00</td></tr>
+    <tr><td>#001</td><td>Ana</td><td class="ig-table-cell-end">42,00 €</td></tr>
   </tbody>
 </table>
 ```

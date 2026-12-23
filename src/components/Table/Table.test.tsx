@@ -108,7 +108,7 @@ describe("Table", () => {
     expect(screen.getByText("F").closest("tfoot")).not.toBeNull();
   });
 
-  it("propaga atributos de celda como colSpan/scope", () => {
+  it("propaga atributos de celda como colSpan/scope, sin clases de más", () => {
     render(
       <Table>
         <TableHead>
@@ -118,12 +118,12 @@ describe("Table", () => {
         </TableHead>
         <TableBody>
           <TableRow>
-            <TableCell colSpan={2}>span</TableCell>
+            <TableCell colSpan={2} align="start">span</TableCell>
           </TableRow>
         </TableBody>
       </Table>,
     );
-    expect(screen.getByText("N")).toHaveAttribute("scope", "col");
-    expect(screen.getByText("span")).toHaveAttribute("colspan", "2");
+    expect(screen.getByRole("columnheader").outerHTML).toBe('<th scope="col">N</th>');
+    expect(screen.getByRole("cell").outerHTML).toBe('<td colspan="2">span</td>');
   });
 });

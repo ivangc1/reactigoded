@@ -2870,6 +2870,12 @@ VARIANTES:
 - ig-table-hover: filas se destacan al hover
 - ig-table-bordered: bordes en todas las celdas
 - ig-table-compact: menos padding
+- ig-table-fixed: columnas iguales, sin mirar lo que llevan (ig-table-auto: al revés)
+
+PARTES:
+- ig-table-cell-center, ig-table-cell-end: en un th o un td, dónde va el texto
+- ig-table-caption: en el caption; ig-table-caption-top o -bottom, en qué lado va
+- ig-table-scroll-region: caja en la que la tabla se desplaza si no cabe
 */
 
 .ig-table {
@@ -2895,13 +2901,13 @@ VARIANTES:
   color: var(--ig-text-body);
 }
 
+.ig-table-cell-center { text-align: center; }
+.ig-table-cell-end { text-align: end; }
+
 /* Table layout */
 .ig-table-auto { table-layout: auto; }
 .ig-table-fixed { table-layout: fixed; }
 
-/* Region scrollable horizontal del Table (M-08 RC1: extraído del
-   inline style={overflowX:"auto"} para que CSP estricto sin
-   'unsafe-inline' funcione sin necesitar el attribute). */
 .ig-table-scroll-region { overflow-x: auto; }
 
 .ig-table-caption {

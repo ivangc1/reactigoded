@@ -120,22 +120,53 @@ export function TableRow({ ref, ...rest }: TableRowProps) {
   return <tr ref={ref} {...rest} />;
 }
 
+export type TableCellAlign = "start" | "center" | "end";
+
 export interface TableHeaderCellProps
-  extends ThHTMLAttributes<HTMLTableCellElement> {
+  extends Omit<ThHTMLAttributes<HTMLTableCellElement>, "align"> {
+  /** El de las celdas de su columna. Por defecto, `"start"`. */
+  align?: TableCellAlign | undefined;
   ref?: Ref<HTMLTableCellElement> | undefined;
 }
 /** TableHeaderCell — celda `<th>`. Acepta `scope`, `colSpan`, etc. */
-export function TableHeaderCell({ ref, ...rest }: TableHeaderCellProps) {
-  return <th ref={ref} {...rest} />;
+export function TableHeaderCell({
+  align = "start",
+  className,
+  ref,
+  ...rest
+}: TableHeaderCellProps) {
+  return (
+    <th
+      {...rest}
+      ref={ref}
+      className={cn(align !== "start" && `ig-table-cell-${align}`, className) || undefined}
+    />
+  );
 }
 
 export interface TableCellProps
-  extends TdHTMLAttributes<HTMLTableCellElement> {
+  extends Omit<TdHTMLAttributes<HTMLTableCellElement>, "align"> {
+  /**
+   * Dónde va el texto: `"start"`, donde se empieza a leer (por defecto);
+   * `"center"`, o `"end"`, para los importes.
+   */
+  align?: TableCellAlign | undefined;
   ref?: Ref<HTMLTableCellElement> | undefined;
 }
 /** TableCell — celda `<td>`. */
-export function TableCell({ ref, ...rest }: TableCellProps) {
-  return <td ref={ref} {...rest} />;
+export function TableCell({
+  align = "start",
+  className,
+  ref,
+  ...rest
+}: TableCellProps) {
+  return (
+    <td
+      {...rest}
+      ref={ref}
+      className={cn(align !== "start" && `ig-table-cell-${align}`, className) || undefined}
+    />
+  );
 }
 
 export type TableCaptionSide = "top" | "bottom";

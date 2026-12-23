@@ -117,6 +117,36 @@ export const ConCaptionYFooter: Story = {
   ),
 };
 
+export const ConImportes: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: "Los importes se comparan mejor con `align=\"end\"`, en la cabecera y en las celdas de su columna.",
+      },
+    },
+  },
+  render: () => (
+    <Table>
+      <TableHead>
+        <TableRow>
+          <TableHeaderCell>Pedido</TableHeaderCell>
+          <TableHeaderCell align="end">Total</TableHeaderCell>
+        </TableRow>
+      </TableHead>
+      <TableBody>
+        <TableRow>
+          <TableCell>A-1001</TableCell>
+          <TableCell align="end">1.250,00 €</TableCell>
+        </TableRow>
+        <TableRow>
+          <TableCell>A-1002</TableCell>
+          <TableCell align="end">320,00 €</TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
+  ),
+};
+
 export const Scrollable: Story = {
   args: { scrollable: true, hover: true },
   render: (args) => (
@@ -171,7 +201,7 @@ export const AllStates: Story = {
           <TableHeaderCell>ID</TableHeaderCell>
           <TableHeaderCell>Cliente</TableHeaderCell>
           <TableHeaderCell>Estado</TableHeaderCell>
-          <TableHeaderCell>Total</TableHeaderCell>
+          <TableHeaderCell align="end">Total</TableHeaderCell>
         </TableRow>
       </TableHead>
       <TableBody>
@@ -181,7 +211,7 @@ export const AllStates: Story = {
           <TableCell>
             <Badge variant="success">OK</Badge>
           </TableCell>
-          <TableCell>1.250 €</TableCell>
+          <TableCell align="end">1.250 €</TableCell>
         </TableRow>
         <TableRow>
           <TableCell>#002</TableCell>
@@ -189,7 +219,7 @@ export const AllStates: Story = {
           <TableCell>
             <Badge variant="warning">Pendiente</Badge>
           </TableCell>
-          <TableCell>320 €</TableCell>
+          <TableCell align="end">320 €</TableCell>
         </TableRow>
         <TableRow>
           <TableCell>#003</TableCell>
@@ -197,13 +227,13 @@ export const AllStates: Story = {
           <TableCell>
             <Badge variant="danger">Cancelado</Badge>
           </TableCell>
-          <TableCell>0 €</TableCell>
+          <TableCell align="end">0 €</TableCell>
         </TableRow>
       </TableBody>
       <TableFoot>
         <TableRow>
           <TableHeaderCell colSpan={3}>Total</TableHeaderCell>
-          <TableHeaderCell>1.570 €</TableHeaderCell>
+          <TableHeaderCell align="end">1.570 €</TableHeaderCell>
         </TableRow>
       </TableFoot>
     </Table>

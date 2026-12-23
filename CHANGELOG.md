@@ -25,6 +25,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   px con `prefers-contrast: more`). Se cambia en `:root`.
 - **Cómo volver al tema del sistema.** Con `localStorage.removeItem("theme")` y quitando
   `data-theme` de `<html>`, la página, `ThemeToggle` y `useTheme` lo siguen otra vez, en vivo.
+- **`TableCell align` y `TableHeaderCell align`:** `"start"`, `"center"` o `"end"`, para los
+  importes. `align="right"`, el atributo viejo de HTML, compilaba y no hacía nada; ya no compila. En
+  HTML, `ig-table-cell-center` e `ig-table-cell-end`.
 
 ### Cambiado
 
