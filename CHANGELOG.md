@@ -911,6 +911,12 @@ las secciones que siguen.
 - **Las clases `ig-select-*` no hacían nada en Safari**, que no entiende `user-select` sin prefijo
   hasta la 27.3. Por lo mismo, al pulsar dos veces un `Button`, una casilla o un interruptor se
   seleccionaba su texto. Ahora van con prefijo y sin él.
+- **Los campos se ven y se usan bien en Safari y en un iPhone.** Un `<Input type="search">`
+  conservaba allí su aspecto propio; los de fecha y hora medían 10 px más que los demás en un Mac, y
+  en un iPhone se salían de su caja, con el texto centrado, y vacíos se quedaban sin alto. Y al
+  tocar un campo, un iPhone acercaba la página, porque la letra medía menos de 16 px: ahora allí
+  mide 16 o más, y los campos de una línea conservan su alto. El mínimo es
+  `--ig-input-min-text-size`. Los campos sin clase, con `reset.css`, llevan los mismos arreglos.
 
 ### Eliminado
 

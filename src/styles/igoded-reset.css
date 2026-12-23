@@ -138,6 +138,17 @@ input, textarea, select {
   transition: var(--ig-transition-colors);
 }
 
+/* Safari les deja a estos su aspecto propio, y en un iPhone también su relleno y su ancho. */
+input:where([type="search"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]) {
+  appearance: none;
+}
+
+/* En un iPhone, una fecha sale centrada, y vacía se queda sin alto. */
+input::-webkit-date-and-time-value {
+  min-height: 1lh;
+  text-align: inherit;
+}
+
 input::placeholder, textarea::placeholder {
   color: var(--ig-input-placeholder);
 }

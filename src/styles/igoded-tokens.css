@@ -1579,6 +1579,10 @@ FOCUS RING:
 - input-ring: el anillo que aparece alrededor cuando tiene foco (el mismo de la
   sección 28)
 
+LETRA:
+- input-min-text-size: lo menos que mide la letra de un campo. En un iPhone, 16 px: si
+  mide menos, Safari acerca la página al tocarlo
+
 CÓMO USAR:
 input {
   background: var(--ig-input-bg);
@@ -1612,6 +1616,17 @@ CUÁNDO USAR: En todos los campos de formulario (input, textarea, select).
 
   /* Focus ring */
   --ig-input-ring: var(--ig-focus-ring);
+}
+
+:root {
+  --ig-input-min-text-size: 0px;
+}
+
+/* Solo lo entiende Safari en un iPhone o en un iPad. */
+@supports (-webkit-touch-callout: none) {
+  :root {
+    --ig-input-min-text-size: 16px;
+  }
 }
 
 

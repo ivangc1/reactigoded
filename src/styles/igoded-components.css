@@ -580,15 +580,16 @@ CÓMO USAR:
 <p class="ig-error-text" id="error">Este campo es obligatorio</p>
 */
 
-/* Input base */
+/* Input base. La línea sale de la talla y no de la letra: en un iPhone la letra crece, y el
+   campo mide lo mismo. */
 .ig-input {
   display: block;
   width: 100%;
   margin: 0;
   padding: var(--ig-space-2) var(--ig-space-3);
   font-family: var(--ig-font-base);
-  font-size: var(--ig-text-sm);
-  line-height: 1.5;
+  font-size: max(var(--ig-text-sm), var(--ig-input-min-text-size));
+  line-height: calc(var(--ig-text-sm) * 1.5);
   color: var(--ig-input-text);
   background-color: var(--ig-input-bg);
   border: 1px solid var(--ig-input-border);
@@ -600,11 +601,37 @@ CÓMO USAR:
   color: var(--ig-input-placeholder);
 }
 
-/* En los campos de fecha y hora, Chromium les da un relleno arriba y abajo, y el campo
-   mediría más que los demás. */
+/* Safari les deja a estos su aspecto propio, por mucho borde y fondo que lleven, y en un
+   iPhone también su relleno y su ancho. */
+.ig-input:where([type="search"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]) {
+  appearance: none;
+}
+
+/* Las partes de una fecha o una hora traen relleno arriba y abajo, y en Safari caen por
+   debajo de la línea: el campo mediría más que los demás. */
+.ig-input::-webkit-datetime-edit,
 .ig-input::-webkit-datetime-edit-fields-wrapper,
+.ig-input::-webkit-datetime-edit-year-field,
+.ig-input::-webkit-datetime-edit-month-field,
+.ig-input::-webkit-datetime-edit-day-field,
+.ig-input::-webkit-datetime-edit-hour-field,
+.ig-input::-webkit-datetime-edit-minute-field,
+.ig-input::-webkit-datetime-edit-second-field,
+.ig-input::-webkit-datetime-edit-millisecond-field,
+.ig-input::-webkit-datetime-edit-meridiem-field,
 .ig-input::-webkit-calendar-picker-indicator {
   padding-block: 0;
+}
+
+.ig-input::-webkit-datetime-edit {
+  vertical-align: top;
+}
+
+/* En un iPhone es una sola pieza, centrada, y vacía se queda sin alto. */
+.ig-input::-webkit-date-and-time-value {
+  min-height: 1lh;
+  margin: 0;
+  text-align: inherit;
 }
 
 /* Textarea */
@@ -615,7 +642,7 @@ CÓMO USAR:
   min-height: 100px;
   padding: var(--ig-space-2) var(--ig-space-3);
   font-family: var(--ig-font-base);
-  font-size: var(--ig-text-sm);
+  font-size: max(var(--ig-text-sm), var(--ig-input-min-text-size));
   line-height: 1.5;
   color: var(--ig-input-text);
   background-color: var(--ig-input-bg);
@@ -649,8 +676,8 @@ CÓMO USAR:
   padding: var(--ig-space-2) var(--ig-space-3);
   padding-inline-end: var(--ig-space-10);
   font-family: var(--ig-font-base);
-  font-size: var(--ig-text-sm);
-  line-height: 1.5;
+  font-size: max(var(--ig-text-sm), var(--ig-input-min-text-size));
+  line-height: calc(var(--ig-text-sm) * 1.5);
   color: var(--ig-input-text);
   background-color: var(--ig-input-bg);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%23708888' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
@@ -672,25 +699,43 @@ CÓMO USAR:
 .ig-input-sm,
 .ig-textarea-sm {
   padding: var(--ig-space-1-5) var(--ig-space-2);
-  font-size: var(--ig-text-xs);
-}
-
-.ig-input-lg,
-.ig-textarea-lg {
-  padding: var(--ig-space-3) var(--ig-space-4);
-  font-size: var(--ig-text-base);
 }
 
 .ig-native-select-sm {
   padding-block: var(--ig-space-1-5);
   padding-inline-start: var(--ig-space-2);
-  font-size: var(--ig-text-xs);
+}
+
+.ig-input-sm,
+.ig-textarea-sm,
+.ig-native-select-sm {
+  font-size: max(var(--ig-text-xs), var(--ig-input-min-text-size));
+}
+
+.ig-input-sm,
+.ig-native-select-sm {
+  line-height: calc(var(--ig-text-xs) * 1.5);
+}
+
+.ig-input-lg,
+.ig-textarea-lg {
+  padding: var(--ig-space-3) var(--ig-space-4);
 }
 
 .ig-native-select-lg {
   padding-block: var(--ig-space-3);
   padding-inline-start: var(--ig-space-4);
-  font-size: var(--ig-text-base);
+}
+
+.ig-input-lg,
+.ig-textarea-lg,
+.ig-native-select-lg {
+  font-size: max(var(--ig-text-base), var(--ig-input-min-text-size));
+}
+
+.ig-input-lg,
+.ig-native-select-lg {
+  line-height: calc(var(--ig-text-base) * 1.5);
 }
 
 /* Una lista abierta: sin flecha, y sin relleno arriba y abajo, por donde asomaría un
