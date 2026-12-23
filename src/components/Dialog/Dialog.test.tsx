@@ -151,11 +151,8 @@ describe("DialogContent", () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
-  // H-02 (RC1 gate review): drag-out parity tracking. Mantenido en
-  // DialogContent post-D6 refactor (la lógica del backdrop click vive
-  // ahí ahora, no en el Provider).
-  describe("H-02 drag-out parity", () => {
-    it("pointerdown en contenido + pointerup en backdrop NO cierra (drag-out)", () => {
+  describe("pulsar y soltar", () => {
+    it("empezar dentro y soltar en el fondo no lo cierra: es seleccionar un texto", () => {
       const onOpenChange = vi.fn();
       render(
         <Dialog open onOpenChange={onOpenChange}>
@@ -172,7 +169,7 @@ describe("DialogContent", () => {
       expect(onOpenChange).not.toHaveBeenCalled();
     });
 
-    it("backdrop click puro (pointerdown + click ambos en dialog) sigue cerrando", () => {
+    it("empezar y soltar en el fondo, sí", () => {
       const onOpenChange = vi.fn();
       render(
         <Dialog open onOpenChange={onOpenChange}>
@@ -187,11 +184,6 @@ describe("DialogContent", () => {
       expect(onOpenChange).toHaveBeenCalledWith(false);
     });
 
-    // Codex P2 sobre PR #72: consumer puede pasar onPointerDown/onClick;
-    // los wrappers internos los chainean.
-    // Codex P2 sobre PR #86: el handler interno onClose del wrapper
-    // shadowea el del consumer si no se chainea. Patrón paralelo a
-    // onPointerDown/onClick: consumer primero, luego nuestra lógica.
     it("chain consumer onClose sin shadowearlo", () => {
       const consumerOnClose = vi.fn();
       const onOpenChange = vi.fn();
@@ -263,7 +255,7 @@ describe("DialogContent", () => {
       expect(onOpenChange).not.toHaveBeenCalled();
     });
 
-    it("pointerdownTargetRef se resetea entre interacciones", () => {
+    it("lo que se pulsó antes no cuenta para el clic siguiente", () => {
       const onOpenChange = vi.fn();
       render(
         <Dialog open onOpenChange={onOpenChange}>
@@ -274,12 +266,12 @@ describe("DialogContent", () => {
       );
       const dialog = screen.getByTestId("m");
       const body = screen.getByText("texto");
-      // Drag-out (no cierra).
+      // De dentro al fondo: no lo cierra.
       fireEvent.pointerDown(body);
       fireEvent.pointerUp(dialog);
       fireEvent.click(dialog, { target: dialog });
       expect(onOpenChange).not.toHaveBeenCalled();
-      // Backdrop click puro tras reset.
+      // En el fondo de principio a fin: sí.
       fireEvent.pointerDown(dialog);
       fireEvent.click(dialog, { target: dialog });
       expect(onOpenChange).toHaveBeenCalledWith(false);

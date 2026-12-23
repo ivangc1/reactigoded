@@ -636,6 +636,20 @@ it("onCancel es solo el del propio diálogo, y su preventDefault() evita el cier
   expect(onOpenChange.mock.calls).toEqual([[true]]);
 });
 
+/** Un clic en ese punto de la ventana, haya lo que haya. */
+const pulsarEn = (x: number, y: number) =>
+  userEvent.click(document.body, { position: { x, y }, force: true });
+
+it("pulsar fuera lo cierra; en un hueco de dentro, no", async () => {
+  render(<Cuadro nombre="Ficha" defaultOpen style={{ padding: 24 }} />);
+  await esperarAbiertos("Ficha");
+  const { left, bottom } = screen.getByTestId("Ficha").getBoundingClientRect();
+  await pulsarEn(left + 12, bottom - 12);
+  await esperarAbiertos("Ficha");
+  await pulsarEn(left + 12, bottom + 12);
+  await esperarAbiertos();
+});
+
 /** Una rueda de ratón de verdad en ese punto de la ventana del test. */
 async function rueda(x: number, y: number, deltaY: number): Promise<void> {
   const marco = window.frameElement!.getBoundingClientRect();

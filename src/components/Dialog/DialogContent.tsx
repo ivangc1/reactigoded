@@ -7,10 +7,12 @@ import {
   useRef,
   useState,
   type DialogHTMLAttributes,
+  type MouseEvent,
   type Ref,
   type RefObject,
 } from "react";
 import { cn } from "@/utils/cn";
+import { usedPresses } from "@/utils/usedPresses";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { composeRefs } from "@/components/Slot";
 import { DialogElementContext, useDialogContextRequired } from "./DialogContext";
@@ -31,9 +33,13 @@ export interface DialogContentProps
    * pasar del 90 % de la ventana; `"full"` la ocupa entera. Por defecto `"md"`.
    */
   size?: DialogContentSize | undefined;
-  /** Estilo del backdrop. Por defecto `"default"`. */
+  /**
+   * El fondo que tapa la página: `"default"` la oscurece, `"dark"` más, `"light"` la
+   * aclara, `"blur"` la desenfoca y `"none"` no la tapa, aunque sigue sin poderse
+   * tocar. Por defecto `"default"`.
+   */
   backdrop?: DialogContentBackdrop | undefined;
-  /** Cerrar al hacer click fuera del contenido. Por defecto `true`. */
+  /** Cerrar al pulsar fuera. Por defecto `true`. */
   closeOnBackdrop?: boolean | undefined;
   /**
    * Cerrar con Escape. Por defecto `true`. Con `false`, Escape no lo cierra por
@@ -43,7 +49,10 @@ export interface DialogContentProps
    * respuesta.
    */
   closeOnEsc?: boolean | undefined;
-  /** Estado de carga (aplica `ig-dialog-loading`). */
+  /**
+   * Está trabajando: se atenúa y no se puede pulsar nada de dentro. Por defecto
+   * `false`.
+   */
   loading?: boolean | undefined;
   /**
    * Deja montado lo de dentro con el diálogo cerrado: al volver a abrirlo, sigue lo
@@ -61,22 +70,41 @@ export interface DialogContentProps
   ref?: Ref<HTMLDialogElement> | undefined;
 }
 
+/** En el fondo: el destino es el `<dialog>`, y fuera de su caja. Dentro es un hueco. */
+function isOnBackdrop(e: MouseEvent<HTMLDialogElement>): boolean {
+  if (e.target !== e.currentTarget) return false;
+  const { left, right, top, bottom } = e.currentTarget.getBoundingClientRect();
+  return (
+    e.clientX <= left || e.clientX >= right || e.clientY <= top || e.clientY >= bottom
+  );
+}
+
 /**
- * DialogContent — el `<dialog>` HTML nativo gestionado por el Provider
- * `Dialog`. Sale en top-layer (sobre cualquier z-index/overflow ancestro),
- * aplica `role="dialog"` + `aria-modal` automáticos del browser, y reusa
- * el focus trap + restauración nativos.
+ * DialogContent — la ventana. Es el `<dialog>` del navegador, abierto como modal:
+ * tapa la página, que no se puede tocar ni desplazar, y se cierra con Escape o al
+ * pulsar fuera.
  *
- * Debe usarse dentro de `<Dialog>`. Si necesitas componer header / body /
- * footer, mete `<DialogHeader>` / `<DialogBody>` / `<DialogFooter>` como
- * children de este componente.
+ * Al abrirse, el foco va al primer control (o a `initialFocus`) y no sale del
+ * diálogo; al cerrarse, vuelve a lo que lo abrió. Su nombre es el título del
+ * `<DialogHeader>`. Si no lleva cabecera, ponle un `aria-label`.
+ *
+ * Va dentro de `<Dialog>`. Si no cabe en la ventana se desplaza el `<DialogBody>`, y
+ * la cabecera y el pie se quedan a la vista.
  *
  * @example
- * <Dialog defaultOpen>
- *   <DialogTrigger>Abrir</DialogTrigger>
- *   <DialogContent size="md">
- *     <DialogHeader>Título <DialogClose /></DialogHeader>
- *     <DialogBody>Contenido</DialogBody>
+ * <Dialog>
+ *   <DialogTrigger asChild>
+ *     <Button>Editar</Button>
+ *   </DialogTrigger>
+ *   <DialogContent size="lg">
+ *     <DialogHeader>
+ *       <h2>Editar el perfil</h2>
+ *       <DialogClose />
+ *     </DialogHeader>
+ *     <DialogBody>…</DialogBody>
+ *     <DialogFooter>
+ *       <Button>Guardar</Button>
+ *     </DialogFooter>
  *   </DialogContent>
  * </Dialog>
  */
@@ -91,12 +119,8 @@ export function DialogContent({
   className,
   children,
   ref,
-  // Codex P2 sobre PR #72 (DialogContent hereda esos handlers de
-  // PR antiguo) + codex P2 sobre PR #86 (mismo motivo para onClose):
-  // extraer handlers que el consumer pueda pasar para chainearlos
-  // en lugar de shadowear silenciosamente. El consumer puede usar
-  // onClose para analytics, cleanup, etc — nuestro wrapper interno
-  // lo invoca PRIMERO y luego ejecuta su lógica de sync de state.
+  // Primero corre el de la app. `preventDefault()` en `onClick` u `onCancel` evita el
+  // cierre.
   onPointerDown: consumerOnPointerDown,
   onClick: consumerOnClick,
   onCancel: consumerOnCancel,
@@ -131,15 +155,9 @@ export function DialogContent({
     };
   }, []);
 
-  // H-02 (RC1 gate review): drag-out parity tracking. Sin este ref,
-  // un mousedown dentro del contenido + mouseup sobre el backdrop
-  // disparaba un `click` event con `target === currentTarget` (el
-  // <dialog>) — el handler de backdrop lo interpretaba como click
-  // legítimo en backdrop y cerraba el modal, abandonando la selección
-  // del usuario. Fix: registrar el target del pointerdown; solo
-  // considerar backdrop click si AMBOS pointerdown y click tienen
-  // target=dialog (no si pointerdown empezó en contenido).
-  const pointerdownTargetRef = useRef<EventTarget | null>(null);
+  // Si la última pulsación empezó en el fondo. `null` si no ha habido: un `click()`
+  // hecho desde código también vale.
+  const pressedBackdropRef = useRef<boolean | null>(null);
 
   // closeOnEsc=false: `closedby="none"` y, para Safari, que no lo tiene, cancelar
   // el evento `cancel` que precede al cierre (en `onCancel`).
@@ -181,8 +199,7 @@ export function DialogContent({
   const ariaLabelledByFromConsumer = rest["aria-labelledby"];
 
   return (
-    // `<dialog>` es interactivo nativo; el onClick detecta clicks en el
-    // backdrop (target === currentTarget). jsx-a11y no lo entiende.
+    // El `onClick` es solo para el fondo; con el teclado está Escape.
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events,jsx-a11y/no-noninteractive-element-interactions
     <dialog
       {...rest}
@@ -234,31 +251,18 @@ export function DialogContent({
         rerender();
       }}
       onPointerDown={(e) => {
-        // Codex P2 sobre PR #72: chain consumer handler primero —
-        // permite que el consumer haga preventDefault si quiere
-        // bloquear el tracking de drag (raro, pero respeta su API).
         consumerOnPointerDown?.(e);
-        pointerdownTargetRef.current = e.target;
+        pressedBackdropRef.current =
+          isOnBackdrop(e) && !usedPresses.has(e.nativeEvent);
       }}
       onClick={(e) => {
-        // Chain consumer handler primero (mismo motivo que pointerdown).
         consumerOnClick?.(e);
-        const pointerdownTarget = pointerdownTargetRef.current;
-        // Reset para el siguiente interacción independientemente
-        // de si cerramos o no.
-        pointerdownTargetRef.current = null;
-        // Si el consumer canceló el evento, no cerramos.
-        if (e.defaultPrevented) return;
-        if (!closeOnBackdrop) return;
-        // H-02: cerrar SOLO si el pointerdown empezó en el backdrop
-        // (target=dialog) o nunca se registró (click programático).
-        if (
-          e.target === e.currentTarget &&
-          (pointerdownTarget === null ||
-            pointerdownTarget === e.currentTarget)
-        ) {
-          setOpen(false);
-        }
+        // Seleccionar un texto arrastrando y soltar fuera acaba en un clic en el
+        // fondo. Solo cuenta el que también ha empezado ahí.
+        const pressedBackdrop = pressedBackdropRef.current ?? true;
+        pressedBackdropRef.current = null;
+        if (e.defaultPrevented || !closeOnBackdrop) return;
+        if (pressedBackdrop && isOnBackdrop(e)) setOpen(false);
       }}
     >
       <DialogElementContext.Provider value={element}>

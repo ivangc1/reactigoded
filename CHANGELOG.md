@@ -759,6 +759,10 @@ versionado [SemVer](https://semver.org/lang/es/).
   se queda con él.
 - **Un `Dialog` dentro de un `<Suspense>` que vuelve a esperar** ya no se queda abierto sin verse:
   se cierra y, al llegar los datos, sale otra vez, sin llamar a `onOpenChange` ni a `onClose`.
+- **Con un `Menu` abierto dentro de un `Dialog`, pulsar fuera cierra solo el menú.** El diálogo se
+  cierra con el clic siguiente, como ya pasaba con Escape. Antes se cerraban los dos.
+- **Pulsar en un hueco de dentro de un `Dialog`** (su relleno, el margen entre dos párrafos) **ya no
+  lo cierra.**
 
 ### Eliminado
 

@@ -1,13 +1,10 @@
 /**
- * Escape con capas flotantes dentro de un `<dialog>` modal, con teclado de
- * confianza. Un Escape cierra solo la capa de arriba (Menu abierto, Tooltip
- * visible) y deja el foco donde dice el patrón WAI-ARIA APG; el Dialog se
- * cierra con el Escape siguiente.
+ * Lo que flota dentro de un `<dialog>` modal, con teclado y ratón de verdad: un Escape
+ * o un clic fuera cierra solo lo de arriba (el menú abierto, la ayuda que se ve); el
+ * diálogo, el siguiente.
  *
- * Solo se ve con entrada de confianza: la petición de cierre del `<dialog>` es
- * la acción por defecto del `keydown` de Escape, y un evento sintético (el de
- * los `play()`) nunca la dispara. No hay submenús en el DS; cuando los haya,
- * entran aquí.
+ * Solo se ve con entrada de confianza: cerrar el `<dialog>` es la acción por defecto
+ * del `keydown` de Escape, y uno sintético (el de los `play()`) no la dispara.
  */
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -94,7 +91,7 @@ async function abrirMenu(): Promise<void> {
   );
 }
 
-describe("Escape cierra solo la capa flotante de arriba dentro de un Dialog", () => {
+describe("dentro de un Dialog se cierra solo lo de arriba", () => {
   it("Menu abierto: el primer Escape cierra el menú y devuelve el foco a su botón; el segundo, el diálogo", async () => {
     render(<MenuEnDialogo />);
     const dialog = await abrirDialogo();
@@ -131,6 +128,25 @@ describe("Escape cierra solo la capa flotante de arriba dentro de un Dialog", ()
     expect(screen.getByRole("button", { name: "Acciones" })).toHaveFocus();
 
     await userEvent.keyboard("{Escape}");
+    await vi.waitFor(() => {
+      expect(dialog.open).toBe(false);
+    });
+  });
+
+  it("Menu abierto: el primer clic fuera cierra el menú; el segundo, el diálogo", async () => {
+    render(<MenuEnDialogo />);
+    const dialog = await abrirDialogo();
+    await abrirMenu();
+    const pulsarFuera = () =>
+      userEvent.click(document.body, { position: { x: 5, y: 5 }, force: true });
+
+    await pulsarFuera();
+    await vi.waitFor(() => {
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    });
+    expect(dialog.open).toBe(true);
+
+    await pulsarFuera();
     await vi.waitFor(() => {
       expect(dialog.open).toBe(false);
     });
