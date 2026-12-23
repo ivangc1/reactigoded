@@ -34,6 +34,9 @@ html {
   background-color: var(--ig-bg-base);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* Un iPhone en horizontal agranda por su cuenta la letra de algunos bloques. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 /* El tamaño aquí y no en `html`: ahí cambiaría el `rem`, y con él todo lo demás. */

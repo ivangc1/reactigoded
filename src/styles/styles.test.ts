@@ -148,7 +148,7 @@ describe("lo que Safari pide con prefijo", () => {
   it("va también con él, y dice lo mismo", () => {
     let hay = 0;
     const solas: string[] = [];
-    postcss.parse(hojas).walkDecls(/^(?:user-select|backdrop-filter)$/, ({ prop, value, parent }) => {
+    postcss.parse(hojas).walkDecls(/^(?:user-select|backdrop-filter|text-size-adjust)$/, ({ prop, value, parent }) => {
       hay += 1;
       const pareja = parent?.nodes.some((otra) => otra.type === "decl" && otra.prop === `-webkit-${prop}` && otra.value === value);
       if (!pareja && parent instanceof postcss.Rule) solas.push(`${parent.selector} { ${prop}: ${value} }`);

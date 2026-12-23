@@ -927,6 +927,7 @@ las secciones que siguen.
   `ig-max-h-screen`, las dos `-screen-safe` y el `body` de `reset.css` miden lo que se ve. Antes
   contaban también lo que tapa la barra del navegador: el final quedaba debajo, y una página corta
   se desplazaba.
+- Con `reset.css`, un iPhone en horizontal ya no agranda por su cuenta la letra de algunos bloques.
 
 ### Eliminado
 
