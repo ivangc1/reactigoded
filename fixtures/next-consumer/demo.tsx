@@ -5,8 +5,9 @@ import {
   BreadcrumbItem, Button, Card, CardBody, CardHeader, Checkbox, Chip, Dialog, DialogBody, DialogClose, DialogContent,
   DialogFooter, DialogHeader, DialogTrigger, Divider, ErrorText, HelperText, IconButton, Input, InputAddon, InputGroup,
   Label, Menu, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuTrigger, Navbar, NavbarActions,
-  NavbarLink, NavbarLogo, NavbarNav, NativeSelect, Pagination, Progress, Radio, Rating, Sidebar, SidebarHeader,
-  SidebarItem, SidebarLabel, SidebarNav, SidebarToggle, Skeleton, Slider, Spinner, Step, Stepper, Switch, Table,
+  NavbarLink, NavbarLogo, NavbarNav, NativeSelect, Pagination, Progress, Radio, Rating, Sidebar, SidebarFooter,
+  SidebarHeader, SidebarItem, SidebarLabel, SidebarNav, SidebarToggle, Skeleton, Slider, Spinner, Step, Stepper,
+  Switch, Table,
   TableBody, TableCell, TableHead, TableHeaderCell, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Textarea,
   ThemeToggle, Timeline, TimelineItem, ToastProvider, Tooltip,
 } from "reactigoded";
@@ -25,12 +26,13 @@ export function Demo() {
         <NavbarActions><ThemeToggle /></NavbarActions>
       </Navbar>
       <Sidebar aria-label="Lateral">
-        <SidebarHeader>Menú <SidebarToggle /></SidebarHeader>
+        <SidebarHeader>Menú</SidebarHeader>
         <SidebarNav aria-label="Lateral">
           <SidebarLabel>Cosas</SidebarLabel>
           <SidebarItem href="/x" icon={<i>x</i>}>Equis</SidebarItem>
           <SidebarItem asChild icon={<i>y</i>}><Link href="/y">Y griega</Link></SidebarItem>
         </SidebarNav>
+        <SidebarFooter><SidebarToggle /></SidebarFooter>
       </Sidebar>
       <main>
         <Breadcrumb>

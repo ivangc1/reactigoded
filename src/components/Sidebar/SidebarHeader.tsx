@@ -10,7 +10,8 @@ export interface SidebarHeaderProps extends HTMLAttributes<HTMLDivElement> {
 
 /**
  * SidebarHeader — cabecera de la barra: un `icon` y, a su lado, el título. Con la
- * barra plegada queda solo el icono.
+ * barra plegada queda solo el icono, así que el `SidebarToggle` no va aquí, sino en
+ * `SidebarFooter`: desaparecería con el título.
  *
  * @server-safe
  */
