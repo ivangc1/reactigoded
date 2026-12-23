@@ -437,6 +437,20 @@ it("el color de un componente, con prefijo y sin él", async () => {
   expect(colores("d")).not.toEqual(colores("e"));
 });
 
+it("el interlineado, la duración y la curva mandan también si lo demás lleva prefijo", () => {
+  pon(`
+    <p id="a" class="ig-leading-loose sm:ig-text-6xl">Texto</p>
+    <p id="b" class="ig-leading-7 sm:ig-text-fluid-sm">Texto</p>
+    <p id="c" class="ig-duration-700 ig-ease-linear sm:ig-transition-opacity">Texto</p>
+    <p id="d" class="sm:ig-text-6xl sm:ig-transition-opacity">Texto</p>`);
+  const { lineHeight, fontSize } = estilo("a");
+  expect(parseFloat(lineHeight)).toBe(2 * parseFloat(fontSize));
+  expect(estilo("b").lineHeight).toBe("28px");
+  expect([estilo("c").transitionDuration, estilo("c").transitionTimingFunction]).toEqual(["0.7s", "linear"]);
+  expect([estilo("d").transitionDuration, estilo("d").transitionTimingFunction]).toEqual(["0.15s", "ease"]);
+  expect(estilo("d").lineHeight).toBe(estilo("d").fontSize);
+});
+
 it("`starting:` es de donde sale la transición al aparecer", async () => {
   pon(`<p id="a" class="ig-transition-opacity ig-duration-500 starting:ig-opacity-0">Texto</p>`);
   expect(Number(estilo("a").opacity)).toBeLessThan(0.5);

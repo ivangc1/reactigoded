@@ -59,7 +59,8 @@ describe.each([
     ["ig--mt-7", "margin-top: calc(var(--ig-space-unit) * -7)"],
     ["ig-z-35", "z-index: 35"],
     ["ig-opacity-35", "opacity: 0.35"],
-    ["ig-duration-250", "transition-duration: 0.25s"],
+    ["ig-duration-250", "--ig-duration: 0.25s; transition-duration: var(--ig-duration)"],
+    ["ig-leading-7.5", "--ig-leading: calc(var(--ig-space-unit) * 7.5); line-height: var(--ig-leading)"],
     ["ig-grid-cols-16", "grid-template-columns: repeat(16, minmax(0, 1fr))"],
     ["ig-w-5/7", "width: 71.428571%"],
     ["ig--translate-x-1/3", "--ig-translate-x: -33.333333%"],
@@ -83,7 +84,7 @@ describe.each([
 
   it("no se inventa las que no se sabe qué harían", () => {
     const names = [
-      ...["ig-p-9.3", "ig-z-1.5", "ig-text-neutral-150", "ig-leading-7", "ig-blur-5"],
+      ...["ig-p-9.3", "ig-z-1.5", "ig-text-neutral-150", "ig-tracking-7", "ig-blur-5"],
       ...["ig-w-1/0", "ig-p-1/2", "ig-font-1/2"],
       ...["ig-bg-otro", "ig-text-on-neutral-300", "ig-shadow-acme", "ig-gradient-to-r-acme", "ig-btn-acme"],
       ...["ig-tone-otro", "ig-tone-neutral-300", "ig-tone-text-muted", "ig-tone-tone", "ig-tone-brand/50"],

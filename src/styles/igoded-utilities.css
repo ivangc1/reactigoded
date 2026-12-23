@@ -120,6 +120,9 @@ tokens. Con `inherits: false`, lo que lleva un elemento no les llega a los de de
 @property --ig-touch-y { syntax: "*"; inherits: false; }
 @property --ig-touch-zoom { syntax: "*"; inherits: false; }
 @property --ig-snap-strictness { syntax: "*"; inherits: false; }
+@property --ig-leading { syntax: "*"; inherits: false; }
+@property --ig-duration { syntax: "*"; inherits: false; }
+@property --ig-timing { syntax: "*"; inherits: false; }
 
 
 /*
@@ -2477,7 +2480,9 @@ DECORACIÓN:
 - ig-decoration-brand, ig-decoration-2, ig-underline-offset-4: su color, su grosor y a qué distancia
 
 ALTURA DE LÍNEA:
-- ig-leading-none a ig-leading-loose
+- ig-leading-none a ig-leading-loose: tantas veces la letra
+- ig-leading-3 a ig-leading-10: una medida fija, en los pasos de siempre
+- Manda sobre la que trae cada ig-text-*, también si esa lleva prefijo
 
 ESPACIADO DE LETRAS:
 - ig-tracking-tighter a ig-tracking-widest
@@ -2494,37 +2499,37 @@ CÓMO USAR:
 .ig-font-mono { font-family: var(--ig-font-mono); }
 
 /* Tamaño de texto. La altura de línea es una proporción, para que crezca con `--ig-text-base`. */
-.ig-text-xs { font-size: var(--ig-text-xs); line-height: calc(1 / 0.75); }
-.ig-text-sm { font-size: var(--ig-text-sm); line-height: calc(1.25 / 0.875); }
-.ig-text-base { font-size: var(--ig-text-base); line-height: 1.5; }
-.ig-text-lg { font-size: var(--ig-text-lg); line-height: calc(1.75 / 1.125); }
-.ig-text-xl { font-size: var(--ig-text-xl); line-height: calc(1.75 / 1.25); }
-.ig-text-2xl { font-size: var(--ig-text-2xl); line-height: calc(2 / 1.5); }
-.ig-text-3xl { font-size: var(--ig-text-3xl); line-height: calc(2.25 / 1.875); }
-.ig-text-4xl { font-size: var(--ig-text-4xl); line-height: calc(2.5 / 2.25); }
-.ig-text-5xl { font-size: var(--ig-text-5xl); line-height: 1; }
-.ig-text-6xl { font-size: var(--ig-text-6xl); line-height: 1; }
-.ig-text-7xl { font-size: var(--ig-text-7xl); line-height: 1; }
-.ig-text-8xl { font-size: var(--ig-text-8xl); line-height: 1; }
-.ig-text-9xl { font-size: var(--ig-text-9xl); line-height: 1; }
+.ig-text-xs { font-size: var(--ig-text-xs); line-height: var(--ig-leading, calc(1 / 0.75)); }
+.ig-text-sm { font-size: var(--ig-text-sm); line-height: var(--ig-leading, calc(1.25 / 0.875)); }
+.ig-text-base { font-size: var(--ig-text-base); line-height: var(--ig-leading, 1.5); }
+.ig-text-lg { font-size: var(--ig-text-lg); line-height: var(--ig-leading, calc(1.75 / 1.125)); }
+.ig-text-xl { font-size: var(--ig-text-xl); line-height: var(--ig-leading, calc(1.75 / 1.25)); }
+.ig-text-2xl { font-size: var(--ig-text-2xl); line-height: var(--ig-leading, calc(2 / 1.5)); }
+.ig-text-3xl { font-size: var(--ig-text-3xl); line-height: var(--ig-leading, calc(2.25 / 1.875)); }
+.ig-text-4xl { font-size: var(--ig-text-4xl); line-height: var(--ig-leading, calc(2.5 / 2.25)); }
+.ig-text-5xl { font-size: var(--ig-text-5xl); line-height: var(--ig-leading, 1); }
+.ig-text-6xl { font-size: var(--ig-text-6xl); line-height: var(--ig-leading, 1); }
+.ig-text-7xl { font-size: var(--ig-text-7xl); line-height: var(--ig-leading, 1); }
+.ig-text-8xl { font-size: var(--ig-text-8xl); line-height: var(--ig-leading, 1); }
+.ig-text-9xl { font-size: var(--ig-text-9xl); line-height: var(--ig-leading, 1); }
 
 /*
 Tipografía fluida - escala suavemente con el viewport
 Ideal para títulos que deben adaptarse sin media queries
 */
-.ig-text-fluid-xs { font-size: var(--ig-text-fluid-xs); line-height: var(--ig-leading-normal); }
-.ig-text-fluid-sm { font-size: var(--ig-text-fluid-sm); line-height: var(--ig-leading-normal); }
-.ig-text-fluid-base { font-size: var(--ig-text-fluid-base); line-height: var(--ig-leading-normal); }
-.ig-text-fluid-lg { font-size: var(--ig-text-fluid-lg); line-height: var(--ig-leading-normal); }
-.ig-text-fluid-xl { font-size: var(--ig-text-fluid-xl); line-height: var(--ig-leading-snug); }
-.ig-text-fluid-2xl { font-size: var(--ig-text-fluid-2xl); line-height: var(--ig-leading-snug); }
-.ig-text-fluid-3xl { font-size: var(--ig-text-fluid-3xl); line-height: var(--ig-leading-tight); }
-.ig-text-fluid-4xl { font-size: var(--ig-text-fluid-4xl); line-height: var(--ig-leading-tight); }
-.ig-text-fluid-5xl { font-size: var(--ig-text-fluid-5xl); line-height: 1; }
-.ig-text-fluid-6xl { font-size: var(--ig-text-fluid-6xl); line-height: 1; }
-.ig-text-fluid-7xl { font-size: var(--ig-text-fluid-7xl); line-height: 1; }
-.ig-text-fluid-8xl { font-size: var(--ig-text-fluid-8xl); line-height: 1; }
-.ig-text-fluid-9xl { font-size: var(--ig-text-fluid-9xl); line-height: 1; }
+.ig-text-fluid-xs { font-size: var(--ig-text-fluid-xs); line-height: var(--ig-leading, var(--ig-leading-normal)); }
+.ig-text-fluid-sm { font-size: var(--ig-text-fluid-sm); line-height: var(--ig-leading, var(--ig-leading-normal)); }
+.ig-text-fluid-base { font-size: var(--ig-text-fluid-base); line-height: var(--ig-leading, var(--ig-leading-normal)); }
+.ig-text-fluid-lg { font-size: var(--ig-text-fluid-lg); line-height: var(--ig-leading, var(--ig-leading-normal)); }
+.ig-text-fluid-xl { font-size: var(--ig-text-fluid-xl); line-height: var(--ig-leading, var(--ig-leading-snug)); }
+.ig-text-fluid-2xl { font-size: var(--ig-text-fluid-2xl); line-height: var(--ig-leading, var(--ig-leading-snug)); }
+.ig-text-fluid-3xl { font-size: var(--ig-text-fluid-3xl); line-height: var(--ig-leading, var(--ig-leading-tight)); }
+.ig-text-fluid-4xl { font-size: var(--ig-text-fluid-4xl); line-height: var(--ig-leading, var(--ig-leading-tight)); }
+.ig-text-fluid-5xl { font-size: var(--ig-text-fluid-5xl); line-height: var(--ig-leading, 1); }
+.ig-text-fluid-6xl { font-size: var(--ig-text-fluid-6xl); line-height: var(--ig-leading, 1); }
+.ig-text-fluid-7xl { font-size: var(--ig-text-fluid-7xl); line-height: var(--ig-leading, 1); }
+.ig-text-fluid-8xl { font-size: var(--ig-text-fluid-8xl); line-height: var(--ig-leading, 1); }
+.ig-text-fluid-9xl { font-size: var(--ig-text-fluid-9xl); line-height: var(--ig-leading, 1); }
 
 /* Peso de fuente */
 .ig-font-light { font-weight: var(--ig-fw-light); }
@@ -2556,12 +2561,20 @@ Ideal para títulos que deben adaptarse sin media queries
 .ig-normal-case { text-transform: none; }
 
 /* Altura de línea */
-.ig-leading-none { line-height: var(--ig-leading-none); }
-.ig-leading-tight { line-height: var(--ig-leading-tight); }
-.ig-leading-snug { line-height: var(--ig-leading-snug); }
-.ig-leading-normal { line-height: var(--ig-leading-normal); }
-.ig-leading-relaxed { line-height: var(--ig-leading-relaxed); }
-.ig-leading-loose { line-height: var(--ig-leading-loose); }
+.ig-leading-none { --ig-leading: var(--ig-leading-none); line-height: var(--ig-leading); }
+.ig-leading-tight { --ig-leading: var(--ig-leading-tight); line-height: var(--ig-leading); }
+.ig-leading-snug { --ig-leading: var(--ig-leading-snug); line-height: var(--ig-leading); }
+.ig-leading-normal { --ig-leading: var(--ig-leading-normal); line-height: var(--ig-leading); }
+.ig-leading-relaxed { --ig-leading: var(--ig-leading-relaxed); line-height: var(--ig-leading); }
+.ig-leading-loose { --ig-leading: var(--ig-leading-loose); line-height: var(--ig-leading); }
+.ig-leading-3 { --ig-leading: var(--ig-space-3); line-height: var(--ig-leading); }
+.ig-leading-4 { --ig-leading: var(--ig-space-4); line-height: var(--ig-leading); }
+.ig-leading-5 { --ig-leading: var(--ig-space-5); line-height: var(--ig-leading); }
+.ig-leading-6 { --ig-leading: var(--ig-space-6); line-height: var(--ig-leading); }
+.ig-leading-7 { --ig-leading: var(--ig-space-7); line-height: var(--ig-leading); }
+.ig-leading-8 { --ig-leading: var(--ig-space-8); line-height: var(--ig-leading); }
+.ig-leading-9 { --ig-leading: var(--ig-space-9); line-height: var(--ig-leading); }
+.ig-leading-10 { --ig-leading: var(--ig-space-10); line-height: var(--ig-leading); }
 
 /* Espaciado de letras */
 .ig-tracking-tighter { letter-spacing: var(--ig-tracking-tighter); }
@@ -4994,28 +5007,28 @@ CÓMO USAR:
 
 .ig-transition-all {
   transition-property: all;
-  transition-timing-function: var(--ig-ease);
-  transition-duration: var(--ig-duration-150);
+  transition-timing-function: var(--ig-timing, var(--ig-ease));
+  transition-duration: var(--ig-duration, var(--ig-duration-150));
 }
 .ig-transition-colors {
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
-  transition-timing-function: var(--ig-ease);
-  transition-duration: var(--ig-duration-150);
+  transition-timing-function: var(--ig-timing, var(--ig-ease));
+  transition-duration: var(--ig-duration, var(--ig-duration-150));
 }
 .ig-transition-opacity {
   transition-property: opacity;
-  transition-timing-function: var(--ig-ease);
-  transition-duration: var(--ig-duration-150);
+  transition-timing-function: var(--ig-timing, var(--ig-ease));
+  transition-duration: var(--ig-duration, var(--ig-duration-150));
 }
 .ig-transition-shadow {
   transition-property: box-shadow;
-  transition-timing-function: var(--ig-ease);
-  transition-duration: var(--ig-duration-150);
+  transition-timing-function: var(--ig-timing, var(--ig-ease));
+  transition-duration: var(--ig-duration, var(--ig-duration-150));
 }
 .ig-transition-transform {
   transition-property: transform, translate, scale, rotate;
-  transition-timing-function: var(--ig-ease);
-  transition-duration: var(--ig-duration-150);
+  transition-timing-function: var(--ig-timing, var(--ig-ease));
+  transition-duration: var(--ig-duration, var(--ig-duration-150));
 }
 
 /* También lo que no tiene término medio, como `display`: para que algo se vaya poco a poco */
@@ -5023,28 +5036,28 @@ CÓMO USAR:
 .ig-transition-continuous { transition-behavior: normal; }
 
 /* Duraciones */
-.ig-duration-0 { transition-duration: 0s; }
-.ig-duration-75 { transition-duration: var(--ig-duration-75); }
-.ig-duration-100 { transition-duration: var(--ig-duration-100); }
-.ig-duration-150 { transition-duration: var(--ig-duration-150); }
-.ig-duration-200 { transition-duration: var(--ig-duration-200); }
-.ig-duration-300 { transition-duration: var(--ig-duration-300); }
-.ig-duration-500 { transition-duration: var(--ig-duration-500); }
-.ig-duration-700 { transition-duration: var(--ig-duration-700); }
-.ig-duration-1000 { transition-duration: var(--ig-duration-1000); }
-.ig-duration-1500 { transition-duration: 1500ms; }
-.ig-duration-2000 { transition-duration: 2000ms; }
-.ig-duration-2500 { transition-duration: 2500ms; }
-.ig-duration-3000 { transition-duration: 3000ms; }
-.ig-duration-4000 { transition-duration: 4000ms; }
-.ig-duration-5000 { transition-duration: 5000ms; }
+.ig-duration-0 { --ig-duration: 0s; transition-duration: var(--ig-duration); }
+.ig-duration-75 { --ig-duration: var(--ig-duration-75); transition-duration: var(--ig-duration); }
+.ig-duration-100 { --ig-duration: var(--ig-duration-100); transition-duration: var(--ig-duration); }
+.ig-duration-150 { --ig-duration: var(--ig-duration-150); transition-duration: var(--ig-duration); }
+.ig-duration-200 { --ig-duration: var(--ig-duration-200); transition-duration: var(--ig-duration); }
+.ig-duration-300 { --ig-duration: var(--ig-duration-300); transition-duration: var(--ig-duration); }
+.ig-duration-500 { --ig-duration: var(--ig-duration-500); transition-duration: var(--ig-duration); }
+.ig-duration-700 { --ig-duration: var(--ig-duration-700); transition-duration: var(--ig-duration); }
+.ig-duration-1000 { --ig-duration: var(--ig-duration-1000); transition-duration: var(--ig-duration); }
+.ig-duration-1500 { --ig-duration: 1500ms; transition-duration: var(--ig-duration); }
+.ig-duration-2000 { --ig-duration: 2000ms; transition-duration: var(--ig-duration); }
+.ig-duration-2500 { --ig-duration: 2500ms; transition-duration: var(--ig-duration); }
+.ig-duration-3000 { --ig-duration: 3000ms; transition-duration: var(--ig-duration); }
+.ig-duration-4000 { --ig-duration: 4000ms; transition-duration: var(--ig-duration); }
+.ig-duration-5000 { --ig-duration: 5000ms; transition-duration: var(--ig-duration); }
 
 /* Curvas de aceleración */
-.ig-ease-linear { transition-timing-function: linear; }
-.ig-ease { transition-timing-function: var(--ig-ease); }
-.ig-ease-in { transition-timing-function: var(--ig-ease-in); }
-.ig-ease-out { transition-timing-function: var(--ig-ease-out); }
-.ig-ease-in-out { transition-timing-function: var(--ig-ease-in-out); }
+.ig-ease-linear { --ig-timing: linear; transition-timing-function: var(--ig-timing); }
+.ig-ease { --ig-timing: var(--ig-ease); transition-timing-function: var(--ig-timing); }
+.ig-ease-in { --ig-timing: var(--ig-ease-in); transition-timing-function: var(--ig-timing); }
+.ig-ease-out { --ig-timing: var(--ig-ease-out); transition-timing-function: var(--ig-timing); }
+.ig-ease-in-out { --ig-timing: var(--ig-ease-in-out); transition-timing-function: var(--ig-timing); }
 
 /* Delays */
 .ig-delay-0 { transition-delay: 0s; }

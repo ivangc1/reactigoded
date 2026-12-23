@@ -289,7 +289,9 @@ describe("las clases sueltas que se suman", () => {
     const deOtra = /^--ig-(gradient-(from|via|to)|snap-strictness|border-style|divide-(style|color)|glow-pulse-color)$/;
     const mudas = [...ponen]
       .filter(([variable]) => !llegan.includes(variable) && !deOtra.test(variable))
-      .flatMap(([variable, clases]) => [...clases].filter((clase) => !leen.get(clase)?.includes(`var(${variable}`)));
+      .flatMap(([variable, clases]) =>
+        [...clases].filter((clase) => !new RegExp(`var\\(${variable}[,)]`).test(leen.get(clase) ?? "")),
+      );
     expect(mudas).toEqual([]);
   });
 });

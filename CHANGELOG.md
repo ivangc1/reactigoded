@@ -251,6 +251,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   aria-label="Cerrar">×</button>`. Es del color del texto que la rodea, así que se lee en cualquier
   fondo en el que se lea él, y se pulsa en 24 × 24 px o más. Tiene dos tallas más, `ig-close-sm` e
   `ig-close-lg`, y una variable, `--ig-close-size`.
+- **La altura de línea, también en pasos**: `ig-leading-3` a `ig-leading-10`, y cualquier otro con
+  el plugin o la orden (`ig-leading-7.5`).
 
 ### Cambiado
 
@@ -1076,6 +1078,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   `Switch`.** Iban del color del fondo de la página, y con un `--ig-brand` oscuro no se distinguían
   en el tema oscuro. Ahora van de `--ig-text-on-brand`, como el texto de un `Button`, y lo mismo con
   cada variante.
+- **`ig-leading-*`, `ig-duration-*` e `ig-ease-*` mandan también cuando lo demás lleva prefijo.** En
+  `ig-leading-loose md:ig-text-6xl`, la segunda volvía a poner su altura de línea, y en
+  `ig-duration-700 motion-safe:ig-transition-transform`, su duración y su curva.
 
 ### Eliminado
 
