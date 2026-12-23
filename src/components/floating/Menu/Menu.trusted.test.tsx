@@ -859,3 +859,22 @@ describe("Menu: items deshabilitados", () => {
     }
   });
 });
+
+it("en una fila, su botón no se encoge por lo que tiene al lado", () => {
+  render(
+    <div style={{ display: "flex", width: 500 }}>
+      <input className="ig-input" aria-label="Buscar" />
+      <Button>Más acciones</Button>
+      <Menu>
+        <MenuTrigger>Más acciones</MenuTrigger>
+      </Menu>
+      <Menu>
+        <MenuTrigger asChild>
+          <Button>Más acciones</Button>
+        </MenuTrigger>
+      </Menu>
+    </div>,
+  );
+  const [suelto, ...enMenu] = screen.getAllByRole("button").map((boton) => boton.offsetWidth);
+  expect(enMenu).toEqual([suelto, suelto]);
+});

@@ -4,6 +4,8 @@ import { render, screen } from "@testing-library/react";
 import { userEvent } from "vitest/browser";
 import { Button } from "./Button";
 import { IconButton } from "./IconButton";
+import { Dialog, DialogTrigger } from "@/components/Dialog";
+import { Menu, MenuTrigger } from "@/components/floating/Menu";
 import { Input } from "@/components/Input";
 import { NativeSelect } from "@/components/NativeSelect";
 import { arbolDe } from "@/test/accesibilidad";
@@ -157,7 +159,16 @@ it.each([
       <Input size={size} aria-label="Nombre" />
       <NativeSelect size={size} aria-label="País" />
       {/* Los que abren un diálogo o un menú solo tienen esa talla. */}
-      {size === "md" && ["dialog", "menu"].map((de) => <button key={de} className={`ig-${de}-trigger`}>Abrir</button>)}
+      {size === "md" && (
+        <>
+          <Dialog>
+            <DialogTrigger>Abrir</DialogTrigger>
+          </Dialog>
+          <Menu>
+            <MenuTrigger>Abrir</MenuTrigger>
+          </Menu>
+        </>
+      )}
     </div>,
   );
   const partes = [...container.firstElementChild!.children];

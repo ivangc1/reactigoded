@@ -367,7 +367,7 @@ export const AllStates: Story = {
         gridTemplateRows: "15rem 8rem",
       }}
     >
-      <div>
+      <div className="ig-flex ig-items-baseline ig-gap-3">
         <strong>Cerrado</strong>
         <Menu>
           <MenuTrigger>Cerrado ▼</MenuTrigger>
@@ -377,7 +377,7 @@ export const AllStates: Story = {
           </MenuContent>
         </Menu>
       </div>
-      <div>
+      <div className="ig-flex ig-items-baseline ig-gap-3">
         <strong>Abierto con todos los slots</strong>
         <Menu defaultOpen>
           <MenuTrigger>Acciones ▼</MenuTrigger>
@@ -393,7 +393,7 @@ export const AllStates: Story = {
           </MenuContent>
         </Menu>
       </div>
-      <div>
+      <div className="ig-flex ig-items-baseline ig-gap-3">
         <strong>Hacia arriba</strong>
         <Menu defaultOpen placement="top-start">
           <MenuTrigger>Exportar ▲</MenuTrigger>
@@ -403,7 +403,7 @@ export const AllStates: Story = {
           </MenuContent>
         </Menu>
       </div>
-      <div>
+      <div className="ig-flex ig-items-baseline ig-gap-3">
         <strong>Alineado con el final</strong>
         <Menu defaultOpen placement="bottom-end">
           <MenuTrigger>Opciones del documento ▼</MenuTrigger>

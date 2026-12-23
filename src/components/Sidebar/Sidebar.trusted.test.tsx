@@ -6,9 +6,11 @@ import { conReset } from "@/test/reset";
 import { Navbar } from "@/components/Navbar";
 import { Sidebar } from "./Sidebar";
 import { SidebarDivider } from "./SidebarDivider";
+import { SidebarFooter } from "./SidebarFooter";
 import { SidebarHeader } from "./SidebarHeader";
 import { SidebarItem } from "./SidebarItem";
 import { SidebarNav } from "./SidebarNav";
+import { SidebarToggle } from "./SidebarToggle";
 
 afterEach(() => {
   conReset(true);
@@ -62,6 +64,22 @@ it("plegada, la cabecera enseña su icono, sea lo que sea, y nada más", () => {
   expect(screen.getByText("◆")).toBeVisible();
   // Escondido solo a la vista, este enlace recibiría el foco sin que se viera.
   expect(screen.getByText("Mi App")).not.toBeVisible();
+});
+
+it("plegada, el botón que la despliega cabe en ella", () => {
+  render(
+    <Sidebar defaultCollapsed>
+      <SidebarFooter>
+        <SidebarToggle />
+      </SidebarFooter>
+    </Sidebar>,
+  );
+  const barra = screen.getByRole("complementary").getBoundingClientRect();
+  const boton = screen.getByRole("button");
+  const { left, right, height } = boton.getBoundingClientRect();
+  expect(boton.scrollWidth).toBeLessThanOrEqual(boton.clientWidth);
+  expect([left - barra.left, barra.right - right]).toEqual([16, 17]);
+  expect(height).toBe(39);
 });
 
 it.each([false, true])(

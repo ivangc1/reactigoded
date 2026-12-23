@@ -495,6 +495,17 @@ describe("Dialog", () => {
     expect(boton).toHaveFocus();
   });
 
+  it("DialogTrigger sin asChild es un botón neutro, con las clases que le añadas", () => {
+    render(
+      <Dialog>
+        <DialogTrigger className="ig-btn-outline">Editar</DialogTrigger>
+      </Dialog>,
+    );
+    const boton = screen.getByRole("button", { name: "Editar" });
+    expect(boton).toHaveClass("ig-btn", "ig-btn-outline", { exact: true });
+    expect(boton).toHaveAttribute("type", "button");
+  });
+
   it("DialogTrigger anuncia aria-haspopup=dialog + aria-controls", () => {
     render(
       <Dialog defaultOpen={false}>

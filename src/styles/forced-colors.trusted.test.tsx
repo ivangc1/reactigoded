@@ -233,7 +233,7 @@ it("el gris del sistema queda para lo deshabilitado y los textos de ejemplo", as
         <Chip selectable disabled>Filtro</Chip>
         <Chip selectable disabled onRemove={() => {}}>Etiqueta</Chip>
         <button className="ig-pagination-item" disabled>2</button>
-        <button className="ig-sidebar-toggle" disabled>☰</button>
+        <button className="ig-btn ig-btn-outline" disabled>Plegar</button>
         <Checkbox aria-label="Acepto" disabled />
         <Radio aria-label="Sí" disabled />
         <Switch aria-label="Avisos" disabled />

@@ -114,7 +114,7 @@ it.each(["dark", "light"])("tema %s: los bordes son de 2 px y se distinguen de l
   const conBorde = document.querySelectorAll(
     ".ig-btn, .ig-card, .ig-alert, .ig-toast, .ig-input, .ig-textarea, .ig-native-select, .ig-checkbox-mark, .ig-radio-mark, .ig-switch-track, .ig-menu-content, .ig-dialog",
   );
-  expect(conBorde).toHaveLength(61);
+  expect(conBorde).toHaveLength(62);
   for (const el of conBorde) {
     const nombre = el.className;
     const conIzquierdo = el.matches("[data-izquierdo], .ig-toast");

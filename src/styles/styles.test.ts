@@ -133,7 +133,7 @@ describe("`:hover`", () => {
       hay += 1;
       if (!(parent instanceof postcss.AtRule && parent.params === "(hover: hover)")) fuera.push(selector);
     });
-    expect(hay).toBeGreaterThan(25);
+    expect(hay).toBeGreaterThan(20);
     expect(fuera).toEqual([]);
   });
 });

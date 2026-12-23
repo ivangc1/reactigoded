@@ -547,8 +547,7 @@ describe("Menu — className merge", () => {
     expect(root).toHaveClass("extra");
 
     const trigger = screen.getByRole("button", { name: /abrir/i });
-    expect(trigger).toHaveClass("ig-menu-trigger");
-    expect(trigger).toHaveClass("my-trigger");
+    expect(trigger).toHaveClass("ig-btn", "my-trigger", { exact: true });
   });
 });
 
@@ -665,7 +664,7 @@ describe("MenuContent", () => {
 });
 
 describe("MenuTrigger", () => {
-  it("sin asChild es un `<button type=\"button\">` con ig-menu-trigger", () => {
+  it("sin asChild es un `<button type=\"button\">` neutro", () => {
     render(
       <Menu>
         <MenuTrigger>Opciones</MenuTrigger>
@@ -675,15 +674,15 @@ describe("MenuTrigger", () => {
       </Menu>,
     );
     const btn = screen.getByRole("button", { name: "Opciones" });
-    expect(btn).toHaveClass("ig-menu-trigger");
+    expect(btn).toHaveClass("ig-btn", { exact: true });
     expect(btn).toHaveAttribute("type", "button");
   });
 
-  it("con asChild no lleva ig-menu-trigger: el aspecto es del hijo", () => {
+  it("con asChild, el aspecto es del hijo", () => {
     render(
       <Menu>
         <MenuTrigger asChild>
-          <button data-testid="custom-trigger" className="ig-btn ig-tone-brand">
+          <button data-testid="custom-trigger" className="mio">
             Abrir menú
           </button>
         </MenuTrigger>
@@ -693,9 +692,7 @@ describe("MenuTrigger", () => {
       </Menu>,
     );
     const btn = screen.getByTestId("custom-trigger");
-    expect(btn).toHaveClass("ig-btn");
-    expect(btn).toHaveClass("ig-tone-brand");
-    expect(btn).not.toHaveClass("ig-menu-trigger");
+    expect(btn).toHaveClass("mio", { exact: true });
   });
 
   it("asChild propaga aria-haspopup, aria-expanded, aria-controls + id al child", () => {

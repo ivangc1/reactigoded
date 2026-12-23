@@ -369,7 +369,7 @@ Los estados son los del `<input>`: `checked`, `disabled`, `.indeterminate` y, co
 | Qué | Clases |
 |---|---|
 | Base | `.ig-menu` |
-| Botón | `.ig-menu-trigger` (sobre `<button>`) |
+| Botón | [el que quieras](#button): `.ig-btn` |
 | Lista | `.ig-menu-content` (`role="menu"`) |
 | Opción | `.ig-menu-item` (`role="menuitem"`) · `.ig-menu-item-checked` (opción elegida: `role="menuitemradio"`, o `"menuitemcheckbox"` si pueden ser varias, y `aria-checked="true"`) · `[aria-disabled="true"]` (deshabilitado; sin el atributo `disabled`, que no admite foco) |
 | Color | `.ig-tone-*` en cada opción: `.ig-tone-danger`, en la que borra; sin ella, neutra, y la elegida, del de `secondary` |
@@ -381,7 +381,7 @@ Los estados son los del `<input>`: `checked`, `disabled`, `.indeterminate` y, co
 
 ```html
 <div class="ig-menu">
-  <button class="ig-menu-trigger" aria-expanded="true">Acciones</button>
+  <button class="ig-btn" aria-expanded="true">Acciones</button>
   <div class="ig-menu-content" role="menu">
     <div role="group" aria-labelledby="vista">
       <div class="ig-menu-label" id="vista">Ver como</div>
@@ -440,7 +440,7 @@ un `.ig-input-addon`.
 | Base | `.ig-dialog` (sobre `<dialog>`) |
 | Tallas | `.ig-dialog-{sm,lg,xl,full}` |
 | Lo de detrás | `.ig-dialog-backdrop-{blur,dark,light}` · `.ig-dialog-backdrop-none` |
-| Partes | `.ig-dialog-trigger` · `.ig-dialog-header` · `.ig-dialog-body` · `.ig-dialog-footer` · [la ×](#cerrar) grande |
+| Partes | `.ig-dialog-header` · `.ig-dialog-body` · `.ig-dialog-footer` · [la ×](#cerrar) grande |
 | Estado | `.ig-dialog-loading` |
 
 ```html
@@ -470,7 +470,7 @@ Mientras hay uno abierto con `showModal()`, la página de detrás no se desplaza
 | Base | `.ig-navbar` (sobre `<header>`) |
 | Posición | `.ig-navbar-sticky` · `.ig-navbar-fixed` |
 | Modificadores | `.ig-navbar-glass` |
-| Partes | `.ig-navbar-logo` · `.ig-navbar-nav` · `.ig-navbar-actions` · `.ig-navbar-menu-button` |
+| Partes | `.ig-navbar-logo` · `.ig-navbar-nav` · `.ig-navbar-actions` · `.ig-navbar-menu-button`, en un `.ig-btn` |
 | Enlace | `.ig-navbar-link` |
 | Donde estás | `.ig-navbar-link-active`, o solo `aria-current="page"` |
 | Color | `.ig-tone-*`, el de donde estás; sin ella, el de `secondary` |
@@ -478,7 +478,9 @@ Mientras hay uno abierto con `showModal()`, la página de detrás no se desplaza
 ```html
 <header class="ig-navbar ig-navbar-sticky">
   <a class="ig-navbar-logo" href="/">Mi App</a>
-  <button class="ig-navbar-menu-button" aria-label="Menú" aria-expanded="false" aria-controls="menu">☰</button>
+  <button class="ig-btn ig-btn-ghost ig-btn-icon ig-navbar-menu-button" aria-label="Menú" aria-expanded="false" aria-controls="menu">
+    ☰
+  </button>
   <nav class="ig-navbar-nav" id="menu" aria-label="Principal">
     <a class="ig-navbar-link ig-navbar-link-active" href="/" aria-current="page">Inicio</a>
     <a class="ig-navbar-link" href="/precios">Precios</a>
@@ -626,7 +628,7 @@ Los botones van vacíos: la estrella la pone el CSS. La marcada es la última ll
 |---|---|
 | Base | `.ig-sidebar` (sobre `<aside>`) |
 | Estado | `.ig-sidebar-collapsed` |
-| Partes | `.ig-sidebar-header` · `.ig-sidebar-nav` · `.ig-sidebar-label` · `.ig-sidebar-footer` · `.ig-sidebar-divider` · `.ig-sidebar-toggle` |
+| Partes | `.ig-sidebar-header` · `.ig-sidebar-nav` · `.ig-sidebar-label` · `.ig-sidebar-footer` · `.ig-sidebar-divider` |
 | Opción | `.ig-sidebar-item` · `.ig-sidebar-icon` · `.ig-sidebar-text` |
 | Donde estás | `.ig-sidebar-item-active`, o solo `aria-current="page"` |
 | Color | `.ig-tone-*`, el de donde estás; sin ella, el de `secondary` |
@@ -644,7 +646,9 @@ Los botones van vacíos: la estrella la pone el CSS. La marcada es la última ll
   </nav>
   <hr class="ig-sidebar-divider" />
   <footer class="ig-sidebar-footer">
-    <button class="ig-sidebar-toggle" aria-label="Barra lateral" aria-expanded="true" aria-controls="lateral">☰</button>
+    <button class="ig-btn ig-btn-outline ig-btn-block" aria-label="Barra lateral" aria-expanded="true" aria-controls="lateral">
+      ☰
+    </button>
   </footer>
 </aside>
 ```

@@ -104,4 +104,16 @@ describe("Navbar", () => {
     expect(tuyo).toHaveAttribute("aria-controls", "menu");
     expect(tuyo).toHaveAttribute("type", "submit");
   });
+
+  it("NavbarMenuButton: es cuadrado, salvo si lleva texto", () => {
+    render(
+      <>
+        <NavbarMenuButton />
+        <NavbarMenuButton aria-label="Con tu icono"><svg /></NavbarMenuButton>
+        <NavbarMenuButton>Secciones</NavbarMenuButton>
+      </>,
+    );
+    const cuadrados = screen.getAllByRole("button").map((boton) => boton.classList.contains("ig-btn-icon"));
+    expect(cuadrados).toEqual([true, true, false]);
+  });
 });

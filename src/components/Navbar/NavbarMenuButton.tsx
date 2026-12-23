@@ -48,7 +48,11 @@ export function NavbarMenuButton({
       {...rest}
       type={type}
       aria-label={ariaLabel}
-      className={cn("ig-navbar-menu-button", className)}
+      className={cn(
+        "ig-btn ig-btn-ghost ig-navbar-menu-button",
+        !hasText(children) && "ig-btn-icon",
+        className,
+      )}
     >
       {children ?? <span aria-hidden="true">☰</span>}
     </button>

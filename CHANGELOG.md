@@ -91,11 +91,13 @@ las secciones que siguen.
 | `ig-inset-inline-0`, `ig-inset-block-0`… | `ig-inset-x-0`, `ig-inset-y-0`… |
 | `ig-menu-item-active` | `ig-menu-item-checked` |
 | `ig-menu-separator` | `ig-menu-divider` |
-| `ig-navbar-menu-btn` | `ig-navbar-menu-button` |
+| `ig-menu-trigger` | `ig-btn` |
+| `ig-navbar-menu-btn` | `ig-btn ig-btn-ghost ig-btn-icon ig-navbar-menu-button` |
 | `ig-outline-1` | `ig-outline` |
 | `ig-pagination-active` | `ig-pagination-item-active` |
 | `ig-pi-4`, `ig-pblock-4`, `ig-mi-4`, `ig-mblock-4`… | `ig-px-4`, `ig-py-4`, `ig-mx-4`, `ig-my-4`… |
 | `ig-sidebar-section` | `ig-sidebar-label` |
+| `ig-sidebar-toggle` | `ig-btn ig-btn-outline ig-btn-block` |
 | `ig-skeleton-avatar-lg` | `ig-skeleton-avatar ig-avatar-xl` |
 | `ig-star`, `ig-star-filled` | `ig-rating-star`, `ig-rating-star-filled` |
 | `ig-start-0`, `ig-end-0`… | `ig-inset-s-0`, `ig-inset-e-0`… |
@@ -146,8 +148,6 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   `closeOnSelect={false}` en `Menu`, el menú sigue abierto mientras se marcan.
 - **`headingLevel` en `Accordion`**: el nivel del encabezado que envuelve cada cabecera, de 1 a 6 (3
   por defecto). Con `null` no hay encabezado: dentro de una navegación, o si ya lo pones tú.
-- **Clase `ig-dialog-trigger`** en `DialogTrigger` y `AlertDialogTrigger` sin `asChild`: les da el
-  aspecto de un botón neutro. **Contrato DOM:** afecta a quien compare instantáneas del DOM.
 - **Token `--ig-border-control`**: el borde de lo que se usa (campos, casillas, `Chip`,
   `Pagination`, botones de contorno). Llega a 5:1 sobre los fondos del DS.
 - **Token `--ig-focus-ring-width`**: el grosor del anillo de foco de todos los componentes, 2 px (3
@@ -342,8 +342,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   de la página. **Cambio visual:** las estrellas de `Rating` van más juntas (32 px cada una, no 56);
   la raya de la pestaña elegida y las cabeceras de `Accordion` tienen las esquinas rectas; un `Chip`
   que se elige mide de alto lo mismo que los demás; `HelperText`, `ErrorText`, `Table` y `Slider` no
-  dejan margen alrededor: el hueco lo pone quien los coloca. `DialogTrigger` y `MenuTrigger` sin
-  `asChild` dejan de ser el botón gris del navegador, y solo `Button` se encoge un poco al pulsarlo.
+  dejan margen alrededor: el hueco lo pone quien los coloca. Solo `Button`
+  se encoge un poco al pulsarlo.
 - **`design.css` ya no cambia tu página, solo sus componentes.** Al imprimir ponía todo en negro y
   sin fondo, escondía cualquier `<nav>` y añadía su dirección a cada enlace; con `prefers-contrast:
   more` subrayaba todos los enlaces, y en pantalla suavizaba cualquier desplazamiento, también el de
@@ -548,6 +548,12 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   tiene al lado, también en un `Chip` de color, y con el puntero encima lleva un fondo suave en los
   cuatro.
 - **`DialogClose` con texto es un `Button` pequeño con `appearance="ghost"`**, lleve o no `aria-label`.
+- **Los botones que traen los componentes son como los de `Button`.** `DialogTrigger`,
+  `AlertDialogTrigger` y `MenuTrigger` sin `asChild` son un botón neutro, y no el gris del navegador
+  ni uno sin fondo. En `className` admiten las clases de un botón: `<MenuTrigger
+  className="ig-btn-outline ig-tone-brand">`. `SidebarToggle` es uno de contorno y
+  `NavbarMenuButton`, uno cuadrado sin borde. **Cambio visual:** miden de alto lo que un `Button`,
+  su texto pesa lo mismo y en una fila no se encogen por lo que tienen al lado.
 
 ### Corregido
 

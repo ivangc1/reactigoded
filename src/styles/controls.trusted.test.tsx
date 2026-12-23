@@ -86,7 +86,7 @@ it.each(CASOS)("tema %s, fondo %s: se ven los bordes, las pistas y las líneas",
     </div>,
   );
   const campos = ".ig-input, .ig-input-addon, .ig-textarea, .ig-native-select, .nativo";
-  const otros = ".ig-checkbox-mark, .ig-radio-mark, .ig-chip, .ig-btn, .ig-sidebar-toggle";
+  const otros = ".ig-checkbox-mark, .ig-radio-mark, .ig-chip, .ig-btn";
   expect(mide(campos, "border-top-color", undefined, 5)).toBe(6);
   expect(mide(otros, "border-top-color", undefined, 5)).toBe(6);
   expect(mide(".ig-pagination-item:enabled", "border-top-color", undefined, 5)).toBeGreaterThan(2);
@@ -203,7 +203,7 @@ it.each(CASOS)("tema %s, fondo %s: lo deshabilitado se lee y se ve", (tema, detr
           <TabsTrigger value="dos" disabled>Dos</TabsTrigger>
         </TabsList>
       </Tabs>
-      {["menu-item", "sidebar-item", "navbar-menu-button", "close", "rating-star", "rating-star ig-rating-star-filled"].map(
+      {["menu-item", "sidebar-item", "close", "rating-star", "rating-star ig-rating-star-filled"].map(
         (clase) => <button key={clase} className={`suelto ig-${clase}`} disabled>×</button>,
       )}
     </div>,
@@ -215,7 +215,7 @@ it.each(CASOS)("tema %s, fondo %s: lo deshabilitado se lee y se ve", (tema, detr
   expect(mide(".de-color :is(.ig-radio-mark, .ig-switch-track)", "background-color", "::after")).toBe(12);
 
   const campos = ".ig-input, .ig-textarea, .ig-native-select, .nativo";
-  const botones = ":is(.ig-btn:not(.ig-btn-ghost, .ig-btn-link), .ig-chip, .ig-pagination-prev, .ig-sidebar-toggle):not(.de-color *)";
+  const botones = ":is(.ig-btn:not(.ig-btn-ghost, .ig-btn-link), .ig-chip, .ig-pagination-prev):not(.de-color *)";
   const soloTexto = ":is(.ig-btn-ghost, .ig-btn-link):not(.de-color *)";
   const marcas = ":not(:checked, :indeterminate) + .ig-checkbox-mark, :not(:checked) + .ig-radio-mark";
   expect(mide(`${campos}, ${botones}, ${soloTexto}`, "color")).toBe(11);
@@ -225,7 +225,7 @@ it.each(CASOS)("tema %s, fondo %s: lo deshabilitado se lee y se ve", (tema, detr
   expect(mide(":not(:checked) + .ig-switch-track", "box-shadow")).toBe(1);
   expect(mide(":not(:checked) + .ig-switch-track", "background-color", "::after")).toBe(1);
   expect(mide(".ig-slider", "--ig-neutral-500")).toBe(1);
-  expect(mide(".ig-accordion-trigger, .ig-tabs-trigger, .suelto", "color")).toBe(9);
+  expect(mide(".ig-accordion-trigger, .ig-tabs-trigger, .suelto", "color")).toBe(8);
 });
 
 it("lo deshabilitado no parece que se pueda usar", () => {
