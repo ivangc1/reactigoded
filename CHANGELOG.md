@@ -244,6 +244,11 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`AccordionTrigger hideIcon` pasa a `icon={false}`**, como en `Toast`.
 - **`Tabs pills` pasa a `appearance="pills"`**, como en `Button` y `Card`. La clase sigue siendo
   `ig-tabs-pills`.
+- **En `Pagination`, `prevLabel` y `nextLabel` son solo texto**, y es lo que se ve y lo que se oye.
+  Para una flecha, `prevIcon` y `nextIcon`. `prevAriaLabel` y `nextAriaLabel` desaparecen:
+  `<Pagination prevLabel={<Flecha />} prevAriaLabel="Anterior" />` pasa a `<Pagination
+  prevIcon={<Flecha />} />`.
+- `PaginationProps` no admite `children`, que se perdían sin aviso.
 
 ### Corregido
 

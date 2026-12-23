@@ -399,21 +399,17 @@ un `.ig-input-addon`.
 
 ```html
 <nav class="ig-pagination ig-pagination-brand" aria-label="Paginación">
-  <button class="ig-pagination-item">‹</button>
-  <button class="ig-pagination-item">1</button>
-  <button class="ig-pagination-item ig-pagination-item-active" aria-current="page">2</button>
+  <button class="ig-pagination-item ig-pagination-prev" aria-label="Anterior">‹</button>
+  <button class="ig-pagination-item" aria-label="Página 1">1</button>
+  <button class="ig-pagination-item ig-pagination-item-active" aria-current="page" aria-label="Página 2">2</button>
   <span class="ig-pagination-ellipsis" aria-hidden="true">…</span>
-  <button class="ig-pagination-item">10</button>
-  <button class="ig-pagination-item">›</button>
+  <button class="ig-pagination-item" aria-label="Página 10">10</button>
+  <button class="ig-pagination-item ig-pagination-next" aria-label="Siguiente">›</button>
 </nav>
 ```
 
-> **API React controlled + uncontrolled** (D3 beta.24):
-> `page` y `onPageChange` son opcionales. Pasa `page`+`onPageChange`
-> para controlled, o `defaultPage` (default 1) para uncontrolled (el
-> componente maneja state interno; `onPageChange` opcional como
-> observer). Patrón consistente DS-wide cerrado en beta.24 (D3/D4/D5/D6):
-> `{prop}?` + `default{Prop}?` + `on{Prop}Change`.
+En React, con `page` y `onPageChange` la página la llevas tú; con `defaultPage`
+(1 si no lo pasas), el componente.
 
 ---
 
@@ -814,7 +810,8 @@ El DS expone strings user-facing (a11y labels y texto visible mínimo) con **def
 | `Alert` | "Cerrar" | `closeLabel` |
 | `Chip` | "Eliminar" | `removeLabel` |
 | `DialogClose` | "Cerrar" | `aria-label` (HTML estándar) |
-| `Pagination` | "Anterior" / "Siguiente" | `prevLabel`, `nextLabel`; si son un icono, `prevAriaLabel` y `nextAriaLabel` |
+| `Pagination` (el `<nav>`) | "Paginación" | `aria-label` (HTML estándar) |
+| `Pagination` | "Anterior" / "Siguiente" | `prevLabel`, `nextLabel` (se oyen también con `prevIcon` y `nextIcon`) |
 | `Pagination` (por página) | "Página N" | `getPageLabel` |
 | `Progress` | "Progreso", o "Cargando" con `indeterminate` | `aria-label` (HTML estándar) |
 | `Stepper` (grupo) | "Progreso" | `aria-label` (HTML estándar) |

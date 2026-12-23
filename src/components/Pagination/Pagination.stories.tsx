@@ -56,6 +56,17 @@ export const Brand: Story = {
   args: { variant: "brand", page: 4, totalPages: 10 },
 };
 
+export const ConFlechas: Story = {
+  args: { page: 4, prevIcon: "‹", nextIcon: "›" },
+  parameters: {
+    docs: {
+      description: {
+        story: "Se ven las flechas; un lector de pantalla sigue oyendo «Anterior» y «Siguiente».",
+      },
+    },
+  },
+};
+
 export const Interactiva: Story = {
   render: () => {
     function Demo() {
@@ -78,11 +89,11 @@ export const Uncontrolled: Story = {
     docs: {
       description: {
         story:
-          "Modo **uncontrolled**: el componente maneja su propio state interno arrancando en `defaultPage`. Pasa `onPageChange` (opcional) para reaccionar (fetch, sync URL, analytics). Patrón consistente con Tabs/Accordion/Menu del DS.",
+          "Con `defaultPage`, la página la lleva el componente. `onPageChange` es opcional: sirve para enterarte.",
       },
     },
   },
-  // En uncontrolled NO pasamos page. Renderizamos sin él.
+  // Sin la `page` de los args.
   render: () => (
     <Pagination defaultPage={1} totalPages={15} variant="brand" />
   ),
@@ -93,7 +104,7 @@ export const PageClickInteraction: Story = {
     docs: {
       description: {
         story:
-          "Demo interactiva en modo **uncontrolled** (`defaultPage`): los clicks persisten el valor en el estado interno del componente, así la página seleccionada avanza visualmente. Si se usara `page` (controlled) sin un handler que actualice el estado del padre, el click dispararía `onPageChange` pero el valor volvería al prop fijo — patrón fixed paralelo al de Rating ClickEstrella (commit ca175e0). Ver `Controlled` para el patrón controlled con `useState`.",
+          "Pulsar una página la elige y llama a `onPageChange`. Con `page` y sin actualizarla en el padre no se movería: ver `Interactiva`.",
       },
     },
   },

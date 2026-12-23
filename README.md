@@ -327,7 +327,7 @@ tablas detalladas y ejemplos HTML por los 32 componentes](https://igoded.es/?pat
 | `Input` / `Textarea` / `NativeSelect` | `.ig-input` · `.ig-textarea` · `.ig-native-select` | sizes `-sm`/`-lg`, `-invalid`, `-valid`; `.ig-textarea-auto`; `.ig-input-group`, `.ig-input-addon` |
 | `Dialog` / `AlertDialog` | `.ig-dialog` *(<dialog> nativo)* | `-trigger`, `-header`, `-body`, `-footer`, `-close`, sizes `-sm`…`-xl`/`-full`, `-backdrop-blur`/`-dark`/`-light`/`-no-backdrop`, `-loading`. `AlertDialog` aplica `role="alertdialog"` + `closeOnBackdrop=false` default (D8 beta.24) |
 | `Navbar`                | `.ig-navbar`              | `-logo`, `-nav`, `-actions`, `-link`, `-menu-button`, `-sticky`/`-fixed`               |
-| `Pagination`            | `.ig-pagination`          | variants color, `-active`                                                               |
+| `Pagination`            | `.ig-pagination`          | variants color, `-item`, `-item-active`, `-prev`, `-next`, `-ellipsis`                  |
 | `Progress`              | `.ig-progress`            | `-bar`, variants color, sizes                                                           |
 | `Radio`                 | `.ig-radio`               | variants color                                                                          |
 | `Rating`                | `.ig-rating`              | sizes `-sm`/`-lg`/`-xl`, `-readonly`                                                    |

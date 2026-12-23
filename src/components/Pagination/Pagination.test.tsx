@@ -89,44 +89,27 @@ describe("Pagination", () => {
     expect(ref.current?.tagName).toBe("NAV");
   });
 
-  it("prevAriaLabel/nextAriaLabel sobreescriben el aria-label cuando label es ReactNode", () => {
-    render(
-      <Pagination
-        page={2}
-        totalPages={3}
-        onPageChange={() => undefined}
-        prevLabel={<span data-testid="prev-icon">‹</span>}
-        nextLabel={<span data-testid="next-icon">›</span>}
-        prevAriaLabel="Previous page"
-        nextAriaLabel="Next page"
-      />,
-    );
-    expect(
-      screen.getByRole("button", { name: "Previous page" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Next page" }),
-    ).toBeInTheDocument();
-    expect(screen.getByTestId("prev-icon")).toBeInTheDocument();
-    expect(screen.getByTestId("next-icon")).toBeInTheDocument();
-  });
-
-  it("cae a 'Página anterior'/'Página siguiente' si label es ReactNode sin aria override", () => {
-    render(
-      <Pagination
-        page={2}
-        totalPages={3}
-        onPageChange={() => undefined}
-        prevLabel={<span>‹</span>}
-        nextLabel={<span>›</span>}
-      />,
-    );
-    expect(
-      screen.getByRole("button", { name: "Página anterior" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Página siguiente" }),
-    ).toBeInTheDocument();
+  it("prevLabel y nextLabel se ven y se oyen; con prevIcon y nextIcon, solo se oyen", () => {
+    const extremos = () => {
+      const botones = screen.getAllByRole("button");
+      return [botones[0], botones.at(-1)].map((b) => [b?.textContent, b?.getAttribute("aria-label")]);
+    };
+    const { rerender } = render(<Pagination totalPages={3} prevLabel="Previous" nextLabel="Next" />);
+    expect(extremos()).toEqual([
+      ["Previous", "Previous"],
+      ["Next", "Next"],
+    ]);
+    rerender(<Pagination totalPages={3} prevIcon="‹" nextIcon={<i>›</i>} />);
+    expect(extremos()).toEqual([
+      ["‹", "Anterior"],
+      ["›", "Siguiente"],
+    ]);
+    // Un icono con condición: `prevIcon={compacto && <Flecha />}`.
+    rerender(<Pagination totalPages={3} prevIcon={false} nextIcon="" />);
+    expect(extremos()).toEqual([
+      ["Anterior", "Anterior"],
+      ["Siguiente", "Siguiente"],
+    ]);
   });
 });
 
@@ -207,8 +190,6 @@ describe("Pagination — clamp de inputs fuera de rango", () => {
     expect(onPageChange).toHaveBeenCalledWith(4);
   });
 
-  // ─── Uncontrolled (beta.20) ───────────────────────────────────
-
   it("uncontrolled: arranca en defaultPage y avanza con click", async () => {
     const user = userEvent.setup();
     render(<Pagination totalPages={5} defaultPage={2} />);
@@ -266,7 +247,7 @@ describe("Pagination — clamp de inputs fuera de rango", () => {
   });
 });
 
-describe("Pagination — uncontrolled state sync (B-18)", () => {
+describe("Pagination: sin controlar, si cambia totalPages", () => {
   // En uncontrolled, si totalPages baja por debajo del page interno
   // el componente debe sincronizar el state al clamped current,
   // y NO debe disparar onPageChange (sync silencioso). Cuando totalPages
@@ -305,10 +286,8 @@ describe("Pagination — uncontrolled state sync (B-18)", () => {
     expect(onPageChange).not.toHaveBeenCalled();
   });
 
-  // L-12 (gate review): getPageLabel para i18n. Default ES "Página N",
-  // override por consumer.
-  describe("L-12 — getPageLabel i18n", () => {
-    it("default usa ES 'Página N'", () => {
+  describe("getPageLabel", () => {
+    it("por defecto, «Página N»", () => {
       render(<Pagination totalPages={3} defaultPage={1} />);
       expect(
         screen.getByRole("button", { name: "Página 1" }),
@@ -321,7 +300,7 @@ describe("Pagination — uncontrolled state sync (B-18)", () => {
       ).toBeInTheDocument();
     });
 
-    it("getPageLabel custom override aplica a todos los botones de página", () => {
+    it("con el tuyo, cambian todas", () => {
       render(
         <Pagination
           totalPages={3}
@@ -400,11 +379,8 @@ describe("Pagination — foco cuando se deshabilita «Anterior» o «Siguiente»
   });
 });
 
-// Codex P2 post-audit sobre PR #19: defaultPage fuera de rango se
-// almacenaba raw en state interno y solo se clampaba en render. Si
-// totalPages aumentaba después, la UI saltaba al defaultPage stale.
-describe("Pagination — pre-clamp defaultPage (codex P2 post-audit)", () => {
-  it("defaultPage fuera de rango se clampa al entrar al state, no solo en render", () => {
+describe("Pagination: defaultPage fuera de rango", () => {
+  it("se queda en la última, también cuando totalPages sube después", () => {
     function Harness() {
       const [total, setTotal] = useState(3);
       return (
@@ -429,9 +405,6 @@ describe("Pagination — pre-clamp defaultPage (codex P2 post-audit)", () => {
     // Render inicial: clampado a totalPages=3.
     const current1 = container.querySelector('[aria-current="page"]');
     expect(current1?.textContent).toBe("3");
-    // Subir totalPages a 15. Pre-fix: el state interno guardaba 10 raw
-    // y el current "salta" a 10. Post-fix: state ya estaba sanitizado,
-    // sigue en 3.
     fireEvent.click(screen.getByTestId("bump"));
     const current2 = container.querySelector('[aria-current="page"]');
     expect(current2?.textContent).toBe("3");
