@@ -182,7 +182,7 @@ FOUNDATIONS (MDX docs)
 }
 
 .ig-foundation-token-row__bar {
-  background: var(--ig-vitreus);
+  background: var(--ig-brand);
   height: 0.75rem;
   border-radius: 2px;
 }

@@ -1,0 +1,119 @@
+/** Las recetas de «Tu marca» (docs/DesignTokens.mdx), aplicadas tal como están escritas. */
+import { afterEach, expect, it } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { cdp } from "vitest/browser";
+import { Badge } from "@/components/Badge";
+import { Button } from "@/components/Button";
+import { Card, CardHeader } from "@/components/Card";
+import { Checkbox } from "@/components/Checkbox";
+import { Progress } from "@/components/Progress";
+import { apilar, contraste, delSistema } from "@/test/colores";
+import doc from "../../docs/DesignTokens.mdx?raw";
+
+const seccion = doc.slice(doc.indexOf("## Tu marca"), doc.indexOf("## Colores semánticos"));
+const [dosTonos = "", unColor = "", unPapel = ""] = [...seccion.matchAll(/```css\n([^`]+)```/g)].map(([, css]) => css);
+const [, trozo = ""] = /<section data-theme="light" style="([^"]+)"/.exec(seccion) ?? [];
+
+const COLORES = ["color", "backgroundColor", "backgroundImage", "borderLeftColor", "boxShadow"] as const;
+const colores = (el: Element) => COLORES.map((nombre) => getComputedStyle(el)[nombre]).join(" · ");
+
+/** Lo que lleva la marca, y una insignia que no la lleva. */
+const Piezas = () => (
+  <>
+    {/* Se mira el estado final, no el camino. */}
+    <style>{"* { transition: none !important }"}</style>
+    <Card variant="brand" data-testid="tarjeta">
+      <CardHeader data-testid="título">Título</CardHeader>
+    </Card>
+    <Button data-testid="botón">Enviar</Button>
+    <Badge variant="brand" data-testid="insignia">
+      Nuevo
+    </Badge>
+    <Progress variant="brand" value={50} aria-label="Subida" />
+    <div className="ig-gradient-to-r-brand" data-testid="degradado" />
+    <div className="ig-glow-brand" data-testid="brillo" />
+    <div className="ig-text-gradient-brand" data-testid="texto con degradado" />
+    <Checkbox defaultChecked>Acepto</Checkbox>
+    <Badge variant="success" data-testid="hecho">
+      Hecho
+    </Badge>
+  </>
+);
+const NOMBRES = ["tarjeta", "título", "botón", "insignia", "degradado", "brillo", "texto con degradado", "hecho"];
+
+const pon = (css: string) => {
+  const hoja = document.head.appendChild(document.createElement("style"));
+  hoja.dataset["receta"] = "";
+  hoja.textContent = css;
+};
+
+/** Los colores de cada pieza, con la barra de `Progress` y la marca de la casilla. */
+const mira = () =>
+  Object.fromEntries([
+    ...NOMBRES.map((nombre) => [nombre, colores(screen.getByTestId(nombre))]),
+    ["barra", colores(screen.getByRole("progressbar").querySelector(".ig-progress-bar")!)],
+    ["casilla", colores(document.querySelector(".ig-checkbox-mark")!)],
+  ]) as Record<string, string>;
+
+const quietas = (antes: Record<string, string>, despues: Record<string, string>) =>
+  Object.keys(antes).filter((nombre) => antes[nombre] === despues[nombre]);
+
+afterEach(async () => {
+  delete document.documentElement.dataset["theme"];
+  document.querySelector("style[data-receta]")?.remove();
+  await cdp().send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value: "" }] });
+});
+
+it("la documentación tiene las cuatro recetas", () => {
+  expect(dosTonos).toContain("--ig-vitreus-lux");
+  expect(unColor).toContain("oklch(from");
+  expect(unPapel).toContain("--ig-brand");
+  expect(trozo).toContain("--ig-vitreus-lux");
+});
+
+it.each(["light", "dark"])("tema %s: con dos tonos, o con los que salen de uno, cambia todo lo que lleva la marca", (tema) => {
+  document.documentElement.dataset["theme"] = tema;
+  render(<Piezas />);
+  const antes = mira();
+  for (const receta of [dosTonos, unColor]) {
+    pon(receta);
+    expect(quietas(antes, mira())).toEqual(["hecho"]);
+    const [marca, encima, pagina] = ["--ig-brand", "--ig-text-on-brand", "--ig-bg-base"].map((t) => apilar([delSistema(`var(${t})`)]));
+    expect(contraste(marca!, encima!)).toBeGreaterThan(4.5);
+    expect(contraste(marca!, pagina!)).toBeGreaterThan(4.5);
+    document.querySelector("style[data-receta]")?.remove();
+  }
+});
+
+it.each(["light", "dark"])("tema %s: `--ig-brand` a solas cambia todo menos lo que usa los dos tonos", (tema) => {
+  document.documentElement.dataset["theme"] = tema;
+  render(<Piezas />);
+  const antes = mira();
+  pon(unPapel);
+  expect(quietas(antes, mira())).toEqual(["degradado", "hecho", "barra"]);
+});
+
+it("en un trozo con `data-theme`, solo cambia el trozo", () => {
+  document.documentElement.dataset["theme"] = "light";
+  const { rerender } = render(<Piezas />);
+  const antes = mira();
+  rerender(
+    <section data-theme="light" ref={(el) => el?.setAttribute("style", trozo)}>
+      <Piezas />
+    </section>,
+  );
+  expect(quietas(antes, mira())).toEqual(["hecho"]);
+  expect(delSistema("var(--ig-brand)")).toBe(delSistema("#053a40"));
+});
+
+it("con colores forzados, el botón sigue siendo del sistema", async () => {
+  await cdp().send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value: "active" }] });
+  pon(unPapel);
+  render(
+    <section ref={(el) => el?.setAttribute("style", "--ig-brand: #6d28d9; --ig-text-on-brand: white")}>
+      <Button>Enviar</Button>
+    </section>,
+  );
+  const { backgroundColor, color } = getComputedStyle(screen.getByRole("button"));
+  expect([backgroundColor, color]).toEqual([delSistema("LinkText"), delSistema("Canvas")]);
+});

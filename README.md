@@ -180,7 +180,7 @@ import "reactigoded/styles/state.css";      // todos: ~810 KB con gzip
 | HTML sin React, con estados (`hover:`, `peer-*:`…) | `design.css` + los `state/*.css` que uses |
 | Solo tokens, construyo encima                     | `tokens.css`                               |
 | Tokens + a11y baseline, mis componentes           | `tokens.css` + `base.css`                  |
-| Tema custom, mismas clases del DS                 | `design.css` + override `:root`            |
+| Tu marca, mismas clases del DS                    | `design.css` + [dos variables](#tu-marca)  |
 
 > El `<dialog>` de `<Dialog>` / `<AlertDialog>` y los componentes con flex/transition usan
 > `var(--ig-*)` definidos en `design.css`. **Si solo importas `state.css` o
@@ -206,6 +206,20 @@ import "reactigoded/styles/state.css";      // todos: ~810 KB con gzip
 > **Razón**: combinaciones bg/color heredadas rompían contraste cuando
 > un wrapper aplicaba sus propios colores.
 
+### Tu marca
+
+Son dos tonos, uno para cada tema. Van en una hoja tuya, detrás de `design.css`:
+
+```css
+:root {
+  --ig-vitreus-lux: #5b21b6; /* tema claro */
+  --ig-vitreus-nox: #c4b5fd; /* tema oscuro */
+}
+```
+
+Cómo sacarlos de un solo color, los demás colores, la letra y las esquinas:
+[Design Tokens](docs/DesignTokens.mdx#tu-marca).
+
 ### Globales aplicados por `base.css` (incluido en `design.css`)
 
 `design.css` **no estiliza** elementos HTML nativos como `h1`, `p`, `a`,
@@ -219,7 +233,7 @@ infraestructura del sistema (no como opinión visual sobre tu HTML):
 | `*, *::before, *::after { box-sizing: border-box }` | Necesario para que padding+border de los componentes calcule el tamaño correcto. |
 | `html { scroll-behavior, scrollbar-gutter, accent-color, caret-color }` | Suaviza scroll, reserva gutter de scrollbar, fija color de focus en checkboxes/radios nativos y caret de inputs. |
 | `::-webkit-scrollbar*` | Scrollbar tematizada (solo Chrome/Edge/Safari). |
-| `::selection`, `::-moz-selection` | Color de selección de texto coherente con la marca. |
+| `::selection`, `::-moz-selection` | El texto seleccionado, en `--ig-secondary` al 30 %. |
 | `@media (prefers-reduced-motion: reduce)` | Reduce animation/transition a `0.01ms` para usuarios con sensibilidad al movimiento. **Garantía a11y, no opcional.** |
 | `@media (forced-colors: active)` | Contorno de foco con el alto contraste de Windows. Los componentes llevan su propio bloque en `components.css`. |
 

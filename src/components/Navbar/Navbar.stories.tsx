@@ -82,14 +82,12 @@ export const Glass: Story = {
   args: { glass: true, position: "sticky" },
   render: (args) => (
     <div
-      // Fondo con tokens del DS (Vitreus + Axis sobre fundus). Antes usaba un
-      // gradiente Tailwind genérico (#4f46e5/#ec4899/#f59e0b) que no
-      // representaba la identidad igoded.
+      // Un fondo con color, para que se vea el cristal.
       style={{
         minHeight: "100vh",
         backgroundImage:
-          "radial-gradient(circle at 18% 14%, color-mix(in srgb, var(--ig-vitreus) 35%, transparent) 0%, transparent 36rem)," +
-          "radial-gradient(circle at 82% 18%, color-mix(in srgb, var(--ig-axis) 32%, transparent) 0%, transparent 38rem)," +
+          "radial-gradient(circle at 18% 14%, color-mix(in srgb, var(--ig-brand) 35%, transparent) 0%, transparent 36rem)," +
+          "radial-gradient(circle at 82% 18%, color-mix(in srgb, var(--ig-secondary) 32%, transparent) 0%, transparent 38rem)," +
           "linear-gradient(180deg, var(--ig-bg-base), var(--ig-bg-sunken))",
       }}
     >

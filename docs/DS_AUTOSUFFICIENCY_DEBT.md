@@ -411,7 +411,7 @@ con asunciones implícitas.
 **Riesgo sistemático detectado**: `<h1>`-`<h6>`, `<a>`, `<p>`,
 `<blockquote>` heredan `color` calibrado contra `bg-base`. Si el
 consumer envuelve elementos del reset en un wrapper con bg distinto
-(ej. `<section style="background: var(--ig-vitreus)">`) el contraste
+(ej. `<section style="background: var(--ig-brand)">`) el contraste
 puede degradar bajo WCAG sin que axe lo capture (no hay assertion
 de contraste sobre `bg` heredado).
 

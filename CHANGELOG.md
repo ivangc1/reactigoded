@@ -98,6 +98,15 @@ versionado [SemVer](https://semver.org/lang/es/).
   `last.css` y `only.css`; `nth-child.css` se divide en `odd.css` y `even.css`, y `other.css`, en
   `open.css` y los de `ig-group` e `ig-peer`. Salen las versiones con estado de las clases de
   componentes (`hover:ig-spinner-brand`) y las de `ig-ring-offset-*`, que no tenían clase.
+- **Cambiar el color de marca cambia todo lo que lo lleva.** Cambiar `--ig-brand` no hacía nada:
+  los componentes leían el color de la paleta. Ahora ellos, las clases sueltas y sus estados leen
+  los seis colores por su papel. Tu marca son dos tonos, uno para cada tema (`--ig-vitreus-lux` y
+  `--ig-vitreus-nox`); la receta está en el README y en Design Tokens, también para sacarlos de un
+  solo color o para cambiar un trozo de la página. Los tonos de la paleta y las esquinas
+  (`--ig-rounded*`) pasan a ser nombres estables.
+  Si no cambias nada, los componentes se ven igual. De las clases sueltas, `ig-gradient-{color}` va
+  del color a transparente (en el tema claro no se veía ningún degradado), `ig-text-gradient-{color}`
+  se lee en los dos temas y `ig-filter-{color}` tiñe del color que dice.
 
 ### Corregido
 
@@ -321,6 +330,12 @@ versionado [SemVer](https://semver.org/lang/es/).
   parte» y con esa prop dejaba de anunciarse como interruptor. Usa `<Checkbox indeterminate>`.
 - **`reactigoded/styles/all.css`**, que juntaba `design.css`, `reset.css` y todos los estados, más
   de 800 KB con gzip. Importa las hojas que uses.
+- **Los efectos con el nombre de la paleta**, que estaban repetidos. Usa el del papel:
+  `--ig-glow-brand` por `--ig-glow-vitreus`, y lo mismo con `--ig-glass-*`, `--ig-gradient-*`,
+  `--ig-filter-*` y las clases `ig-filter-*`. Salen también las transparencias
+  (`--ig-vitreus-alpha-20`), que son `color-mix(in srgb, var(--ig-brand) 20%, transparent)`, y
+  `--ig-gradient-vitreus-axis` y los otros dos de dos colores, que son clases
+  (`ig-gradient-brand-secondary`).
 
 ### Interno
 

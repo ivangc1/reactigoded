@@ -153,7 +153,27 @@ describe("color de `info`", () => {
     const partes =
       sinComentarios(tokensCss + componentsCss + utilitiesCss).match(/[^{};]*-info\b[^{};]*(?:\{(?:[^{}]|\{[^{}]*\})*\}|:[^;]*;)/g) ?? [];
     expect(partes.length).toBeGreaterThan(70);
-    expect(partes.filter((parte) => parte.includes("axis"))).toEqual([]);
+    expect(partes.filter((parte) => /var\(--ig-(text-on-)?(axis|secondary)\b/.test(parte))).toEqual([]);
+  });
+});
+
+describe("los colores se leen por su papel", () => {
+  // Una regla con `var(--ig-vitreus)` no se entera de que alguien cambia `--ig-brand`.
+  const deLaPaleta = /var\(--ig-(?:text-on-)?(?:vitreus|axis|laurus|rutilus|malum|kobalium)\)/;
+
+  it("ninguna regla lee el color de la paleta", () => {
+    const reglas = sinComentarios(baseCss + componentsCss + utilitiesCss + resetCss).split(/[;{}]/);
+    expect(reglas.filter((d) => deLaPaleta.test(d))).toEqual([]);
+  });
+
+  it("de los tokens, solo los papeles y el degradado de la firma", () => {
+    const nombres = [...sinComentarios(tokensCss).matchAll(/(--ig-[\w-]+):([^;]+);/g)]
+      .filter(([, , valor = ""]) => deLaPaleta.test(valor))
+      .map(([, nombre]) => nombre);
+    const papeles = ["brand", "secondary", "success", "warning", "danger", "info"];
+    expect(nombres.sort()).toEqual(
+      [...papeles.flatMap((p) => [`--ig-${p}`, `--ig-text-on-${p}`]), "--ig-gradient-igoded"].sort(),
+    );
   });
 });
 
@@ -191,7 +211,7 @@ describe("igoded-tokens.css — solo variables, sin selectores globales", () => 
         })),
     );
     const conTema = new Set(declaraciones.filter((d) => d.conTema).map((d) => d.token));
-    expect(conTema.size).toBeGreaterThan(200);
+    expect(conTema.size).toBeGreaterThan(150);
     const sueltos = declaraciones.filter(
       ({ token, valor }) =>
         !conTema.has(token) && [...valor.matchAll(/var\((--[\w-]+)/g)].some(([, usa = ""]) => conTema.has(usa)),

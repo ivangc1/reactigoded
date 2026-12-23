@@ -239,9 +239,9 @@ export const WithCustomContainer: Story = {
             style={{
               padding: "2rem",
               borderRadius: 8,
-              border: "1px solid var(--ig-fundus, #ccc)",
-              background: "var(--ig-fundus, #fff)",
-              color: "var(--ig-cinis-7, #111)",
+              border: "1px solid var(--ig-border-default)",
+              background: "var(--ig-bg-elevated)",
+              color: "var(--ig-text-body)",
             }}
           >
             <p>

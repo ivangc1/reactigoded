@@ -186,48 +186,48 @@ CÓMO USAR:
 
 /* Brand (vitreus) - Principal */
 .ig-btn-brand {
-  background-color: var(--ig-vitreus);
-  color: var(--ig-text-on-vitreus);
+  background-color: var(--ig-brand);
+  color: var(--ig-text-on-brand);
 }
 .ig-btn-brand:hover { filter: brightness(1.1); }
 .ig-btn-brand:active { filter: brightness(0.95); }
 
 /* Secondary (axis) - Secundario */
 .ig-btn-secondary {
-  background-color: var(--ig-axis);
-  color: var(--ig-text-on-axis);
+  background-color: var(--ig-secondary);
+  color: var(--ig-text-on-secondary);
 }
 .ig-btn-secondary:hover { filter: brightness(1.1); }
 .ig-btn-secondary:active { filter: brightness(0.95); }
 
 /* Success (laurus) - Confirmar */
 .ig-btn-success {
-  background-color: var(--ig-laurus);
-  color: var(--ig-text-on-laurus);
+  background-color: var(--ig-success);
+  color: var(--ig-text-on-success);
 }
 .ig-btn-success:hover { filter: brightness(1.1); }
 .ig-btn-success:active { filter: brightness(0.95); }
 
 /* Warning (rutilus) - Precaución */
 .ig-btn-warning {
-  background-color: var(--ig-rutilus);
-  color: var(--ig-text-on-rutilus);
+  background-color: var(--ig-warning);
+  color: var(--ig-text-on-warning);
 }
 .ig-btn-warning:hover { filter: brightness(1.1); }
 .ig-btn-warning:active { filter: brightness(0.95); }
 
 /* Danger (malum) - Eliminar */
 .ig-btn-danger {
-  background-color: var(--ig-malum);
-  color: var(--ig-text-on-malum);
+  background-color: var(--ig-danger);
+  color: var(--ig-text-on-danger);
 }
 .ig-btn-danger:hover { filter: brightness(1.1); }
 .ig-btn-danger:active { filter: brightness(0.95); }
 
 /* Info (kobalium) - Información */
 .ig-btn-info {
-  background-color: var(--ig-kobalium);
-  color: var(--ig-text-on-kobalium);
+  background-color: var(--ig-info);
+  color: var(--ig-text-on-info);
 }
 .ig-btn-info:hover { filter: brightness(1.1); }
 .ig-btn-info:active { filter: brightness(0.95); }
@@ -250,61 +250,61 @@ CÓMO USAR:
 /* Outline con colores */
 .ig-btn-outline-brand {
   background-color: transparent;
-  border-color: var(--ig-vitreus);
-  color: var(--ig-vitreus);
+  border-color: var(--ig-brand);
+  color: var(--ig-brand);
 }
 .ig-btn-outline-brand:hover {
-  background-color: var(--ig-vitreus);
+  background-color: var(--ig-brand);
   color: var(--ig-text-on-brand);
 }
 
 .ig-btn-outline-secondary {
   background-color: transparent;
-  border-color: var(--ig-axis);
-  color: var(--ig-axis);
+  border-color: var(--ig-secondary);
+  color: var(--ig-secondary);
 }
 .ig-btn-outline-secondary:hover {
-  background-color: var(--ig-axis);
+  background-color: var(--ig-secondary);
   color: var(--ig-text-on-secondary);
 }
 
 .ig-btn-outline-success {
   background-color: transparent;
-  border-color: var(--ig-laurus);
-  color: var(--ig-laurus);
+  border-color: var(--ig-success);
+  color: var(--ig-success);
 }
 .ig-btn-outline-success:hover {
-  background-color: var(--ig-laurus);
+  background-color: var(--ig-success);
   color: var(--ig-text-on-success);
 }
 
 .ig-btn-outline-warning {
   background-color: transparent;
-  border-color: var(--ig-rutilus);
-  color: var(--ig-rutilus);
+  border-color: var(--ig-warning);
+  color: var(--ig-warning);
 }
 .ig-btn-outline-warning:hover {
-  background-color: var(--ig-rutilus);
+  background-color: var(--ig-warning);
   color: var(--ig-text-on-warning);
 }
 
 .ig-btn-outline-danger {
   background-color: transparent;
-  border-color: var(--ig-malum);
-  color: var(--ig-malum);
+  border-color: var(--ig-danger);
+  color: var(--ig-danger);
 }
 .ig-btn-outline-danger:hover {
-  background-color: var(--ig-malum);
+  background-color: var(--ig-danger);
   color: var(--ig-text-on-danger);
 }
 
 .ig-btn-outline-info {
   background-color: transparent;
-  border-color: var(--ig-kobalium);
-  color: var(--ig-kobalium);
+  border-color: var(--ig-info);
+  color: var(--ig-info);
 }
 .ig-btn-outline-info:hover {
-  background-color: var(--ig-kobalium);
+  background-color: var(--ig-info);
   color: var(--ig-text-on-info);
 }
 
@@ -323,56 +323,56 @@ CÓMO USAR:
 /* Ghost con colores */
 .ig-btn-ghost-brand {
   background-color: transparent;
-  color: var(--ig-vitreus);
+  color: var(--ig-brand);
 }
 .ig-btn-ghost-brand:hover {
-  background-color: color-mix(in srgb, var(--ig-vitreus) 10%, transparent);
+  background-color: color-mix(in srgb, var(--ig-brand) 10%, transparent);
 }
 
 .ig-btn-ghost-secondary {
   background-color: transparent;
-  color: var(--ig-axis);
+  color: var(--ig-secondary);
 }
 .ig-btn-ghost-secondary:hover {
-  background-color: color-mix(in srgb, var(--ig-axis) 10%, transparent);
+  background-color: color-mix(in srgb, var(--ig-secondary) 10%, transparent);
 }
 
 .ig-btn-ghost-success {
   background-color: transparent;
-  color: var(--ig-laurus);
+  color: var(--ig-success);
 }
 .ig-btn-ghost-success:hover {
-  background-color: color-mix(in srgb, var(--ig-laurus) 10%, transparent);
+  background-color: color-mix(in srgb, var(--ig-success) 10%, transparent);
 }
 
 .ig-btn-ghost-warning {
   background-color: transparent;
-  color: var(--ig-rutilus);
+  color: var(--ig-warning);
 }
 .ig-btn-ghost-warning:hover {
-  background-color: color-mix(in srgb, var(--ig-rutilus) 10%, transparent);
+  background-color: color-mix(in srgb, var(--ig-warning) 10%, transparent);
 }
 
 .ig-btn-ghost-danger {
   background-color: transparent;
-  color: var(--ig-malum);
+  color: var(--ig-danger);
 }
 .ig-btn-ghost-danger:hover {
-  background-color: color-mix(in srgb, var(--ig-malum) 10%, transparent);
+  background-color: color-mix(in srgb, var(--ig-danger) 10%, transparent);
 }
 
 .ig-btn-ghost-info {
   background-color: transparent;
-  color: var(--ig-kobalium);
+  color: var(--ig-info);
 }
 .ig-btn-ghost-info:hover {
-  background-color: color-mix(in srgb, var(--ig-kobalium) 10%, transparent);
+  background-color: color-mix(in srgb, var(--ig-info) 10%, transparent);
 }
 
 /* Link - Parece enlace */
 .ig-btn-link {
   background-color: transparent;
-  color: var(--ig-axis);
+  color: var(--ig-secondary);
   padding: 0;
   height: auto;
 }
@@ -533,7 +533,7 @@ CÓMO USAR:
   border-color: var(--ig-input-border-invalid);
   box-shadow:
     0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
-    0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-malum);
+    0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-danger);
 }
 
 .ig-input-valid,
@@ -546,7 +546,7 @@ CÓMO USAR:
   border-color: var(--ig-input-border-valid);
   box-shadow:
     0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
-    0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-laurus);
+    0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-success);
 }
 
 /*
@@ -650,7 +650,7 @@ SOPORTE: Chrome 123+, Edge 123+, Firefox 152+, Safari 26.2+
   border-color: var(--ig-input-border-invalid);
   box-shadow:
     0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
-    0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-malum);
+    0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-danger);
 }
 
 .ig-textarea.ig-input-valid,
@@ -665,7 +665,7 @@ SOPORTE: Chrome 123+, Edge 123+, Firefox 152+, Safari 26.2+
   border-color: var(--ig-input-border-valid);
   box-shadow:
     0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
-    0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-laurus);
+    0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-success);
 }
 
 /* NativeSelect */
@@ -739,12 +739,12 @@ SOPORTE: Chrome 123+, Edge 123+, Firefox 152+, Safari 26.2+
    Firefox 121+, Safari 15.4+). */
 .ig-label-required:not(:has(.ig-label-required-mark))::after {
   content: ' *';
-  color: var(--ig-malum);
+  color: var(--ig-danger);
 }
 
 .ig-label-required-mark {
   margin-left: var(--ig-space-1);
-  color: var(--ig-malum);
+  color: var(--ig-danger);
 }
 
 /* Helper text */
@@ -758,7 +758,7 @@ SOPORTE: Chrome 123+, Edge 123+, Firefox 152+, Safari 26.2+
 .ig-error {
   margin-top: var(--ig-space-1);
   font-size: var(--ig-text-xs);
-  color: var(--ig-malum);
+  color: var(--ig-danger);
 }
 
 /* Input Group */
@@ -886,8 +886,8 @@ CÓMO FUNCIONA:
 }
 
 .ig-checkbox input[type="checkbox"]:checked + .ig-checkbox-mark {
-  background-color: var(--ig-axis);
-  border-color: var(--ig-axis);
+  background-color: var(--ig-secondary);
+  border-color: var(--ig-secondary);
 }
 
 .ig-checkbox input[type="checkbox"]:checked + .ig-checkbox-mark::after {
@@ -917,36 +917,36 @@ CÓMO FUNCIONA:
 
 /* Checkbox - Variantes de color */
 .ig-checkbox-brand input[type="checkbox"]:checked + .ig-checkbox-mark {
-  background-color: var(--ig-vitreus);
-  border-color: var(--ig-vitreus);
+  background-color: var(--ig-brand);
+  border-color: var(--ig-brand);
 }
 .ig-checkbox-secondary input[type="checkbox"]:checked + .ig-checkbox-mark {
-  background-color: var(--ig-axis);
-  border-color: var(--ig-axis);
+  background-color: var(--ig-secondary);
+  border-color: var(--ig-secondary);
 }
 .ig-checkbox-success input[type="checkbox"]:checked + .ig-checkbox-mark {
-  background-color: var(--ig-laurus);
-  border-color: var(--ig-laurus);
+  background-color: var(--ig-success);
+  border-color: var(--ig-success);
 }
 .ig-checkbox-warning input[type="checkbox"]:checked + .ig-checkbox-mark {
-  background-color: var(--ig-rutilus);
-  border-color: var(--ig-rutilus);
+  background-color: var(--ig-warning);
+  border-color: var(--ig-warning);
 }
 .ig-checkbox-danger input[type="checkbox"]:checked + .ig-checkbox-mark {
-  background-color: var(--ig-malum);
-  border-color: var(--ig-malum);
+  background-color: var(--ig-danger);
+  border-color: var(--ig-danger);
 }
 .ig-checkbox-info input[type="checkbox"]:checked + .ig-checkbox-mark {
-  background-color: var(--ig-kobalium);
-  border-color: var(--ig-kobalium);
+  background-color: var(--ig-info);
+  border-color: var(--ig-info);
 }
 
 /* Checkbox — estado :indeterminate (tri-state).
    Fondo lleno con color de variante (igual que :checked) pero glyph
    distinto: línea horizontal centrada en vez de tick rotado. */
 .ig-checkbox input[type="checkbox"]:indeterminate + .ig-checkbox-mark {
-  background-color: var(--ig-axis);
-  border-color: var(--ig-axis);
+  background-color: var(--ig-secondary);
+  border-color: var(--ig-secondary);
 }
 
 .ig-checkbox input[type="checkbox"]:indeterminate + .ig-checkbox-mark::after {
@@ -962,28 +962,28 @@ CÓMO FUNCIONA:
 }
 
 .ig-checkbox-brand input[type="checkbox"]:indeterminate + .ig-checkbox-mark {
-  background-color: var(--ig-vitreus);
-  border-color: var(--ig-vitreus);
+  background-color: var(--ig-brand);
+  border-color: var(--ig-brand);
 }
 .ig-checkbox-secondary input[type="checkbox"]:indeterminate + .ig-checkbox-mark {
-  background-color: var(--ig-axis);
-  border-color: var(--ig-axis);
+  background-color: var(--ig-secondary);
+  border-color: var(--ig-secondary);
 }
 .ig-checkbox-success input[type="checkbox"]:indeterminate + .ig-checkbox-mark {
-  background-color: var(--ig-laurus);
-  border-color: var(--ig-laurus);
+  background-color: var(--ig-success);
+  border-color: var(--ig-success);
 }
 .ig-checkbox-warning input[type="checkbox"]:indeterminate + .ig-checkbox-mark {
-  background-color: var(--ig-rutilus);
-  border-color: var(--ig-rutilus);
+  background-color: var(--ig-warning);
+  border-color: var(--ig-warning);
 }
 .ig-checkbox-danger input[type="checkbox"]:indeterminate + .ig-checkbox-mark {
-  background-color: var(--ig-malum);
-  border-color: var(--ig-malum);
+  background-color: var(--ig-danger);
+  border-color: var(--ig-danger);
 }
 .ig-checkbox-info input[type="checkbox"]:indeterminate + .ig-checkbox-mark {
-  background-color: var(--ig-kobalium);
-  border-color: var(--ig-kobalium);
+  background-color: var(--ig-info);
+  border-color: var(--ig-info);
 }
 
 /* Radio */
@@ -1027,8 +1027,8 @@ CÓMO FUNCIONA:
 }
 
 .ig-radio input[type="radio"]:checked + .ig-radio-mark {
-  background-color: var(--ig-axis);
-  border-color: var(--ig-axis);
+  background-color: var(--ig-secondary);
+  border-color: var(--ig-secondary);
 }
 
 .ig-radio input[type="radio"]:checked + .ig-radio-mark::after {
@@ -1057,28 +1057,28 @@ CÓMO FUNCIONA:
 
 /* Radio - Variantes de color */
 .ig-radio-brand input[type="radio"]:checked + .ig-radio-mark {
-  background-color: var(--ig-vitreus);
-  border-color: var(--ig-vitreus);
+  background-color: var(--ig-brand);
+  border-color: var(--ig-brand);
 }
 .ig-radio-secondary input[type="radio"]:checked + .ig-radio-mark {
-  background-color: var(--ig-axis);
-  border-color: var(--ig-axis);
+  background-color: var(--ig-secondary);
+  border-color: var(--ig-secondary);
 }
 .ig-radio-success input[type="radio"]:checked + .ig-radio-mark {
-  background-color: var(--ig-laurus);
-  border-color: var(--ig-laurus);
+  background-color: var(--ig-success);
+  border-color: var(--ig-success);
 }
 .ig-radio-warning input[type="radio"]:checked + .ig-radio-mark {
-  background-color: var(--ig-rutilus);
-  border-color: var(--ig-rutilus);
+  background-color: var(--ig-warning);
+  border-color: var(--ig-warning);
 }
 .ig-radio-danger input[type="radio"]:checked + .ig-radio-mark {
-  background-color: var(--ig-malum);
-  border-color: var(--ig-malum);
+  background-color: var(--ig-danger);
+  border-color: var(--ig-danger);
 }
 .ig-radio-info input[type="radio"]:checked + .ig-radio-mark {
-  background-color: var(--ig-kobalium);
-  border-color: var(--ig-kobalium);
+  background-color: var(--ig-info);
+  border-color: var(--ig-info);
 }
 
 
@@ -1193,22 +1193,22 @@ CÓMO FUNCIONA:
 
 /* Variantes de color */
 .ig-switch-brand input[type="checkbox"]:checked + .ig-switch-track {
-  background-color: var(--ig-vitreus);
+  background-color: var(--ig-brand);
 }
 .ig-switch-secondary input[type="checkbox"]:checked + .ig-switch-track {
-  background-color: var(--ig-axis);
+  background-color: var(--ig-secondary);
 }
 .ig-switch-success input[type="checkbox"]:checked + .ig-switch-track {
-  background-color: var(--ig-laurus);
+  background-color: var(--ig-success);
 }
 .ig-switch-warning input[type="checkbox"]:checked + .ig-switch-track {
-  background-color: var(--ig-rutilus);
+  background-color: var(--ig-warning);
 }
 .ig-switch-danger input[type="checkbox"]:checked + .ig-switch-track {
-  background-color: var(--ig-malum);
+  background-color: var(--ig-danger);
 }
 .ig-switch-info input[type="checkbox"]:checked + .ig-switch-track {
-  background-color: var(--ig-kobalium);
+  background-color: var(--ig-info);
 }
 
 
@@ -1274,48 +1274,48 @@ button:is(button):where(.ig-card) {
 
 /* Variantes de color (borde izquierdo acentuado) */
 .ig-card-brand {
-  border-left: 4px solid var(--ig-vitreus);
+  border-left: 4px solid var(--ig-brand);
 }
 .ig-card-secondary {
-  border-left: 4px solid var(--ig-axis);
+  border-left: 4px solid var(--ig-secondary);
 }
 .ig-card-success {
-  border-left: 4px solid var(--ig-laurus);
+  border-left: 4px solid var(--ig-success);
 }
 .ig-card-warning {
-  border-left: 4px solid var(--ig-rutilus);
+  border-left: 4px solid var(--ig-warning);
 }
 .ig-card-danger {
-  border-left: 4px solid var(--ig-malum);
+  border-left: 4px solid var(--ig-danger);
 }
 .ig-card-info {
-  border-left: 4px solid var(--ig-kobalium);
+  border-left: 4px solid var(--ig-info);
 }
 
 /* Variantes de color con fondo tintado */
 .ig-card-brand-filled {
-  background-color: color-mix(in srgb, var(--ig-vitreus) 10%, var(--ig-card-bg));
-  border-color: var(--ig-vitreus);
+  background-color: color-mix(in srgb, var(--ig-brand) 10%, var(--ig-card-bg));
+  border-color: var(--ig-brand);
 }
 .ig-card-secondary-filled {
-  background-color: color-mix(in srgb, var(--ig-axis) 10%, var(--ig-card-bg));
-  border-color: var(--ig-axis);
+  background-color: color-mix(in srgb, var(--ig-secondary) 10%, var(--ig-card-bg));
+  border-color: var(--ig-secondary);
 }
 .ig-card-success-filled {
-  background-color: color-mix(in srgb, var(--ig-laurus) 10%, var(--ig-card-bg));
-  border-color: var(--ig-laurus);
+  background-color: color-mix(in srgb, var(--ig-success) 10%, var(--ig-card-bg));
+  border-color: var(--ig-success);
 }
 .ig-card-warning-filled {
-  background-color: color-mix(in srgb, var(--ig-rutilus) 10%, var(--ig-card-bg));
-  border-color: var(--ig-rutilus);
+  background-color: color-mix(in srgb, var(--ig-warning) 10%, var(--ig-card-bg));
+  border-color: var(--ig-warning);
 }
 .ig-card-danger-filled {
-  background-color: color-mix(in srgb, var(--ig-malum) 10%, var(--ig-card-bg));
-  border-color: var(--ig-malum);
+  background-color: color-mix(in srgb, var(--ig-danger) 10%, var(--ig-card-bg));
+  border-color: var(--ig-danger);
 }
 .ig-card-info-filled {
-  background-color: color-mix(in srgb, var(--ig-kobalium) 10%, var(--ig-card-bg));
-  border-color: var(--ig-kobalium);
+  background-color: color-mix(in srgb, var(--ig-info) 10%, var(--ig-card-bg));
+  border-color: var(--ig-info);
 }
 
 /* Sobre un fondo tintado, las líneas de dentro suben un escalón. */
@@ -1502,14 +1502,14 @@ PARTES:
 
 /* Variantes adicionales (brand, secondary, neutral) */
 .ig-alert-brand {
-  background-color: color-mix(in srgb, var(--ig-vitreus) 10%, transparent);
-  border-left-color: var(--ig-vitreus);
+  background-color: color-mix(in srgb, var(--ig-brand) 10%, transparent);
+  border-left-color: var(--ig-brand);
   color: var(--ig-text-body);
 }
 
 .ig-alert-secondary {
-  background-color: color-mix(in srgb, var(--ig-axis) 10%, transparent);
-  border-left-color: var(--ig-axis);
+  background-color: color-mix(in srgb, var(--ig-secondary) 10%, transparent);
+  border-left-color: var(--ig-secondary);
   color: var(--ig-text-body);
 }
 
@@ -1565,32 +1565,32 @@ MODIFICADORES:
 }
 
 .ig-badge-brand {
-  background-color: var(--ig-vitreus);
+  background-color: var(--ig-brand);
   color: var(--ig-text-on-brand);
 }
 
 .ig-badge-secondary {
-  background-color: var(--ig-axis);
+  background-color: var(--ig-secondary);
   color: var(--ig-text-on-secondary);
 }
 
 .ig-badge-success {
-  background-color: var(--ig-laurus);
+  background-color: var(--ig-success);
   color: var(--ig-text-on-success);
 }
 
 .ig-badge-warning {
-  background-color: var(--ig-rutilus);
+  background-color: var(--ig-warning);
   color: var(--ig-text-on-warning);
 }
 
 .ig-badge-danger {
-  background-color: var(--ig-malum);
+  background-color: var(--ig-danger);
   color: var(--ig-text-on-danger);
 }
 
 .ig-badge-info {
-  background-color: var(--ig-kobalium);
+  background-color: var(--ig-info);
   color: var(--ig-text-on-info);
 }
 
@@ -1602,38 +1602,38 @@ MODIFICADORES:
 
 .ig-badge-outline-brand {
   background-color: transparent;
-  border: 1px solid var(--ig-vitreus);
-  color: var(--ig-vitreus);
+  border: 1px solid var(--ig-brand);
+  color: var(--ig-brand);
 }
 
 .ig-badge-outline-secondary {
   background-color: transparent;
-  border: 1px solid var(--ig-axis);
-  color: var(--ig-axis);
+  border: 1px solid var(--ig-secondary);
+  color: var(--ig-secondary);
 }
 
 .ig-badge-outline-success {
   background-color: transparent;
-  border: 1px solid var(--ig-laurus);
-  color: var(--ig-laurus);
+  border: 1px solid var(--ig-success);
+  color: var(--ig-success);
 }
 
 .ig-badge-outline-warning {
   background-color: transparent;
-  border: 1px solid var(--ig-rutilus);
-  color: var(--ig-rutilus);
+  border: 1px solid var(--ig-warning);
+  color: var(--ig-warning);
 }
 
 .ig-badge-outline-danger {
   background-color: transparent;
-  border: 1px solid var(--ig-malum);
-  color: var(--ig-malum);
+  border: 1px solid var(--ig-danger);
+  color: var(--ig-danger);
 }
 
 .ig-badge-outline-info {
   background-color: transparent;
-  border: 1px solid var(--ig-kobalium);
-  color: var(--ig-kobalium);
+  border: 1px solid var(--ig-info);
+  color: var(--ig-info);
 }
 
 .ig-badge-pill {
@@ -1933,10 +1933,10 @@ ESTADOS:
   border: 2px solid var(--ig-bg-surface);
 }
 
-.ig-avatar-status-online { background-color: var(--ig-laurus); }
+.ig-avatar-status-online { background-color: var(--ig-success); }
 .ig-avatar-status-offline { background-color: var(--ig-neutral-500); }
-.ig-avatar-status-busy { background-color: var(--ig-malum); }
-.ig-avatar-status-away { background-color: var(--ig-rutilus); }
+.ig-avatar-status-busy { background-color: var(--ig-danger); }
+.ig-avatar-status-away { background-color: var(--ig-warning); }
 
 /* Avatar Group */
 .ig-avatar-group {
@@ -2002,12 +2002,12 @@ TAMAÑOS:
 }
 
 /* Variantes de color */
-.ig-spinner-brand { border-top-color: var(--ig-vitreus); }
-.ig-spinner-secondary { border-top-color: var(--ig-axis); }
-.ig-spinner-success { border-top-color: var(--ig-laurus); }
-.ig-spinner-warning { border-top-color: var(--ig-rutilus); }
-.ig-spinner-danger { border-top-color: var(--ig-malum); }
-.ig-spinner-info { border-top-color: var(--ig-kobalium); }
+.ig-spinner-brand { border-top-color: var(--ig-brand); }
+.ig-spinner-secondary { border-top-color: var(--ig-secondary); }
+.ig-spinner-success { border-top-color: var(--ig-success); }
+.ig-spinner-warning { border-top-color: var(--ig-warning); }
+.ig-spinner-danger { border-top-color: var(--ig-danger); }
+.ig-spinner-info { border-top-color: var(--ig-info); }
 
 /* Tamaños */
 .ig-spinner-xs { width: 0.75rem; height: 0.75rem; border-width: 1.5px; }
@@ -2075,13 +2075,10 @@ MODIFICADORES:
   transition: width var(--ig-duration-300) ease;
 }
 
-/* Progress bar variants: SIEMPRE usan los `-nox` (brillantes/saturados),
-   independiente del tema. Razón: el bar es un bloque de color sólido sin
-   texto encima — su único trabajo visual es distinguir hue. Los `-lux`
-   (oscuros) en light mode tienen luminosidad y chroma demasiado bajos
-   para distinguirse en una franja de 8-12 px (todos parecen "oscuro").
-   Por eso la pista (`var(--ig-progress-track)`) es oscura en los dos temas:
-   sobre una clara, estos colores se quedan en 1,1:1. */
+/* Con variante, el tono vivo de la paleta (`-nox`) en los dos temas: en una franja de 8 px,
+   los oscuros del tema claro parecen todos iguales. Por eso la pista es oscura también en el
+   claro: sobre una clara, estos colores se quedan en 1,1:1. Son la única pieza que lee la
+   paleta: para que siga a tu marca, cambia `--ig-vitreus-nox` y no solo `--ig-brand`. */
 .ig-progress-brand .ig-progress-bar { background-color: var(--ig-vitreus-nox); }
 .ig-progress-secondary .ig-progress-bar { background-color: var(--ig-axis-nox); }
 .ig-progress-success .ig-progress-bar { background-color: var(--ig-laurus-nox); }
@@ -2280,12 +2277,12 @@ transform-origin por dirección, se usan estas clases.
 
 /* Variantes de color. El texto cambia con el fondo: el de la burbuja neutra no
    se lee sobre estos en el tema oscuro. */
-.ig-tooltip-brand     { background-color: var(--ig-vitreus); color: var(--ig-text-on-vitreus); }
-.ig-tooltip-secondary { background-color: var(--ig-axis); color: var(--ig-text-on-axis); }
-.ig-tooltip-success   { background-color: var(--ig-laurus); color: var(--ig-text-on-laurus); }
-.ig-tooltip-warning   { background-color: var(--ig-rutilus); color: var(--ig-text-on-rutilus); }
-.ig-tooltip-danger    { background-color: var(--ig-malum); color: var(--ig-text-on-malum); }
-.ig-tooltip-info      { background-color: var(--ig-kobalium); color: var(--ig-text-on-kobalium); }
+.ig-tooltip-brand     { background-color: var(--ig-brand); color: var(--ig-text-on-brand); }
+.ig-tooltip-secondary { background-color: var(--ig-secondary); color: var(--ig-text-on-secondary); }
+.ig-tooltip-success   { background-color: var(--ig-success); color: var(--ig-text-on-success); }
+.ig-tooltip-warning   { background-color: var(--ig-warning); color: var(--ig-text-on-warning); }
+.ig-tooltip-danger    { background-color: var(--ig-danger); color: var(--ig-text-on-danger); }
+.ig-tooltip-info      { background-color: var(--ig-info); color: var(--ig-text-on-info); }
 
 /* Las clases .ig-tooltip-place-* quedan vacías en CSS (Floating UI
    maneja la posición vía style inline). Se mantienen como hook
@@ -2384,33 +2381,33 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
 /* Variantes de color */
 .ig-tabs-brand .ig-tabs-trigger-active,
 .ig-tabs-brand .ig-tabs-trigger.active {
-  color: var(--ig-vitreus);
-  border-bottom-color: var(--ig-vitreus);
+  color: var(--ig-brand);
+  border-bottom-color: var(--ig-brand);
 }
 .ig-tabs-secondary .ig-tabs-trigger-active,
 .ig-tabs-secondary .ig-tabs-trigger.active {
-  color: var(--ig-axis);
-  border-bottom-color: var(--ig-axis);
+  color: var(--ig-secondary);
+  border-bottom-color: var(--ig-secondary);
 }
 .ig-tabs-success .ig-tabs-trigger-active,
 .ig-tabs-success .ig-tabs-trigger.active {
-  color: var(--ig-laurus);
-  border-bottom-color: var(--ig-laurus);
+  color: var(--ig-success);
+  border-bottom-color: var(--ig-success);
 }
 .ig-tabs-warning .ig-tabs-trigger-active,
 .ig-tabs-warning .ig-tabs-trigger.active {
-  color: var(--ig-rutilus);
-  border-bottom-color: var(--ig-rutilus);
+  color: var(--ig-warning);
+  border-bottom-color: var(--ig-warning);
 }
 .ig-tabs-danger .ig-tabs-trigger-active,
 .ig-tabs-danger .ig-tabs-trigger.active {
-  color: var(--ig-malum);
-  border-bottom-color: var(--ig-malum);
+  color: var(--ig-danger);
+  border-bottom-color: var(--ig-danger);
 }
 .ig-tabs-info .ig-tabs-trigger-active,
 .ig-tabs-info .ig-tabs-trigger.active {
-  color: var(--ig-kobalium);
-  border-bottom-color: var(--ig-kobalium);
+  color: var(--ig-info);
+  border-bottom-color: var(--ig-info);
 }
 
 /* PR 4 RC1: wrapper TabsContent eliminado (era estructural sin lógica).
@@ -2452,32 +2449,32 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
 /* Pills con color */
 .ig-tabs-pills.ig-tabs-brand .ig-tabs-trigger-active,
 .ig-tabs-pills.ig-tabs-brand .ig-tabs-trigger.active {
-  background-color: var(--ig-vitreus);
+  background-color: var(--ig-brand);
   color: var(--ig-text-on-brand);
 }
 .ig-tabs-pills.ig-tabs-secondary .ig-tabs-trigger-active,
 .ig-tabs-pills.ig-tabs-secondary .ig-tabs-trigger.active {
-  background-color: var(--ig-axis);
+  background-color: var(--ig-secondary);
   color: var(--ig-text-on-secondary);
 }
 .ig-tabs-pills.ig-tabs-success .ig-tabs-trigger-active,
 .ig-tabs-pills.ig-tabs-success .ig-tabs-trigger.active {
-  background-color: var(--ig-laurus);
+  background-color: var(--ig-success);
   color: var(--ig-text-on-success);
 }
 .ig-tabs-pills.ig-tabs-warning .ig-tabs-trigger-active,
 .ig-tabs-pills.ig-tabs-warning .ig-tabs-trigger.active {
-  background-color: var(--ig-rutilus);
+  background-color: var(--ig-warning);
   color: var(--ig-text-on-warning);
 }
 .ig-tabs-pills.ig-tabs-danger .ig-tabs-trigger-active,
 .ig-tabs-pills.ig-tabs-danger .ig-tabs-trigger.active {
-  background-color: var(--ig-malum);
+  background-color: var(--ig-danger);
   color: var(--ig-text-on-danger);
 }
 .ig-tabs-pills.ig-tabs-info .ig-tabs-trigger-active,
 .ig-tabs-pills.ig-tabs-info .ig-tabs-trigger.active {
-  background-color: var(--ig-kobalium);
+  background-color: var(--ig-info);
   color: var(--ig-text-on-info);
 }
 
@@ -2510,33 +2507,33 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
 /* Vertical con color */
 .ig-tabs-vertical.ig-tabs-brand .ig-tabs-trigger-active,
 .ig-tabs-vertical.ig-tabs-brand .ig-tabs-trigger.active {
-  color: var(--ig-vitreus);
-  border-right-color: var(--ig-vitreus);
+  color: var(--ig-brand);
+  border-right-color: var(--ig-brand);
 }
 .ig-tabs-vertical.ig-tabs-secondary .ig-tabs-trigger-active,
 .ig-tabs-vertical.ig-tabs-secondary .ig-tabs-trigger.active {
-  color: var(--ig-axis);
-  border-right-color: var(--ig-axis);
+  color: var(--ig-secondary);
+  border-right-color: var(--ig-secondary);
 }
 .ig-tabs-vertical.ig-tabs-success .ig-tabs-trigger-active,
 .ig-tabs-vertical.ig-tabs-success .ig-tabs-trigger.active {
-  color: var(--ig-laurus);
-  border-right-color: var(--ig-laurus);
+  color: var(--ig-success);
+  border-right-color: var(--ig-success);
 }
 .ig-tabs-vertical.ig-tabs-warning .ig-tabs-trigger-active,
 .ig-tabs-vertical.ig-tabs-warning .ig-tabs-trigger.active {
-  color: var(--ig-rutilus);
-  border-right-color: var(--ig-rutilus);
+  color: var(--ig-warning);
+  border-right-color: var(--ig-warning);
 }
 .ig-tabs-vertical.ig-tabs-danger .ig-tabs-trigger-active,
 .ig-tabs-vertical.ig-tabs-danger .ig-tabs-trigger.active {
-  color: var(--ig-malum);
-  border-right-color: var(--ig-malum);
+  color: var(--ig-danger);
+  border-right-color: var(--ig-danger);
 }
 .ig-tabs-vertical.ig-tabs-info .ig-tabs-trigger-active,
 .ig-tabs-vertical.ig-tabs-info .ig-tabs-trigger.active {
-  color: var(--ig-kobalium);
-  border-right-color: var(--ig-kobalium);
+  color: var(--ig-info);
+  border-right-color: var(--ig-info);
 }
 
 .ig-tabs-vertical .ig-tabs-content {
@@ -2783,17 +2780,17 @@ CUÁNDO USAR:
 /* Estado activo (item seleccionado) */
 .ig-menu-item-active,
 .ig-menu-item.active {
-  background-color: color-mix(in srgb, var(--ig-axis) 15%, transparent);
-  color: var(--ig-axis);
+  background-color: color-mix(in srgb, var(--ig-secondary) 15%, transparent);
+  color: var(--ig-secondary);
 }
 
 .ig-menu-item-danger {
-  color: var(--ig-malum);
+  color: var(--ig-danger);
 }
 
 .ig-menu-item-danger:where(:not([aria-disabled="true"])):hover {
-  background-color: color-mix(in srgb, var(--ig-malum) 10%, transparent);
-  color: var(--ig-malum);
+  background-color: color-mix(in srgb, var(--ig-danger) 10%, transparent);
+  color: var(--ig-danger);
 }
 
 /* Deshabilitado: recibe el foco y el puntero, pero no se puede elegir. Fuera el
@@ -2828,11 +2825,11 @@ CUÁNDO USAR:
 
 .ig-menu-item-active[aria-disabled="true"]:where(a:hover),
 .ig-menu-item.active[aria-disabled="true"]:where(a:hover) {
-  color: var(--ig-axis);
+  color: var(--ig-secondary);
 }
 
 .ig-menu-item-danger[aria-disabled="true"]:where(a:hover) {
-  color: var(--ig-malum);
+  color: var(--ig-danger);
 }
 
 .ig-menu-separator {
@@ -2884,7 +2881,7 @@ ESTRUCTURA:
 }
 
 .ig-breadcrumb-item:hover {
-  color: var(--ig-axis);
+  color: var(--ig-secondary);
 }
 
 .ig-breadcrumb-current {
@@ -2954,40 +2951,40 @@ VARIANTES DE COLOR (6 colores):
 }
 
 .ig-pagination-active {
-  background-color: var(--ig-axis);
-  border-color: var(--ig-axis);
+  background-color: var(--ig-secondary);
+  border-color: var(--ig-secondary);
   color: var(--ig-text-on-secondary);
 }
 
 .ig-pagination-active:hover {
-  background-color: var(--ig-axis);
+  background-color: var(--ig-secondary);
   filter: brightness(1.1);
 }
 
 /* Variantes de color */
 .ig-pagination-brand .ig-pagination-active {
-  background-color: var(--ig-vitreus);
-  border-color: var(--ig-vitreus);
+  background-color: var(--ig-brand);
+  border-color: var(--ig-brand);
 }
 .ig-pagination-secondary .ig-pagination-active {
-  background-color: var(--ig-axis);
-  border-color: var(--ig-axis);
+  background-color: var(--ig-secondary);
+  border-color: var(--ig-secondary);
 }
 .ig-pagination-success .ig-pagination-active {
-  background-color: var(--ig-laurus);
-  border-color: var(--ig-laurus);
+  background-color: var(--ig-success);
+  border-color: var(--ig-success);
 }
 .ig-pagination-warning .ig-pagination-active {
-  background-color: var(--ig-rutilus);
-  border-color: var(--ig-rutilus);
+  background-color: var(--ig-warning);
+  border-color: var(--ig-warning);
 }
 .ig-pagination-danger .ig-pagination-active {
-  background-color: var(--ig-malum);
-  border-color: var(--ig-malum);
+  background-color: var(--ig-danger);
+  border-color: var(--ig-danger);
 }
 .ig-pagination-info .ig-pagination-active {
-  background-color: var(--ig-kobalium);
-  border-color: var(--ig-kobalium);
+  background-color: var(--ig-info);
+  border-color: var(--ig-info);
 }
 
 .ig-pagination-ellipsis {
@@ -3158,12 +3155,12 @@ VARIANTES:
   animation: var(--ig-anim-slide-up);
 }
 
-.ig-toast-success { border-left-color: var(--ig-laurus); }
-.ig-toast-warning { border-left-color: var(--ig-rutilus); }
-.ig-toast-danger { border-left-color: var(--ig-malum); }
-.ig-toast-info { border-left-color: var(--ig-kobalium); }
-.ig-toast-brand { border-left-color: var(--ig-vitreus); }
-.ig-toast-secondary { border-left-color: var(--ig-axis); }
+.ig-toast-success { border-left-color: var(--ig-success); }
+.ig-toast-warning { border-left-color: var(--ig-warning); }
+.ig-toast-danger { border-left-color: var(--ig-danger); }
+.ig-toast-info { border-left-color: var(--ig-info); }
+.ig-toast-brand { border-left-color: var(--ig-brand); }
+.ig-toast-secondary { border-left-color: var(--ig-secondary); }
 
 .ig-toast-icon {
   flex-shrink: 0;
@@ -3171,12 +3168,12 @@ VARIANTES:
   height: 1.25rem;
 }
 
-.ig-toast-success .ig-toast-icon { color: var(--ig-laurus); }
-.ig-toast-warning .ig-toast-icon { color: var(--ig-rutilus); }
-.ig-toast-danger .ig-toast-icon { color: var(--ig-malum); }
-.ig-toast-info .ig-toast-icon { color: var(--ig-kobalium); }
-.ig-toast-brand .ig-toast-icon { color: var(--ig-vitreus); }
-.ig-toast-secondary .ig-toast-icon { color: var(--ig-axis); }
+.ig-toast-success .ig-toast-icon { color: var(--ig-success); }
+.ig-toast-warning .ig-toast-icon { color: var(--ig-warning); }
+.ig-toast-danger .ig-toast-icon { color: var(--ig-danger); }
+.ig-toast-info .ig-toast-icon { color: var(--ig-info); }
+.ig-toast-brand .ig-toast-icon { color: var(--ig-brand); }
+.ig-toast-secondary .ig-toast-icon { color: var(--ig-secondary); }
 
 .ig-toast-content {
   flex: 1;
@@ -3253,12 +3250,12 @@ VARIANTES DE COLOR (6 colores):
    .ig-divider-with-text (que también lleva .ig-divider-brand etc. y
    acababa pintando el div padre entero con el color de variante,
    tapando el texto del divider con texto). */
-.ig-divider.ig-divider-brand { background-color: var(--ig-vitreus); }
-.ig-divider.ig-divider-secondary { background-color: var(--ig-axis); }
-.ig-divider.ig-divider-success { background-color: var(--ig-laurus); }
-.ig-divider.ig-divider-warning { background-color: var(--ig-rutilus); }
-.ig-divider.ig-divider-danger { background-color: var(--ig-malum); }
-.ig-divider.ig-divider-info { background-color: var(--ig-kobalium); }
+.ig-divider.ig-divider-brand { background-color: var(--ig-brand); }
+.ig-divider.ig-divider-secondary { background-color: var(--ig-secondary); }
+.ig-divider.ig-divider-success { background-color: var(--ig-success); }
+.ig-divider.ig-divider-warning { background-color: var(--ig-warning); }
+.ig-divider.ig-divider-danger { background-color: var(--ig-danger); }
+.ig-divider.ig-divider-info { background-color: var(--ig-info); }
 
 .ig-divider-vertical {
   display: inline-block;
@@ -3270,12 +3267,12 @@ VARIANTES DE COLOR (6 colores):
 }
 
 /* Vertical con color */
-.ig-divider-vertical.ig-divider-brand { background-color: var(--ig-vitreus); }
-.ig-divider-vertical.ig-divider-secondary { background-color: var(--ig-axis); }
-.ig-divider-vertical.ig-divider-success { background-color: var(--ig-laurus); }
-.ig-divider-vertical.ig-divider-warning { background-color: var(--ig-rutilus); }
-.ig-divider-vertical.ig-divider-danger { background-color: var(--ig-malum); }
-.ig-divider-vertical.ig-divider-info { background-color: var(--ig-kobalium); }
+.ig-divider-vertical.ig-divider-brand { background-color: var(--ig-brand); }
+.ig-divider-vertical.ig-divider-secondary { background-color: var(--ig-secondary); }
+.ig-divider-vertical.ig-divider-success { background-color: var(--ig-success); }
+.ig-divider-vertical.ig-divider-warning { background-color: var(--ig-warning); }
+.ig-divider-vertical.ig-divider-danger { background-color: var(--ig-danger); }
+.ig-divider-vertical.ig-divider-info { background-color: var(--ig-info); }
 
 .ig-divider-dashed {
   background: none;
@@ -3283,12 +3280,12 @@ VARIANTES DE COLOR (6 colores):
 }
 
 /* Dashed con color */
-.ig-divider-dashed.ig-divider-brand { border-top-color: var(--ig-vitreus); }
-.ig-divider-dashed.ig-divider-secondary { border-top-color: var(--ig-axis); }
-.ig-divider-dashed.ig-divider-success { border-top-color: var(--ig-laurus); }
-.ig-divider-dashed.ig-divider-warning { border-top-color: var(--ig-rutilus); }
-.ig-divider-dashed.ig-divider-danger { border-top-color: var(--ig-malum); }
-.ig-divider-dashed.ig-divider-info { border-top-color: var(--ig-kobalium); }
+.ig-divider-dashed.ig-divider-brand { border-top-color: var(--ig-brand); }
+.ig-divider-dashed.ig-divider-secondary { border-top-color: var(--ig-secondary); }
+.ig-divider-dashed.ig-divider-success { border-top-color: var(--ig-success); }
+.ig-divider-dashed.ig-divider-warning { border-top-color: var(--ig-warning); }
+.ig-divider-dashed.ig-divider-danger { border-top-color: var(--ig-danger); }
+.ig-divider-dashed.ig-divider-info { border-top-color: var(--ig-info); }
 
 .ig-divider-with-text {
   display: flex;
@@ -3313,12 +3310,12 @@ VARIANTES DE COLOR (6 colores):
    color semántico vive en el texto. Pintar las líneas brillantes y el
    texto neutro hace que la atención vaya a las líneas, no al label, que
    es lo opuesto de lo que se quiere comunicar. */
-.ig-divider-with-text.ig-divider-brand { color: var(--ig-vitreus); }
-.ig-divider-with-text.ig-divider-secondary { color: var(--ig-axis); }
-.ig-divider-with-text.ig-divider-success { color: var(--ig-laurus); }
-.ig-divider-with-text.ig-divider-warning { color: var(--ig-rutilus); }
-.ig-divider-with-text.ig-divider-danger { color: var(--ig-malum); }
-.ig-divider-with-text.ig-divider-info { color: var(--ig-kobalium); }
+.ig-divider-with-text.ig-divider-brand { color: var(--ig-brand); }
+.ig-divider-with-text.ig-divider-secondary { color: var(--ig-secondary); }
+.ig-divider-with-text.ig-divider-success { color: var(--ig-success); }
+.ig-divider-with-text.ig-divider-warning { color: var(--ig-warning); }
+.ig-divider-with-text.ig-divider-danger { color: var(--ig-danger); }
+.ig-divider-with-text.ig-divider-info { color: var(--ig-info); }
 
 
 /*
@@ -3392,7 +3389,7 @@ CUÁNDO USAR:
 .ig-step.ig-step-active {
   background-color: var(--ig-stepper-dot-bg-active);
   color: var(--ig-text-on-secondary);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ig-axis) 20%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ig-secondary) 20%, transparent);
 }
 
 .ig-step.ig-step-complete {
@@ -3788,82 +3785,82 @@ CUÁNDO USAR:
 
 /* Variantes de color (6 colores) */
 .ig-chip-brand {
-  background-color: color-mix(in srgb, var(--ig-vitreus) 15%, transparent);
-  border-color: var(--ig-vitreus);
-  color: var(--ig-vitreus);
+  background-color: color-mix(in srgb, var(--ig-brand) 15%, transparent);
+  border-color: var(--ig-brand);
+  color: var(--ig-brand);
 }
 
 .ig-chip-secondary {
-  background-color: color-mix(in srgb, var(--ig-axis) 15%, transparent);
-  border-color: var(--ig-axis);
-  color: var(--ig-axis);
+  background-color: color-mix(in srgb, var(--ig-secondary) 15%, transparent);
+  border-color: var(--ig-secondary);
+  color: var(--ig-secondary);
 }
 
 .ig-chip-success {
-  background-color: color-mix(in srgb, var(--ig-laurus) 15%, transparent);
-  border-color: var(--ig-laurus);
-  color: var(--ig-laurus);
+  background-color: color-mix(in srgb, var(--ig-success) 15%, transparent);
+  border-color: var(--ig-success);
+  color: var(--ig-success);
 }
 
 .ig-chip-warning {
-  background-color: color-mix(in srgb, var(--ig-rutilus) 15%, transparent);
-  border-color: var(--ig-rutilus);
-  color: var(--ig-rutilus);
+  background-color: color-mix(in srgb, var(--ig-warning) 15%, transparent);
+  border-color: var(--ig-warning);
+  color: var(--ig-warning);
 }
 
 .ig-chip-danger {
-  background-color: color-mix(in srgb, var(--ig-malum) 15%, transparent);
-  border-color: var(--ig-malum);
-  color: var(--ig-malum);
+  background-color: color-mix(in srgb, var(--ig-danger) 15%, transparent);
+  border-color: var(--ig-danger);
+  color: var(--ig-danger);
 }
 
 .ig-chip-info {
-  background-color: color-mix(in srgb, var(--ig-kobalium) 15%, transparent);
-  border-color: var(--ig-kobalium);
-  color: var(--ig-kobalium);
+  background-color: color-mix(in srgb, var(--ig-info) 15%, transparent);
+  border-color: var(--ig-info);
+  color: var(--ig-info);
 }
 
 /* Seleccionado: el color de la variante, sólido (sin variante, violeta).
    Va después de las variantes: con la misma especificidad, gana lo último. */
 .ig-chip-selected,
 .ig-chip.selected {
-  background-color: var(--ig-axis);
-  border-color: var(--ig-axis);
+  background-color: var(--ig-secondary);
+  border-color: var(--ig-secondary);
   color: var(--ig-text-on-secondary);
 }
 
 .ig-chip-brand:where(.ig-chip-selected),
 .ig-chip-brand.selected {
-  background-color: var(--ig-vitreus);
-  border-color: var(--ig-vitreus);
+  background-color: var(--ig-brand);
+  border-color: var(--ig-brand);
   color: var(--ig-text-on-brand);
 }
 
 .ig-chip-success:where(.ig-chip-selected),
 .ig-chip-success.selected {
-  background-color: var(--ig-laurus);
-  border-color: var(--ig-laurus);
+  background-color: var(--ig-success);
+  border-color: var(--ig-success);
   color: var(--ig-text-on-success);
 }
 
 .ig-chip-warning:where(.ig-chip-selected),
 .ig-chip-warning.selected {
-  background-color: var(--ig-rutilus);
-  border-color: var(--ig-rutilus);
+  background-color: var(--ig-warning);
+  border-color: var(--ig-warning);
   color: var(--ig-text-on-warning);
 }
 
 .ig-chip-danger:where(.ig-chip-selected),
 .ig-chip-danger.selected {
-  background-color: var(--ig-malum);
-  border-color: var(--ig-malum);
+  background-color: var(--ig-danger);
+  border-color: var(--ig-danger);
   color: var(--ig-text-on-danger);
 }
 
 .ig-chip-info:where(.ig-chip-selected),
 .ig-chip-info.selected {
-  background-color: var(--ig-kobalium);
-  border-color: var(--ig-kobalium);
+  background-color: var(--ig-info);
+  border-color: var(--ig-info);
   color: var(--ig-text-on-info);
 }
 
@@ -4009,8 +4006,8 @@ CUÁNDO USAR:
 
 .ig-sidebar-item-active,
 .ig-sidebar-item.active {
-  background-color: color-mix(in srgb, var(--ig-axis) 15%, transparent);
-  color: var(--ig-axis);
+  background-color: color-mix(in srgb, var(--ig-secondary) 15%, transparent);
+  color: var(--ig-secondary);
 }
 
 .ig-sidebar-icon {
@@ -4194,8 +4191,8 @@ CUÁNDO USAR:
 
 .ig-navbar-link-active,
 .ig-navbar-link.active {
-  background-color: color-mix(in srgb, var(--ig-axis) 15%, transparent);
-  color: var(--ig-axis);
+  background-color: color-mix(in srgb, var(--ig-secondary) 15%, transparent);
+  color: var(--ig-secondary);
 }
 
 .ig-navbar-actions {
@@ -4302,7 +4299,7 @@ CUÁNDO USAR:
   border-radius: var(--ig-rounded-full);
   background-color: var(--ig-timeline-dot-bg);
   border: 2px solid var(--ig-bg-base);
-  color: var(--ig-text-on-axis);
+  color: var(--ig-text-on-secondary);
   font-size: var(--ig-text-xs);
   font-weight: var(--ig-fw-semibold);
   line-height: 1;
@@ -4323,12 +4320,12 @@ CUÁNDO USAR:
   margin: calc((max(var(--ig-timeline-dot-size), 1.5rem) - var(--ig-timeline-dot-size)) / 2);
 }
 
-.ig-timeline-dot-brand { background-color: var(--ig-vitreus); color: var(--ig-text-on-vitreus); }
-.ig-timeline-dot-secondary { background-color: var(--ig-axis); color: var(--ig-text-on-axis); }
-.ig-timeline-dot-success { background-color: var(--ig-laurus); color: var(--ig-text-on-laurus); }
-.ig-timeline-dot-warning { background-color: var(--ig-rutilus); color: var(--ig-text-on-rutilus); }
-.ig-timeline-dot-danger { background-color: var(--ig-malum); color: var(--ig-text-on-malum); }
-.ig-timeline-dot-info { background-color: var(--ig-kobalium); color: var(--ig-text-on-kobalium); }
+.ig-timeline-dot-brand { background-color: var(--ig-brand); color: var(--ig-text-on-brand); }
+.ig-timeline-dot-secondary { background-color: var(--ig-secondary); color: var(--ig-text-on-secondary); }
+.ig-timeline-dot-success { background-color: var(--ig-success); color: var(--ig-text-on-success); }
+.ig-timeline-dot-warning { background-color: var(--ig-warning); color: var(--ig-text-on-warning); }
+.ig-timeline-dot-danger { background-color: var(--ig-danger); color: var(--ig-text-on-danger); }
+.ig-timeline-dot-info { background-color: var(--ig-info); color: var(--ig-text-on-info); }
 
 .ig-timeline-content {
   padding-left: var(--ig-space-2);
@@ -4396,7 +4393,7 @@ Con colores forzados no hay sombras: vale el contorno de `igoded-base.css`.
   ):focus-visible {
     /* El contorno coincide con el tono de fuera: si una sombra del consumer
        sustituye a la del anillo, el foco se sigue viendo. */
-    outline: var(--ig-focus-ring-width) solid var(--ig-axis);
+    outline: var(--ig-focus-ring-width) solid var(--ig-secondary);
     outline-offset: var(--ig-focus-ring-offset);
     box-shadow: var(--ig-focus-ring);
   }
@@ -4412,7 +4409,7 @@ Con colores forzados no hay sombras: vale el contorno de `igoded-base.css`.
   :where(.ig-card, .ig-dialog) > :where(.ig-tabs) > .ig-tabs-content,
   :where(.ig-card, .ig-dialog) > :where(.ig-tabs) > :where(.ig-tabs-list) > .ig-tabs-trigger
 ):focus-visible {
-  outline: var(--ig-focus-ring-width) solid var(--ig-axis);
+  outline: var(--ig-focus-ring-width) solid var(--ig-secondary);
   outline-offset: calc(var(--ig-focus-ring-width) * -1);
   box-shadow: none;
 }
@@ -4575,9 +4572,21 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
     color: CanvasText;
   }
 
-  /* Los botones conservan el relleno: sus tokens son parejas del sistema. */
+  /* Los botones conservan el relleno, con parejas del sistema aunque la marca sea otra. */
   .ig-btn {
     forced-color-adjust: none;
+    --ig-brand: LinkText !important;
+    --ig-secondary: LinkText !important;
+    --ig-info: LinkText !important;
+    --ig-success: CanvasText !important;
+    --ig-warning: CanvasText !important;
+    --ig-danger: CanvasText !important;
+    --ig-text-on-brand: Canvas !important;
+    --ig-text-on-secondary: Canvas !important;
+    --ig-text-on-info: Canvas !important;
+    --ig-text-on-success: Canvas !important;
+    --ig-text-on-warning: Canvas !important;
+    --ig-text-on-danger: Canvas !important;
   }
 
   .ig-btn:hover {

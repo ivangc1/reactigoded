@@ -157,8 +157,8 @@ export const Cardinals: Story = {
             }
             const dhOk = dH !== null && dH <= 10;
             const sumOk = sumL !== null && Math.abs(sumL - 1.16) <= 0.08;
-            const okColor = "var(--ig-laurus)";
-            const failColor = "var(--ig-malum)";
+            const okColor = "var(--ig-success)";
+            const failColor = "var(--ig-danger)";
             return (
               <Fragment key={c.name}>
                 <div style={{ ...cellStyle, alignSelf: "center" }}>

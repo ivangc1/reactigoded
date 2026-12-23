@@ -26,7 +26,7 @@ QUÉ NO CONTIENE:
 - Reset de HTML nativo (`h1`, `p`, `button`…) → `igoded-reset.css`.
 - Las mismas según el estado (`hover:ig-flex`) → `state.css`, que se genera.
 
-REQUIERE: `igoded-tokens.css` (depende de `--ig-axis`, `--ig-scrollbar-*`,
+REQUIERE: `igoded-tokens.css` (depende de `--ig-secondary`, `--ig-scrollbar-*`,
 `--ig-selection-*`, `--ig-rounded-full`).
 
 USO:
@@ -42,8 +42,8 @@ USO:
 html {
   scroll-behavior: smooth;
   scrollbar-gutter: stable;
-  accent-color: var(--ig-axis);
-  caret-color: var(--ig-axis);
+  accent-color: var(--ig-secondary);
+  caret-color: var(--ig-secondary);
 }
 
 /* Scrollbar personalizada (solo WebKit: Chrome, Safari, Edge) */

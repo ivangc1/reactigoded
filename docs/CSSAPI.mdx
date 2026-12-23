@@ -842,7 +842,7 @@ calibrados entre sí en WCAG.
 - `<p>`, `<blockquote>` (color: body / muted)
 
 Si envuelves elementos del reset en un wrapper con `bg` distinto al
-root (`<section style="background: var(--ig-vitreus)">`), el
+root (`<section style="background: var(--ig-brand)">`), el
 contraste puede degradar bajo WCAG sin que axe lo capture (axe
 analiza pares bg/color del MISMO elemento, no `bg` heredado).
 
@@ -855,7 +855,7 @@ analiza pares bg/color del MISMO elemento, no `bg` heredado).
   nativo dentro:
 
 ```html
-<section style="background: var(--ig-vitreus); color: var(--ig-text-on-vitreus);">
+<section style="background: var(--ig-brand); color: var(--ig-text-on-brand);">
   <h2>Título sobre fondo brand</h2>
   <p>Texto sobre fondo brand</p>
 </section>

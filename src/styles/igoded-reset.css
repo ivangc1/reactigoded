@@ -209,7 +209,7 @@ pre code {
 blockquote {
   margin: 0 0 var(--ig-space-4) 0;
   padding-left: var(--ig-space-4);
-  border-left: 3px solid var(--ig-axis);
+  border-left: 3px solid var(--ig-secondary);
   color: var(--ig-text-muted);
   font-style: italic;
 }
