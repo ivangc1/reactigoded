@@ -423,17 +423,32 @@ CÓMO USAR:
   width: 100%;
 }
 
+/* Cuadrado, y del alto de un botón con texto: su línea, su relleno y su borde. */
 .ig-btn-icon {
-  padding: var(--ig-space-2);
-  aspect-ratio: 1;
+  flex-shrink: 0;
+  width: calc(1.5em + 2 * var(--ig-space-2) + 2px);
+  height: calc(1.5em + 2 * var(--ig-space-2) + 2px);
+  padding: 0;
+}
+
+.ig-btn-xs:where(.ig-btn-icon) {
+  width: calc(1.5em + 2 * var(--ig-space-1) + 2px);
+  height: calc(1.5em + 2 * var(--ig-space-1) + 2px);
 }
 
 .ig-btn-sm:where(.ig-btn-icon) {
-  padding: var(--ig-space-1-5);
+  width: calc(1.5em + 2 * var(--ig-space-1-5) + 2px);
+  height: calc(1.5em + 2 * var(--ig-space-1-5) + 2px);
 }
 
 .ig-btn-lg:where(.ig-btn-icon) {
-  padding: var(--ig-space-3);
+  width: calc(1.5em + 2 * var(--ig-space-3) + 2px);
+  height: calc(1.5em + 2 * var(--ig-space-3) + 2px);
+}
+
+.ig-btn-xl:where(.ig-btn-icon) {
+  width: calc(1.5em + 2 * var(--ig-space-4) + 2px);
+  height: calc(1.5em + 2 * var(--ig-space-4) + 2px);
 }
 
 /* Loading state */

@@ -108,14 +108,13 @@ describe("Button", () => {
     expect(screen.getByRole("button")).toHaveAttribute("type", "submit");
   });
 
-  it("block, icon y className extra se mergean sin pisar las del componente", () => {
+  it("block y className extra se mergean sin pisar las del componente", () => {
     render(
-      <Button block icon className="extra otra">
-        ★
+      <Button block className="extra otra">
+        x
       </Button>,
     );
-    const btn = screen.getByRole("button");
-    expect(btn).toHaveClass("ig-btn", "ig-btn-block", "ig-btn-icon", "extra", "otra");
+    expect(screen.getByRole("button")).toHaveClass("ig-btn", "ig-btn-block", "extra", "otra");
   });
 
   it("forwarda ref al button", () => {

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { Tooltip } from "./Tooltip";
-import { Button } from "@/components/Button";
+import { Button, IconButton } from "@/components/Button";
 import {
   Dialog,
   DialogContent,
@@ -165,9 +165,7 @@ export const A11yInteraction: Story = {
   },
   render: (args) => (
     <Tooltip {...args}>
-      <Button icon aria-label="Eliminar">
-        ×
-      </Button>
+      <IconButton aria-label="Eliminar">×</IconButton>
     </Tooltip>
   ),
   play: async ({ canvasElement }) => {

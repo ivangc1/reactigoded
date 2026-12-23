@@ -44,8 +44,6 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   loading?: boolean | undefined;
   /** Ocupa todo el ancho. */
   block?: boolean | undefined;
-  /** Botón solo-icono (cuadrado, padding equilibrado). */
-  icon?: boolean | undefined;
   /**
    * Por defecto `"button"`, que no envía el formulario: el que lo envía lleva
    * `type="submit"`.
@@ -86,7 +84,6 @@ export function Button({
   size = "md",
   loading = false,
   block = false,
-  icon = false,
   disabled,
   className,
   children,
@@ -103,7 +100,6 @@ export function Button({
     size !== "md" && `ig-btn-${size}`,
     loading && "ig-btn-loading",
     block && "ig-btn-block",
-    icon && "ig-btn-icon",
     className,
   );
 

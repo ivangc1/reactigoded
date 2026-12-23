@@ -169,12 +169,13 @@ Pesan más, para que no los quites sin querer:
 | Ghost | `.ig-btn-ghost-{variant}` |
 | Link | `.ig-btn-link` (sin variant) |
 | Sizes | `.ig-btn-{xs,sm,lg,xl}` (sin modificador = tamaño `md` por defecto) |
-| Modifiers | `.ig-btn-block` · `.ig-btn-icon` · `.ig-btn-loading` |
+| Modifiers | `.ig-btn-block` · `.ig-btn-icon` (cuadrado, del alto de su talla) · `.ig-btn-loading` |
 
 ```html
 <button class="ig-btn ig-btn-brand">Guardar</button>
 <button class="ig-btn ig-btn-outline-danger ig-btn-sm">Eliminar</button>
 <button class="ig-btn ig-btn-ghost-secondary" disabled>Disabled</button>
+<button class="ig-btn ig-btn-ghost-brand ig-btn-icon" aria-label="Cerrar">×</button>
 <a href="/alta" class="ig-btn ig-btn-brand">Crear cuenta</a>
 <button class="ig-btn ig-btn-brand ig-btn-block ig-btn-loading" aria-busy="true" disabled>Procesando…</button>
 ```

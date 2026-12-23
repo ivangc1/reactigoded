@@ -695,6 +695,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   de la página. Ahora lo conserva. Se anuncia con `aria-disabled="true"` en vez de llevar
   `disabled`: si tus tests lo buscan con `toBeDisabled()` o tu CSS con `:disabled`, cámbialo.
 - **`Button` borraba tu `aria-busy`.**
+- **`IconButton` no era cuadrado ni medía lo que el `Button` de al lado.** Ahora los dos tienen el
+  mismo alto en todas las tallas: 28, 35, 39, 50 y 61 px.
 
 ### Eliminado
 
@@ -766,6 +768,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   `UseToastReturn`, y lo que recibe `toast()`, `ToastOptions`.
 - **`Card bordered` y la clase `ig-card-bordered`.** Todas las cards tienen ya ese borde: quita la
   prop. Con un `variant` se lo quitaba.
+- **`Button icon`**: usa `IconButton`, que exige `aria-label`. `<Button icon
+  aria-label="Favorito">★</Button>` pasa a ser `<IconButton aria-label="Favorito">★</IconButton>`.
+- **`IconButton block`**, que daba un cuadrado del ancho de la página.
 
 ### Interno
 

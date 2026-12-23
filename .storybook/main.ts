@@ -37,7 +37,7 @@ const config: StorybookConfig = {
   // Las tablas de props las saca Storybook de los tipos, con TypeScript 7.1. Sin ajustes:
   // las opciones `typescript.reactDocgen*` son de otro docgen, que no funciona con esa
   // versión. Donde lo que saca no sirve, la story declara sus `argTypes` (`Accordion`,
-  // `Chip`, `IconButton`). Un tipo opcional sale como `T | undefined` si ya era una unión.
+  // `Chip`). Un tipo opcional sale como `T | undefined` si ya era una unión.
   viteFinal: (config, { configType }) => {
     // Solo al construir la web, donde no importa que haya trozos grandes: en las pruebas, otra
     // configuración hace que Vite prepare de nuevo las dependencias a mitad de la ejecución.

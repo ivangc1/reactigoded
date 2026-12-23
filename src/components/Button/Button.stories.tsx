@@ -44,10 +44,6 @@ const meta = {
       description: "Ocupa el ancho del contenedor.",
       control: "boolean",
     },
-    icon: {
-      description: "Botón cuadrado solo-icono.",
-      control: "boolean",
-    },
     disabled: { control: "boolean" },
     onClick: { action: "click" },
   },
@@ -130,10 +126,6 @@ export const ComoEnlace: Story = {
 
 export const BloqueCompleto: Story = {
   args: { block: true, children: "Botón a ancho completo" },
-};
-
-export const SoloIcono: Story = {
-  args: { icon: true, children: "★", "aria-label": "Favorito" },
 };
 
 export const AppearanceOutline: Story = {

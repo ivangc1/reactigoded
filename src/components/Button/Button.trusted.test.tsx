@@ -1,8 +1,9 @@
-/** El botón en el navegador: cargando, y con el aspecto puesto en un enlace. */
+/** El botón en el navegador: cargando, en un enlace y con solo un icono. */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "vitest/browser";
 import { Button } from "./Button";
+import { IconButton } from "./IconButton";
 import { arbolDe } from "@/test/accesibilidad";
 import { contrasteDentro } from "@/test/colores";
 
@@ -113,4 +114,28 @@ describe("Button asChild", () => {
     expect(location.hash).toBe("#alta");
     expect((await arbolDe(pago!))[0]).toMatch(/^link "Pagar" disabled focusable focused/);
   });
+});
+
+it.each(["xs", "sm", "md", "lg", "xl"] as const)("IconButton %s: cuadrado, y del alto de un Button", (size) => {
+  const { container } = render(
+    <>
+      <Button size={size}>Guardar</Button>
+      <IconButton size={size} aria-label="Información">i</IconButton>
+      <IconButton size={size} aria-label="Favorito">★</IconButton>
+      <IconButton size={size} aria-label="Buscar">
+        <svg width="24" height="24" />
+      </IconButton>
+      {/* Ni se encoge ni se estira con lo que tiene al lado. */}
+      <div style={{ display: "flex", width: 150 }}>
+        <IconButton size={size} aria-label="Cerrar">×</IconButton>
+        <p>Una frase larga, que ocupa varias líneas</p>
+      </div>
+      <div style={{ display: "grid" }}>
+        <IconButton size={size} aria-label="Borrar">×</IconButton>
+      </div>
+    </>,
+  );
+  const alto = screen.getByRole("button", { name: "Guardar" }).offsetHeight;
+  const medidas = [...container.querySelectorAll<HTMLElement>(".ig-btn-icon")].map((el) => [el.offsetWidth, el.offsetHeight]);
+  expect(medidas).toEqual(Array(5).fill([alto, alto]));
 });

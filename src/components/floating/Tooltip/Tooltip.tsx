@@ -320,7 +320,7 @@ export interface TooltipProps {
  *
  * @example
  * <Tooltip text="Eliminar" placement="top">
- *   <Button icon aria-label="Eliminar">×</Button>
+ *   <IconButton aria-label="Eliminar">×</IconButton>
  * </Tooltip>
  *
  * @example // overflow:hidden ya NO recorta el tooltip (portal-out)
