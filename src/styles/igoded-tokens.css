@@ -291,7 +291,8 @@ Abajo tienes variables listas para usar con opacidades comunes (10%, 20%, 30%, 5
 Úsalas directamente o como referencia para crear las tuyas.
 */
 
-:root {
+:root,
+[data-theme] {
   /* ═══ VITREUS (Marca) con transparencias ═══ */
   --ig-vitreus-alpha-10: color-mix(in srgb, var(--ig-vitreus) 10%, transparent);
   --ig-vitreus-alpha-20: color-mix(in srgb, var(--ig-vitreus) 20%, transparent);
@@ -340,7 +341,9 @@ Abajo tienes variables listas para usar con opacidades comunes (10%, 20%, 30%, 5
   --ig-kobalium-alpha-30: color-mix(in srgb, var(--ig-kobalium) 30%, transparent);
   --ig-kobalium-alpha-50: color-mix(in srgb, var(--ig-kobalium) 50%, transparent);
   --ig-kobalium-alpha-70: color-mix(in srgb, var(--ig-kobalium) 70%, transparent);
+}
 
+:root {
   /* ═══ Negro y blanco con transparencias (overlays, sombras) ═══ */
   --ig-black-alpha-10: color-mix(in srgb, black 10%, transparent);
   --ig-black-alpha-20: color-mix(in srgb, black 20%, transparent);
@@ -616,7 +619,8 @@ NOTA: Los colores base están definidos en la sección 2.
 Estas variables son solo aliases para familiaridad.
 */
 
-:root {
+:root,
+[data-theme] {
   /* Aliases semánticos → colores cardinales */
   --ig-brand: var(--ig-vitreus);
   --ig-secondary: var(--ig-axis);
@@ -1111,7 +1115,8 @@ CUÁNDO USAR:
 - Con moderación: mucho glow cansa la vista
 */
 
-:root {
+:root,
+[data-theme] {
   /* Glows VITREUS (marca) */
   --ig-glow-vitreus-sm:
     0 0 10px color-mix(in srgb, var(--ig-vitreus) 30%, transparent),
@@ -1237,10 +1242,12 @@ CUÁNDO USAR:
   /* Configuración base del glass */
   --ig-glass-blur: 12px;
   --ig-glass-border: color-mix(in srgb, white 40%, transparent);
-
-  /* Fondos glass neutros */
-  --ig-glass-dark: color-mix(in srgb, var(--ig-bg-base) 70%, transparent);
   --ig-glass-light: color-mix(in srgb, white 15%, transparent);
+}
+
+:root,
+[data-theme] {
+  --ig-glass-dark: color-mix(in srgb, var(--ig-bg-base) 70%, transparent);
 
   /* Glass con tinte de cada color */
   --ig-glass-vitreus: color-mix(in srgb, var(--ig-vitreus) 15%, transparent);
@@ -1389,7 +1396,8 @@ CUÁNDO USAR:
 - Elementos decorativos
 */
 
-:root {
+:root,
+[data-theme] {
   /* Gradientes individuales (hacia transparente) */
   --ig-gradient-vitreus: linear-gradient(135deg, var(--ig-vitreus), color-mix(in srgb, var(--ig-vitreus) 30%, transparent));
   --ig-gradient-axis: linear-gradient(135deg, var(--ig-axis), color-mix(in srgb, var(--ig-axis) 30%, transparent));
@@ -1984,7 +1992,8 @@ input:focus {
 CUÁNDO USAR: En todos los campos de formulario (input, textarea, select).
 */
 
-:root {
+:root,
+[data-theme] {
   /* Fondos - modo oscuro */
   --ig-input-bg: var(--ig-bg-surface);
   --ig-input-bg-disabled: var(--ig-bg-muted);
@@ -2033,11 +2042,15 @@ Es un requisito de accesibilidad (WCAG).
 */
 
 :root {
+  --ig-focus-ring-offset: 2px;
+  --ig-focus-ring-width: 2px;
+}
+
+:root,
+[data-theme] {
   --ig-focus-ring:
     0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
     0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-axis);
-  --ig-focus-ring-offset: 2px;
-  --ig-focus-ring-width: 2px;
 }
 
 
@@ -2136,6 +2149,10 @@ Cambia las variables para personalizar.
 
 :root {
   --ig-scrollbar-w: 8px;
+}
+
+:root,
+[data-theme] {
   --ig-scrollbar-track: var(--ig-bg-muted);
   --ig-scrollbar-thumb: var(--ig-neutral-600);
   --ig-scrollbar-thumb-hover: var(--ig-neutral-500);
@@ -2178,7 +2195,8 @@ CÓMO USAR: Se aplica automáticamente. Cambia las variables para personalizar.
 Los links se aplican en el reset CSS opcional (sección 100).
 */
 
-:root {
+:root,
+[data-theme] {
   --ig-selection-bg: var(--ig-axis-alpha-30);
   --ig-selection-text: var(--ig-text-heading);
 }
@@ -2197,7 +2215,6 @@ Por ejemplo, cambiar el padding de los alerts sin cambiar el de los modales.
 
 COMPONENTES CON VARIABLES:
 - Alert: padding, gap, radius, colores por tipo
-- Dialog: backdrop, fondo, radius, anchos
 - Tooltip: fondo, texto, radius, padding
 - Tabs: colores de fondo, texto, borde activo, gap
 - Card: fondo, borde, radius, padding
@@ -2219,54 +2236,19 @@ Ejemplo: --ig-alert-padding o --ig-tooltip-bg.
   --ig-alert-radius: var(--ig-rounded-lg);
   --ig-alert-icon-size: 1.25rem;
 
-  /* Alert Success */
-  --ig-alert-success-bg: var(--ig-laurus-alpha-20);
-  --ig-alert-success-border: var(--ig-laurus);
-  --ig-alert-success-text: var(--ig-laurus);
-
-  /* Alert Warning */
-  --ig-alert-warning-bg: var(--ig-rutilus-alpha-20);
-  --ig-alert-warning-border: var(--ig-rutilus);
-  --ig-alert-warning-text: var(--ig-rutilus);
-
-  /* Alert Danger */
-  --ig-alert-danger-bg: var(--ig-malum-alpha-20);
-  --ig-alert-danger-border: var(--ig-malum);
-  --ig-alert-danger-text: var(--ig-malum);
-
-  /* Alert Info — desde beta.3 usa kobalium (azul cobalto propio, antes
-     "cyaneus") en vez de axis para no colisionar visualmente con secondary. */
-  --ig-alert-info-bg: var(--ig-kobalium-alpha-20);
-  --ig-alert-info-border: var(--ig-kobalium);
-  --ig-alert-info-text: var(--ig-kobalium);
-
-  /* DIALOG — el componente Dialog (renombrado desde Modal en RC1) usa
-     el elemento HTML `<dialog>` nativo (sección 78b del CSS) con las
-     clases `.ig-dialog-*` y tokens `--ig-bg-elevated` + `--ig-rounded-xl`
-     directamente. Tokens legacy `--ig-modal-*` y clases `.ig-modal-*`
-     fueron eliminados pre-RC1 (test anti-regresión en styles.test.ts).
-     Los tokens `--ig-z-modal` y `--ig-z-modal-backdrop` se mantienen
-     como utilities z-index genéricas (no se renombran a `--ig-z-dialog-*`
-     para preservar compatibilidad con consumers que los usen en
-     custom CSS). */
+  /* DIALOG no tiene tokens propios: usa `--ig-bg-elevated` y `--ig-rounded-xl`.
+     `--ig-z-modal` y `--ig-z-modal-backdrop` son para lo que hagas tú. */
 
   /* === TOOLTIP === */
-  --ig-tooltip-bg: var(--ig-neutral-900);
-  --ig-tooltip-text: var(--ig-neutral-100);
   --ig-tooltip-radius: var(--ig-rounded-md);
   --ig-tooltip-padding: var(--ig-space-1) var(--ig-space-2);
 
   /* === TABS === */
   --ig-tab-bg: transparent;
   --ig-tab-bg-active: transparent;
-  --ig-tab-text: var(--ig-text-muted);
-  --ig-tab-text-active: var(--ig-axis);
-  --ig-tab-border-active: var(--ig-axis);
   --ig-tabs-gap: var(--ig-space-1);
 
   /* === CARD === */
-  --ig-card-bg: var(--ig-bg-surface);
-  --ig-card-border: var(--ig-border-default);
   --ig-card-radius: var(--ig-rounded-lg);
   --ig-card-padding: var(--ig-space-4);
 
@@ -2279,24 +2261,90 @@ Ejemplo: --ig-alert-padding o --ig-tooltip-bg.
   --ig-avatar-2xl: 5rem;
 
   /* === SPINNER === */
-  --ig-spinner-color: var(--ig-axis);
-  --ig-spinner-track: var(--ig-neutral-700);
   --ig-spinner-w: 3px;
 
   /* === PROGRESS === */
-  /* Oscura en los dos temas, con un relleno vivo: así se ve hasta dónde llega. */
-  --ig-progress-track: var(--ig-neutral-700);
+  /* Un relleno vivo sobre una pista oscura en los dos temas: así se ve hasta dónde llega. */
   --ig-progress-fill: var(--ig-axis-nox);
   --ig-progress-h: 0.5rem;
+
+  /* === SWITCH === */
+  --ig-switch-w: 2.75rem;
+  --ig-switch-h: 1.5rem;
+  --ig-switch-thumb: 1.25rem;
+
+  /* === STEPPER === */
+  --ig-stepper-dot-size: 2rem;
+
+  /* === RATING === */
+  --ig-rating-size: 1.5rem;
+  --ig-rating-gap: var(--ig-space-1);
+
+  /* === SLIDER === */
+  --ig-slider-track-h: 6px;
+  --ig-slider-thumb-size: 18px;
+
+  /* === CHIP === */
+  --ig-chip-radius: var(--ig-rounded-full);
+  --ig-chip-padding: var(--ig-space-1) var(--ig-space-3);
+
+  /* === SIDEBAR === */
+  --ig-sidebar-w: 280px;
+  --ig-sidebar-w-collapsed: 64px;
+
+  /* === NAVBAR === */
+  --ig-navbar-h: 64px;
+
+  /* === MENU === */
+  --ig-menu-radius: var(--ig-rounded-lg);
+
+  /* === TIMELINE === */
+  --ig-timeline-line-w: 2px;
+  --ig-timeline-dot-size: 12px;
+}
+
+/* Lo que cambia con el tema. */
+:root,
+[data-theme] {
+  /* === ALERT === */
+  --ig-alert-success-bg: var(--ig-laurus-alpha-20);
+  --ig-alert-success-border: var(--ig-laurus);
+  --ig-alert-success-text: var(--ig-laurus);
+  --ig-alert-warning-bg: var(--ig-rutilus-alpha-20);
+  --ig-alert-warning-border: var(--ig-rutilus);
+  --ig-alert-warning-text: var(--ig-rutilus);
+  --ig-alert-danger-bg: var(--ig-malum-alpha-20);
+  --ig-alert-danger-border: var(--ig-malum);
+  --ig-alert-danger-text: var(--ig-malum);
+  --ig-alert-info-bg: var(--ig-kobalium-alpha-20);
+  --ig-alert-info-border: var(--ig-kobalium);
+  --ig-alert-info-text: var(--ig-kobalium);
+
+  /* === TOOLTIP === */
+  --ig-tooltip-bg: var(--ig-neutral-900);
+  --ig-tooltip-text: var(--ig-neutral-100);
+
+  /* === TABS === */
+  --ig-tab-text: var(--ig-text-muted);
+  --ig-tab-text-active: var(--ig-axis);
+  --ig-tab-border-active: var(--ig-axis);
+
+  /* === CARD === */
+  --ig-card-bg: var(--ig-bg-surface);
+  --ig-card-border: var(--ig-border-default);
+
+  /* === SPINNER === */
+  --ig-spinner-color: var(--ig-axis);
+  --ig-spinner-track: var(--ig-neutral-700);
+
+  /* === PROGRESS === */
+  --ig-progress-track: var(--ig-neutral-700);
 
   /* === SKELETON === */
   --ig-skeleton-base: var(--ig-neutral-800);
   --ig-skeleton-shine: var(--ig-neutral-700);
 
   /* === SWITCH === */
-  --ig-switch-w: 2.75rem;
-  --ig-switch-h: 1.5rem;
-  --ig-switch-thumb: 1.25rem;
   /* No lleva borde: su pista es lo que lo deja ver. Como la del slider. */
   --ig-switch-bg: var(--ig-neutral-500);
   --ig-switch-bg-on: var(--ig-axis);
@@ -2304,62 +2352,43 @@ Ejemplo: --ig-alert-padding o --ig-tooltip-bg.
   /* === STEPPER === */
   --ig-stepper-line: var(--ig-border-default);
   --ig-stepper-line-complete: var(--ig-laurus);
-  --ig-stepper-dot-size: 2rem;
   --ig-stepper-dot-bg: var(--ig-bg-muted);
   --ig-stepper-dot-bg-active: var(--ig-axis);
   --ig-stepper-dot-bg-complete: var(--ig-laurus);
 
-  /* === RATING ===
-   * `--ig-rating-empty` se eliminó en beta.25: no había consumers que
-   * lo overrideen y la asimetría con `--ig-rating-filled` (que SÍ es
-   * customizable porque apunta al cardinal `rutilus`) era ruido en la
-   * surface API. El color empty consume la capa semántica de foreground
-   * atenuado (`var(--ig-text-muted)` en `.ig-star`) — pasa WCAG 1.4.11
-   * ≥3:1 vs `--ig-bg-base` en ambos temas (light 6.67:1, dark 5.90:1).
-   */
+  /* === RATING === */
+  /* La estrella vacía no tiene token: usa `--ig-text-muted`. */
   --ig-rating-filled: var(--ig-rutilus);
-  --ig-rating-size: 1.5rem;
-  --ig-rating-gap: var(--ig-space-1);
 
   /* === SLIDER === */
   --ig-slider-track: var(--ig-neutral-500);
-  --ig-slider-track-h: 6px;
   --ig-slider-fill: var(--ig-axis);
-  --ig-slider-thumb-size: 18px;
   --ig-slider-thumb-bg: var(--ig-axis);
 
   /* === CHIP === */
   --ig-chip-bg: var(--ig-bg-elevated);
   --ig-chip-text: var(--ig-text-body);
   --ig-chip-border: var(--ig-border-control);
-  --ig-chip-radius: var(--ig-rounded-full);
-  --ig-chip-padding: var(--ig-space-1) var(--ig-space-3);
 
   /* === SIDEBAR === */
   --ig-sidebar-bg: var(--ig-bg-base);
-  --ig-sidebar-w: 280px;
-  --ig-sidebar-w-collapsed: 64px;
   --ig-sidebar-border: var(--ig-border-subtle);
   --ig-sidebar-item-hover: var(--ig-bg-elevated);
   --ig-sidebar-item-active: var(--ig-axis);
 
   /* === NAVBAR === */
   --ig-navbar-bg: var(--ig-bg-base);
-  --ig-navbar-h: 64px;
   --ig-navbar-border: var(--ig-border-subtle);
   --ig-navbar-shadow: var(--ig-shadow-sm);
 
-  /* === DROPDOWN === */
+  /* === MENU === */
   --ig-menu-bg: var(--ig-bg-elevated);
   --ig-menu-border: var(--ig-border-subtle);
-  --ig-menu-radius: var(--ig-rounded-lg);
   --ig-menu-shadow: var(--ig-shadow-lg);
   --ig-menu-item-hover: var(--ig-bg-muted);
 
   /* === TIMELINE === */
   --ig-timeline-line: var(--ig-border-default);
-  --ig-timeline-line-w: 2px;
-  --ig-timeline-dot-size: 12px;
   --ig-timeline-dot-bg: var(--ig-axis);
 }
 

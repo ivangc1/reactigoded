@@ -173,6 +173,26 @@ describe("igoded-tokens.css — solo variables, sin selectores globales", () => 
     expect(tokensCss).toMatch(/--ig-kobalium:/);
   });
 
+  it("lo que depende del tema se declara también en `[data-theme]`", () => {
+    // Un token se resuelve donde se declara: solo en `:root`, un trozo de la
+    // página con otro `data-theme` lo hereda ya con el color de fuera.
+    const declaraciones = [...sinComentarios(tokensCss).matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(
+      ([, selector = "", cuerpo = ""]) =>
+        [...cuerpo.matchAll(/(--[\w-]+):([^;]+);/g)].map(([, token = "", valor = ""]) => ({
+          conTema: selector.includes("[data-theme"),
+          token,
+          valor,
+        })),
+    );
+    const conTema = new Set(declaraciones.filter((d) => d.conTema).map((d) => d.token));
+    expect(conTema.size).toBeGreaterThan(200);
+    const sueltos = declaraciones.filter(
+      ({ token, valor }) =>
+        !conTema.has(token) && [...valor.matchAll(/var\((--[\w-]+)/g)].some(([, usa = ""]) => conTema.has(usa)),
+    );
+    expect(sueltos.map((d) => d.token)).toEqual([]);
+  });
+
   it("NO contiene clases de componentes ni globales (solo :root y data-theme)", () => {
     expect(tokensCss).not.toMatch(/^\.ig-btn\s*\{/m);
     expect(tokensCss).not.toMatch(/^\.ig-card\s*\{/m);

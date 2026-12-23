@@ -113,7 +113,7 @@ export function MiVista() {
 
 ### 3. Cambio de tema
 
-El tema se controla con el atributo `data-theme` en `<html>`. El componente
+El tema se controla con el atributo `data-theme` (`light` o `dark`) en `<html>`. El componente
 `<ThemeToggle />` lo cambia y lo guarda. Para hacer tu propio botón tienes el
 hook `useTheme`, que no guarda nada; se pueden usar los dos a la vez:
 
@@ -129,6 +129,21 @@ export function MiBotonDeTema() {
   );
 }
 ```
+
+`data-theme` vale en cualquier otro elemento, para que un trozo de la página lleve otro
+tema. Dale también el fondo y el color del texto:
+
+```tsx
+<section
+  data-theme="dark"
+  style={{ background: "var(--ig-bg-base)", color: "var(--ig-text-body)" }}
+>
+  <Card>Oscura en los dos temas</Card>
+</section>
+```
+
+`Tooltip`, `Menu` y los toasts se pintan en `<body>`, con el tema de la página. Su prop
+`container` los deja dentro del trozo.
 
 ---
 

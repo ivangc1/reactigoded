@@ -285,6 +285,11 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Los avisos de desarrollo llegan a tu app.** Los que promete la ayuda (`[reactigoded] …`, por
   ejemplo un `value` sin `onValueChange` o un campo sin nombre) se perdían al construir la librería.
   Ahora salen en desarrollo y en los tests; en producción no viajan.
+- `data-theme` vale en cualquier elemento, no solo en `<html>`: un trozo de la página con otro tema
+  se ve entero con ese tema. Antes 166 tokens se quedaban con los colores de fuera y el texto de una
+  `Card` clara dentro de una página oscura no llegaba a leerse (1,3:1). Si cambias un color que
+  depende del tema (`--ig-brand`, `--ig-card-bg`…), decláralo en `:root, [data-theme]` para que
+  llegue también a esos trozos.
 
 ### Eliminado
 

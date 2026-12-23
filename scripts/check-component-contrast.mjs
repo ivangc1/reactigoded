@@ -92,7 +92,7 @@ function readTokenLayer(css, layer) {
   root.walkRules((rule) => {
     const sel = rule.selector.replace(/\s+/g, " ").trim();
     let match = false;
-    if (layer === "root" && sel === ":root") match = true;
+    if (layer === "root" && (sel === ":root" || sel === ":root, [data-theme]")) match = true;
     if (layer === "light" && sel === '[data-theme="light"]') match = true;
     if (layer === "dark" && sel === '[data-theme="dark"]') match = true;
     if (!match) return;
