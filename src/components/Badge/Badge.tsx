@@ -23,11 +23,7 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   size?: BadgeSize | undefined;
   /** Con los extremos redondos. */
   pill?: boolean | undefined;
-  /**
-   * Modo "punto": un círculo sin texto. Cuando `dot=true`, los `children`
-   * se ignoran visualmente y se mueven a `aria-label` para SR. Útil como
-   * indicador de estado (online, notificación, etc.).
-   */
+  /** Un punto de color. Los hijos no se ven, pero se leen: di con ellos qué indica. */
   dot?: boolean | undefined;
   ref?: Ref<HTMLSpanElement> | undefined;
 }
@@ -54,25 +50,15 @@ export function Badge({
   className,
   children,
   ref,
-  role: roleProp,
-  "aria-label": ariaLabelProp,
   ...rest
 }: BadgeProps) {
-  const ariaLabel =
-    dot && !ariaLabelProp && typeof children === "string"
-      ? children
-      : ariaLabelProp;
-  // En modo dot el span es un indicador visual sin texto: aria-label sobre
-  // un span requiere role para no violar `aria-prohibited-attr`. Aplicamos
-  // role="img" si el consumer no especifica otro, salvo que tampoco haya
-  // aria-label (entonces el dot es 100% decorativo y no necesita role).
-  const role = roleProp ?? (dot && ariaLabel ? "img" : undefined);
   const outline = appearance === "outline";
   return (
     <span
+      // Un `<span>` sin rol no admite `aria-label`.
+      role={dot && rest["aria-label"] ? "img" : undefined}
       {...rest}
       ref={ref}
-      role={role}
       className={cn(
         "ig-badge",
         variant === "neutral"
@@ -85,9 +71,8 @@ export function Badge({
         dot && "ig-badge-dot",
         className,
       )}
-      aria-label={ariaLabel}
     >
-      {dot ? null : children}
+      {dot ? <span className="ig-sr-only">{children}</span> : children}
     </span>
   );
 }

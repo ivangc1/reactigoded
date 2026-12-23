@@ -132,7 +132,7 @@ export const Dot: Story = {
     docs: {
       description: {
         story:
-          "`dot={true}` renderiza un círculo sin texto y mueve los `children` a `aria-label` para SR. Ideal como indicador de estado o notificación.",
+          "Con `dot` se ve un punto, en tres tallas. Lo que indica lo dicen los hijos, que se leen pero no se ven.",
       },
     },
   },
@@ -149,7 +149,9 @@ export const Dot: Story = {
       </span>
       <span>
         Notificación{" "}
-        <Badge dot variant="danger" aria-label="3 mensajes nuevos" />
+        <Badge dot size="lg" variant="danger">
+          {3} mensajes nuevos
+        </Badge>
       </span>
     </div>
   ),

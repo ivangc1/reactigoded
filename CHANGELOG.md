@@ -639,6 +639,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   en la página no tiene que anunciarse: `<Alert role="note">`.
 - **`Alert` y `Toast` con partes vacías**: `false`, `null` o `""` en el título, el icono o los hijos
   no deja un hueco, y un `0` sale con el aspecto de su parte.
+- **`<Badge dot>{n} avisos</Badge>`** se lee: antes solo se leían los hijos si eran una sola cadena.
+  Los tests que lo busquen por `role="img"` tienen que buscar el texto.
+- **`size` cambia el punto de `Badge`**: 6, 8 o 12 px. Antes medía siempre 8.
 
 ### Eliminado
 

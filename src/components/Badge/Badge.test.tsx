@@ -53,6 +53,14 @@ describe("Badge", () => {
     expect(screen.getByText("P")).toHaveClass("ig-badge-pill");
   });
 
+  it("con `dot` se lee lo que haya dentro, aunque no sea una cadena, o tu `aria-label`", () => {
+    const { rerender } = render(<Badge dot data-testid="punto">{3} avisos</Badge>);
+    expect(screen.getByText("3 avisos")).toHaveClass("ig-sr-only");
+    expect(screen.getByTestId("punto")).not.toHaveAttribute("role");
+    rerender(<Badge dot aria-label="4 avisos" />);
+    expect(screen.getByRole("img", { name: "4 avisos" })).toHaveClass("ig-badge-dot");
+  });
+
   it("className del consumer se mergea sin pisar las del componente", () => {
     render(
       <Badge variant="brand" className="extra otra">

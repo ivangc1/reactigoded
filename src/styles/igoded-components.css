@@ -1524,7 +1524,8 @@ TAMAÑOS:
 - ig-badge-lg: más grande
 
 MODIFICADORES:
-- ig-badge-dot: solo un puntito (para notificaciones)
+- ig-badge-pill: extremos redondos
+- ig-badge-dot: solo un punto. Lo que indica, dentro, en un ig-sr-only
 */
 
 .ig-badge {
@@ -1627,11 +1628,24 @@ MODIFICADORES:
   font-size: var(--ig-text-sm);
 }
 
+/* `relative`, por el texto que solo se oye: sin ella, el de un punto que está dentro
+   de una lista con scroll alarga la página. */
 .ig-badge-dot {
+  position: relative;
   width: 0.5rem;
   height: 0.5rem;
   padding: 0;
   border-radius: var(--ig-rounded-full);
+}
+
+.ig-badge-dot:where(.ig-badge-sm) {
+  width: 0.375rem;
+  height: 0.375rem;
+}
+
+.ig-badge-dot:where(.ig-badge-lg) {
+  width: 0.75rem;
+  height: 0.75rem;
 }
 
 
@@ -4470,7 +4484,8 @@ contraste de Windows suele activar los dos.
     border-color: var(--ig-text-body);
   }
 
-  .ig-badge,
+  /* A un punto se lo comería: es del color de la página. */
+  .ig-badge:where(:not(.ig-badge-dot)),
   .ig-tooltip {
     border: 1px solid currentColor;
   }
