@@ -1,5 +1,6 @@
-import type { Preview } from "@storybook/react-vite";
 import { withThemeByDataAttribute } from "@storybook/addon-themes";
+import type { Preview } from "@storybook/react-vite";
+import { lazy } from "react";
 
 // Como lo monta quien usa la librería, con las dos hojas opcionales: el estilo del HTML nativo
 // y las fuentes.
@@ -32,7 +33,10 @@ const preview: Preview = {
       test: "error",
     },
     docs: {
-      toc: true,
+      lang: "es",
+      toc: { headingSelector: "h2, h3" },
+      // Aparte, para que un ejemplo suelto no cargue lo de las páginas.
+      container: lazy(() => import("./DocsPage")),
     },
   },
   initialGlobals: {
@@ -42,10 +46,11 @@ const preview: Preview = {
   },
   tags: ["autodocs"],
   decorators: [
-    // Cada ejemplo, sobre el fondo de la página o el elegido. Los que ocupan toda la
-    // ventana (`layout: "fullscreen"`) no llevan caja.
-    (Story, { globals, parameters }) => {
-      if (parameters["layout"] === "fullscreen") return <Story />;
+    // Un ejemplo suelto, sobre el fondo de la página o el elegido. No llevan caja los que ocupan
+    // toda la ventana (`layout: "fullscreen"`) ni los de una página de documentación, que ya
+    // les pone la suya.
+    (Story, { globals, parameters, viewMode }) => {
+      if (parameters["layout"] === "fullscreen" || viewMode === "docs") return <Story />;
       const { value = "base" } = globals["backgrounds"] as { value?: string };
       return (
         <div className="ig-story-canvas" style={{ background: backgrounds[value]?.value }}>

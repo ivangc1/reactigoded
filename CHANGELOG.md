@@ -824,6 +824,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   la dirección sale en claro.
 - La página «Paleta» enseña los valores medidos de cada color (decía mal el tono de la marca), y la
   prueba de los colores más parecidos ya no sale en la web.
+- Las páginas de documentación salen en el tema elegido, con las letras y los colores del sistema:
+  eran siempre blancas. Sus tablas se ven como tablas, y no como texto con barras, y el índice lleva
+  todas las secciones.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 
