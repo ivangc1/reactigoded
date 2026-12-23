@@ -65,6 +65,7 @@ export const AllStates: Story = {
           <Input
             id={id2}
             type="password"
+            required
             state="invalid"
             aria-describedby={err2}
           />

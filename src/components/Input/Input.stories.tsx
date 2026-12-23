@@ -92,6 +92,7 @@ export const FormularioCompleto: Story = {
         <Input
           id="email"
           type="email"
+          required
           placeholder="tu@email.com"
           aria-describedby="email-helper"
         />
@@ -106,6 +107,7 @@ export const FormularioCompleto: Story = {
         <Input
           id="pwd"
           type="password"
+          required
           state="invalid"
           aria-describedby="pwd-error"
         />

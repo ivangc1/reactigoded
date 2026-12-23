@@ -22,13 +22,22 @@ export interface RadioProps
  * Radio — un `<input type="radio">` dentro de su `<label>`. Los del mismo `name`
  * forman un grupo: se elige uno, y las flechas van de uno a otro.
  *
- * `className` y `style` van al `<label>`; lo demás, al `<input>`. El error de un
- * grupo va en el grupo, no en cada radio: `<div role="radiogroup" aria-invalid>`.
+ * El grupo se titula con un `<legend>` en un `<fieldset>`. El error va en el grupo,
+ * no en cada radio: `role="radiogroup"` y `aria-invalid` en el `<fieldset>`, con el
+ * `id` del mensaje en `aria-describedby`.
+ *
+ * `className` y `style` van al `<label>`; lo demás, al `<input>`.
  *
  * @example
- * <Radio name="plan" value="free" defaultChecked>Free</Radio>
- * <Radio name="plan" value="pro" variant="success">Pro</Radio>
- * <Radio name="plan" value="enterprise" disabled>Enterprise</Radio>
+ * <fieldset className="ig-m-0 ig-p-0 ig-border-0">
+ *   <legend className="ig-label">Plan</legend>
+ *   <Radio name="plan" checked={plan === "gratis"} onChange={() => setPlan("gratis")}>
+ *     Gratis
+ *   </Radio>
+ *   <Radio name="plan" checked={plan === "pro"} onChange={() => setPlan("pro")}>
+ *     Pro
+ *   </Radio>
+ * </fieldset>
  *
  * @server-safe
  */

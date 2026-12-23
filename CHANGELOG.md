@@ -538,6 +538,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   ahora son 32.
 - En un `InputGroup`, el anillo de foco se ve entero, y la última pieza conserva sus esquinas aunque
   lleve un `Tooltip`.
+- Un `<legend className="ig-label">` queda alineado con lo que titula. En un `<fieldset>`, es la
+  forma de poner título a un grupo de `Radio` o de `Checkbox`.
 
 ### Eliminado
 

@@ -452,14 +452,17 @@ un `.ig-input-addon`.
 | Variants | `.ig-radio-{brand,secondary,success,warning,danger,info}` |
 | Mark | `.ig-radio-mark` (decorativo) |
 
-Con error, `aria-invalid="true"` va en el grupo: `<div role="radiogroup" aria-invalid="true">`.
+Con error, `aria-invalid="true"` va en el grupo: `<fieldset role="radiogroup" aria-invalid="true">`.
 
 ```html
-<label class="ig-radio ig-radio-brand">
-  <input type="radio" name="plan" value="free" />
-  <span class="ig-radio-mark" aria-hidden="true"></span>
-  <span>Free</span>
-</label>
+<fieldset class="ig-m-0 ig-p-0 ig-border-0">
+  <legend class="ig-label">Plan</legend>
+  <label class="ig-radio ig-radio-brand">
+    <input type="radio" name="plan" value="free" />
+    <span class="ig-radio-mark" aria-hidden="true"></span>
+    <span>Free</span>
+  </label>
+</fieldset>
 ```
 
 ---
