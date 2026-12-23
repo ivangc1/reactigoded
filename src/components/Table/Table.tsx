@@ -7,6 +7,7 @@ import {
 } from "react";
 import { cn } from "@/utils/cn";
 
+export type TableSize = "sm" | "md";
 export type TableLayout = "auto" | "fixed";
 
 export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
@@ -16,8 +17,8 @@ export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
   hover?: boolean | undefined;
   /** Bordes en todas las celdas. */
   bordered?: boolean | undefined;
-  /** Padding reducido. */
-  compact?: boolean | undefined;
+  /** `"sm"` deja menos aire en las celdas. Por defecto, `"md"`. */
+  size?: TableSize | undefined;
   /** `table-layout`: `auto` (defecto del navegador) o `fixed`. */
   layout?: TableLayout | undefined;
   /**
@@ -48,7 +49,7 @@ export function Table({
   striped,
   hover,
   bordered,
-  compact,
+  size = "md",
   layout,
   scrollable,
   scrollAreaLabel = "Tabla con scroll horizontal",
@@ -60,7 +61,7 @@ export function Table({
     striped && "ig-table-striped",
     hover && "ig-table-hover",
     bordered && "ig-table-bordered",
-    compact && "ig-table-compact",
+    size === "sm" && "ig-table-sm",
     layout && `ig-table-${layout}`,
     className,
   );

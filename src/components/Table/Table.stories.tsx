@@ -19,7 +19,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "`<table class=\"ig-table\">` con variantes booleanas: `striped`, `hover`, `bordered`, `compact`, y `layout` (`auto` o `fixed`). `scrollable` envuelve la tabla en un wrapper con overflow horizontal. Subcomponentes pass-through `TableHead`/`TableBody`/`TableFoot`/`TableRow`/`TableHeaderCell`/`TableCell`/`TableCaption`.",
+          "`<table class=\"ig-table\">` con `striped`, `hover` y `bordered`, que se suman, `size` (`sm` o `md`) y `layout` (`auto` o `fixed`). `scrollable` envuelve la tabla en un wrapper con overflow horizontal. Subcomponentes pass-through `TableHead`/`TableBody`/`TableFoot`/`TableRow`/`TableHeaderCell`/`TableCell`/`TableCaption`.",
       },
     },
   },
@@ -27,7 +27,7 @@ const meta = {
     striped: { control: "boolean" },
     hover: { control: "boolean" },
     bordered: { control: "boolean" },
-    compact: { control: "boolean" },
+    size: { control: "select", options: ["sm", "md"] },
     layout: { control: "select", options: [undefined, "auto", "fixed"] },
   },
 } satisfies Meta<typeof Table>;
@@ -89,8 +89,8 @@ export const Bordered: Story = {
   args: { bordered: true },
   render: (args) => <SampleTable {...args} />,
 };
-export const Compact: Story = {
-  args: { compact: true, striped: true },
+export const Small: Story = {
+  args: { size: "sm", striped: true },
   render: (args) => <SampleTable {...args} />,
 };
 

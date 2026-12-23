@@ -27,3 +27,13 @@ it("`align` dice dónde va el texto de una celda", () => {
   expect(screen.getAllByRole("columnheader").map(lado)).toEqual(["start", "center", "end"]);
   expect(screen.getAllByRole("cell").map(lado)).toEqual(["start", "center", "end"]);
 });
+
+it("`size=\"sm\"` deja menos aire", () => {
+  render(
+    <>
+      <Table data-testid="md"><TableBody><TableRow><TableCell>A-1001</TableCell></TableRow></TableBody></Table>
+      <Table data-testid="sm" size="sm"><TableBody><TableRow><TableCell>A-1001</TableCell></TableRow></TableBody></Table>
+    </>,
+  );
+  expect(screen.getByTestId("sm").offsetHeight).toBeLessThan(screen.getByTestId("md").offsetHeight);
+});

@@ -2869,7 +2869,7 @@ VARIANTES:
 - ig-table-striped: filas alternas con color
 - ig-table-hover: filas se destacan al hover
 - ig-table-bordered: bordes en todas las celdas
-- ig-table-compact: menos padding
+- ig-table-sm: menos aire en las celdas
 - ig-table-fixed: columnas iguales, sin mirar lo que llevan (ig-table-auto: al revés)
 
 PARTES:
@@ -2933,8 +2933,7 @@ PARTES:
   border: 1px solid var(--ig-border-subtle);
 }
 
-/* Compact */
-.ig-table-compact :where(th, td) {
+.ig-table-sm :where(th, td) {
   padding: var(--ig-space-2) var(--ig-space-3);
 }
 

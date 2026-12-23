@@ -187,6 +187,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   />`. `variant="avatar-lg"` medía 64 px y salía cuadrado; lo que mide eso es `size="xl"`. La clase
   `.ig-skeleton-avatar-lg` mide ahora 48 px, como `.ig-avatar-lg`, y se usa junto a
   `.ig-skeleton-avatar`.
+- **`Table compact` pasa a ser `size="sm"`,** como en el resto, y la clase `.ig-table-compact`,
+  `.ig-table-sm`.
 
 ### Corregido
 

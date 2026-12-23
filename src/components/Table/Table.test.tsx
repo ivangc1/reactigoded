@@ -32,7 +32,7 @@ describe("Table", () => {
         striped
         hover
         bordered
-        compact
+        size="sm"
         layout="fixed"
       >
         <TableBody>
@@ -47,7 +47,7 @@ describe("Table", () => {
       "ig-table-striped",
       "ig-table-hover",
       "ig-table-bordered",
-      "ig-table-compact",
+      "ig-table-sm",
       "ig-table-fixed",
     );
   });

@@ -19,5 +19,6 @@ export type {
   TableCaptionProps,
   TableCellAlign,
   TableLayout,
+  TableSize,
   TableCaptionSide,
 } from "./Table";

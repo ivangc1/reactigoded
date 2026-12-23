@@ -337,7 +337,7 @@ tablas detalladas y ejemplos HTML por los 32 componentes](https://igoded.es/?pat
 | `Spinner`               | `.ig-spinner`             | variants color, sizes                                                                   |
 | `Stepper`               | `.ig-stepper`             | `.ig-step`, `-active`, `-complete`                                                      |
 | `Switch` / `ThemeToggle`| `.ig-switch`              | variants color, sizes                                                                   |
-| `Table`                 | `.ig-table`               | `-striped`, `-hover`, `-bordered`, `-compact`, `-auto`, `-fixed`, `-cell-center`, `-cell-end`, `-caption`, `-scroll-region` |
+| `Table`                 | `.ig-table`               | `-sm`, `-striped`, `-hover`, `-bordered`, `-auto`, `-fixed`, `-cell-center`, `-cell-end`, `-caption`, `-scroll-region` |
 | `Tabs`                  | `.ig-tabs`                | variants color, `-list`, `-trigger`, `-content`, `-pills`, `-vertical`                  |
 | `Timeline`              | `.ig-timeline`            | `-item`, `-content`, `-date`                                                            |
 | `Toast`                 | `.ig-toast`               | placement `-top-left`/`-top-right`/`-bottom-left`/`-bottom-right`/`-bottom-center` …    |
