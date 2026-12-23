@@ -24,6 +24,7 @@ las secciones que siguen.
 | `ToastContextValue`, `ToastEntry` | `UseToastReturn`, `ToastOptions` |
 | `cn` | [`clsx`](https://github.com/lukeed/clsx) |
 | `reactigoded/server-safe` | `reactigoded` |
+| `reactigoded/styles/state.css`, `reactigoded/styles/state/hover.css`… | `reactigoded/styles/prefixes/hover.css`… |
 
 | Componente | Prop | Ahora |
 | --- | --- | --- |
@@ -219,15 +220,15 @@ las secciones que siguen.
   (Tailwind…) puede importar solo `tokens.css`, `base.css` y `components.css`: 18 KB con gzip en vez
   de 39. **Si importabas `components.css` suelta y usabas estas clases, añade `utilities.css`
   detrás.**
-- **Las clases con estado (`hover:ig-underline`, `peer-checked:ig-flex`…) salen ahora de las clases
+- **Las clases con prefijo (`hover:ig-underline`, `peer-checked:ig-flex`…) se generan de las clases
   sueltas, y no falta ninguna.** Se escribían a mano: faltaban 229, 90 tenían mal el nombre
   (`hover:ig-w-half`; la clase es `ig-w-1/2`) y `hover:ig-space-x-4` movía la caja en vez de separar
-  a sus hijos. Cada estado es un fichero con su nombre, `reactigoded/styles/state/hover.css`, de
-  unos 21 KB con gzip, y `state.css` los importa todos. Si se dan dos estados a la vez, gana la hoja
-  que va después. **Contrato:** `first-child.css`, `last-child.css` y `only-child.css` se llaman
-  `first.css`, `last.css` y `only.css`; `nth-child.css` se divide en `odd.css` y `even.css`, y
-  `other.css`, en `open.css` y los de `ig-group` e `ig-peer`. Salen las versiones con estado de las
-  clases de componentes (`hover:ig-spinner-brand`) y las de `ig-ring-offset-*`, que no tenían clase.
+  a sus hijos. Para una página sin build quedan dieciséis hojas hechas en
+  `reactigoded/styles/prefixes/`, una por prefijo y con todas las clases, también del tamaño de la
+  pantalla (`md.css`) y del tema (`dark.css`). Cada una pesa unos 21 KB con gzip; la de `dark`, el
+  doble. El orden en que se cargan está en [CSS API pública](docs/CSSAPI.mdx). **Contrato:**
+  desaparecen `styles/state.css` y `styles/state/*.css`, las versiones con prefijo de las clases de
+  componentes (`hover:ig-spinner-brand`) y las de `ig-ring-offset-*`, que no tenían clase.
 - **Cambiar el color de marca cambia todo lo que lo lleva.** Cambiar `--ig-brand` no hacía nada:
   los componentes leían el color de la paleta. Ahora ellos, las clases sueltas y sus estados leen
   los seis colores por su papel. Tu marca son dos tonos, uno para cada tema (`--ig-vitreus-lux` y

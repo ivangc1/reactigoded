@@ -11,14 +11,14 @@ import { transform as esbuildTransform } from "esbuild";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { hojasDeEstado } from "./scripts/lib/estados.mjs";
+import { createGenerator } from "./src/tools/generator.ts";
+import { STATIC_PREFIXES, staticSheet } from "./src/tools/staticSheets.ts";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 /**
- * Escribe en `dist/styles/` el CSS que se publica, minificado: las hojas de
- * `src/styles`, las de estado (un fichero por prefijo, e `igoded-state.css`, que
- * los importa todos) y el stub de tipos de los subpaths CSS.
+ * Escribe en `dist/styles/` el CSS que se publica, minificado: las hojas de `src/styles`, las de `prefixes/` y los tipos
+ * de todas.
  */
 function copyDesignSystemStyles(): PluginOption {
   return {
@@ -26,18 +26,17 @@ function copyDesignSystemStyles(): PluginOption {
     apply: "build",
     async closeBundle() {
       const outDir = resolve(__dirname, "dist/styles");
-      mkdirSync(resolve(outDir, "state"), { recursive: true });
+      mkdirSync(resolve(outDir, "prefixes"), { recursive: true });
+      const lee = (hoja: string) => readFileSync(resolve(__dirname, "src/styles", `igoded-${hoja}.css`), "utf8");
       const escribe = async (fichero: string, css: string) => {
         const { code } = await esbuildTransform(css, { loader: "css", minify: true });
         writeFileSync(resolve(outDir, fichero), code);
       };
       for (const hoja of ["tokens", "base", "components", "utilities", "design", "fonts", "reset"]) {
-        const fichero = `igoded-${hoja}.css`;
-        await escribe(fichero, readFileSync(resolve(__dirname, "src/styles", fichero), "utf8"));
+        await escribe(`igoded-${hoja}.css`, lee(hoja));
       }
-      const estados = hojasDeEstado();
-      for (const [prefijo, css] of estados) await escribe(`state/${prefijo}.css`, css);
-      await escribe("igoded-state.css", [...estados.keys()].map((prefijo) => `@import "./state/${prefijo}.css";`).join("\n"));
+      const generator = createGenerator({ utilities: lee("utilities"), tokens: lee("tokens") });
+      for (const prefix of STATIC_PREFIXES) await escribe(`prefixes/${prefix}.css`, staticSheet(generator, prefix));
       // Los tipos de todas las hojas, vacíos. Sin ellos, desde TypeScript 6, `import "reactigoded/styles/design.css"`
       // da TS2882 en un proyecto que no declare `*.css` (Vite y Next lo declaran).
       writeFileSync(

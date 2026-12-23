@@ -5,14 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Reservar una sala</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reactigoded@1/dist/styles/igoded-design.css" />
-    <!-- Un fichero por estado. Si se dan dos a la vez, gana el último. -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reactigoded@1/dist/styles/state/group-hover.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reactigoded@1/dist/styles/state/peer-checked.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reactigoded@1/dist/styles/state/peer-invalid.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reactigoded@1/dist/styles/state/hover.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reactigoded@1/dist/styles/state/disabled.css" />
+    <!-- Un fichero por prefijo. Entre dos estados, o entre dos anchos, gana el último. -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reactigoded@1/dist/styles/prefixes/group-hover.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reactigoded@1/dist/styles/prefixes/peer-checked.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reactigoded@1/dist/styles/prefixes/peer-user-invalid.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reactigoded@1/dist/styles/prefixes/hover.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reactigoded@1/dist/styles/prefixes/disabled.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reactigoded@1/dist/styles/prefixes/sm.css" />
   </head>
-  <body class="ig-m-0 ig-p-8 ig-bg-base ig-text-body ig-font-base">
+  <body class="ig-m-0 ig-p-4 sm:ig-p-8 ig-bg-base ig-text-body ig-font-base">
     <main class="ig-flex ig-flex-col ig-gap-6 ig-max-w-md">
       <h1 class="ig-m-0 ig-text-xl ig-font-semibold ig-text-heading">Reservar una sala</h1>
 
@@ -22,7 +23,7 @@
         <span aria-hidden="true" class="ig-transition-transform group-hover:ig-translate-x-1">→</span>
       </a>
 
-      <!-- `peer-checked:` y `peer-invalid:` miran al campo de antes, que lleva `ig-peer`. -->
+      <!-- `peer-checked:` y `peer-user-invalid:` miran al campo de antes, que lleva `ig-peer`. -->
       <div>
         <input id="proyector" type="checkbox" class="ig-peer" />
         <label for="proyector" class="peer-checked:ig-font-semibold peer-checked:ig-text-brand">Con proyector</label>
@@ -30,7 +31,7 @@
       <div>
         <label for="correo" class="ig-label">Correo</label>
         <input id="correo" type="email" value="ana@" aria-describedby="correo-error" class="ig-peer ig-input" />
-        <p id="correo-error" class="ig-hidden peer-invalid:ig-block ig-mt-2 ig-text-sm ig-text-danger">
+        <p id="correo-error" class="ig-hidden peer-user-invalid:ig-block ig-mt-2 ig-text-sm ig-text-danger">
           Falta lo que va detrás de la arroba.
         </p>
       </div>

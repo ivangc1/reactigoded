@@ -151,7 +151,7 @@ dale `selected` y `onSelectedChange`.
 | `utilities.css` | Clases que hacen una sola cosa, como `ig-flex` o `ig-p-4`. Ningún componente las necesita | 21 KB |
 | `reset.css` | Aparte: letra y fondo de la página, y el HTML suelto (títulos, enlaces, tablas) | 1,3 KB |
 | `fonts.css` | Aparte: las tres tipografías del sistema, desde Google Fonts | 0,2 KB |
-| `state/*.css` | Aparte: las clases de `utilities.css` por estado (`hover:ig-underline`), para HTML sin React | 21 KB cada una |
+| `prefixes/*.css` | Aparte: las de `utilities.css` con un prefijo (`hover:ig-underline`), para HTML sin React | 21 KB cada una |
 
 Todas se importan como `reactigoded/styles/<hoja>`. Los componentes se ven igual con `reset.css` y sin él.
 

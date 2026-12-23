@@ -57,8 +57,7 @@ Los nombres están guardados en [D13](./decisions/D13-name-reservations-pre-rc1.
 
 ## Estilos
 
-- **Clases según el tamaño de la ventana** (`md:ig-flex`…), y más estados: `group-focus-visible:`,
-  `peer-focus-visible:`… La lista de los que hay está en `scripts/lib/estados.mjs`.
+- **Más prefijos, y dos a la vez** (`md:hover:ig-flex`): hay una hoja por prefijo, y son las de `src/tools/staticSheets.ts`.
 - **Clases sueltas que faltan**: algunos pasos de `ig-px-*`, `ig-py-*`, `ig-gap-x-*` y `ig-gap-y-*`,
   `ig-bg-sunken`, `ig-hue-rotate-*`, `ig-ring-offset-*`, y volver a las cifras normales.
 - **El color del texto sobre una marca propia**, calculado por el navegador con `contrast-color()`.

@@ -80,15 +80,14 @@ llevan también `Dialog`, `Menu` y `Tooltip`.
 los paga quien usa `Tooltip` o `Menu`. La entrada `server-safe` desaparece con el fichero que medía.
 
 `components.css` se queda solo con los componentes, y las clases que hacen una sola cosa pasan a
-`utilities.css`, que se puede no cargar. Las de estado se generan de estas: salen 229 por prefijo que
-antes faltaban, y `hover.css` ya no lleva dentro las de `peer-hover:`. Los demás de CSS no cambian.
+`utilities.css`, que se puede no cargar. Las que llevan prefijo ya no vienen todas hechas (H-07): quedan
+dieciséis hojas, cada una con las de `utilities.css` y un prefijo. Los demás de CSS no cambian.
 
 | CSS | Real | Presupuesto |
 |---|---|---|
 | `components.css` | 12,6 KB | 15 KB |
 | `utilities.css` | 20,9 KB | 24 KB |
-| `state/hover.css`, como cualquier otro estado | 21 KB | 25 KB |
-| los 41 estados | 876 KB | 1000 KB |
+| `prefixes/hover.css`, como la de cualquier otro prefijo | 21 KB | 25 KB |
 | `reset.css` | 1,3 KB | 1,6 KB |
 
 `reset.css` sube de 1,2 a 1,6 KB: ha ido creciendo con arreglos (alto contraste, impresión, `<fieldset>`)
@@ -122,13 +121,8 @@ El budget se aprueba en el mismo PR que lo cambia. No requiere comité — pero 
 
 ## H-07 gate ejecutable
 
-`scripts/check-state-css-exclusion.mjs` + `npm run test:state-css-exclusion` añadido a `verify:unit` pipeline post-build.
-
-Invariante: ninguna utility de `state.css` puede aparecer como string literal en el JavaScript publicado. Los prefijos son los de `scripts/lib/estados.mjs`, de donde salen también los ficheros: uno nuevo queda cubierto solo.
-
-Razón del gate: H-07 (RC1) decidió conservar `state.css` standalone como opt-in CSS-only para HTML-utility-first prototyping (story canónica `SoloCss.stories.tsx`). El módulo standalone pesa 713 KB gzip — si entrara al bundle React por error, el TTI del consumer típico se rompería. El gate cierra ese vector de escape.
-
-Decision doc `H-07-state-css-and-future.md` actualizado para referenciar este gate como su seguro ejecutable.
+Invariante: ningún componente lleva una clase con prefijo. En beta.24 lo miraba un script propio; desde rc.5,
+`scripts/check-emitted-classes.mjs`, con las demás clases que ponen los componentes.
 
 ## Implementación beta.24
 

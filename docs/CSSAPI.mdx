@@ -943,7 +943,7 @@ ejemplos de esta página: escrito así, seguirá valiendo.
 
 En una versión menor, avisado en el CHANGELOG, pueden cambiar:
 
-- las clases de `utilities.css` y sus estados;
+- las clases de `utilities.css`, con prefijo o sin él;
 - lo que pinta por dentro cada componente de React: qué etiqueta es cada parte y cuál va dentro de cuál. Para darle estilo a una,
   usa su clase (`.ig-card-body`) y no el sitio que ocupa (`.ig-card > div`).
 
@@ -1009,9 +1009,9 @@ las escribas:
 
 ---
 
-## Estados: `state.css`
+## Clases con prefijo: `prefixes/*.css`
 
-Cada clase de `utilities.css` tiene una versión por estado, que solo hace efecto en él:
+Un prefijo dice cuándo hace efecto una clase suelta:
 
 ```html
 <a class="ig-group" href="/salas">
@@ -1020,33 +1020,28 @@ Cada clase de `utilities.css` tiene una versión por estado, que solo hace efect
 <button class="ig-btn ig-btn-brand hover:ig-shadow-lg">Reservar</button>
 ```
 
-Son para HTML sin React ni build. Los componentes ya llevan sus estados, y Tailwind tiene
-los suyos. [Una página entera hecha así](?path=/docs/cookbook-solo-con-html-y-css--docs).
+Son para HTML sin React ni build. Las de los componentes (`ig-btn-brand`) no llevan prefijo, y Tailwind tiene las suyas.
+[Una página entera hecha así](?path=/docs/cookbook-solo-con-html-y-css--docs).
 
 | Prefijo | Cuándo |
 |---|---|
-| `hover:`, `focus:`, `focus-visible:`, `focus-within:`, `active:`, `disabled:` | El elemento está en ese estado |
-| `checked:`, `indeterminate:`, `default:`, `required:`, `optional:`, `valid:`, `invalid:`, `in-range:`, `out-of-range:`, `placeholder-shown:`, `autofill:`, `read-only:`, `read-write:` | Es un campo y está en ese estado |
-| `first:`, `last:`, `only:`, `odd:`, `even:`, `first-of-type:`, `last-of-type:`, `only-of-type:` | Ocupa ese lugar entre sus hermanos |
-| `empty:`, `target:`, `open:` | Está vacío, es el destino del `#` de la dirección o lleva el atributo `open` |
-| `group-hover:`, `group-focus:`, `group-focus-within:`, `group-active:` | Un antepasado con `ig-group` está en ese estado |
-| `peer-hover:`, `peer-focus:`, `peer-checked:`, `peer-disabled:`, `peer-required:`, `peer-valid:`, `peer-invalid:` | Un hermano anterior con `ig-peer` está en ese estado |
+| `sm:`, `md:`, `lg:`, `xl:` | La pantalla mide de ancho 640, 768, 1024 o 1280 px, o más |
+| `hover:`, `active:` | Tiene el puntero encima, o pulsado. `hover:` no hace nada en una pantalla táctil: que no dependa de él llegar a algo |
+| `focus:`, `focus-visible:`, `focus-within:` | Tiene el foco, lo tiene y se nota, o lo tiene algo de dentro |
+| `disabled:`, `has-checked:` | No se puede usar, o tiene dentro algo marcado |
+| `group-hover:`, `group-open:` | Un antepasado con la clase `ig-group` tiene el puntero encima, o está abierto |
+| `peer-checked:`, `peer-user-invalid:` | Un hermano que va delante, con la clase `ig-peer`, está marcado, o tiene un error y alguien ya lo ha tocado |
+| `dark:` | Esa parte de la página está en el tema oscuro |
 
-Cada prefijo es un fichero con su nombre, de unos 21 KB con gzip. Importa solo los que uses:
+Cada prefijo es una hoja, con todas las clases de `utilities.css`. Pesa como ella, unos 21 KB con gzip (la de `dark:`, el
+doble), así que carga solo las que uses:
 
-```ts
-import "reactigoded/styles/design.css";
-import "reactigoded/styles/state/group-hover.css";
-import "reactigoded/styles/state/hover.css";
+```html
+<link rel="stylesheet" href="node_modules/reactigoded/dist/styles/igoded-design.css" />
+<link rel="stylesheet" href="node_modules/reactigoded/dist/styles/prefixes/hover.css" />
+<link rel="stylesheet" href="node_modules/reactigoded/dist/styles/prefixes/md.css" />
 ```
 
-`reactigoded/styles/state.css` los importa todos: unos 880 KB. Todas las reglas pesan lo
-mismo, así que con dos estados a la vez gana la hoja que va después. En `state.css`, primero
-los de `ig-group` e `ig-peer` y al final `hover`, `focus`, `focus-visible`, `active` y
-`disabled`.
-
-`hover:`, `group-hover:` y `peer-hover:` no hacen nada en una pantalla táctil: que no dependa de
-ellas llegar a algo.
-
-Las clases que ya cambian con la pantalla o al imprimir (`ig-container`, `ig-print-only`…) no
-tienen versión con estado.
+Son estas, y si dos se contradicen gana la que se carga después, así que cárgalas en este orden: `group-open.css`,
+`group-hover.css`, `peer-checked.css`, `peer-user-invalid.css`, `focus-within.css`, `hover.css`, `focus.css`,
+`focus-visible.css`, `active.css`, `disabled.css`, `has-checked.css`, `sm.css`, `md.css`, `lg.css`, `xl.css` y `dark.css`.

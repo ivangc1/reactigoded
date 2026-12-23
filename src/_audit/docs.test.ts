@@ -6,7 +6,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { toId } from "storybook/internal/csf";
 import { describe, expect, it } from "vitest";
-import { hojasDeEstado } from "../../scripts/lib/estados.mjs";
+import { STATIC_PREFIXES } from "../tools/staticSheets.ts";
 
 const root = resolve(import.meta.dirname, "../..");
 const lee = (ruta: string): string => readFileSync(join(root, ruta), "utf8");
@@ -22,7 +22,6 @@ const codigo = enSrc.filter((f) => /^src\/(?:components|hooks|utils)\/.*\.tsx?$/
 
 const css = hojas
   .map(lee)
-  .concat([...hojasDeEstado().values()])
   .join("\n")
   .replace(/\/\*[\s\S]*?\*\//g, "");
 
@@ -31,10 +30,12 @@ const congelados = JSON.parse(lee("src/_audit/public-api-names.json")) as {
   componentCustomProperties: string[];
   exports: Record<".", { values: string[] }>;
 };
-/** Con las animaciones, que también empiezan por `ig-`. */
-const clases = new Set(
-  [...css.matchAll(/(?:\.|@keyframes )((?:\\.|[\w-])+)/g)].map(([, c = ""]) => c.replaceAll("\\", "")),
-);
+/** Con las animaciones, que también empiezan por `ig-`, y las dos marcas de `group-` y `peer-`, que no tienen estilo. */
+const clases = new Set([
+  ...[...css.matchAll(/(?:\.|@keyframes )((?:\\.|[\w-])+)/g)].map(([, c = ""]) => c.replaceAll("\\", "")),
+  "ig-group",
+  "ig-peer",
+]);
 const variables = new Set([
   ...[...css.matchAll(/(--ig-[\w-]+)(?=\s*[:{])/g)].map(([, v = ""]) => v),
   ...congelados.componentCustomProperties,
@@ -68,7 +69,10 @@ describe.each([...paginas, ...hojas, ...codigo])("%s", (fichero) => {
   const texto = paginas.includes(fichero) ? lee(fichero) : comentarios(lee(fichero));
 
   it("solo nombra clases que existen", () => {
-    const nombradas = nombra(texto, /(?<![\w-])ig-(?:[\w./*-]|\{[^}\n]*\})*/g).filter((c) => !/^ig-(?:foundation|story)/.test(c));
+    const nombradas = nombra(texto, /(?<![\w-])ig-(?:[\w./*-]|\{[^}\n]*\})*/g)
+      .filter((c) => !/^ig-(?:foundation|story)/.test(c))
+      // Las marcas admiten un nombre tuyo: `ig-group/menu`.
+      .map((c) => c.replace(/^(ig-(?:group|peer))\/.+$/, "$1"));
     expect(nombradas.filter((c) => c !== "ig-*" && c !== "ig-" && !existe(c, clases))).toEqual([]);
   });
 
@@ -84,6 +88,11 @@ it("CSSAPI.mdx nombra todas las clases de los componentes", () => {
   const comodines = nombradas.filter((c) => c.includes("*") || c.endsWith("-"));
   const dicha = (clase: string): boolean => nombradas.includes(clase) || comodines.some((c) => existe(c, new Set([clase])));
   expect(congelados.classes.filter((clase) => !dicha(clase))).toEqual([]);
+});
+
+it("CSSAPI.mdx nombra las hojas de `prefixes/`, en el orden en que se cargan", () => {
+  const parrafo = /^Son estas[^]*?\.$/m.exec(lee("docs/CSSAPI.mdx"))?.[0] ?? "";
+  expect([...parrafo.matchAll(/`([\w-]+)\.css`/g)].map(([, hoja]) => hoja)).toEqual(STATIC_PREFIXES);
 });
 
 /** El título de cada página del catálogo, y su dirección en igoded.es. */

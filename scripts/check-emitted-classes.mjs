@@ -10,6 +10,10 @@
  * Se miran las cadenas del JS, no las clases de las hojas: casi todas esas son utilidades, que
  * las escribe quien usa la librería.
  *
+ * Una con prefijo (`hover:ig-shadow-lg`) no está nunca en la lista: su estilo no viene en
+ * `design.css`, así que un componente se vería a medias. Ese estado va en su clase, en
+ * `igoded-components.css`.
+ *
  * Una clase compuesta (`` `ig-table-${layout}` ``) se desarrolla con los tipos: si `layout` es una
  * unión de literales, salen todos sus nombres. Si no lo es, falla, porque nadie sabe qué clases
  * salen de ahí. Solo cuenta el hueco que cae dentro del nombre: el de
@@ -51,8 +55,8 @@ if (!project || erroresConfig.length > 0) {
 const program = project.program;
 const checker = project.checker;
 
-/** `ig-…` que NO viene precedido de `--` (eso sería una custom property). */
-const TOKEN_CLASE = /(?<!-)\big-[a-z0-9]+(?:-[a-z0-9]+)*/g;
+/** `ig-…`, con sus prefijos si los lleva. Detrás de `--` no es una clase, sino una variable. */
+const TOKEN_CLASE = /(?<!-)\b(?:[\w-]+:)*ig-[a-z0-9]+(?:-[a-z0-9]+)*/g;
 const TOKEN_PROP = /--ig-[a-z0-9]+(?:-[a-z0-9]+)*/g;
 /** El literal previo termina a mitad de un token de clase. */
 const CORTADO = /(?:^|[\s"'`.:[])ig-[a-z0-9-]*$/;

@@ -16,7 +16,7 @@ Trae, en este orden:
 Si ya tienes otras utilidades (Tailwind…), importa las tres primeras, cada una por su nombre.
 
 APARTE, y opcionales: `reset.css`, para el HTML sin clases; `fonts.css`, los tipos de letra; y
-`state/hover.css` y las demás, las utilidades según el estado.
+`prefixes/hover.css` y las demás, las utilidades con un prefijo (`hover:ig-shadow-lg`).
 
 TEMA: el del sistema. Para fijarlo, `data-theme="light"` o `"dark"` en `<html>` o en cualquier
 otro elemento.

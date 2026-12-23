@@ -33,6 +33,5 @@ export default [
   css("base.css globales mínimos", "igoded-base.css", "600 B"),
   css("reset.css HTML nativo opt-in", "igoded-reset.css", "1.6 KB"),
   css("fonts.css Google Fonts opt-in", "igoded-fonts.css", "200 B"),
-  css("state/hover.css, como cualquier otro estado", "state/hover.css", "25 KB"),
-  css("state.css: todos los estados", "state/*.css", "1000 KB"),
+  css("prefixes/hover.css, como las demás menos `dark`, que pesa el doble", "prefixes/hover.css", "25 KB"),
 ];

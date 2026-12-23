@@ -2,13 +2,12 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
-import { estados } from "./scripts/lib/estados.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 // Para `npm run dev` y para Storybook, que lo lee solo. La librería se construye con `vite.lib.config.ts`.
 export default defineConfig({
-  plugins: [react(), estados()],
+  plugins: [react()],
   resolve: {
     alias: {
       "@": resolve(__dirname, "./src"),

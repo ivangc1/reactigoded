@@ -32,8 +32,8 @@ LADOS: `s` y `e` son donde empieza y donde acaba el texto: en español, izquierd
 
 PREFIJO `ig-`: para no chocar con Tailwind, Bootstrap u otros.
 
-ESTADOS: de cada clase sale una versión por estado (`hover:ig-bg-brand`), que
-`scripts/lib/estados.mjs` genera al construir: `state.css`.
+PREFIJOS: todas las clases los admiten (`hover:ig-shadow-lg`, `md:ig-flex`, `dark:ig-hidden`).
+No están aquí: `src/tools/` genera al construir una hoja por prefijo, `prefixes/`.
 
 REQUIERE: `igoded-tokens.css`.
 */
