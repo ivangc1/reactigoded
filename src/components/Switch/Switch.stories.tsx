@@ -33,7 +33,7 @@ export const PorDefecto: Story = { name: "Por defecto" };
 
 export const Variantes: Story = {
   render: () => (
-    <div className="ig-story-stack ig-story-stack--sm">
+    <div className="ig-grid ig-gap-4 ig-max-w-xs">
       {(
         ["brand", "secondary", "success", "warning", "danger", "info"] as const
       ).map((v) => (

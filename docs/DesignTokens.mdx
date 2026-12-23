@@ -156,7 +156,7 @@ Las que dicen «según el tema», en `:root, [data-theme]` si van para toda la a
 Cinco fondos, del de la página al de lo que flota. El texto normal, el secundario y los seis colores se leen sobre todos
 ([medido](?path=/docs/fundamentos-contraste--docs)).
 
-<div className="ig-foundation-grid ig-foundation-grid--xl">
+<div className="ig-my-6 ig-grid ig-grid-cols-fill-64 ig-gap-4">
   {[
     { fondo: "base", uso: "La página, y las barras de navegación" },
     { fondo: "surface", uso: "Tarjetas, diálogos y campos" },
@@ -164,22 +164,22 @@ Cinco fondos, del de la página al de lo que flota. El texto normal, el secundar
     { fondo: "muted", uso: "La cabecera de una tabla, y la opción que señala el puntero" },
     { fondo: "sunken", uso: "Para lo tuyo: un hueco dentro de la página" },
   ].map(({ fondo, uso }) => (
-    <div key={fondo} className="ig-foundation-contrast">
-      <div className="ig-foundation-contrast__sample" style={{ background: `var(--ig-bg-${fondo})` }}>
-        <strong className="ig-foundation-contrast__heading" style={{ color: "var(--ig-text-heading)" }}>
+    <div key={fondo} className="ig-flex ig-flex-col ig-overflow-hidden ig-rounded-md ig-border ig-border-subtle ig-font-mono ig-text-xs">
+      <div className="ig-grid ig-gap-1 ig-p-4" style={{ background: `var(--ig-bg-${fondo})` }}>
+        <strong className="ig-font-heading ig-text-base" style={{ color: "var(--ig-text-heading)" }}>
           text-heading
         </strong>
-        <span className="ig-foundation-contrast__body" style={{ color: "var(--ig-text-body)" }}>
+        <span className="ig-font-base ig-text-sm" style={{ color: "var(--ig-text-body)" }}>
           text-body
         </span>
-        <span className="ig-foundation-contrast__body" style={{ color: "var(--ig-text-muted)" }}>
+        <span className="ig-font-base ig-text-sm" style={{ color: "var(--ig-text-muted)" }}>
           text-muted
         </span>
-        <span className="ig-foundation-contrast__body" style={{ color: "var(--ig-text-disabled)" }}>
+        <span className="ig-font-base ig-text-sm" style={{ color: "var(--ig-text-disabled)" }}>
           text-disabled
         </span>
       </div>
-      <div className="ig-foundation-contrast__meta">
+      <div className="ig-flex-1 ig-bg-surface ig-px-3 ig-py-2">
         <code>--ig-bg-{fondo}</code>
         <br />
         {uso}
@@ -238,17 +238,17 @@ sobre ellos, copia el valor a una variable tuya:
 Hay tres familias, y las tallas van de `--ig-text-xs` a `--ig-text-9xl`. Los tipos de letra no vienen con `design.css`: los trae
 `fonts.css`, y sin él se usa el del sistema.
 
-<div className="ig-foundation-typo sb-unstyled">
+<div className="sb-unstyled ig-my-6 ig-grid ig-gap-4">
   <div>
     <code>--ig-font-heading</code>
-    <p className="ig-foundation-typo__heading">Electrolize, para los títulos</p>
+    <p className="ig-mt-1 ig-mb-0 ig-font-heading">Electrolize, para los títulos</p>
   </div>
   <div>
     <code>--ig-font-base</code>
-    <p className="ig-foundation-typo__body">Saira, para leer y para los controles.</p>
+    <p className="ig-mt-1 ig-mb-0 ig-font-base ig-text-base">Saira, para leer y para los controles.</p>
   </div>
   <div>
     <code>--ig-font-mono</code>
-    <p className="ig-foundation-typo__mono">JetBrains Mono, para el código.</p>
+    <p className="ig-mt-1 ig-mb-0 ig-font-mono ig-text-sm">JetBrains Mono, para el código.</p>
   </div>
 </div>

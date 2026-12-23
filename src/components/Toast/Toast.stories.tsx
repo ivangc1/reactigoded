@@ -60,7 +60,7 @@ export const Info: Story = {
 
 export const Variantes: Story = {
   render: () => (
-    <div className="ig-story-stack ig-story-stack--lg">
+    <div className="ig-grid ig-gap-4 ig-max-w-xl">
       {(
         ["neutral", "success", "warning", "danger", "info", "brand", "secondary"] as const
       ).map((v) => (
@@ -162,7 +162,7 @@ export const PruebaLanzar: Story = {
 function Demo() {
   const { toast, dismissAll } = useToast();
   return (
-    <div className="ig-story-row ig-story-row--gap-sm">
+    <div className="ig-flex ig-flex-wrap ig-items-center ig-gap-2">
       <Button onClick={() => toast({ title: "Hola", variant: "neutral" })}>
         Neutral
       </Button>
@@ -201,7 +201,7 @@ function UndoDemo() {
   const { toast, dismiss } = useToast();
   const [facturas, setFacturas] = useState(3);
   return (
-    <div className="ig-story-row ig-story-row--gap-sm">
+    <div className="ig-flex ig-flex-wrap ig-items-center ig-gap-2">
       <Button
         disabled={facturas === 0}
         onClick={() => {
@@ -252,7 +252,7 @@ function PositionsDemo() {
 function PositionButtons({ onPick }: { onPick: (position: ToastPosition) => void }) {
   const { toast, dismissAll } = useToast();
   return (
-    <div className="ig-story-row ig-story-row--gap-sm">
+    <div className="ig-flex ig-flex-wrap ig-items-center ig-gap-2">
       {POSITIONS.map((position) => (
         <Button
           key={position}
@@ -274,7 +274,7 @@ function AllVariantsTrigger() {
   const { toast } = useToast();
   const variants = ["brand", "secondary", "success", "warning", "danger", "info", "neutral"] as const;
   return (
-    <div className="ig-story-row ig-story-row--gap-sm">
+    <div className="ig-flex ig-flex-wrap ig-items-center ig-gap-2">
       <Button
         onClick={() => {
           for (const v of variants) {

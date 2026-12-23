@@ -81,7 +81,6 @@ describe.each([...paginas, ...hojas, ...codigo])("%s", (fichero) => {
 
   it("solo nombra clases que existen", () => {
     const nombradas = nombra(texto, /(?<![\w-])ig-(?:[\w./*-]|\{[^}\n]*\})*/g)
-      .filter((c) => !/^ig-(?:foundation|story)/.test(c))
       // Las marcas admiten un nombre tuyo: `ig-group/menu`.
       .map((c) => c.replace(/^(ig-(?:group|peer))\/.+$/, "$1"));
     expect(nombradas.filter((c) => c !== "ig-*" && c !== "ig-" && !existe(c, clases) && !seHace(c))).toEqual([]);

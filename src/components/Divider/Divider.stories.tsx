@@ -39,12 +39,12 @@ export const PorDefecto: Story = { name: "Por defecto" };
 
 export const Variantes: Story = {
   render: () => (
-    <div className="ig-story-stack ig-story-stack--md">
+    <div className="ig-grid ig-gap-4 ig-max-w-sm">
       {(
         ["neutral", "brand", "secondary", "success", "warning", "danger", "info"] as const
       ).map((v) => (
         <div key={v}>
-          <span className="ig-story-label">{v}</span>
+          <span className="ig-text-xs ig-font-semibold ig-tracking-wider ig-uppercase ig-text-muted">{v}</span>
           <Divider variant={v} />
         </div>
       ))}
@@ -58,7 +58,7 @@ export const Discontinuo: Story = {
 
 export const Vertical: Story = {
   render: () => (
-    <div className="ig-story-row" style={{ height: "3.75rem" }}>
+    <div className="ig-flex ig-flex-wrap ig-items-center ig-gap-3" style={{ height: "3.75rem" }}>
       <span>Izquierda</span>
       <Divider orientation="vertical" />
       <span>Centro</span>

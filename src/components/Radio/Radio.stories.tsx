@@ -44,7 +44,7 @@ export const Grupo: Story = {
     const Demo = () => {
       const [elegido, setElegido] = useState("Gratis");
       return (
-        <fieldset className="ig-story-stack ig-m-0 ig-p-0 ig-border-0">
+        <fieldset className="ig-grid ig-gap-4 ig-m-0 ig-p-0 ig-border-0">
           <legend className="ig-label">Plan</legend>
           {planes.map((plan) => (
             <Radio
@@ -75,7 +75,7 @@ export const ConError: Story = {
       className="ig-m-0 ig-p-0 ig-border-0"
     >
       <legend className="ig-label ig-label-required">Forma de pago</legend>
-      <div className="ig-story-row">
+      <div className="ig-flex ig-flex-wrap ig-items-center ig-gap-3">
         <Radio name="pago" required>
           Tarjeta
         </Radio>
@@ -90,7 +90,7 @@ export const ConError: Story = {
 
 export const Variantes: Story = {
   render: () => (
-    <div className="ig-story-stack ig-story-stack--sm">
+    <div className="ig-grid ig-gap-4 ig-max-w-xs">
       {(
         ["brand", "secondary", "success", "warning", "danger", "info"] as const
       ).map((v) => (

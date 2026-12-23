@@ -213,7 +213,7 @@ export const FilasElegidas: Story = {
 export const Scrollable: Story = {
   args: { scrollable: true, hover: true, "aria-label": "Clientes" },
   render: (args) => (
-    <div className="ig-story-stack ig-story-stack--md">
+    <div className="ig-grid ig-gap-4 ig-max-w-sm">
       <Table {...args}>
         <TableHead>
           <TableRow>

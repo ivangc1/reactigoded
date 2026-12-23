@@ -45,7 +45,7 @@ export const PorDefecto: Story = { name: "Por defecto" };
 
 export const Variantes: Story = {
   render: () => (
-    <div className="ig-story-stack ig-story-stack--xl">
+    <div className="ig-grid ig-gap-4 ig-max-w-3xl">
       <Alert variant="success" title="Guardado">
         Los cambios ya están guardados.
       </Alert>
@@ -114,7 +114,7 @@ export const Controlado: Story = {
     function ControlledDemo() {
       const [open, setOpen] = useState(true);
       return (
-        <div className="ig-story-stack ig-story-stack--xl">
+        <div className="ig-grid ig-gap-4 ig-max-w-3xl">
           <Alert
             variant="warning"
             title="Aviso controlado"

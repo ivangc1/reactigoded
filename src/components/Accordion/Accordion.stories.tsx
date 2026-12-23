@@ -135,7 +135,7 @@ export const Controlado: Story = {
     const ControlledExample = () => {
       const [value, setValue] = useState<string | null>("b");
       return (
-        <div className="ig-story-stack ig-story-stack--full">
+        <div className="ig-grid ig-gap-4">
           <div>
             Abierto: <strong>{value ?? "ninguno"}</strong>
           </div>

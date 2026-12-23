@@ -78,7 +78,7 @@ export const SoloIcono: Story = {
 
 export const Variantes: Story = {
   render: () => (
-    <div className="ig-story-stack ig-story-stack--full">
+    <div className="ig-grid ig-gap-4">
       <Suelto theme="dark" variant="brand" />
       <Suelto theme="dark" variant="success" />
       <Suelto theme="dark" variant="warning" />

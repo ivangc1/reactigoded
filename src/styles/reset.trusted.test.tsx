@@ -14,6 +14,7 @@ import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/floating/
 import { Sidebar, SidebarItem, SidebarNav } from "@/components/Sidebar";
 import { Slider } from "@/components/Slider";
 import { contrasteDelTexto } from "@/test/colores";
+import { esParte } from "@/test/partes";
 import { conReset } from "@/test/reset";
 
 const sinTransiciones = <style>{"* { transition: none !important }"}</style>;
@@ -160,9 +161,9 @@ describe("sin reset.css", () => {
           <Story />
         </>,
       );
-      const elementos = [
-        ...document.body.querySelectorAll('[class*="ig-"]:not([class*="ig-story"]), .ig-dialog-header :is(h2, h3)'),
-      ];
+      const elementos = [...document.body.querySelectorAll("*")].filter(
+        (el) => esParte(el) || el.matches(".ig-dialog-header :is(h2, h3)"),
+      );
       partes += elementos.length;
       if (caso === "deshabilitadas") {
         // Las estrellas de un `Rating` de solo lectura nunca se deshabilitan.

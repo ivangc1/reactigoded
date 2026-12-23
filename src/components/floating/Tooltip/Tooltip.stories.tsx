@@ -21,6 +21,9 @@ import {
 
 const VARIANTES = ["neutral", "brand", "secondary", "success", "warning", "danger", "info"] as const;
 
+/** Con sitio alrededor, para que salga por el lado que se pide. */
+const MARCO = "ig-grid ig-place-items-center ig-rounded-lg ig-border ig-border-dashed ig-border-subtle ig-bg-surface";
+
 const meta = {
   title: "Componentes/Tooltip",
   component: Tooltip,
@@ -62,10 +65,9 @@ const meta = {
     variant: "neutral",
     children: <Button>Pasa por encima</Button>,
   },
-  // Con sitio alrededor, para que salga por el lado que se pide.
   decorators: [
     (Story) => (
-      <div className="ig-story-frame">
+      <div className={`${MARCO} ig-min-h-56 ig-p-12`}>
         <Story />
       </div>
     ),
@@ -95,21 +97,21 @@ export const Placements: Story = {
   },
   decorators: [
     (Story) => (
-      <div className="ig-story-frame ig-story-frame--lg">
+      <div className={`${MARCO} ig-min-h-80 ig-p-16`}>
         <Story />
       </div>
     ),
   ],
   render: () => (
-    <div className="ig-story-stack ig-story-stack--md">
-      <div className="ig-story-row ig-story-row--gap-lg">
+    <div className="ig-grid ig-gap-4 ig-max-w-sm">
+      <div className="ig-flex ig-flex-wrap ig-items-center ig-gap-6">
         {(["top-start", "top", "top-end"] as const).map((p) => (
           <Tooltip key={p} content={p} placement={p}>
             <Button variant="secondary">{p}</Button>
           </Tooltip>
         ))}
       </div>
-      <div className="ig-story-row ig-story-row--gap-lg">
+      <div className="ig-flex ig-flex-wrap ig-items-center ig-gap-6">
         {(["left-start", "left", "left-end"] as const).map((p) => (
           <Tooltip key={p} content={p} placement={p}>
             <Button variant="secondary">{p}</Button>
@@ -121,7 +123,7 @@ export const Placements: Story = {
           </Tooltip>
         ))}
       </div>
-      <div className="ig-story-row ig-story-row--gap-lg">
+      <div className="ig-flex ig-flex-wrap ig-items-center ig-gap-6">
         {(["bottom-start", "bottom", "bottom-end"] as const).map((p) => (
           <Tooltip key={p} content={p} placement={p}>
             <Button variant="secondary">{p}</Button>
@@ -134,7 +136,7 @@ export const Placements: Story = {
 
 export const Variantes: Story = {
   render: () => (
-    <div className="ig-story-row">
+    <div className="ig-flex ig-flex-wrap ig-items-center ig-gap-3">
       {VARIANTES.map((variant) => (
         <Tooltip key={variant} content="Se borra para siempre" variant={variant}>
           <Button variant={variant}>{variant}</Button>
@@ -184,7 +186,7 @@ export const EnUnDialogTuyo: Story = {
   },
   decorators: [
     (Story) => (
-      <div className="ig-story-frame ig-story-frame--lg">
+      <div className={`${MARCO} ig-min-h-80 ig-p-16`}>
         <Story />
       </div>
     ),
@@ -244,7 +246,7 @@ export const EnUnDialog: Story = {
   },
   decorators: [
     (Story) => (
-      <div className="ig-story-frame ig-story-frame--lg">
+      <div className={`${MARCO} ig-min-h-80 ig-p-16`}>
         <Story />
       </div>
     ),
@@ -304,7 +306,7 @@ export const EnUnasTabs: Story = {
   },
   decorators: [
     (Story) => (
-      <div className="ig-story-frame ig-story-frame--lg">
+      <div className={`${MARCO} ig-min-h-80 ig-p-16`}>
         <Story />
       </div>
     ),
@@ -372,14 +374,14 @@ export const AllStates: Story = {
   },
   decorators: [
     (Story) => (
-      <div className="ig-story-frame ig-story-frame--lg">
+      <div className={`${MARCO} ig-min-h-80 ig-p-16`}>
         <Story />
       </div>
     ),
   ],
   render: () => (
     <div style={{ display: "grid", gap: "2rem" }}>
-      <div className="ig-story-row ig-story-row--gap-lg">
+      <div className="ig-flex ig-flex-wrap ig-items-center ig-gap-6">
         <Tooltip content="Top" placement="top">
           <Button variant="secondary">top</Button>
         </Tooltip>
@@ -393,7 +395,7 @@ export const AllStates: Story = {
           <Button variant="secondary">right</Button>
         </Tooltip>
       </div>
-      <div className="ig-story-row ig-story-row--gap-lg">
+      <div className="ig-flex ig-flex-wrap ig-items-center ig-gap-6">
         {VARIANTES.map((v) => (
           <Tooltip key={v} content={v} variant={v} placement="top">
             <Button variant={v}>{v}</Button>
@@ -401,7 +403,7 @@ export const AllStates: Story = {
         ))}
       </div>
       {/* Las burbujas, sueltas: de las de arriba no se ve ninguna hasta que se señala su botón. */}
-      <div className="ig-story-row ig-story-row--gap-lg">
+      <div className="ig-flex ig-flex-wrap ig-items-center ig-gap-6">
         {VARIANTES.map((v) => (
           <span key={v} className={v === "neutral" ? "ig-tooltip" : `ig-tooltip ig-tone-${v}`}>
             Se borra para siempre

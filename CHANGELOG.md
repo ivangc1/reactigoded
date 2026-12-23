@@ -1131,6 +1131,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   (`npm run test:examples`).
 - Lo marcado para el servidor no puede llamar a un hook de React, y todos los componentes se pintan
   igual dos veces en el servidor, también los que usan `useId`.
+- **Los ejemplos del catálogo solo usan clases que se publican.** Se colocaban con unas propias de
+  Storybook, y el código copiado de un ejemplo no se veía igual en tu página.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

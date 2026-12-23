@@ -25,6 +25,7 @@ import { Table } from "@/components/Table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/Tabs";
 import { Toast } from "@/components/Toast";
 import { contrasteDentro } from "@/test/colores";
+import { esParte } from "@/test/partes";
 import { conReset } from "@/test/reset";
 
 /** Emula la preferencia del sistema (alto contraste de Windows). */
@@ -251,8 +252,7 @@ const stories = Object.values(
 /** Lo que el DS pinta y puede recibir el foco. */
 const enfocables = (): HTMLElement[] =>
   [...document.body.querySelectorAll<HTMLElement>("*")].filter((el) => {
-    // Las clases `ig-story-*` son de las propias stories.
-    if (![...loQuePinta(el).classList].some((clase) => /^ig-(?!story-)/.test(clase))) return false;
+    if (!esParte(loQuePinta(el)) && !el.matches(".ig-focus-ring")) return false;
     // El anillo del Slider va en el tirador, que `getComputedStyle` no enseña.
     if (el.matches("[type=range]")) return false;
     if (el.matches("a[href], button, input, select, textarea, summary, [tabindex]")) return true;

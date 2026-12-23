@@ -39,7 +39,7 @@ export const AutoSize: Story = {
 
 export const Tallas: Story = {
   render: () => (
-    <div className="ig-story-form">
+    <div className="ig-grid ig-gap-3 ig-max-w-sm">
       <Textarea size="sm" rows={2} placeholder="Pequeña" />
       <Textarea rows={2} placeholder="Mediana" />
       <Textarea size="lg" rows={2} placeholder="Grande" />
@@ -49,7 +49,7 @@ export const Tallas: Story = {
 
 export const Estados: Story = {
   render: () => (
-    <div className="ig-story-form">
+    <div className="ig-grid ig-gap-3 ig-max-w-sm">
       <Textarea aria-label="Default" placeholder="Default" rows={3} />
       <Textarea
         aria-label="Success"

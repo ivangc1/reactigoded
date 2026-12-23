@@ -39,7 +39,7 @@ export const PorDefecto: Story = { name: "Por defecto" };
 
 export const Tallas: Story = {
   render: () => (
-    <div className="ig-story-stack ig-story-stack--md">
+    <div className="ig-grid ig-gap-4 ig-max-w-sm">
       <Input size="sm" placeholder="Small" />
       <Input size="md" placeholder="Medium" />
       <Input size="lg" placeholder="Large" />
@@ -49,7 +49,7 @@ export const Tallas: Story = {
 
 export const Estados: Story = {
   render: () => (
-    <div className="ig-story-stack ig-story-stack--md">
+    <div className="ig-grid ig-gap-4 ig-max-w-sm">
       <Input placeholder="Default" />
       <Input state="valid" placeholder="Success" defaultValue="Email válido" />
       <Input state="invalid" placeholder="Error" defaultValue="usuario@malformado" />
@@ -69,7 +69,7 @@ export const DeColor: Story = {
 export const DeFichero: Story = {
   name: "De fichero",
   render: () => (
-    <div className="ig-story-stack ig-story-stack--md">
+    <div className="ig-grid ig-gap-4 ig-max-w-sm">
       <Input type="file" size="sm" aria-label="Foto pequeña" />
       <Input type="file" aria-label="Foto" />
       <Input type="file" size="lg" aria-label="Foto grande" />
@@ -94,7 +94,7 @@ export const PruebaEscribir: Story = {
 export const FormularioCompleto: Story = {
   name: "Formulario completo",
   render: () => (
-    <div className="ig-story-form">
+    <div className="ig-grid ig-gap-3 ig-max-w-sm">
       <div>
         <Label htmlFor="email" required>
           Email
@@ -141,7 +141,7 @@ export const ConAyudaYError: Story = {
     function Demo() {
       const id = useId();
       return (
-        <div className="ig-story-form">
+        <div className="ig-grid ig-gap-3 ig-max-w-sm">
           <div>
             <Label htmlFor={id} required>
               Email
@@ -170,7 +170,7 @@ export const ConAyudaYError: Story = {
 export const ConGrupo: Story = {
   name: "Con grupo",
   render: () => (
-    <div className="ig-story-stack ig-story-stack--md">
+    <div className="ig-grid ig-gap-4 ig-max-w-sm">
       <InputGroup>
         <InputAddon>$</InputAddon>
         <Input type="number" placeholder="0.00" />

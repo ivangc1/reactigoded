@@ -11,7 +11,7 @@ sin él. Es lo que pide WCAG 2.2 en su nivel AA.
 
 El contraste de cada par, en el tema en que menos tiene:
 
-<div className="ig-foundation-grid ig-foundation-grid--lg">
+<div className="ig-my-6 ig-grid ig-grid-cols-fill-56 ig-gap-4">
   {[
     { fg: "--ig-text-heading", bg: "--ig-bg-base", ratio: 11.8 },
     { fg: "--ig-text-body", bg: "--ig-bg-base", ratio: 11.2 },
@@ -25,20 +25,20 @@ El contraste de cada par, en el tema en que menos tiene:
     { fg: "--ig-text-on-danger", bg: "--ig-danger", ratio: 10.9 },
     { fg: "--ig-text-on-info", bg: "--ig-info", ratio: 10 },
   ].map((p) => (
-    <div key={`${p.fg}-${p.bg}`} className="ig-foundation-contrast">
+    <div key={`${p.fg}-${p.bg}`} className="ig-flex ig-flex-col ig-overflow-hidden ig-rounded-md ig-border ig-border-subtle ig-font-mono ig-text-xs">
       <div
-        className="ig-foundation-contrast__sample"
+        className="ig-grid ig-gap-1 ig-p-4"
         style={{ background: `var(${p.bg})`, color: `var(${p.fg})` }}
       >
-        <strong className="ig-foundation-contrast__heading">Aa</strong>
-        <span className="ig-foundation-contrast__body">Reserva confirmada</span>
+        <strong className="ig-font-heading ig-text-base">Aa</strong>
+        <span className="ig-font-base ig-text-sm">Reserva confirmada</span>
       </div>
-      <div className="ig-foundation-contrast__meta">
+      <div className="ig-flex-1 ig-bg-surface ig-px-3 ig-py-2">
         <code>{p.fg}</code>
         <br />
         <code>{p.bg}</code>
         <br />
-        <span className="ig-foundation-contrast__meta-note">{p.ratio.toLocaleString("es")}:1</span>
+        <span className="ig-text-muted">{p.ratio.toLocaleString("es")}:1</span>
       </div>
     </div>
   ))}

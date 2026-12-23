@@ -7,7 +7,7 @@ import { Meta } from "@storybook/addon-docs/blocks";
 `variant` es el color de un componente. Son los mismos seis en todos, y dicen qué es, no cómo se ve. Los que no la tienen,
 como `Avatar` o `Stepper`, lo cogen de una clase, `<Avatar className="ig-tone-info" />`:
 
-<div className="ig-foundation-grid ig-foundation-grid--lg">
+<div className="ig-my-6 ig-grid ig-grid-cols-fill-56 ig-gap-4">
   {[
     { variant: "brand", uso: "Tu marca. La acción principal." },
     { variant: "secondary", uso: "Lo que acompaña a la principal." },
@@ -16,9 +16,9 @@ como `Avatar` o `Stepper`, lo cogen de una clase, `<Avatar className="ig-tone-in
     { variant: "danger", uso: "Ha fallado, o borra algo." },
     { variant: "info", uso: "Para saber más." },
   ].map(({ variant, uso }) => (
-    <div key={variant} className="ig-foundation-swatch">
-      <div className="ig-foundation-swatch__color" style={{ background: `var(--ig-${variant})` }} />
-      <div className="ig-foundation-swatch__meta">
+    <div key={variant} className="ig-overflow-hidden ig-rounded-md ig-border ig-border-subtle ig-font-mono ig-text-xs">
+      <div className="ig-h-20" style={{ background: `var(--ig-${variant})` }} />
+      <div className="ig-px-3 ig-py-2">
         <strong>{variant}</strong>
         <br />
         <span>{uso}</span>

@@ -52,9 +52,9 @@ export const Asistente: Story = {
   render: function Asistente(args) {
     const [active, setActive] = useState(0);
     return (
-      <div className="ig-story-stack ig-story-stack--full">
+      <div className="ig-grid ig-gap-4">
         <Stepper {...args} active={active} />
-        <div className="ig-story-row ig-story-row--gap-sm">
+        <div className="ig-flex ig-flex-wrap ig-items-center ig-gap-2">
           <Button
             variant="secondary"
             size="sm"

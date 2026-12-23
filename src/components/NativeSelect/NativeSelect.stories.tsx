@@ -41,7 +41,7 @@ export const PorDefecto: Story = { name: "Por defecto" };
 
 export const Tallas: Story = {
   render: () => (
-    <div className="ig-story-form">
+    <div className="ig-grid ig-gap-3 ig-max-w-sm">
       {(["sm", "md", "lg"] as const).map((size) => (
         <NativeSelect key={size} size={size} aria-label={`Plan, ${size}`}>
           <option>Gratis</option>

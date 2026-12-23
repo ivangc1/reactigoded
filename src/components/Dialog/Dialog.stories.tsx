@@ -74,7 +74,7 @@ export const Tallas: Story = {
     >(null);
     return (
       <>
-        <div className="ig-story-row ig-story-row--gap-sm">
+        <div className="ig-flex ig-flex-wrap ig-items-center ig-gap-2">
           {(["sm", "md", "lg", "xl", "full"] as const).map((s) => (
             <Button key={s} variant="secondary" onClick={() => { setSize(s); }}>
               {s}

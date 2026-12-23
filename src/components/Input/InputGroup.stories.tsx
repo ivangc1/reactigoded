@@ -102,7 +102,7 @@ export const AllStates: Story = {
 export const ConDesplegableYBoton: Story = {
   name: "Con desplegable y botón",
   render: () => (
-    <div className="ig-story-form">
+    <div className="ig-grid ig-gap-3 ig-max-w-sm">
       {(["sm", "md", "lg"] as const).map((size) => (
         <InputGroup key={size}>
           <NativeSelect size={size} aria-label={`Prefijo, ${size}`}>
