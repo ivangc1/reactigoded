@@ -663,14 +663,14 @@ Los botones van vacíos: la estrella la pone el CSS. La marcada es la última ll
 |---|---|
 | Base | `.ig-skeleton` |
 | Forma | `.ig-skeleton-{text,title,avatar,card,image,button}` |
-| Tallas (con `-avatar`) | `.ig-skeleton-avatar-{xs,sm,lg,xl,2xl}`, las de `.ig-avatar` |
+| Tallas (con `-avatar`) | `.ig-avatar-{xs,sm,lg,xl,2xl}`, las del avatar |
 | Grupo | `.ig-skeleton-container` (`role="status"`, con el texto que se anuncia dentro; no añade caja) |
 
 ```html
 <div class="ig-skeleton-container" role="status">
   <span class="ig-sr-only">Cargando el perfil…</span>
   <div class="ig-flex ig-flex-col ig-gap-2">
-    <div class="ig-skeleton ig-skeleton-avatar ig-skeleton-avatar-lg" aria-hidden="true"></div>
+    <div class="ig-skeleton ig-skeleton-avatar ig-avatar-lg" aria-hidden="true"></div>
     <div class="ig-skeleton ig-skeleton-title" aria-hidden="true"></div>
     <div class="ig-skeleton ig-skeleton-text" aria-hidden="true"></div>
     <div class="ig-skeleton ig-skeleton-image" style="height: 140px" aria-hidden="true"></div>

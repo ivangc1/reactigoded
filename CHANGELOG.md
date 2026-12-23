@@ -96,6 +96,7 @@ las secciones que siguen.
 | `ig-pagination-active` | `ig-pagination-item-active` |
 | `ig-pi-4`, `ig-pblock-4`, `ig-mi-4`, `ig-mblock-4`… | `ig-px-4`, `ig-py-4`, `ig-mx-4`, `ig-my-4`… |
 | `ig-sidebar-section` | `ig-sidebar-label` |
+| `ig-skeleton-avatar-lg` | `ig-skeleton-avatar ig-avatar-xl` |
 | `ig-star`, `ig-star-filled` | `ig-rating-star`, `ig-rating-star-filled` |
 | `ig-start-0`, `ig-end-0`… | `ig-inset-s-0`, `ig-inset-e-0`… |
 | `ig-subgrid-cols`, `ig-subgrid-rows` | `ig-grid-cols-subgrid`, `ig-grid-rows-subgrid` |
@@ -382,9 +383,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   porcentaje, `formatValue` recibe el valor y el máximo: `` formatValue={(v, max) => `${v} de
   ${max}`} ``.
 - **El avatar de `Skeleton` tiene los tamaños de `Avatar`:** `<Skeleton shape="avatar" size="lg"
-  />`. El `"avatar-lg"` de antes medía 64 px y salía cuadrado; lo que mide eso es `size="xl"`. La
-  clase `.ig-skeleton-avatar-lg` mide ahora 48 px, como `.ig-avatar-lg`, y se usa junto a
-  `.ig-skeleton-avatar`.
+  />`. El `"avatar-lg"` de antes medía 64 px y salía cuadrado; lo que mide eso es `size="xl"`. En
+  CSS, el tamaño es la misma clase del avatar: `ig-skeleton-avatar ig-avatar-lg`.
 - **Los `children` de `TimelineItem` van debajo de `date`, `title` y `description`,** y ya no los
   sustituyen: `<TimelineItem date="3 dic" title="Enviado"><Button>Seguir el
   envío</Button></TimelineItem>`.

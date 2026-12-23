@@ -69,7 +69,7 @@ export function Skeleton({
       className={cn(
         "ig-skeleton",
         `ig-skeleton-${shape}`,
-        size !== "md" && `ig-skeleton-avatar-${size}`,
+        size !== "md" && `ig-avatar-${size}`,
         className,
       )}
     />

@@ -1768,11 +1768,11 @@ ESTADOS:
   border-radius: inherit;
 }
 
-.ig-avatar-xs, .ig-skeleton-avatar-xs { --ig-avatar-size: 1.5rem; }
-.ig-avatar-sm, .ig-skeleton-avatar-sm { --ig-avatar-size: 2rem; }
-.ig-avatar-lg, .ig-skeleton-avatar-lg { --ig-avatar-size: 3rem; }
-.ig-avatar-xl, .ig-skeleton-avatar-xl { --ig-avatar-size: 4rem; }
-.ig-avatar-2xl, .ig-skeleton-avatar-2xl { --ig-avatar-size: 5rem; }
+.ig-avatar-xs { --ig-avatar-size: 1.5rem; }
+.ig-avatar-sm { --ig-avatar-size: 2rem; }
+.ig-avatar-lg { --ig-avatar-size: 3rem; }
+.ig-avatar-xl { --ig-avatar-size: 4rem; }
+.ig-avatar-2xl { --ig-avatar-size: 5rem; }
 
 .ig-avatar-square {
   border-radius: var(--ig-rounded-lg);
@@ -1953,7 +1953,7 @@ ESTRUCTURA:
 <div class="ig-skeleton-container" role="status">
   <span class="ig-sr-only">Cargando…</span>
   <div class="ig-flex ig-flex-col ig-gap-2">
-    <div class="ig-skeleton ig-skeleton-avatar ig-skeleton-avatar-lg"></div>
+    <div class="ig-skeleton ig-skeleton-avatar ig-avatar-lg"></div>
     <div class="ig-skeleton ig-skeleton-text"></div>
     <div class="ig-skeleton ig-skeleton-text" style="width: 80%"></div>
   </div>
@@ -1962,8 +1962,8 @@ ESTRUCTURA:
 FORMAS:
 - ig-skeleton-text: línea de texto
 - ig-skeleton-title: título, más alto
-- ig-skeleton-avatar: círculo, del tamaño de un avatar. Los demás tamaños de
-  avatar, con otra clase: ig-skeleton-avatar-xs, -sm, -lg, -xl y -2xl
+- ig-skeleton-avatar: círculo, del tamaño de un avatar. Los demás tamaños, con
+  las clases del avatar: ig-avatar-xs, -sm, -lg, -xl y -2xl
 - ig-skeleton-card: rectángulo grande
 - ig-skeleton-image: imagen en 16:9
 - ig-skeleton-button: botón
