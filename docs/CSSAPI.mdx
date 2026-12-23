@@ -414,7 +414,7 @@ Estados se manejan en el `<input type="checkbox">` nativo (`checked`, `disabled`
 | Estado | `.ig-progress-indeterminate` |
 
 ```html
-<div class="ig-progress ig-progress-success" role="progressbar"
+<div class="ig-progress ig-progress-success" role="progressbar" aria-label="Subida"
      aria-valuemin="0" aria-valuemax="100" aria-valuenow="70">
   <div class="ig-progress-bar" style="--ig-progress-percent: 70%"></div>
 </div>
@@ -424,13 +424,10 @@ Estados se manejan en el `<input type="checkbox">` nativo (`checked`, `disabled`
 </div>
 ```
 
-> **H-03 (beta.24, CSP):** el porcentaje runtime se setea como custom
-> property `--ig-progress-percent`. La regla `.ig-progress-bar` ya
-> consume la variable con `width: var(--ig-progress-percent, 0%)`. El
-> patrón equivalente `style="width: 70%"` también funciona (specificity
-> del inline style gana), pero un CSP con `'unsafe-hashes'` sobre el
-> conjunto finito de valores `--ig-progress-percent` requiere el
-> formato custom-property.
+> **CSP:** el porcentaje va en la variable `--ig-progress-percent`, que es la
+> que lee `.ig-progress-bar`. `style="width: 70%"` también funciona, pero el
+> componente solo pone enteros: una CSP con `'unsafe-hashes'` puede llevar los
+> 101 valores.
 
 ---
 
@@ -781,7 +778,7 @@ El DS expone strings user-facing (a11y labels y texto visible mínimo) con **def
 | `DialogClose` | "Cerrar" | `aria-label` (HTML estándar) |
 | `Pagination` | "Anterior" / "Siguiente" | `prevLabel`, `nextLabel`; si son un icono, `prevAriaLabel` y `nextAriaLabel` |
 | `Pagination` (por página) | "Página N" | `getPageLabel` |
-| `Progress` | "Cargando" / "X por ciento completado" | `loadingLabel`, `formatLabel` |
+| `Progress` | "Progreso", o "Cargando" con `indeterminate` | `aria-label` (HTML estándar) |
 | `Stepper` (grupo) | "Progreso" | `aria-label` (HTML estándar) |
 | `Stepper` (por paso, antes de su etiqueta) | "Paso N" / "Paso N, completado" | `getStepLabel` |
 | `Toast` | "Cerrar" | `closeLabel` |
@@ -822,12 +819,14 @@ function MyPager() {
 }
 ```
 
-Para `Progress` con porcentaje dinámico, usa `formatLabel` (recibe el porcentaje redondeado y devuelve el `aria-label`):
+El porcentaje de `Progress` lo dice cada lector de pantalla en su idioma. Si el valor no es un porcentaje, dilo con `formatValue`, que va a `aria-valuetext`:
 
 ```tsx
 <Progress
-  value={percent}
-  formatLabel={(p) => t("progress.format", { percent: p })}
+  value={sent}
+  max={total}
+  aria-label={t("mail.progress")}
+  formatValue={(value, max) => t("mail.sent", { value, max })}
 />
 ```
 

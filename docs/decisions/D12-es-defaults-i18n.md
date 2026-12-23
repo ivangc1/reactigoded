@@ -30,7 +30,7 @@ Si no, defaults ES permanentes. El cambio, si llega, es additive (los overrides 
 | DialogClose | `"Cerrar"` (aria-label) | `aria-label` (HTML std) | ✅ OK |
 | Pagination | `"Anterior"` / `"Siguiente"` | `prevLabel`, `nextLabel` (con un icono, `prevAriaLabel` y `nextAriaLabel`) | ✅ OK |
 | Pagination (por página) | `"Página N"` | `getPageLabel` | ✅ OK |
-| Progress | `"Cargando"` / formato `"X por ciento completado"` | `loadingLabel`, `formatLabel` | ✅ OK |
+| Progress | `"Progreso"`, o `"Cargando"` con `indeterminate` | `aria-label` (HTML std) | ✅ OK (2026-12-23) |
 | Stepper (grupo) | `"Progreso"` | `aria-label` (HTML std) | ✅ OK |
 | Stepper (por paso, antes de su etiqueta) | `"Paso N"`, `"Paso N, completado"` | `getStepLabel` | ✅ OK (2026-12-23) |
 | Toast | `"Cerrar"` (botón close) | `closeLabel` | ✅ OK |

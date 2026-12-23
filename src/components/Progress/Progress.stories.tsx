@@ -10,7 +10,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Barra de progreso lineal con `role=\"progressbar\"`. Soporta `value/max`, modo `indeterminate`, variants de color y sizes sm/md/lg.",
+          "Una barra que enseña cuánto se lleva de algo (`value` de `max`) o, con `indeterminate`, que está en marcha. Di qué mide en `aria-label`; el porcentaje lo dice ya el lector de pantalla y, si no es un porcentaje, `formatValue`.",
       },
     },
   },
@@ -110,8 +110,13 @@ export const Indeterminate: Story = {
   ],
 };
 
-export const ConLabelCustom: Story = {
-  args: { value: 70, "aria-label": "Subiendo archivo (70%)" },
+export const ConFormato: Story = {
+  args: {
+    value: 7,
+    max: 12,
+    "aria-label": "Correos enviados",
+    formatValue: (value, max) => `${String(value)} de ${String(max)}`,
+  },
   decorators: [
     (Story) => (
       <div className="ig-story-stack ig-story-stack--md">

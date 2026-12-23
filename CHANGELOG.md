@@ -172,6 +172,11 @@ versionado [SemVer](https://semver.org/lang/es/).
   nombre para un lector de pantalla es ese mismo texto. Con solo un icono: `<ThemeToggle
   aria-label="Tema oscuro"><Luna /></ThemeToggle>`. Ya no admite una función: si el icono cambia,
   lee el tema con `useTheme()`.
+- **`Progress formatLabel` pasa a ser `formatValue`,** como en `Slider`: recibe el valor y el
+  máximo, y va a `aria-valuetext`, no al nombre. `<Progress value={7} max={12} aria-label="Enviados"
+  formatValue={(v, max) => `${v} de ${max}`} />`.
+- **`Progress` se llama «Progreso» por defecto,** y ya no «40 por ciento completado»: di qué mide
+  con `aria-label`. El porcentaje lo sigue diciendo el lector de pantalla.
 
 ### Corregido
 
@@ -469,6 +474,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`ThemeToggle attribute`.** El CSS solo mira `data-theme`, y con `attribute="class"` se borraban
   las clases de `<html>`. En lugar de `attribute={null}`, lleva tú el tema: `<ThemeToggle
   theme={tema} onThemeChange={setTema} />`.
+- **`Progress loadingLabel`.** Usa `aria-label`: `<Progress indeterminate aria-label="Loading" />`.
+  Salen también de sus props `children`, `role`, `aria-valuenow`, `aria-valuemin` y `aria-valuemax`,
+  que no hacían nada.
 
 ### Interno
 
