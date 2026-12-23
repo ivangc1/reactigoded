@@ -319,7 +319,7 @@ tablas detalladas y ejemplos HTML por los 32 componentes](https://igoded.es/?pat
 | `Menu`                  | `.ig-menu`                | `-trigger`, `-content`, `-item`, `-separator`, `-label` *(portal real via Floating UI, D2/D7 beta.24)* |
 | `Input` / `Textarea` / `NativeSelect` | `.ig-input` · `.ig-textarea` · `.ig-native-select` | sizes `-sm`/`-lg`, `-invalid`, `-valid`; `.ig-textarea-auto`; `.ig-input-group`, `.ig-input-addon` |
 | `Dialog` / `AlertDialog` | `.ig-dialog` *(<dialog> nativo)* | `-trigger`, `-header`, `-body`, `-footer`, `-close`, sizes `-sm`…`-xl`/`-full`, `-backdrop-blur`/`-dark`/`-light`/`-no-backdrop`, `-loading`. `AlertDialog` aplica `role="alertdialog"` + `closeOnBackdrop=false` default (D8 beta.24) |
-| `Navbar`                | `.ig-navbar`              | `-logo`, `-nav`, `-actions`, `-link`, `-menu-button`, `-sticky`/`-fixed`               |
+| `Navbar`                | `.ig-navbar`              | `-logo`, `-nav`, `-actions`, `-link`, `-menu-button`, `-sticky`/`-fixed`, `-glass`     |
 | `Pagination`            | `.ig-pagination`          | variants color, `-item`, `-item-active`, `-prev`, `-next`, `-ellipsis`                  |
 | `Progress`              | `.ig-progress`            | `-bar`, variants color, sizes                                                           |
 | `Radio`                 | `.ig-radio`               | variants color                                                                          |

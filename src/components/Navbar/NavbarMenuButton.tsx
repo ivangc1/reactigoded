@@ -13,6 +13,7 @@ export interface NavbarMenuButtonProps
  * los enlaces siguen a la vista.
  *
  * Ponlo justo delante de `NavbarNav`: así el tabulador pasa del botón a los enlaces.
+ * Se llama «Menú»; si cambias el `☰` por un texto, ponlo también en `aria-label`.
  *
  * Para abrir otra cosa mételo en un `DialogTrigger` o un `MenuTrigger` con
  * `asChild`: le ponen ellos `aria-expanded` y `aria-controls`, y `NavbarNav` no sale.
