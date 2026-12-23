@@ -1,25 +1,14 @@
-/**
- * Slot.test.tsx — Bloque A beta.27.
- *
- * Cubre los 8 edge cases del contrato D14 §"Edge case contract":
- *
- *   1. React.Fragment como child → dev error + render null.
- *   2. Multiple children → dev error + first valid en prod.
- *   3. Child con ref propio → composeRefs (function + object combo).
- *   4. Event chain order → child first, slot second, prevented si needed.
- *   5. null/false/undefined child → dev warn + render null.
- *   6. Nested Slot → composition emerge del cloneElement chain.
- *   7. aria-* / data-* / role → slot provee default, child override.
- *   8. className / style → merge rules per D14.
- *
- * Cobertura objetivo: ≥95% líneas del primitive.
- *
- * Tests con happy-dom (vitest project unit). No browser tests porque
- * Slot es primitive lógico — toda la cobertura es unit.
- */
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { createRef, useRef, type Ref, type MouseEvent } from "react";
+import {
+  createRef,
+  Suspense,
+  useRef,
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { Slot } from "./Slot";
 import { composeRefs } from "./composeRefs";
 import { composeEventHandlers } from "./composeEventHandlers";
@@ -173,7 +162,7 @@ describe("Slot — ref composition", () => {
   });
 });
 
-describe("Slot — event handler chain (D14 edge case #4)", () => {
+describe("Slot — event handler chain", () => {
   it("child handler runs FIRST, slot handler runs SECOND", () => {
     const calls: string[] = [];
     const childHandler = () => calls.push("child");
@@ -231,7 +220,7 @@ describe("Slot — event handler chain (D14 edge case #4)", () => {
     expect(childHandler).toHaveBeenCalledTimes(1);
   });
 
-  it("child onClick=undefined does NOT overwrite slot onClick (codex P2 round 1 #110)", () => {
+  it("child onClick=undefined does NOT overwrite slot onClick", () => {
     // Patrón típico del refactor Slot DS-wide: el library wrapper
     // (DialogClose, MenuTrigger, etc.) pasa su close/open handler como
     // slot prop; el consumer puede tener un handler condicional
@@ -358,93 +347,150 @@ describe("Slot — aria / data / role inheritance (slot default, child override)
   });
 });
 
-describe("Slot — Fragment child (D14 edge case #1)", () => {
-  it("logs dev error and renders null", () => {
-    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    const { container } = render(
-      <Slot>
-        <>
-          <button type="button">x</button>
-        </>
-      </Slot>,
-    );
+describe("Slot — lo que no es un solo elemento", () => {
+  it.each<[string, ReactNode, string]>([
+    [
+      "un Fragment",
+      <>
+        <button type="button">a</button>
+      </>,
+      "un Fragment",
+    ],
+    ["varios", [<i key="1">a</i>, <i key="2">b</i>], "2 hijos"],
+    ["un texto", "Hola", "un texto"],
+    ["un número", 3, "un texto"],
+  ])("con %s no pinta nada y dice qué ha recibido", (_caso, hijos, recibido) => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { container } = render(<Slot>{hijos}</Slot>);
     expect(container).toBeEmptyDOMElement();
-    expect(errorSpy).toHaveBeenCalledTimes(1);
-    expect(errorSpy.mock.calls[0]?.[0]).toContain(
-      "Slot> received a React.Fragment",
+    expect(error).toHaveBeenCalledWith(
+      `[reactigoded] \`asChild\` necesita un solo elemento dentro y ha recibido ${recibido}: ` +
+        "no se pinta nada. Envuélvelo todo en un elemento, por ejemplo <a> o <Button>.",
     );
-    errorSpy.mockRestore();
+    error.mockRestore();
   });
-});
 
-describe("Slot — multiple children (D14 edge case #2)", () => {
-  it("logs dev error and renders null (no silent-drop of the rest)", () => {
-    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+  it.each([null, undefined, false])("con %s no pinta nada y calla", (nada) => {
+    const { container } = render(<Slot>{nada}</Slot>);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("una condición que no se cumple al lado del elemento no estorba", () => {
     render(
-      <Slot data-slot-marker="yes">
-        <button type="button" data-testid="first">
-          one
-        </button>
-        <button type="button" data-testid="second">
-          two
-        </button>
+      <Slot className="x">
+        {false}
+        <a href="/a">Hola</a>
       </Slot>,
     );
-    // NO renderiza el primero (eso borraría el resto en silencio en prod) — null.
-    expect(screen.queryByTestId("first")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("second")).not.toBeInTheDocument();
-    expect(errorSpy).toHaveBeenCalledTimes(1);
-    expect(errorSpy.mock.calls[0]?.[0]).toContain(
-      "expects exactly 1 child element; received 2",
+    expect(screen.getByRole("link", { name: "Hola" })).toHaveClass("x");
+  });
+});
+
+/** Así llega a veces un hijo de un Server Component: sin abrir. */
+const perezoso = (abre: () => ReactNode) =>
+  ({
+    $$typeof: Symbol.for("react.lazy"),
+    _payload: { status: "pending" },
+    _init: abre,
+  }) as unknown as ReactNode;
+
+describe("Slot — hijos que llegan de un Server Component", () => {
+  it("pinta el elemento y le pasa las props", () => {
+    render(<Slot className="x">{perezoso(() => <a href="/a">Hola</a>)}</Slot>);
+    expect(screen.getByRole("link", { name: "Hola" })).toHaveClass("x");
+  });
+
+  it("si aún no ha llegado, espera en el Suspense de fuera", async () => {
+    let listo = false;
+    const llega = Promise.resolve().then(() => {
+      listo = true;
+    });
+    // React espera lo que se lanza: es lo que hace un nodo de React Flight.
+    const hijo = perezoso(() => {
+      // oxlint-disable-next-line typescript/only-throw-error
+      if (!listo) throw llega;
+      return <a href="/a">Hola</a>;
+    });
+    render(
+      <Suspense fallback="Cargando">
+        <Slot className="x">{hijo}</Slot>
+      </Suspense>,
     );
-    errorSpy.mockRestore();
+    expect(screen.getByText("Cargando")).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Hola" })).toHaveClass("x");
   });
 });
 
-describe("Slot — null/false/undefined children (D14 edge case #5)", () => {
-  it("null child: warn + render null", () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const { container } = render(<Slot>{null}</Slot>);
-    expect(container).toBeEmptyDOMElement();
-    expect(warnSpy).toHaveBeenCalledTimes(1);
-    expect(warnSpy.mock.calls[0]?.[0]).toContain("null/false child");
-    warnSpy.mockRestore();
-  });
+/** Como `NavLink` de React Router: admite funciones. */
+function Enlace({
+  className,
+  style,
+  children,
+  to,
+}: {
+  className?: (estado: { isActive: boolean }) => string;
+  style?: (estado: { isActive: boolean }) => CSSProperties;
+  children?: (estado: { isActive: boolean }) => ReactNode;
+  to: string;
+}) {
+  const estado = { isActive: true };
+  return (
+    <a href={to} className={className?.(estado)} style={style?.(estado)}>
+      {children?.(estado)}
+    </a>
+  );
+}
 
-  it("false child (common with conditional && pattern): warn + render null", () => {
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
-    // Cond widened a boolean para evitar narrowing literal `false` que
-    // ESLint marca como "always falsy" en `cond && ...`.
-    const cond: boolean = Math.random() > 1 ? true : false;
-    const { container } = render(
-      <Slot>{cond && <button type="button">x</button>}</Slot>,
+describe("Slot — un enlace que admite funciones", () => {
+  it("junta la clase y el estilo con lo que devuelvan", () => {
+    render(
+      <Slot className="x" style={{ margin: 5 }}>
+        <Enlace
+          to="/a"
+          className={({ isActive }) => (isActive ? "activo" : "")}
+          style={({ isActive }) => ({ padding: isActive ? 3 : 0 })}
+        >
+          {({ isActive }) => (isActive ? "Aquí" : "Allí")}
+        </Enlace>
+      </Slot>,
     );
-    expect(container).toBeEmptyDOMElement();
-    expect(warnSpy).toHaveBeenCalledTimes(1);
-    warnSpy.mockRestore();
+    const enlace = screen.getByRole("link", { name: "Aquí" });
+    expect(enlace).toHaveClass("x", "activo");
+    expect(enlace).toHaveStyle({ margin: "5px", padding: "3px" });
+  });
+
+  it("`wrapChildren` envuelve lo que devuelva", () => {
+    render(
+      <Slot wrapChildren={(inner) => <b>{inner}</b>}>
+        <Enlace to="/a">{() => "Aquí"}</Enlace>
+      </Slot>,
+    );
+    expect(screen.getByText("Aquí").tagName).toBe("B");
   });
 });
 
-describe("Slot — invalid child types", () => {
-  it("string child: dev error + render null", () => {
-    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    const { container } = render(<Slot>just a string</Slot>);
-    expect(container).toBeEmptyDOMElement();
-    expect(errorSpy).toHaveBeenCalledTimes(1);
-    expect(errorSpy.mock.calls[0]?.[0]).toContain("invalid child");
-    errorSpy.mockRestore();
-  });
-
-  it("number child: dev error + render null", () => {
-    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    const { container } = render(<Slot>{42}</Slot>);
-    expect(container).toBeEmptyDOMElement();
-    expect(errorSpy).toHaveBeenCalledTimes(1);
-    errorSpy.mockRestore();
+describe("Slot — `wrapChildren`", () => {
+  it("pone lo del componente dentro del elemento, junto a lo que ya tenía", () => {
+    render(
+      <Slot
+        className="x"
+        wrapChildren={(inner) => (
+          <>
+            <i>★</i>
+            <span className="texto">{inner}</span>
+          </>
+        )}
+      >
+        <a href="/a">Hola</a>
+      </Slot>,
+    );
+    expect(screen.getByRole("link")).toHaveClass("x");
+    expect(screen.getByRole("link")).toHaveTextContent("★Hola");
+    expect(screen.getByText("Hola")).toHaveClass("texto");
   });
 });
 
-describe("Slot — nested Slot composition (D14 edge case #6)", () => {
+describe("Slot — nested Slot composition", () => {
   it("outer Slot props propagate through nested Slot to inner element", () => {
     // Simula DialogClose-asChild > Tooltip-with-Slot-inside > Button.
     // Aquí simplificamos: outer Slot directamente wraps inner Slot wraps button.

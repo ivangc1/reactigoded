@@ -73,6 +73,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Breadcrumb`, `Navbar`, `NavbarNav` y `SidebarNav` ya no son componentes de cliente**: se
   pintan en el servidor sin mandar JavaScript al navegador. Lo único que se lo impedía eran dos
   avisos de desarrollo sobre puntos de referencia repetidos, que además fallaban.
+- **Los mensajes de `asChild` dicen qué has pasado y cómo arreglarlo**, en español y sin nombrar
+  piezas internas. `<DialogTrigger asChild>{condición && <Button />}</DialogTrigger>` ya no avisa.
 
 ### Corregido
 
@@ -268,6 +270,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Un `id` con comillas ya no rompe la página en desarrollo** en `Input`, `Textarea` y
   `NativeSelect`: el aviso de los campos sin nombre lo usaba tal cual en un selector. El aviso acierta
   además con `<label>` alrededor, `title`, campos ocultos y nombres vacíos.
+- **`asChild` con un hijo que viene de un Server Component** ya no desaparece: en Next, según cómo
+  llegaran los datos, `<DialogTrigger asChild>` podía no pintar nada. También junta bien las clases con
+  un enlace que las da como función, como `NavLink` de React Router.
 
 ### Eliminado
 

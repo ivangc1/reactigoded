@@ -332,6 +332,23 @@ Estos se pasan a Slot como props normales y se mergean en el cloneElement.
 - `test:server-safe-markers` → EXIT 0 (gate de PR #106 caza si Slot accede a globals).
 - Codex review por bloque, mismo workflow que beta.26.
 
+## Cambios en rc.5
+
+`Slot` sigue siendo interno, con el mismo contrato y tres añadidos que hacían falta para llevar
+`asChild` a más componentes:
+
+- **Hijos que llegan de un Server Component.** Un Server Component puede pasar a uno de cliente un
+  hijo que todavía no se ha abierto (un nodo perezoso). `isValidElement` dice que no a eso y `asChild`
+  no pintaba nada. `Children.toArray` lo abre, y si aún no ha llegado, espera en el `Suspense` de fuera.
+- **Enlaces que admiten funciones.** `NavLink` de React Router acepta funciones en `className`, `style`
+  y `children`: se junta con lo que devuelvan, en vez de perderse.
+- **`wrapChildren`.** Lo que el componente pone dentro además del contenido (el icono de un item, por
+  ejemplo) se mete dentro del elemento. Es el hueco que en el caso 8 se dejó como `Slottable`.
+
+Cambian además dos casos de la lista de arriba. Con `null` o `false` (caso 5 de la tabla de riesgos)
+`Slot` calla: `{condición && <Button />}` es un uso normal. Y los mensajes hablan de `asChild`, que es
+lo que se escribe, y no de `<Slot>`, que nadie ve.
+
 ## Cumplimiento con D7 (floating namespace)
 
 Las 4 familias afectadas en bloque B/C/D viven en:
