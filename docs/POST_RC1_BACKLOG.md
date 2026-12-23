@@ -22,6 +22,9 @@ emulando los modos de contraste. Falta:
 
 - **Publicar igoded.es sola** al fusionar en `main`. Pide guardar en GitHub las credenciales del
   servidor. Hoy se sube a mano: [DEPLOY.md](./DEPLOY.md).
+- **Pedir un Node más antiguo a quien instala.** `engines.node` vale para las dos cosas, desarrollar e
+  instalar. Con Node 22, que tiene soporte hasta abril de 2027, npm y pnpm avisan y Yarn 1 no instala.
+  El de desarrollo iría en `devEngines`.
 - **Cambiar la comprobación de `@server-safe` por una regla corta.** Hoy son 12.000 líneas de script y
   8.600 de pruebas, porque sigue el código por dentro para saber qué se ejecuta mientras se pinta.
   Medido: de los 55 módulos sin `"use client"`, ninguno de los marcados nombra un global del
