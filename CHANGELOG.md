@@ -254,12 +254,12 @@ las secciones que siguen.
 - **`design.css` ya no cambia tu página, solo sus componentes.** Al imprimir ponía todo en negro y
   sin fondo, escondía cualquier `<nav>` y añadía su dirección a cada enlace; con `prefers-contrast:
   more` subrayaba todos los enlaces, y en pantalla suavizaba cualquier desplazamiento, también el de
-  un router al cambiar de página. La dirección de los enlaces en papel y el subrayado con más
-  contraste pasan a `reset.css`. Si quieres el desplazamiento suave: `html { scroll-behavior:
-  smooth; }`. **Al imprimir, los componentes salen con los colores del tema claro,** también en una
-  página oscura, y conservan su fondo los que no se entienden sin él: `Avatar`, `Badge`, `Checkbox`,
-  `Chip`, `Divider`, `Progress`, `Radio`, `Slider`, `Stepper`, `Switch`, `Timeline` y la pestaña
-  elegida. Tampoco salen ya los botones de cerrar ni los `Tooltip`.
+  un router al cambiar de página. La dirección de los enlaces en papel pasa a `reset.css`. Si
+  quieres el desplazamiento suave: `html { scroll-behavior: smooth; }`. **Al imprimir, los
+  componentes salen con los colores del tema claro,** también en una página oscura, y conservan su
+  fondo los que no se entienden sin él: `Avatar`, `Badge`, `Checkbox`, `Chip`, `Divider`,
+  `Progress`, `Radio`, `Slider`, `Stepper`, `Switch`, `Timeline` y la pestaña elegida. Tampoco salen
+  ya los botones de cerrar ni los `Tooltip`.
 - **Cada clase CSS lleva el nombre de su componente**, y la que cambia algo se suma a la suya en vez
   de sustituirla: `ig-card ig-card-soft-brand`, `ig-divider ig-divider-vertical`,
   `ig-breadcrumb-item ig-breadcrumb-item-active`. La talla normal no lleva clase. Si solo usas React
@@ -417,6 +417,10 @@ las secciones que siguen.
 - **Anillo de foco para un elemento tuyo**: la clase `ig-focus-ring` le pone el de los componentes,
   que sale al llegar con el teclado. Sustituye a `ig-focus:ring` e `ig-focus:outline-none`, que
   había que poner juntas: con la segunda sola, el foco dejaba de verse.
+- **Con `reset.css`, los enlaces que escribes a mano van subrayados.** Dentro de un párrafo solo los
+  distinguía el color, y entre el suyo y el del texto hay 1,06:1 en el tema claro y 1,02:1 en el
+  oscuro: quien no ve bien los colores no los encontraba. **Cambio visual.** Los de los componentes
+  siguen igual. A uno suelto se lo quita `ig-no-underline`; a todos, `a { text-decoration: none }`.
 
 ### Corregido
 

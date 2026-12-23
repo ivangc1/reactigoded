@@ -47,6 +47,15 @@ describe("con reset.css", () => {
     expect(Object.entries(contrastes).filter(([, contraste]) => contraste < 4.5)).toEqual([]);
   });
 
+  it("un enlace dentro de un párrafo se distingue por algo más que el color", () => {
+    render(
+      <p>
+        Hay sitio este viernes. <a href="#salas">Ver las salas</a>
+      </p>,
+    );
+    expect(getComputedStyle(screen.getByRole("link")).textDecorationLine).toBe("underline");
+  });
+
   it("la barra del Slider conserva su grosor, y con el foco solo lleva anillo el tirador", async () => {
     render(<>{sinTransiciones}<Slider aria-label="Volumen" /></>);
     const slider = screen.getByRole("slider");

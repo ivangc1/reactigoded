@@ -65,9 +65,10 @@ p {
   margin-bottom: var(--ig-space-4);
 }
 
+/* Con el subrayado del navegador: dentro de un párrafo, su color apenas se distingue del
+   color del texto. */
 a {
   color: var(--ig-link-color);
-  text-decoration: none;
   transition: color var(--ig-duration-150) var(--ig-ease);
 }
 
@@ -83,13 +84,6 @@ a:where(:visited) {
 a:where(:focus-visible) {
   outline: none;
   box-shadow: var(--ig-focus-ring);
-}
-
-@media (prefers-contrast: more) {
-  a {
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
 }
 
 /* `:where()`: solo al enlace sin radio propio. */
