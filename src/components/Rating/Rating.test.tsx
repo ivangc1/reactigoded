@@ -1,7 +1,15 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Rating } from "./Rating";
+import { Rating, type RatingProps } from "./Rating";
+
+const Encuesta = (props: RatingProps) => (
+  <form aria-label="Encuesta">
+    <Rating name="nota" {...props} />
+  </form>
+);
+/** Lo que enviaría el formulario. */
+const envio = () => [...new FormData(screen.getByRole<HTMLFormElement>("form"))];
 
 describe("Rating", () => {
   it("renderiza N estrellas como radio buttons", () => {
@@ -20,19 +28,14 @@ describe("Rating", () => {
     expect(screen.getByRole("radio", { name: "1 estrella" })).toBeInTheDocument();
   });
 
-  it("canal de forma: button NO contiene glifo literal — viene de CSS ::before (WCAG 1.4.1, #102)", () => {
+  it("los botones van vacíos: la estrella la dibuja el CSS", () => {
     render(<Rating value={3} max={5} />);
-    // Pre-canal-de-forma: `<button><span>★</span></button>`. Post: button vacío.
-    // El glifo (★ filled / ☆ empty) lo aporta `.ig-rating-star::before { content }`
-    // controlado por la clase de estado. Pseudo-elementos NO entran al accessibility
-    // tree → el valor del rating viaja solo por aria-label (verdad para AT).
     for (const star of screen.getAllByRole("radio")) {
-      expect(star).toHaveTextContent("");
-      expect(star.children).toHaveLength(0);
+      expect(star).toBeEmptyDOMElement();
     }
   });
 
-  it("canal de forma: clase `ig-rating-star-filled` aplicada solo a las primeras N (state-driven)", () => {
+  it("`ig-rating-star-filled` va solo en las primeras", () => {
     render(<Rating value={2} max={5} />);
     const stars = screen.getAllByRole("radio");
     expect(stars[0]).toHaveClass("ig-rating-star-filled");
@@ -42,7 +45,7 @@ describe("Rating", () => {
     expect(stars[4]).not.toHaveClass("ig-rating-star-filled");
   });
 
-  it("getStarLabel sobrescribe el aria-label por estrella (D12 i18n)", () => {
+  it("`getStarLabel` cambia el nombre de cada estrella", () => {
     render(
       <Rating
         value={0}
@@ -56,8 +59,6 @@ describe("Rating", () => {
     expect(
       screen.getByRole("radio", { name: "5 of 5 stars" }),
     ).toBeInTheDocument();
-    // Default ES se queda como fallback cuando getStarLabel no se pasa
-    // (verificado en los tests previos "1 estrella" / "N estrellas").
   });
 
   it("dispara onValueChange con el valor pulsado (controlled)", async () => {
@@ -82,8 +83,7 @@ describe("Rating", () => {
     const group = screen.getByTestId("r");
     expect(group).toHaveClass("ig-rating-readonly");
     expect(group).toHaveAttribute("aria-readonly", "true");
-    // Las estrellas NO llevan disabled (rompía la a11y de SR sobre el
-    // radio checked); el guard vive en el handler.
+    // Con `disabled`, un lector de pantalla se saltaría la nota.
     screen.getAllByRole("radio").forEach((s) => {
       expect(s).toBeEnabled();
     });
@@ -134,7 +134,7 @@ describe("Rating", () => {
   });
 });
 
-describe("Rating — roving tabindex + keyboard nav (WAI-ARIA APG)", () => {
+describe("Rating — teclado", () => {
   it("solo la estrella checked tiene tabIndex=0; el resto -1", () => {
     render(<Rating value={3} max={5} />);
     const stars = screen.getAllByRole("radio");
@@ -155,10 +155,6 @@ describe("Rating — roving tabindex + keyboard nav (WAI-ARIA APG)", () => {
   });
 
   it("readOnly: la estrella checked sigue siendo tab stop (roving)", () => {
-    // Cambio APG: en readOnly el radiogroup expone aria-readonly; los
-    // radios siguen siendo focuseables para inspección pero los
-    // handlers no responden. Sin esto un SR no podía anunciar la
-    // estrella seleccionada porque el botón estaba `disabled`.
     render(<Rating value={3} max={5} readOnly />);
     const stars = screen.getAllByRole("radio");
     expect(stars[2]).toHaveAttribute("tabindex", "0"); // value=3
@@ -235,7 +231,7 @@ describe("Rating — roving tabindex + keyboard nav (WAI-ARIA APG)", () => {
   });
 });
 
-describe("Rating — clamp inputs inválidos (regression beta.4)", () => {
+describe("Rating — valores fuera de rango", () => {
   it("value > max clampa a max sin romper roving tabindex", () => {
     render(<Rating value={10} max={5} />);
     const stars = screen.getAllByRole("radio");
@@ -306,8 +302,6 @@ describe("Rating — clamp inputs inválidos (regression beta.4)", () => {
     expect(onValueChange).toHaveBeenLastCalledWith(3); // floor(3.9)=3
   });
 
-  // H-05 (gate review): describedBy alineado con Input/NativeSelect/Textarea.
-  // En Rating va al radiogroup (root div), no al input nativo.
   it("describedBy aplica aria-describedby al radiogroup + concatena con nativo", () => {
     render(
       <Rating
@@ -322,88 +316,39 @@ describe("Rating — clamp inputs inválidos (regression beta.4)", () => {
       "native-id helper-1 error-1",
     );
   });
+});
 
-  // #153: form-value bridge nativo. Cierra asimetría con Checkbox/Switch/
-  // Radio/Slider/NativeSelect (todos serializan vía input nativo
-  // heredado). Rating expone `name` opcional; al pasarlo renderiza un
-  // `<input type="hidden">` que espeja el valor efectivo.
-  describe("form-value serialization (#153)", () => {
-    it("uncontrolled: tras click en estrella 3, FormData recoge value=3", async () => {
-      const user = userEvent.setup();
-      render(
-        <form data-testid="form">
-          <Rating name="score" defaultValue={0} max={5} />
-        </form>,
-      );
-      const form = screen.getByTestId<HTMLFormElement>("form");
-      expect(new FormData(form).get("score")).toBe("0");
+describe("Rating — en un formulario", () => {
+  it("envía la nota; sin nota, nada, como unos radios sin marcar", async () => {
+    render(<Encuesta />);
+    expect(envio()).toEqual([]);
+    await userEvent.click(screen.getByRole("radio", { name: "3 estrellas" }));
+    expect(envio()).toEqual([["nota", "3"]]);
+  });
 
-      const star3 = screen.getByRole("radio", { name: "3 estrellas" });
-      await user.click(star3);
+  it("sin `name` no envía nada", () => {
+    render(<Encuesta name={undefined} defaultValue={3} />);
+    expect(envio()).toEqual([]);
+  });
 
-      expect(new FormData(form).get("score")).toBe("3");
-    });
+  it("si la lleva el padre, envía la suya, dentro del rango", () => {
+    const { rerender } = render(<Encuesta value={2} onValueChange={() => {}} />);
+    expect(envio()).toEqual([["nota", "2"]]);
+    rerender(<Encuesta value={99} onValueChange={() => {}} />);
+    expect(envio()).toEqual([["nota", "5"]]);
+  });
 
-    it("controlled: hidden input espeja el prop value sin requerir click", () => {
-      render(
-        <form data-testid="form">
-          <Rating name="score" value={4} max={5} onValueChange={() => {}} />
-        </form>,
-      );
-      const form = screen.getByTestId<HTMLFormElement>("form");
-      expect(new FormData(form).get("score")).toBe("4");
-    });
+  it("de solo lectura, envía la nota y no deja cambiarla; deshabilitado, ni una cosa ni la otra", async () => {
+    const onValueChange = vi.fn();
+    const props = { defaultValue: 4, onValueChange };
+    const { rerender } = render(<Encuesta {...props} readOnly />);
+    await userEvent.click(screen.getByRole("radio", { name: "1 estrella" }));
+    expect(envio()).toEqual([["nota", "4"]]);
 
-    it("controlled: re-render con value distinto actualiza el hidden input", () => {
-      const { rerender } = render(
-        <form data-testid="form">
-          <Rating name="score" value={2} max={5} onValueChange={() => {}} />
-        </form>,
-      );
-      const form = screen.getByTestId<HTMLFormElement>("form");
-      expect(new FormData(form).get("score")).toBe("2");
-
-      rerender(
-        <form data-testid="form">
-          <Rating name="score" value={5} max={5} onValueChange={() => {}} />
-        </form>,
-      );
-      expect(new FormData(form).get("score")).toBe("5");
-    });
-
-    it("sin `name`: NO renderiza hidden input (Rating queda display-only para forms)", () => {
-      render(
-        <form data-testid="form">
-          <Rating defaultValue={3} max={5} />
-        </form>,
-      );
-      const form = screen.getByTestId<HTMLFormElement>("form");
-      expect([...new FormData(form).keys()]).toHaveLength(0);
-      expect(form.querySelectorAll('input[type="hidden"]')).toHaveLength(0);
-    });
-
-    it("readOnly con `name`: serializa el value sin permitir interacción", async () => {
-      const user = userEvent.setup();
-      render(
-        <form data-testid="form">
-          <Rating name="score" value={4} max={5} readOnly />
-        </form>,
-      );
-      const form = screen.getByTestId<HTMLFormElement>("form");
-      expect(new FormData(form).get("score")).toBe("4");
-      const star1 = screen.getByRole("radio", { name: "1 estrella" });
-      await user.click(star1);
-      expect(new FormData(form).get("score")).toBe("4");
-    });
-
-    it("value out-of-range se clampa antes de serializar (consistente con runtime)", () => {
-      render(
-        <form data-testid="form">
-          <Rating name="score" value={99} max={5} onValueChange={() => {}} />
-        </form>,
-      );
-      const form = screen.getByTestId<HTMLFormElement>("form");
-      expect(new FormData(form).get("score")).toBe("5");
-    });
+    rerender(<Encuesta {...props} disabled />);
+    await userEvent.click(screen.getByRole("radio", { name: "1 estrella" }));
+    for (const star of screen.getAllByRole("radio")) expect(star).toBeDisabled();
+    expect(envio()).toEqual([]);
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 });

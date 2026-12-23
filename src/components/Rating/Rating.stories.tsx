@@ -10,7 +10,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Estrellas clicables con preview por hover. Wrapped en `role=\"radiogroup\"` y cada estrella tiene `aria-label`.",
+          "Una nota con estrellas. Con el puntero encima se ven las que se elegirían; con el teclado es un grupo de opciones, como el de unos radios.",
       },
     },
   },
@@ -18,6 +18,7 @@ const meta = {
     value: { control: { type: "number", min: 0, max: 10 } },
     max: { control: { type: "number", min: 1, max: 10 } },
     readOnly: { control: "boolean" },
+    disabled: { control: "boolean" },
     size: { control: "select", options: ["sm", "md", "lg", "xl"] },
     onValueChange: { action: "change" },
   },
@@ -44,6 +45,10 @@ export const SoloLectura: Story = {
   args: { readOnly: true, value: 4 },
 };
 
+export const Deshabilitado: Story = {
+  args: { disabled: true },
+};
+
 export const Controlado: Story = {
   render: () => {
     function Demo() {
@@ -66,7 +71,7 @@ export const FocusVisibleStar: Story = {
     docs: {
       description: {
         story:
-          "Captura el contraste focus-visible sobre la estrella activa (filled brand). Story con `play()` que pone foco programático en la estrella checked para que axe evalúe el ring contra el fondo de la estrella rellena. Cierra capa 2.2 del debt doc.",
+          "El anillo de foco sobre una estrella llena.",
       },
     },
     chromatic: {
@@ -90,23 +95,13 @@ export const ClickEstrella: Story = {
     docs: {
       description: {
         story:
-          "Demo interactiva en modo **uncontrolled** (`defaultValue`): el click persiste el valor en el estado interno del componente, así la estrella pulsada se queda marcada. Si se usara `value` (controlled) sin un handler que actualice el estado del padre, el click dispararía `onValueChange` pero el valor volvería al prop fijo — ver story `Controlado` para el patrón controlled con `useState`.",
+          "Con `defaultValue` la nota la lleva el componente. Con `value` la llevas tú, y solo cambia si guardas lo que da `onValueChange`: es la story `Controlado`.",
       },
     },
   },
-  // Uncontrolled: defaultValue (no value) para que el click se quede.
-  // Render explícito para no heredar `value: 3` del meta args. El
-  // spread condicional de onValueChange satisface exactOptionalPropertyTypes
-  // (el tipo inferido de args.onValueChange es `Mock | undefined`).
-  render: (args) => (
-    <Rating
-      defaultValue={0}
-      max={5}
-      aria-label="Pulsa para puntuar"
-      {...(args.onValueChange
-        ? { onValueChange: args.onValueChange }
-        : {})}
-    />
+  // Sin el `value` de `args`.
+  render: ({ onValueChange }) => (
+    <Rating aria-label="Pulsa para puntuar" onValueChange={onValueChange} />
   ),
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -120,7 +115,7 @@ export const GrayscaleSimulation: Story = {
     docs: {
       description: {
         story:
-          "Simulación grayscale (`filter: grayscale(100%)`) sobre el rating para validar el **canal de forma** sin canal de color (issue #102, WCAG 1.4.1 nivel A). Las estrellas filled (★ U+2605) deben seguir siendo visualmente distintas de las empty (☆ U+2606) por **SHAPE** — si lo único que las diferenciara fuera el hue, en grayscale colapsarían a luminancias casi iguales (rutilus vs text-muted miden 1.85:1 light / 1.88:1 dark sin canal de forma). Aproxima también lo que ven los usuarios con acromatopsia o monitor monocromo, y predice el comportamiento bajo `forced-colors: active`.",
+          "Sin color, las estrellas llenas se distinguen de las vacías por la forma: ★ y ☆ (WCAG 1.4.1).",
       },
     },
     chromatic: {
@@ -133,7 +128,7 @@ export const GrayscaleSimulation: Story = {
   args: { value: 3, max: 5, readOnly: true },
   render: (args) => (
     <div style={{ filter: "grayscale(100%)" }}>
-      <Rating {...args} aria-label="Rating grayscale (validación canal forma)" />
+      <Rating {...args} aria-label="Nota en escala de grises" />
     </div>
   ),
 };
@@ -157,12 +152,7 @@ export const AllStates: Story = {
           <Rating size={size} aria-label={`Rating ${size} vacío`} value={0} readOnly />
           <Rating size={size} aria-label={`Rating ${size} parcial`} value={2} readOnly />
           <Rating size={size} aria-label={`Rating ${size} máximo`} value={5} readOnly />
-          <Rating
-            size={size}
-            aria-label={`Rating ${size} readonly`}
-            value={3}
-            readOnly
-          />
+          <Rating size={size} aria-label={`Rating ${size} deshabilitado`} value={3} disabled />
         </div>
       ))}
     </div>

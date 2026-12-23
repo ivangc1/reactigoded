@@ -32,6 +32,7 @@ versionado [SemVer](https://semver.org/lang/es/).
   Que lo diga también una casilla, no solo el color.
 - **El título de un `TimelineItem` puede ser un encabezado:** `title={<h3>Preparado</h3>}` se ve
   como los demás.
+- **`Rating` tiene `disabled` y `form`**, como cualquier campo.
 
 ### Cambiado
 
@@ -204,6 +205,10 @@ versionado [SemVer](https://semver.org/lang/es/).
   `onValueChange`. Si tienes el valor en texto, pásalo por `Number()`.
 - **`className` y `style` de `Slider` van a la caja cuando lleva `showValue`**; antes iban al
   `<input>` de dentro.
+- **Un `Rating` sin nota no envía nada**; antes enviaba `"0"`. Donde leías `datos.get("nota") ===
+  "0"`, ahora es `null`, igual que con un grupo de radios sin marcar.
+- El tipo de `Rating` ya no admite `role` ni `children`, que no hacían nada, y el `onChange` que
+  reparte una librería de formularios da error en vez de ignorarse: el aviso es `onValueChange`.
 
 ### Corregido
 
@@ -483,6 +488,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   `value={150}` y máximo 100 decía 150; con `defaultValue={33} step={10}`, 33. También se corrige al
   bajar `max` y al volver atrás en el historial.
 - El `aria-valuetext` que le pasas a `Slider` gana al de `formatValue`.
+- **`Rating` vuelve a su nota inicial con el formulario**, también tras cada `<form action>` de
+  React 19. Antes se quedaba con la anterior y la volvía a enviar.
 
 ### Eliminado
 

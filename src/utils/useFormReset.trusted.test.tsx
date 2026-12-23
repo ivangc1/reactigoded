@@ -6,25 +6,33 @@ import { useActionState } from "react";
 import { render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
+import { Rating } from "@/components/Rating";
 import { Slider } from "@/components/Slider";
 
-const Campos = ({ volumen = 20, form }: { volumen?: number; form?: string }) => (
-  <Slider name="volumen" aria-label="Volumen" defaultValue={volumen} form={form} showValue />
+const Campos = ({ volumen = 20, nota = 2, form }: { volumen?: number; nota?: number; form?: string }) => (
+  <>
+    <Slider name="volumen" aria-label="Volumen" defaultValue={volumen} form={form} showValue />
+    <Rating name="nota" defaultValue={nota} form={form} />
+  </>
 );
 
 const cambiaTodo = async () => {
   screen.getByRole("slider").focus();
   await userEvent.keyboard("{End}");
+  await userEvent.click(screen.getByRole("radio", { name: "4 estrellas" }));
 };
 
 /** Lo que se enviaría y lo que se ve. */
 const estado = () => ({
   datos: Object.fromEntries(new FormData(screen.getByRole<HTMLFormElement>("form"))),
-  seVe: { volumen: screen.getByRole("slider").nextElementSibling?.textContent },
+  seVe: {
+    volumen: screen.getByRole("slider").nextElementSibling?.textContent,
+    nota: String(document.querySelectorAll(".ig-rating-star-filled").length),
+  },
 });
-const con = (valores: { volumen: string }) => ({ datos: valores, seVe: valores });
-const INICIAL = con({ volumen: "20" });
-const CAMBIADO = con({ volumen: "100" });
+const con = (valores: { volumen: string; nota: string }) => ({ datos: valores, seVe: valores });
+const INICIAL = con({ volumen: "20", nota: "2" });
+const CAMBIADO = con({ volumen: "100", nota: "4" });
 
 /** Para comprobar que algo se queda como está. */
 const pausa = () =>
@@ -60,10 +68,10 @@ it("tras cada envío de un `<form action>`", async () => {
 
 it("si la respuesta trae otro `defaultValue`, al nuevo", async () => {
   function Encuesta() {
-    const [volumen, envia] = useActionState(() => 60, 20);
+    const [respuesta, envia] = useActionState(() => ({ volumen: 60, nota: 3 }), { volumen: 20, nota: 2 });
     return (
       <form aria-label="Encuesta" action={envia}>
-        <Campos volumen={volumen} />
+        <Campos {...respuesta} />
         <button>Enviar</button>
       </form>
     );
@@ -72,7 +80,7 @@ it("si la respuesta trae otro `defaultValue`, al nuevo", async () => {
   await cambiaTodo();
   await pulsa("Enviar");
   await vi.waitFor(() => {
-    expect(estado()).toEqual(con({ volumen: "60" }));
+    expect(estado()).toEqual(con({ volumen: "60", nota: "3" }));
   });
 });
 
