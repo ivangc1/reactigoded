@@ -2,14 +2,15 @@ import type { HTMLAttributes, Ref } from "react";
 import { cn } from "@/utils/cn";
 import { Slot } from "@/components/Slot";
 
-/** Color de la card. */
+/** Color de la card. `"neutral"` va sin color. */
 export type CardVariant =
   | "brand"
   | "secondary"
   | "success"
   | "warning"
   | "danger"
-  | "info";
+  | "info"
+  | "neutral";
 
 /**
  * Aspecto de una card con color:
@@ -30,9 +31,9 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
    * </Card>
    */
   asChild?: boolean | undefined;
-  /** Color. Sin él, la card es neutra. */
+  /** Color. Por defecto `"neutral"`. */
   variant?: CardVariant | undefined;
-  /** Aspecto, con un `variant`. Por defecto `"outline"`. */
+  /** Aspecto, si tiene color. Por defecto `"outline"`. */
   appearance?: CardAppearance | undefined;
   /** Con sombra, en vez de borde. */
   elevated?: boolean | undefined;
@@ -77,7 +78,7 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
  */
 export function Card({
   asChild = false,
-  variant,
+  variant = "neutral",
   appearance = "outline",
   elevated = false,
   glass = false,
@@ -89,7 +90,8 @@ export function Card({
 }: CardProps) {
   const classes = cn(
     "ig-card",
-    variant && (appearance === "soft" ? `ig-card-soft-${variant}` : `ig-card-${variant}`),
+    variant !== "neutral" &&
+      (appearance === "soft" ? `ig-card-soft-${variant}` : `ig-card-${variant}`),
     elevated && "ig-card-elevated",
     glass && "ig-card-glass",
     interactive && "ig-card-interactive",

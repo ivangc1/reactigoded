@@ -163,16 +163,17 @@ Pesan más, para que no los quites sin querer:
 
 | Categoría | Clases |
 |---|---|
-| Base | `.ig-btn` |
-| Filled | `.ig-btn-{brand,secondary,success,warning,danger,info}` |
-| Outline | `.ig-btn-outline-{variant}` |
-| Ghost | `.ig-btn-ghost-{variant}` |
+| Base | `.ig-btn` (sola, el botón neutro) |
+| Solid | `.ig-btn-{brand,secondary,success,warning,danger,info}` |
+| Outline | `.ig-btn-outline` (neutro) · `.ig-btn-outline-{variant}` |
+| Ghost | `.ig-btn-ghost` (neutro) · `.ig-btn-ghost-{variant}` |
 | Link | `.ig-btn-link` (sin variant) |
 | Sizes | `.ig-btn-{xs,sm,lg,xl}` (sin modificador = tamaño `md` por defecto) |
 | Modifiers | `.ig-btn-block` · `.ig-btn-icon` (cuadrado, del alto de su talla) · `.ig-btn-loading` |
 
 ```html
 <button class="ig-btn ig-btn-brand">Guardar</button>
+<button class="ig-btn">Cancelar</button>
 <button class="ig-btn ig-btn-outline-danger ig-btn-sm">Eliminar</button>
 <button class="ig-btn ig-btn-ghost-secondary" disabled>Disabled</button>
 <button class="ig-btn ig-btn-ghost-brand ig-btn-icon" aria-label="Cerrar">×</button>
@@ -191,7 +192,7 @@ Pesan más, para que no los quites sin querer:
 
 | Categoría | Clases |
 |---|---|
-| Wrapper | `.ig-card` |
+| Wrapper | `.ig-card` (sola, la card neutra) |
 | Variants | `.ig-card-{variant}` (una franja al principio) · `.ig-card-soft-{variant}` (un fondo suave, con borde) |
 | Modifiers | `.ig-card-elevated` · `.ig-card-glass` · `.ig-card-interactive` (se suman al color) |
 | Slots | `.ig-card-header` · `.ig-card-body` · `.ig-card-footer` · `.ig-card-image` (`.ig-card-image-top` para top-anchor) · `.ig-card-divider` |

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { Button } from "./Button";
-import { MatrixGrid, type Variant } from "@/stories/_matrix";
+import { Button, type ButtonVariant } from "./Button";
+import { MatrixGrid, VARIANTS_LIST } from "@/stories/_matrix";
 
 const meta = {
   title: "Componentes/Button",
@@ -17,10 +17,9 @@ const meta = {
   argTypes: {
     asChild: { control: false },
     variant: {
-      description:
-        "Color semántico. `appearance=\"solid\"` → `.ig-btn-<variant>`; combinado con `outline`/`ghost` → `.ig-btn-<appearance>-<variant>`.",
+      description: "Color. `neutral` va sin color, para lo que no tiene que destacar.",
       control: "select",
-      options: ["brand", "secondary", "success", "warning", "danger", "info"],
+      options: ["brand", "secondary", "success", "warning", "danger", "info", "neutral"],
       table: { defaultValue: { summary: "brand" } },
     },
     appearance: {
@@ -62,14 +61,6 @@ export const PorDefecto: Story = {};
 
 export const Variantes: Story = {
   args: { children: undefined },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Las 6 variantes semánticas con `appearance=\"solid\"` (default).",
-      },
-    },
-  },
   render: () => (
     <div className="ig-flex ig-flex-wrap ig-gap-3">
       <Button variant="brand">Brand</Button>
@@ -78,6 +69,27 @@ export const Variantes: Story = {
       <Button variant="warning">Warning</Button>
       <Button variant="danger">Danger</Button>
       <Button variant="info">Info</Button>
+      <Button variant="neutral">Neutral</Button>
+    </div>
+  ),
+};
+
+/** Lo que no tiene que destacar va en `neutral`. */
+export const Neutral: Story = {
+  args: { children: undefined },
+  render: () => (
+    <div className="ig-flex ig-flex-wrap ig-gap-3">
+      <Button>Guardar</Button>
+      <Button variant="neutral">Cancelar</Button>
+      <Button variant="neutral" appearance="outline">
+        Exportar
+      </Button>
+      <Button variant="neutral" appearance="ghost">
+        Más opciones
+      </Button>
+      <Button variant="neutral" disabled>
+        Deshacer
+      </Button>
     </div>
   ),
 };
@@ -133,8 +145,7 @@ export const AppearanceOutline: Story = {
   parameters: {
     docs: {
       description: {
-        story:
-          "`appearance=\"outline\"` combinado con una variant color produce `.ig-btn-outline-<variant>`: borde y texto del color, fondo transparente.",
+        story: "El borde y el texto del color, sin relleno. Se rellena al pasar por encima.",
       },
     },
   },
@@ -146,6 +157,7 @@ export const AppearanceOutline: Story = {
       <Button variant="warning" appearance="outline">Warning</Button>
       <Button variant="danger" appearance="outline">Danger</Button>
       <Button variant="info" appearance="outline">Info</Button>
+      <Button variant="neutral" appearance="outline">Neutral</Button>
     </div>
   ),
 };
@@ -155,8 +167,7 @@ export const AppearanceGhost: Story = {
   parameters: {
     docs: {
       description: {
-        story:
-          "`appearance=\"ghost\"` combinado con variant color produce `.ig-btn-ghost-<variant>`: sin borde, color del texto en hover.",
+        story: "El texto del color, sin borde ni relleno. Al pasar por encima sale un fondo suave.",
       },
     },
   },
@@ -168,6 +179,7 @@ export const AppearanceGhost: Story = {
       <Button variant="warning" appearance="ghost">Warning</Button>
       <Button variant="danger" appearance="ghost">Danger</Button>
       <Button variant="info" appearance="ghost">Info</Button>
+      <Button variant="neutral" appearance="ghost">Neutral</Button>
     </div>
   ),
 };
@@ -229,19 +241,20 @@ export const AllStates: Story = {
   render: () => (
     <div style={{ display: "grid", gap: "2rem" }}>
       <MatrixGrid
+        variants={[...VARIANTS_LIST, "neutral"]}
         renderRow={(v) => (
           <>
-            <Button variant={v as Variant}>solid</Button>
-            <Button variant={v as Variant} appearance="outline">
+            <Button variant={v as ButtonVariant}>solid</Button>
+            <Button variant={v as ButtonVariant} appearance="outline">
               outline
             </Button>
-            <Button variant={v as Variant} appearance="ghost">
+            <Button variant={v as ButtonVariant} appearance="ghost">
               ghost
             </Button>
-            <Button variant={v as Variant} disabled>
+            <Button variant={v as ButtonVariant} disabled>
               disabled
             </Button>
-            <Button variant={v as Variant} loading>
+            <Button variant={v as ButtonVariant} loading>
               loading
             </Button>
           </>

@@ -18,7 +18,7 @@ const meta = {
     asChild: { control: false },
     variant: {
       control: "select",
-      options: ["brand", "secondary", "success", "warning", "danger", "info"],
+      options: ["brand", "secondary", "success", "warning", "danger", "info", "neutral"],
     },
     appearance: {
       control: "select",
@@ -52,6 +52,7 @@ export const Variantes: Story = {
       <IconButton aria-label="Warning" variant="warning">!</IconButton>
       <IconButton aria-label="Danger" variant="danger">×</IconButton>
       <IconButton aria-label="Info" variant="info">i</IconButton>
+      <IconButton aria-label="Neutral" variant="neutral">★</IconButton>
     </div>
   ),
 };

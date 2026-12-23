@@ -65,6 +65,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   dentro, por ejemplo un enlace: `<Button asChild><a href="/alta">Crear cuenta</a></Button>`. Con
   `disabled` o `loading`, el enlace se anuncia deshabilitado y no se puede seguir.
 - **El tipo `CardAppearance`**, el de la prop `appearance` de `Card`.
+- **`variant="neutral"` en `Button`, `IconButton` y `Card`.** Un botón sin color, con un relleno
+  suave y borde, para lo que no tiene que destacar («Cancelar»); también con `appearance="outline"`
+  y `"ghost"`. En `Card` es el valor por defecto.
 
 ### Cambiado
 
@@ -304,6 +307,10 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Card appearance="filled"` se llama `appearance="soft"`**, y sus clases
   `ig-card-filled-{color}`, `ig-card-soft-{color}`: es un fondo suave con borde, no un relleno del
   color.
+- **`ig-btn` sola es el botón neutro.** Antes no tenía fondo, borde ni color propios. Si la usabas
+  de base para un botón tuyo, da esos tres valores en tu clase.
+- **`ig-btn-outline` e `ig-btn-ghost`, sin color detrás, se rellenan más al pasar por encima**, para
+  que se note en el tema oscuro.
 
 ### Corregido
 

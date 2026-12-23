@@ -18,7 +18,7 @@ describe("Button", () => {
   });
 
   describe.each(VARIANTS)("variant=%s", (v) => {
-    it(`appearance default (filled) → ig-btn-${v}`, () => {
+    it(`appearance default (solid) → ig-btn-${v}`, () => {
       render(<Button variant={v}>x</Button>);
       expect(screen.getByRole("button")).toHaveClass(`ig-btn-${v}`);
     });
@@ -40,6 +40,19 @@ describe("Button", () => {
       );
       expect(screen.getByRole("button")).toHaveClass(`ig-btn-ghost-${v}`);
     });
+  });
+
+  it.each([
+    ["solid", "ig-btn"],
+    ["outline", "ig-btn ig-btn-outline"],
+    ["ghost", "ig-btn ig-btn-ghost"],
+  ] as const)("neutral %s: sin clase de color", (appearance, className) => {
+    render(
+      <Button variant="neutral" appearance={appearance}>
+        x
+      </Button>,
+    );
+    expect(screen.getByRole("button")).toHaveClass(className, { exact: true });
   });
 
   describe.each(SIZES)("size=%s", (s) => {

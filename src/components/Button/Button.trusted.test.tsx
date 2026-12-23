@@ -5,14 +5,15 @@ import { userEvent } from "vitest/browser";
 import { Button } from "./Button";
 import { IconButton } from "./IconButton";
 import { arbolDe } from "@/test/accesibilidad";
-import { contrasteDentro } from "@/test/colores";
+import { contrasteDelTexto, contrasteDentro } from "@/test/colores";
 
 const VARIANTES = ["brand", "secondary", "success", "warning", "danger", "info"] as const;
 
+afterEach(() => {
+  delete document.documentElement.dataset["theme"];
+});
+
 describe("Button loading", () => {
-  afterEach(() => {
-    delete document.documentElement.dataset["theme"];
-  });
 
   it.each(["dark", "light"])("tema %s: el indicador se distingue en las 24 variantes", (tema) => {
     document.documentElement.dataset["theme"] = tema;
@@ -138,4 +139,31 @@ it.each(["xs", "sm", "md", "lg", "xl"] as const)("IconButton %s: cuadrado, y del
   const alto = screen.getByRole("button", { name: "Guardar" }).offsetHeight;
   const medidas = [...container.querySelectorAll<HTMLElement>(".ig-btn-icon")].map((el) => [el.offsetWidth, el.offsetHeight]);
   expect(medidas).toEqual(Array(5).fill([alto, alto]));
+});
+
+it.each(["dark", "light"])("tema %s: un botón neutro se lee a 7:1 en todos los fondos, también al pasar por encima", async (tema) => {
+  document.documentElement.dataset["theme"] = tema;
+  render(
+    <>
+      <style>{"* { transition: none !important }"}</style>
+      {["base", "surface", "sunken", "elevated", "muted"].map((fondo) => (
+        <div key={fondo} style={{ backgroundColor: `var(--ig-bg-${fondo})` }}>
+          {(["solid", "outline", "ghost"] as const).map((appearance) => (
+            <Button key={appearance} variant="neutral" appearance={appearance}>
+              {`${appearance} ${fondo}`}
+            </Button>
+          ))}
+        </div>
+      ))}
+    </>,
+  );
+  const buttons = screen.getAllByRole("button");
+  expect(buttons).toHaveLength(15);
+  for (const button of buttons) {
+    const relleno = getComputedStyle(button).backgroundColor;
+    expect.soft(contrasteDelTexto(button), button.textContent).toBeGreaterThanOrEqual(7);
+    await userEvent.hover(button);
+    expect.soft(getComputedStyle(button).backgroundColor, button.textContent).not.toBe(relleno);
+    expect.soft(contrasteDelTexto(button), `${button.textContent}, encima`).toBeGreaterThanOrEqual(7);
+  }
 });

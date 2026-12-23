@@ -45,15 +45,8 @@ const meta = {
     asChild: { control: false },
     variant: {
       control: "select",
-      options: [
-        undefined,
-        "brand",
-        "secondary",
-        "success",
-        "warning",
-        "danger",
-        "info",
-      ],
+      options: ["brand", "secondary", "success", "warning", "danger", "info", "neutral"],
+      table: { defaultValue: { summary: "neutral" } },
     },
     appearance: {
       control: "select",

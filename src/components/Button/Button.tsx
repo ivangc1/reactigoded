@@ -3,14 +3,15 @@ import type { ButtonHTMLAttributes, MouseEvent, Ref } from "react";
 import { cn } from "@/utils/cn";
 import { Slot } from "@/components/Slot";
 
-/** Color del botón. */
+/** Color del botón. `"neutral"` va sin color, para lo que no tiene que destacar. */
 export type ButtonVariant =
   | "brand"
   | "secondary"
   | "success"
   | "warning"
   | "danger"
-  | "info";
+  | "info"
+  | "neutral";
 
 /** Talla del botón. */
 export type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl";
@@ -67,6 +68,7 @@ function swallow(event: MouseEvent) {
  *
  * @example
  * <Button onClick={guardar}>Guardar</Button>
+ * <Button variant="neutral" onClick={cerrar}>Cancelar</Button>
  * <Button type="submit" loading={enviando}>Enviar</Button>
  * <Button variant="danger" appearance="outline">Borrar</Button>
  *
@@ -92,8 +94,8 @@ export function Button({
 }: ButtonProps) {
   const classes = cn(
     "ig-btn",
-    appearance === "link"
-      ? "ig-btn-link"
+    appearance === "link" || variant === "neutral"
+      ? appearance !== "solid" && `ig-btn-${appearance}`
       : appearance === "solid"
         ? `ig-btn-${variant}`
         : `ig-btn-${appearance}-${variant}`,

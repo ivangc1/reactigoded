@@ -44,15 +44,13 @@ describe("Card", () => {
     });
   });
 
-  it("appearance se ignora si no hay variant (card plana queda con solo ig-card)", () => {
+  it.each([{}, { variant: "neutral" }, { appearance: "soft" }] as const)("%o: sin color, solo ig-card", (props) => {
     render(
-      <Card appearance="soft" data-testid="c">
+      <Card {...props} data-testid="c">
         x
       </Card>,
     );
-    const el = screen.getByTestId("c");
-    expect(el).toHaveClass("ig-card");
-    expect(el.className).not.toMatch(/ig-card-(brand|secondary|success|warning|danger|info)/);
+    expect(screen.getByTestId("c")).toHaveClass("ig-card", { exact: true });
   });
 
   it("acumula elevated, glass e interactive", () => {

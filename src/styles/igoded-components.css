@@ -73,8 +73,8 @@ CÓMO USAR: Solo añade la clase al elemento.
 QUÉ ES: Estilos para botones con múltiples variantes.
 
 ESTRUCTURA:
-1. Clase base: ig-btn (siempre requerida)
-2. Variante de color: ig-btn-brand, ig-btn-secondary, etc.
+1. Clase base: ig-btn (siempre requerida). Sola es un botón neutro.
+2. Variante de color (opcional): ig-btn-brand, ig-btn-secondary, etc.
 3. Tamaño (opcional): ig-btn-sm, ig-btn-lg, ig-btn-xl
 4. Modificadores (opcional): ig-btn-block, ig-btn-icon
 
@@ -89,7 +89,7 @@ Estados semánticos:
 - ig-btn-danger: malum (eliminar, cancelar destructivo)
 - ig-btn-info: kobalium (información, ayuda)
 
-Estilos alternativos:
+Estilos alternativos, sin color o con uno detrás (ig-btn-outline-danger):
 - ig-btn-outline: solo borde, fondo transparente
 - ig-btn-ghost: sin borde ni fondo
 - ig-btn-link: parece un enlace de texto
@@ -108,7 +108,7 @@ MODIFICADORES:
 
 CÓMO USAR:
 <button class="ig-btn ig-btn-brand">Guardar</button>
-<button class="ig-btn ig-btn-secondary">Cancelar</button>
+<button class="ig-btn">Cancelar</button>
 <button class="ig-btn ig-btn-success">Confirmar</button>
 <button class="ig-btn ig-btn-warning">Revisar</button>
 <button class="ig-btn ig-btn-danger ig-btn-sm">Eliminar</button>
@@ -170,7 +170,7 @@ CÓMO USAR:
   background-color: var(--ig-bg-muted);
 }
 
-/* Base del botón */
+/* Base del botón. Sola, es el neutro. */
 .ig-btn {
   display: inline-flex;
   align-items: center;
@@ -183,16 +183,40 @@ CÓMO USAR:
   line-height: 1.5;
   text-align: center;
   text-decoration: none;
+  color: var(--ig-text-body);
+  background-color: color-mix(in srgb, var(--ig-bg-base), var(--ig-text-body) 10%);
   border-radius: var(--ig-rounded-md);
-  border: 1px solid transparent;
+  border: 1px solid var(--ig-border-control);
   cursor: pointer;
   transition: var(--ig-transition-fast), visibility 0s;
   user-select: none;
   white-space: nowrap;
 }
 
+.ig-btn:where(:hover) {
+  background-color: color-mix(in srgb, var(--ig-bg-base), var(--ig-text-body) 20%);
+}
+
 .ig-btn:where(:active) {
   transform: scale(0.98);
+}
+
+/* Solo llevan borde el neutro y los outline. */
+.ig-btn-brand,
+.ig-btn-secondary,
+.ig-btn-success,
+.ig-btn-warning,
+.ig-btn-danger,
+.ig-btn-info,
+.ig-btn-ghost,
+.ig-btn-ghost-brand,
+.ig-btn-ghost-secondary,
+.ig-btn-ghost-success,
+.ig-btn-ghost-warning,
+.ig-btn-ghost-danger,
+.ig-btn-ghost-info,
+.ig-btn-link {
+  border-color: transparent;
 }
 
 /* ─── VARIANTES DE COLOR (6 colores) ─── */
@@ -254,10 +278,7 @@ CÓMO USAR:
   color: var(--ig-text-body);
 }
 .ig-btn-outline:where(:hover) {
-  background-color: var(--ig-bg-muted);
-}
-.ig-btn-outline:where(:active) {
-  background-color: var(--ig-bg-surface);
+  background-color: color-mix(in srgb, var(--ig-text-body) 10%, transparent);
 }
 
 /* Outline con colores */
@@ -327,10 +348,7 @@ CÓMO USAR:
   color: var(--ig-text-body);
 }
 .ig-btn-ghost:where(:hover) {
-  background-color: var(--ig-bg-muted);
-}
-.ig-btn-ghost:where(:active) {
-  background-color: var(--ig-bg-surface);
+  background-color: color-mix(in srgb, var(--ig-text-body) 10%, transparent);
 }
 
 /* Ghost con colores */
@@ -4391,7 +4409,10 @@ POR QUÉ AQUÍ: vale para partes de muchos componentes y tiene que ganar a su co
 }
 
 /* Lo neutro va en gris y sin atenuar: el texto secundario bajaría de 3:1. */
-.ig-btn-outline:where(:disabled, [aria-disabled="true"]):where(:not(.ig-btn-loading)),
+.ig-btn:where(:disabled, [aria-disabled="true"]):where(:not(
+  .ig-btn-brand, .ig-btn-secondary, .ig-btn-success, .ig-btn-warning, .ig-btn-danger, .ig-btn-info,
+  [class*="ig-btn-outline-"], [class*="ig-btn-ghost"], [class*="ig-btn-link"], .ig-btn-loading
+)),
 .ig-chip:where(:disabled, :has(> .ig-chip-action:disabled)):where(:not(
   .ig-chip-brand, .ig-chip-secondary, .ig-chip-success, .ig-chip-warning, .ig-chip-danger, .ig-chip-info,
   .ig-chip-selected
