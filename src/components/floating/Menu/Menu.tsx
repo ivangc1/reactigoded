@@ -17,6 +17,7 @@ import {
   flip,
   offset,
   shift,
+  size,
   useClick,
   useFloating,
   useInteractions,
@@ -164,7 +165,20 @@ export function Menu({
     placement: fuiPlacement,
     // Con `absolute`, un diálogo recorta lo que cuelga de él.
     strategy: enDialogo ? "fixed" : "absolute",
-    middleware: [offset(4), flip(), shift({ padding: 4 })],
+    middleware: [
+      offset(4),
+      flip(),
+      shift({ padding: 4 }),
+      size({
+        padding: 4,
+        apply: ({ availableHeight, elements }) => {
+          elements.floating.style.setProperty(
+            "--ig-menu-max-height",
+            `${String(Math.max(80, availableHeight))}px`,
+          );
+        },
+      }),
+    ],
     whileElementsMounted: autoUpdate,
   });
 

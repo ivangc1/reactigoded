@@ -2722,55 +2722,32 @@ NOTA: Necesitas JS para abrir/cerrar items (togglear ig-accordion-item-open).
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-86. DROPDOWN
+86. MENU
 ═══════════════════════════════════════════════════════════════════════════════
 
-QUÉ ES: Menú desplegable que aparece al hacer click.
-Diferente del tooltip: el dropdown permite seleccionar opciones.
-
-POR QUÉ USARLO: Los dropdowns compactan muchas opciones en poco espacio.
-Solo se muestran cuando el usuario las necesita.
-
-DIFERENCIA CON TOOLTIP:
-- Tooltip: hover, solo muestra información
-- Menu: click, permite seleccionar opciones
+QUÉ ES: Un botón que despliega una lista de acciones (editar, duplicar, borrar) o de
+opciones entre las que elegir (ver como lista o como tabla).
 
 ESTRUCTURA:
 <div class="ig-menu">
-  <button class="ig-menu-trigger">Opciones ▼</button>
-  <div class="ig-menu-content">
-    <a class="ig-menu-item" href="#">Editar</a>
-    <a class="ig-menu-item" href="#">Duplicar</a>
-    <div class="ig-menu-separator"></div>
-    <a class="ig-menu-item ig-menu-item-danger" href="#">Eliminar</a>
+  <button class="ig-menu-trigger">Opciones</button>
+  <div class="ig-menu-content" role="menu">
+    <button class="ig-menu-item" role="menuitem">Editar</button>
+    <button class="ig-menu-item" role="menuitem">Duplicar</button>
+    <div class="ig-menu-separator" role="separator"></div>
+    <button class="ig-menu-item ig-menu-item-danger" role="menuitem">Eliminar</button>
   </div>
 </div>
 
-CÓMO USAR (post-D2 beta.24, full FUI portal):
-1. Contenedor ig-menu envuelve trigger.
-2. Trigger (botón) con ig-menu-trigger.
-3. <MenuContent> renderiza en portal (document.body) con positioning
-   automático via Floating UI flip+shift+offset middleware. No CSS
-   modifier classes para placement.
-4. Items con ig-menu-item.
-5. JS-driven visibility — unmount-on-close (MenuContent retorna null si
-   !open). NO CSS :focus-within fallback pre-D2 (eliminado).
+CÓMO SE COLOCA: el componente pinta `ig-menu-content` solo mientras está abierto, al
+final de la página (o del diálogo en el que esté), y le pone el sitio en línea. Para tu
+CSS lleva `data-state="open"` y el lado y la alineación con los que ha quedado:
+`data-side="top|bottom|left|right"` y `data-align="start|center|end"`.
 
-POSICIONES (post-D2): atributos en MenuContent expuestos para CSS hooks:
-- data-side="top|bottom|left|right" (side resuelto post-flip).
-- data-align="start|end|center" (align resuelto post-shift).
-- data-state="open" (solo cuando montado).
-
-ESTADOS:
-- ig-menu-item-active: item actualmente seleccionado.
-- ig-menu-item-danger: acciones destructivas (eliminar, etc.).
-- [aria-disabled="true"]: item deshabilitado; recibe el foco, no se activa.
-
-CUÁNDO USAR:
-- Menús de acciones (•••)
-- Selección de opciones
-- Menús de navegación con submenús
-- Cualquier lista de acciones contextual
+LOS ITEMS:
+- `ig-menu-item-active`: la opción elegida.
+- `ig-menu-item-danger`: borrar y compañía.
+- `aria-disabled="true"`: deshabilitado. Recibe el foco, pero no se activa.
 */
 
 .ig-menu {
@@ -2778,30 +2755,16 @@ CUÁNDO USAR:
   display: inline-block;
 }
 
-/*
- * D2 (RC1 gate review beta.24): MenuContent renderizado en FloatingPortal
- * (document.body) con positioning inline via floatingStyles. Reglas
- * pre-D2 sobre `.ig-menu .ig-menu-content` asumían adjacency parent→child
- * que el portal rompe — top/left vienen de inline style FUI; CSS solo
- * provee visual base (color, padding, shadow, border, radius).
- *
- * Modifier classes ELIMINADAS:
- *   - .ig-menu-right .ig-menu-content (positioning right-aligned).
- *   - .ig-menu-up .ig-menu-content (positioning up-opening).
- *   - .ig-menu.ig-menu-open .ig-menu-content (CSS-driven visibility).
- *   - .ig-menu:focus-within .ig-menu-content (JS-less fallback).
- *
- * Reemplazo: positioning automático via FUI flip+shift+offset
- * middleware. Visibility via unmount-on-close (MenuContent retorna null
- * si !open). Consumer puede hookear placement via attribute selectors:
- *   .ig-menu-content[data-side="top"] { transform-origin: bottom center; }
- *   .ig-menu-content[data-align="end"] { border-top-right-radius: 0; }
- *   .ig-menu-content[data-state="open"] { animation: fade-in 150ms; }
- */
 .ig-menu-content {
   /* Por encima de una cabecera fija, que es donde suele ir el botón. */
   z-index: var(--ig-z-popover);
   min-width: 180px;
+  max-width: calc(100% - 0.5rem);
+  /* Lo que queda libre en la ventana, que mide `Menu`: lo que no cabe se desplaza. */
+  max-height: var(--ig-menu-max-height, none);
+  overflow-y: auto;
+  scroll-padding: var(--ig-space-1);
+  overflow-wrap: anywhere;
   padding: var(--ig-space-1);
   background-color: var(--ig-menu-bg);
   border: 1px solid var(--ig-menu-border);

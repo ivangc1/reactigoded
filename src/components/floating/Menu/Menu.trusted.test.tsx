@@ -5,7 +5,7 @@
 import { act, render, screen } from "@testing-library/react";
 import { useEffect, useState, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cdp, userEvent } from "vitest/browser";
+import { cdp, page, userEvent } from "vitest/browser";
 import { Button } from "@/components/Button";
 import {
   Dialog,
@@ -353,6 +353,27 @@ describe("Menu: salir con Tab", () => {
     await seCierra();
     expect(screen.getByRole("button", { name: "Después" })).toHaveFocus();
   });
+});
+
+it.each([
+  ["en la página", (menu: ReactNode) => menu],
+  ["en un Dialog", (menu: ReactNode) => (
+    <Dialog defaultOpen><DialogContent aria-label="Ficha">{menu}</DialogContent></Dialog>
+  )],
+])("%s, lo que no cabe en la ventana salta de línea o se desplaza por dentro", async (_, donde) => {
+  await page.viewport(320, 400);
+  const correo = "nombre.apellido.apellido@departamento.empresa.example.com";
+  const items = Array.from({ length: 40 }, (_, i) => `n${String(i + 1)}`);
+  render(donde(<MenuCon items={[correo, ...items].join(" ")} />));
+  await recorre([["{ArrowDown}", correo], ["{End}", "n40"]]);
+  const menu = screen.getByRole("menu");
+  const { top, right, bottom } = menu.getBoundingClientRect();
+  expect(top).toBeGreaterThan(boton().getBoundingClientRect().bottom);
+  expect(bottom).toBeLessThan(400);
+  expect(right).toBeLessThan(document.documentElement.clientWidth);
+  expect(menu.scrollWidth).toBe(menu.clientWidth);
+  expect(item("n40").getBoundingClientRect().bottom).toBeLessThan(bottom);
+  await page.viewport(1280, 800);
 });
 
 it("abierto desde una Navbar fija, se ve por encima de ella", async () => {

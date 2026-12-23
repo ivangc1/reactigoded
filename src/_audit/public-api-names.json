@@ -436,6 +436,7 @@
     "--ig-warning"
   ],
   "componentCustomProperties": [
+    "--ig-menu-max-height",
     "--ig-progress-percent"
   ],
   "exports": {

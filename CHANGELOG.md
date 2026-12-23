@@ -78,6 +78,7 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`initialFocus` en `DialogContent` y `AlertDialogContent`**: la ref de lo que recibe el foco al
   abrirse, en vez del primer control. `autoFocus` no vale para eso, porque React enfoca con el
   diálogo aún cerrado.
+- **`--ig-menu-max-height`** en `.ig-menu-content`: el alto que queda libre en la ventana.
 
 ### Cambiado
 
@@ -772,6 +773,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **La × de `DialogClose` no se encoge** al lado de un título que no cabe en una línea.
 - **Un `Menu` abierto desde una `Navbar` fija se ve entero, por encima de ella.** Va en la capa
   `--ig-z-popover`; antes, en `--ig-z-dropdown`.
+- **Un `Menu` con más opciones de las que caben en la ventana se desplaza por dentro**, en vez de
+  hacer crecer la página. Con menos alto, basta un `max-height` tuyo en `MenuContent`. En un móvil,
+  las opciones largas saltan de línea.
 
 ### Eliminado
 
