@@ -339,6 +339,11 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Lo de dentro de un `Dialog` o un `AlertDialog` se monta al abrirlo y se quita al cerrarlo**:
   cada vez se empieza de cero. Antes estaba siempre montado, y al volver a abrir seguía lo escrito.
   Para que siga, `keepMounted`; si reiniciabas el formulario a mano al cerrar, ya no hace falta.
+- **`placement` de `Menu` dice por dónde se abre y con qué borde del botón se alinea**, con los
+  mismos doce valores que en `Tooltip`; por defecto, `"bottom-start"`. Migra: `placement="left"` →
+  quítalo; `placement="right"` → `"bottom-end"`; `direction="up"` → `placement="top-start"`;
+  `direction="up"` y `placement="right"` → `"top-end"`. **Cuidado**: `"left"` y `"right"` siguen
+  compilando, y ahora abren al lado del botón.
 
 ### Corregido
 
@@ -853,6 +858,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`children` en el tipo de `Avatar`.** Se aceptaba y no se pintaba.
 - **`<CardImage top>` y la clase `ig-card-image-top`.** Quítalos: la imagen que va la primera se ve
   igual.
+- **`direction` de `Menu`, y los tipos `MenuAlign` y `MenuDirection`.** El de `placement` es
+  `MenuPlacement`.
 
 ### Interno
 

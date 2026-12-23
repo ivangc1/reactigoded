@@ -25,7 +25,6 @@ import {
   useRole,
   useTypeahead,
   type OpenChangeReason,
-  type Placement,
 } from "@floating-ui/react";
 import { cn } from "@/utils/cn";
 import { DialogElementContext } from "@/components/Dialog/DialogContext";
@@ -33,10 +32,10 @@ import { useControllableState } from "@/hooks/useControllableState";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { useFloatingNode } from "@/components/floating/primitives/useFloatingNode";
 import { useLayerDismiss } from "@/components/floating/primitives/useLayerDismiss";
+import type { FloatingPlacement } from "@/components/floating/primitives/placement";
 import { MenuContext, MenuGroupContext } from "./MenuContext";
 
-export type MenuAlign = "left" | "right";
-export type MenuDirection = "down" | "up";
+export type MenuPlacement = FloatingPlacement;
 
 export interface MenuProps extends HTMLAttributes<HTMLDivElement> {
   /** Estado abierto (modo controlado). Si se omite, el componente gestiona su propio estado. */
@@ -45,10 +44,12 @@ export interface MenuProps extends HTMLAttributes<HTMLDivElement> {
   defaultOpen?: boolean | undefined;
   /** Callback al abrir/cerrar. Disparado en ambos modos. */
   onOpenChange?: ((open: boolean) => void) | undefined;
-  /** Alineación horizontal del menu. Por defecto `"left"`. */
-  placement?: MenuAlign | undefined;
-  /** Hacia dónde abre verticalmente. Por defecto `"down"`. */
-  direction?: MenuDirection | undefined;
+  /**
+   * Dónde se abre: el lado del botón y con qué borde suyo se alinea. Si ahí no cabe,
+   * va al lado contrario. Por defecto `"bottom-start"`: debajo, desde donde empieza
+   * el botón.
+   */
+  placement?: MenuPlacement | undefined;
   /** Si los `MenuItem` cierran el menu al activarse. Por defecto `true`. */
   closeOnSelect?: boolean | undefined;
   ref?: Ref<HTMLDivElement> | undefined;
@@ -109,8 +110,7 @@ export function Menu({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
-  placement = "left",
-  direction = "down",
+  placement = "bottom-start",
   closeOnSelect = true,
   className,
   children,
@@ -131,18 +131,6 @@ export function Menu({
 
   const { nodeId } = useFloatingNode();
 
-  // Mapeo placement DS → FUI placement string. El DS expone props
-  // separadas (placement: align horizontal + direction: dirección
-  // vertical) por compat con la API antigua; FUI usa un único string.
-  const fuiPlacement: Placement =
-    direction === "up"
-      ? placement === "right"
-        ? "top-end"
-        : "top-start"
-      : placement === "right"
-        ? "bottom-end"
-        : "bottom-start";
-
   // Si se cierra porque el foco se va a otro control, no hay que devolverlo. Aún no ha
   // llegado, y parecería que no lo tiene nadie.
   const focusLeavesRef = useRef(false);
@@ -162,7 +150,7 @@ export function Menu({
     onOpenChange: (next, _event, reason) => {
       setOpen(next, reason);
     },
-    placement: fuiPlacement,
+    placement,
     // Con `absolute`, un diálogo recorta lo que cuelga de él.
     strategy: enDialogo ? "fixed" : "absolute",
     middleware: [

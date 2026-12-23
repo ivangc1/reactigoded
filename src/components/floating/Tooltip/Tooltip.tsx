@@ -78,7 +78,7 @@ import {
 } from "@floating-ui/react";
 import { cn } from "@/utils/cn";
 import { DialogElementContext } from "@/components/Dialog/DialogContext";
-import { placementData } from "../primitives/placement";
+import { placementData, type FloatingPlacement } from "../primitives/placement";
 import { useFloatingNode } from "../primitives/useFloatingNode";
 import { useLayerDismiss } from "../primitives/useLayerDismiss";
 
@@ -116,19 +116,7 @@ function getChildTypeName(type: unknown): string {
 // es como si no estuviera. Lo lleva el span del contenido de la burbuja.
 const DISPLAY_CONTENTS: CSSProperties = { display: "contents" };
 
-export type TooltipPlacement =
-  | "top"
-  | "top-start"
-  | "top-end"
-  | "right"
-  | "right-start"
-  | "right-end"
-  | "bottom"
-  | "bottom-start"
-  | "bottom-end"
-  | "left"
-  | "left-start"
-  | "left-end";
+export type TooltipPlacement = FloatingPlacement;
 
 export type TooltipVariant =
   | "brand"

@@ -211,6 +211,7 @@
     "dist/components/floating/primitives/FloatingTreeRoot.d.ts",
     "dist/components/floating/primitives/FloatingTreeRoot.js",
     "dist/components/floating/primitives/index.d.ts",
+    "dist/components/floating/primitives/placement.d.ts",
     "dist/components/floating/primitives/placement.js",
     "dist/components/floating/primitives/useFloatingNode.js",
     "dist/components/floating/primitives/useLayerDismiss.js",

@@ -20,35 +20,23 @@ allowIncidentalConsoleError(
 );
 
 describe("Menu — uncontrolled", () => {
-  it("D2: aplica data-side/data-align/data-state al MenuContent según placement/direction default", () => {
+  it.each([
+    [undefined, "bottom", "start"],
+    ["top-end", "top", "end"],
+    ["right", "right", "center"],
+  ] as const)("con placement %s sale en %s, alineado en %s", (placement, side, align) => {
     render(
-      <Menu defaultOpen>
+      <Menu defaultOpen placement={placement}>
         <MenuTrigger>x</MenuTrigger>
         <MenuContent>
           <MenuItem>Uno</MenuItem>
         </MenuContent>
       </Menu>,
     );
-    // Default: placement="left" + direction="down" → fuiPlacement="bottom-start".
     const content = screen.getByRole("menu");
-    expect(content).toHaveAttribute("data-side", "bottom");
-    expect(content).toHaveAttribute("data-align", "start");
+    expect(content).toHaveAttribute("data-side", side);
+    expect(content).toHaveAttribute("data-align", align);
     expect(content).toHaveAttribute("data-state", "open");
-  });
-
-  it("D2: placement='right' + direction='up' → data-side='top', data-align='end'", () => {
-    render(
-      <Menu defaultOpen placement="right" direction="up">
-        <MenuTrigger>x</MenuTrigger>
-        <MenuContent>
-          <MenuItem>Uno</MenuItem>
-        </MenuContent>
-      </Menu>,
-    );
-    // fuiPlacement="top-end".
-    const content = screen.getByRole("menu");
-    expect(content).toHaveAttribute("data-side", "top");
-    expect(content).toHaveAttribute("data-align", "end");
   });
 
   it("trigger toggleea y MenuContent se monta/desmonta + aria-expanded", () => {

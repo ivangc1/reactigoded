@@ -1,9 +1,5 @@
 export { Menu } from "./Menu";
-export type {
-  MenuProps,
-  MenuAlign,
-  MenuDirection,
-} from "./Menu";
+export type { MenuProps, MenuPlacement } from "./Menu";
 export { MenuTrigger } from "./MenuTrigger";
 export type { MenuTriggerProps } from "./MenuTrigger";
 export { MenuContent } from "./MenuContent";

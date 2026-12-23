@@ -23,13 +23,14 @@ const meta = {
     },
   },
   argTypes: {
-    placement: { control: "select", options: ["left", "right"] },
-    direction: { control: "select", options: ["down", "up"] },
+    placement: {
+      control: "select",
+      options: ["bottom-start", "bottom", "bottom-end", "top-start", "top", "top-end"],
+    },
     closeOnSelect: { control: "boolean" },
   },
   args: {
-    placement: "left",
-    direction: "down",
+    placement: "bottom-start",
     closeOnSelect: true,
   },
 } satisfies Meta<typeof Menu>;
@@ -102,7 +103,7 @@ export const ConHeader: Story = {
 };
 
 export const AlineadoDerecha: Story = {
-  args: { placement: "right" },
+  args: { placement: "bottom-end" },
   render: (args) => (
     <div style={{ minHeight: 240, display: "flex", justifyContent: "flex-end" }}>
       <Menu {...args}>
@@ -118,7 +119,7 @@ export const AlineadoDerecha: Story = {
 };
 
 export const AbreHaciaArriba: Story = {
-  args: { direction: "up" },
+  args: { placement: "top-start" },
   render: (args) => (
     <div style={{ minHeight: 280, display: "flex", alignItems: "flex-end" }}>
       <Menu {...args}>
@@ -346,9 +347,9 @@ export const AllStates: Story = {
         </Menu>
       </div>
       <div>
-        <strong>Placement right</strong>
-        <Menu defaultOpen placement="right">
-          <MenuTrigger>Right ▼</MenuTrigger>
+        <strong>Alineado con el final</strong>
+        <Menu defaultOpen placement="bottom-end">
+          <MenuTrigger>Opciones del documento ▼</MenuTrigger>
           <MenuContent>
             <MenuItem>Uno</MenuItem>
             <MenuItem>Dos</MenuItem>
@@ -356,9 +357,9 @@ export const AllStates: Story = {
         </Menu>
       </div>
       <div>
-        <strong>Direction up</strong>
-        <Menu defaultOpen direction="up">
-          <MenuTrigger>Up ▼</MenuTrigger>
+        <strong>Hacia arriba</strong>
+        <Menu defaultOpen placement="top-start">
+          <MenuTrigger>Exportar ▲</MenuTrigger>
           <MenuContent>
             <MenuItem>Uno</MenuItem>
             <MenuItem>Dos</MenuItem>
