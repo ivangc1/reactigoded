@@ -350,6 +350,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`active` de `MenuItem` se llama `checked`**, con el mismo comportamiento: `<MenuItem
   active={orden === "fecha"}>` → `<MenuItem checked={orden === "fecha"}>`. Su clase,
   `ig-menu-item-active`, es `ig-menu-item-checked`.
+- **`<MenuItem danger>` es `<MenuItem variant="danger">`**. Por defecto, `"neutral"`. El tipo es
+  `MenuItemVariant`.
 
 ### Corregido
 

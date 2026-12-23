@@ -62,7 +62,7 @@ export const ConDivisorYDanger: Story = {
           <MenuItem>Editar</MenuItem>
           <MenuItem>Duplicar</MenuItem>
           <MenuSeparator />
-          <MenuItem danger>Eliminar</MenuItem>
+          <MenuItem variant="danger">Eliminar</MenuItem>
         </MenuContent>
       </Menu>
     </div>
@@ -95,7 +95,7 @@ export const ConHeader: Story = {
             <MenuItem>Facturación</MenuItem>
           </MenuGroup>
           <MenuSeparator />
-          <MenuItem danger>Cerrar sesión</MenuItem>
+          <MenuItem variant="danger">Cerrar sesión</MenuItem>
         </MenuContent>
       </Menu>
     </div>
@@ -287,7 +287,7 @@ export const ItemDisabled: Story = {
           <MenuItem disabled>Duplicar (deshabilitado)</MenuItem>
           <MenuItem>Compartir</MenuItem>
           <MenuSeparator />
-          <MenuItem danger>Eliminar</MenuItem>
+          <MenuItem variant="danger">Eliminar</MenuItem>
         </MenuContent>
       </Menu>
     </div>
@@ -321,7 +321,7 @@ export const HoverItemAndDanger: Story = {
       <MenuContent>
         <MenuItem>Editar</MenuItem>
         <MenuItem data-testid="hover-item">Duplicar</MenuItem>
-        <MenuItem danger data-testid="hover-danger">
+        <MenuItem variant="danger" data-testid="hover-danger">
           Eliminar
         </MenuItem>
       </MenuContent>
@@ -388,7 +388,7 @@ export const AllStates: Story = {
               <MenuItem disabled>Bloqueado</MenuItem>
             </MenuGroup>
             <MenuSeparator />
-            <MenuItem danger>Cerrar sesión</MenuItem>
+            <MenuItem variant="danger">Cerrar sesión</MenuItem>
           </MenuContent>
         </Menu>
       </div>

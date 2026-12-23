@@ -374,7 +374,8 @@ describe("MenuItem — variantes y href", () => {
       <Menu defaultOpen>
         <MenuTrigger>x</MenuTrigger>
         <MenuContent>
-          <MenuItem danger>Del</MenuItem>
+          <MenuItem variant="danger">Del</MenuItem>
+          <MenuItem variant="neutral">Edi</MenuItem>
           <MenuItem checked>Sel</MenuItem>
         </MenuContent>
       </Menu>,
@@ -382,6 +383,7 @@ describe("MenuItem — variantes y href", () => {
     expect(screen.getByRole("menuitem", { name: /del/i })).toHaveClass(
       "ig-menu-item-danger",
     );
+    expect(screen.getByRole("menuitem", { name: /edi/i })).toHaveClass("ig-menu-item", { exact: true });
     expect(
       screen.getByRole("menuitemradio", { name: /sel/i, checked: true }),
     ).toHaveClass("ig-menu-item-checked");

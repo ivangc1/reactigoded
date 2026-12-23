@@ -641,7 +641,7 @@ describe("Menu: items deshabilitados", () => {
         <MenuContent>
           {formas.flatMap(([forma, props]) => [
             <MenuItem key={forma} {...props}>{forma}</MenuItem>,
-            <MenuItem key={`${forma} danger`} {...props} danger>{forma}</MenuItem>,
+            <MenuItem key={`${forma} danger`} {...props} variant="danger">{forma}</MenuItem>,
             <MenuItem key={`${forma} checked`} {...props} checked>{forma}</MenuItem>,
           ])}
         </MenuContent>
@@ -706,7 +706,7 @@ describe("Menu: items deshabilitados", () => {
           <MenuItem disabled>
             Borrar <kbd>Supr</kbd>
           </MenuItem>
-          <MenuItem disabled danger href="#x">Vaciar</MenuItem>
+          <MenuItem disabled variant="danger" href="#x">Vaciar</MenuItem>
           <MenuItem disabled checked>
             Por fecha <kbd>F</kbd>
           </MenuItem>

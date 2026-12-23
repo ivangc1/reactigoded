@@ -5,7 +5,7 @@ export type { MenuTriggerProps } from "./MenuTrigger";
 export { MenuContent } from "./MenuContent";
 export type { MenuContentProps } from "./MenuContent";
 export { MenuItem } from "./MenuItem";
-export type { MenuItemProps } from "./MenuItem";
+export type { MenuItemProps, MenuItemVariant } from "./MenuItem";
 export { MenuGroup } from "./MenuGroup";
 export type { MenuGroupProps } from "./MenuGroup";
 export { MenuSeparator } from "./MenuSeparator";

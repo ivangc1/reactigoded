@@ -605,6 +605,7 @@
         "MenuContentProps",
         "MenuGroupProps",
         "MenuItemProps",
+        "MenuItemVariant",
         "MenuLabelProps",
         "MenuPlacement",
         "MenuProps",

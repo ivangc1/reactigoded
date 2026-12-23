@@ -64,7 +64,7 @@ export function Demo() {
           <MenuTrigger asChild><Button>Menú</Button></MenuTrigger>
           <MenuContent>
             <MenuGroup><MenuLabel>Grupo</MenuLabel><MenuItem>Uno</MenuItem><MenuItem href="/z">Enlace</MenuItem></MenuGroup>
-            <MenuSeparator /><MenuItem danger>Borrar</MenuItem>
+            <MenuSeparator /><MenuItem variant="danger">Borrar</MenuItem>
           </MenuContent>
         </Menu>
         <Tooltip text="Ayuda"><Button>Con ayuda</Button></Tooltip>

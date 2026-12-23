@@ -13,9 +13,11 @@ import {
 import { cn } from "@/utils/cn";
 import { MenuGroupContext, useMenu } from "./MenuContext";
 
+export type MenuItemVariant = "neutral" | "danger";
+
 interface CommonProps {
-  /** Marca el item como acción destructiva (color malum). */
-  danger?: boolean | undefined;
+  /** Con `"danger"` va en rojo, para borrar y compañía. Por defecto `"neutral"`. */
+  variant?: MenuItemVariant | undefined;
   /**
    * Si está elegida, cuando el item no hace algo sino que es una opción: por qué
    * ordenar, cómo ver la lista… Dáselo a todas, `true` a la elegida y `false` a las
@@ -211,7 +213,7 @@ export function MenuItem({ ref, disabled, ...props }: MenuItemProps) {
       href,
       children,
       className,
-      danger,
+      variant,
       checked,
       ...anchorRest
     } = anchorProps;
@@ -232,7 +234,7 @@ export function MenuItem({ ref, disabled, ...props }: MenuItemProps) {
         tabIndex={-1}
         className={cn(
           "ig-menu-item",
-          danger && "ig-menu-item-danger",
+          variant === "danger" && "ig-menu-item-danger",
           checked && "ig-menu-item-checked",
           className,
         )}
@@ -248,7 +250,7 @@ export function MenuItem({ ref, disabled, ...props }: MenuItemProps) {
     onKeyDown: _omitKey,
     children,
     className,
-    danger,
+    variant,
     checked,
     type = "button",
     ...buttonRest
@@ -269,7 +271,7 @@ export function MenuItem({ ref, disabled, ...props }: MenuItemProps) {
       tabIndex={-1}
       className={cn(
         "ig-menu-item",
-        danger && "ig-menu-item-danger",
+        variant === "danger" && "ig-menu-item-danger",
         checked && "ig-menu-item-checked",
         className,
       )}
