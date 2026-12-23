@@ -2,6 +2,7 @@
 
 import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { cn } from "@/utils/cn";
+import { hasContent } from "@/utils/hasContent";
 import { useControllableState } from "@/hooks/useControllableState";
 
 export type AlertVariant =
@@ -85,16 +86,14 @@ export function Alert({
       aria-live={ariaLive}
       className={cn("ig-alert", `ig-alert-${variant}`, className)}
     >
-      {icon && (
+      {hasContent(icon) && (
         <span className="ig-alert-icon" aria-hidden="true">
           {icon}
         </span>
       )}
       <div className="ig-alert-content">
-        {title && <div className="ig-alert-title">{title}</div>}
-        {children !== undefined && (
-          <div className="ig-alert-description">{children}</div>
-        )}
+        {hasContent(title) && <div className="ig-alert-title">{title}</div>}
+        {hasContent(children) && <div className="ig-alert-description">{children}</div>}
       </div>
       {dismissible && (
         <button

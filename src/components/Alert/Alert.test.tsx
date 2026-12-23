@@ -39,6 +39,17 @@ describe("Alert", () => {
     expect(screen.getByText("Detalle")).toHaveClass("ig-alert-description");
   });
 
+  it("un `0` se pinta; de lo que React no pinta no queda ni el hueco", () => {
+    const { container, rerender } = render(<Alert icon={0} title={0}>{0}</Alert>);
+    const partes = () =>
+      [...container.querySelectorAll(".ig-alert-icon, .ig-alert-title, .ig-alert-description")].map(
+        (parte) => parte.textContent,
+      );
+    expect(partes()).toEqual(["0", "0", "0"]);
+    rerender(<Alert icon={false} title="">{null}</Alert>);
+    expect(partes()).toEqual([]);
+  });
+
   it("modo controlado: open=false oculta", () => {
     render(
       <Alert open={false} dismissible>

@@ -90,6 +90,17 @@ describe("Toast — primitivo", () => {
     );
   });
 
+  it("un `0` se pinta; de lo que React no pinta no queda ni el hueco", () => {
+    const { container, rerender } = render(<Toast icon={0} title={0}>{0}</Toast>);
+    const partes = () =>
+      [...container.querySelectorAll(".ig-toast-icon, .ig-toast-title, .ig-toast-message")].map(
+        (parte) => parte.textContent,
+      );
+    expect(partes()).toEqual(["0", "0", "0"]);
+    rerender(<Toast variant="success" icon="" title={false}>{null}</Toast>);
+    expect(partes()).toEqual([]);
+  });
+
   it("la × sale si hay `onDismiss` que la atienda, salvo con `dismissible={false}`", () => {
     const onDismiss = vi.fn();
     const { rerender } = render(<Toast title="x" onDismiss={onDismiss} />);

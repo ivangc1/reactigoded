@@ -633,6 +633,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Un `duration` de más de 24 días** cerraba el toast al instante. Ahora no se cierra solo.
 - **`role` y `aria-live` llegan a `Alert` y `Toast`.** Antes se ignoraban. Un aviso que está siempre
   en la página no tiene que anunciarse: `<Alert role="note">`.
+- **`Alert` y `Toast` con partes vacías**: `false`, `null` o `""` en el título, el icono o los hijos
+  no deja un hueco, y un `0` sale con el aspecto de su parte.
 
 ### Eliminado
 

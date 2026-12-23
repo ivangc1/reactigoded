@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { cn } from "@/utils/cn";
+import { hasContent } from "@/utils/hasContent";
 
 export type ToastVariant =
   | "neutral"
@@ -81,14 +82,8 @@ export function Toast({
   const { inLiveRegion, ...divRest } = rest as typeof rest & ToastInternalProps;
   const isAlertRole = variant === "danger" || variant === "warning";
   const role = roleProp ?? (isAlertRole ? "alert" : inLiveRegion ? undefined : "status");
-  const resolvedIcon =
-    icon === false
-      ? null
-      : icon !== undefined
-        ? icon
-        : variant === "neutral"
-          ? null
-          : DEFAULT_ICONS[variant];
+  const shownIcon =
+    icon === undefined && variant !== "neutral" ? DEFAULT_ICONS[variant] : icon;
 
   return (
     <div
@@ -104,14 +99,14 @@ export function Toast({
         className,
       )}
     >
-      {resolvedIcon !== null && (
+      {hasContent(shownIcon) && (
         <span className="ig-toast-icon" aria-hidden="true">
-          {resolvedIcon}
+          {shownIcon}
         </span>
       )}
       <div className="ig-toast-content">
-        {title !== undefined && <div className="ig-toast-title">{title}</div>}
-        {children !== undefined && <div className="ig-toast-message">{children}</div>}
+        {hasContent(title) && <div className="ig-toast-title">{title}</div>}
+        {hasContent(children) && <div className="ig-toast-message">{children}</div>}
       </div>
       {dismissible && (
         <button
