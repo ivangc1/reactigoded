@@ -692,6 +692,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   es `onValueChange`. Para encontrarlos en un test, usa el rol y el nombre o un `data-testid`.
 - **La prop `message` de `<Toast>`.** El mensaje va dentro: `<Toast title="Guardado">Todo
   listo</Toast>`. En `toast({ title, message })` sigue igual.
+- **`Alert onClose`.** Usa `onOpenChange`, que recibe `false` al pulsar la ×: `<Alert dismissible
+  onOpenChange={() => { recordar(); }}>`.
 
 ### Interno
 

@@ -15,39 +15,36 @@ export type AlertVariant =
 
 export interface AlertProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
-  /** Color/semántica del alert. */
+  /** Color. `info` por defecto; `neutral`, ninguno. */
   variant?: AlertVariant | undefined;
-  /** Icono opcional al inicio (suele ser un SVG o emoji). */
+  /** Un icono delante. No se lee: lo que diga, dilo también con palabras. */
   icon?: ReactNode | undefined;
-  /** Título destacado. */
+  /** El título. El mensaje va en `children`. */
   title?: ReactNode | undefined;
-  /** Permite cerrar el alert (muestra botón ×). */
+  /** Pinta una × que lo cierra. */
   dismissible?: boolean | undefined;
-  /** Callback al pulsar el botón ×. Disparado tanto en modo controlado como uncontrolled. */
-  onClose?: (() => void) | undefined;
-  /** Texto a11y para el botón de cerrar. */
+  /** El nombre de la ×, que se oye y no se ve. `"Cerrar"` por defecto. */
   closeLabel?: string | undefined;
-  /** Si está abierto (modo controlado). */
+  /** Si está abierto. Con `onOpenChange`, lo llevas tú. */
   open?: boolean | undefined;
-  /** Estado inicial (modo no controlado). Por defecto `true`. */
+  /** Si empieza abierto, cuando no pasas `open`. `true` por defecto. */
   defaultOpen?: boolean | undefined;
-  /** Callback con el siguiente estado. Modo controlado o uncontrolled. */
+  /** Se ha pulsado la ×: recibe `false`. */
   onOpenChange?: ((open: boolean) => void) | undefined;
   ref?: Ref<HTMLDivElement> | undefined;
 }
 
 /**
- * Alert — mensaje de feedback con variants semánticos.
+ * Alert — un mensaje en la página, con color, título e icono si quieres.
  *
- * Variants `danger`/`warning` usan `role="alert"`, que ya es assertive por
- * sí solo; el resto `role="status"` con `aria-live="polite"`. Soporta
- * `dismissible` controlado o no, icono y título.
+ * Se anuncia al aparecer: `danger` y `warning` con `role="alert"`, que interrumpe;
+ * los demás con `role="status"`, que espera a que el lector de pantalla acabe.
  *
  * @example
  * <Alert variant="success" title="Guardado">
- *   Cambios persistidos correctamente.
+ *   Tu equipo ya ve los cambios.
  * </Alert>
- * <Alert variant="warning" dismissible onOpenChange={setOpen}>
+ * <Alert variant="warning" dismissible open={open} onOpenChange={setOpen}>
  *   Tu plan vence en 3 días.
  * </Alert>
  */
@@ -56,8 +53,6 @@ export function Alert({
   icon,
   title,
   dismissible = false,
-  onClose,
-  // i18n: ES default deliberado (D12). Override: closeLabel.
   closeLabel = "Cerrar",
   open,
   defaultOpen = true,
@@ -78,11 +73,6 @@ export function Alert({
   if (!visible) return null;
 
   const isAlertRole = variant === "danger" || variant === "warning";
-
-  const handleClose = () => {
-    setVisible(false);
-    onClose?.();
-  };
 
   return (
     <div
@@ -109,7 +99,9 @@ export function Alert({
         <button
           type="button"
           className="ig-alert-close"
-          onClick={handleClose}
+          onClick={() => {
+            setVisible(false);
+          }}
           aria-label={closeLabel}
         >
           ×

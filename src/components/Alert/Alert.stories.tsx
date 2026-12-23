@@ -11,7 +11,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Mensaje de feedback con variants semánticos. `danger`/`warning` se anuncian como `role=\"alert\"`; el resto como `role=\"status\"` polite. Opcionalmente `dismissible` con icono y título.",
+          "Un mensaje en la página, con color, título e icono si quieres. `danger` y `warning` se anuncian con `role=\"alert\"`; los demás, con `role=\"status\"`. Con `dismissible` lleva una × que lo cierra y avisa en `onOpenChange`.",
       },
     },
   },
@@ -34,7 +34,7 @@ const meta = {
     variant: "info",
     title: "Sin conexión",
     children: "Vuelve a intentarlo cuando recuperes señal.",
-    onClose: fn(),
+    onOpenChange: fn(),
   },
 } satisfies Meta<typeof Alert>;
 
@@ -90,7 +90,7 @@ export const DismissInteraction: Story = {
     docs: {
       description: {
         story:
-          "Click en el botón × dispara `onClose` y oculta el alert (uncontrolled).",
+          "Click en la ×: avisa con `onOpenChange(false)` y, sin `open`, se cierra solo.",
       },
     },
   },
@@ -98,7 +98,7 @@ export const DismissInteraction: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByText(/vuelve a intentarlo/i)).toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: /cerrar/i }));
-    await expect(args.onClose).toHaveBeenCalled();
+    await expect(args.onOpenChange).toHaveBeenCalledWith(false);
     await expect(
       canvas.queryByText(/vuelve a intentarlo/i),
     ).not.toBeInTheDocument();
