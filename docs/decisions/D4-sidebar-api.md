@@ -106,6 +106,8 @@ Análisis Bloque 0 D4 articuló:
 - **`SidebarToggle` tiene un nombre fijo, «Barra lateral»**, y el estado lo dice solo `aria-expanded`. Con
   `expandLabel` y `collapseLabel` cambiaban los dos a la vez y se oía «Colapsar sidebar, expandido». Las dos
   props desaparecen: basta el `aria-label` nativo.
+- **`SidebarSection` es `SidebarLabel`**, como `MenuLabel`: es el rótulo de un grupo, no el grupo. El nombre
+  de antes invitaba a meter dentro los items.
 - **La sección «Persisting Sidebar state» del README** (D4.2) no llegó a escribirse. El JSDoc del hook
   interno ya no la nombra.
 

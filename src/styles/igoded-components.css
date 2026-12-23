@@ -4134,7 +4134,6 @@ CUÁNDO USAR:
   color: var(--ig-text-body);
 }
 
-/* Sidebar divider */
 .ig-sidebar-divider {
   height: 0;
   margin: var(--ig-space-2) 0;
@@ -4142,8 +4141,8 @@ CUÁNDO USAR:
   border-top-width: 1px;
 }
 
-/* Sidebar section title */
-.ig-sidebar-section {
+/* El rótulo de un grupo de items. */
+.ig-sidebar-label {
   padding: var(--ig-space-2) var(--ig-space-3);
   font-size: var(--ig-text-xs);
   font-weight: var(--ig-fw-semibold);
@@ -4152,7 +4151,7 @@ CUÁNDO USAR:
   letter-spacing: var(--ig-tracking-wider);
 }
 
-:where(.ig-sidebar-collapsed) .ig-sidebar-section {
+:where(.ig-sidebar-collapsed) .ig-sidebar-label {
   display: none;
 }
 

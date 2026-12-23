@@ -397,6 +397,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`SidebarToggle` se llama «Barra lateral»**, plegada o no; cómo está lo dice `aria-expanded`.
 - **`SidebarNav` se llama «Menú lateral»**, para no llamarse como el `NavbarNav` de la misma página.
   `NavbarNav` sigue siendo «Principal».
+- **`SidebarSection` es `SidebarLabel`**, `SidebarSectionProps` es `SidebarLabelProps` y la clase
+  `ig-sidebar-section`, `ig-sidebar-label`. Es solo el rótulo: los `SidebarItem` van después, no
+  dentro.
 
 ### Corregido
 

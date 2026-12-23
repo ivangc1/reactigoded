@@ -9,7 +9,7 @@ import { SidebarItem } from "./SidebarItem";
 import { SidebarFooter } from "./SidebarFooter";
 import { SidebarToggle } from "./SidebarToggle";
 import { SidebarDivider } from "./SidebarDivider";
-import { SidebarSection } from "./SidebarSection";
+import { SidebarLabel } from "./SidebarLabel";
 
 describe("Sidebar — root", () => {
   it("renderiza un <aside> con ig-sidebar y aria-label por defecto", () => {
@@ -180,7 +180,7 @@ describe("SidebarItem", () => {
   });
 });
 
-describe("SidebarHeader / Divider / Section / Nav / Footer", () => {
+describe("SidebarHeader / Divider / Label / Nav / Footer", () => {
   it("Header pone el icono fuera del texto", () => {
     const { container } = render(
       <SidebarHeader icon={<i data-testid="logo" />}>Mi App</SidebarHeader>,
@@ -201,9 +201,9 @@ describe("SidebarHeader / Divider / Section / Nav / Footer", () => {
     expect(lineas.map((el) => el.getAttribute("role"))).toEqual(["separator", "presentation"]);
   });
 
-  it("Section aplica ig-sidebar-section", () => {
-    render(<SidebarSection data-testid="s">Principal</SidebarSection>);
-    expect(screen.getByTestId("s")).toHaveClass("ig-sidebar-section");
+  it("Label aplica ig-sidebar-label", () => {
+    render(<SidebarLabel>Herramientas</SidebarLabel>);
+    expect(screen.getByText("Herramientas")).toHaveClass("ig-sidebar-label");
   });
 
   it("Nav se llama «Menú lateral», y no como el NavbarNav de la misma página", () => {

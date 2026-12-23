@@ -9,7 +9,7 @@ import {
   SidebarFooter,
   SidebarToggle,
   SidebarDivider,
-  SidebarSection,
+  SidebarLabel,
 } from "./index";
 import { Button } from "@/components/Button";
 import { Navbar, NavbarLogo } from "@/components/Navbar";
@@ -22,7 +22,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Barra lateral persistente con modo colapsado tipo \"rail\". Compón con `SidebarHeader`, `SidebarNav`, `SidebarItem`, `SidebarSection`, `SidebarDivider`, `SidebarFooter`, `SidebarToggle`. En colapsada el CSS oculta texto y secciones; los iconos quedan.",
+          "Barra lateral que, plegada, deja solo los iconos. Llena la ventana de arriba abajo y se queda en ella al bajar por la página. Se compone con `SidebarHeader`, `SidebarNav`, `SidebarLabel`, `SidebarItem`, `SidebarDivider`, `SidebarFooter` y `SidebarToggle`.",
       },
     },
   },
@@ -80,7 +80,7 @@ const Demo = ({ navLabel }: { navLabel?: string }) => (
   <>
     <SidebarHeader icon={I.star}>Mi App</SidebarHeader>
     <SidebarNav aria-label={navLabel}>
-      <SidebarSection>Principal</SidebarSection>
+      <SidebarLabel>Principal</SidebarLabel>
       <SidebarItem href="#inicio" icon={I.home} active>
         Inicio
       </SidebarItem>
@@ -91,7 +91,7 @@ const Demo = ({ navLabel }: { navLabel?: string }) => (
         Equipo
       </SidebarItem>
       <SidebarDivider />
-      <SidebarSection>Herramientas</SidebarSection>
+      <SidebarLabel>Herramientas</SidebarLabel>
       <SidebarItem href="#integraciones" icon={I.plug}>
         Integraciones
       </SidebarItem>

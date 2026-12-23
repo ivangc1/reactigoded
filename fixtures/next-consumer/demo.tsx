@@ -6,7 +6,7 @@ import {
   DialogFooter, DialogHeader, DialogTrigger, Divider, ErrorText, HelperText, IconButton, Input, InputAddon, InputGroup,
   Label, Menu, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuTrigger, Navbar, NavbarActions,
   NavbarLink, NavbarLogo, NavbarNav, NativeSelect, Pagination, Progress, Radio, Rating, Sidebar, SidebarHeader,
-  SidebarItem, SidebarNav, SidebarSection, SidebarToggle, Skeleton, Slider, Spinner, Step, Stepper, Switch, Table,
+  SidebarItem, SidebarLabel, SidebarNav, SidebarToggle, Skeleton, Slider, Spinner, Step, Stepper, Switch, Table,
   TableBody, TableCell, TableHead, TableHeaderCell, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Textarea,
   ThemeToggle, Timeline, TimelineItem, ToastProvider, Tooltip,
 } from "reactigoded";
@@ -27,7 +27,8 @@ export function Demo() {
       <Sidebar aria-label="Lateral">
         <SidebarHeader>Menú <SidebarToggle /></SidebarHeader>
         <SidebarNav aria-label="Lateral">
-          <SidebarSection title="Cosas"><SidebarItem href="/x" icon={<i>x</i>}>Equis</SidebarItem></SidebarSection>
+          <SidebarLabel>Cosas</SidebarLabel>
+          <SidebarItem href="/x" icon={<i>x</i>}>Equis</SidebarItem>
           <SidebarItem asChild icon={<i>y</i>}><Link href="/y">Y griega</Link></SidebarItem>
         </SidebarNav>
       </Sidebar>
