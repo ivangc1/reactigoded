@@ -316,6 +316,17 @@ describe("Rating — valores fuera de rango", () => {
       "native-id helper-1 error-1",
     );
   });
+
+  it.each<RatingProps>([{ value: NaN }, { defaultValue: NaN }, { max: NaN }, { max: Infinity }])(
+    "%o: cinco estrellas sin nota, y se llega con Tab",
+    async (props) => {
+      render(<Encuesta {...props} />);
+      expect(screen.getAllByRole("radio")).toHaveLength(5);
+      expect(envio()).toEqual([]);
+      await userEvent.tab();
+      expect(screen.getByRole("radio", { name: "1 estrella" })).toHaveFocus();
+    },
+  );
 });
 
 describe("Rating — en un formulario", () => {

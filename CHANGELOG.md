@@ -490,6 +490,12 @@ versionado [SemVer](https://semver.org/lang/es/).
 - El `aria-valuetext` que le pasas a `Slider` gana al de `formatValue`.
 - **`Rating` vuelve a su nota inicial con el formulario**, también tras cada `<form action>` de
   React 19. Antes se quedaba con la anterior y la volvía a enviar.
+- **`Rating`: con el puntero quieto encima, las flechas cambiaban la nota pero no las estrellas
+  pintadas.**
+- `Rating` llama al `onMouseLeave` que le pases. Antes se lo quedaba.
+- En una pantalla estrecha, las estrellas de un `Rating` largo pasan a otra línea en vez de salirse.
+- `Rating` con `NaN` en `value` o en `max` se podía quedar sin estrellas o fuera del alcance de Tab,
+  y enviaba «NaN».
 
 ### Eliminado
 

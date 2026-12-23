@@ -58,9 +58,9 @@ export interface RatingProps
   ref?: Ref<HTMLDivElement> | undefined;
 }
 
-/** Una nota entre 0 y `max`. */
+/** Una nota entre 0 y `max`. Lo que no es un número cuenta como 0. */
 const clamp = (value: number, max: number) =>
-  Math.min(Math.max(value, 0), max);
+  Math.min(Math.max(value || 0, 0), max);
 
 /**
  * Rating — una nota con estrellas.
@@ -94,10 +94,11 @@ export function Rating({
   "aria-label": ariaLabel,
   "aria-describedby": ariaDescribedBy,
   className,
+  onMouseLeave,
   ref,
   ...rest
 }: RatingProps) {
-  const max = Math.max(1, Math.floor(maxProp));
+  const max = Number.isFinite(maxProp) ? Math.max(1, Math.floor(maxProp)) : 5;
   const initial = clamp(defaultValue, max);
   const { value: current, setValue } = useControllableState<number>({
     component: "Rating",
@@ -146,6 +147,8 @@ export function Rating({
         return;
     }
     event.preventDefault();
+    // El puntero puede seguir encima: ahora manda el teclado.
+    setHover(null);
     setValue(next);
     // El foco se mueve con la tecla aunque el padre no acepte el valor, como en
     // los radios del navegador.
@@ -170,8 +173,9 @@ export function Rating({
         size !== "md" && `ig-rating-${size}`,
         className,
       )}
-      onMouseLeave={() => {
+      onMouseLeave={(event) => {
         setHover(null);
+        onMouseLeave?.(event);
       }}
     >
       {Array.from({ length: max }, (_, i) => {

@@ -3326,6 +3326,7 @@ CUÁNDO USAR:
 
 .ig-rating {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: var(--ig-rating-gap);
 }
 
