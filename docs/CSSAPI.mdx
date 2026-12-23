@@ -478,11 +478,13 @@ Con error, `aria-invalid="true"` va en el grupo: `<fieldset role="radiogroup" ar
 
 Con error, `aria-invalid="true"` en el contenedor pinta las vacías.
 
+Los botones van vacíos: la estrella la pone el CSS. La marcada es la última llena.
+
 ```html
 <div class="ig-rating" role="radiogroup" aria-label="Puntuación">
-  <button class="ig-rating-star ig-rating-star-filled" role="radio" aria-checked="true">★</button>
-  <button class="ig-rating-star ig-rating-star-filled" role="radio" aria-checked="false">★</button>
-  <button class="ig-rating-star" role="radio" aria-checked="false">★</button>
+  <button class="ig-rating-star ig-rating-star-filled" type="button" role="radio" aria-checked="false" aria-label="1 estrella" tabindex="-1"></button>
+  <button class="ig-rating-star ig-rating-star-filled" type="button" role="radio" aria-checked="true" aria-label="2 estrellas"></button>
+  <button class="ig-rating-star" type="button" role="radio" aria-checked="false" aria-label="3 estrellas" tabindex="-1"></button>
 </div>
 ```
 

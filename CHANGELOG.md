@@ -540,6 +540,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   lleve un `Tooltip`.
 - Un `<legend className="ig-label">` queda alineado con lo que titula. En un `<fieldset>`, es la
   forma de poner título a un grupo de `Radio` o de `Checkbox`.
+- El README ya no promete `onCheckedChange` en `Switch`, ni tallas en `Checkbox`, `Radio` y
+  `Switch`: no existían. Los que son un campo de HTML llevan `onChange`, con el evento.
+- El ejemplo de Rating de la CSS API pintaba dos estrellas por botón.
 
 ### Eliminado
 

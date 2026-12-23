@@ -320,17 +320,17 @@ tablas detalladas y ejemplos HTML por los 32 componentes](https://igoded.es/?pat
 | `Breadcrumb`            | `.ig-breadcrumb`          | `-item`, `-current`, `-separator`                                                       |
 | `Button`                | `.ig-btn`                 | variants `-brand`/`-secondary`/`-success`/`-warning`/`-danger`/`-info`, `-outline-*`, `-ghost-*`, `-link`, sizes `-xs`…`-xl`, `-block`, `-icon`, `-loading` |
 | `Card`                  | `.ig-card`                | `-header`, `-body`, `-footer`, `-image`, `-divider`, `-bordered`                        |
-| `Checkbox`              | `.ig-checkbox`            | variants color, sizes                                                                   |
+| `Checkbox`              | `.ig-checkbox`            | variants color                                                                          |
 | `Chip`                  | `.ig-chip`                | variants color, `-close`                                                                |
 | `Divider`               | `.ig-divider`             | variants color, `-vertical`, `-dashed`, `-with-text`                                    |
 | `Menu`                  | `.ig-menu`                | `-trigger`, `-content`, `-item`, `-separator`, `-label` *(portal real via Floating UI, D2/D7 beta.24)* |
-| `Input` / `Textarea` / `NativeSelect` | `.ig-input` · `.ig-textarea` · `.ig-native-select` | `-invalid`, `-valid`, `-addon`, `-group`, `-textarea-auto`, `-select-auto` |
+| `Input` / `Textarea` / `NativeSelect` | `.ig-input` · `.ig-textarea` · `.ig-native-select` | sizes `-sm`/`-lg`, `-invalid`, `-valid`; `.ig-textarea-auto`; `.ig-input-group`, `.ig-input-addon` |
 | `Dialog` / `AlertDialog` | `.ig-dialog` *(<dialog> nativo)* | `-trigger`, `-header`, `-body`, `-footer`, `-close`, sizes `-sm`…`-xl`/`-full`, `-backdrop-blur`/`-dark`/`-light`/`-no-backdrop`, `-loading`. `AlertDialog` aplica `role="alertdialog"` + `closeOnBackdrop=false` default (D8 beta.24) |
 | `Navbar`                | `.ig-navbar`              | `-logo`, `-nav`, `-actions`, `-link`, `-menu-button`, `-sticky`/`-fixed`               |
 | `Pagination`            | `.ig-pagination`          | variants color, `-active`                                                               |
 | `Progress`              | `.ig-progress`            | `-bar`, variants color, sizes                                                           |
-| `Radio`                 | `.ig-radio`               | variants color, sizes                                                                   |
-| `Rating`                | `.ig-rating`              | sizes `-sm`/`-md`/`-lg`, `-readonly`                                                    |
+| `Radio`                 | `.ig-radio`               | variants color                                                                          |
+| `Rating`                | `.ig-rating`              | sizes `-sm`/`-lg`/`-xl`, `-readonly`                                                    |
 | `Sidebar`               | `.ig-sidebar`             | `-header`, `-nav`, `-item`, `-section`, `-footer`, `-toggle`, `-divider`, `-collapsed`  |
 | `Skeleton`              | `.ig-skeleton`            | `-text`, `-title`, `-avatar` (con `-xs`…`-2xl`), `-card`, `-image`, `-button`, `-container` |
 | `Slider`                | `.ig-slider`              | `-group`, `-value`                                                                      |
@@ -352,10 +352,15 @@ tablas detalladas y ejemplos HTML por los 32 componentes](https://igoded.es/?pat
 
 ### Controlled vs. uncontrolled
 
-Componentes con estado (`Accordion`, `Dialog`, `AlertDialog`, `Menu`,
-`Pagination`, `Rating`, `Sidebar`, `Slider`, `Stepper`, `Switch`, `Tabs`,
-`ThemeToggle`) soportan ambos modos. Convención DS-wide cerrada en
-beta.24 (D3/D4/D5/D6): `{prop}?` + `default{Prop}?` + `on{Prop}Change`.
+Los componentes con estado (`Accordion`, `Dialog`, `AlertDialog`, `Menu`,
+`Pagination`, `Rating`, `Sidebar`, `Slider`, `Stepper`, `Tabs`, `ThemeToggle`)
+admiten los dos modos, siempre con los mismos nombres: `{prop}`,
+`default{Prop}` y `on{Prop}Change`, que da el valor nuevo.
+
+Los que son un campo de HTML (`Input`, `Textarea`, `NativeSelect`, `Checkbox`,
+`Radio` y `Switch`) llevan los suyos: `value` o `checked`, `defaultValue` o
+`defaultChecked`, y `onChange`, que da el evento. `Slider` es la excepción: su
+`onValueChange` da el número.
 
 ```tsx
 // Uncontrolled — el componente gestiona su estado.
@@ -377,7 +382,6 @@ Convención completa por componente:
 | Sidebar | `collapsed` | `defaultCollapsed` | `onCollapsedChange` |
 | Slider | `value` | `defaultValue` | `onValueChange` |
 | Stepper | `active` | `defaultActive` | `onActiveChange` |
-| Switch | `checked` | `defaultChecked` | `onCheckedChange` |
 | Tabs | `value` | `defaultValue` | `onValueChange` |
 | ThemeToggle | `theme` | `defaultTheme` | `onThemeChange` |
 

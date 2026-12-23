@@ -37,7 +37,7 @@ const [step, setStep] = useState(0);
 <Stepper active={step} onActiveChange={setStep}>{steps}</Stepper>
 ```
 
-Esto rompe la simetría con Pagination (D3), Sidebar (D4), Tabs, Accordion, Switch, Slider, Rating, ThemeToggle — todos con patrón `value?` + `defaultValue?` + `onValueChange?`.
+Esto rompe la simetría con Pagination (D3), Sidebar (D4), Tabs, Accordion, Slider, Rating, ThemeToggle — todos con patrón `value?` + `defaultValue?` + `onValueChange?`.
 
 ## Decisión
 
@@ -126,6 +126,7 @@ D5 cierra el último componente de estado del DS que rompía la simetría. Todos
 | Sidebar | `collapsed` | `defaultCollapsed` | `onCollapsedChange` |
 | Slider | `value` | `defaultValue` | `onValueChange` |
 | Stepper | `active` | `defaultActive` | `onActiveChange` |
-| Switch | `checked` | `defaultChecked` | `onCheckedChange` |
 | Tabs | `value` | `defaultValue` | `onValueChange` |
 | ThemeToggle | `theme` | `defaultTheme` | `onThemeChange` |
+
+`Switch`, como `Checkbox` y `Radio`, es un campo de HTML: `checked`, `defaultChecked` y `onChange`, con el evento.

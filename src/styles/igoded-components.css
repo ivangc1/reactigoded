@@ -3356,52 +3356,21 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
 93. RATING (ESTRELLAS)
 ═══════════════════════════════════════════════════════════════════════════════
 
-QUÉ ES: Sistema de puntuación visual con estrellas (★★★☆☆).
-El estándar universal para valoraciones de usuarios.
-
-POR QUÉ USARLO: Las estrellas son el sistema de rating más reconocido.
-Un vistazo basta para entender la valoración.
-
-DOS MODOS:
-- Solo lectura (ig-rating-readonly): muestra puntuación existente
-- Interactivo (default): usuario puede puntuar haciendo click/hover
+QUÉ ES: Una nota con estrellas (★★★☆☆).
 
 ESTRUCTURA:
-<div class="ig-rating">
-  <span class="ig-rating-star ig-rating-star-filled" aria-hidden="true"></span>
-  <span class="ig-rating-star ig-rating-star-filled" aria-hidden="true"></span>
-  <span class="ig-rating-star ig-rating-star-filled" aria-hidden="true"></span>
-  <span class="ig-rating-star" aria-hidden="true"></span>
-  <span class="ig-rating-star" aria-hidden="true"></span>
+<div class="ig-rating" role="radiogroup" aria-label="Puntuación">
+  <button class="ig-rating-star ig-rating-star-filled" type="button" role="radio"
+    aria-checked="true" aria-label="1 estrella"></button>
+  <button class="ig-rating-star" type="button" role="radio"
+    aria-checked="false" aria-label="2 estrellas" tabindex="-1"></button>
 </div>
 
-<!-- Solo lectura -->
-<div class="ig-rating ig-rating-readonly">
-  <span class="ig-rating-star ig-rating-star-filled" aria-hidden="true"></span>
-  ...
-</div>
-
-CÓMO USAR:
-1. Contenedor con ig-rating
-2. 5 elementos ig-rating-star vacíos (el glifo lo aporta CSS via ::before)
-3. Añadir ig-rating-star-filled a las estrellas llenas (filled = ★, empty = ☆)
-4. aria-hidden="true" porque la verdad semántica del rating viaja por el
-   contenedor (role + aria) — los glifos son decorativos
-5. Añadir ig-rating-readonly si solo muestra (no interactivo)
-
-DIFERENCIACIÓN (a11y crítica):
-- **Forma** (★ U+2605 filled vs ☆ U+2606 empty) + **color** (rutilus
-  vs text-muted). Dos canales independientes. Sobrevive a daltonismo,
-  forced-colors y escala de grises (issue #102, WCAG 1.4.1 nivel A).
-- Glifo state-driven via `content` en `::before` para que la regla
-  CSS-only no obligue al consumer a meter el carácter correcto en
-  su HTML — la clase decide la forma.
-
-CUÁNDO USAR:
-- Reseñas de productos
-- Valoraciones de servicios
-- Feedback de usuarios
-- Puntuaciones en apps
+CÓMO FUNCIONA:
+1. Los botones van vacíos: la estrella la pone ::before, ★ en las llenas
+   (ig-rating-star-filled) y ☆ en las demás
+2. La marcada (aria-checked) es la última llena
+3. ig-rating-readonly si solo enseña la nota
 */
 
 .ig-rating {
@@ -3417,22 +3386,8 @@ CUÁNDO USAR:
   background: none;
   border: none;
   border-radius: var(--ig-rounded-md);
-  /* COLOR — canal 1 (WCAG 1.4.11 AA, ≥3:1 vs --ig-bg-base con margen):
-   * empty consume `--ig-text-muted` (capa semántica de foreground
-   * atenuado — coincide con "estrella no seleccionada"). Pasa light
-   * 6.67:1, dark 5.90:1.
-   *
-   * FORMA — canal 2 (WCAG 1.4.1 A — issue #102): el `::before` con
-   * `content` separa la distinción del color. Filled = ★ (U+2605
-   * BLACK STAR, solid). Empty = ☆ (U+2606 WHITE STAR, outline). Glifos
-   * con code points distintos → sobreviven a `forced-colors: active`
-   * y a escala de grises por SHAPE, no solo color.
-   *
-   * Glifo decorativo: la verdad semántica del rating viaja por
-   * `role="radiogroup"` + `aria-checked` + label por estrella. El
-   * `::before` no recibe foco ni aparece en accessibility tree —
-   * tradicionalmente los SR ignoran el `content` de pseudoelementos;
-   * `aria-hidden` en el span/button reafirma. */
+  /* Llena y vacía se distinguen por el color y por la forma, que sigue ahí en escala
+     de grises y con colores forzados. */
   color: var(--ig-text-muted);
   cursor: pointer;
   line-height: 1;
@@ -3441,25 +3396,22 @@ CUÁNDO USAR:
 }
 
 .ig-rating-star::before {
-  content: "\2606"; /* ☆ U+2606 WHITE STAR (empty default) */
+  content: "\2606"; /* ☆ */
 }
 
-/* Rellena: el color de `warning` y ★ (U+2605). */
+/* Llena: con el color de `warning`. */
 .ig-rating-star-filled {
   color: var(--ig-rating-filled);
 }
 
 .ig-rating-star-filled::before {
-  content: "\2605"; /* ★ U+2605 BLACK STAR (filled) */
+  content: "\2605"; /* ★ */
 }
 
 /* Con error, las que faltan. */
 :where(.ig-rating[aria-invalid="true"]) .ig-rating-star:where(:not(.ig-rating-star-filled)) {
   color: var(--ig-input-border-invalid);
 }
-
-/* Hover preview lo gestiona JSX vía `setHover` aplicando `ig-rating-star-filled`
- * a las primeras N estrellas del display (hover ?? value). */
 
 /* Solo lectura */
 :where(.ig-rating-readonly) .ig-rating-star {
