@@ -201,6 +201,35 @@ describe("tokens --ig-transition-*", () => {
   });
 });
 
+describe("las clases sueltas que se suman", () => {
+  const reglas = postcss.parse(utilitiesCss);
+
+  it("ponen su parte en una variable que no se hereda, y alguna regla suya la lee", () => {
+    const sinHerencia = new Set<string>();
+    reglas.walkAtRules("property", (regla) => {
+      if (regla.toString().includes("inherits: false")) sinHerencia.add(regla.params);
+    });
+    const ponen = new Map<string, Set<string>>();
+    const leen = new Map<string, string>();
+    reglas.walkRules((regla) => {
+      const cuerpo = regla.nodes.map(String).join(";");
+      for (const selector of regla.selectors) leen.set(selector, (leen.get(selector) ?? "") + cuerpo);
+      regla.walkDecls(/^--/, ({ prop }) => {
+        ponen.set(prop, new Set([...(ponen.get(prop) ?? []), ...regla.selectors]));
+      });
+    });
+    expect(new Set(ponen.keys())).toEqual(sinHerencia);
+    // Si alguna se llamara como un token, el token dejaría de heredarse.
+    expect([...sinHerencia].filter((variable) => tokensCss.includes(`${variable}:`))).toEqual([]);
+    // Estas las lee la clase que va a su lado: `ig-bg-gradient-to-r`, `ig-snap-x`.
+    const deOtra = /^--ig-(gradient-(from|via|to)|snap-strictness)$/;
+    const mudas = [...ponen]
+      .filter(([variable]) => !deOtra.test(variable))
+      .flatMap(([variable, clases]) => [...clases].filter((clase) => !leen.get(clase)?.includes(`var(${variable}`)));
+    expect(mudas).toEqual([]);
+  });
+});
+
 describe("utilidades .ig-ring-*", () => {
   it("llevan el color entero", () => {
     const mezclados = hojas.split("}").filter((regla) => regla.includes("ig-ring-") && regla.includes("color-mix("));
@@ -213,8 +242,10 @@ describe("color de `info`", () => {
     // El nombre seguido de su bloque, o de su valor si es un token.
     const partes =
       sinComentarios(tokensCss + componentsCss + utilitiesCss).match(/[^{};]*-info\b[^{};]*(?:\{(?:[^{}]|\{[^{}]*\})*\}|:[^;]*;)/g) ?? [];
-    expect(partes.length).toBeGreaterThan(70);
-    expect(partes.filter((parte) => /var\(--ig-(text-on-)?(axis|secondary)\b/.test(parte))).toEqual([]);
+    // Una regla que comparten todos los colores no dice de cuál es.
+    const suyas = partes.filter((parte) => !/-secondary\b[^{}]*\{/.test(parte));
+    expect(suyas.length).toBeGreaterThan(70);
+    expect(suyas.filter((parte) => /var\(--ig-(text-on-)?(axis|secondary)\b/.test(parte))).toEqual([]);
   });
 });
 

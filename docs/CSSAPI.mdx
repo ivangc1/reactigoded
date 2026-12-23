@@ -889,6 +889,32 @@ intencionalmente — el color del botón viene del padre o de la clase
 
 ---
 
+## Clases sueltas: `utilities.css`
+
+Las que hacen una sola cosa: `ig-flex`, `ig-p-4`, `ig-text-muted`… Van detrás de los
+componentes, así que también valen en su `className`:
+
+```tsx
+<Button className="ig-w-full ig-shadow-lg">Reservar</Button>
+```
+
+Las de una misma familia se suman si dicen cosas distintas:
+
+| Familia | Por ejemplo |
+|---|---|
+| Girar, escalar, mover e inclinar | `ig-rotate-3 ig-scale-95 ig-translate-x-2` |
+| Filtros, también los de lo que hay detrás (`ig-backdrop-*`) | `ig-grayscale ig-blur-sm` |
+| Anillo (grosor, color, hacia dentro), halo y sombra | `ig-ring-2 ig-ring-danger ig-shadow-md` |
+| Color e intensidad del cristal | `ig-glass-brand ig-glass-heavy` |
+| Línea entre columnas (grosor, color, trazo) | `ig-column-rule-2 ig-column-rule-dashed` |
+| Cifras | `ig-tabular-nums ig-slashed-zero` |
+| Gestos táctiles | `ig-touch-pan-x ig-touch-pinch-zoom` |
+
+`ig-rotate-*`, `ig-scale-*` e `ig-translate-*` son las propiedades `rotate`, `scale` y
+`translate` de CSS: para animarlas con CSS tuyo, nombra esas y no `transform`.
+
+---
+
 ## Estados: `state.css`
 
 Cada clase de `utilities.css` tiene una versión por estado, que solo hace efecto en él:

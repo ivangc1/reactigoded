@@ -388,6 +388,15 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Stepper` contaba como uno solo los pasos de un Fragment** y no daba su número a uno que fuera
   dentro de un componente tuyo. En una pantalla de 320 px, además, se salía o pegaba las etiquetas
   unas a otras.
+- **Dos clases sueltas de una misma familia se suman.** Con `ig-rotate-3 ig-scale-95`, `ig-blur-sm
+  ig-grayscale`, `ig-ring-2 ig-ring-danger` o `ig-glass-brand ig-glass-heavy` solo valía la última
+  de la hoja. Ahora van juntas las de girar, escalar, mover e inclinar; los filtros, también
+  `ig-backdrop-*`; el anillo, el halo y la sombra; el color y la intensidad del cristal; las cifras;
+  los gestos táctiles, y la línea entre columnas. **Contrato:** `ig-rotate-*`, `ig-scale-*` e
+  `ig-translate-*` usan las propiedades `rotate`, `scale` y `translate` en vez de `transform`: si
+  las animas con CSS tuyo, nombra esas. `ig-gradient-*` ya no borra el color de `ig-bg-*`. El
+  relieve con color (`ig-neuo-brand ig-neuo-raised`) lleva la misma sombra que el normal: la suya
+  deslumbraba en el tema oscuro.
 
 ### Eliminado
 

@@ -16,6 +16,12 @@ Ningún componente las necesita. Si ya tienes las tuyas (Tailwind…), ahórrate
 POR QUÉ VA DETRÁS DE `igoded-components.css`: a igual especificidad gana la última regla.
 Así, `<Button className="ig-rounded-none">` pierde las esquinas redondeadas.
 
+DOS A LA VEZ: las de una misma familia se suman, si dicen cosas distintas:
+
+<img class="ig-rotate-3 ig-scale-95 ig-grayscale ig-blur-sm">
+<div class="ig-ring-2 ig-ring-danger ig-shadow-md">
+<div class="ig-glass-brand ig-glass-heavy">
+
 PREFIJO `ig-`: para no chocar con Tailwind, Bootstrap u otros.
 
 ESTADOS: de cada clase sale una versión por estado (`hover:ig-bg-brand`), que
@@ -23,6 +29,61 @@ ESTADOS: de cada clase sale una versión por estado (`hover:ig-bg-brand`), que
 
 REQUIERE: `igoded-tokens.css`.
 */
+
+
+/*
+VARIABLES DE ESTA HOJA: la parte que pone cada clase de una familia que se suma. No son
+tokens. Con `inherits: false`, lo que lleva un elemento no les llega a los de dentro.
+*/
+@property --ig-scale-x { syntax: "*"; inherits: false; }
+@property --ig-scale-y { syntax: "*"; inherits: false; }
+@property --ig-translate-x { syntax: "*"; inherits: false; }
+@property --ig-translate-y { syntax: "*"; inherits: false; }
+@property --ig-translate-z { syntax: "*"; inherits: false; }
+@property --ig-rotate-x { syntax: "*"; inherits: false; }
+@property --ig-rotate-y { syntax: "*"; inherits: false; }
+@property --ig-skew-x { syntax: "*"; inherits: false; }
+@property --ig-skew-y { syntax: "*"; inherits: false; }
+@property --ig-filter { syntax: "*"; inherits: false; }
+@property --ig-blur { syntax: "*"; inherits: false; }
+@property --ig-brightness { syntax: "*"; inherits: false; }
+@property --ig-contrast { syntax: "*"; inherits: false; }
+@property --ig-grayscale { syntax: "*"; inherits: false; }
+@property --ig-invert { syntax: "*"; inherits: false; }
+@property --ig-saturate { syntax: "*"; inherits: false; }
+@property --ig-sepia { syntax: "*"; inherits: false; }
+@property --ig-drop-shadow { syntax: "*"; inherits: false; }
+@property --ig-backdrop-blur { syntax: "*"; inherits: false; }
+@property --ig-backdrop-brightness { syntax: "*"; inherits: false; }
+@property --ig-backdrop-contrast { syntax: "*"; inherits: false; }
+@property --ig-backdrop-grayscale { syntax: "*"; inherits: false; }
+@property --ig-backdrop-hue-rotate { syntax: "*"; inherits: false; }
+@property --ig-backdrop-invert { syntax: "*"; inherits: false; }
+@property --ig-backdrop-opacity { syntax: "*"; inherits: false; }
+@property --ig-backdrop-saturate { syntax: "*"; inherits: false; }
+@property --ig-backdrop-sepia { syntax: "*"; inherits: false; }
+@property --ig-ring { syntax: "*"; inherits: false; }
+@property --ig-ring-width { syntax: "*"; inherits: false; }
+@property --ig-ring-color { syntax: "*"; inherits: false; }
+@property --ig-ring-inset { syntax: "*"; inherits: false; }
+@property --ig-glow { syntax: "*"; inherits: false; }
+@property --ig-box-shadow { syntax: "*"; inherits: false; }
+@property --ig-glass-fill { syntax: "*"; inherits: false; }
+@property --ig-glass-tint { syntax: "*"; inherits: false; }
+@property --ig-glass-radius { syntax: "*"; inherits: false; }
+@property --ig-column-rule-width { syntax: "*"; inherits: false; }
+@property --ig-column-rule-style { syntax: "*"; inherits: false; }
+@property --ig-column-rule-color { syntax: "*"; inherits: false; }
+@property --ig-gradient-from { syntax: "*"; inherits: false; }
+@property --ig-gradient-via { syntax: "*"; inherits: false; }
+@property --ig-gradient-to { syntax: "*"; inherits: false; }
+@property --ig-nums-figure { syntax: "*"; inherits: false; }
+@property --ig-nums-spacing { syntax: "*"; inherits: false; }
+@property --ig-nums-zero { syntax: "*"; inherits: false; }
+@property --ig-touch-x { syntax: "*"; inherits: false; }
+@property --ig-touch-y { syntax: "*"; inherits: false; }
+@property --ig-touch-zoom { syntax: "*"; inherits: false; }
+@property --ig-snap-strictness { syntax: "*"; inherits: false; }
 
 
 /*
@@ -1749,11 +1810,14 @@ Ideal para títulos que deben adaptarse sin media queries
 .ig-text-stable { text-wrap: stable; }
 
 /* Números tipográficos (útil para tablas y precios) */
-.ig-tabular-nums { font-variant-numeric: tabular-nums; }
-.ig-oldstyle-nums { font-variant-numeric: oldstyle-nums; }
-.ig-lining-nums { font-variant-numeric: lining-nums; }
-.ig-proportional-nums { font-variant-numeric: proportional-nums; }
-.ig-slashed-zero { font-variant-numeric: slashed-zero; }
+.ig-tabular-nums { --ig-nums-spacing: tabular-nums; }
+.ig-proportional-nums { --ig-nums-spacing: proportional-nums; }
+.ig-oldstyle-nums { --ig-nums-figure: oldstyle-nums; }
+.ig-lining-nums { --ig-nums-figure: lining-nums; }
+.ig-slashed-zero { --ig-nums-zero: slashed-zero; }
+.ig-tabular-nums, .ig-proportional-nums, .ig-oldstyle-nums, .ig-lining-nums, .ig-slashed-zero {
+  font-variant-numeric: var(--ig-nums-figure,) var(--ig-nums-spacing,) var(--ig-nums-zero,);
+}
 
 /*
 Font-variant-caps (versalitas y variantes de mayúsculas)
@@ -2021,12 +2085,15 @@ usa ig-break-inside-avoid en ese elemento.
 .ig-column-fill-balance { column-fill: balance; }
 
 /* Column rule (línea entre columnas) */
-.ig-column-rule { column-rule: 1px solid var(--ig-border-subtle); }
-.ig-column-rule-2 { column-rule: 2px solid var(--ig-border-subtle); }
-.ig-column-rule-brand { column-rule: 1px solid var(--ig-brand); }
-.ig-column-rule-secondary { column-rule: 1px solid var(--ig-secondary); }
-.ig-column-rule-dashed { column-rule-style: dashed; }
-.ig-column-rule-dotted { column-rule-style: dotted; }
+.ig-column-rule-2 { --ig-column-rule-width: 2px; }
+.ig-column-rule-brand { --ig-column-rule-color: var(--ig-brand); }
+.ig-column-rule-secondary { --ig-column-rule-color: var(--ig-secondary); }
+.ig-column-rule-dashed { --ig-column-rule-style: dashed; }
+.ig-column-rule-dotted { --ig-column-rule-style: dotted; }
+.ig-column-rule, .ig-column-rule-2, .ig-column-rule-brand, .ig-column-rule-secondary, .ig-column-rule-dashed,
+.ig-column-rule-dotted {
+  column-rule: var(--ig-column-rule-width, 1px) var(--ig-column-rule-style, solid) var(--ig-column-rule-color, var(--ig-border-subtle));
+}
 .ig-column-rule-none { column-rule: none; }
 
 /* Break inside (evitar cortes dentro de un elemento) */
@@ -2413,105 +2480,105 @@ EJEMPLOS:
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* Del color a transparente */
-.ig-gradient-brand { background: var(--ig-gradient-brand); }
-.ig-gradient-secondary { background: var(--ig-gradient-secondary); }
-.ig-gradient-success { background: var(--ig-gradient-success); }
-.ig-gradient-warning { background: var(--ig-gradient-warning); }
-.ig-gradient-danger { background: var(--ig-gradient-danger); }
-.ig-gradient-info { background: var(--ig-gradient-info); }
+.ig-gradient-brand { background-image: var(--ig-gradient-brand); }
+.ig-gradient-secondary { background-image: var(--ig-gradient-secondary); }
+.ig-gradient-success { background-image: var(--ig-gradient-success); }
+.ig-gradient-warning { background-image: var(--ig-gradient-warning); }
+.ig-gradient-danger { background-image: var(--ig-gradient-danger); }
+.ig-gradient-info { background-image: var(--ig-gradient-info); }
 
 /* Gradiente firma Igoded */
-.ig-gradient-igoded { background: var(--ig-gradient-igoded); }
+.ig-gradient-igoded { background-image: var(--ig-gradient-igoded); }
 
 /* ═══════════════════════════════════════════════════════════════════════════
    GRADIENTES CON DIRECCIÓN - to-{dirección}-{color}
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* To Top (↑) */
-.ig-gradient-to-t-brand { background: linear-gradient(to top, var(--ig-vitreus-nox), var(--ig-vitreus-lux)); }
-.ig-gradient-to-t-secondary { background: linear-gradient(to top, var(--ig-axis-nox), var(--ig-axis-lux)); }
-.ig-gradient-to-t-success { background: linear-gradient(to top, var(--ig-laurus-nox), var(--ig-laurus-lux)); }
-.ig-gradient-to-t-warning { background: linear-gradient(to top, var(--ig-rutilus-nox), var(--ig-rutilus-lux)); }
-.ig-gradient-to-t-danger { background: linear-gradient(to top, var(--ig-malum-nox), var(--ig-malum-lux)); }
-.ig-gradient-to-t-info { background: linear-gradient(to top, var(--ig-kobalium-nox), var(--ig-kobalium-lux)); }
+.ig-gradient-to-t-brand { background-image: linear-gradient(to top, var(--ig-vitreus-nox), var(--ig-vitreus-lux)); }
+.ig-gradient-to-t-secondary { background-image: linear-gradient(to top, var(--ig-axis-nox), var(--ig-axis-lux)); }
+.ig-gradient-to-t-success { background-image: linear-gradient(to top, var(--ig-laurus-nox), var(--ig-laurus-lux)); }
+.ig-gradient-to-t-warning { background-image: linear-gradient(to top, var(--ig-rutilus-nox), var(--ig-rutilus-lux)); }
+.ig-gradient-to-t-danger { background-image: linear-gradient(to top, var(--ig-malum-nox), var(--ig-malum-lux)); }
+.ig-gradient-to-t-info { background-image: linear-gradient(to top, var(--ig-kobalium-nox), var(--ig-kobalium-lux)); }
 
 /* To Bottom (↓) */
-.ig-gradient-to-b-brand { background: linear-gradient(to bottom, var(--ig-vitreus-lux), var(--ig-vitreus-nox)); }
-.ig-gradient-to-b-secondary { background: linear-gradient(to bottom, var(--ig-axis-lux), var(--ig-axis-nox)); }
-.ig-gradient-to-b-success { background: linear-gradient(to bottom, var(--ig-laurus-lux), var(--ig-laurus-nox)); }
-.ig-gradient-to-b-warning { background: linear-gradient(to bottom, var(--ig-rutilus-lux), var(--ig-rutilus-nox)); }
-.ig-gradient-to-b-danger { background: linear-gradient(to bottom, var(--ig-malum-lux), var(--ig-malum-nox)); }
-.ig-gradient-to-b-info { background: linear-gradient(to bottom, var(--ig-kobalium-lux), var(--ig-kobalium-nox)); }
+.ig-gradient-to-b-brand { background-image: linear-gradient(to bottom, var(--ig-vitreus-lux), var(--ig-vitreus-nox)); }
+.ig-gradient-to-b-secondary { background-image: linear-gradient(to bottom, var(--ig-axis-lux), var(--ig-axis-nox)); }
+.ig-gradient-to-b-success { background-image: linear-gradient(to bottom, var(--ig-laurus-lux), var(--ig-laurus-nox)); }
+.ig-gradient-to-b-warning { background-image: linear-gradient(to bottom, var(--ig-rutilus-lux), var(--ig-rutilus-nox)); }
+.ig-gradient-to-b-danger { background-image: linear-gradient(to bottom, var(--ig-malum-lux), var(--ig-malum-nox)); }
+.ig-gradient-to-b-info { background-image: linear-gradient(to bottom, var(--ig-kobalium-lux), var(--ig-kobalium-nox)); }
 
 /* To Right (→) */
-.ig-gradient-to-r-brand { background: linear-gradient(to right, var(--ig-vitreus-nox), var(--ig-vitreus-lux)); }
-.ig-gradient-to-r-secondary { background: linear-gradient(to right, var(--ig-axis-nox), var(--ig-axis-lux)); }
-.ig-gradient-to-r-success { background: linear-gradient(to right, var(--ig-laurus-nox), var(--ig-laurus-lux)); }
-.ig-gradient-to-r-warning { background: linear-gradient(to right, var(--ig-rutilus-nox), var(--ig-rutilus-lux)); }
-.ig-gradient-to-r-danger { background: linear-gradient(to right, var(--ig-malum-nox), var(--ig-malum-lux)); }
-.ig-gradient-to-r-info { background: linear-gradient(to right, var(--ig-kobalium-nox), var(--ig-kobalium-lux)); }
+.ig-gradient-to-r-brand { background-image: linear-gradient(to right, var(--ig-vitreus-nox), var(--ig-vitreus-lux)); }
+.ig-gradient-to-r-secondary { background-image: linear-gradient(to right, var(--ig-axis-nox), var(--ig-axis-lux)); }
+.ig-gradient-to-r-success { background-image: linear-gradient(to right, var(--ig-laurus-nox), var(--ig-laurus-lux)); }
+.ig-gradient-to-r-warning { background-image: linear-gradient(to right, var(--ig-rutilus-nox), var(--ig-rutilus-lux)); }
+.ig-gradient-to-r-danger { background-image: linear-gradient(to right, var(--ig-malum-nox), var(--ig-malum-lux)); }
+.ig-gradient-to-r-info { background-image: linear-gradient(to right, var(--ig-kobalium-nox), var(--ig-kobalium-lux)); }
 
 /* To Left (←) */
-.ig-gradient-to-l-brand { background: linear-gradient(to left, var(--ig-vitreus-nox), var(--ig-vitreus-lux)); }
-.ig-gradient-to-l-secondary { background: linear-gradient(to left, var(--ig-axis-nox), var(--ig-axis-lux)); }
-.ig-gradient-to-l-success { background: linear-gradient(to left, var(--ig-laurus-nox), var(--ig-laurus-lux)); }
-.ig-gradient-to-l-warning { background: linear-gradient(to left, var(--ig-rutilus-nox), var(--ig-rutilus-lux)); }
-.ig-gradient-to-l-danger { background: linear-gradient(to left, var(--ig-malum-nox), var(--ig-malum-lux)); }
-.ig-gradient-to-l-info { background: linear-gradient(to left, var(--ig-kobalium-nox), var(--ig-kobalium-lux)); }
+.ig-gradient-to-l-brand { background-image: linear-gradient(to left, var(--ig-vitreus-nox), var(--ig-vitreus-lux)); }
+.ig-gradient-to-l-secondary { background-image: linear-gradient(to left, var(--ig-axis-nox), var(--ig-axis-lux)); }
+.ig-gradient-to-l-success { background-image: linear-gradient(to left, var(--ig-laurus-nox), var(--ig-laurus-lux)); }
+.ig-gradient-to-l-warning { background-image: linear-gradient(to left, var(--ig-rutilus-nox), var(--ig-rutilus-lux)); }
+.ig-gradient-to-l-danger { background-image: linear-gradient(to left, var(--ig-malum-nox), var(--ig-malum-lux)); }
+.ig-gradient-to-l-info { background-image: linear-gradient(to left, var(--ig-kobalium-nox), var(--ig-kobalium-lux)); }
 
 /* To Top Right (↗) */
-.ig-gradient-to-tr-brand { background: linear-gradient(to top right, var(--ig-vitreus-nox), var(--ig-vitreus-lux)); }
-.ig-gradient-to-tr-secondary { background: linear-gradient(to top right, var(--ig-axis-nox), var(--ig-axis-lux)); }
-.ig-gradient-to-tr-success { background: linear-gradient(to top right, var(--ig-laurus-nox), var(--ig-laurus-lux)); }
-.ig-gradient-to-tr-warning { background: linear-gradient(to top right, var(--ig-rutilus-nox), var(--ig-rutilus-lux)); }
-.ig-gradient-to-tr-danger { background: linear-gradient(to top right, var(--ig-malum-nox), var(--ig-malum-lux)); }
-.ig-gradient-to-tr-info { background: linear-gradient(to top right, var(--ig-kobalium-nox), var(--ig-kobalium-lux)); }
+.ig-gradient-to-tr-brand { background-image: linear-gradient(to top right, var(--ig-vitreus-nox), var(--ig-vitreus-lux)); }
+.ig-gradient-to-tr-secondary { background-image: linear-gradient(to top right, var(--ig-axis-nox), var(--ig-axis-lux)); }
+.ig-gradient-to-tr-success { background-image: linear-gradient(to top right, var(--ig-laurus-nox), var(--ig-laurus-lux)); }
+.ig-gradient-to-tr-warning { background-image: linear-gradient(to top right, var(--ig-rutilus-nox), var(--ig-rutilus-lux)); }
+.ig-gradient-to-tr-danger { background-image: linear-gradient(to top right, var(--ig-malum-nox), var(--ig-malum-lux)); }
+.ig-gradient-to-tr-info { background-image: linear-gradient(to top right, var(--ig-kobalium-nox), var(--ig-kobalium-lux)); }
 
 /* To Top Left (↖) */
-.ig-gradient-to-tl-brand { background: linear-gradient(to top left, var(--ig-vitreus-nox), var(--ig-vitreus-lux)); }
-.ig-gradient-to-tl-secondary { background: linear-gradient(to top left, var(--ig-axis-nox), var(--ig-axis-lux)); }
-.ig-gradient-to-tl-success { background: linear-gradient(to top left, var(--ig-laurus-nox), var(--ig-laurus-lux)); }
-.ig-gradient-to-tl-warning { background: linear-gradient(to top left, var(--ig-rutilus-nox), var(--ig-rutilus-lux)); }
-.ig-gradient-to-tl-danger { background: linear-gradient(to top left, var(--ig-malum-nox), var(--ig-malum-lux)); }
-.ig-gradient-to-tl-info { background: linear-gradient(to top left, var(--ig-kobalium-nox), var(--ig-kobalium-lux)); }
+.ig-gradient-to-tl-brand { background-image: linear-gradient(to top left, var(--ig-vitreus-nox), var(--ig-vitreus-lux)); }
+.ig-gradient-to-tl-secondary { background-image: linear-gradient(to top left, var(--ig-axis-nox), var(--ig-axis-lux)); }
+.ig-gradient-to-tl-success { background-image: linear-gradient(to top left, var(--ig-laurus-nox), var(--ig-laurus-lux)); }
+.ig-gradient-to-tl-warning { background-image: linear-gradient(to top left, var(--ig-rutilus-nox), var(--ig-rutilus-lux)); }
+.ig-gradient-to-tl-danger { background-image: linear-gradient(to top left, var(--ig-malum-nox), var(--ig-malum-lux)); }
+.ig-gradient-to-tl-info { background-image: linear-gradient(to top left, var(--ig-kobalium-nox), var(--ig-kobalium-lux)); }
 
 /* To Bottom Right (↘) */
-.ig-gradient-to-br-brand { background: linear-gradient(to bottom right, var(--ig-vitreus-lux), var(--ig-vitreus-nox)); }
-.ig-gradient-to-br-secondary { background: linear-gradient(to bottom right, var(--ig-axis-lux), var(--ig-axis-nox)); }
-.ig-gradient-to-br-success { background: linear-gradient(to bottom right, var(--ig-laurus-lux), var(--ig-laurus-nox)); }
-.ig-gradient-to-br-warning { background: linear-gradient(to bottom right, var(--ig-rutilus-lux), var(--ig-rutilus-nox)); }
-.ig-gradient-to-br-danger { background: linear-gradient(to bottom right, var(--ig-malum-lux), var(--ig-malum-nox)); }
-.ig-gradient-to-br-info { background: linear-gradient(to bottom right, var(--ig-kobalium-lux), var(--ig-kobalium-nox)); }
+.ig-gradient-to-br-brand { background-image: linear-gradient(to bottom right, var(--ig-vitreus-lux), var(--ig-vitreus-nox)); }
+.ig-gradient-to-br-secondary { background-image: linear-gradient(to bottom right, var(--ig-axis-lux), var(--ig-axis-nox)); }
+.ig-gradient-to-br-success { background-image: linear-gradient(to bottom right, var(--ig-laurus-lux), var(--ig-laurus-nox)); }
+.ig-gradient-to-br-warning { background-image: linear-gradient(to bottom right, var(--ig-rutilus-lux), var(--ig-rutilus-nox)); }
+.ig-gradient-to-br-danger { background-image: linear-gradient(to bottom right, var(--ig-malum-lux), var(--ig-malum-nox)); }
+.ig-gradient-to-br-info { background-image: linear-gradient(to bottom right, var(--ig-kobalium-lux), var(--ig-kobalium-nox)); }
 
 /* To Bottom Left (↙) */
-.ig-gradient-to-bl-brand { background: linear-gradient(to bottom left, var(--ig-vitreus-lux), var(--ig-vitreus-nox)); }
-.ig-gradient-to-bl-secondary { background: linear-gradient(to bottom left, var(--ig-axis-lux), var(--ig-axis-nox)); }
-.ig-gradient-to-bl-success { background: linear-gradient(to bottom left, var(--ig-laurus-lux), var(--ig-laurus-nox)); }
-.ig-gradient-to-bl-warning { background: linear-gradient(to bottom left, var(--ig-rutilus-lux), var(--ig-rutilus-nox)); }
-.ig-gradient-to-bl-danger { background: linear-gradient(to bottom left, var(--ig-malum-lux), var(--ig-malum-nox)); }
-.ig-gradient-to-bl-info { background: linear-gradient(to bottom left, var(--ig-kobalium-lux), var(--ig-kobalium-nox)); }
+.ig-gradient-to-bl-brand { background-image: linear-gradient(to bottom left, var(--ig-vitreus-lux), var(--ig-vitreus-nox)); }
+.ig-gradient-to-bl-secondary { background-image: linear-gradient(to bottom left, var(--ig-axis-lux), var(--ig-axis-nox)); }
+.ig-gradient-to-bl-success { background-image: linear-gradient(to bottom left, var(--ig-laurus-lux), var(--ig-laurus-nox)); }
+.ig-gradient-to-bl-warning { background-image: linear-gradient(to bottom left, var(--ig-rutilus-lux), var(--ig-rutilus-nox)); }
+.ig-gradient-to-bl-danger { background-image: linear-gradient(to bottom left, var(--ig-malum-lux), var(--ig-malum-nox)); }
+.ig-gradient-to-bl-info { background-image: linear-gradient(to bottom left, var(--ig-kobalium-lux), var(--ig-kobalium-nox)); }
 
 /* ═══════════════════════════════════════════════════════════════════════════
    GRADIENTES RADIALES - 6 colores
    ═══════════════════════════════════════════════════════════════════════════ */
 
-.ig-gradient-radial-brand { background: radial-gradient(circle, var(--ig-vitreus-lux), var(--ig-vitreus-nox)); }
-.ig-gradient-radial-secondary { background: radial-gradient(circle, var(--ig-axis-lux), var(--ig-axis-nox)); }
-.ig-gradient-radial-success { background: radial-gradient(circle, var(--ig-laurus-lux), var(--ig-laurus-nox)); }
-.ig-gradient-radial-warning { background: radial-gradient(circle, var(--ig-rutilus-lux), var(--ig-rutilus-nox)); }
-.ig-gradient-radial-danger { background: radial-gradient(circle, var(--ig-malum-lux), var(--ig-malum-nox)); }
-.ig-gradient-radial-info { background: radial-gradient(circle, var(--ig-kobalium-lux), var(--ig-kobalium-nox)); }
+.ig-gradient-radial-brand { background-image: radial-gradient(circle, var(--ig-vitreus-lux), var(--ig-vitreus-nox)); }
+.ig-gradient-radial-secondary { background-image: radial-gradient(circle, var(--ig-axis-lux), var(--ig-axis-nox)); }
+.ig-gradient-radial-success { background-image: radial-gradient(circle, var(--ig-laurus-lux), var(--ig-laurus-nox)); }
+.ig-gradient-radial-warning { background-image: radial-gradient(circle, var(--ig-rutilus-lux), var(--ig-rutilus-nox)); }
+.ig-gradient-radial-danger { background-image: radial-gradient(circle, var(--ig-malum-lux), var(--ig-malum-nox)); }
+.ig-gradient-radial-info { background-image: radial-gradient(circle, var(--ig-kobalium-lux), var(--ig-kobalium-nox)); }
 
 /* ═══════════════════════════════════════════════════════════════════════════
    GRADIENTES CÓNICOS - 6 colores
    ═══════════════════════════════════════════════════════════════════════════ */
 
-.ig-gradient-conic-brand { background: conic-gradient(from 0deg, var(--ig-vitreus-lux), var(--ig-vitreus-nox), var(--ig-vitreus-lux)); }
-.ig-gradient-conic-secondary { background: conic-gradient(from 0deg, var(--ig-axis-lux), var(--ig-axis-nox), var(--ig-axis-lux)); }
-.ig-gradient-conic-success { background: conic-gradient(from 0deg, var(--ig-laurus-lux), var(--ig-laurus-nox), var(--ig-laurus-lux)); }
-.ig-gradient-conic-warning { background: conic-gradient(from 0deg, var(--ig-rutilus-lux), var(--ig-rutilus-nox), var(--ig-rutilus-lux)); }
-.ig-gradient-conic-danger { background: conic-gradient(from 0deg, var(--ig-malum-lux), var(--ig-malum-nox), var(--ig-malum-lux)); }
-.ig-gradient-conic-info { background: conic-gradient(from 0deg, var(--ig-kobalium-lux), var(--ig-kobalium-nox), var(--ig-kobalium-lux)); }
+.ig-gradient-conic-brand { background-image: conic-gradient(from 0deg, var(--ig-vitreus-lux), var(--ig-vitreus-nox), var(--ig-vitreus-lux)); }
+.ig-gradient-conic-secondary { background-image: conic-gradient(from 0deg, var(--ig-axis-lux), var(--ig-axis-nox), var(--ig-axis-lux)); }
+.ig-gradient-conic-success { background-image: conic-gradient(from 0deg, var(--ig-laurus-lux), var(--ig-laurus-nox), var(--ig-laurus-lux)); }
+.ig-gradient-conic-warning { background-image: conic-gradient(from 0deg, var(--ig-rutilus-lux), var(--ig-rutilus-nox), var(--ig-rutilus-lux)); }
+.ig-gradient-conic-danger { background-image: conic-gradient(from 0deg, var(--ig-malum-lux), var(--ig-malum-nox), var(--ig-malum-lux)); }
+.ig-gradient-conic-info { background-image: conic-gradient(from 0deg, var(--ig-kobalium-lux), var(--ig-kobalium-nox), var(--ig-kobalium-lux)); }
 
 /* ═══════════════════════════════════════════════════════════════════════════
    TEXTO CON GRADIENTE
@@ -2546,27 +2613,27 @@ EJEMPLOS:
    GRADIENTES DE COMBINACIÓN - bicolores populares
    ═══════════════════════════════════════════════════════════════════════════ */
 
-.ig-gradient-brand-secondary { background: linear-gradient(135deg, var(--ig-brand), var(--ig-secondary)); }
-.ig-gradient-brand-success { background: linear-gradient(135deg, var(--ig-brand), var(--ig-success)); }
-.ig-gradient-brand-warning { background: linear-gradient(135deg, var(--ig-brand), var(--ig-warning)); }
-.ig-gradient-brand-danger { background: linear-gradient(135deg, var(--ig-brand), var(--ig-danger)); }
-.ig-gradient-secondary-success { background: linear-gradient(135deg, var(--ig-secondary), var(--ig-success)); }
-.ig-gradient-secondary-warning { background: linear-gradient(135deg, var(--ig-secondary), var(--ig-warning)); }
+.ig-gradient-brand-secondary { background-image: linear-gradient(135deg, var(--ig-brand), var(--ig-secondary)); }
+.ig-gradient-brand-success { background-image: linear-gradient(135deg, var(--ig-brand), var(--ig-success)); }
+.ig-gradient-brand-warning { background-image: linear-gradient(135deg, var(--ig-brand), var(--ig-warning)); }
+.ig-gradient-brand-danger { background-image: linear-gradient(135deg, var(--ig-brand), var(--ig-danger)); }
+.ig-gradient-secondary-success { background-image: linear-gradient(135deg, var(--ig-secondary), var(--ig-success)); }
+.ig-gradient-secondary-warning { background-image: linear-gradient(135deg, var(--ig-secondary), var(--ig-warning)); }
 /*
  * L-04: cercanía perceptual deliberada (axis↔malum, ΔE ≈ 0.093 dark).
  * Allowlistado en scripts/perceptual-allowlist.json. El gradient busca
  * transición suave secondary→danger (escalado neutral→crítico); un ΔE
  * alto rompería la lectura semántica del gradient bicolor.
  */
-.ig-gradient-secondary-danger { background: linear-gradient(135deg, var(--ig-secondary), var(--ig-danger)); }
-.ig-gradient-success-warning { background: linear-gradient(135deg, var(--ig-success), var(--ig-warning)); }
+.ig-gradient-secondary-danger { background-image: linear-gradient(135deg, var(--ig-secondary), var(--ig-danger)); }
+.ig-gradient-success-warning { background-image: linear-gradient(135deg, var(--ig-success), var(--ig-warning)); }
 /*
  * L-04: cercanía perceptual deliberada (rutilus↔malum, ΔE ≈ 0.094 light).
  * Allowlistado en scripts/perceptual-allowlist.json. El gradient busca
  * transición suave warning→danger (escalado de severidad); un ΔE alto
  * rompería la lectura semántica del gradient bicolor.
  */
-.ig-gradient-warning-danger { background: linear-gradient(135deg, var(--ig-warning), var(--ig-danger)); }
+.ig-gradient-warning-danger { background-image: linear-gradient(135deg, var(--ig-warning), var(--ig-danger)); }
 
 
 /*
@@ -2778,18 +2845,19 @@ TEXT-GLOW (6 colores × 2 tamaños = 12):
 
 CÓMO USAR:
 <div class="ig-shadow-md">Card con sombra</div>
+<div class="ig-shadow-md ig-ring-2 ig-ring-brand">Con sombra y anillo</div>
 <svg class="ig-drop-shadow-brand">Icono con sombra de color</svg>
 <h1 class="ig-text-glow-danger-lg">Título con glow intenso</h1>
 */
 
-.ig-shadow-none { box-shadow: none; }
-.ig-shadow-sm { box-shadow: var(--ig-shadow-sm); }
-.ig-shadow { box-shadow: var(--ig-shadow); }
-.ig-shadow-md { box-shadow: var(--ig-shadow-md); }
-.ig-shadow-lg { box-shadow: var(--ig-shadow-lg); }
-.ig-shadow-xl { box-shadow: var(--ig-shadow-xl); }
-.ig-shadow-2xl { box-shadow: var(--ig-shadow-2xl); }
-.ig-shadow-inner { box-shadow: var(--ig-shadow-inner); }
+.ig-shadow-none { --ig-box-shadow: 0 0 #0000; }
+.ig-shadow-sm { --ig-box-shadow: var(--ig-shadow-sm); }
+.ig-shadow { --ig-box-shadow: var(--ig-shadow); }
+.ig-shadow-md { --ig-box-shadow: var(--ig-shadow-md); }
+.ig-shadow-lg { --ig-box-shadow: var(--ig-shadow-lg); }
+.ig-shadow-xl { --ig-box-shadow: var(--ig-shadow-xl); }
+.ig-shadow-2xl { --ig-box-shadow: var(--ig-shadow-2xl); }
+.ig-shadow-inner { --ig-box-shadow: var(--ig-shadow-inner); }
 
 /*
 DROP-SHADOW (filter)
@@ -2799,29 +2867,29 @@ Perfecto para: iconos SVG, imágenes PNG con transparencia, formas CSS.
 box-shadow: crea sombra del BOUNDING BOX (rectangular)
 drop-shadow: crea sombra de la FORMA REAL del elemento
 */
-.ig-drop-shadow-none { filter: drop-shadow(0 0 0 transparent); }
-.ig-drop-shadow-sm { filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.05)); }
-.ig-drop-shadow { filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.1)) drop-shadow(0 1px 1px rgb(0 0 0 / 0.06)); }
-.ig-drop-shadow-md { filter: drop-shadow(0 4px 3px rgb(0 0 0 / 0.07)) drop-shadow(0 2px 2px rgb(0 0 0 / 0.06)); }
-.ig-drop-shadow-lg { filter: drop-shadow(0 10px 8px rgb(0 0 0 / 0.04)) drop-shadow(0 4px 3px rgb(0 0 0 / 0.1)); }
-.ig-drop-shadow-xl { filter: drop-shadow(0 20px 13px rgb(0 0 0 / 0.03)) drop-shadow(0 8px 5px rgb(0 0 0 / 0.08)); }
-.ig-drop-shadow-2xl { filter: drop-shadow(0 25px 25px rgb(0 0 0 / 0.15)); }
+.ig-drop-shadow-none { --ig-drop-shadow: drop-shadow(0 0 0 transparent); }
+.ig-drop-shadow-sm { --ig-drop-shadow: drop-shadow(0 1px 1px rgb(0 0 0 / 0.05)); }
+.ig-drop-shadow { --ig-drop-shadow: drop-shadow(0 1px 2px rgb(0 0 0 / 0.1)) drop-shadow(0 1px 1px rgb(0 0 0 / 0.06)); }
+.ig-drop-shadow-md { --ig-drop-shadow: drop-shadow(0 4px 3px rgb(0 0 0 / 0.07)) drop-shadow(0 2px 2px rgb(0 0 0 / 0.06)); }
+.ig-drop-shadow-lg { --ig-drop-shadow: drop-shadow(0 10px 8px rgb(0 0 0 / 0.04)) drop-shadow(0 4px 3px rgb(0 0 0 / 0.1)); }
+.ig-drop-shadow-xl { --ig-drop-shadow: drop-shadow(0 20px 13px rgb(0 0 0 / 0.03)) drop-shadow(0 8px 5px rgb(0 0 0 / 0.08)); }
+.ig-drop-shadow-2xl { --ig-drop-shadow: drop-shadow(0 25px 25px rgb(0 0 0 / 0.15)); }
 
 /* Drop shadows con colores cardinales - 6 variantes */
-.ig-drop-shadow-brand { filter: drop-shadow(0 4px 6px color-mix(in srgb, var(--ig-brand) 30%, transparent)); }
-.ig-drop-shadow-secondary { filter: drop-shadow(0 4px 6px color-mix(in srgb, var(--ig-secondary) 30%, transparent)); }
-.ig-drop-shadow-success { filter: drop-shadow(0 4px 6px color-mix(in srgb, var(--ig-success) 30%, transparent)); }
-.ig-drop-shadow-warning { filter: drop-shadow(0 4px 6px color-mix(in srgb, var(--ig-warning) 30%, transparent)); }
-.ig-drop-shadow-danger { filter: drop-shadow(0 4px 6px color-mix(in srgb, var(--ig-danger) 30%, transparent)); }
-.ig-drop-shadow-info { filter: drop-shadow(0 4px 6px color-mix(in srgb, var(--ig-info) 30%, transparent)); }
+.ig-drop-shadow-brand { --ig-drop-shadow: drop-shadow(0 4px 6px color-mix(in srgb, var(--ig-brand) 30%, transparent)); }
+.ig-drop-shadow-secondary { --ig-drop-shadow: drop-shadow(0 4px 6px color-mix(in srgb, var(--ig-secondary) 30%, transparent)); }
+.ig-drop-shadow-success { --ig-drop-shadow: drop-shadow(0 4px 6px color-mix(in srgb, var(--ig-success) 30%, transparent)); }
+.ig-drop-shadow-warning { --ig-drop-shadow: drop-shadow(0 4px 6px color-mix(in srgb, var(--ig-warning) 30%, transparent)); }
+.ig-drop-shadow-danger { --ig-drop-shadow: drop-shadow(0 4px 6px color-mix(in srgb, var(--ig-danger) 30%, transparent)); }
+.ig-drop-shadow-info { --ig-drop-shadow: drop-shadow(0 4px 6px color-mix(in srgb, var(--ig-info) 30%, transparent)); }
 
 /* Drop shadows intensos - 6 variantes */
-.ig-drop-shadow-brand-lg { filter: drop-shadow(0 8px 12px color-mix(in srgb, var(--ig-brand) 40%, transparent)); }
-.ig-drop-shadow-secondary-lg { filter: drop-shadow(0 8px 12px color-mix(in srgb, var(--ig-secondary) 40%, transparent)); }
-.ig-drop-shadow-success-lg { filter: drop-shadow(0 8px 12px color-mix(in srgb, var(--ig-success) 40%, transparent)); }
-.ig-drop-shadow-warning-lg { filter: drop-shadow(0 8px 12px color-mix(in srgb, var(--ig-warning) 40%, transparent)); }
-.ig-drop-shadow-danger-lg { filter: drop-shadow(0 8px 12px color-mix(in srgb, var(--ig-danger) 40%, transparent)); }
-.ig-drop-shadow-info-lg { filter: drop-shadow(0 8px 12px color-mix(in srgb, var(--ig-info) 40%, transparent)); }
+.ig-drop-shadow-brand-lg { --ig-drop-shadow: drop-shadow(0 8px 12px color-mix(in srgb, var(--ig-brand) 40%, transparent)); }
+.ig-drop-shadow-secondary-lg { --ig-drop-shadow: drop-shadow(0 8px 12px color-mix(in srgb, var(--ig-secondary) 40%, transparent)); }
+.ig-drop-shadow-success-lg { --ig-drop-shadow: drop-shadow(0 8px 12px color-mix(in srgb, var(--ig-success) 40%, transparent)); }
+.ig-drop-shadow-warning-lg { --ig-drop-shadow: drop-shadow(0 8px 12px color-mix(in srgb, var(--ig-warning) 40%, transparent)); }
+.ig-drop-shadow-danger-lg { --ig-drop-shadow: drop-shadow(0 8px 12px color-mix(in srgb, var(--ig-danger) 40%, transparent)); }
+.ig-drop-shadow-info-lg { --ig-drop-shadow: drop-shadow(0 8px 12px color-mix(in srgb, var(--ig-info) 40%, transparent)); }
 
 
 /*
@@ -2904,34 +2972,34 @@ CUÁNDO USAR: Con moderación. Los glows cansan la vista si hay muchos.
 /* Glows adaptativos - 6 colores × 3 tamaños = 18 variantes */
 
 /* Brand (vitreus) */
-.ig-glow-brand-sm { box-shadow: var(--ig-glow-brand-sm); }
-.ig-glow-brand { box-shadow: var(--ig-glow-brand); }
-.ig-glow-brand-lg { box-shadow: var(--ig-glow-brand-lg); }
+.ig-glow-brand-sm { --ig-glow: var(--ig-glow-brand-sm); }
+.ig-glow-brand { --ig-glow: var(--ig-glow-brand); }
+.ig-glow-brand-lg { --ig-glow: var(--ig-glow-brand-lg); }
 
 /* Secondary (axis) */
-.ig-glow-secondary-sm { box-shadow: var(--ig-glow-secondary-sm); }
-.ig-glow-secondary { box-shadow: var(--ig-glow-secondary); }
-.ig-glow-secondary-lg { box-shadow: var(--ig-glow-secondary-lg); }
+.ig-glow-secondary-sm { --ig-glow: var(--ig-glow-secondary-sm); }
+.ig-glow-secondary { --ig-glow: var(--ig-glow-secondary); }
+.ig-glow-secondary-lg { --ig-glow: var(--ig-glow-secondary-lg); }
 
 /* Success (laurus) */
-.ig-glow-success-sm { box-shadow: var(--ig-glow-success-sm); }
-.ig-glow-success { box-shadow: var(--ig-glow-success); }
-.ig-glow-success-lg { box-shadow: var(--ig-glow-success-lg); }
+.ig-glow-success-sm { --ig-glow: var(--ig-glow-success-sm); }
+.ig-glow-success { --ig-glow: var(--ig-glow-success); }
+.ig-glow-success-lg { --ig-glow: var(--ig-glow-success-lg); }
 
 /* Warning (rutilus) */
-.ig-glow-warning-sm { box-shadow: var(--ig-glow-warning-sm); }
-.ig-glow-warning { box-shadow: var(--ig-glow-warning); }
-.ig-glow-warning-lg { box-shadow: var(--ig-glow-warning-lg); }
+.ig-glow-warning-sm { --ig-glow: var(--ig-glow-warning-sm); }
+.ig-glow-warning { --ig-glow: var(--ig-glow-warning); }
+.ig-glow-warning-lg { --ig-glow: var(--ig-glow-warning-lg); }
 
 /* Danger (malum) */
-.ig-glow-danger-sm { box-shadow: var(--ig-glow-danger-sm); }
-.ig-glow-danger { box-shadow: var(--ig-glow-danger); }
-.ig-glow-danger-lg { box-shadow: var(--ig-glow-danger-lg); }
+.ig-glow-danger-sm { --ig-glow: var(--ig-glow-danger-sm); }
+.ig-glow-danger { --ig-glow: var(--ig-glow-danger); }
+.ig-glow-danger-lg { --ig-glow: var(--ig-glow-danger-lg); }
 
 /* Info (kobalium) */
-.ig-glow-info-sm { box-shadow: var(--ig-glow-info-sm); }
-.ig-glow-info { box-shadow: var(--ig-glow-info); }
-.ig-glow-info-lg { box-shadow: var(--ig-glow-info-lg); }
+.ig-glow-info-sm { --ig-glow: var(--ig-glow-info-sm); }
+.ig-glow-info { --ig-glow: var(--ig-glow-info); }
+.ig-glow-info-lg { --ig-glow: var(--ig-glow-info-lg); }
 
 /* Glow animado (pulso) - 6 colores */
 .ig-glow-pulse-brand { animation: ig-glow-pulse-brand 2s ease-in-out infinite; }
@@ -3000,76 +3068,28 @@ CUÁNDO USAR:
 - Funciona mejor cuando hay algo interesante detrás (imagen, gradiente)
 */
 
-.ig-glass {
-  background: var(--ig-glass-bg);
-  backdrop-filter: blur(var(--ig-glass-blur));
-  -webkit-backdrop-filter: blur(var(--ig-glass-blur));
+.ig-glass-light { --ig-glass-fill: color-mix(in srgb, var(--ig-fundus) 60%, transparent); --ig-glass-radius: 4px; }
+.ig-glass-medium { --ig-glass-fill: color-mix(in srgb, var(--ig-fundus) 40%, transparent); --ig-glass-radius: 12px; }
+.ig-glass-heavy { --ig-glass-fill: color-mix(in srgb, var(--ig-fundus) 20%, transparent); --ig-glass-radius: 20px; }
+.ig-glass-brand { --ig-glass-tint: var(--ig-brand); }
+.ig-glass-secondary { --ig-glass-tint: var(--ig-secondary); }
+.ig-glass-success { --ig-glass-tint: var(--ig-success); }
+.ig-glass-warning { --ig-glass-tint: var(--ig-warning); }
+.ig-glass-danger { --ig-glass-tint: var(--ig-danger); }
+.ig-glass-info { --ig-glass-tint: var(--ig-info); }
+
+.ig-glass, .ig-glass-brand, .ig-glass-secondary, .ig-glass-success, .ig-glass-warning,
+.ig-glass-danger, .ig-glass-info, .ig-glass-light, .ig-glass-medium, .ig-glass-heavy {
+  --ig-backdrop-blur: blur(var(--ig-glass-radius, var(--ig-glass-blur)));
+  background-color: var(--ig-glass-fill, var(--ig-glass-bg));
   border: 1px solid var(--ig-glass-border);
 }
 
-/* Glass con tinte de color - 6 variantes */
-.ig-glass-brand {
-  background: color-mix(in srgb, var(--ig-brand) 15%, var(--ig-glass-bg));
-  backdrop-filter: blur(var(--ig-glass-blur));
-  -webkit-backdrop-filter: blur(var(--ig-glass-blur));
-  border: 1px solid color-mix(in srgb, var(--ig-brand) 20%, var(--ig-glass-border));
-}
-
-.ig-glass-secondary {
-  background: color-mix(in srgb, var(--ig-secondary) 15%, var(--ig-glass-bg));
-  backdrop-filter: blur(var(--ig-glass-blur));
-  -webkit-backdrop-filter: blur(var(--ig-glass-blur));
-  border: 1px solid color-mix(in srgb, var(--ig-secondary) 20%, var(--ig-glass-border));
-}
-
-.ig-glass-success {
-  background: color-mix(in srgb, var(--ig-success) 15%, var(--ig-glass-bg));
-  backdrop-filter: blur(var(--ig-glass-blur));
-  -webkit-backdrop-filter: blur(var(--ig-glass-blur));
-  border: 1px solid color-mix(in srgb, var(--ig-success) 20%, var(--ig-glass-border));
-}
-
-.ig-glass-warning {
-  background: color-mix(in srgb, var(--ig-warning) 15%, var(--ig-glass-bg));
-  backdrop-filter: blur(var(--ig-glass-blur));
-  -webkit-backdrop-filter: blur(var(--ig-glass-blur));
-  border: 1px solid color-mix(in srgb, var(--ig-warning) 20%, var(--ig-glass-border));
-}
-
-.ig-glass-danger {
-  background: color-mix(in srgb, var(--ig-danger) 15%, var(--ig-glass-bg));
-  backdrop-filter: blur(var(--ig-glass-blur));
-  -webkit-backdrop-filter: blur(var(--ig-glass-blur));
-  border: 1px solid color-mix(in srgb, var(--ig-danger) 20%, var(--ig-glass-border));
-}
-
+/* Con color */
+.ig-glass-brand, .ig-glass-secondary, .ig-glass-success, .ig-glass-warning, .ig-glass-danger,
 .ig-glass-info {
-  background: color-mix(in srgb, var(--ig-info) 15%, var(--ig-glass-bg));
-  backdrop-filter: blur(var(--ig-glass-blur));
-  -webkit-backdrop-filter: blur(var(--ig-glass-blur));
-  border: 1px solid color-mix(in srgb, var(--ig-info) 20%, var(--ig-glass-border));
-}
-
-/* Glass con intensidades - 3 niveles */
-.ig-glass-light {
-  background: color-mix(in srgb, var(--ig-fundus) 60%, transparent);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  border: 1px solid var(--ig-glass-border);
-}
-
-.ig-glass-medium {
-  background: color-mix(in srgb, var(--ig-fundus) 40%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--ig-glass-border);
-}
-
-.ig-glass-heavy {
-  background: color-mix(in srgb, var(--ig-fundus) 20%, transparent);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--ig-glass-border);
+  background-color: color-mix(in srgb, var(--ig-glass-tint) 15%, var(--ig-glass-fill, var(--ig-glass-bg)));
+  border-color: color-mix(in srgb, var(--ig-glass-tint) 20%, var(--ig-glass-border));
 }
 
 
@@ -3104,70 +3124,17 @@ El efecto funciona porque las sombras simulan luz y profundidad
 sobre un fondo uniforme.
 */
 
-.ig-neuo {
-  background: var(--ig-neuo-bg);
-}
+.ig-neuo { background-color: var(--ig-neuo-bg); }
+.ig-neuo-brand { background-color: color-mix(in srgb, var(--ig-brand) 8%, var(--ig-neuo-bg)); }
+.ig-neuo-secondary { background-color: color-mix(in srgb, var(--ig-secondary) 8%, var(--ig-neuo-bg)); }
+.ig-neuo-success { background-color: color-mix(in srgb, var(--ig-success) 8%, var(--ig-neuo-bg)); }
+.ig-neuo-warning { background-color: color-mix(in srgb, var(--ig-warning) 8%, var(--ig-neuo-bg)); }
+.ig-neuo-danger { background-color: color-mix(in srgb, var(--ig-danger) 8%, var(--ig-neuo-bg)); }
+.ig-neuo-info { background-color: color-mix(in srgb, var(--ig-info) 8%, var(--ig-neuo-bg)); }
 
-.ig-neuo-flat {
-  box-shadow: var(--ig-neuo-flat);
-}
-
-.ig-neuo-raised {
-  box-shadow: var(--ig-neuo-raised);
-}
-
-.ig-neuo-pressed {
-  box-shadow: var(--ig-neuo-pressed);
-}
-
-/* Neumorphism con colores - fondos tintados */
-.ig-neuo-brand {
-  background: color-mix(in srgb, var(--ig-brand) 8%, var(--ig-neuo-bg));
-}
-.ig-neuo-brand.ig-neuo-raised {
-  box-shadow: 6px 6px 12px color-mix(in srgb, var(--ig-brand) 15%, rgb(0 0 0 / 0.15)),
-              -6px -6px 12px color-mix(in srgb, var(--ig-brand) 10%, rgb(255 255 255 / 0.8));
-}
-
-.ig-neuo-secondary {
-  background: color-mix(in srgb, var(--ig-secondary) 8%, var(--ig-neuo-bg));
-}
-.ig-neuo-secondary.ig-neuo-raised {
-  box-shadow: 6px 6px 12px color-mix(in srgb, var(--ig-secondary) 15%, rgb(0 0 0 / 0.15)),
-              -6px -6px 12px color-mix(in srgb, var(--ig-secondary) 10%, rgb(255 255 255 / 0.8));
-}
-
-.ig-neuo-success {
-  background: color-mix(in srgb, var(--ig-success) 8%, var(--ig-neuo-bg));
-}
-.ig-neuo-success.ig-neuo-raised {
-  box-shadow: 6px 6px 12px color-mix(in srgb, var(--ig-success) 15%, rgb(0 0 0 / 0.15)),
-              -6px -6px 12px color-mix(in srgb, var(--ig-success) 10%, rgb(255 255 255 / 0.8));
-}
-
-.ig-neuo-warning {
-  background: color-mix(in srgb, var(--ig-warning) 8%, var(--ig-neuo-bg));
-}
-.ig-neuo-warning.ig-neuo-raised {
-  box-shadow: 6px 6px 12px color-mix(in srgb, var(--ig-warning) 15%, rgb(0 0 0 / 0.15)),
-              -6px -6px 12px color-mix(in srgb, var(--ig-warning) 10%, rgb(255 255 255 / 0.8));
-}
-
-.ig-neuo-danger {
-  background: color-mix(in srgb, var(--ig-danger) 8%, var(--ig-neuo-bg));
-}
-.ig-neuo-danger.ig-neuo-raised {
-  box-shadow: 6px 6px 12px color-mix(in srgb, var(--ig-danger) 15%, rgb(0 0 0 / 0.15)),
-              -6px -6px 12px color-mix(in srgb, var(--ig-danger) 10%, rgb(255 255 255 / 0.8));
-}
-
-.ig-neuo-info {
-  background: color-mix(in srgb, var(--ig-info) 8%, var(--ig-neuo-bg));
-}
-.ig-neuo-info.ig-neuo-raised {
-  box-shadow: 6px 6px 12px color-mix(in srgb, var(--ig-info) 15%, rgb(0 0 0 / 0.15)),
-              -6px -6px 12px color-mix(in srgb, var(--ig-info) 10%, rgb(255 255 255 / 0.8));
-}
+.ig-neuo-flat { --ig-box-shadow: 0 0 #0000; }
+.ig-neuo-raised { --ig-box-shadow: var(--ig-neuo-raised); }
+.ig-neuo-pressed { --ig-box-shadow: var(--ig-neuo-pressed); }
 
 
 /*
@@ -3804,7 +3771,7 @@ CÓMO USAR:
   transition-duration: 150ms;
 }
 .ig-transition-transform {
-  transition-property: transform;
+  transition-property: transform, translate, scale, rotate;
   transition-timing-function: ease;
   transition-duration: 150ms;
 }
@@ -3853,7 +3820,7 @@ VALORES:
 - auto: el navegador decide (por defecto)
 - scroll-position: vas a animar scroll
 - contents: el contenido va a cambiar
-- transform: vas a animar transform
+- transform: vas a girar, escalar o mover
 - opacity: vas a animar opacity
 
 ⚠️ ADVERTENCIA: Usar will-change en exceso es PEOR que no usarlo.
@@ -3877,9 +3844,9 @@ CÓMO USAR:
 .ig-will-change-auto { will-change: auto; }
 .ig-will-change-scroll { will-change: scroll-position; }
 .ig-will-change-contents { will-change: contents; }
-.ig-will-change-transform { will-change: transform; }
+.ig-will-change-transform { will-change: transform, translate, scale, rotate; }
 .ig-will-change-opacity { will-change: opacity; }
-.ig-will-change-transform-opacity { will-change: transform, opacity; }
+.ig-will-change-transform-opacity { will-change: transform, translate, scale, rotate, opacity; }
 
 
 /*
@@ -3908,8 +3875,9 @@ ORIGIN (punto de origen de la transformación):
 
 CÓMO USAR:
 <div class="ig-rotate-45">Rotado 45 grados</div>
-<button class="ig-scale-100 hover:ig-scale-105">Crece al hover</button>
-<div class="ig-translate-y-1\/2">Movido 50% hacia abajo</div>
+<button class="hover:ig-scale-105">Crece con el puntero encima</button>
+<div class="ig-translate-y-1/2">Movido hacia abajo la mitad de su alto</div>
+<div class="ig-rotate-3 ig-scale-95 ig-translate-x-2">Las tres a la vez</div>
 
 CUÁNDO USAR:
 - scale: efectos hover en botones/cards
@@ -3918,98 +3886,105 @@ CUÁNDO USAR:
 */
 
 /* Scale */
-.ig-scale-0 { transform: scale(0); }
-.ig-scale-50 { transform: scale(0.5); }
-.ig-scale-75 { transform: scale(0.75); }
-.ig-scale-90 { transform: scale(0.9); }
-.ig-scale-95 { transform: scale(0.95); }
-.ig-scale-100 { transform: scale(1); }
-.ig-scale-105 { transform: scale(1.05); }
-.ig-scale-110 { transform: scale(1.1); }
-.ig-scale-125 { transform: scale(1.25); }
-.ig-scale-150 { transform: scale(1.5); }
+.ig-scale-0 { --ig-scale-x: 0; --ig-scale-y: 0; }
+.ig-scale-50 { --ig-scale-x: 0.5; --ig-scale-y: 0.5; }
+.ig-scale-75 { --ig-scale-x: 0.75; --ig-scale-y: 0.75; }
+.ig-scale-90 { --ig-scale-x: 0.9; --ig-scale-y: 0.9; }
+.ig-scale-95 { --ig-scale-x: 0.95; --ig-scale-y: 0.95; }
+.ig-scale-100 { --ig-scale-x: 1; --ig-scale-y: 1; }
+.ig-scale-105 { --ig-scale-x: 1.05; --ig-scale-y: 1.05; }
+.ig-scale-110 { --ig-scale-x: 1.1; --ig-scale-y: 1.1; }
+.ig-scale-125 { --ig-scale-x: 1.25; --ig-scale-y: 1.25; }
+.ig-scale-150 { --ig-scale-x: 1.5; --ig-scale-y: 1.5; }
 
-.ig-scale-x-0 { transform: scaleX(0); }
-.ig-scale-x-50 { transform: scaleX(0.5); }
-.ig-scale-x-100 { transform: scaleX(1); }
-.ig-scale-y-0 { transform: scaleY(0); }
-.ig-scale-y-50 { transform: scaleY(0.5); }
-.ig-scale-y-100 { transform: scaleY(1); }
+.ig-scale-x-0 { --ig-scale-x: 0; }
+.ig-scale-x-50 { --ig-scale-x: 0.5; }
+.ig-scale-x-100 { --ig-scale-x: 1; }
+.ig-scale-y-0 { --ig-scale-y: 0; }
+.ig-scale-y-50 { --ig-scale-y: 0.5; }
+.ig-scale-y-100 { --ig-scale-y: 1; }
 
 /* Rotate */
-.ig-rotate-0 { transform: rotate(0deg); }
-.ig-rotate-1 { transform: rotate(1deg); }
-.ig-rotate-2 { transform: rotate(2deg); }
-.ig-rotate-3 { transform: rotate(3deg); }
-.ig-rotate-6 { transform: rotate(6deg); }
-.ig-rotate-12 { transform: rotate(12deg); }
-.ig-rotate-45 { transform: rotate(45deg); }
-.ig-rotate-90 { transform: rotate(90deg); }
-.ig-rotate-180 { transform: rotate(180deg); }
+.ig-rotate-0 { rotate: 0deg; }
+.ig-rotate-1 { rotate: 1deg; }
+.ig-rotate-2 { rotate: 2deg; }
+.ig-rotate-3 { rotate: 3deg; }
+.ig-rotate-6 { rotate: 6deg; }
+.ig-rotate-12 { rotate: 12deg; }
+.ig-rotate-45 { rotate: 45deg; }
+.ig-rotate-90 { rotate: 90deg; }
+.ig-rotate-180 { rotate: 180deg; }
 
-.ig--rotate-1 { transform: rotate(-1deg); }
-.ig--rotate-2 { transform: rotate(-2deg); }
-.ig--rotate-3 { transform: rotate(-3deg); }
-.ig--rotate-6 { transform: rotate(-6deg); }
-.ig--rotate-12 { transform: rotate(-12deg); }
-.ig--rotate-45 { transform: rotate(-45deg); }
-.ig--rotate-90 { transform: rotate(-90deg); }
-.ig--rotate-180 { transform: rotate(-180deg); }
+.ig--rotate-1 { rotate: -1deg; }
+.ig--rotate-2 { rotate: -2deg; }
+.ig--rotate-3 { rotate: -3deg; }
+.ig--rotate-6 { rotate: -6deg; }
+.ig--rotate-12 { rotate: -12deg; }
+.ig--rotate-45 { rotate: -45deg; }
+.ig--rotate-90 { rotate: -90deg; }
+.ig--rotate-180 { rotate: -180deg; }
 
 /* Translate X */
-.ig-translate-x-0 { transform: translateX(0); }
-.ig-translate-x-1 { transform: translateX(var(--ig-space-1)); }
-.ig-translate-x-2 { transform: translateX(var(--ig-space-2)); }
-.ig-translate-x-3 { transform: translateX(var(--ig-space-3)); }
-.ig-translate-x-4 { transform: translateX(var(--ig-space-4)); }
-.ig-translate-x-5 { transform: translateX(var(--ig-space-5)); }
-.ig-translate-x-6 { transform: translateX(var(--ig-space-6)); }
-.ig-translate-x-8 { transform: translateX(var(--ig-space-8)); }
-.ig-translate-x-10 { transform: translateX(var(--ig-space-10)); }
-.ig-translate-x-12 { transform: translateX(var(--ig-space-12)); }
-.ig-translate-x-1\/2 { transform: translateX(50%); }
-.ig-translate-x-full { transform: translateX(100%); }
+.ig-translate-x-0 { --ig-translate-x: 0; }
+.ig-translate-x-1 { --ig-translate-x: var(--ig-space-1); }
+.ig-translate-x-2 { --ig-translate-x: var(--ig-space-2); }
+.ig-translate-x-3 { --ig-translate-x: var(--ig-space-3); }
+.ig-translate-x-4 { --ig-translate-x: var(--ig-space-4); }
+.ig-translate-x-5 { --ig-translate-x: var(--ig-space-5); }
+.ig-translate-x-6 { --ig-translate-x: var(--ig-space-6); }
+.ig-translate-x-8 { --ig-translate-x: var(--ig-space-8); }
+.ig-translate-x-10 { --ig-translate-x: var(--ig-space-10); }
+.ig-translate-x-12 { --ig-translate-x: var(--ig-space-12); }
+.ig-translate-x-1\/2 { --ig-translate-x: 50%; }
+.ig-translate-x-full { --ig-translate-x: 100%; }
 
-.ig--translate-x-1 { transform: translateX(calc(var(--ig-space-unit) * -1)); }
-.ig--translate-x-2 { transform: translateX(calc(var(--ig-space-unit) * -2)); }
-.ig--translate-x-3 { transform: translateX(calc(var(--ig-space-unit) * -3)); }
-.ig--translate-x-4 { transform: translateX(calc(var(--ig-space-unit) * -4)); }
-.ig--translate-x-1\/2 { transform: translateX(-50%); }
-.ig--translate-x-full { transform: translateX(-100%); }
+.ig--translate-x-1 { --ig-translate-x: calc(var(--ig-space-unit) * -1); }
+.ig--translate-x-2 { --ig-translate-x: calc(var(--ig-space-unit) * -2); }
+.ig--translate-x-3 { --ig-translate-x: calc(var(--ig-space-unit) * -3); }
+.ig--translate-x-4 { --ig-translate-x: calc(var(--ig-space-unit) * -4); }
+.ig--translate-x-1\/2 { --ig-translate-x: -50%; }
+.ig--translate-x-full { --ig-translate-x: -100%; }
 
 /* Translate Y */
-.ig-translate-y-0 { transform: translateY(0); }
-.ig-translate-y-1 { transform: translateY(var(--ig-space-1)); }
-.ig-translate-y-2 { transform: translateY(var(--ig-space-2)); }
-.ig-translate-y-3 { transform: translateY(var(--ig-space-3)); }
-.ig-translate-y-4 { transform: translateY(var(--ig-space-4)); }
-.ig-translate-y-5 { transform: translateY(var(--ig-space-5)); }
-.ig-translate-y-6 { transform: translateY(var(--ig-space-6)); }
-.ig-translate-y-8 { transform: translateY(var(--ig-space-8)); }
-.ig-translate-y-1\/2 { transform: translateY(50%); }
-.ig-translate-y-full { transform: translateY(100%); }
+.ig-translate-y-0 { --ig-translate-y: 0; }
+.ig-translate-y-1 { --ig-translate-y: var(--ig-space-1); }
+.ig-translate-y-2 { --ig-translate-y: var(--ig-space-2); }
+.ig-translate-y-3 { --ig-translate-y: var(--ig-space-3); }
+.ig-translate-y-4 { --ig-translate-y: var(--ig-space-4); }
+.ig-translate-y-5 { --ig-translate-y: var(--ig-space-5); }
+.ig-translate-y-6 { --ig-translate-y: var(--ig-space-6); }
+.ig-translate-y-8 { --ig-translate-y: var(--ig-space-8); }
+.ig-translate-y-1\/2 { --ig-translate-y: 50%; }
+.ig-translate-y-full { --ig-translate-y: 100%; }
 
-.ig--translate-y-1 { transform: translateY(calc(var(--ig-space-unit) * -1)); }
-.ig--translate-y-2 { transform: translateY(calc(var(--ig-space-unit) * -2)); }
-.ig--translate-y-3 { transform: translateY(calc(var(--ig-space-unit) * -3)); }
-.ig--translate-y-4 { transform: translateY(calc(var(--ig-space-unit) * -4)); }
-.ig--translate-y-1\/2 { transform: translateY(-50%); }
-.ig--translate-y-full { transform: translateY(-100%); }
+.ig--translate-y-1 { --ig-translate-y: calc(var(--ig-space-unit) * -1); }
+.ig--translate-y-2 { --ig-translate-y: calc(var(--ig-space-unit) * -2); }
+.ig--translate-y-3 { --ig-translate-y: calc(var(--ig-space-unit) * -3); }
+.ig--translate-y-4 { --ig-translate-y: calc(var(--ig-space-unit) * -4); }
+.ig--translate-y-1\/2 { --ig-translate-y: -50%; }
+.ig--translate-y-full { --ig-translate-y: -100%; }
 
 /* Skew */
-.ig-skew-x-0 { transform: skewX(0deg); }
-.ig-skew-x-1 { transform: skewX(1deg); }
-.ig-skew-x-2 { transform: skewX(2deg); }
-.ig-skew-x-3 { transform: skewX(3deg); }
-.ig-skew-x-6 { transform: skewX(6deg); }
-.ig-skew-x-12 { transform: skewX(12deg); }
+.ig-skew-x-0 { --ig-skew-x: skewX(0deg); }
+.ig-skew-x-1 { --ig-skew-x: skewX(1deg); }
+.ig-skew-x-2 { --ig-skew-x: skewX(2deg); }
+.ig-skew-x-3 { --ig-skew-x: skewX(3deg); }
+.ig-skew-x-6 { --ig-skew-x: skewX(6deg); }
+.ig-skew-x-12 { --ig-skew-x: skewX(12deg); }
 
-.ig-skew-y-0 { transform: skewY(0deg); }
-.ig-skew-y-1 { transform: skewY(1deg); }
-.ig-skew-y-2 { transform: skewY(2deg); }
-.ig-skew-y-3 { transform: skewY(3deg); }
-.ig-skew-y-6 { transform: skewY(6deg); }
-.ig-skew-y-12 { transform: skewY(12deg); }
+.ig-skew-y-0 { --ig-skew-y: skewY(0deg); }
+.ig-skew-y-1 { --ig-skew-y: skewY(1deg); }
+.ig-skew-y-2 { --ig-skew-y: skewY(2deg); }
+.ig-skew-y-3 { --ig-skew-y: skewY(3deg); }
+.ig-skew-y-6 { --ig-skew-y: skewY(6deg); }
+.ig-skew-y-12 { --ig-skew-y: skewY(12deg); }
+
+/* Aquí se juntan. `rotate` va solo: es una propiedad entera. */
+.ig-scale-0, .ig-scale-50, .ig-scale-75, .ig-scale-90, .ig-scale-95, .ig-scale-100, .ig-scale-105,
+.ig-scale-110, .ig-scale-125, .ig-scale-150, .ig-scale-x-0, .ig-scale-x-50, .ig-scale-x-100,
+.ig-scale-y-0, .ig-scale-y-50, .ig-scale-y-100 {
+  scale: var(--ig-scale-x, 1) var(--ig-scale-y, 1);
+}
 
 /* Transform Origin */
 .ig-origin-center { transform-origin: center; }
@@ -4086,35 +4061,57 @@ NOTA: Para animaciones suaves, combina con ig-transition y ig-will-change-transf
 .ig-backface-hidden { backface-visibility: hidden; }
 
 /* Rotate X (eje horizontal - como abrir una tapa hacia ti) */
-.ig-rotate-x-0 { transform: rotateX(0deg); }
-.ig-rotate-x-12 { transform: rotateX(12deg); }
-.ig-rotate-x-45 { transform: rotateX(45deg); }
-.ig-rotate-x-90 { transform: rotateX(90deg); }
-.ig-rotate-x-180 { transform: rotateX(180deg); }
-.ig--rotate-x-12 { transform: rotateX(-12deg); }
-.ig--rotate-x-45 { transform: rotateX(-45deg); }
-.ig--rotate-x-90 { transform: rotateX(-90deg); }
-.ig--rotate-x-180 { transform: rotateX(-180deg); }
+.ig-rotate-x-0 { --ig-rotate-x: rotateX(0deg); }
+.ig-rotate-x-12 { --ig-rotate-x: rotateX(12deg); }
+.ig-rotate-x-45 { --ig-rotate-x: rotateX(45deg); }
+.ig-rotate-x-90 { --ig-rotate-x: rotateX(90deg); }
+.ig-rotate-x-180 { --ig-rotate-x: rotateX(180deg); }
+.ig--rotate-x-12 { --ig-rotate-x: rotateX(-12deg); }
+.ig--rotate-x-45 { --ig-rotate-x: rotateX(-45deg); }
+.ig--rotate-x-90 { --ig-rotate-x: rotateX(-90deg); }
+.ig--rotate-x-180 { --ig-rotate-x: rotateX(-180deg); }
 
 /* Rotate Y (eje vertical - como abrir una puerta) */
-.ig-rotate-y-0 { transform: rotateY(0deg); }
-.ig-rotate-y-12 { transform: rotateY(12deg); }
-.ig-rotate-y-45 { transform: rotateY(45deg); }
-.ig-rotate-y-90 { transform: rotateY(90deg); }
-.ig-rotate-y-180 { transform: rotateY(180deg); }
-.ig--rotate-y-12 { transform: rotateY(-12deg); }
-.ig--rotate-y-45 { transform: rotateY(-45deg); }
-.ig--rotate-y-90 { transform: rotateY(-90deg); }
-.ig--rotate-y-180 { transform: rotateY(-180deg); }
+.ig-rotate-y-0 { --ig-rotate-y: rotateY(0deg); }
+.ig-rotate-y-12 { --ig-rotate-y: rotateY(12deg); }
+.ig-rotate-y-45 { --ig-rotate-y: rotateY(45deg); }
+.ig-rotate-y-90 { --ig-rotate-y: rotateY(90deg); }
+.ig-rotate-y-180 { --ig-rotate-y: rotateY(180deg); }
+.ig--rotate-y-12 { --ig-rotate-y: rotateY(-12deg); }
+.ig--rotate-y-45 { --ig-rotate-y: rotateY(-45deg); }
+.ig--rotate-y-90 { --ig-rotate-y: rotateY(-90deg); }
+.ig--rotate-y-180 { --ig-rotate-y: rotateY(-180deg); }
 
 /* Translate Z (acercar/alejar) */
-.ig-translate-z-0 { transform: translateZ(0); }
-.ig-translate-z-4 { transform: translateZ(1rem); }
-.ig-translate-z-8 { transform: translateZ(2rem); }
-.ig-translate-z-12 { transform: translateZ(3rem); }
-.ig--translate-z-4 { transform: translateZ(-1rem); }
-.ig--translate-z-8 { transform: translateZ(-2rem); }
-.ig--translate-z-12 { transform: translateZ(-3rem); }
+.ig-translate-z-0 { --ig-translate-z: 0; }
+.ig-translate-z-4 { --ig-translate-z: 1rem; }
+.ig-translate-z-8 { --ig-translate-z: 2rem; }
+.ig-translate-z-12 { --ig-translate-z: 3rem; }
+.ig--translate-z-4 { --ig-translate-z: -1rem; }
+.ig--translate-z-8 { --ig-translate-z: -2rem; }
+.ig--translate-z-12 { --ig-translate-z: -3rem; }
+
+/* Aquí se juntan los tres ejes, los giros en 3D y las inclinaciones. */
+.ig-translate-x-0, .ig-translate-x-1, .ig-translate-x-2, .ig-translate-x-3, .ig-translate-x-4,
+.ig-translate-x-5, .ig-translate-x-6, .ig-translate-x-8, .ig-translate-x-10, .ig-translate-x-12,
+.ig-translate-x-1\/2, .ig-translate-x-full, .ig--translate-x-1, .ig--translate-x-2,
+.ig--translate-x-3, .ig--translate-x-4, .ig--translate-x-1\/2, .ig--translate-x-full,
+.ig-translate-y-0, .ig-translate-y-1, .ig-translate-y-2, .ig-translate-y-3, .ig-translate-y-4,
+.ig-translate-y-5, .ig-translate-y-6, .ig-translate-y-8, .ig-translate-y-1\/2, .ig-translate-y-full,
+.ig--translate-y-1, .ig--translate-y-2, .ig--translate-y-3, .ig--translate-y-4,
+.ig--translate-y-1\/2, .ig--translate-y-full, .ig-translate-z-0, .ig-translate-z-4,
+.ig-translate-z-8, .ig-translate-z-12, .ig--translate-z-4, .ig--translate-z-8, .ig--translate-z-12 {
+  translate: var(--ig-translate-x, 0) var(--ig-translate-y, 0) var(--ig-translate-z, 0);
+}
+
+.ig-skew-x-0, .ig-skew-x-1, .ig-skew-x-2, .ig-skew-x-3, .ig-skew-x-6, .ig-skew-x-12, .ig-skew-y-0,
+.ig-skew-y-1, .ig-skew-y-2, .ig-skew-y-3, .ig-skew-y-6, .ig-skew-y-12, .ig-rotate-x-0,
+.ig-rotate-x-12, .ig-rotate-x-45, .ig-rotate-x-90, .ig-rotate-x-180, .ig--rotate-x-12,
+.ig--rotate-x-45, .ig--rotate-x-90, .ig--rotate-x-180, .ig-rotate-y-0, .ig-rotate-y-12,
+.ig-rotate-y-45, .ig-rotate-y-90, .ig-rotate-y-180, .ig--rotate-y-12, .ig--rotate-y-45,
+.ig--rotate-y-90, .ig--rotate-y-180 {
+  transform: var(--ig-rotate-x,) var(--ig-rotate-y,) var(--ig-skew-x,) var(--ig-skew-y,);
+}
 
 
 /*
@@ -4240,13 +4237,17 @@ CUÁNDO USAR:
 
 .ig-touch-auto { touch-action: auto; }
 .ig-touch-none { touch-action: none; }
-.ig-touch-pan-x { touch-action: pan-x; }
-.ig-touch-pan-y { touch-action: pan-y; }
-.ig-touch-pan-left { touch-action: pan-left; }
-.ig-touch-pan-right { touch-action: pan-right; }
-.ig-touch-pan-up { touch-action: pan-up; }
-.ig-touch-pan-down { touch-action: pan-down; }
-.ig-touch-pinch-zoom { touch-action: pinch-zoom; }
+.ig-touch-pan-x { --ig-touch-x: pan-x; }
+.ig-touch-pan-y { --ig-touch-y: pan-y; }
+.ig-touch-pan-left { --ig-touch-x: pan-left; }
+.ig-touch-pan-right { --ig-touch-x: pan-right; }
+.ig-touch-pan-up { --ig-touch-y: pan-up; }
+.ig-touch-pan-down { --ig-touch-y: pan-down; }
+.ig-touch-pinch-zoom { --ig-touch-zoom: pinch-zoom; }
+.ig-touch-pan-x, .ig-touch-pan-left, .ig-touch-pan-right, .ig-touch-pan-y, .ig-touch-pan-up,
+.ig-touch-pan-down, .ig-touch-pinch-zoom {
+  touch-action: var(--ig-touch-x,) var(--ig-touch-y,) var(--ig-touch-zoom,);
+}
 .ig-touch-manipulation { touch-action: manipulation; }
 
 
@@ -4702,141 +4703,191 @@ FILTROS DE COLOR:
 CÓMO USAR:
 <img class="ig-filter-bw hover:ig-filter-none" />  <!-- B/N que revela color al hover -->
 <img class="ig-filter-brand" />  <!-- Tinte de marca -->
+<img class="ig-grayscale ig-blur-sm ig-brightness-75" />  <!-- Los tres a la vez -->
 */
 
-.ig-filter-none { filter: none; }
-.ig-filter-disabled { filter: var(--ig-filter-disabled); }
-.ig-filter-hover { filter: var(--ig-filter-hover); }
-.ig-filter-loading { filter: var(--ig-filter-loading); }
-.ig-filter-bw { filter: var(--ig-filter-bw); }
-.ig-filter-muted { filter: var(--ig-filter-muted); }
-.ig-filter-vintage { filter: var(--ig-filter-vintage); }
-.ig-filter-vivid { filter: var(--ig-filter-vivid); }
-.ig-filter-warm { filter: var(--ig-filter-warm); }
-.ig-filter-cool { filter: var(--ig-filter-cool); }
-.ig-filter-dramatic { filter: var(--ig-filter-dramatic); }
-.ig-filter-faded { filter: var(--ig-filter-faded); }
-.ig-filter-bright { filter: var(--ig-filter-bright); }
+.ig-filter-disabled { --ig-filter: var(--ig-filter-disabled); }
+.ig-filter-hover { --ig-filter: var(--ig-filter-hover); }
+.ig-filter-loading { --ig-filter: var(--ig-filter-loading); }
+.ig-filter-bw { --ig-filter: var(--ig-filter-bw); }
+.ig-filter-muted { --ig-filter: var(--ig-filter-muted); }
+.ig-filter-vintage { --ig-filter: var(--ig-filter-vintage); }
+.ig-filter-vivid { --ig-filter: var(--ig-filter-vivid); }
+.ig-filter-warm { --ig-filter: var(--ig-filter-warm); }
+.ig-filter-cool { --ig-filter: var(--ig-filter-cool); }
+.ig-filter-dramatic { --ig-filter: var(--ig-filter-dramatic); }
+.ig-filter-faded { --ig-filter: var(--ig-filter-faded); }
+.ig-filter-bright { --ig-filter: var(--ig-filter-bright); }
 
-.ig-filter-brand { filter: var(--ig-filter-brand); }
-.ig-filter-secondary { filter: var(--ig-filter-secondary); }
-.ig-filter-success { filter: var(--ig-filter-success); }
-.ig-filter-warning { filter: var(--ig-filter-warning); }
-.ig-filter-danger { filter: var(--ig-filter-danger); }
-.ig-filter-info { filter: var(--ig-filter-info); }
+.ig-filter-brand { --ig-filter: var(--ig-filter-brand); }
+.ig-filter-secondary { --ig-filter: var(--ig-filter-secondary); }
+.ig-filter-success { --ig-filter: var(--ig-filter-success); }
+.ig-filter-warning { --ig-filter: var(--ig-filter-warning); }
+.ig-filter-danger { --ig-filter: var(--ig-filter-danger); }
+.ig-filter-info { --ig-filter: var(--ig-filter-info); }
 
 /* Blur */
-.ig-blur-none { filter: blur(0); }
-.ig-blur-sm { filter: blur(4px); }
-.ig-blur { filter: blur(8px); }
-.ig-blur-md { filter: blur(12px); }
-.ig-blur-lg { filter: blur(16px); }
-.ig-blur-xl { filter: blur(24px); }
-.ig-blur-2xl { filter: blur(40px); }
-.ig-blur-3xl { filter: blur(64px); }
+.ig-blur-none { --ig-blur: blur(0); }
+.ig-blur-sm { --ig-blur: blur(4px); }
+.ig-blur { --ig-blur: blur(8px); }
+.ig-blur-md { --ig-blur: blur(12px); }
+.ig-blur-lg { --ig-blur: blur(16px); }
+.ig-blur-xl { --ig-blur: blur(24px); }
+.ig-blur-2xl { --ig-blur: blur(40px); }
+.ig-blur-3xl { --ig-blur: blur(64px); }
 
 /* Backdrop blur (blur del fondo, no del elemento) */
-.ig-backdrop-blur-none { backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); }
-.ig-backdrop-blur-sm { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
-.ig-backdrop-blur { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-.ig-backdrop-blur-md { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-.ig-backdrop-blur-lg { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-.ig-backdrop-blur-xl { backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
-.ig-backdrop-blur-2xl { backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); }
+.ig-backdrop-blur-none { --ig-backdrop-blur: blur(0); }
+.ig-backdrop-blur-sm { --ig-backdrop-blur: blur(4px); }
+.ig-backdrop-blur { --ig-backdrop-blur: blur(8px); }
+.ig-backdrop-blur-md { --ig-backdrop-blur: blur(12px); }
+.ig-backdrop-blur-lg { --ig-backdrop-blur: blur(16px); }
+.ig-backdrop-blur-xl { --ig-backdrop-blur: blur(24px); }
+.ig-backdrop-blur-2xl { --ig-backdrop-blur: blur(40px); }
 
 /* Backdrop brightness (brillo del fondo) */
-.ig-backdrop-brightness-0 { backdrop-filter: brightness(0); -webkit-backdrop-filter: brightness(0); }
-.ig-backdrop-brightness-50 { backdrop-filter: brightness(0.5); -webkit-backdrop-filter: brightness(0.5); }
-.ig-backdrop-brightness-75 { backdrop-filter: brightness(0.75); -webkit-backdrop-filter: brightness(0.75); }
-.ig-backdrop-brightness-90 { backdrop-filter: brightness(0.9); -webkit-backdrop-filter: brightness(0.9); }
-.ig-backdrop-brightness-100 { backdrop-filter: brightness(1); -webkit-backdrop-filter: brightness(1); }
-.ig-backdrop-brightness-105 { backdrop-filter: brightness(1.05); -webkit-backdrop-filter: brightness(1.05); }
-.ig-backdrop-brightness-110 { backdrop-filter: brightness(1.1); -webkit-backdrop-filter: brightness(1.1); }
-.ig-backdrop-brightness-125 { backdrop-filter: brightness(1.25); -webkit-backdrop-filter: brightness(1.25); }
-.ig-backdrop-brightness-150 { backdrop-filter: brightness(1.5); -webkit-backdrop-filter: brightness(1.5); }
+.ig-backdrop-brightness-0 { --ig-backdrop-brightness: brightness(0); }
+.ig-backdrop-brightness-50 { --ig-backdrop-brightness: brightness(0.5); }
+.ig-backdrop-brightness-75 { --ig-backdrop-brightness: brightness(0.75); }
+.ig-backdrop-brightness-90 { --ig-backdrop-brightness: brightness(0.9); }
+.ig-backdrop-brightness-100 { --ig-backdrop-brightness: brightness(1); }
+.ig-backdrop-brightness-105 { --ig-backdrop-brightness: brightness(1.05); }
+.ig-backdrop-brightness-110 { --ig-backdrop-brightness: brightness(1.1); }
+.ig-backdrop-brightness-125 { --ig-backdrop-brightness: brightness(1.25); }
+.ig-backdrop-brightness-150 { --ig-backdrop-brightness: brightness(1.5); }
 
 /* Backdrop contrast (contraste del fondo) */
-.ig-backdrop-contrast-0 { backdrop-filter: contrast(0); -webkit-backdrop-filter: contrast(0); }
-.ig-backdrop-contrast-50 { backdrop-filter: contrast(0.5); -webkit-backdrop-filter: contrast(0.5); }
-.ig-backdrop-contrast-75 { backdrop-filter: contrast(0.75); -webkit-backdrop-filter: contrast(0.75); }
-.ig-backdrop-contrast-100 { backdrop-filter: contrast(1); -webkit-backdrop-filter: contrast(1); }
-.ig-backdrop-contrast-125 { backdrop-filter: contrast(1.25); -webkit-backdrop-filter: contrast(1.25); }
-.ig-backdrop-contrast-150 { backdrop-filter: contrast(1.5); -webkit-backdrop-filter: contrast(1.5); }
-.ig-backdrop-contrast-200 { backdrop-filter: contrast(2); -webkit-backdrop-filter: contrast(2); }
+.ig-backdrop-contrast-0 { --ig-backdrop-contrast: contrast(0); }
+.ig-backdrop-contrast-50 { --ig-backdrop-contrast: contrast(0.5); }
+.ig-backdrop-contrast-75 { --ig-backdrop-contrast: contrast(0.75); }
+.ig-backdrop-contrast-100 { --ig-backdrop-contrast: contrast(1); }
+.ig-backdrop-contrast-125 { --ig-backdrop-contrast: contrast(1.25); }
+.ig-backdrop-contrast-150 { --ig-backdrop-contrast: contrast(1.5); }
+.ig-backdrop-contrast-200 { --ig-backdrop-contrast: contrast(2); }
 
 /* Backdrop saturate (saturación del fondo) */
-.ig-backdrop-saturate-0 { backdrop-filter: saturate(0); -webkit-backdrop-filter: saturate(0); }
-.ig-backdrop-saturate-50 { backdrop-filter: saturate(0.5); -webkit-backdrop-filter: saturate(0.5); }
-.ig-backdrop-saturate-100 { backdrop-filter: saturate(1); -webkit-backdrop-filter: saturate(1); }
-.ig-backdrop-saturate-150 { backdrop-filter: saturate(1.5); -webkit-backdrop-filter: saturate(1.5); }
-.ig-backdrop-saturate-200 { backdrop-filter: saturate(2); -webkit-backdrop-filter: saturate(2); }
+.ig-backdrop-saturate-0 { --ig-backdrop-saturate: saturate(0); }
+.ig-backdrop-saturate-50 { --ig-backdrop-saturate: saturate(0.5); }
+.ig-backdrop-saturate-100 { --ig-backdrop-saturate: saturate(1); }
+.ig-backdrop-saturate-150 { --ig-backdrop-saturate: saturate(1.5); }
+.ig-backdrop-saturate-200 { --ig-backdrop-saturate: saturate(2); }
 
 /* Backdrop grayscale */
-.ig-backdrop-grayscale-0 { backdrop-filter: grayscale(0); -webkit-backdrop-filter: grayscale(0); }
-.ig-backdrop-grayscale { backdrop-filter: grayscale(100%); -webkit-backdrop-filter: grayscale(100%); }
+.ig-backdrop-grayscale-0 { --ig-backdrop-grayscale: grayscale(0); }
+.ig-backdrop-grayscale { --ig-backdrop-grayscale: grayscale(100%); }
 
 /* Backdrop invert */
-.ig-backdrop-invert-0 { backdrop-filter: invert(0); -webkit-backdrop-filter: invert(0); }
-.ig-backdrop-invert { backdrop-filter: invert(100%); -webkit-backdrop-filter: invert(100%); }
+.ig-backdrop-invert-0 { --ig-backdrop-invert: invert(0); }
+.ig-backdrop-invert { --ig-backdrop-invert: invert(100%); }
 
 /* Backdrop sepia */
-.ig-backdrop-sepia-0 { backdrop-filter: sepia(0); -webkit-backdrop-filter: sepia(0); }
-.ig-backdrop-sepia { backdrop-filter: sepia(100%); -webkit-backdrop-filter: sepia(100%); }
+.ig-backdrop-sepia-0 { --ig-backdrop-sepia: sepia(0); }
+.ig-backdrop-sepia { --ig-backdrop-sepia: sepia(100%); }
 
 /* Backdrop hue-rotate (tinte de color en el fondo) */
-.ig-backdrop-hue-rotate-0 { backdrop-filter: hue-rotate(0deg); -webkit-backdrop-filter: hue-rotate(0deg); }
-.ig-backdrop-hue-rotate-15 { backdrop-filter: hue-rotate(15deg); -webkit-backdrop-filter: hue-rotate(15deg); }
-.ig-backdrop-hue-rotate-30 { backdrop-filter: hue-rotate(30deg); -webkit-backdrop-filter: hue-rotate(30deg); }
-.ig-backdrop-hue-rotate-60 { backdrop-filter: hue-rotate(60deg); -webkit-backdrop-filter: hue-rotate(60deg); }
-.ig-backdrop-hue-rotate-90 { backdrop-filter: hue-rotate(90deg); -webkit-backdrop-filter: hue-rotate(90deg); }
-.ig-backdrop-hue-rotate-180 { backdrop-filter: hue-rotate(180deg); -webkit-backdrop-filter: hue-rotate(180deg); }
+.ig-backdrop-hue-rotate-0 { --ig-backdrop-hue-rotate: hue-rotate(0deg); }
+.ig-backdrop-hue-rotate-15 { --ig-backdrop-hue-rotate: hue-rotate(15deg); }
+.ig-backdrop-hue-rotate-30 { --ig-backdrop-hue-rotate: hue-rotate(30deg); }
+.ig-backdrop-hue-rotate-60 { --ig-backdrop-hue-rotate: hue-rotate(60deg); }
+.ig-backdrop-hue-rotate-90 { --ig-backdrop-hue-rotate: hue-rotate(90deg); }
+.ig-backdrop-hue-rotate-180 { --ig-backdrop-hue-rotate: hue-rotate(180deg); }
 
 /* Backdrop opacity (transparencia del efecto backdrop) */
-.ig-backdrop-opacity-0 { backdrop-filter: opacity(0); -webkit-backdrop-filter: opacity(0); }
-.ig-backdrop-opacity-25 { backdrop-filter: opacity(0.25); -webkit-backdrop-filter: opacity(0.25); }
-.ig-backdrop-opacity-50 { backdrop-filter: opacity(0.5); -webkit-backdrop-filter: opacity(0.5); }
-.ig-backdrop-opacity-75 { backdrop-filter: opacity(0.75); -webkit-backdrop-filter: opacity(0.75); }
-.ig-backdrop-opacity-100 { backdrop-filter: opacity(1); -webkit-backdrop-filter: opacity(1); }
+.ig-backdrop-opacity-0 { --ig-backdrop-opacity: opacity(0); }
+.ig-backdrop-opacity-25 { --ig-backdrop-opacity: opacity(0.25); }
+.ig-backdrop-opacity-50 { --ig-backdrop-opacity: opacity(0.5); }
+.ig-backdrop-opacity-75 { --ig-backdrop-opacity: opacity(0.75); }
+.ig-backdrop-opacity-100 { --ig-backdrop-opacity: opacity(1); }
 
 /* Brightness (brillo) */
-.ig-brightness-0 { filter: brightness(0); }
-.ig-brightness-50 { filter: brightness(0.5); }
-.ig-brightness-75 { filter: brightness(0.75); }
-.ig-brightness-90 { filter: brightness(0.9); }
-.ig-brightness-100 { filter: brightness(1); }
-.ig-brightness-105 { filter: brightness(1.05); }
-.ig-brightness-110 { filter: brightness(1.1); }
-.ig-brightness-125 { filter: brightness(1.25); }
-.ig-brightness-150 { filter: brightness(1.5); }
-.ig-brightness-200 { filter: brightness(2); }
+.ig-brightness-0 { --ig-brightness: brightness(0); }
+.ig-brightness-50 { --ig-brightness: brightness(0.5); }
+.ig-brightness-75 { --ig-brightness: brightness(0.75); }
+.ig-brightness-90 { --ig-brightness: brightness(0.9); }
+.ig-brightness-100 { --ig-brightness: brightness(1); }
+.ig-brightness-105 { --ig-brightness: brightness(1.05); }
+.ig-brightness-110 { --ig-brightness: brightness(1.1); }
+.ig-brightness-125 { --ig-brightness: brightness(1.25); }
+.ig-brightness-150 { --ig-brightness: brightness(1.5); }
+.ig-brightness-200 { --ig-brightness: brightness(2); }
 
 /* Contrast (contraste) */
-.ig-contrast-0 { filter: contrast(0); }
-.ig-contrast-50 { filter: contrast(0.5); }
-.ig-contrast-75 { filter: contrast(0.75); }
-.ig-contrast-100 { filter: contrast(1); }
-.ig-contrast-125 { filter: contrast(1.25); }
-.ig-contrast-150 { filter: contrast(1.5); }
-.ig-contrast-200 { filter: contrast(2); }
+.ig-contrast-0 { --ig-contrast: contrast(0); }
+.ig-contrast-50 { --ig-contrast: contrast(0.5); }
+.ig-contrast-75 { --ig-contrast: contrast(0.75); }
+.ig-contrast-100 { --ig-contrast: contrast(1); }
+.ig-contrast-125 { --ig-contrast: contrast(1.25); }
+.ig-contrast-150 { --ig-contrast: contrast(1.5); }
+.ig-contrast-200 { --ig-contrast: contrast(2); }
 
 /* Grayscale */
-.ig-grayscale-0 { filter: grayscale(0); }
-.ig-grayscale { filter: grayscale(100%); }
+.ig-grayscale-0 { --ig-grayscale: grayscale(0); }
+.ig-grayscale { --ig-grayscale: grayscale(100%); }
 
 /* Invert */
-.ig-invert-0 { filter: invert(0); }
-.ig-invert { filter: invert(100%); }
+.ig-invert-0 { --ig-invert: invert(0); }
+.ig-invert { --ig-invert: invert(100%); }
 
 /* Saturate */
-.ig-saturate-0 { filter: saturate(0); }
-.ig-saturate-50 { filter: saturate(0.5); }
-.ig-saturate-100 { filter: saturate(1); }
-.ig-saturate-150 { filter: saturate(1.5); }
-.ig-saturate-200 { filter: saturate(2); }
+.ig-saturate-0 { --ig-saturate: saturate(0); }
+.ig-saturate-50 { --ig-saturate: saturate(0.5); }
+.ig-saturate-100 { --ig-saturate: saturate(1); }
+.ig-saturate-150 { --ig-saturate: saturate(1.5); }
+.ig-saturate-200 { --ig-saturate: saturate(2); }
 
 /* Sepia */
-.ig-sepia-0 { filter: sepia(0); }
-.ig-sepia { filter: sepia(100%); }
+.ig-sepia-0 { --ig-sepia: sepia(0); }
+.ig-sepia { --ig-sepia: sepia(100%); }
+
+/* Aquí se juntan. */
+.ig-drop-shadow-none, .ig-drop-shadow-sm, .ig-drop-shadow, .ig-drop-shadow-md, .ig-drop-shadow-lg,
+.ig-drop-shadow-xl, .ig-drop-shadow-2xl, .ig-drop-shadow-brand, .ig-drop-shadow-secondary,
+.ig-drop-shadow-success, .ig-drop-shadow-warning, .ig-drop-shadow-danger, .ig-drop-shadow-info,
+.ig-drop-shadow-brand-lg, .ig-drop-shadow-secondary-lg, .ig-drop-shadow-success-lg,
+.ig-drop-shadow-warning-lg, .ig-drop-shadow-danger-lg, .ig-drop-shadow-info-lg, .ig-filter-disabled,
+.ig-filter-hover, .ig-filter-loading, .ig-filter-bw, .ig-filter-muted, .ig-filter-vintage,
+.ig-filter-vivid, .ig-filter-warm, .ig-filter-cool, .ig-filter-dramatic, .ig-filter-faded,
+.ig-filter-bright, .ig-filter-brand, .ig-filter-secondary, .ig-filter-success, .ig-filter-warning,
+.ig-filter-danger, .ig-filter-info, .ig-blur-none, .ig-blur-sm, .ig-blur, .ig-blur-md, .ig-blur-lg,
+.ig-blur-xl, .ig-blur-2xl, .ig-blur-3xl, .ig-brightness-0, .ig-brightness-50, .ig-brightness-75,
+.ig-brightness-90, .ig-brightness-100, .ig-brightness-105, .ig-brightness-110, .ig-brightness-125,
+.ig-brightness-150, .ig-brightness-200, .ig-contrast-0, .ig-contrast-50, .ig-contrast-75,
+.ig-contrast-100, .ig-contrast-125, .ig-contrast-150, .ig-contrast-200, .ig-grayscale-0,
+.ig-grayscale, .ig-invert-0, .ig-invert, .ig-saturate-0, .ig-saturate-50, .ig-saturate-100,
+.ig-saturate-150, .ig-saturate-200, .ig-sepia-0, .ig-sepia {
+  filter:
+    var(--ig-filter,) var(--ig-blur,) var(--ig-brightness,) var(--ig-contrast,) var(--ig-grayscale,)
+    var(--ig-invert,) var(--ig-saturate,) var(--ig-sepia,) var(--ig-drop-shadow,);
+}
+
+.ig-glass, .ig-glass-brand, .ig-glass-secondary, .ig-glass-success, .ig-glass-warning,
+.ig-glass-danger, .ig-glass-info, .ig-glass-light, .ig-glass-medium, .ig-glass-heavy,
+.ig-backdrop-blur-none, .ig-backdrop-blur-sm, .ig-backdrop-blur, .ig-backdrop-blur-md,
+.ig-backdrop-blur-lg, .ig-backdrop-blur-xl, .ig-backdrop-blur-2xl, .ig-backdrop-brightness-0,
+.ig-backdrop-brightness-50, .ig-backdrop-brightness-75, .ig-backdrop-brightness-90,
+.ig-backdrop-brightness-100, .ig-backdrop-brightness-105, .ig-backdrop-brightness-110,
+.ig-backdrop-brightness-125, .ig-backdrop-brightness-150, .ig-backdrop-contrast-0,
+.ig-backdrop-contrast-50, .ig-backdrop-contrast-75, .ig-backdrop-contrast-100,
+.ig-backdrop-contrast-125, .ig-backdrop-contrast-150, .ig-backdrop-contrast-200,
+.ig-backdrop-saturate-0, .ig-backdrop-saturate-50, .ig-backdrop-saturate-100,
+.ig-backdrop-saturate-150, .ig-backdrop-saturate-200, .ig-backdrop-grayscale-0,
+.ig-backdrop-grayscale, .ig-backdrop-invert-0, .ig-backdrop-invert, .ig-backdrop-sepia-0,
+.ig-backdrop-sepia, .ig-backdrop-hue-rotate-0, .ig-backdrop-hue-rotate-15,
+.ig-backdrop-hue-rotate-30, .ig-backdrop-hue-rotate-60, .ig-backdrop-hue-rotate-90,
+.ig-backdrop-hue-rotate-180, .ig-backdrop-opacity-0, .ig-backdrop-opacity-25,
+.ig-backdrop-opacity-50, .ig-backdrop-opacity-75, .ig-backdrop-opacity-100 {
+  -webkit-backdrop-filter:
+    var(--ig-backdrop-blur,) var(--ig-backdrop-brightness,) var(--ig-backdrop-contrast,)
+    var(--ig-backdrop-grayscale,) var(--ig-backdrop-hue-rotate,) var(--ig-backdrop-invert,)
+    var(--ig-backdrop-opacity,) var(--ig-backdrop-saturate,) var(--ig-backdrop-sepia,);
+  backdrop-filter:
+    var(--ig-backdrop-blur,) var(--ig-backdrop-brightness,) var(--ig-backdrop-contrast,)
+    var(--ig-backdrop-grayscale,) var(--ig-backdrop-hue-rotate,) var(--ig-backdrop-invert,)
+    var(--ig-backdrop-opacity,) var(--ig-backdrop-saturate,) var(--ig-backdrop-sepia,);
+}
+
+/* Los quita todos. */
+.ig-filter-none { filter: none; }
 
 
 /*
@@ -5228,9 +5279,9 @@ OUTLINE:
 - ig-outline: outline normal
 - ig-outline-dashed: outline discontinuo
 
-FOCUS RING:
-- ig-ring: añade el anillo de focus estándar
-- ig-ring-*: anillos con diferentes colores
+ANILLO:
+- ig-ring: el anillo del foco
+- ig-ring-*: grosor (0, 1, 2, 4), color e inset, que se suman: `ig-ring-2 ig-ring-danger`
 
 CÓMO USAR:
 <span class="ig-sr-only">Texto solo para lectores de pantalla</span>
@@ -5285,61 +5336,36 @@ CÓMO USAR:
 .ig-outline-danger { outline-color: var(--ig-danger); }
 .ig-outline-info { outline-color: var(--ig-info); }
 
-/* Focus ring (usando box-shadow) */
-.ig-ring {
-  box-shadow: var(--ig-focus-ring);
+/* Anillo: `ig-ring` es el del foco. Los demás suman grosor, color e `inset` (hacia dentro). */
+.ig-ring-0 { --ig-ring-width: 0px; }
+.ig-ring-1 { --ig-ring-width: 1px; }
+.ig-ring-2 { --ig-ring-width: 2px; }
+.ig-ring-4 { --ig-ring-width: 4px; }
+.ig-ring-brand { --ig-ring-color: var(--ig-brand); }
+.ig-ring-secondary { --ig-ring-color: var(--ig-secondary); }
+.ig-ring-success { --ig-ring-color: var(--ig-success); }
+.ig-ring-warning { --ig-ring-color: var(--ig-warning); }
+.ig-ring-danger { --ig-ring-color: var(--ig-danger); }
+.ig-ring-info { --ig-ring-color: var(--ig-info); }
+.ig-ring-inset { --ig-ring-inset: inset; }
+
+/* Solo cuando el foco llega con el teclado. */
+.ig-ring, .ig-focus\:ring:focus-visible { --ig-ring: var(--ig-focus-ring); }
+.ig-ring-0, .ig-ring-1, .ig-ring-2, .ig-ring-4, .ig-ring-brand, .ig-ring-secondary,
+.ig-ring-success, .ig-ring-warning, .ig-ring-danger, .ig-ring-info, .ig-ring-inset {
+  --ig-ring: var(--ig-ring-inset,) 0 0 0 var(--ig-ring-width, 3px) var(--ig-ring-color, var(--ig-secondary));
 }
 
-.ig-ring-0 {
-  box-shadow: 0 0 0 0px transparent;
-}
-
-.ig-ring-1 {
-  box-shadow: 0 0 0 1px var(--ig-secondary);
-}
-
-.ig-ring-2 {
-  box-shadow: 0 0 0 2px var(--ig-secondary);
-}
-
-.ig-ring-4 {
-  box-shadow: 0 0 0 4px var(--ig-secondary);
-}
-
-/* Ring colors
-   Colores: brand, secondary, success, warning, danger, info
-   Variante: inset (hacia dentro) */
-.ig-ring-brand {
-  box-shadow: 0 0 0 3px var(--ig-brand);
-}
-
-.ig-ring-secondary {
-  box-shadow: 0 0 0 3px var(--ig-secondary);
-}
-
-.ig-ring-success {
-  box-shadow: 0 0 0 3px var(--ig-success);
-}
-
-.ig-ring-warning {
-  box-shadow: 0 0 0 3px var(--ig-warning);
-}
-
-.ig-ring-danger {
-  box-shadow: 0 0 0 3px var(--ig-danger);
-}
-
-.ig-ring-info {
-  box-shadow: 0 0 0 3px var(--ig-info);
-}
-
-.ig-ring-inset {
-  box-shadow: inset 0 0 0 3px var(--ig-secondary);
-}
-
-/* Focus-visible (solo cuando el focus es por teclado) */
-.ig-focus\:ring:focus-visible {
-  box-shadow: var(--ig-focus-ring);
+/* Aquí se juntan el anillo, el halo y la sombra. */
+.ig-ring, .ig-focus\:ring:focus-visible, .ig-ring-0, .ig-ring-1, .ig-ring-2, .ig-ring-4,
+.ig-ring-brand, .ig-ring-secondary, .ig-ring-success, .ig-ring-warning, .ig-ring-danger,
+.ig-ring-info, .ig-ring-inset, .ig-shadow-none, .ig-shadow-sm, .ig-shadow, .ig-shadow-md,
+.ig-shadow-lg, .ig-shadow-xl, .ig-shadow-2xl, .ig-shadow-inner, .ig-glow-brand-sm, .ig-glow-brand,
+.ig-glow-brand-lg, .ig-glow-secondary-sm, .ig-glow-secondary, .ig-glow-secondary-lg,
+.ig-glow-success-sm, .ig-glow-success, .ig-glow-success-lg, .ig-glow-warning-sm, .ig-glow-warning,
+.ig-glow-warning-lg, .ig-glow-danger-sm, .ig-glow-danger, .ig-glow-danger-lg, .ig-glow-info-sm,
+.ig-glow-info, .ig-glow-info-lg, .ig-neuo-flat, .ig-neuo-raised, .ig-neuo-pressed {
+  box-shadow: var(--ig-ring, 0 0 #0000), var(--ig-glow, 0 0 #0000), var(--ig-box-shadow, 0 0 #0000);
 }
 
 .ig-focus\:outline-none:focus-visible {

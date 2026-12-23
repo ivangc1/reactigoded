@@ -456,12 +456,13 @@ function checkFocusRings(themeName, themeMap) {
     ["--ig-focus-ring", "var(--ig-focus-ring)"],
     ["--ig-input-ring", "var(--ig-input-ring)"],
   ]);
-  postcss.parse(classesCss).walkDecls("box-shadow", (decl) => {
+  postcss.parse(classesCss).walkDecls(/^(box-shadow|--ig-ring)$/, (decl) => {
     const selector = decl.parent.selector ?? "";
     // `:not(:focus-visible)` es justo donde no hay anillo.
-    if (selector.replace(/:not\([^)]*\)/g, "").includes(":focus") && decl.value !== "none") {
-      rings.set(selector, decl.value);
-    }
+    if (!selector.replace(/:not\([^)]*\)/g, "").includes(":focus") || decl.value === "none") return;
+    // Las clases sueltas ponen su anillo en `--ig-ring`; la regla que lo junta con la sombra no añade otro.
+    if (decl.value.startsWith("var(--ig-ring,")) return;
+    rings.set(selector, decl.value);
   });
 
   const expand = (value) => {

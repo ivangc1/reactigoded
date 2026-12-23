@@ -3,6 +3,7 @@
  * imprimir y con colores forzados.
  */
 import { afterEach, describe, expect, it } from "vitest";
+import type { CSSProperties } from "react";
 import { render, screen } from "@testing-library/react";
 import { cdp, userEvent } from "vitest/browser";
 import { Button } from "@/components/Button";
@@ -173,6 +174,64 @@ it("`ig-space-x` e `ig-divide-x` separan por el lado en el que empieza el texto"
 it.each(["all", "colors", "opacity", "shadow", "transform"])("`ig-transition-%s` dura algo por sí sola", (que) => {
   render(<p className={`ig-transition-${que}`}>Texto</p>);
   expect(estilo(screen.getByText("Texto")).transitionDuration).toBe("0.15s");
+});
+
+describe("dos clases de la misma familia", () => {
+  it.each<[string, CSSProperties]>([
+    ["ig-rotate-45 ig-scale-150 ig-scale-x-50", { rotate: "45deg", scale: "0.5 1.5" }],
+    ["ig-translate-x-4 ig--translate-y-2", { translate: "16px -8px" }],
+    ["ig-translate-x-4 ig-translate-z-4", { translate: "16px 0 16px" }],
+    ["ig-rotate-y-45 ig-skew-x-12", { transform: "rotateY(45deg) skewX(12deg)" }],
+    ["ig-filter-warm ig-blur-sm ig-grayscale", { filter: "var(--ig-filter-warm) blur(4px) grayscale(100%)" }],
+    ["ig-backdrop-blur ig-backdrop-saturate-150", { backdropFilter: "blur(8px) saturate(1.5)" }],
+    [
+      "ig-ring-4 ig-ring-danger ig-ring-inset ig-shadow-md ig-glow-brand",
+      { boxShadow: "inset 0 0 0 4px var(--ig-danger), var(--ig-glow-brand), var(--ig-shadow-md)" },
+    ],
+    [
+      "ig-glass-brand ig-glass-heavy",
+      {
+        backdropFilter: "blur(20px)",
+        backgroundColor: "color-mix(in srgb, var(--ig-brand) 15%, color-mix(in srgb, var(--ig-fundus) 20%, transparent))",
+      },
+    ],
+    ["ig-tabular-nums ig-slashed-zero", { fontVariantNumeric: "tabular-nums slashed-zero" }],
+    ["ig-touch-pan-x ig-touch-pinch-zoom", { touchAction: "pan-x pinch-zoom" }],
+    ["ig-column-rule-2 ig-column-rule-brand ig-column-rule-dashed", { columnRule: "2px dashed var(--ig-brand)" }],
+    [
+      "ig-gradient-brand ig-bg-surface",
+      { backgroundImage: "var(--ig-gradient-brand)", backgroundColor: "var(--ig-bg-surface)" },
+    ],
+  ])("se suman: %s", (clases, aMano) => {
+    render(
+      <>
+        <p className={clases}>Con clases</p>
+        <p style={aMano}>A mano</p>
+      </>,
+    );
+    const propiedades = Object.keys(aMano) as (keyof CSSStyleDeclaration)[];
+    const [conClases, esperado] = ["Con clases", "A mano"].map((texto) => {
+      const e = estilo(screen.getByText(texto));
+      return propiedades.map((propiedad) => e[propiedad]);
+    });
+    expect(conClases).toEqual(esperado);
+  });
+
+  it("no les llegan a los elementos de dentro", () => {
+    render(
+      <div className="ig-blur-sm ig-ring-4 ig-scale-150">
+        <p className="ig-grayscale ig-ring-inset ig-scale-x-50">Dentro</p>
+      </div>,
+    );
+    const dentro = estilo(screen.getByText("Dentro"));
+    expect([dentro.filter, dentro.scale]).toEqual(["grayscale(1)", "0.5 1"]);
+    expect(dentro.boxShadow).toMatch(/0px 0px 0px 3px inset/);
+  });
+
+  it("`ig-filter-none` los quita todos", () => {
+    render(<p className="ig-blur-sm ig-filter-none ig-grayscale">Texto</p>);
+    expect(estilo(screen.getByText("Texto")).filter).toBe("none");
+  });
 });
 
 it("no hay ninguna regla que el navegador no entienda", () => {
