@@ -408,6 +408,10 @@ versionado [SemVer](https://semver.org/lang/es/).
   quedaba con el relleno del contenedor, `ig-center ig-hidden` se seguía viendo e `ig-size-8
   ig-w-full` no llenaba el ancho. `ig-text-fluid-xs` a `ig-text-fluid-2xl` ponen también el alto de
   la línea, como las más grandes y las que no son fluidas.
+- **`useTheme` decía `dark` con la página en claro.** Mientras `<html>` no lleva `data-theme` manda
+  el sistema, y el hook no lo miraba: un botón de tema enseñaba el icono equivocado y su primer clic
+  no hacía nada. Ahora dice el tema que se ve y sigue al sistema en vivo. Además, dos
+  `toggleTheme()` seguidos ya no cuentan como uno.
 
 ### Eliminado
 

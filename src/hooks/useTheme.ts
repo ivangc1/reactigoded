@@ -1,12 +1,15 @@
 "use client";
 
-import { useCallback, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 
 export type Theme = "light" | "dark";
 
 export interface UseThemeReturn {
+  /** El tema que se ve: el de `<html data-theme>` o, si no lleva, el del sistema. */
   theme: Theme;
+  /** Pone un tema en la página. */
   setTheme: (theme: Theme) => void;
+  /** Cambia al otro tema. */
   toggleTheme: () => void;
 }
 
@@ -22,85 +25,72 @@ export const hasUnsavedTheme = { current: false };
 const isTheme = (value: string | undefined): value is Theme =>
   value === "light" || value === "dark";
 
-const readDomTheme = (): Theme => {
-  if (typeof document === "undefined") return "dark";
-  const current = document.documentElement.dataset["theme"];
-  return isTheme(current) ? current : "dark";
+/** `null` donde no hay `matchMedia`, como en jsdom: entonces vale el oscuro. */
+const matchLightSystem = () =>
+  typeof window.matchMedia === "function"
+    ? window.matchMedia("(prefers-color-scheme: light)")
+    : null;
+
+const readTheme = (): Theme => {
+  const theme = document.documentElement.dataset["theme"];
+  if (isTheme(theme)) return theme;
+  return matchLightSystem()?.matches ? "light" : "dark";
 };
 
-const subscribeDomTheme = (notify: () => void): (() => void) => {
-  if (typeof document === "undefined") return () => {};
-  const observer = new MutationObserver(() => {
-    notify();
-  });
+const subscribeTheme = (notify: () => void): (() => void) => {
+  const observer = new MutationObserver(notify);
   observer.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["data-theme"],
   });
+  const system = matchLightSystem();
+  system?.addEventListener("change", notify);
   return () => {
     observer.disconnect();
+    system?.removeEventListener("change", notify);
   };
 };
 
-const getServerSnapshot = (): Theme => "dark";
+const setTheme = (theme: Theme): void => {
+  hasUnsavedTheme.current = true;
+  document.documentElement.dataset["theme"] = theme;
+};
+
+const toggleTheme = (): void => {
+  setTheme(readTheme() === "dark" ? "light" : "dark");
+};
 
 /**
- * Hook para manejar el tema (light/dark).
+ * El tema de la página, y cómo cambiarlo.
  *
- * El atributo `data-theme` de `<html>` es la única fuente de verdad: el
- * hook lo observa con un `MutationObserver` vía `useSyncExternalStore`
- * y se mantiene sincronizado con cualquier escritor (otro `useTheme`,
- * `<ThemeToggle>`, el script anti-flash del README o código del
- * consumer). `setTheme` escribe el atributo y deja que el observer
- * propague el cambio.
+ * `theme` es el que se ve: el de `<html data-theme>` o, mientras no lleve
+ * ninguno, el del sistema, igual que en el CSS. Sigue a quien lo cambie: otro
+ * `useTheme`, `<ThemeToggle>`, tu código o el propio sistema.
  *
- * **No guarda nada**: eso lo hace `<ThemeToggle>`. Se pueden usar a la
- * vez: el interruptor sigue los cambios de este hook y los guarda, esté
- * ya montado o se monte después.
+ * No guarda nada: eso lo hace `<ThemeToggle>`. Se pueden usar a la vez: el
+ * interruptor sigue los cambios de este hook y los guarda, esté ya montado o se
+ * monte después.
  *
- * **SSR**: en el servidor devuelve `dark` (default dark-first del DS
- * desde `1.0.0-beta.3`). Hidrata en cliente leyendo el atributo. Para
- * evitar el flash inicial, inyecta el script anti-flash documentado en
- * el README §"Tema light/dark".
+ * En el servidor devuelve `dark`, y el de verdad justo después de hidratar.
  *
  * @example
- * function ThemeToggle() {
+ * function BotonDeTema() {
  *   const { theme, toggleTheme } = useTheme();
  *   return (
- *     <button type="button" onClick={toggleTheme} aria-label={`Tema actual: ${theme}`}>
- *       {theme === "dark" ? "☀" : "🌙"}
+ *     <button type="button" onClick={toggleTheme} aria-label="Cambiar de tema">
+ *       {theme === "dark" ? "☀️" : "🌙"}
  *     </button>
  *   );
  * }
  *
  * @example
- * // Forzar tema desde una preferencia de usuario.
- * function SettingsPanel({ pref }: { pref: "light" | "dark" | "auto" }) {
- *   const { setTheme } = useTheme();
- *   useEffect(() => {
- *     if (pref !== "auto") setTheme(pref);
- *   }, [pref, setTheme]);
- *   return null;
- * }
+ * // Para volver al del sistema, sin `data-theme` y sin nada guardado:
+ * localStorage.removeItem("theme");
+ * document.documentElement.removeAttribute("data-theme");
  *
  * @public
  */
 export function useTheme(): UseThemeReturn {
-  const theme = useSyncExternalStore(
-    subscribeDomTheme,
-    readDomTheme,
-    getServerSnapshot,
-  );
-
-  const setTheme = useCallback((next: Theme) => {
-    if (typeof document === "undefined") return;
-    hasUnsavedTheme.current = true;
-    document.documentElement.dataset["theme"] = next;
-  }, []);
-
-  const toggleTheme = useCallback(() => {
-    setTheme(theme === "dark" ? "light" : "dark");
-  }, [theme, setTheme]);
-
+  const theme = useSyncExternalStore<Theme>(subscribeTheme, readTheme, () => "dark");
   return { theme, setTheme, toggleTheme };
 }

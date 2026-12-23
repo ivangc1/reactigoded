@@ -447,7 +447,7 @@ JSDoc). Importables directamente desde `"reactigoded"`:
 
 | Símbolo | Para qué sirve | Return type |
 |---|---|---|
-| `useTheme()` | Lee/escribe el tema activo (`data-theme` en `<html>`). No lo guarda: eso lo hace `<ThemeToggle />`. Observer con `useSyncExternalStore`, SSR-safe. | `UseThemeReturn` |
+| `useTheme()` | Dice el tema que se ve (el de `<html data-theme>` o, si no lleva, el del sistema) y lo cambia. No lo guarda: eso lo hace `<ThemeToggle />`. | `UseThemeReturn` |
 | `useToast()` | Dispara toasts desde cualquier hijo de `<ToastProvider>`. Devuelve `{ toast, dismiss, dismissAll }`. | `UseToastReturn` |
 | `FloatingTreeRoot` | Componente. Envuelve la app si anidas Tooltips/Popovers/Menus del DS y quieres cascade dismiss. Opt-in: sin el wrapper, cada float opera independiente. | — |
 

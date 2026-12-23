@@ -122,7 +122,7 @@ import { useTheme } from "reactigoded";
 export function MiBotonDeTema() {
   const { theme, toggleTheme } = useTheme();
   return (
-    <button onClick={toggleTheme}>
+    <button type="button" onClick={toggleTheme} aria-label="Cambiar de tema">
       {theme === "dark" ? "☀️" : "🌙"}
     </button>
   );
