@@ -1900,7 +1900,9 @@ Ejemplo: --ig-alert-padding o --ig-tooltip-bg.
   --ig-slider-thumb-size: 18px;
 
   /* === CHIP === */
-  --ig-chip-radius: var(--ig-rounded-full);
+  /* Más de la mitad de su alto. Con uno mayor, las esquinas se comen el texto que
+     ocupa varias líneas. */
+  --ig-chip-radius: min(var(--ig-rounded-full), 1.5rem);
   --ig-chip-padding: var(--ig-space-1) var(--ig-space-3);
 
   /* === SIDEBAR === */

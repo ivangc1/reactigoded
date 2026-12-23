@@ -1447,6 +1447,7 @@ PARTES:
 .ig-alert-content {
   flex: 1;
   min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .ig-alert-icon {
@@ -1539,7 +1540,13 @@ MODIFICADORES:
   border-radius: var(--ig-rounded-md);
   background-color: var(--ig-text-body);
   color: var(--ig-bg-base);
-  white-space: nowrap;
+  text-align: center;
+  /* En una línea, como `nowrap`, también junto a un título largo o en una tabla. Solo
+     se parte lo que no cabe en el ancho de su caja. */
+  flex-shrink: 0;
+  width: max-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .ig-badge-brand {
@@ -1614,8 +1621,10 @@ MODIFICADORES:
   color: var(--ig-info);
 }
 
+/* Más de la mitad de su alto. Con uno mayor, las esquinas se comen el texto que ocupa
+   varias líneas. */
 .ig-badge-pill {
-  border-radius: var(--ig-rounded-full);
+  border-radius: min(var(--ig-rounded-full), 1rem);
 }
 
 .ig-badge-sm {
@@ -3638,7 +3647,13 @@ CUÁNDO USAR:
   background-color: var(--ig-chip-bg);
   border: 1px solid var(--ig-chip-border);
   border-radius: var(--ig-chip-radius);
-  white-space: nowrap;
+  text-align: start;
+  /* En una línea, como `nowrap`, también junto a un título largo o en una tabla. Solo
+     se parte lo que no cabe en el ancho de su caja. */
+  flex-shrink: 0;
+  width: max-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
@@ -3658,6 +3673,7 @@ CUÁNDO USAR:
   font: inherit;
   opacity: 1;
   outline: none;
+  text-align: inherit;
   transition: none;
 }
 
@@ -3671,6 +3687,7 @@ CUÁNDO USAR:
 
 .ig-chip-close {
   position: relative;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -49,6 +49,28 @@ it.each(["dark", "light"])("tema %s: el seleccionado se distingue y se lee", asy
   }
 });
 
+it("un texto largo se parte dentro del chip, que no se sale de su caja ni aplasta la ×", () => {
+  render(
+    <div data-testid="caja" style={{ width: 200 }}>
+      <Chip onRemove={() => {}}>Pendiente de que lo revise alguien más</Chip>
+      <Chip selectable onRemove={() => {}}>
+        informe_trimestral_definitivo_2026.pdf
+      </Chip>
+    </div>,
+  );
+  for (const chip of screen.getByTestId("caja").children) {
+    const { left, right, width } = chip.getBoundingClientRect();
+    expect(width).toBe(200);
+    const contenido = document.createRange();
+    contenido.selectNodeContents(chip);
+    for (const trozo of contenido.getClientRects()) {
+      expect(trozo.left).toBeGreaterThan(left);
+      expect(trozo.right).toBeLessThan(right);
+    }
+    expect(chip.querySelector(".ig-chip-close")!.getBoundingClientRect().width).toBe(16);
+  }
+});
+
 describe("un chip que se elige y además se quita", () => {
   it("son dos botones, y cada uno hace lo suyo donde se pulse", async () => {
     const elegir = vi.fn();

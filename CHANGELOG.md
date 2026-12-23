@@ -278,6 +278,7 @@ versionado [SemVer](https://semver.org/lang/es/).
   contraste de los demás.
 - **La × de un `Chip` se llama «Eliminar Madrid»**, con el texto del chip, si es una cadena. Los
   tests que la busquen por «Eliminar» tienen que cambiar el nombre. `removeLabel` sigue mandando.
+- **`Badge` y `Chip` no se estiran** dentro de una columna `flex` o `grid`: miden lo que su texto.
 
 ### Corregido
 
@@ -647,6 +648,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`<Badge dot>{n} avisos</Badge>`** se lee: antes solo se leían los hijos si eran una sola cadena.
   Los tests que lo busquen por `role="img"` tienen que buscar el texto.
 - **`size` cambia el punto de `Badge`**: 6, 8 o 12 px. Antes medía siempre 8.
+- **Los textos largos en `Badge`, `Chip` y `Alert`** se parten en vez de salirse de su caja y de la
+  pantalla.
 
 ### Eliminado
 
