@@ -1555,28 +1555,40 @@ PARTES:
   color: var(--ig-text-body);
 }
 
+.ig-alert-brand {
+  background-color: color-mix(in srgb, var(--ig-brand) 20%, transparent);
+  border-inline-start-color: var(--ig-brand);
+  color: var(--ig-brand);
+}
+
+.ig-alert-secondary {
+  background-color: color-mix(in srgb, var(--ig-secondary) 20%, transparent);
+  border-inline-start-color: var(--ig-secondary);
+  color: var(--ig-secondary);
+}
+
 .ig-alert-success {
-  background-color: var(--ig-alert-success-bg);
-  border-inline-start-color: var(--ig-alert-success-border);
-  color: var(--ig-alert-success-text);
+  background-color: color-mix(in srgb, var(--ig-success) 20%, transparent);
+  border-inline-start-color: var(--ig-success);
+  color: var(--ig-success);
 }
 
 .ig-alert-warning {
-  background-color: var(--ig-alert-warning-bg);
-  border-inline-start-color: var(--ig-alert-warning-border);
-  color: var(--ig-alert-warning-text);
+  background-color: color-mix(in srgb, var(--ig-warning) 20%, transparent);
+  border-inline-start-color: var(--ig-warning);
+  color: var(--ig-warning);
 }
 
 .ig-alert-danger {
-  background-color: var(--ig-alert-danger-bg);
-  border-inline-start-color: var(--ig-alert-danger-border);
-  color: var(--ig-alert-danger-text);
+  background-color: color-mix(in srgb, var(--ig-danger) 20%, transparent);
+  border-inline-start-color: var(--ig-danger);
+  color: var(--ig-danger);
 }
 
 .ig-alert-info {
-  background-color: var(--ig-alert-info-bg);
-  border-inline-start-color: var(--ig-alert-info-border);
-  color: var(--ig-alert-info-text);
+  background-color: color-mix(in srgb, var(--ig-info) 20%, transparent);
+  border-inline-start-color: var(--ig-info);
+  color: var(--ig-info);
 }
 
 .ig-alert-content {
@@ -1623,16 +1635,6 @@ PARTES:
 .ig-alert-close:where(:hover),
 .ig-alert-close:focus-visible {
   opacity: 1;
-}
-
-.ig-alert-brand {
-  background-color: color-mix(in srgb, var(--ig-brand) 10%, transparent);
-  border-inline-start-color: var(--ig-brand);
-}
-
-.ig-alert-secondary {
-  background-color: color-mix(in srgb, var(--ig-secondary) 10%, transparent);
-  border-inline-start-color: var(--ig-secondary);
 }
 
 

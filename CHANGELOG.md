@@ -895,6 +895,9 @@ las secciones que siguen.
 - **`Tooltip` en el tema oscuro**: la burbuja sin color se distingue de la página. Era casi del
   mismo color (1,03:1) y solo se veía el texto; ahora lleva una línea alrededor, como los menús y
   los avisos.
+- **Un `Alert` `brand` o `secondary` se ve como los otros cuatro colores**: el texto, del suyo, y el
+  fondo, al 20 %. Salían con el texto de la página y la mitad de color, que en el tema oscuro casi
+  no se veía. **Cambio visual.**
 
 ### Eliminado
 
@@ -928,7 +931,8 @@ las secciones que siguen.
   transparencias del blanco y del negro, `--ig-glass-brand` y las de los otros colores (la clase
   `ig-glass-brand` sigue), `--ig-state-*`, `--ig-theme-transition`, `--ig-slider-fill` y las que
   solo repetían una palabra de CSS (`--ig-ease-in`, `--ig-shadow-none`…). Escribe su valor en tu
-  CSS.
+  CSS. Tampoco están las de los colores de `Alert` (`--ig-alert-info-bg`…): cambia el del papel
+  (`--ig-info`) o el de la clase.
 - **`ThemeToggle attribute`.** El CSS solo mira `data-theme`, y con `attribute="class"` se borraban
   las clases de `<html>`. En lugar de `attribute={null}`, lleva tú el tema: `<ThemeToggle
   theme={tema} onThemeChange={setTema} />`.

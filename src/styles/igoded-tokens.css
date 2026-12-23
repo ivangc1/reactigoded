@@ -1826,20 +1826,6 @@ CÓMO USAR: en tu CSS. Los colores, en `:root, [data-theme]`, para que valgan en
 /* Lo que cambia con el tema. */
 :root,
 [data-theme] {
-  /* === ALERT === */
-  --ig-alert-success-bg: color-mix(in srgb, var(--ig-success) 20%, transparent);
-  --ig-alert-success-border: var(--ig-success);
-  --ig-alert-success-text: var(--ig-success);
-  --ig-alert-warning-bg: color-mix(in srgb, var(--ig-warning) 20%, transparent);
-  --ig-alert-warning-border: var(--ig-warning);
-  --ig-alert-warning-text: var(--ig-warning);
-  --ig-alert-danger-bg: color-mix(in srgb, var(--ig-danger) 20%, transparent);
-  --ig-alert-danger-border: var(--ig-danger);
-  --ig-alert-danger-text: var(--ig-danger);
-  --ig-alert-info-bg: color-mix(in srgb, var(--ig-info) 20%, transparent);
-  --ig-alert-info-border: var(--ig-info);
-  --ig-alert-info-text: var(--ig-info);
-
   /* === TOOLTIP === */
   --ig-tooltip-bg: var(--ig-neutral-900);
   --ig-tooltip-text: var(--ig-neutral-100);

@@ -269,6 +269,47 @@ describe("los colores se leen por su papel", () => {
   });
 });
 
+describe("los seis colores de cada componente", () => {
+  const PALETA = {
+    brand: "vitreus",
+    secondary: "axis",
+    success: "laurus",
+    warning: "rutilus",
+    danger: "malum",
+    info: "kobalium",
+  };
+  const COLORES = Object.keys(PALETA) as (keyof typeof PALETA)[];
+
+  it("dicen lo mismo, cada uno con el suyo", () => {
+    /** Por selector, con `*` donde iría el color: lo que pone cada uno. */
+    const reglas = new Map<string, Record<string, string>>();
+    postcss.parse(componentsCss).walkRules((regla) => {
+      const modo = regla.parent?.type === "atrule" ? `@${(regla.parent as postcss.AtRule).params} ` : "";
+      for (const selector of regla.selectors) {
+        const clases = selector.replace(/:not\([^]*\)/, "");
+        const color = COLORES.find((c) => new RegExp(`\\.ig-[\\w-]+-${c}(?![\\w-])`).test(clases));
+        if (!color) continue;
+        const sinColor = (texto: string) => texto.replaceAll(new RegExp(`\\b(${color}|${PALETA[color]})\\b`, "g"), "*");
+        const pone = regla.nodes.map((nodo) => (nodo.type === "decl" ? sinColor(`${nodo.prop}: ${nodo.value}; `) : ""));
+        const deCada = reglas.get(modo + sinColor(selector)) ?? {};
+        reglas.set(modo + sinColor(selector), { ...deCada, [color]: (deCada[color] ?? "") + pone.sort().join("") });
+      }
+    });
+    expect(reglas.size).toBeGreaterThan(30);
+    const distintas = [...reglas].filter(([, deCada]) => new Set(COLORES.map((color) => deCada[color])).size > 1);
+    expect(distintas.map(([selector]) => selector)).toEqual([
+      // El de la marca va del color de los enlaces de la página.
+      ".ig-btn-link-*",
+      // Solo hay `danger`.
+      ".ig-menu-item-*",
+      '.ig-menu-item-*:where(:not([aria-disabled="true"]):hover)',
+      '.ig-menu-item-*:where(a:hover[aria-disabled="true"])',
+      // Sin color, un chip elegido ya es del de `secondary`.
+      ".ig-chip-*:where(.ig-chip-selected)",
+    ]);
+  });
+});
+
 describe("igoded-tokens.css — solo variables, sin selectores globales", () => {
   it("no hay ninguna que no lea nadie", () => {
     // Las que son para que las cambies están en la lista de nombres estables.
@@ -319,7 +360,7 @@ describe("igoded-tokens.css — solo variables, sin selectores globales", () => 
         })),
     );
     const conTema = new Set(declaraciones.filter((d) => d.conTema).map((d) => d.token));
-    expect(conTema.size).toBeGreaterThan(150);
+    expect(conTema.size).toBeGreaterThan(100);
     const sueltos = declaraciones.filter(
       ({ token, valor }) =>
         !conTema.has(token) && [...valor.matchAll(/var\((--[\w-]+)/g)].some(([, usa = ""]) => conTema.has(usa)),
