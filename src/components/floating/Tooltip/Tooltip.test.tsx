@@ -30,31 +30,25 @@ allowIncidentalConsoleError(
 );
 
 describe("Tooltip — Floating UI (post-RC1)", () => {
-  it("renderiza el child y el span SR-only role=tooltip persistente", () => {
-    render(
-      <Tooltip content="Eliminar">
-        <button>×</button>
-      </Tooltip>,
-    );
-    expect(screen.getByRole("button", { name: /×/i })).toBeInTheDocument();
-    // El span SR-only siempre está presente (incluso sin hover) para
-    // que aria-describedby tenga referente válido al cargar.
-    const sr = screen.getByText("Eliminar");
-    expect(sr).toHaveClass("ig-sr-only");
-  });
+  const Trans = () => "Se borra";
 
-  it("conecta child con el span SR-only via aria-describedby", () => {
+  it.each([
+    ["un texto", "Se borra", "Se borra"],
+    ["elementos", <>Pulsa <kbd>Supr</kbd> o <kbd>Q</kbd></>, "Pulsa Supr o Q"],
+    ["un componente", <Trans key="t" />, "Se borra"],
+  ])("con %s, la descripción dice lo mismo que la burbuja, y está también sin ella", async (_, content, texto) => {
+    const user = userEvent.setup();
     render(
-      <Tooltip content="Pista">
-        <button>x</button>
+      <Tooltip content={content}>
+        <button>Borrar</button>
       </Tooltip>,
     );
-    const btn = screen.getByRole("button");
-    const describedBy = btn.getAttribute("aria-describedby") ?? "";
-    expect(describedBy).toBeTruthy();
-    // El span SR-only tiene ese id.
-    const sr = document.getElementById(describedBy);
-    expect(sr).toHaveTextContent("Pista");
+    const boton = screen.getByRole("button", { name: "Borrar" });
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    expect(boton).toHaveAccessibleDescription(texto);
+    await user.hover(boton);
+    expect(screen.getByRole("tooltip", { name: texto })).toHaveTextContent(texto);
+    expect(boton).toHaveAccessibleDescription(texto);
   });
 
   it("aria-describedby concatena con el del child existente (no sobreescribe)", () => {
@@ -336,156 +330,6 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
     );
     expect(warn).not.toHaveBeenCalled();
     warn.mockRestore();
-  });
-
-  describe("con elementos en `content`", () => {
-    it("acepta ReactNode con formatting (string subset sigue funcionando)", () => {
-      const { container } = render(
-        <Tooltip
-          content={
-            <>
-              <strong>Bold</strong> + texto plain
-            </>
-          }
-        >
-          <button>x</button>
-        </Tooltip>,
-      );
-      // Codex P1 post-audit sobre PR #52: sr-only ahora extrae texto
-      // plano via extractText() — el <strong> no aparece en sr-only,
-      // pero sí su texto concatenado en el textContent. El portal
-      // flotante sí renderiza el ReactNode rico (siguiente test).
-      const sr = container.querySelector('.ig-sr-only[role="tooltip"]');
-      expect(sr).not.toBeNull();
-      expect(sr?.querySelector("strong")).toBeNull();
-      expect(sr?.textContent).toBe("Bold + texto plain");
-    });
-
-    it("portal flotante muestra el ReactNode al hover", async () => {
-      const user = userEvent.setup();
-      render(
-        <Tooltip
-          content={
-            <span data-testid="rich-content">
-              <strong>Rich</strong> tooltip
-            </span>
-          }
-        >
-          <button>x</button>
-        </Tooltip>,
-      );
-      await user.hover(screen.getByRole("button"));
-      // El portal contiene el mismo ReactNode (el SR-only span también
-      // lo tiene; usamos el data-testid para asegurar que se duplica
-      // correctamente en ambos sitios).
-      const matches = document.querySelectorAll('[data-testid="rich-content"]');
-      expect(matches.length).toBeGreaterThanOrEqual(1);
-    });
-
-    // Codex P1 sobre #52 (C-01): el SR-only span persistente está
-    // siempre montado, visually hidden pero NO removed from tab order.
-    // Sin protección, un text={<button>X</button>} crearía focus
-    // targets invisibles. `inert` en el span neutraliza interactividad
-    // de descendants sin afectar a SR.
-    //
-    // happy-dom (test environment) no implementa `inert` para tab
-    // navigation, así que verificamos el atributo directamente. La
-    // spec HTML garantiza que en browsers reales (Chrome 102+, Firefox
-    // 112+, Safari 15.5+) los descendants de un elemento inert no son
-    // focuseables vía Tab ni programáticamente con .focus().
-    // Codex P1 follow-up: el contenido del portal flotante TAMBIÉN va
-    // inerte. Tooltip es decoración visual por diseño (no interactivo).
-    // Si text es ReactNode con `<button>`/`<a>`, los descendants del
-    // portal serían tab targets visibles que rompen el flujo de
-    // teclado del documento. Mismo razonamiento que el SR-only span.
-    // El `inert` va en un span propio y no en la burbuja, que tiene que
-    // recibir el puntero (WCAG 1.4.13): con entrada real, en
-    // `Tooltip.trusted.test.tsx`.
-    it("portal flotante: el contenido va inerte; la burbuja, no (codex P1 follow-up)", async () => {
-      const user = userEvent.setup();
-      render(
-        <Tooltip
-          content={
-            <button data-testid="trap-en-portal">trap</button>
-          }
-        >
-          <button>x</button>
-        </Tooltip>,
-      );
-      await user.hover(screen.getByRole("button", { name: "x" }));
-      const portal = document.querySelector(".ig-tooltip");
-      expect(portal).not.toBeNull();
-      expect(portal?.hasAttribute("inert")).toBe(false);
-      // El button trap existe en el portal pero está neutralizado.
-      const contenido = portal?.querySelector(":scope > [inert]");
-      expect(contenido).not.toBeNull();
-      expect(
-        contenido?.querySelector('[data-testid="trap-en-portal"]'),
-      ).not.toBeNull();
-    });
-
-    it("SR-only contiene texto plano extraído de ReactNode (codex P1 post-audit)", () => {
-      // Codex P1 post-audit sobre PR #52 + neutralización ReactNode
-      // (codex P1 original sobre #52): el sr-only solo renderiza
-      // texto plano via extractText(). Sin focusables dentro → no
-      // se necesita `inert`. aria-describedby resuelve a string puro.
-      const { container } = render(
-        <Tooltip content={<button data-testid="trap">trap</button>}>
-          <button>x</button>
-        </Tooltip>,
-      );
-      const sr = container.querySelector('.ig-sr-only[role="tooltip"]');
-      expect(sr).not.toBeNull();
-      // El button del ReactNode NO existe en el sr-only — extractText
-      // recorrió el árbol y descartó el elemento, quedándose con su
-      // children text.
-      expect(sr?.querySelector("button")).toBeNull();
-      expect(sr?.textContent).toBe("trap");
-      // Sin inert porque ya no hay nada que neutralizar.
-      expect(sr?.hasAttribute("inert")).toBe(false);
-    });
-
-    it("SR-only con text string sigue funcionando idéntico", () => {
-      const { container } = render(
-        <Tooltip content="hint">
-          <button>x</button>
-        </Tooltip>,
-      );
-      expect(
-        container.querySelector('.ig-sr-only[role="tooltip"]')?.textContent,
-      ).toBe("hint");
-    });
-
-    it("extractText recorre fragmentos, arrays y elementos anidados", () => {
-      const { container } = render(
-        <Tooltip content={<>Press <kbd>Enter</kbd> or <kbd>Space</kbd></>}>
-          <button>x</button>
-        </Tooltip>,
-      );
-      expect(
-        container.querySelector('.ig-sr-only[role="tooltip"]')?.textContent,
-      ).toBe("Press Enter or Space");
-    });
-
-    // Codex P2 round 2 sobre PR #89: el wrapper de arrays debe usar
-    // `join("")` (no `join(" ")`). JSX ya preserva los espacios en
-    // los strings literales adyacentes a elementos; inyectar `" "`
-    // rompe casos legítimos donde el consumer concatena tokens que
-    // deben quedar contiguos (versiones, emails, números formateados).
-    it("preserva adjacencia de tokens (no inyecta espacios espurios)", () => {
-      const { container } = render(
-        <Tooltip content={<>Version <code>v1</code>.<code>2</code></>}>
-          <button>x</button>
-        </Tooltip>,
-      );
-      // Esperado: "Version v1.2" — el "." NO debe separarse del "1" o
-      // "2" con espacios. JSX serializa esto como
-      // ["Version ", <code>"v1"</code>, ".", <code>"2"</code>] y
-      // extractText emite "Version " + "v1" + "." + "2" = "Version v1.2".
-      expect(
-        container.querySelector('.ig-sr-only[role="tooltip"]')?.textContent,
-      ).toBe("Version v1.2");
-    });
   });
 
   // H-01 / B-03 (RC1): cascade dismiss vía FloatingTreeRoot. El

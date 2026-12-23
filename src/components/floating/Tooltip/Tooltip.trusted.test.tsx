@@ -13,6 +13,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "vitest/browser";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/Dialog";
+import { arbolDe } from "@/test/accesibilidad";
 import { contrasteDelTexto } from "@/test/colores";
 import { Tooltip } from "./Tooltip";
 
@@ -123,6 +124,18 @@ describe("Tooltip: contenido al pasar el puntero o al recibir el foco", () => {
     await userEvent.tab();
     expect(boton("Otro")).toHaveFocus();
   });
+});
+
+it("cerrada, la ayuda no se lee suelta detrás del botón, ni se copia con él", async () => {
+  const { container } = render(<Ejemplo content="Se borra para siempre" />);
+  const arbol = await arbolDe(container);
+  expect(arbol.filter((nodo) => !nodo.startsWith("generic"))).toEqual([
+    'button "Eliminar" focusable describedby',
+    'button "Otro" focusable',
+  ]);
+  const seleccion = getSelection()!;
+  seleccion.selectAllChildren(container);
+  expect(seleccion.toString()).not.toContain("Se borra");
 });
 
 it("aparece en su sitio: su animación se suma a la posición, no la sustituye", async () => {

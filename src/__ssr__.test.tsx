@@ -450,13 +450,8 @@ const cases: SsrCase[] = [
   {
     name: "Tooltip",
     jsx: () => <Tooltip content="ayuda"><Button>btn</Button></Tooltip>,
-    // H-03 (gate review): no usar "ig-tooltip" sustring — antes
-    // matcheaba "ig-tooltip-wrapper" (eliminado en RC1 con D-01/M-05).
-    // Usar role="tooltip" del span sr-only persistente que el
-    // componente sigue inyectando para el SR. Eso garantiza que el
-    // patrón a11y (aria-describedby → role=tooltip) está en el HTML
-    // server-rendered.
-    expects: 'role="tooltip"',
+    // La descripción va en el HTML, sin esperar a que se abra.
+    expects: 'hidden="">ayuda</span>',
   },
 ];
 

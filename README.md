@@ -513,8 +513,7 @@ en [`docs/decisions/D11-hooks-disposition.md`](docs/decisions/D11-hooks-disposit
   sin el `DialogClose` ni otros controles de la cabecera; el de
   `AlertDialog` se describe además con su `AlertDialogBody`
   (`aria-describedby`).
-- `Tooltip` inyecta `aria-describedby` en el child y un `<span role="tooltip">`
-  sr-only para lectores de pantalla.
+- `Tooltip` describe a lo que envuelve (`aria-describedby`), se vea o no la burbuja.
 
 ### React Server Components
 

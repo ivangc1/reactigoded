@@ -26,7 +26,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Tooltip flotante con `@floating-ui/react`: posiciona el contenedor con `autoUpdate` + middlewares `flip` / `offset` / `shift`, monta en `<FloatingPortal>` y orquesta apertura por hover/focus + dismiss (Esc) vía `useInteractions`. El puntero puede pasar del trigger a la burbuja sin que se cierre, y con el foco del teclado en el trigger sigue abierta aunque el puntero se vaya (WCAG 1.4.13); su contenido va `inert`. Para a11y siempre inyecta `aria-describedby` apuntando a un `<span role=\"tooltip\">` sr-only adyacente al trigger — la descripción queda accesible al SR incluso antes de abrir el portal visual.",
+          "Una ayuda breve al pasar el puntero por un elemento o al enfocarlo, que se va con Escape. Si no cabe donde se pide, sale por el otro lado. El puntero puede ir del elemento a la burbuja sin que se cierre, y con el foco del teclado sigue abierta aunque el puntero se vaya. El lector de pantalla la lee como descripción del elemento, con la burbuja a la vista o sin ella.",
       },
     },
   },
@@ -160,7 +160,7 @@ export const A11yInteraction: Story = {
     docs: {
       description: {
         story:
-          "El child recibe `aria-describedby` apuntando al `<span role=\"tooltip\">` sr-only. Verifica enlace para SR sin necesidad de hover.",
+          "La ayuda es la descripción (`aria-describedby`) del botón, también cuando no se ve. No le da nombre: un botón de solo icono necesita además su `aria-label`.",
       },
     },
   },
@@ -172,27 +172,12 @@ export const A11yInteraction: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const btn = canvas.getByRole("button", { name: "Eliminar" });
-    // (1) aria-describedby siempre presente: el sr-only role="tooltip"
-    //     vive en el DOM aunque el portal visual no esté montado.
-    const describedBy = btn.getAttribute("aria-describedby");
-    await expect(describedBy).toBeTruthy();
-    const srOnly = canvas.getByRole("tooltip", { hidden: true });
-    await expect(srOnly.id).toBe(describedBy);
-    await expect(srOnly).toHaveTextContent("Eliminar elemento");
-
-    // (2) Hover monta el portal en document.body (no en canvasElement).
+    await expect(btn).toHaveAccessibleDescription("Eliminar elemento");
     await userEvent.hover(btn);
-    const portalTooltip = document.body.querySelector(".ig-tooltip");
-    await expect(portalTooltip).not.toBeNull();
-    await expect(portalTooltip).toHaveTextContent("Eliminar elemento");
-
-    // (3) Escape cierra el portal (useDismiss bubbles.escapeKey true).
+    await expect(document.querySelector(".ig-tooltip")).toHaveTextContent("Eliminar elemento");
     await userEvent.keyboard("{Escape}");
-    await expect(document.body.querySelector(".ig-tooltip")).toBeNull();
-
-    // (4) El sr-only persiste tras cerrar — sigue siendo el referente
-    //     estable de aria-describedby.
-    await expect(canvas.getByRole("tooltip", { hidden: true })).toBeInTheDocument();
+    await expect(document.querySelector(".ig-tooltip")).toBeNull();
+    await expect(btn).toHaveAccessibleDescription("Eliminar elemento");
   },
 };
 
@@ -434,29 +419,10 @@ export const AllStates: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
-    // H-08 (RC1): play test reescrito para no ser placebo (counting spans).
-    // (1) Sr-only persistentes: una instancia por Tooltip — referentes
-    //     estables de aria-describedby.
-    const srOnlies = canvasElement.querySelectorAll(
-      '.ig-sr-only[role="tooltip"]',
-    );
-    await expect(srOnlies.length).toBeGreaterThanOrEqual(10);
-
-    // (2) Hover real sobre uno de los botones — verifica que el portal
-    //     monta en document.body con la clase + texto correctos.
-    const canvas = within(canvasElement);
-    const topBtn = canvas.getByRole("button", { name: "top" });
+    const topBtn = within(canvasElement).getByRole("button", { name: "top" });
     await userEvent.hover(topBtn);
-    const portalTooltip = document.body.querySelector(
-      ".ig-tooltip",
-    );
-    await expect(portalTooltip).not.toBeNull();
-    await expect(portalTooltip).toHaveTextContent("Top");
-
-    // (3) Unhover desmonta el portal.
+    await expect(document.querySelector(".ig-tooltip")).toHaveTextContent("Top");
     await userEvent.unhover(topBtn);
-    await expect(
-      document.body.querySelector(".ig-tooltip"),
-    ).toBeNull();
+    await expect(document.querySelector(".ig-tooltip")).toBeNull();
   },
 };

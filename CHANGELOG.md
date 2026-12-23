@@ -359,6 +359,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   elige una opción, `onClick`.
 - **`text` de `Tooltip` se llama `content`**: `<Tooltip text="Eliminar">` → `<Tooltip
   content="Eliminar">`.
+- **`role="tooltip"` va en la burbuja, que solo está mientras se ve.** Si en tus pruebas buscabas
+  con `getByRole("tooltip")` una ayuda cerrada, mira la descripción del botón:
+  `toHaveAccessibleDescription("…")`.
 
 ### Corregido
 
@@ -802,6 +805,10 @@ versionado [SemVer](https://semver.org/lang/es/).
   como él.
 - **Ir a una opción de `Menu` tecleando su nombre** funciona también cuando el texto lo pone un
   componente (`<Trans/>`), y cuando lleva espacios y la opción es un enlace.
+- **`Tooltip` con un componente en `content`** (`<Trans/>`) dejaba sin descripción a lo que
+  envuelve. Ahora el lector de pantalla oye lo mismo que se ve.
+- **La ayuda de un `Tooltip` cerrado ya no se lee suelta detrás de su botón, ni se copia con él.**
+  En el HTML va en un `<span hidden>`; antes, con la clase `ig-sr-only`.
 
 ### Eliminado
 

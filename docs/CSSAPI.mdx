@@ -814,18 +814,18 @@ No tiene clases propias: es un **Switch**, y el tema lo pone `data-theme` en
 
 | Categoría | Clases |
 |---|---|
-| Burbuja | `.ig-tooltip` (en un portal, solo mientras está abierta) |
+| Burbuja | `.ig-tooltip` con `role="tooltip"` (en un portal, solo mientras está abierta) |
 | Dónde ha quedado | `data-side="top\|right\|bottom\|left"` y `data-align="start\|center\|end"`, en la burbuja |
 | Variants | `.ig-tooltip-{brand,secondary,success,warning,danger,info}` |
 | Contenido | `<span inert style="display: contents">` dentro de la burbuja: ni foco ni puntero |
-| SR | `<span class="ig-sr-only" role="tooltip">…</span>`, siempre en el DOM, para lectores de pantalla |
+| Descripción | `<span hidden>…</span>`, siempre en el DOM: la lee el lector de pantalla por `aria-describedby`, y da nombre a la burbuja |
 
 ```html
 <button aria-describedby="tt-1" aria-label="Eliminar">×</button>
-<span id="tt-1" role="tooltip" class="ig-sr-only">Eliminar</span>
+<span id="tt-1" hidden>Eliminar</span>
 
 <!-- En el portal, mientras está abierta -->
-<span class="ig-tooltip ig-tooltip-brand" data-side="top" data-align="center">
+<span class="ig-tooltip ig-tooltip-brand" role="tooltip" aria-labelledby="tt-1" data-side="top" data-align="center">
   <span inert style="display: contents">Eliminar</span>
 </span>
 ```

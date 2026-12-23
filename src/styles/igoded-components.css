@@ -2359,9 +2359,9 @@ scroll/resize).
 
 ESTRUCTURA:
 <button aria-describedby="t1">×</button>
-<span id="t1" role="tooltip" class="ig-sr-only">Eliminar</span>
+<span id="t1" hidden>Eliminar</span>
 <!-- Al final de la página, mientras está abierto -->
-<span class="ig-tooltip ig-tooltip-brand" data-side="top" data-align="center">
+<span class="ig-tooltip ig-tooltip-brand" role="tooltip" aria-labelledby="t1" data-side="top" data-align="center">
   <span inert style="display: contents">Eliminar</span>
 </span>
 

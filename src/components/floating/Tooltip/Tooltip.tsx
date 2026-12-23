@@ -2,7 +2,6 @@
 
 import {
   cloneElement,
-  isValidElement,
   useCallback,
   useContext,
   useEffect,
@@ -15,53 +14,6 @@ import {
   type ReactNode,
 } from "react";
 import { Slot } from "@/components/Slot";
-
-/**
- * Extrae texto plano de un ReactNode arbitrario. Usado para el span
- * sr-only del Tooltip — garantiza que el referente de aria-describedby
- * contiene solo string (sin focusables que crearían un focus trap
- * invisible al estar dentro de un elemento sr-only fuera del viewport).
- *
- * Resuelve simultáneamente:
- * - Codex P1 sobre PR #52 (original): ReactNode interactivo en sr-only
- *   atrapaba focus al teclado de forma invisible.
- * - Codex P1 post-audit: `inert` en sr-only rompía aria-describedby
- *   al excluir el subárbol del a11y tree.
- *
- * Net result: el sr-only renderiza solo string puro, sin necesidad de
- * `inert`. aria-describedby resuelve correctamente. Cero focus traps.
- *
- * Mapping:
- * - `string` / `number` → `String(node)`
- * - `boolean` / `null` / `undefined` → `""`
- * - `Array` → concat recursivo (`join("")`)
- * - `ReactElement` → recursión sobre `props.children`
- * - Otros (Portal, función, símbolo) → `""`
- *
- * **Nota M-04 (codex P2 sobre PR #89 round 2)**: la concat con `""`
- * (sin separador) es correcta porque JSX ya preserva los espacios en
- * los strings literales adyacentes a elementos. `<>Hello <b>World</b>!</>`
- * serializa children como `["Hello ", <b>"World"</b>, "!"]` — el
- * espacio entre "Hello" y "World" vive al final de "Hello ", no debe
- * añadirse. Inyectar `" "` rompe casos legítimos de tokens contiguos
- * como `["v1", ".2"]` → "v1 .2" (debería ser "v1.2") o
- * `["foo", "@", "bar.com"]` → "foo @ bar.com". El consumer es dueño
- * de los espacios; el helper solo serializa lo que React entrega.
- */
-function extractText(node: ReactNode): string {
-  if (node == null || typeof node === "boolean") return "";
-  if (typeof node === "string" || typeof node === "number") {
-    return String(node);
-  }
-  if (Array.isArray(node)) {
-    return node.map(extractText).join("");
-  }
-  if (isValidElement(node)) {
-    const children = (node.props as { children?: ReactNode }).children;
-    return extractText(children);
-  }
-  return "";
-}
 import {
   FloatingNode,
   FloatingPortal,
@@ -207,9 +159,9 @@ export interface TooltipProps {
  * - **`autoUpdate`**: reposicionamiento al scroll/resize/transform.
  *
  * **A11y**:
- * - El child recibe `aria-describedby` apuntando al span sr-only que
- *   contiene el `content`. Los lectores de pantalla siempre tienen
- *   acceso al texto (incluso cuando el portal no está montado).
+ * - El child recibe `aria-describedby` apuntando a un `<span hidden>` con
+ *   el `content`. Los lectores de pantalla siempre tienen acceso a él
+ *   (incluso cuando el portal no está montado).
  * - **La burbuja se puede leer sin prisa** (WCAG 1.4.13): el puntero puede ir
  *   del child a la burbuja sin que se cierre, y si el child tiene el foco del
  *   teclado, sigue abierta aunque el puntero pase y se vaya. Su contenido va
@@ -225,7 +177,7 @@ export interface TooltipProps {
  *
  * **D-01 / M-05 / B-03 / H-01 (RC1)**: refactor a Slot pattern +
  * primitives layer. El Tooltip ya **no renderiza wrapper span**:
- * devuelve el child clonado + un sr-only span sibling + el portal.
+ * devuelve el child clonado + el span de la descripción + el portal.
  * Esto cierra:
  *   - **D-01 / M-05**: rompía block-level layouts del consumer porque
  *     todo se envolvía en `<span class="ig-tooltip-wrapper">`.
@@ -243,8 +195,8 @@ export interface TooltipProps {
  *
  * **Caveat — Tooltip sobre `<button disabled>` en Firefox** (L-03
  * gate review): Firefox NO dispara `mouseenter` / `pointerenter` /
- * `focus` sobre `<button disabled>` (Chrome/Safari sí). El SR-only
- * span con `aria-describedby` sigue funcionando para lectores de
+ * `focus` sobre `<button disabled>` (Chrome/Safari sí). El span
+ * con `aria-describedby` sigue funcionando para lectores de
  * pantalla, pero el portal visual no aparece al hover. Workaround
  * canónico: envolver el botón en un `<span>` y aplicar
  * `pointer-events: none` al botón disabled (el span recibe los
@@ -367,7 +319,7 @@ export function Tooltip({
   // No usamos `useRole` porque añade un `aria-describedby` dinámico al
   // referencia (apuntando al floating element) que se sobreescribiría
   // con el nuestro al `cloneElement`. Nuestra estrategia a11y es:
-  // mantener un `<span role="tooltip">` SR-only PERMANENTE como el
+  // mantener un `<span role="tooltip">` oculto PERMANENTE como el
   // referente estable de aria-describedby. El portal flotante es
   // decoración visual.
   const { getReferenceProps, getFloatingProps } = useInteractions([
@@ -418,14 +370,16 @@ export function Tooltip({
   // tooltip sin abrirse, y no se nota hasta probarlo. El `aria-describedby`
   // que ponemos abajo viaja con los handlers: si no está en el DOM, ellos
   // tampoco. Dos segundos, porque el child puede tardar en pintar algo.
-  const srOnlyRef = useRef<HTMLSpanElement>(null);
+  const descriptionRef = useRef<HTMLSpanElement>(null);
   const componentName =
     typeof children.type === "string" ? null : getChildTypeName(children.type);
   useEffect(() => {
     if (!import.meta.env.DEV) return;
     if (componentName === null) return;
     const timer = setTimeout(() => {
-      const root = srOnlyRef.current?.getRootNode() as ParentNode | undefined;
+      const root = descriptionRef.current?.getRootNode() as
+        | ParentNode
+        | undefined;
       const described = root?.querySelector(
         `[aria-describedby~="${tooltipId}"]`,
       );
@@ -451,7 +405,7 @@ export function Tooltip({
   // - `referenceRef` (mergeado arriba) preserva cualquier ref del
   //   consumer en lugar de sobreescribirlo.
   // - `aria-describedby` al final para que NO sea pisado (apunta al
-  //   sr-only span persistente, no al portal).
+  //   span de la descripción, no al portal).
   //
   // Codex P2 round 1 sobre #112 (D14 Bloque C): aria-describedby es una
   // ID-list ARIA (space-separated). Cuando un outer Slot wrapper
@@ -480,8 +434,8 @@ export function Tooltip({
 
   // D-01 / M-05 (RC1): Slot pattern. Devolvemos un Fragment con:
   //   1. El child clonado (anchor del tooltip).
-  //   2. SR-only span sibling con id estable y texto plano — referente
-  //      permanente de aria-describedby. SSR-friendly (no portal).
+  //   2. El span oculto de la descripción, con id estable. SSR-friendly
+  //      (no portal).
   //   3. Portal flotante condicional (solo cuando isOpen).
   //
   // Sin `<span ig-tooltip-wrapper>` envolviendo: el child mantiene su
@@ -504,6 +458,8 @@ export function Tooltip({
   const portal = isOpen && (
     <FloatingPortal {...(root === undefined ? {} : { root })}>
       <span
+        role="tooltip"
+        aria-labelledby={tooltipId}
         ref={setFloatingRef}
         style={floatingStyles}
         className={cn(
@@ -549,24 +505,10 @@ export function Tooltip({
   return (
     <>
       {slottedChild}
-      {/* Codex P1 post-audit sobre PR #52: el sr-only contiene SOLO
-          string plano extraído de `content`. Esta solución
-          resuelve simultáneamente:
-            (a) el codex P1 original sobre #52 — ReactNode interactivo
-                aquí atrapaba focus invisible al teclado, y
-            (b) el codex P1 post-audit — `inert` en sr-only rompía
-                aria-describedby al excluir del a11y tree.
-          Net: sin focusables posibles → no se necesita `inert`. El
-          aria-describedby resuelve a string puro (lo que el SR debe
-          anunciar). El portal flotante sí renderiza el ReactNode
-          completo y mantiene `inert` por separado (decoración visual). */}
-      <span
-        ref={srOnlyRef}
-        id={tooltipId}
-        role="tooltip"
-        className="ig-sr-only"
-      >
-        {extractText(content)}
+      {/* La descripción está siempre, para que se lea al llegar al elemento y no
+          solo con la burbuja a la vista. `aria-describedby` lee lo oculto. */}
+      <span ref={descriptionRef} id={tooltipId} hidden>
+        {content}
       </span>
       {nodeId === undefined ? (
         portal
