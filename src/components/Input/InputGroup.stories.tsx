@@ -28,6 +28,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const AllStates: Story = {
+  name: "Todos los estados",
   tags: ["!autodocs"],
   parameters: {
     layout: "padded",
@@ -99,6 +100,7 @@ export const AllStates: Story = {
 };
 
 export const ConDesplegableYBoton: Story = {
+  name: "Con desplegable y botón",
   render: () => (
     <div className="ig-story-form">
       {(["sm", "md", "lg"] as const).map((size) => (

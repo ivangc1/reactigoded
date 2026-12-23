@@ -37,7 +37,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const PorDefecto: Story = {};
+export const PorDefecto: Story = { name: "Por defecto" };
 
 export const Tallas: Story = {
   render: () => (
@@ -56,7 +56,7 @@ export const Multiple: Story = {
   args: { multiple: true, defaultValue: ["pro"] },
 };
 
-export const ConError: Story = { args: { state: "invalid" } };
+export const ConError: Story = { name: "Con error", args: { state: "invalid" } };
 
 export const Correcto: Story = { args: { state: "valid", defaultValue: "pro" } };
 
@@ -64,6 +64,7 @@ export const Deshabilitado: Story = { args: { disabled: true } };
 
 // Elegir otra opción llama a `onChange` con su `value`.
 export const PruebaElegir: Story = {
+  name: "Prueba: elegir",
   tags: ["!autodocs"],
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -75,6 +76,7 @@ export const PruebaElegir: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
   tags: ["!autodocs"],
   parameters: {
     layout: "padded",

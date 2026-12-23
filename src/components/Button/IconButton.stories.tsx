@@ -41,7 +41,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const PorDefecto: Story = {};
+export const PorDefecto: Story = { name: "Por defecto" };
 
 export const Variantes: Story = {
   render: () => (
@@ -98,6 +98,7 @@ export const Deshabilitado: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
   tags: ["!autodocs"],
   parameters: {
     layout: "padded",

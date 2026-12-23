@@ -64,6 +64,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const PorDefecto: Story = {
+  name: "Por defecto",
   render: (args) => (
     <Card {...args} className="ig-story-card-md">
       <CardBody>Contenido simple de la card.</CardBody>
@@ -111,6 +112,7 @@ export const Variantes: Story = {
 };
 
 export const ConImagen: Story = {
+  name: "Con imagen",
   render: () => (
     <Card className="ig-story-card-md" elevated>
       <CardImage src={demoImage} alt="" />
@@ -148,6 +150,7 @@ export const Interactiva: Story = {
 };
 
 export const EnlaceYBoton: Story = {
+  name: "Enlace y botón",
   parameters: {
     docs: {
       description: {
@@ -173,6 +176,7 @@ export const EnlaceYBoton: Story = {
 
 /** Con `asChild` la card es tu elemento: aquí, un `<article>`. */
 export const ComoArticulo: Story = {
+  name: "Como artículo",
   render: () => (
     <Card asChild elevated className="ig-story-card-md">
       <article>
@@ -185,6 +189,7 @@ export const ComoArticulo: Story = {
 
 // El anillo de foco sobre una card con fondo de color.
 export const PruebaFoco: Story = {
+  name: "Prueba: foco",
   tags: ["!autodocs"],
   parameters: {
     chromatic: {
@@ -215,6 +220,7 @@ export const PruebaFoco: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
   tags: ["!autodocs"],
   parameters: {
     layout: "padded",

@@ -41,7 +41,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const PorDefecto: Story = {};
+export const PorDefecto: Story = { name: "Por defecto" };
 
 export const Variantes: Story = {
   render: () => (
@@ -72,6 +72,7 @@ export const Variantes: Story = {
 };
 
 export const ConIcono: Story = {
+  name: "Con icono",
   args: {
     variant: "warning",
     icon: <span aria-hidden="true">⚠️</span>,
@@ -86,6 +87,7 @@ export const Dismissible: Story = {
 
 // La × avisa con `onOpenChange(false)` y, sin `open`, el aviso se cierra solo.
 export const PruebaCerrar: Story = {
+  name: "Prueba: cerrar",
   tags: ["!autodocs"],
   args: { dismissible: true, variant: "info" },
   play: async ({ canvasElement, args }) => {
@@ -138,6 +140,7 @@ export const Controlado: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
   tags: ["!autodocs"],
   parameters: {
     layout: "padded",

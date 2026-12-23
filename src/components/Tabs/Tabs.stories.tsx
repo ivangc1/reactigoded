@@ -38,6 +38,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const PorDefecto: Story = {
+  name: "Por defecto",
   render: (args) => (
     <Tabs {...args}>
       <TabsList aria-label="Cuenta">
@@ -85,6 +86,7 @@ export const Vertical: Story = {
 };
 
 export const VerticalPills: Story = {
+  name: "Vertical con pills",
   render: () => (
     <div style={{ display: "grid", gap: "2rem" }}>
       {(["brand", "secondary", "success", "warning", "danger", "info"] as const).map((variant) => (
@@ -127,6 +129,7 @@ export const Deshabilitada: Story = {
 };
 
 export const KeepMounted: Story = {
+  name: "keepMounted",
   parameters: {
     docs: {
       description: {
@@ -151,6 +154,7 @@ export const KeepMounted: Story = {
 
 // Pulsar una pestaña la elige; la flecha derecha elige la siguiente.
 export const PruebaTeclado: Story = {
+  name: "Prueba: teclado",
   tags: ["!autodocs"],
   args: { defaultValue: "a" },
   render: (args) => (
@@ -187,6 +191,7 @@ export const PruebaTeclado: Story = {
 
 // La elegida con el foco puesto, para comprobar el anillo.
 export const PruebaFoco: Story = {
+  name: "Prueba: foco",
   tags: ["!autodocs"],
   parameters: {
     chromatic: {
@@ -218,6 +223,7 @@ export const PruebaFoco: Story = {
 
 // Con el puntero encima de una que no es la elegida, para comprobar su contraste.
 export const PruebaPuntero: Story = {
+  name: "Prueba: puntero",
   tags: ["!autodocs"],
   parameters: {
     chromatic: {
@@ -248,6 +254,7 @@ export const PruebaPuntero: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
   tags: ["!autodocs"],
   parameters: {
     layout: "padded",

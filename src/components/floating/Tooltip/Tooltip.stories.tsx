@@ -76,6 +76,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const PorDefecto: Story = {
+  name: "Por defecto",
   render: (args) => (
     <Tooltip {...args}>
       <Button>Pasa por encima</Button>
@@ -144,6 +145,7 @@ export const Variantes: Story = {
 };
 
 export const EnUnBotonDeIcono: Story = {
+  name: "En un botón de icono",
   args: { content: "Eliminar elemento", placement: "top" },
   parameters: {
     docs: {
@@ -171,6 +173,7 @@ export const EnUnBotonDeIcono: Story = {
 };
 
 export const EnUnDialogTuyo: Story = {
+  name: "En un diálogo tuyo",
   parameters: {
     docs: {
       description: {
@@ -230,6 +233,7 @@ export const EnUnDialogTuyo: Story = {
 };
 
 export const EnUnDialog: Story = {
+  name: "En un Dialog",
   parameters: {
     docs: {
       description: {
@@ -289,6 +293,7 @@ export const EnUnDialog: Story = {
 };
 
 export const EnUnasTabs: Story = {
+  name: "En unas Tabs",
   parameters: {
     docs: {
       description: {
@@ -354,6 +359,7 @@ export const EnUnasTabs: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
   tags: ["!autodocs"],
   parameters: {
     layout: "padded",

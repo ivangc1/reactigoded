@@ -35,7 +35,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const PorDefecto: Story = {};
+export const PorDefecto: Story = { name: "Por defecto" };
 
 export const Tallas: Story = {
   render: () => (
@@ -62,11 +62,13 @@ export const Deshabilitado: Story = {
 };
 
 export const DeColor: Story = {
+  name: "De color",
   args: { type: "color", "aria-label": "Color de fondo", defaultValue: "#ff8800" },
 };
 
 // Escribir en un campo sin `value` lo cambia y avisa con cada tecla.
 export const PruebaEscribir: Story = {
+  name: "Prueba: escribir",
   tags: ["!autodocs"],
   args: { placeholder: "Escribe algo" },
   play: async ({ canvasElement }) => {
@@ -78,6 +80,7 @@ export const PruebaEscribir: Story = {
 };
 
 export const FormularioCompleto: Story = {
+  name: "Formulario completo",
   render: () => (
     <div className="ig-story-form">
       <div>
@@ -113,6 +116,7 @@ export const FormularioCompleto: Story = {
 };
 
 export const ConAyudaYError: Story = {
+  name: "Con ayuda y error",
   parameters: {
     docs: {
       description: {
@@ -152,6 +156,7 @@ export const ConAyudaYError: Story = {
 };
 
 export const ConGrupo: Story = {
+  name: "Con grupo",
   render: () => (
     <div className="ig-story-stack ig-story-stack--md">
       <InputGroup>
@@ -168,6 +173,7 @@ export const ConGrupo: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
   tags: ["!autodocs"],
   parameters: {
     layout: "padded",

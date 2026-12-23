@@ -31,9 +31,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const PorDefecto: Story = {};
+export const PorDefecto: Story = { name: "Por defecto" };
 
 export const SinEtiquetas: Story = {
+  name: "Sin etiquetas",
   args: {
     children: [1, 2, 3, 4].map((paso) => <Step key={paso} />),
   },
@@ -90,6 +91,7 @@ export const Asistente: Story = {
 };
 
 export const SePuedePulsar: Story = {
+  name: "Se puede pulsar",
   parameters: {
     docs: {
       description: {
@@ -111,6 +113,7 @@ export const SePuedePulsar: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
   tags: ["!autodocs"],
   parameters: {
     layout: "padded",

@@ -41,7 +41,7 @@ function ConIconos() {
   );
 }
 
-export const PorDefecto: Story = { args: {} };
+export const PorDefecto: Story = { name: "Por defecto", args: {} };
 
 export const Controlado: Story = {
   parameters: {
@@ -64,6 +64,7 @@ export const Controlado: Story = {
 };
 
 export const SoloIcono: Story = {
+  name: "Solo icono",
   parameters: {
     docs: {
       description: {
@@ -87,6 +88,7 @@ export const Variantes: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
   tags: ["!autodocs"],
   parameters: {
     layout: "padded",

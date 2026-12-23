@@ -137,6 +137,15 @@ it("la página de cada componente enseña sus props y las de sus partes", () => 
   expect(componentes.filter((nombre) => !enseñados.includes(nombre))).toEqual([]);
 });
 
+it("una historia con varias palabras dice cómo se llama", () => {
+  // Sin `name`, Storybook separa las del código: «Solo Lo Cierra El Boton».
+  const historias = enSrc
+    .filter((f) => f.endsWith(".stories.tsx"))
+    .flatMap((f) => [...lee(f).matchAll(/^export const ([A-Z]\w+): Story(?:Obj)? = \{\s*(name: ")?/gm)]);
+  expect(historias.length).toBeGreaterThan(200);
+  expect(historias.filter(([, nombre, name]) => /[a-z][A-Z]/.test(nombre ?? "") && !name).map(([, nombre]) => nombre)).toEqual([]);
+});
+
 it("Spacing.mdx enseña todos los pasos, y ninguno más", () => {
   const pasos = [...lee("src/styles/igoded-tokens.css").matchAll(/^\s+--ig-space-(\d[\d-]*):/gm)].map(([, paso]) => paso);
   const [, lista = ""] = /\{\[([\s\S]*?)\]\.map\(\(paso\)/.exec(lee("docs/Spacing.mdx")) ?? [];

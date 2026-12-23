@@ -42,7 +42,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const PorDefecto: Story = {};
+export const PorDefecto: Story = { name: "Por defecto" };
 
 export const Corta: Story = {
   args: { page: 2, totalPages: 5 },
@@ -57,6 +57,7 @@ export const Brand: Story = {
 };
 
 export const ConFlechas: Story = {
+  name: "Con flechas",
   args: { page: 4, prevIcon: "‹", nextIcon: "›" },
   parameters: {
     docs: {
@@ -68,6 +69,7 @@ export const ConFlechas: Story = {
 };
 
 export const ConEnlaces: Story = {
+  name: "Con enlaces",
   args: { page: 1, getPageHref: (page) => `#pagina-${String(page)}` },
   parameters: {
     docs: {
@@ -104,6 +106,7 @@ export const Controlada: Story = {
 };
 
 export const SeLlevaSola: Story = {
+  name: "Se lleva sola",
   parameters: {
     docs: {
       description: {
@@ -120,6 +123,7 @@ export const SeLlevaSola: Story = {
 
 // Con `defaultPage`, y no con la `page` de los args, para que al pulsar se mueva.
 export const PruebaPulsar: Story = {
+  name: "Prueba: pulsar",
   tags: ["!autodocs"],
   render: (args) => (
     <Pagination
@@ -144,6 +148,7 @@ export const PruebaPulsar: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
   tags: ["!autodocs"],
   parameters: {
     layout: "padded",

@@ -35,7 +35,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const PorDefecto: Story = {};
+export const PorDefecto: Story = { name: "Por defecto" };
 
 export const Variantes: Story = {
   args: { children: undefined },
@@ -64,6 +64,7 @@ export const Tallas: Story = {
 };
 
 export const SePuedeQuitar: Story = {
+  name: "Se puede quitar",
   args: { onRemove: fn() },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -107,6 +108,7 @@ export const Seleccionable: Story = {
 };
 
 export const SeleccionableYSePuedeQuitar: Story = {
+  name: "Seleccionable y se puede quitar",
   args: { children: undefined },
   render: () => {
     function Demo() {
@@ -152,6 +154,7 @@ export const SeleccionableYSePuedeQuitar: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
   tags: ["!autodocs"],
   parameters: {
     layout: "padded",

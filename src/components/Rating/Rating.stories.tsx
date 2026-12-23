@@ -29,7 +29,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const PorDefecto: Story = {};
+export const PorDefecto: Story = { name: "Por defecto" };
 
 export const Tallas: Story = {
   render: () => (
@@ -43,6 +43,7 @@ export const Tallas: Story = {
 };
 
 export const SoloLectura: Story = {
+  name: "Solo lectura",
   args: { readOnly: true, value: 4 },
 };
 
@@ -51,6 +52,7 @@ export const Deshabilitado: Story = {
 };
 
 export const ConError: Story = {
+  name: "Con error",
   render: () => (
     <div>
       <Rating aria-label="Tu nota" aria-invalid aria-describedby="nota-error" />
@@ -85,6 +87,7 @@ export const Controlado: Story = {
 
 // El anillo de foco sobre una estrella llena.
 export const PruebaFoco: Story = {
+  name: "Prueba: foco",
   tags: ["!autodocs"],
   parameters: {
     chromatic: {
@@ -105,6 +108,7 @@ export const PruebaFoco: Story = {
 
 // Con `defaultValue`, y no con el `value` de los args, para que al pulsar cambie.
 export const PruebaPulsar: Story = {
+  name: "Prueba: pulsar",
   tags: ["!autodocs"],
   render: ({ onValueChange }) => (
     <Rating aria-label="Pulsa para puntuar" onValueChange={onValueChange} />
@@ -117,6 +121,7 @@ export const PruebaPulsar: Story = {
 };
 
 export const SinColor: Story = {
+  name: "Sin color",
   parameters: {
     docs: {
       description: {
@@ -140,6 +145,7 @@ export const SinColor: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
   tags: ["!autodocs"],
   parameters: {
     layout: "padded",

@@ -47,7 +47,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const PorDefecto: Story = {};
+export const PorDefecto: Story = { name: "Por defecto" };
 
 export const Variantes: Story = {
   args: { children: undefined },
@@ -151,6 +151,7 @@ export const Dot: Story = {
 };
 
 export const ConContador: Story = {
+  name: "Con contador",
   args: { children: undefined },
   render: () => (
     <div className="ig-flex ig-items-center ig-gap-3">
@@ -174,6 +175,7 @@ export const ConContador: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
   tags: ["!autodocs"],
   parameters: {
     layout: "padded",

@@ -117,6 +117,7 @@ const Demo = ({ navLabel }: { navLabel?: string }) => (
 );
 
 export const PorDefecto: Story = {
+  name: "Por defecto",
   render: (args) => (
     <div className="ig-story-shell">
       <Sidebar {...args}>
@@ -185,6 +186,7 @@ export const Controlado: Story = {
 };
 
 export const ConBotones: Story = {
+  name: "Con botones",
   render: () => (
     <div className="ig-story-shell">
       <Sidebar>
@@ -210,6 +212,7 @@ export const ConBotones: Story = {
 const Link = ({ children, ...props }: ComponentProps<"a">) => <a {...props}>{children}</a>;
 
 export const ConTuRouter: Story = {
+  name: "Con tu router",
   parameters: {
     docs: {
       description: {
@@ -241,6 +244,7 @@ export const ConTuRouter: Story = {
 // `SidebarToggle` pliega y despliega la barra. Se llama siempre igual; cómo está lo dice
 // `aria-expanded`.
 export const PruebaPlegar: Story = {
+  name: "Prueba: plegar",
   tags: ["!autodocs"],
   render: (args) => (
     <div className="ig-story-shell">
@@ -267,6 +271,7 @@ export const PruebaPlegar: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
   tags: ["!autodocs"],
   parameters: {
     layout: "fullscreen",

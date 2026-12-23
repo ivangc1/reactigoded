@@ -22,6 +22,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const EnUnaPantallaPequena: Story = {
+  name: "En una pantalla pequeña",
   globals: { viewport: { value: "mobile2" } },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button", { expanded: false })).toBeVisible();

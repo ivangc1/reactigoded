@@ -30,9 +30,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const PorDefecto: Story = {};
+export const PorDefecto: Story = { name: "Por defecto" };
 
 export const AutoSize: Story = {
+  name: "autoSize",
   args: { autoSize: true, defaultValue: "Crece al añadir líneas." },
 };
 
@@ -67,6 +68,7 @@ export const Estados: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
   tags: ["!autodocs"],
   parameters: {
     layout: "padded",

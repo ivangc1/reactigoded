@@ -30,7 +30,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const PorDefecto: Story = {};
+export const PorDefecto: Story = { name: "Por defecto" };
 
 export const Marcado: Story = {
   args: { defaultChecked: true },
@@ -55,6 +55,7 @@ export const Deshabilitado: Story = {
 };
 
 export const ConError: Story = {
+  name: "Con error",
   render: () => (
     <div>
       <Checkbox required aria-invalid aria-describedby="terminos-error">
@@ -66,6 +67,7 @@ export const ConError: Story = {
 };
 
 export const MarcarTodas: Story = {
+  name: "Marcar todas",
   parameters: {
     docs: {
       description: {
@@ -111,6 +113,7 @@ export const MarcarTodas: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
   tags: ["!autodocs"],
   parameters: {
     layout: "padded",

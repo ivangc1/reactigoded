@@ -39,6 +39,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const PorDefecto: Story = {
+  name: "Por defecto",
   decorators: [
     (Story) => (
       <div className="ig-story-stack ig-story-stack--md">
@@ -111,6 +112,7 @@ export const Indeterminate: Story = {
 };
 
 export const ConFormato: Story = {
+  name: "Con formato",
   args: {
     value: 7,
     max: 12,
@@ -127,6 +129,7 @@ export const ConFormato: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
   tags: ["!autodocs"],
   parameters: {
     layout: "padded",

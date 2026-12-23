@@ -40,6 +40,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const PorDefecto: Story = {
+  name: "Por defecto",
   render: (args) => (
     <div style={{ minHeight: 240 }}>
       <Menu {...args}>
@@ -55,6 +56,7 @@ export const PorDefecto: Story = {
 };
 
 export const ConSeparador: Story = {
+  name: "Con separador",
   render: (args) => (
     <div style={{ minHeight: 240 }}>
       <Menu {...args}>
@@ -71,6 +73,7 @@ export const ConSeparador: Story = {
 };
 
 export const ConGrupos: Story = {
+  name: "Con grupos",
   parameters: {
     docs: {
       description: {
@@ -104,6 +107,7 @@ export const ConGrupos: Story = {
 };
 
 export const AlineadoDerecha: Story = {
+  name: "Alineado a la derecha",
   args: { placement: "bottom-end" },
   render: (args) => (
     <div style={{ minHeight: 240, display: "flex", justifyContent: "flex-end" }}>
@@ -120,6 +124,7 @@ export const AlineadoDerecha: Story = {
 };
 
 export const AbreHaciaArriba: Story = {
+  name: "Abre hacia arriba",
   args: { placement: "top-start" },
   render: (args) => (
     <div style={{ minHeight: 280, display: "flex", alignItems: "flex-end" }}>
@@ -136,6 +141,7 @@ export const AbreHaciaArriba: Story = {
 };
 
 export const OpcionElegida: Story = {
+  name: "Opción elegida",
   parameters: {
     docs: {
       description: {
@@ -179,6 +185,7 @@ export const OpcionElegida: Story = {
 };
 
 export const VariasOpciones: Story = {
+  name: "Varias opciones",
   args: { closeOnSelect: false },
   parameters: {
     docs: {
@@ -225,6 +232,7 @@ export const VariasOpciones: Story = {
 };
 
 export const PruebaPulsar: Story = {
+  name: "Prueba: pulsar",
   tags: ["!autodocs"],
   render: (args) => (
     <div style={{ minHeight: 240 }}>
@@ -303,6 +311,7 @@ export const Deshabilitado: Story = {
 // Con el puntero encima cambia el fondo del item, y el texto se tiene que leer igual, también
 // el de los que van en rojo.
 export const PruebaPuntero: Story = {
+  name: "Prueba: puntero",
   tags: ["!autodocs"],
   parameters: {
     chromatic: {
@@ -337,6 +346,7 @@ export const PruebaPuntero: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
   tags: ["!autodocs"],
   parameters: {
     layout: "padded",

@@ -87,7 +87,7 @@ const SampleTable = (props: React.ComponentProps<typeof Table>) => (
   </Table>
 );
 
-export const PorDefecto: Story = { render: (args) => <SampleTable {...args} /> };
+export const PorDefecto: Story = { name: "Por defecto", render: (args) => <SampleTable {...args} /> };
 export const Striped: Story = {
   args: { striped: true },
   render: (args) => <SampleTable {...args} />,
@@ -101,11 +101,13 @@ export const Bordered: Story = {
   render: (args) => <SampleTable {...args} />,
 };
 export const Pequena: Story = {
+  name: "Pequeña",
   args: { size: "sm", striped: true },
   render: (args) => <SampleTable {...args} />,
 };
 
 export const ConTituloYPie: Story = {
+  name: "Con título y pie",
   render: () => (
     <Table striped>
       <TableCaption side="top">Usuarios registrados (Q1 2025)</TableCaption>
@@ -129,6 +131,7 @@ export const ConTituloYPie: Story = {
 };
 
 export const ConImportes: Story = {
+  name: "Con importes",
   parameters: {
     docs: {
       description: {
@@ -196,6 +199,7 @@ const TablaConCasillas = () => {
 };
 
 export const FilasElegidas: Story = {
+  name: "Filas elegidas",
   parameters: {
     docs: {
       description: {
@@ -242,6 +246,7 @@ export const Scrollable: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
   tags: ["!autodocs"],
   parameters: {
     layout: "padded",

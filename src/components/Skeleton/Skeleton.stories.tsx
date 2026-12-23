@@ -31,7 +31,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const PorDefecto: Story = {};
+export const PorDefecto: Story = { name: "Por defecto" };
 
 export const Formas: Story = {
   render: () => (
@@ -71,6 +71,7 @@ export const Card: Story = {
 };
 
 export const EnGrupo: Story = {
+  name: "En grupo",
   parameters: {
     docs: {
       description: {
@@ -103,6 +104,7 @@ export const EnGrupo: Story = {
 };
 
 export const VariosGrupos: Story = {
+  name: "Varios grupos",
   parameters: {
     docs: {
       description: {
@@ -133,6 +135,7 @@ export const VariosGrupos: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
   tags: ["!autodocs"],
   parameters: {
     layout: "padded",

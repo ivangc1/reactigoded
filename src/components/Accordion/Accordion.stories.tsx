@@ -75,6 +75,7 @@ export const Single: Story = {
 };
 
 export const SiempreUnoAbierto: Story = {
+  name: "Siempre uno abierto",
   args: { type: "single", defaultValue: "envio", collapsible: false },
   render: (args) => (
     <Accordion {...args}>
@@ -177,6 +178,7 @@ export const Icono: Story = {
 // Pulsar una cabecera abre su panel y le pone `aria-expanded="true"`. ↓ lleva el foco a la
 // siguiente.
 export const PruebaTeclado: Story = {
+  name: "Prueba: teclado",
   tags: ["!autodocs"],
   args: { type: "single" },
   render: (args) => (
@@ -210,6 +212,7 @@ export const PruebaTeclado: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
   tags: ["!autodocs"],
   parameters: {
     layout: "padded",

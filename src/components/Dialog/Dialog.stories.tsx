@@ -30,6 +30,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const PorDefecto: Story = {
+  name: "Por defecto",
   parameters: {
     docs: {
       description: {
@@ -102,6 +103,7 @@ export const Tallas: Story = {
 };
 
 export const BackdropBlur: Story = {
+  name: "Fondo desenfocado",
   parameters: {
     docs: {
       description: {
@@ -129,6 +131,7 @@ export const BackdropBlur: Story = {
 };
 
 export const ConservaLoEscrito: Story = {
+  name: "Conserva lo escrito",
   parameters: {
     docs: {
       description: {
@@ -215,6 +218,7 @@ export const Loading: Story = {
 };
 
 export const SoloLoCierraElBoton: Story = {
+  name: "Solo lo cierra el botón",
   parameters: {
     docs: {
       description: {
@@ -246,6 +250,7 @@ export const SoloLoCierraElBoton: Story = {
 };
 
 export const PruebaAbrir: Story = {
+  name: "Prueba: abrir",
   tags: ["!autodocs"],
   render: () => (
     <Dialog defaultOpen={false}>
@@ -269,6 +274,7 @@ export const PruebaAbrir: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
   tags: ["!autodocs"],
   parameters: {
     layout: "padded",

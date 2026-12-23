@@ -46,6 +46,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const PaginaDeEjemplo: Story = {
+  name: "Página de ejemplo",
   render: () => (
     <iframe
       srcDoc={demo}

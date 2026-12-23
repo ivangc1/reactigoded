@@ -35,9 +35,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const PorDefecto: Story = {};
+export const PorDefecto: Story = { name: "Por defecto" };
 
 export const ConValor: Story = {
+  name: "Con valor",
   args: { showValue: true },
 };
 
@@ -59,6 +60,7 @@ export const Deshabilitado: Story = {
 
 // Empieza en `defaultValue`. `formatValue` da también el `aria-valuetext`.
 export const PruebaInicio: Story = {
+  name: "Prueba: inicio",
   tags: ["!autodocs"],
   args: { showValue: true, defaultValue: 42, formatValue: (v) => `${String(v)}%` },
   play: async ({ canvasElement }) => {
@@ -103,6 +105,7 @@ export const Controlado: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
   tags: ["!autodocs"],
   parameters: {
     layout: "padded",

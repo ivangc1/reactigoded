@@ -48,6 +48,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const ConImagen: Story = {
+  name: "Con imagen",
   args: {
     src: demoAvatar,
     alt: "Jane Doe",
@@ -56,11 +57,13 @@ export const ConImagen: Story = {
 };
 
 export const ConIniciales: Story = {
+  name: "Con iniciales",
   args: { initials: "JD", alt: "Jane Doe", size: "md" },
 };
 
 /** Si la foto puede faltar, `src` admite `null`: salen las iniciales, con el mismo nombre. */
 export const FotoQuePuedeFaltar: Story = {
+  name: "Foto que puede faltar",
   args: { initials: "X" },
   render: () => (
     <div className="ig-story-row">
@@ -86,6 +89,7 @@ export const Tallas: Story = {
 };
 
 export const ConEstado: Story = {
+  name: "Con estado",
   args: { initials: "X" },
   render: () => (
     <div className="ig-story-row">
@@ -114,6 +118,7 @@ export const Grupo: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
   tags: ["!autodocs"],
   args: { initials: "X" },
   parameters: {

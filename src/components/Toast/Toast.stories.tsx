@@ -45,7 +45,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const PorDefecto: Story = {};
+export const PorDefecto: Story = { name: "Por defecto" };
 
 export const Success: Story = { args: { variant: "success" } };
 export const Warning: Story = {
@@ -73,6 +73,7 @@ export const Variantes: Story = {
 };
 
 export const ConProvider: Story = {
+  name: "Con ToastProvider",
   parameters: {
     docs: {
       description: {
@@ -123,6 +124,7 @@ export const Deshacer: Story = {
 
 // El botón llama a `toast()` con lo que dicen los controles.
 export const PruebaLanzar: Story = {
+  name: "Prueba: lanzar",
   tags: ["!autodocs"],
   args: { variant: "success", title: "Lanzado" },
   render: (args) => {
@@ -292,6 +294,7 @@ function AllVariantsTrigger() {
 }
 
 export const AllStates: Story = {
+  name: "Todos los estados",
   tags: ["!autodocs"],
   parameters: {
     layout: "padded",

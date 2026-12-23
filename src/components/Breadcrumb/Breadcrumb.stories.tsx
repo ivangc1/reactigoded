@@ -27,6 +27,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const PorDefecto: Story = {
+  name: "Por defecto",
   render: (args) => (
     <Breadcrumb {...args}>
       <BreadcrumbItem href="/">Inicio</BreadcrumbItem>
@@ -37,6 +38,7 @@ export const PorDefecto: Story = {
 };
 
 export const SeparatorIcono: Story = {
+  name: "Con otro separador",
   args: { separator: "›" },
   render: (args) => (
     <Breadcrumb {...args}>
@@ -52,6 +54,7 @@ export const SeparatorIcono: Story = {
 const Link = ({ children, ...props }: ComponentProps<"a">) => <a {...props}>{children}</a>;
 
 export const ConTuRouter: Story = {
+  name: "Con tu router",
   parameters: {
     docs: {
       description: {
@@ -82,6 +85,7 @@ export const Corto: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
   tags: ["!autodocs"],
   parameters: {
     layout: "padded",
