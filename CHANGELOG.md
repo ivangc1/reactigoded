@@ -1245,6 +1245,12 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   quitadas. Su Chromium arranca siempre así, y lo que se pide en cada una se simula.
 - **El PR de una versión, desde una rama `release/…`, fotografía todas las stories en Chromatic.** En
   los demás, solo aquellas a las que llega el cambio.
+- **Storybook 11.1.0** (antes 11.0.8). Da por estable la lectura de tipos con TypeScript 7.1, la que
+  este repo ya usaba. Solo sirve para desarrollar: `dist` sale idéntico con las dos versiones. En la
+  documentación, el control de `headingLevel` de `Accordion` pasa a ser una lista que incluye
+  `null`.
+- **Vite 8.4.6** (antes 8.4.5), con Rolldown 1.6.0. En `dist` solo cambia el orden de los nombres en
+  el `export` de `index.js`.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 
