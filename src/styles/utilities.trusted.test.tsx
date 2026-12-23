@@ -157,3 +157,32 @@ it("`ig-print-hidden` y `ig-print-only`: una sale en pantalla y la otra en papel
   await cdp().send("Emulation.setEmulatedMedia", { media: "print" });
   expect(seVen()).toEqual(["Papel"]);
 });
+
+it("`ig-space-x` e `ig-divide-x` separan por el lado en el que empieza el texto", () => {
+  render(
+    <div dir="rtl" className="ig-flex ig-space-x-4 ig-divide-x">
+      <span>uno</span>
+      <span>dos</span>
+    </div>,
+  );
+  const dos = estilo(screen.getByText("dos"));
+  expect([dos.marginRight, dos.borderRightWidth]).toEqual(["16px", "1px"]);
+  expect([dos.marginLeft, dos.borderLeftWidth]).toEqual(["0px", "0px"]);
+});
+
+it.each(["all", "colors", "opacity", "shadow", "transform"])("`ig-transition-%s` dura algo por sí sola", (que) => {
+  render(<p className={`ig-transition-${que}`}>Texto</p>);
+  expect(estilo(screen.getByText("Texto")).transitionDuration).toBe("0.15s");
+});
+
+it("no hay ninguna regla que el navegador no entienda", () => {
+  const vacias: string[] = [];
+  const mira = (reglas: CSSRuleList) => {
+    for (const regla of reglas) {
+      if (regla instanceof CSSStyleRule && regla.style.length === 0) vacias.push(regla.selectorText);
+      if (regla instanceof CSSGroupingRule) mira(regla.cssRules);
+    }
+  };
+  for (const hoja of document.styleSheets) mira(hoja.cssRules);
+  expect(vacias).toEqual([]);
+});

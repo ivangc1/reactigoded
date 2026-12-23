@@ -90,7 +90,7 @@ CÓMO USAR:
   <p>El texto fluirá alrededor de la imagen...</p>
 </article>
 
-\3c !-- Para limpiar floats y que el siguiente elemento empiece debajo -->
+<!-- Para limpiar floats y que el siguiente elemento empiece debajo -->
 <div class="ig-clear-both"></div>
 */
 
@@ -529,7 +529,7 @@ SOPORTE: Chrome 117+, Firefox 71+, Safari 16+
 CÓMO USAR:
 <div class="ig-grid ig-grid-cols-3 ig-gap-4">
   <div class="ig-col-span-2 ig-grid ig-subgrid-cols ig-gap-4">
-    \3c !-- Estos hijos se alinean con las columnas del padre -->
+    <!-- Estos hijos se alinean con las columnas del padre -->
     <div>Alineado con col 1</div>
     <div>Alineado con col 2</div>
   </div>
@@ -661,7 +661,7 @@ DIFERENCIA CON GAP:
 - space-x/y: funciona en cualquier contenedor, útil cuando no puedes usar flex/grid
 
 CLASES:
-- ig-space-x-*: margin-left entre hijos horizontales
+- ig-space-x-*: margin-inline-start entre hijos horizontales
 - ig-space-y-*: margin-top entre hijos verticales
 
 CÓMO FUNCIONA:
@@ -680,26 +680,25 @@ CUÁNDO USAR:
 - Artículos, listas de contenido vertical
 - Stacks de elementos
 
-NOTA: Si inviertes el orden con flex-row-reverse o flex-col-reverse,
-usa ig-space-x-reverse o ig-space-y-reverse para corregir el espaciado.
+Con el orden invertido (`ig-flex-row-reverse`), usa `ig-gap-*`, que no tiene lados.
 */
 
-/* Space horizontal (margin-left entre hijos) */
-.ig-space-x-0 > * + * { margin-left: 0; }
-.ig-space-x-1 > * + * { margin-left: var(--ig-space-1); }
-.ig-space-x-2 > * + * { margin-left: var(--ig-space-2); }
-.ig-space-x-3 > * + * { margin-left: var(--ig-space-3); }
-.ig-space-x-4 > * + * { margin-left: var(--ig-space-4); }
-.ig-space-x-5 > * + * { margin-left: var(--ig-space-5); }
-.ig-space-x-6 > * + * { margin-left: var(--ig-space-6); }
-.ig-space-x-7 > * + * { margin-left: var(--ig-space-7); }
-.ig-space-x-8 > * + * { margin-left: var(--ig-space-8); }
-.ig-space-x-9 > * + * { margin-left: var(--ig-space-9); }
-.ig-space-x-10 > * + * { margin-left: var(--ig-space-10); }
-.ig-space-x-11 > * + * { margin-left: var(--ig-space-11); }
-.ig-space-x-12 > * + * { margin-left: var(--ig-space-12); }
-.ig-space-x-14 > * + * { margin-left: var(--ig-space-14); }
-.ig-space-x-16 > * + * { margin-left: var(--ig-space-16); }
+/* Space horizontal */
+.ig-space-x-0 > * + * { margin-inline-start: 0; }
+.ig-space-x-1 > * + * { margin-inline-start: var(--ig-space-1); }
+.ig-space-x-2 > * + * { margin-inline-start: var(--ig-space-2); }
+.ig-space-x-3 > * + * { margin-inline-start: var(--ig-space-3); }
+.ig-space-x-4 > * + * { margin-inline-start: var(--ig-space-4); }
+.ig-space-x-5 > * + * { margin-inline-start: var(--ig-space-5); }
+.ig-space-x-6 > * + * { margin-inline-start: var(--ig-space-6); }
+.ig-space-x-7 > * + * { margin-inline-start: var(--ig-space-7); }
+.ig-space-x-8 > * + * { margin-inline-start: var(--ig-space-8); }
+.ig-space-x-9 > * + * { margin-inline-start: var(--ig-space-9); }
+.ig-space-x-10 > * + * { margin-inline-start: var(--ig-space-10); }
+.ig-space-x-11 > * + * { margin-inline-start: var(--ig-space-11); }
+.ig-space-x-12 > * + * { margin-inline-start: var(--ig-space-12); }
+.ig-space-x-14 > * + * { margin-inline-start: var(--ig-space-14); }
+.ig-space-x-16 > * + * { margin-inline-start: var(--ig-space-16); }
 
 /* Space vertical (margin-top entre hijos) */
 .ig-space-y-0 > * + * { margin-top: 0; }
@@ -717,11 +716,6 @@ usa ig-space-x-reverse o ig-space-y-reverse para corregir el espaciado.
 .ig-space-y-12 > * + * { margin-top: var(--ig-space-12); }
 .ig-space-y-14 > * + * { margin-top: var(--ig-space-14); }
 .ig-space-y-16 > * + * { margin-top: var(--ig-space-16); }
-
-/* Reverse - para cuando usas flex-*-reverse (usa space-4 como valor fijo) */
-/* NOTA: Si necesitas otro espaciado con reverse, usa CSS custom en tu proyecto */
-.ig-space-x-reverse > * + * { margin-left: 0; margin-right: var(--ig-space-4); }
-.ig-space-y-reverse > * + * { margin-top: 0; margin-bottom: var(--ig-space-4); }
 
 
 /*
@@ -742,14 +736,14 @@ CLASES:
 - ig-divide-*-color: color del borde
 
 CÓMO USAR:
-\3c !-- Lista vertical con líneas entre items -->
+<!-- Lista vertical con líneas entre items -->
 <ul class="ig-divide-y ig-divide-subtle">
   <li>Item 1</li>
   <li>Item 2 (tiene borde arriba)</li>
   <li>Item 3 (tiene borde arriba)</li>
 </ul>
 
-\3c !-- Flex horizontal con separadores -->
+<!-- Flex horizontal con separadores -->
 <div class="ig-flex ig-divide-x ig-divide-brand">
   <span>Uno</span>
   <span>Dos</span>
@@ -771,23 +765,11 @@ CUÁNDO USAR:
 .ig-divide-y-8 > * + * { border-top-width: 8px; border-top-style: solid; }
 
 /* Divide X (border vertical entre hijos horizontales) */
-.ig-divide-x > * + * { border-left-width: 1px; border-left-style: solid; }
-.ig-divide-x-0 > * + * { border-left-width: 0; }
-.ig-divide-x-2 > * + * { border-left-width: 2px; border-left-style: solid; }
-.ig-divide-x-4 > * + * { border-left-width: 4px; border-left-style: solid; }
-.ig-divide-x-8 > * + * { border-left-width: 8px; border-left-style: solid; }
-
-/* Divide reverse (para flex-*-reverse) */
-.ig-divide-y-reverse > * + * {
-  border-top-width: 0;
-  border-bottom-width: 1px;
-  border-bottom-style: solid;
-}
-.ig-divide-x-reverse > * + * {
-  border-left-width: 0;
-  border-right-width: 1px;
-  border-right-style: solid;
-}
+.ig-divide-x > * + * { border-inline-start-width: 1px; border-inline-start-style: solid; }
+.ig-divide-x-0 > * + * { border-inline-start-width: 0; }
+.ig-divide-x-2 > * + * { border-inline-start-width: 2px; border-inline-start-style: solid; }
+.ig-divide-x-4 > * + * { border-inline-start-width: 4px; border-inline-start-style: solid; }
+.ig-divide-x-8 > * + * { border-inline-start-width: 8px; border-inline-start-style: solid; }
 
 /* Colores de divide
    Semánticos: brand, secondary, success, warning, danger, info
@@ -2006,7 +1988,7 @@ CÓMO USAR:
 <ul class="ig-columns-3 ig-gap-x-4">
   <li>Item 1</li>
   <li>Item 2</li>
-  \3c !-- Se distribuyen en 3 columnas -->
+  <!-- Se distribuyen en 3 columnas -->
 </ul>
 
 NOTA: Para evitar que un elemento se corte entre columnas,
@@ -2221,7 +2203,7 @@ CLASES:
 - ig-bg-scroll: el fondo hace scroll con la página (por defecto)
 
 CÓMO USAR:
-\3c !-- Hero con efecto parallax -->
+<!-- Hero con efecto parallax -->
 <section class="ig-bg-fixed ig-bg-cover ig-bg-center" style="background-image: url(...)">
   <div class="ig-py-24">Contenido que hace scroll sobre el fondo fijo</div>
 </section>
@@ -2284,17 +2266,17 @@ DIRECCIONES:
 - ig-bg-gradient-to-tl: hacia arriba-izquierda
 
 CÓMO USAR:
-\3c !-- Gradiente simple de dos colores -->
+<!-- Gradiente simple de dos colores -->
 <div class="ig-bg-gradient-to-r ig-from-brand ig-to-success">
   Teal a verde
 </div>
 
-\3c !-- Gradiente de tres colores -->
+<!-- Gradiente de tres colores -->
 <div class="ig-bg-gradient-to-br ig-from-brand ig-via-secondary ig-to-success">
   Teal → Indigo → Verde
 </div>
 
-\3c !-- Gradiente con transparencia -->
+<!-- Gradiente con transparencia -->
 <div class="ig-bg-gradient-to-t ig-from-black/50 ig-to-transparent">
   Overlay oscuro que se desvanece
 </div>
@@ -2707,7 +2689,7 @@ ESQUINAS INDIVIDUALES:
 
 CÓMO USAR:
 <button class="ig-rounded-md">Botón redondeado</button>
-<img class="ig-rounded-full" />  \3c !-- Avatar circular -->
+<img class="ig-rounded-full" />  <!-- Avatar circular -->
 <div class="ig-rounded-t-lg">Solo arriba redondeado</div>
 */
 
@@ -3436,13 +3418,13 @@ IMPORTANTE: Requiere esta meta tag en tu HTML:
 Sin viewport-fit=cover, env() devuelve 0 y no hace nada.
 
 CÓMO USAR:
-\3c !-- Header que respeta el notch -->
+<!-- Header que respeta el notch -->
 <header class="ig-fixed ig-top-0 ig-pt-safe">...</header>
 
-\3c !-- Footer que respeta la barra home -->
+<!-- Footer que respeta la barra home -->
 <nav class="ig-fixed ig-bottom-0 ig-pb-safe">...</nav>
 
-\3c !-- Contenedor full-screen -->
+<!-- Contenedor full-screen -->
 <main class="ig-p-safe">...</main>
 
 CUÁNDO USAR:
@@ -3682,7 +3664,7 @@ Permite al usuario redimensionar un elemento arrastrando una esquina.
 
 CÓMO USAR:
 <div class="ig-isolate">
-  \3c !-- z-index de hijos no afecta fuera de este contenedor -->
+  <!-- z-index de hijos no afecta fuera de este contenedor -->
 </div>
 
 <textarea class="ig-resize-y">Redimensionable verticalmente</textarea>
@@ -3745,7 +3727,7 @@ IMPORTANTE: Usa contain-intrinsic-size para evitar saltos de scroll.
 
 CÓMO USAR:
 <div class="ig-content-auto ig-contain-intrinsic-400">
-  \3c !-- Contenido pesado que puede no verse -->
+  <!-- Contenido pesado que puede no verse -->
 </div>
 */
 
@@ -3755,7 +3737,6 @@ CÓMO USAR:
 
 /* Tamaño intrínseco estimado (evita saltos de layout) */
 .ig-contain-intrinsic-none { contain-intrinsic-size: none; }
-.ig-contain-intrinsic-auto { contain-intrinsic-size: auto; }
 .ig-contain-intrinsic-100 { contain-intrinsic-size: auto 100px; }
 .ig-contain-intrinsic-200 { contain-intrinsic-size: auto 200px; }
 .ig-contain-intrinsic-300 { contain-intrinsic-size: auto 300px; }
@@ -3802,7 +3783,11 @@ CÓMO USAR:
 .ig-transition-slow { transition: var(--ig-transition-slow); }
 .ig-transition-slower { transition: var(--ig-transition-slower); }
 
-.ig-transition-all { transition-property: all; }
+.ig-transition-all {
+  transition-property: all;
+  transition-timing-function: ease;
+  transition-duration: 150ms;
+}
 .ig-transition-colors {
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
   transition-timing-function: ease;
@@ -4053,11 +4038,11 @@ CONCEPTOS CLAVE:
 CÓMO HACER UNA FLIP CARD:
 <div class="ig-perspective-1000 ig-group">
   <div class="ig-preserve-3d ig-transition-transform ig-duration-500 group-hover:ig-rotate-y-180 ig-relative">
-    \3c !-- Frente -->
+    <!-- Frente -->
     <div class="ig-backface-hidden ig-absolute ig-inset-0">
       Contenido frontal
     </div>
-    \3c !-- Reverso (ya rotado 180°) -->
+    <!-- Reverso (ya rotado 180°) -->
     <div class="ig-backface-hidden ig-rotate-y-180 ig-absolute ig-inset-0">
       Contenido trasero
     </div>
@@ -4387,7 +4372,7 @@ POSICIÓN:
 
 CÓMO USAR:
 <img class="ig-w-full ig-h-64 ig-object-cover" />
-\3c !-- La imagen llena el espacio de 256px de alto, cortando si es necesario -->
+<!-- La imagen llena el espacio de 256px de alto, cortando si es necesario -->
 
 CUÁNDO USAR:
 - cover: la mayoría de los casos (headers, cards, backgrounds)
@@ -4601,9 +4586,9 @@ CONTROL:
 - ig-animate-none: quita la animación
 
 CÓMO USAR:
-<div class="ig-animate-spin">🔄</div>  \3c !-- Spinner -->
-<div class="ig-animate-pulse">Cargando...</div>  \3c !-- Skeleton -->
-<span class="ig-animate-bounce">↓</span>  \3c !-- Llamar atención -->
+<div class="ig-animate-spin">🔄</div>  <!-- Spinner -->
+<div class="ig-animate-pulse">Cargando...</div>  <!-- Skeleton -->
+<span class="ig-animate-bounce">↓</span>  <!-- Llamar atención -->
 */
 
 .ig-animate-none { animation: none; }
@@ -4715,8 +4700,8 @@ FILTROS DE COLOR:
 - ig-filter-brand, -secondary, -success, -warning, -danger, -info: tiñen la imagen
 
 CÓMO USAR:
-<img class="ig-filter-bw hover:ig-filter-none" />  \3c !-- B/N que revela color al hover -->
-<img class="ig-filter-brand" />  \3c !-- Tinte de marca -->
+<img class="ig-filter-bw hover:ig-filter-none" />  <!-- B/N que revela color al hover -->
+<img class="ig-filter-brand" />  <!-- Tinte de marca -->
 */
 
 .ig-filter-none { filter: none; }
@@ -4937,7 +4922,7 @@ FORMAS:
 - ig-clip-chevron-*: chevrons
 
 CÓMO USAR:
-<img class="ig-clip-circle" />  \3c !-- Avatar circular -->
+<img class="ig-clip-circle" />  <!-- Avatar circular -->
 <div class="ig-clip-hexagon">Badge hexagonal</div>
 */
 
@@ -4984,12 +4969,12 @@ PARTE 1: GRADIENTES DE DESVANECIMIENTO
 ═══════════════════════════════════════════════════════════════════════════════
 
 CÓMO USAR:
-\3c !-- Lista que se desvanece al final (indica que hay más contenido) -->
+<!-- Lista que se desvanece al final (indica que hay más contenido) -->
 <div class="ig-mask-fade-bottom ig-h-64 ig-overflow-hidden">
   <ul>...muchos items...</ul>
 </div>
 
-\3c !-- Carrusel horizontal que se desvanece en los bordes -->
+<!-- Carrusel horizontal que se desvanece en los bordes -->
 <div class="ig-mask-fade-x ig-overflow-x-auto">
   <div class="ig-flex ig-gap-4">...cards...</div>
 </div>
@@ -5408,14 +5393,6 @@ UI: default (usa variables de tema)
 .ig-selection-warning::selection { background: color-mix(in srgb, var(--ig-warning) 40%, transparent); color: inherit; }
 .ig-selection-danger::selection { background: color-mix(in srgb, var(--ig-danger) 40%, transparent); color: inherit; }
 .ig-selection-info::selection { background: color-mix(in srgb, var(--ig-info) 40%, transparent); color: inherit; }
-
-/* También para ::-moz-selection (Firefox legacy, aunque ya soporta ::selection) */
-.ig-selection-brand::-moz-selection { background: color-mix(in srgb, var(--ig-brand) 40%, transparent); color: inherit; }
-.ig-selection-secondary::-moz-selection { background: color-mix(in srgb, var(--ig-secondary) 40%, transparent); color: inherit; }
-.ig-selection-success::-moz-selection { background: color-mix(in srgb, var(--ig-success) 40%, transparent); color: inherit; }
-.ig-selection-warning::-moz-selection { background: color-mix(in srgb, var(--ig-warning) 40%, transparent); color: inherit; }
-.ig-selection-danger::-moz-selection { background: color-mix(in srgb, var(--ig-danger) 40%, transparent); color: inherit; }
-.ig-selection-info::-moz-selection { background: color-mix(in srgb, var(--ig-info) 40%, transparent); color: inherit; }
 
 /* Alto o ancho según lo escrito (`field-sizing`) */
 .ig-field-sizing-content { field-sizing: content; }

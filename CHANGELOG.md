@@ -370,6 +370,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   texto pintaba una línea de más y dejaba continuas las de los lados. Además, `<Divider>{hay &&
   "o"}</Divider>` sin nada que pintar es una línea entera, y el vertical admite
   `role="presentation"` si solo es un adorno.
+- **Clases sueltas que no hacían lo que dicen.** `ig-transition-all` no duraba nada si no llevaba al
+  lado otra con la duración: ahora 150 ms, como las de su familia. `ig-space-x-*` e `ig-divide-x-*`
+  separan por el lado en el que empieza el texto, también con `dir="rtl"`.
 
 ### Eliminado
 
@@ -398,6 +401,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   burbuja lleva ahora `data-side` y `data-align`, como el menú, con la posición final. También se
   van los atributos `data-tooltip-content` y `data-toast-container`, que no hacían nada: usa
   `.ig-tooltip` y `.ig-toast-container`.
+- Las clases sueltas `ig-space-{x,y}-reverse` e `ig-divide-{x,y}-reverse`, que solo valían para una
+  medida (con el orden invertido, `ig-gap-*`), e `ig-contain-intrinsic-auto`, que ningún navegador
+  entendía.
 
 ### Interno
 

@@ -6,10 +6,10 @@ IGODED BASE — globales mínimos del DS (a11y + scrollbar + selección)
 QUÉ CONTIENE:
 - `*, *::before, *::after { box-sizing: border-box }` — necesario para que
   los componentes con padding+border calculen su tamaño correctamente.
-- Comportamientos `html`: `scrollbar-gutter`, `accent-color`, `caret-color`. Son configuración del sistema, no opinión visual sobre el
-  contenido HTML.
+- Comportamientos `html`: `scrollbar-gutter`, `accent-color`, `caret-color`. Son
+  configuración del sistema, no opinión visual sobre el contenido HTML.
 - Scrollbar tematizada (`::-webkit-scrollbar*`) — solo Chromium/WebKit.
-- `::selection` / `::-moz-selection` — color de selección coherente con tema.
+- `::selection` — color de selección coherente con tema.
 - `@media (prefers-reduced-motion: reduce)` — animation/transition a 0.01ms
   como **garantía a11y, no opcional**. Dialog `<dialog>` tiene su propio
   override en `igoded-components.css`.
@@ -65,11 +65,6 @@ html {
 
 /* Colores de selección de texto */
 ::selection {
-  background: var(--ig-selection-bg);
-  color: var(--ig-selection-text);
-}
-
-::-moz-selection {
   background: var(--ig-selection-bg);
   color: var(--ig-selection-text);
 }
