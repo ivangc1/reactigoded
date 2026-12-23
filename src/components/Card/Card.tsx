@@ -66,6 +66,15 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
  *   </button>
  * </Card>
  *
+ * @example // Un enlace en toda la card, y un botón aparte
+ * // .curso::after { content: ""; position: absolute; inset: 0; }
+ * <Card interactive>
+ *   <CardBody>
+ *     <h3><a className="curso" href="/curso">Curso de React</a></h3>
+ *     <Button className="ig-relative">Guardar</Button>
+ *   </CardBody>
+ * </Card>
+ *
  * @server-safe
  */
 export function Card({

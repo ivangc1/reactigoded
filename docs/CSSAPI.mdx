@@ -212,6 +212,20 @@ Pesan más, para que no los quites sin querer:
 > enlace o un `<button>`, y `interactive` la levanta al pasar el puntero:
 > `<Card asChild interactive><a href="/curso">…</a></Card>`.
 
+Si la card lleva un enlace y además botones, el enlace la ocupa entera con un `::after` tuyo, y los
+botones se quedan por encima con `ig-relative`:
+
+```html
+<style>.curso::after { content: ""; position: absolute; inset: 0; }</style>
+
+<article class="ig-card ig-card-interactive">
+  <div class="ig-card-body">
+    <h3><a class="curso" href="/curso">Curso de React</a></h3>
+    <button class="ig-btn ig-btn-outline-brand ig-relative">Guardar</button>
+  </div>
+</article>
+```
+
 ---
 
 ### Checkbox

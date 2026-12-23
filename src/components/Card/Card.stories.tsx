@@ -151,6 +151,30 @@ export const Interactiva: Story = {
   ),
 };
 
+export const EnlaceYBoton: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Un enlace dentro de un botón, o un botón dentro de un enlace, no funciona. Si la card lleva las dos cosas, el enlace la ocupa entera con un `::after` (`content: \"\"; position: absolute; inset: 0`) y el botón se queda por encima con `ig-relative`.",
+      },
+    },
+  },
+  render: () => (
+    <Card interactive className="ig-story-card-md">
+      <CardBody>
+        <h3>
+          <a href="#curso" className="ig-story-card-link">Curso de React</a>
+        </h3>
+        <p>Doce lecciones, unas tres horas.</p>
+        <Button size="sm" appearance="outline" className="ig-relative">
+          Guardar
+        </Button>
+      </CardBody>
+    </Card>
+  ),
+};
+
 /** Con `asChild` la card es tu elemento: aquí, un `<article>`. */
 export const ComoArticulo: Story = {
   render: () => (
@@ -168,7 +192,7 @@ export const FocusVisibleInteractive: Story = {
     docs: {
       description: {
         story:
-          "Captura el contraste focus-visible sobre fondos de variant brand activa. Story con `play()` que dispara foco programático para que axe evalúe el ring de focus contra el fondo. Cierra capa 2.2 del debt doc — `focus-visible` sobre Card brand activa era zona ciega de los gates pre-RC1.",
+          "El anillo de foco sobre una card con fondo de color.",
       },
     },
     chromatic: {

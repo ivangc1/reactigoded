@@ -296,6 +296,10 @@ versionado [SemVer](https://semver.org/lang/es/).
   asChild interactive><button type="button" onClick={abrir}>…</button></Card>`. Con `role="button"`
   y `onClick` en el `<div>` ya no entra en el tabulador ni responde a Enter y Espacio.
 - **`Card` ya no añade JavaScript a la página** en un Server Component.
+- **`Card` lleva `position: relative`**, para que un enlace de dentro la ocupe entera y siga
+  habiendo sitio para otros botones: hay un ejemplo en sus stories. Si dentro de una card tienes
+  algo con `position: absolute` que se colocaba respecto a un elemento de fuera, ahora se coloca
+  respecto a la card.
 
 ### Corregido
 
