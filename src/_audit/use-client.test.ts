@@ -12,7 +12,7 @@ const src = resolve(dirname(fileURLToPath(import.meta.url)), "..");
  * `test:server-safe-markers` los revise. Un módulo sin ninguna de las dos cosas
  * es uno que nadie ha mirado.
  */
-const modulos = ["components", "hooks"].flatMap((carpeta) =>
+const modulos = ["components", "hooks", "utils"].flatMap((carpeta) =>
   readdirSync(resolve(src, carpeta), { recursive: true, encoding: "utf8" })
     .map((fichero) => `${carpeta}/${fichero.replaceAll("\\", "/")}`)
     .filter((f) => /\.tsx?$/.test(f) && !/\.(test|stories)\.|\/index\.ts$/.test(f)),
@@ -28,5 +28,7 @@ describe("módulos publicados", () => {
     const deCliente = /^(?:\s|\/\/.*|\/\*[\s\S]*?\*\/)*["']use client["']/.test(codigo);
     const deServidor = /^\s*(?:\/\*)?\*\s*@server-safe\b/m.test(codigo);
     expect(deCliente).not.toBe(deServidor);
+    // `renderToString` admite los hooks, así que las pruebas de servidor no lo notan. Un Server Component, no.
+    if (deServidor) expect(codigo.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "")).not.toMatch(/\buse[A-Z]\w*\(/);
   });
 });
