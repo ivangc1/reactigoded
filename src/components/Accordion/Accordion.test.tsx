@@ -131,7 +131,7 @@ describe("Accordion", () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     function Wrapper() {
-      const [v, setV] = useState<string | null>("a");
+      const [v, setV] = useState<"a" | "b" | null>("a");
       return (
         <Accordion
           value={v}
@@ -155,6 +155,27 @@ describe("Accordion", () => {
     await user.click(screen.getByRole("button", { name: "B" }));
     expect(onChange).toHaveBeenCalledWith("b");
     expect(screen.getByText("PB")).toBeInTheDocument();
+  });
+
+  it("onValueChange recibe el tipo de value; con defaultValue, un string: no dice cuáles son los demás", () => {
+    const abiertas: ("a" | "b")[] = [];
+    render(
+      <>
+        <Accordion
+          type="multiple"
+          value={abiertas}
+          onValueChange={(value) => {
+            expectTypeOf(value).toEqualTypeOf(abiertas);
+          }}
+        />
+        <Accordion
+          defaultValue="a"
+          onValueChange={(value) => {
+            expectTypeOf(value).toEqualTypeOf<string | null>();
+          }}
+        />
+      </>,
+    );
   });
 
   it("no admite las props que pone siempre el componente", () => {

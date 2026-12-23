@@ -183,7 +183,7 @@ describe("Tabs", () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     function Wrapper() {
-      const [v, setV] = useState("a");
+      const [v, setV] = useState<"a" | "b">("a");
       return (
         <Tabs
           value={v}
@@ -205,6 +205,17 @@ describe("Tabs", () => {
     await user.click(screen.getByRole("tab", { name: "B" }));
     expect(onChange).toHaveBeenCalledWith("b");
     expect(screen.getByText("PB")).toBeInTheDocument();
+  });
+
+  it("con defaultValue, onValueChange recibe un string: ese valor no dice cuáles son los demás", () => {
+    render(
+      <Tabs
+        defaultValue="a"
+        onValueChange={(value) => {
+          expectTypeOf(value).toEqualTypeOf<string>();
+        }}
+      />,
+    );
   });
 
   it("no admite las props que pone siempre el componente", () => {

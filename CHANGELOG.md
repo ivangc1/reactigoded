@@ -49,6 +49,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   tu router.
 - **`Tabs` avisa en desarrollo si dos pestañas tienen el mismo `value`**. El aviso de un `value` sin
   pestaña ya no sale al añadirla y elegirla a la vez.
+- **`Tabs` y `Accordion` admiten un `value` de tu propio tipo:** con `useState<"perfil" | "pagos">`,
+  `onValueChange={setTab}` compila sin un `as`. Con `defaultValue`, `<Tabs<Seccion>
+  defaultValue="perfil">`.
 
 ### Cambiado
 

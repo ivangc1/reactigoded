@@ -27,17 +27,20 @@ export type TabsAppearance = "underline" | "pills";
 
 export type TabsOrientation = "horizontal" | "vertical";
 
-export interface TabsProps
+export interface TabsProps<T extends string = string>
   extends Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange"> {
-  /** El `value` de la pestaña elegida, si la llevas tú. */
-  value?: string | undefined;
+  /**
+   * El `value` de la pestaña elegida, si la llevas tú. Puede ser de un tipo tuyo
+   * (`"perfil" | "pagos"`), y `onValueChange` lo recibe.
+   */
+  value?: T | undefined;
   /**
    * El de la elegida al empezar, si la lleva el componente. Si esa pestaña llega
    * más tarde se elige entonces, salvo que ya se haya usado otra.
    */
-  defaultValue?: string | undefined;
+  defaultValue?: NoInfer<T> | undefined;
   /** Se llama con el `value` de la que se elige. */
-  onValueChange?: ((value: string) => void) | undefined;
+  onValueChange?: ((value: T) => void) | undefined;
   /**
    * Color de la pestaña elegida. Sin él, el de `secondary`; en píldoras, solo en
    * el texto: el relleno es neutro.
@@ -91,7 +94,7 @@ function nearestTo(node: HTMLButtonElement) {
  *   <TabsContent value="seguridad" keepMounted>Contraseña y 2FA</TabsContent>
  * </Tabs>
  */
-export function Tabs({
+export function Tabs<T extends string = string>({
   value,
   defaultValue,
   onValueChange,
@@ -103,7 +106,7 @@ export function Tabs({
   onFocus,
   ref,
   ...rest
-}: TabsProps) {
+}: TabsProps<T>) {
   const baseId = useId();
   const {
     value: selected,
@@ -114,7 +117,8 @@ export function Tabs({
     prop: "value",
     value,
     defaultValue: defaultValue ?? "",
-    onChange: onValueChange,
+    // De un `TabsTrigger` solo se sabe que es un `string`.
+    onChange: onValueChange as ((value: string) => void) | undefined,
   });
 
   // Por orden de llegada. `mounted` está al día en los efectos; `tabs` es lo que

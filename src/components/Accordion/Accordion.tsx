@@ -11,15 +11,15 @@ import { cn } from "@/utils/cn";
 import { useControllableState } from "@/hooks/useControllableState";
 import { AccordionContext } from "./AccordionContext";
 
-type SingleProps = {
+type SingleProps<T extends string = string> = {
   /** Modo: solo un item abierto a la vez. */
   type?: "single" | undefined;
-  /** Item abierto (modo controlado). */
-  value?: string | null | undefined;
+  /** Item abierto (modo controlado). Puede ser de un tipo tuyo: `"envio" | "pago"`. */
+  value?: T | null | undefined;
   /** Item inicial abierto (modo no controlado). */
-  defaultValue?: string | null | undefined;
+  defaultValue?: NoInfer<T> | null | undefined;
   /** Callback al cambiar el item abierto. */
-  onValueChange?: ((value: string | null) => void) | undefined;
+  onValueChange?: ((value: T | null) => void) | undefined;
   /**
    * Volver a pulsar el item abierto lo cierra (por defecto). Con `false` solo
    * se cierra al abrir otro, y su botón lleva `aria-disabled="true"`.
@@ -27,15 +27,15 @@ type SingleProps = {
   collapsible?: boolean | undefined;
 };
 
-type MultipleProps = {
+type MultipleProps<T extends string = string> = {
   /** Modo: cualquier número de items abiertos. */
   type: "multiple";
   /** Items abiertos (modo controlado). */
-  value?: string[] | undefined;
+  value?: T[] | undefined;
   /** Items iniciales abiertos (modo no controlado). */
-  defaultValue?: string[] | undefined;
+  defaultValue?: NoInfer<T>[] | undefined;
   /** Callback al cambiar la lista de items abiertos. */
-  onValueChange?: ((value: string[]) => void) | undefined;
+  onValueChange?: ((value: T[]) => void) | undefined;
   collapsible?: never;
 };
 
@@ -49,7 +49,8 @@ type BaseProps = Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange
   ref?: Ref<HTMLDivElement> | undefined;
 };
 
-export type AccordionProps = (SingleProps | MultipleProps) & BaseProps;
+export type AccordionProps<T extends string = string> = (SingleProps<T> | MultipleProps<T>) &
+  BaseProps;
 
 /**
  * Accordion — secciones colapsables.
@@ -71,13 +72,19 @@ export type AccordionProps = (SingleProps | MultipleProps) & BaseProps;
  *   </AccordionItem>
  * </Accordion>
  */
-export function Accordion(props: AccordionProps) {
+export function Accordion<T extends string = string, TMultiple extends string = T>(
+  // Un tipo por modo: con uno solo, TypeScript 5 toma la lista de `"multiple"`
+  // por el `value` de `"single"`.
+  props: (SingleProps<T> | MultipleProps<TMultiple>) & BaseProps,
+) {
   const baseId = useId();
-  if (props.type === "multiple") {
-    const { type: _t, ...rest } = props;
+  // De un `AccordionItem` solo se sabe que su `value` es un `string`.
+  const plain = props as AccordionProps;
+  if (plain.type === "multiple") {
+    const { type: _t, ...rest } = plain;
     return <AccordionMultiple {...rest} baseId={baseId} />;
   }
-  const { type: _t, ...rest } = props;
+  const { type: _t, ...rest } = plain;
   return <AccordionSingle {...rest} baseId={baseId} />;
 }
 
