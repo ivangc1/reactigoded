@@ -63,7 +63,9 @@ const loQuePinta = (control: Element): Element =>
  */
 function defectos({ sombraPropia = false } = {}): string[] {
   const pintado = loQuePinta(document.activeElement!);
-  const { boxShadow, outline, outlineStyle, outlineWidth, outlineOffset, outlineColor } = getComputedStyle(pintado);
+  const { boxShadow: sombras, outline, outlineStyle, outlineWidth, outlineOffset, outlineColor } = getComputedStyle(pintado);
+  // `ig-focus-ring` deja sitio para una sombra y un halo: sin ellos, no pintan nada.
+  const boxShadow = sombras.replaceAll(/, rgba\(0, 0, 0, 0\) 0px 0px 0px 0px/g, "");
   if (outlineStyle === "auto") return ["es el contorno del navegador"];
   // Un color opaco se lee como `rgb(…)`; uno translúcido, como `rgba(…)` o `color(… / α)`.
   const contorno = outlineStyle !== "none" && outlineColor.startsWith("rgb(");
