@@ -86,6 +86,10 @@ antes faltaban, y `hover.css` ya no lleva dentro las de `peer-hover:`. Los demá
 | `utilities.css` | 19,3 KB | 24 KB |
 | `state/hover.css`, como cualquier otro estado | 19,5 KB | 25 KB |
 | los 41 estados | 814 KB | 900 KB |
+| `reset.css` | 1,2 KB | 1,6 KB |
+
+`reset.css` sube de 1,2 a 1,6 KB: ha ido creciendo con arreglos (alto contraste, impresión, `<fieldset>`)
+y se había quedado sin margen.
 
 ## Budget creep policy
 
