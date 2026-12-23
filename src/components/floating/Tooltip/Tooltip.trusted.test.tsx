@@ -9,9 +9,9 @@
  * aunque el puntero no pueda.
  */
 import type { ReactNode } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/Dialog";
 import { arbolDe } from "@/test/accesibilidad";
 import { contrasteDelTexto } from "@/test/colores";
@@ -123,6 +123,24 @@ describe("Tooltip: contenido al pasar el puntero o al recibir el foco", () => {
     expect(globo).not.toHaveAttribute("tabindex");
     await userEvent.tab();
     expect(boton("Otro")).toHaveFocus();
+  });
+});
+
+describe("en un móvil", () => {
+  beforeEach(() => page.viewport(320, 480));
+  afterEach(() => page.viewport(1280, 800));
+
+  it.each([
+    ["una frase", "Se borra para siempre, con todos sus comentarios y sin pasar por la papelera"],
+    ["una palabra larga", "https://ejemplo.es/proyectos/boreal/informes/trimestrales/2026/tercero"],
+  ])("%s cabe entera, en varias líneas", async (_, content) => {
+    render(<Ejemplo content={content} />);
+    await userEvent.tab();
+    const globo = await burbujaColocada();
+    const { left, right } = globo.getBoundingClientRect();
+    expect(left).toBeGreaterThanOrEqual(0);
+    expect(right).toBeLessThanOrEqual(document.documentElement.clientWidth);
+    expect(globo.scrollWidth).toBeLessThanOrEqual(globo.clientWidth);
   });
 });
 

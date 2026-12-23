@@ -2380,7 +2380,10 @@ ha quedado, que no siempre es donde se pidió.
   color: var(--ig-tooltip-text);
   font-size: var(--ig-text-xs);
   font-weight: var(--ig-fw-medium);
-  white-space: nowrap;
+  /* En varias líneas si no cabe en una; en un móvil, a lo ancho. */
+  width: max-content;
+  max-width: min(20rem, calc(100% - 1rem));
+  overflow-wrap: anywhere;
   border-radius: var(--ig-tooltip-radius);
   z-index: var(--ig-z-tooltip);
   /* Suavizado de aparición. Floating UI no inyecta animation; el

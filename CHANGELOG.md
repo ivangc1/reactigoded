@@ -809,6 +809,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   envuelve. Ahora el lector de pantalla oye lo mismo que se ve.
 - **La ayuda de un `Tooltip` cerrado ya no se lee suelta detrás de su botón, ni se copia con él.**
   En el HTML va en un `<span hidden>`; antes, con la clase `ig-sr-only`.
+- **Un `Tooltip` largo se lee entero, también en un móvil**: va en varias líneas, de hasta 20rem.
+  Uno corto no cambia.
 
 ### Eliminado
 
