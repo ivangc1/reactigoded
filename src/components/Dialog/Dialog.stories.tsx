@@ -14,6 +14,7 @@ import { Textarea } from "@/components/Textarea";
 const meta = {
   title: "Componentes/Dialog",
   component: Dialog,
+  subcomponents: { DialogTrigger, DialogContent, DialogHeader, DialogBody, DialogFooter, DialogClose },
   parameters: {
     docs: {
       description: {

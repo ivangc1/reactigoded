@@ -13,6 +13,7 @@ import { InputAddon } from "./InputAddon";
 const meta = {
   title: "Componentes/Input/Compound",
   component: Input,
+  subcomponents: { Label, HelperText, ErrorText, InputGroup, InputAddon },
   parameters: {
     docs: {
       description: {

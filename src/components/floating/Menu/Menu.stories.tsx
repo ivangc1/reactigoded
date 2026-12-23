@@ -14,6 +14,7 @@ import {
 const meta = {
   title: "Componentes/Menu",
   component: Menu,
+  subcomponents: { MenuTrigger, MenuContent, MenuItem, MenuGroup, MenuLabel, MenuSeparator },
   parameters: {
     docs: {
       description: {
@@ -25,7 +26,7 @@ const meta = {
   argTypes: {
     placement: {
       control: "select",
-      options: ["bottom-start", "bottom", "bottom-end", "top-start", "top", "top-end"],
+      options: ["bottom", "top", "right", "left"].flatMap((lado) => [`${lado}-start`, lado, `${lado}-end`]),
     },
     closeOnSelect: { control: "boolean" },
   },

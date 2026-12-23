@@ -11,6 +11,7 @@ import {
 const meta = {
   title: "Componentes/Accordion",
   component: Accordion,
+  subcomponents: { AccordionItem, AccordionTrigger, AccordionContent },
   parameters: {
     docs: {
       description: {

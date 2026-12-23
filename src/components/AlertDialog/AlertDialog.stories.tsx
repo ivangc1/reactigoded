@@ -14,6 +14,14 @@ import { Button } from "@/components/Button";
 const meta = {
   title: "Componentes/AlertDialog",
   component: AlertDialog,
+  subcomponents: {
+    AlertDialogTrigger,
+    AlertDialogContent,
+    AlertDialogHeader,
+    AlertDialogBody,
+    AlertDialogFooter,
+    AlertDialogClose,
+  },
   parameters: {
     docs: {
       description: {

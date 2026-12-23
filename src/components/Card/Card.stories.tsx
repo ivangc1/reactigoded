@@ -33,6 +33,7 @@ const demoImage =
 const meta = {
   title: "Componentes/Card",
   component: Card,
+  subcomponents: { CardHeader, CardBody, CardFooter, CardImage, CardDivider },
   parameters: {
     docs: {
       description: {

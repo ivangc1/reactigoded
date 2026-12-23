@@ -10,6 +10,7 @@ import { Button } from "@/components/Button";
 const meta = {
   title: "Componentes/Toast",
   component: Toast,
+  subcomponents: { ToastProvider },
   parameters: {
     docs: {
       description: {

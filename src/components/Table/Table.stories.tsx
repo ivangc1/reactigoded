@@ -17,11 +17,20 @@ import { Checkbox } from "@/components/Checkbox";
 const meta = {
   title: "Componentes/Table",
   component: Table,
+  subcomponents: {
+    TableCaption,
+    TableHead,
+    TableBody,
+    TableFoot,
+    TableRow,
+    TableHeaderCell,
+    TableCell,
+  },
   parameters: {
     docs: {
       description: {
         component:
-          "`<table class=\"ig-table\">` con `striped`, `hover` y `bordered`, que se suman, `size` (`sm` o `md`) y `layout` (`auto` o `fixed`). Con `scrollable`, si no cabe se desplaza a lo ancho dentro de su caja, que se llama como la tabla. Subcomponentes pass-through `TableHead`/`TableBody`/`TableFoot`/`TableRow`/`TableHeaderCell`/`TableCell`/`TableCaption`.",
+          "`<table class=\"ig-table\">` con `striped`, `hover` y `bordered`, que se suman, `size` (`sm` o `md`) y `layout` (`auto` o `fixed`). Con `scrollable`, si no cabe se desplaza a lo ancho dentro de su caja, que se llama como la tabla. Por dentro lleva `TableCaption`, `TableHead`, `TableBody`, `TableFoot`, `TableRow`, `TableHeaderCell` y `TableCell`, o las etiquetas de HTML a secas.",
       },
     },
   },

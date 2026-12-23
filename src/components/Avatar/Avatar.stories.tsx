@@ -25,6 +25,7 @@ const demoAvatar =
 const meta = {
   title: "Componentes/Avatar",
   component: Avatar,
+  subcomponents: { AvatarGroup },
   parameters: {
     docs: {
       description: {

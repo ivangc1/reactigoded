@@ -96,6 +96,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Una página de ejemplo con `Navbar` y `Sidebar`**, en igoded.es («Cookbook»): cómo conviven, y
   cómo empieza plegada la barra en una pantalla pequeña.
 - **El tipo `NavbarPosition`.**
+- En igoded.es, la página de cada componente enseña también las props de sus partes: en `Dialog`,
+  las de `DialogContent` y `DialogClose`; en `Tabs`, las de `TabsTrigger`… Solo pasaba en `Stepper`.
 
 ### Cambiado
 

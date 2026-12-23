@@ -29,6 +29,7 @@ const css = hojas
 const congelados = JSON.parse(lee("src/_audit/public-api-names.json")) as {
   classes: string[];
   componentCustomProperties: string[];
+  exports: Record<".", { values: string[] }>;
 };
 /** Con las animaciones, que también empiezan por `ig-`. */
 const clases = new Set(
@@ -121,6 +122,19 @@ it("el README enlaza la página de cada componente, con su nombre", () => {
   const falta = componentes.filter((nombre) => !readme.includes(`[${nombre}](${direccion(`Componentes/${nombre}`)})`));
   expect(falta).toEqual([]);
   expect(componentes.length).toBeGreaterThan(30);
+});
+
+it("la página de cada componente enseña sus props y las de sus partes", () => {
+  const metas = enSrc
+    .filter((f) => f.endsWith(".stories.tsx"))
+    .map((f) => /^const meta = \{[\s\S]*?^\}/m.exec(lee(f))?.[0] ?? "")
+    .join("\n");
+  const enseñados = [...metas.matchAll(/^ {2}(?:component: (\w+)|subcomponents: \{([^}]*)\})/gm)].flatMap(([, uno, partes]) =>
+    uno === undefined ? (partes ?? "").split(",").map((p) => p.trim()) : [uno],
+  );
+  const componentes = congelados.exports["."].values.filter((nombre) => /^[A-Z]/.test(nombre));
+  expect(componentes.length).toBeGreaterThan(80);
+  expect(componentes.filter((nombre) => !enseñados.includes(nombre))).toEqual([]);
 });
 
 it("Spacing.mdx enseña todos los pasos, y ninguno más", () => {

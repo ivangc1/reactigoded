@@ -6,6 +6,7 @@ import { Timeline, TimelineItem } from "./index";
 const meta = {
   title: "Componentes/Timeline",
   component: Timeline,
+  subcomponents: { TimelineItem },
   parameters: {
     docs: {
       description: {

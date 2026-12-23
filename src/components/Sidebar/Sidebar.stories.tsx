@@ -16,6 +16,15 @@ import { Button } from "@/components/Button";
 const meta = {
   title: "Componentes/Sidebar",
   component: Sidebar,
+  subcomponents: {
+    SidebarHeader,
+    SidebarNav,
+    SidebarLabel,
+    SidebarItem,
+    SidebarDivider,
+    SidebarFooter,
+    SidebarToggle,
+  },
   parameters: {
     layout: "fullscreen",
     docs: {

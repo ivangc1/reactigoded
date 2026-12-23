@@ -14,6 +14,7 @@ import { Button } from "@/components/Button";
 const meta = {
   title: "Componentes/Navbar",
   component: Navbar,
+  subcomponents: { NavbarLogo, NavbarMenuButton, NavbarNav, NavbarLink, NavbarActions },
   parameters: {
     layout: "fullscreen",
     docs: {

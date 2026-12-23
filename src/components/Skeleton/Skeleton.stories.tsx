@@ -5,6 +5,7 @@ import { Skeleton, SkeletonContainer } from "./Skeleton";
 const meta = {
   title: "Componentes/Skeleton",
   component: Skeleton,
+  subcomponents: { SkeletonContainer },
   parameters: {
     docs: {
       description: {

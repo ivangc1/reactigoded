@@ -7,6 +7,7 @@ import { BreadcrumbItem } from "./BreadcrumbItem";
 const meta = {
   title: "Componentes/Breadcrumb",
   component: Breadcrumb,
+  subcomponents: { BreadcrumbItem },
   parameters: {
     docs: {
       description: {
