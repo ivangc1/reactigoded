@@ -89,6 +89,7 @@ las secciones que siguen.
 | `ig-menu-item-active` | `ig-menu-item-checked` |
 | `ig-menu-separator` | `ig-menu-divider` |
 | `ig-navbar-menu-btn` | `ig-navbar-menu-button` |
+| `ig-outline-1` | `ig-outline` |
 | `ig-pagination-active` | `ig-pagination-item-active` |
 | `ig-pi-4`, `ig-pblock-4`, `ig-mi-4`, `ig-mblock-4`… | `ig-px-4`, `ig-py-4`, `ig-mx-4`, `ig-my-4`… |
 | `ig-sidebar-section` | `ig-sidebar-label` |
@@ -980,6 +981,12 @@ las secciones que siguen.
 - **Autoprefixer usa tus navegadores también con las hojas de `reactigoded`.** El paquete llevaba su
   propia lista (`browserslist`), y para esas hojas ganaba a la tuya: si la necesitas para
   navegadores más antiguos, se quedaban sin prefijos.
+- **Otras cinco familias de clases sueltas que no hacían lo que dicen.** `ig-outline-2` no pintaba
+  nada, tampoco con `ig-outline-brand`, e `ig-outline` salía de 3 px: ahora basta con el grosor, e
+  `ig-outline` es 1 px. `ig-selection-brand` no llegaba al texto de dentro, e `ig-marker-brand` solo
+  valía en cada `<li>`: ahora se ponen en el contenedor (o en el `<body>`, o en la lista) y, si hay
+  dos, manda la más cercana. `ig-print-only` ponía `display: block`, que descolocaba una fila de
+  tabla o un `ig-flex`: ahora solo se esconde en pantalla. `ig-mask-squircle` era un círculo.
 
 ### Eliminado
 

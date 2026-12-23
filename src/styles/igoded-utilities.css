@@ -92,6 +92,7 @@ tokens. Con `inherits: false`, lo que lleva un elemento no les llega a los de de
 @property --ig-column-rule-width { syntax: "*"; inherits: false; }
 @property --ig-column-rule-style { syntax: "*"; inherits: false; }
 @property --ig-column-rule-color { syntax: "*"; inherits: false; }
+@property --ig-outline-style { syntax: "*"; inherits: false; }
 @property --ig-border-style { syntax: "*"; inherits: false; }
 @property --ig-divide-style { syntax: "*"; inherits: false; }
 @property --ig-divide-color { syntax: "*"; inherits: false; }
@@ -2640,24 +2641,33 @@ para que cada línea tenga su propio padding/border-radius.
 .ig-list-outside { list-style-position: outside; }
 
 /*
-Marker (personalizar bullets/números)
-El pseudo-elemento ::marker permite estilizar los bullets o números de listas.
-Funciona en <li>, <summary>, y elementos con display: list-item.
+Marker: la viñeta o el número de una lista, y la flecha de un `<summary>`.
+En la lista entera, o en un solo `<li>`.
 
 COLORES: brand, secondary, success, warning, danger, info, muted
 TAMAÑOS: sm, lg
 */
-.ig-marker-brand::marker { color: var(--ig-brand); }
-.ig-marker-secondary::marker { color: var(--ig-secondary); }
-.ig-marker-success::marker { color: var(--ig-success); }
-.ig-marker-warning::marker { color: var(--ig-warning); }
-.ig-marker-danger::marker { color: var(--ig-danger); }
-.ig-marker-info::marker { color: var(--ig-info); }
-.ig-marker-muted::marker { color: var(--ig-text-muted); }
-
-/* Marker con tamaño diferente */
-.ig-marker-sm::marker { font-size: 0.75em; }
-.ig-marker-lg::marker { font-size: 1.25em; }
+.ig-marker-brand { --ig-marker-color: var(--ig-brand); }
+.ig-marker-secondary { --ig-marker-color: var(--ig-secondary); }
+.ig-marker-success { --ig-marker-color: var(--ig-success); }
+.ig-marker-warning { --ig-marker-color: var(--ig-warning); }
+.ig-marker-danger { --ig-marker-color: var(--ig-danger); }
+.ig-marker-info { --ig-marker-color: var(--ig-info); }
+.ig-marker-muted { --ig-marker-color: var(--ig-text-muted); }
+.ig-marker-sm { --ig-marker-size: 0.75em; }
+.ig-marker-lg { --ig-marker-size: 1.25em; }
+.ig-marker-brand::marker, .ig-marker-brand *::marker,
+.ig-marker-secondary::marker, .ig-marker-secondary *::marker,
+.ig-marker-success::marker, .ig-marker-success *::marker,
+.ig-marker-warning::marker, .ig-marker-warning *::marker,
+.ig-marker-danger::marker, .ig-marker-danger *::marker,
+.ig-marker-info::marker, .ig-marker-info *::marker,
+.ig-marker-muted::marker, .ig-marker-muted *::marker,
+.ig-marker-sm::marker, .ig-marker-sm *::marker,
+.ig-marker-lg::marker, .ig-marker-lg *::marker {
+  color: var(--ig-marker-color);
+  font-size: var(--ig-marker-size);
+}
 
 /*
 Tab size (tamaño de tabulaciones)
@@ -6278,8 +6288,8 @@ CÓMO USAR:
 
 /* Squircle - cuadrado con esquinas muy suaves (estilo iOS) */
 .ig-mask-squircle {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50,0 C78,0 100,22 100,50 C100,78 78,100 50,100 C22,100 0,78 0,50 C0,22 22,0 50,0 Z' fill='black'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50,0 C78,0 100,22 100,50 C100,78 78,100 50,100 C22,100 0,78 0,50 C0,22 22,0 50,0 Z' fill='black'/%3E%3C/svg%3E");
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50,0 C10,0 0,10 0,50 C0,90 10,100 50,100 C90,100 100,90 100,50 C100,10 90,0 50,0 Z' fill='black'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50,0 C10,0 0,10 0,50 C0,90 10,100 50,100 C90,100 100,90 100,50 C100,10 90,0 50,0 Z' fill='black'/%3E%3C/svg%3E");
   -webkit-mask-size: contain;
   mask-size: contain;
   -webkit-mask-repeat: no-repeat;
@@ -6468,8 +6478,8 @@ FOCO:
 
 OUTLINE:
 - ig-outline-none: quita el outline (cuidado: añade un reemplazo visual)
-- ig-outline: outline normal
-- ig-outline-dashed: outline discontinuo
+- ig-outline, ig-outline-2, ig-outline-4, ig-outline-8: de 1 a 8 px. Con el grosor ya se ve
+- ig-outline-brand, ig-outline-dashed: su color y su trazo
 - ig-outline-offset-2, ig--outline-offset-2: separado hacia fuera, o hacia dentro
 
 ANILLO:
@@ -6484,17 +6494,20 @@ CÓMO USAR:
 
 /* Outline */
 .ig-outline-none { outline: 2px solid transparent; outline-offset: 2px; }
-.ig-outline { outline-style: solid; }
-.ig-outline-dashed { outline-style: dashed; }
-.ig-outline-dotted { outline-style: dotted; }
-.ig-outline-double { outline-style: double; }
 
-/* Outline width */
+/* Outline width: con cualquiera ya se ve */
+.ig-outline { outline-width: 1px; outline-style: var(--ig-outline-style, solid); }
+.ig-outline-2 { outline-width: 2px; outline-style: var(--ig-outline-style, solid); }
+.ig-outline-4 { outline-width: 4px; outline-style: var(--ig-outline-style, solid); }
+.ig-outline-8 { outline-width: 8px; outline-style: var(--ig-outline-style, solid); }
+
+/* Sin outline: detrás, porque decide menos que las de arriba */
 .ig-outline-0 { outline-width: 0; }
-.ig-outline-1 { outline-width: 1px; }
-.ig-outline-2 { outline-width: 2px; }
-.ig-outline-4 { outline-width: 4px; }
-.ig-outline-8 { outline-width: 8px; }
+
+/* Outline style */
+.ig-outline-dashed { --ig-outline-style: dashed; outline-style: var(--ig-outline-style); }
+.ig-outline-dotted { --ig-outline-style: dotted; outline-style: var(--ig-outline-style); }
+.ig-outline-double { --ig-outline-style: double; outline-style: var(--ig-outline-style); }
 
 /* Outline offset (separación entre el elemento y el outline) */
 .ig-outline-offset-0 { outline-offset: 0; }
@@ -6583,19 +6596,19 @@ UI: muted, subtle
 
 /*
 Selection color utilities
-Cambia el color de selección de texto (cuando el usuario selecciona con el cursor).
-Puedes aplicarlo a elementos específicos o al body para todo el sitio.
+Cambia el color de selección de texto (cuando el usuario selecciona con el cursor), en ese elemento y en lo que
+lleva dentro. En el `<body>`, en todo el sitio.
 
 COLORES: brand, secondary, success, warning, danger, info
 UI: default (usa variables de tema)
 */
-.ig-selection-default::selection { background: var(--ig-selection-bg); color: var(--ig-selection-text); }
-.ig-selection-brand::selection { background: color-mix(in srgb, var(--ig-brand) 40%, transparent); color: inherit; }
-.ig-selection-secondary::selection { background: color-mix(in srgb, var(--ig-secondary) 40%, transparent); color: inherit; }
-.ig-selection-success::selection { background: color-mix(in srgb, var(--ig-success) 40%, transparent); color: inherit; }
-.ig-selection-warning::selection { background: color-mix(in srgb, var(--ig-warning) 40%, transparent); color: inherit; }
-.ig-selection-danger::selection { background: color-mix(in srgb, var(--ig-danger) 40%, transparent); color: inherit; }
-.ig-selection-info::selection { background: color-mix(in srgb, var(--ig-info) 40%, transparent); color: inherit; }
+.ig-selection-default { --ig-selection-bg: color-mix(in srgb, var(--ig-secondary) 30%, transparent); --ig-selection-text: var(--ig-text-heading); }
+.ig-selection-brand { --ig-selection-bg: color-mix(in srgb, var(--ig-brand) 40%, transparent); --ig-selection-text: currentcolor; }
+.ig-selection-secondary { --ig-selection-bg: color-mix(in srgb, var(--ig-secondary) 40%, transparent); --ig-selection-text: currentcolor; }
+.ig-selection-success { --ig-selection-bg: color-mix(in srgb, var(--ig-success) 40%, transparent); --ig-selection-text: currentcolor; }
+.ig-selection-warning { --ig-selection-bg: color-mix(in srgb, var(--ig-warning) 40%, transparent); --ig-selection-text: currentcolor; }
+.ig-selection-danger { --ig-selection-bg: color-mix(in srgb, var(--ig-danger) 40%, transparent); --ig-selection-text: currentcolor; }
+.ig-selection-info { --ig-selection-bg: color-mix(in srgb, var(--ig-info) 40%, transparent); --ig-selection-text: currentcolor; }
 
 /* Alto o ancho según lo escrito (`field-sizing`) */
 .ig-field-sizing-content { field-sizing: content; }
@@ -6696,11 +6709,12 @@ Controla cómo responde el elemento al modo de alto contraste de Windows.
 .ig-forced-color-adjust-auto { forced-color-adjust: auto; }
 .ig-forced-color-adjust-none { forced-color-adjust: none; }
 
-.ig-print-only { display: none; }
+@media not print {
+  .ig-print-only { display: none !important; }
+}
 
 @media print {
   .ig-print-hidden { display: none !important; }
-  .ig-print-only { display: block !important; }
 
   .ig-break-before-page { break-before: page; }
   .ig-break-before-avoid-page { break-before: avoid-page; }

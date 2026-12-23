@@ -252,13 +252,15 @@ describe("las clases sueltas que se suman", () => {
         ponen.set(prop, new Set([...(ponen.get(prop) ?? []), ...regla.selectors]));
       });
     });
-    expect(new Set(ponen.keys())).toEqual(sinHerencia);
+    // La selección y las viñetas son para todo lo que hay dentro: estas sí se heredan.
+    const llegan = ["--ig-selection-bg", "--ig-selection-text", "--ig-marker-color", "--ig-marker-size"];
+    expect(new Set(ponen.keys())).toEqual(new Set([...sinHerencia, ...llegan]));
     // Si alguna se llamara como un token, el token dejaría de heredarse.
     expect([...sinHerencia].filter((variable) => tokensCss.includes(`${variable}:`))).toEqual([]);
     // Estas las lee la clase que va a su lado: `ig-bg-gradient-to-r`, `ig-snap-x`, `ig-border`, `ig-divide-y`.
     const deOtra = /^--ig-(gradient-(from|via|to)|snap-strictness|border-style|divide-(style|color))$/;
     const mudas = [...ponen]
-      .filter(([variable]) => !deOtra.test(variable))
+      .filter(([variable]) => !llegan.includes(variable) && !deOtra.test(variable))
       .flatMap(([variable, clases]) => [...clases].filter((clase) => !leen.get(clase)?.includes(`var(${variable}`)));
     expect(mudas).toEqual([]);
   });

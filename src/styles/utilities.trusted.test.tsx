@@ -14,6 +14,8 @@ import { Input } from "@/components/Input";
 import { Table, TableBody, TableCell, TableRow } from "@/components/Table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/Tabs";
 import utilidades from "@/styles/igoded-utilities.css?inline";
+import { delSistema } from "@/test/colores";
+import { fotografiar } from "@/test/foto";
 
 const estilo = (el: Element) => getComputedStyle(el);
 
@@ -168,17 +170,83 @@ describe("`ig-focus-ring`", () => {
   });
 });
 
+it.each([
+  ["ig-outline", "1px solid"],
+  ["ig-outline-2 ig-outline-brand", "2px solid"],
+  ["ig-outline-dashed ig-outline-4", "4px dashed"],
+  ["ig-outline-2 ig-outline-0", "0px solid"],
+  ["ig-outline-brand", "0px none"],
+])("`%s` pinta un contorno de %s", (clases, esperado) => {
+  render(<p className={clases}>Texto</p>);
+  const { outlineWidth, outlineStyle } = estilo(screen.getByText("Texto"));
+  expect(`${outlineStyle === "none" ? "0px" : outlineWidth} ${outlineStyle}`).toBe(esperado);
+});
+
+describe("lo que se pinta desde fuera llega a lo de dentro, y manda lo más cercano", () => {
+  const parte = (texto: string, nombre: string) => getComputedStyle(screen.getByText(texto), nombre);
+
+  it("la selección", () => {
+    render(
+      <>
+        <p>Fuera</p>
+        <section className="ig-selection-danger">
+          <p>De peligro</p>
+          <div className="ig-selection-brand">
+            <p className="ig-text-success">De marca</p>
+            <p className="ig-selection-default">Como fuera</p>
+          </div>
+        </section>
+      </>,
+    );
+    const de = (texto: string) => {
+      const { backgroundColor, color } = parte(texto, "::selection");
+      return [backgroundColor, color];
+    };
+    expect(de("De peligro")[0]).toBe(delSistema("color-mix(in srgb, var(--ig-danger) 40%, transparent)"));
+    expect(de("De marca")).toEqual(["color-mix(in srgb, var(--ig-brand) 40%, transparent)", "var(--ig-success)"].map(delSistema));
+    expect(de("Como fuera")).toEqual(de("Fuera"));
+  });
+
+  it("las viñetas", () => {
+    render(
+      <ul className="ig-marker-danger ig-marker-lg">
+        <li>De peligro</li>
+        <li className="ig-marker-brand">De marca</li>
+        <li>
+          <ol className="ig-marker-brand">
+            <li>De marca también</li>
+          </ol>
+        </li>
+      </ul>,
+    );
+    const colores = ["De peligro", "De marca", "De marca también"].map((texto) => parte(texto, "::marker").color);
+    expect(colores).toEqual(["danger", "brand", "brand"].map((color) => delSistema(`var(--ig-${color})`)));
+    expect(parte("De peligro", "::marker").fontSize).toBe("20px");
+    expect(estilo(screen.getByText("De peligro")).color).toBe(estilo(document.body).color);
+  });
+});
+
+it("`ig-mask-squircle` llega más a las esquinas que un círculo, y no del todo", async () => {
+  render(<div className="ig-mask-squircle ig-bg-black" style={{ width: 100, height: 100 }} data-testid="icono" />);
+  const punto = await fotografiar(screen.getByTestId("icono"));
+  const pintado = (x: number, y: number) => String(punto(x, y)) === String(punto(50, 50));
+  // En (12, 12) un círculo ya no pinta; en (3, 3), ella tampoco.
+  expect([pintado(12, 12), pintado(3, 3)]).toEqual([true, false]);
+});
+
 it("`ig-print-hidden` y `ig-print-only`: una sale en pantalla y la otra en papel", async () => {
   render(
     <>
       <p className="ig-print-hidden">Pantalla</p>
       <p className="ig-print-only">Papel</p>
+      <p className="ig-flex ig-print-only">Papel, en fila</p>
     </>,
   );
   const seVen = () => ["Pantalla", "Papel"].filter((texto) => estilo(screen.getByText(texto)).display !== "none");
   expect(seVen()).toEqual(["Pantalla"]);
   await cdp().send("Emulation.setEmulatedMedia", { media: "print" });
   expect(seVen()).toEqual(["Papel"]);
+  expect(estilo(screen.getByText("Papel, en fila")).display).toBe("flex");
 });
 
 it("`ig-space-x` e `ig-divide-x` separan por el lado en el que empieza el texto", () => {
