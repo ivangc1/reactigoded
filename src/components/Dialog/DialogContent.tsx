@@ -44,6 +44,12 @@ export interface DialogContentProps
   closeOnEsc?: boolean | undefined;
   /** Estado de carga (aplica `ig-dialog-loading`). */
   loading?: boolean | undefined;
+  /**
+   * Deja montado lo de dentro con el diálogo cerrado: al volver a abrirlo, sigue lo
+   * que se había escrito. Por defecto `false`: se monta al abrir y se quita al
+   * cerrar.
+   */
+  keepMounted?: boolean | undefined;
   ref?: Ref<HTMLDialogElement> | undefined;
 }
 
@@ -72,6 +78,7 @@ export function DialogContent({
   closeOnBackdrop = true,
   closeOnEsc = true,
   loading = false,
+  keepMounted = false,
   className,
   children,
   ref,
@@ -93,20 +100,24 @@ export function DialogContent({
   // Un estado y no la ref: lo que flota dentro tiene que enterarse de que llega.
   const [element, setElement] = useState<HTMLDialogElement | null>(null);
 
-  // Al abrirse es cuando el lector de pantalla lee el nombre y la descripción.
-  // Si se monta ya abierto, el título y el mensaje se apuntan en un layout effect
-  // y el `<dialog>` no los lleva hasta el render siguiente: se espera a él.
+  // Al abrirse es cuando el lector de pantalla lee el nombre y la descripción. Los
+  // apuntan el título y el mensaje al montarse, en un layout effect, y el `<dialog>`
+  // no los lleva hasta el render siguiente: se espera a él.
   const [named, setNamed] = useState(false);
   const show = open && named;
   useIsoLayoutEffect(() => {
-    const dialog = innerRef.current;
-    setElement(dialog);
-    setNamed(true);
-    // Al quitarlo sin cerrarlo, el navegador no devuelve el foco. Un `<Suspense>`
-    // que vuelve a esperar no lo quita, lo esconde, y seguiría tapando la página:
-    // se cierra también y, al volver, corre otra vez esto y se abre.
+    setNamed(open);
+    // Si un `<Suspense>` lo esconde, al volver corre otra vez esto y se abre.
     return () => {
       setNamed(false);
+    };
+  }, [open]);
+  useIsoLayoutEffect(() => {
+    const dialog = innerRef.current;
+    setElement(dialog);
+    // Al quitarlo sin cerrarlo, el navegador no devuelve el foco; y escondido por
+    // un `<Suspense>`, seguiría tapando la página.
+    return () => {
       if (dialog) closeDialog(dialog);
     };
   }, []);
@@ -127,7 +138,8 @@ export function DialogContent({
 
   // Abrirse va en un efecto y cerrarse en un layout effect, que corre antes: lo que
   // lo abre (un menú, otro diálogo) se cierra y deja el foco en su sitio, y es ahí
-  // adonde vuelve al cerrarse este.
+  // adonde vuelve al cerrarse este. Además es antes de pintar: lo de dentro ya se ha
+  // quitado, y se vería la caja vacía.
   useEffect(() => {
     const dialog = innerRef.current;
     if (dialog && show) openDialog(dialog, closedby);
@@ -241,7 +253,7 @@ export function DialogContent({
       }}
     >
       <DialogElementContext.Provider value={element}>
-        {children}
+        {open || keepMounted ? children : null}
       </DialogElementContext.Provider>
     </dialog>
   );

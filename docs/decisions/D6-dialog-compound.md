@@ -156,6 +156,13 @@ Si el compound necesita sync de `open` por prop externa que cambia (no por inter
 - `DialogHeader.tsx`: sin cambios funcionales (el contexto extendido sigue exponiendo `headerId`/`setHeaderId`).
 - `index.ts`: nuevos exports (`DialogContent`, `DialogTrigger`, `DialogContentProps`, `DialogContentSize`, `DialogContentBackdrop`).
 
+## En rc.5 (2026-12-23)
+
+- **Lo de dentro se monta al abrir y se quita al cerrar**, como en `Menu` y `Tooltip`. Antes estaba siempre
+  montado: los campos de tres diálogos cerrados estaban en la página, sus efectos corrían, y tras «Descartar
+  los cambios» seguía escrito lo descartado. `keepMounted` en `DialogContent` lo deja montado (se llama así
+  en Base UI, MUI y Mantine).
+
 ## Out of scope
 
 - `asChild` (Radix-style polymorphism): evaluado para 1.1, no para 1.0. Complejidad de tipos (`Slot`) no justificada en RC1.

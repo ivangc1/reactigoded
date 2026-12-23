@@ -390,8 +390,10 @@ const [tab, setTab] = useState("perfil");
 gestionar `open` externamente:
 
 ```tsx
-<Dialog defaultOpen={false}>
-  <DialogTrigger className="ig-btn ig-btn-brand">Abrir</DialogTrigger>
+<Dialog>
+  <DialogTrigger asChild>
+    <Button>Abrir</Button>
+  </DialogTrigger>
   <DialogContent>
     <DialogHeader>Título <DialogClose /></DialogHeader>
     <DialogBody>Contenido</DialogBody>

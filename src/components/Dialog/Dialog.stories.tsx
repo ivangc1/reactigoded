@@ -9,6 +9,7 @@ import { DialogBody } from "./DialogBody";
 import { DialogFooter } from "./DialogFooter";
 import { DialogClose } from "./DialogClose";
 import { Button } from "@/components/Button";
+import { Textarea } from "@/components/Textarea";
 
 const meta = {
   title: "Componentes/Dialog",
@@ -126,6 +127,41 @@ export const BackdropBlur: Story = {
       </DialogContent>
     </Dialog>
   ),
+};
+
+export const ConservaLoEscrito: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Lo de dentro se monta al abrir y se quita al cerrar: cada vez se empieza de cero. Con `keepMounted` en `DialogContent` se queda montado, y al volver a abrir sigue lo escrito.",
+      },
+    },
+  },
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="brand">Escribir un comentario</Button>
+      </DialogTrigger>
+      <DialogContent keepMounted>
+        <DialogHeader>
+          <h2>Comentario</h2>
+          <DialogClose />
+        </DialogHeader>
+        <DialogBody>
+          <Textarea aria-label="Comentario" />
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Escribir un comentario" }));
+    await userEvent.type(await canvas.findByRole("textbox"), "A medias");
+    await userEvent.click(canvas.getByRole("button", { name: "Cerrar" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Escribir un comentario" }));
+    await expect(await canvas.findByRole("textbox")).toHaveValue("A medias");
+  },
 };
 
 export const Loading: Story = {

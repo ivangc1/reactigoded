@@ -73,6 +73,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Avatar` admite una foto que puede faltar.** `<Avatar src={usuario.foto} alt={usuario.nombre}
   initials="AG" />` vale con `null` y `undefined`: salen las iniciales, y se lee el nombre.
 - **El tipo `AvatarShape`.**
+- **`keepMounted` en `DialogContent` y `AlertDialogContent`** deja montado lo de dentro con el
+  diálogo cerrado.
 
 ### Cambiado
 
@@ -330,6 +332,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`size` de `Dialog` da el ancho**: 24, 32, 48 o 64rem, sin pasar del 90 % de la ventana y haya lo
   que haya dentro. Antes era un máximo y la caja medía lo que su contenido; para eso, `style={{
   width: "fit-content" }}`.
+- **Lo de dentro de un `Dialog` o un `AlertDialog` se monta al abrirlo y se quita al cerrarlo**:
+  cada vez se empieza de cero. Antes estaba siempre montado, y al volver a abrir seguía lo escrito.
+  Para que siga, `keepMounted`; si reiniciabas el formulario a mano al cerrar, ya no hace falta.
 
 ### Corregido
 

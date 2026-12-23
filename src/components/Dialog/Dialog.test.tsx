@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { createRef } from "react";
+import { createRef, useLayoutEffect } from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Dialog } from "./Dialog";
@@ -645,9 +645,47 @@ describe("Dialog subcomponents", () => {
     expect(screen.getByTestId("m")).not.toHaveAttribute("aria-busy");
   });
 
+  it("lo de dentro se monta al abrir y se quita al cerrar; con keepMounted, se queda", () => {
+    const dialogo = (open: boolean, keepMounted: boolean) => (
+      <Dialog open={open} onOpenChange={vi.fn()}>
+        <DialogContent keepMounted={keepMounted}>
+          <DialogBody>Cuerpo</DialogBody>
+        </DialogContent>
+      </Dialog>
+    );
+    const { rerender } = render(dialogo(false, false));
+    expect(screen.queryByText("Cuerpo")).not.toBeInTheDocument();
+    rerender(dialogo(true, false));
+    expect(screen.getByText("Cuerpo")).toBeInTheDocument();
+    rerender(dialogo(false, false));
+    expect(screen.queryByText("Cuerpo")).not.toBeInTheDocument();
+    rerender(dialogo(false, true));
+    expect(screen.getByText("Cuerpo")).toBeInTheDocument();
+  });
+
+  it("al cerrarse, no se llega a ver la caja abierta y vacía", () => {
+    const ref = createRef<HTMLDialogElement>();
+    const antesDePintar: (boolean | undefined)[] = [];
+    function Ficha({ open }: { open: boolean }) {
+      useLayoutEffect(() => {
+        antesDePintar.push(ref.current?.open);
+      });
+      return (
+        <Dialog open={open} onOpenChange={vi.fn()}>
+          <DialogContent ref={ref}>x</DialogContent>
+        </Dialog>
+      );
+    }
+    const { rerender } = render(<Ficha open />);
+    expect(ref.current).toHaveAttribute("open");
+    antesDePintar.length = 0;
+    rerender(<Ficha open={false} />);
+    expect(antesDePintar).toEqual([false]);
+  });
+
   it("DialogHeader registra su id en el dialog vía aria-labelledby", () => {
     render(
-      <Dialog open={false} onOpenChange={vi.fn()}>
+      <Dialog open onOpenChange={vi.fn()}>
         <DialogContent data-testid="m">
           <DialogHeader>
             <h2>Título</h2>

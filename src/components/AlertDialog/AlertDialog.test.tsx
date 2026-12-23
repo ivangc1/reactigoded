@@ -293,7 +293,7 @@ describe("AlertDialog: descripción accesible desde AlertDialogBody", () => {
       <AlertDialog defaultOpen>
         <AlertDialogContent data-testid="fuera">
           <AlertDialogBody>El de fuera</AlertDialogBody>
-          <AlertDialog>
+          <AlertDialog defaultOpen>
             <AlertDialogContent>
               <AlertDialogBody>El de dentro</AlertDialogBody>
             </AlertDialogContent>
@@ -304,7 +304,7 @@ describe("AlertDialog: descripción accesible desde AlertDialogBody", () => {
     expect(screen.getByTestId("fuera")).toHaveAccessibleDescription("El de fuera");
   });
 
-  it("al abrirse ya tiene nombre y descripción", () => {
+  it("cada vez que se abre ya tiene nombre y descripción", () => {
     const alAbrir: (string | null)[] = [];
     const showModal = vi
       .spyOn(HTMLDialogElement.prototype, "showModal")
@@ -312,15 +312,19 @@ describe("AlertDialog: descripción accesible desde AlertDialogBody", () => {
         alAbrir.push(this.getAttribute("aria-labelledby"), this.getAttribute("aria-describedby"));
         this.setAttribute("open", "");
       });
-    render(
-      <AlertDialog defaultOpen>
+    const aviso = (open: boolean) => (
+      <AlertDialog open={open} onOpenChange={vi.fn()}>
         <AlertDialogContent>
           <AlertDialogHeader id="titulo">Título</AlertDialogHeader>
           <AlertDialogBody id="mensaje">Mensaje</AlertDialogBody>
         </AlertDialogContent>
-      </AlertDialog>,
+      </AlertDialog>
     );
+    const { rerender } = render(aviso(true));
     expect(alAbrir).toEqual(["titulo", "mensaje"]);
+    rerender(aviso(false));
+    rerender(aviso(true));
+    expect(alAbrir).toEqual(["titulo", "mensaje", "titulo", "mensaje"]);
     showModal.mockRestore();
   });
 
