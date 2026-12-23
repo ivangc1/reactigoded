@@ -5,13 +5,13 @@ import { Slot } from "@/components/Slot";
 
 /** Color del botón. `"neutral"` va sin color, para lo que no tiene que destacar. */
 export type ButtonVariant =
+  | "neutral"
   | "brand"
   | "secondary"
   | "success"
   | "warning"
   | "danger"
-  | "info"
-  | "neutral";
+  | "info";
 
 /** Talla del botón. */
 export type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl";

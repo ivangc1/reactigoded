@@ -4,12 +4,12 @@ import { hasContent } from "@/utils/hasContent";
 
 export type ToastVariant =
   | "neutral"
+  | "brand"
+  | "secondary"
   | "success"
   | "warning"
   | "danger"
-  | "info"
-  | "brand"
-  | "secondary";
+  | "info";
 
 // Detrás de `⚠` y de `ℹ` va U+FE0E, que no se ve: sin él, algunos sistemas los
 // pintan como emojis de colores.

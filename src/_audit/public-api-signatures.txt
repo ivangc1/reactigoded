@@ -60,7 +60,7 @@ export type { AccordionContentProps } from "./AccordionContent.js";
 
 // dist/components/Alert/Alert.d.ts
 import type { HTMLAttributes, ReactNode, Ref } from "react";
-export type AlertVariant = "success" | "warning" | "danger" | "info" | "brand" | "secondary" | "neutral";
+export type AlertVariant = "neutral" | "brand" | "secondary" | "success" | "warning" | "danger" | "info";
 export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
 variant?: AlertVariant | undefined;
 icon?: ReactNode | undefined;
@@ -192,7 +192,7 @@ export type { BreadcrumbItemProps } from "./BreadcrumbItem.js";
 // dist/components/Button/Button.d.ts
 import * as React from "react";
 import type { ButtonHTMLAttributes, Ref } from "react";
-export type ButtonVariant = "brand" | "secondary" | "success" | "warning" | "danger" | "info" | "neutral";
+export type ButtonVariant = "neutral" | "brand" | "secondary" | "success" | "warning" | "danger" | "info";
 export type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl";
 export type ButtonAppearance = "solid" | "outline" | "ghost" | "link";
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -225,7 +225,7 @@ export type { IconButtonProps } from "./IconButton.js";
 
 // dist/components/Card/Card.d.ts
 import type { HTMLAttributes, Ref } from "react";
-export type CardVariant = "brand" | "secondary" | "success" | "warning" | "danger" | "info" | "neutral";
+export type CardVariant = "neutral" | "brand" | "secondary" | "success" | "warning" | "danger" | "info";
 export type CardAppearance = "outline" | "soft";
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 asChild?: boolean | undefined;
@@ -319,7 +319,7 @@ selectable: true;
 selected?: boolean | undefined;
 onSelectedChange?: ((selected: boolean) => void) | undefined;
 ref?: Ref<HTMLButtonElement> | undefined;
-} & Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof ChipBase | "type" | "aria-pressed">) | (ChipBase & {
+} & Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof ChipBase | "type" | "aria-pressed" | "onChange">) | (ChipBase & {
 selectable?: false | undefined;
 disabled?: undefined;
 selected?: undefined;
@@ -825,7 +825,7 @@ export declare function Step({…}: StepProps): import("react").JSX.Element;
 
 // dist/components/Stepper/Stepper.d.ts
 import { type HTMLAttributes, type ReactNode, type Ref } from "react";
-export interface StepperProps extends HTMLAttributes<HTMLOListElement> {
+export interface StepperProps extends Omit<HTMLAttributes<HTMLOListElement>, "onChange"> {
 active?: number | undefined;
 defaultActive?: number | undefined;
 onActiveChange?: ((active: number) => void) | undefined;
@@ -1024,7 +1024,7 @@ export type { TimelineItemProps, TimelineDotVariant } from "./TimelineItem.js";
 
 // dist/components/Toast/Toast.d.ts
 import type { HTMLAttributes, ReactNode, Ref } from "react";
-export type ToastVariant = "neutral" | "success" | "warning" | "danger" | "info" | "brand" | "secondary";
+export type ToastVariant = "neutral" | "brand" | "secondary" | "success" | "warning" | "danger" | "info";
 export interface ToastProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
 variant?: ToastVariant | undefined;
 title?: ReactNode | undefined;

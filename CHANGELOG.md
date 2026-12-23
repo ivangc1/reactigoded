@@ -977,6 +977,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **El aviso de «más de un `DialogHeader`»**, que saltaba al cambiar de cabecera, y el de un título
   que es un componente cuando no hay botones a su lado.
 - **`expandLabel` y `collapseLabel` de `SidebarToggle`**: usa `aria-label`.
+- **`onChange` en `Stepper` y en un `Chip` con `selectable`.** El tipo lo admitía y no se llamaba
+  nunca: son `onActiveChange` y `onSelectedChange`.
 
 ### Interno
 

@@ -39,7 +39,10 @@ export type ChipProps =
       /** Se ha pulsado: recibe `true` si hay que elegirlo y `false` si hay que dejarlo. */
       onSelectedChange?: ((selected: boolean) => void) | undefined;
       ref?: Ref<HTMLButtonElement> | undefined;
-    } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof ChipBase | "type" | "aria-pressed">)
+    } & Omit<
+        ButtonHTMLAttributes<HTMLButtonElement>,
+        keyof ChipBase | "type" | "aria-pressed" | "onChange"
+      >)
   | (ChipBase & {
       selectable?: false | undefined;
       disabled?: undefined;

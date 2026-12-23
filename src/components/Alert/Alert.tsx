@@ -6,13 +6,13 @@ import { hasContent } from "@/utils/hasContent";
 import { useControllableState } from "@/hooks/useControllableState";
 
 export type AlertVariant =
+  | "neutral"
+  | "brand"
+  | "secondary"
   | "success"
   | "warning"
   | "danger"
-  | "info"
-  | "brand"
-  | "secondary"
-  | "neutral";
+  | "info";
 
 export interface AlertProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {

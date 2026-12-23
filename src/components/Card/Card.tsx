@@ -4,13 +4,13 @@ import { Slot } from "@/components/Slot";
 
 /** Color de la card. `"neutral"` va sin color. */
 export type CardVariant =
+  | "neutral"
   | "brand"
   | "secondary"
   | "success"
   | "warning"
   | "danger"
-  | "info"
-  | "neutral";
+  | "info";
 
 /**
  * Aspecto de una card con color:
