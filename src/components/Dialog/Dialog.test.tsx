@@ -10,8 +10,6 @@ import { DialogBody } from "./DialogBody";
 import { DialogFooter } from "./DialogFooter";
 import { DialogClose } from "./DialogClose";
 
-// D6 (beta.24): Dialog ahora es el Provider; el `<dialog>` real es
-// DialogContent. Todos los tests usan el patrón compound canónico.
 describe("DialogContent", () => {
   it("aplica ig-dialog y por defecto no añade clase de tamaño cuando size=md", () => {
     render(
@@ -423,8 +421,7 @@ describe("DialogContent", () => {
   });
 });
 
-// D6 (beta.24): nueva API. Tests específicos del Provider + compound.
-describe("Dialog (Provider compound) — D6", () => {
+describe("Dialog", () => {
   it("uncontrolled: defaultOpen=false arranca cerrado", () => {
     render(
       <Dialog defaultOpen={false}>

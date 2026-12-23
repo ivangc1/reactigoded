@@ -12,10 +12,8 @@ import { MenuLabel } from "./MenuLabel";
 import { MenuGroup, type MenuGroupProps } from "./MenuGroup";
 import { useMenu } from "./MenuContext";
 
-// #28 cat 3 — floating-ui dispara un update de posición async fuera de act;
-// happy-dom no tiene layout (getBoundingClientRect = ceros) y ningún test de
-// este fichero assertea posición (grep confirmado) → suprimimos SOLO ese
-// warning incidental; cualquier otro console.error sigue fallando.
+// Floating UI coloca lo que flota después de pintar, fuera de `act`, y aquí la posición
+// no se mira. Cualquier otro `console.error` falla.
 allowIncidentalConsoleError(
   /An update to .* inside a test was not wrapped in act/,
 );
@@ -51,8 +49,6 @@ describe("Menu — uncontrolled", () => {
     );
     const trigger = screen.getByRole("button", { name: /abrir/i });
     expect(trigger).toHaveAttribute("aria-expanded", "false");
-    // D2: unmount-on-close. Pre-D2 MenuContent siempre en DOM oculto via
-    // CSS. Post-D2: si !open, MenuContent retorna null → no en DOM.
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
 
     fireEvent.click(trigger);
@@ -76,14 +72,8 @@ describe("Menu — uncontrolled", () => {
         <button>Fuera</button>
       </div>,
     );
-    // D2: MenuContent montado cuando open (no más CSS-hidden).
     expect(screen.getByRole("menu")).toBeInTheDocument();
-    // C-03 (RC1): tras migración a FUI, useDismiss usa `pointerdown` por
-    // defecto, no `mousedown`. Comportamiento observable (outside click
-    // cierra) preservado; cambio de evento es detalle de implementación
-    // del primitive.
     fireEvent.pointerDown(screen.getByRole("button", { name: /fuera/i }));
-    // D2: tras close, MenuContent desmontado (no en DOM).
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 
@@ -97,10 +87,6 @@ describe("Menu — uncontrolled", () => {
       </Menu>,
     );
     const trigger = screen.getByRole("button", { name: /abrir/i });
-    // C-03 (RC1): FUI returnFocus de FloatingFocusManager requiere un
-    // caller activo previo. defaultOpen+Escape sin focus inicial deja
-    // body como activeElement; flujo realista del usuario implica foco
-    // en el trigger antes del Escape (click previo o tab).
     trigger.focus();
     fireEvent.keyDown(document, { key: "Escape" });
     expect(trigger).toHaveAttribute("aria-expanded", "false");
@@ -174,54 +160,9 @@ describe("Menu — controlled", () => {
   });
 });
 
-describe("Menu — APG regresión inversa (RC1)", () => {
-  // C-03 (RC1): verifica que click en el trigger ABRE el menu (aria-expanded
-  // true + menu visible). El comportamiento de focus tras click queda a FUI
-  // default — `useListNavigation` con `focusItemOnOpen: 'auto'` puede focar
-  // primer item incluso en click para permitir continuación keyboard
-  // (Radix/ShadCN/MUI varían en este detalle; FUI default es estándar
-  // industria). Lo crítico observable consumer-side es: click abre el menu
-  // y los items quedan navegables.
-  it("APG: click en trigger abre el menu", async () => {
-    render(
-      <Menu>
-        <MenuTrigger>Abrir</MenuTrigger>
-        <MenuContent>
-          <MenuItem>Uno</MenuItem>
-          <MenuItem>Dos</MenuItem>
-        </MenuContent>
-      </Menu>,
-    );
-    const trigger = screen.getByRole("button", { name: /abrir/i });
-    fireEvent.click(trigger);
-    expect(trigger).toHaveAttribute("aria-expanded", "true");
-    const menu = await screen.findByRole("menu");
-    expect(menu).toBeInTheDocument();
-    expect(
-      screen.getByRole("menuitem", { name: /uno/i }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("menuitem", { name: /dos/i }),
-    ).toBeInTheDocument();
-  });
-});
-
 describe("Menu — keyboard", () => {
-  // C-03 (RC1): tests post-migración FUI verifican el contrato
-  // .focus() invocation con spy global sobre HTMLElement.prototype.focus
-  // (lo que screen readers y browser real consumen para detectar el
-  // item activo). Razón documentada en
-  // `docs/decisions/T-108-happy-dom-focus-limitation.md`:
-  //   1. happy-dom no actualiza `document.activeElement` con .focus()
-  //      programático + tabIndex transitorio.
-  //   2. FUI useListNavigation con focusItemOnOpen: 'auto' invoca
-  //      .focus() directamente sin propagar a `activeIndex` via
-  //      onNavigate en el initial focus (solo en navegación subsiguiente).
-  //      Por tanto el roving tabindex basado en activeIndex no se
-  //      actualiza al primer focus.
-  // El contrato observable APG (FUI llamó .focus() en el item correcto)
-  // queda cubierto por el spy. Test e2e futuro verificaría el efecto
-  // DOM real en browser.
+  // happy-dom no siempre dice bien quién tiene el foco: se mira a quién se le pide. El de
+  // verdad se prueba en `Menu.trusted.test.tsx`.
   it("ArrowDown en trigger abre y FUI invoca .focus() en primer item", async () => {
     render(
       <Menu>
@@ -335,7 +276,6 @@ describe("Menu — keyboard", () => {
   });
 
   it("ArrowDown desde trigger enfoca el primer item aunque esté deshabilitado (anchor)", async () => {
-    // Verificación vía spy .focus() (T-108).
     render(
       <Menu>
         <MenuTrigger>Abrir</MenuTrigger>
@@ -472,8 +412,6 @@ describe("MenuSeparator y MenuLabel", () => {
         </MenuContent>
       </Menu>,
     );
-    // C-03 (RC1): FUI useDismiss usa `pointerdown` (no `mousedown`)
-    // y `keydown` para Escape. Cobertura cleanup verificada con ambos.
     const addedTypes = addSpy.mock.calls.map((c) => c[0]);
     expect(addedTypes).toContain("pointerdown");
     expect(addedTypes).toContain("keydown");
@@ -614,11 +552,8 @@ describe("Menu — className merge", () => {
   });
 });
 
-// H-19 (gate review): WAI-ARIA APG menu-button-links exige que
-// role="menuitem" se active con Space y Enter. Para <a>, Enter
-// dispara click nativo del browser, pero Space NO — antes de este
-// fix, presionar Space en un MenuItem href no hacía nada.
-describe("MenuItem — href + Space (H-19, WAI-ARIA APG)", () => {
+// A un enlace el navegador le hace el clic de Enter, pero no el del espacio.
+describe("MenuItem con href: las teclas que lo eligen", () => {
   it("Space en <a> menuitem activa onClick (sintético)", () => {
     const onClick = vi.fn();
     render(
@@ -655,12 +590,7 @@ describe("MenuItem — href + Space (H-19, WAI-ARIA APG)", () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  it("Space repetido (auto-repeat) dispara onClick UNA sola vez (codex P2)", () => {
-    // Mantener Space presionado emite keydown con e.repeat=true. El
-    // handler debe sintetizar UN solo click — replicando la semántica
-    // nativa de <button> que activa al keyup, no al keydown. Aplica
-    // también con closeOnSelect=false porque el item no se desmonta y
-    // los repeats siguen llegando al mismo nodo.
+  it("mantener pulsado el espacio lo elige una sola vez", () => {
     const onClick = vi.fn();
     render(
       <Menu defaultOpen closeOnSelect={false}>
@@ -674,7 +604,6 @@ describe("MenuItem — href + Space (H-19, WAI-ARIA APG)", () => {
     );
     const item = screen.getByRole("menuitem", { name: /perfil/i });
     item.focus();
-    // Pulsación larga: 1 keydown inicial + 5 repeats.
     fireEvent.keyDown(item, { key: " ", repeat: false });
     for (let i = 0; i < 5; i++) {
       fireEvent.keyDown(item, { key: " ", repeat: true });
@@ -682,11 +611,7 @@ describe("MenuItem — href + Space (H-19, WAI-ARIA APG)", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it("Enter en <a> menuitem sigue funcionando (browser nativo, no synth)", () => {
-    // Enter en <a> dispara click nativo por el browser. happy-dom
-    // simula esto vía fireEvent.keyDown solo si añadimos también
-    // fireEvent.click — el test verifica que NUESTRO handler no rompe
-    // ese flujo (no pre-claims el evento).
+  it("Enter lo elige una sola vez", () => {
     const onClick = vi.fn();
     render(
       <Menu defaultOpen>
@@ -700,18 +625,15 @@ describe("MenuItem — href + Space (H-19, WAI-ARIA APG)", () => {
     );
     const item = screen.getByRole("menuitem", { name: /perfil/i });
     item.focus();
-    // Simulamos Enter: nuestro keydown no llama preventDefault, el
-    // browser activaría click nativo. En happy-dom replicamos con
-    // fireEvent.click (consistente con cómo el resto de tests del
-    // repo verifican activaciones de anchor).
+    // El clic que hace el navegador con Enter, aquí a mano.
     fireEvent.keyDown(item, { key: "Enter" });
     fireEvent.click(item);
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 });
 
-describe("Menu — codex post-D2 fixes", () => {
-  it("P1: container prop ancla el portal a un root distinto de document.body", () => {
+describe("MenuContent", () => {
+  it("con `container` se monta ahí", () => {
     function Harness({ children }: { children: ReactNode }) {
       const ref = useRef<HTMLDivElement>(null);
       return (
@@ -725,16 +647,10 @@ describe("Menu — codex post-D2 fixes", () => {
       );
     }
     render(<Harness><MenuItem>Editar</MenuItem></Harness>);
-    const customRoot = screen.getByTestId("custom-portal-root");
-    const menu = screen.getByRole("menu");
-    // El menu debe ser descendant del custom root, no de document.body.
-    expect(customRoot.contains(menu)).toBe(true);
-    // Y NO debe estar como child directo de document.body (el portal
-    // default lo pondría como direct child de body).
-    expect(menu.parentElement).not.toBe(document.body);
+    expect(screen.getByTestId("custom-portal-root")).toContainElement(screen.getByRole("menu"));
   });
 
-  it("P2: consumer style merge con floatingStyles (custom width sobrevive)", () => {
+  it("tu `style` se suma al de la posición", () => {
     render(
       <Menu defaultOpen>
         <MenuTrigger>x</MenuTrigger>
@@ -744,18 +660,12 @@ describe("Menu — codex post-D2 fixes", () => {
       </Menu>,
     );
     const menu = screen.getByRole("menu");
-    // Consumer styles preservados.
-    expect(menu).toHaveStyle({ width: "300px", maxHeight: "400px" });
-    // FUI positioning también presente (top/left/position via floatingStyles
-    // inline). En jsdom no podemos asertar valor exacto (no layout), pero la
-    // presencia del attribute style con position confirma que floatingStyles
-    // se mergeó sobre el consumer style.
-    expect(menu.getAttribute("style") ?? "").toMatch(/position/);
+    expect(menu).toHaveStyle({ width: "300px", maxHeight: "400px", position: "absolute" });
   });
 });
 
 describe("MenuTrigger", () => {
-  it("default render aplica ig-menu-trigger + tipo button (backwards-compat)", () => {
+  it("sin asChild es un `<button type=\"button\">` con ig-menu-trigger", () => {
     render(
       <Menu>
         <MenuTrigger>Opciones</MenuTrigger>
@@ -769,7 +679,7 @@ describe("MenuTrigger", () => {
     expect(btn).toHaveAttribute("type", "button");
   });
 
-  it("asChild renderiza el child del consumer SIN aplicar ig-menu-trigger", () => {
+  it("con asChild no lleva ig-menu-trigger: el aspecto es del hijo", () => {
     render(
       <Menu>
         <MenuTrigger asChild>
@@ -785,7 +695,6 @@ describe("MenuTrigger", () => {
     const btn = screen.getByTestId("custom-trigger");
     expect(btn).toHaveClass("ig-btn");
     expect(btn).toHaveClass("ig-btn-brand");
-    // asChild: no aplicamos ig-menu-trigger porque el consumer trae styling.
     expect(btn).not.toHaveClass("ig-menu-trigger");
   });
 
@@ -801,7 +710,6 @@ describe("MenuTrigger", () => {
       </Menu>,
     );
     const btn = screen.getByTestId("custom-trigger");
-    // ARIA inyectada por FUI useRole + el id propio del MenuTrigger.
     expect(btn).toHaveAttribute("aria-haspopup");
     expect(btn).toHaveAttribute("aria-expanded", "true");
     expect(btn).toHaveAttribute("aria-controls");
@@ -858,7 +766,7 @@ describe("MenuTrigger", () => {
     warn.mockRestore();
   });
 
-  it("asChild + click abre el menú (FUI handlers propagados al child)", async () => {
+  it("con asChild, el clic en el hijo abre el menú", async () => {
     render(
       <Menu>
         <MenuTrigger asChild>
@@ -876,7 +784,7 @@ describe("MenuTrigger", () => {
     });
   });
 
-  it("asChild + onClick consumer chaina con FUI (consumer first)", async () => {
+  it("con asChild, el `onClick` del hijo se ejecuta también", async () => {
     const consumerClick = vi.fn();
     render(
       <Menu>
@@ -927,7 +835,7 @@ describe("MenuTrigger", () => {
     if (id !== null) expect(boton).toHaveAttribute("id", id);
   });
 
-  it("asChild forwardea type al child (default 'button' contra submit accidental)", () => {
+  it("con asChild, un `<button>` sin `type` no envía el formulario", () => {
     render(
       <Menu>
         <MenuTrigger asChild>

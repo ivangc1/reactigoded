@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, onTestFinished, vi } from "vitest";
 import { allowIncidentalConsoleError } from "@/test-utils/allowIncidentalConsoleError";
 import {
   createRef,
@@ -22,14 +22,13 @@ import { Slot } from "@/components/Slot";
 import { perezoso } from "@/test/perezoso";
 import { Tooltip } from "./Tooltip";
 
-// #28 cat 3 — floating-ui dispara un update de posición async fuera de act;
-// happy-dom no tiene layout y ningún test de este fichero assertea posición
-// → suprimimos SOLO ese warning incidental; cualquier otro console.error falla.
+// Floating UI coloca lo que flota después de pintar, fuera de `act`, y aquí la posición
+// no se mira. Cualquier otro `console.error` falla.
 allowIncidentalConsoleError(
   /An update to .* inside a test was not wrapped in act/,
 );
 
-describe("Tooltip — Floating UI (post-RC1)", () => {
+describe("Tooltip", () => {
   const Trans = () => "Se borra";
 
   it.each([
@@ -151,25 +150,15 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
     expect(document.querySelector(".ig-tooltip")).toHaveClass(clase, { exact: true });
   });
 
-  // D-01 / M-05 (RC1): Slot pattern. El Tooltip ya no renderiza un
-  // wrapper `<span class="ig-tooltip-wrapper">` propio — devuelve el
-  // child clonado + un sr-only span sibling + el portal. El test
-  // anterior verificaba ese wrapper; ahora verificamos que NO existe.
-  it("Slot pattern: no renderiza wrapper span sobre el child (D-01/M-05)", () => {
+  it("no envuelve en nada lo que lleva dentro", () => {
     render(
       <div data-testid="parent">
         <Tooltip content="x">
-          <button data-testid="anchor">x</button>
+          <button>x</button>
         </Tooltip>
       </div>,
     );
-    const parent = screen.getByTestId("parent");
-    const anchor = screen.getByTestId("anchor");
-    // El child es hijo directo del padre del Tooltip (no de un wrapper
-    // intermedio inyectado por el DS).
-    expect(anchor.parentElement).toBe(parent);
-    // No hay ningún elemento con la clase legacy.
-    expect(parent.querySelector(".ig-tooltip-wrapper")).toBeNull();
+    expect(screen.getByRole("button").parentElement).toBe(screen.getByTestId("parent"));
   });
 
   it("Escape cierra el tooltip abierto", async () => {
@@ -204,11 +193,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 
-  // L-01: tooltip hover/focus-only no debe cerrar al hacer pointerdown
-  // fuera (outsidePress=false). FUI por defecto monta un listener global
-  // de pointerdown sobre el document; con outsidePress=false ese listener
-  // no se monta y el tooltip persiste mientras el trigger sigue activo.
-  it("pointerdown fuera NO cierra el tooltip mientras hover/focus persiste (L-01)", async () => {
+  it("con el foco del teclado, pulsar en otra parte no la quita", async () => {
     const user = userEvent.setup();
     render(
       <div>
@@ -223,33 +208,24 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
     await user.tab();
     expect(screen.getByRole("button")).toHaveFocus();
     expect(document.querySelector(".ig-tooltip")).not.toBeNull();
-    // fireEvent (no userEvent.pointer) para disparar pointerdown SIN mover
-    // el mouse físicamente y sin tocar el focus del button. Con
-    // outsidePress=true, FUI capturaría este pointerdown global y cerraría
-    // el tooltip; con outsidePress=false el tooltip persiste.
+    // Con `fireEvent`, para que no se mueva el foco.
     fireEvent.pointerDown(screen.getByTestId("outside"));
     fireEvent.mouseDown(screen.getByTestId("outside"));
     expect(screen.getByRole("button")).toHaveFocus();
     expect(document.querySelector(".ig-tooltip")).not.toBeNull();
   });
 
-  // Anti-regresión: codex review post-RC1 marcó P1 — el cloneElement
-  // sobreescribía el ref y handlers del child. Verificamos que tras
-  // el fix con useMergeRefs + getReferenceProps(typed.props) ambos se
-  // preservan.
-  it("preserva el ref del child (P1 codex review)", () => {
+  it("la ref del hijo sigue siendo suya", () => {
     const childRef = createRef<HTMLButtonElement>();
     render(
       <Tooltip content="Eliminar">
         <button ref={childRef}>×</button>
       </Tooltip>,
     );
-    // El ref del consumer sigue apuntando al button real.
-    expect(childRef.current).toBeInstanceOf(HTMLButtonElement);
-    expect(childRef.current?.tagName).toBe("BUTTON");
+    expect(childRef.current).toBe(screen.getByRole("button"));
   });
 
-  it("preserva onMouseEnter / onFocus del child (P1 codex review)", async () => {
+  it("los manejadores del hijo se ejecutan también", async () => {
     const user = userEvent.setup();
     const onMouseEnter = vi.fn();
     const onFocus = vi.fn();
@@ -267,44 +243,19 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
     expect(onFocus).toHaveBeenCalled();
   });
 
-  // H-04 (gate review): Tooltip-en-Dialog queda invisible si el portal
-  // se monta en body (default) porque el dialog top-layer queda
-  // encima. La prop `container` permite anclar el portal a otro nodo.
-  describe("container prop (H-04)", () => {
-    it("monta el portal dentro del HTMLElement pasado como container", async () => {
-      const user = userEvent.setup();
-      const customRoot = document.createElement("div");
-      customRoot.id = "custom-tooltip-root";
-      document.body.appendChild(customRoot);
-
-      render(
-        <Tooltip content="ayuda" container={customRoot}>
-          <button>X</button>
-        </Tooltip>,
-      );
-      await user.hover(screen.getByRole("button", { name: "X" }));
-      // El portal flotante (.ig-tooltip) debe vivir DENTRO de customRoot,
-      // no en document.body directamente.
-      const portal = customRoot.querySelector(".ig-tooltip");
-      expect(portal).not.toBeNull();
-      expect(customRoot.contains(portal)).toBe(true);
-
-      document.body.removeChild(customRoot);
+  it("con `container` se monta ahí", async () => {
+    const user = userEvent.setup();
+    const root = document.body.appendChild(document.createElement("div"));
+    onTestFinished(() => {
+      root.remove();
     });
-
-    it("sin container, el portal va a body (comportamiento anterior intacto)", async () => {
-      const user = userEvent.setup();
-      render(
-        <Tooltip content="ayuda">
-          <button>X</button>
-        </Tooltip>,
-      );
-      await user.hover(screen.getByRole("button", { name: "X" }));
-      const portal = document.querySelector(".ig-tooltip");
-      expect(portal).not.toBeNull();
-      // El portal cuelga del body (default de FloatingPortal).
-      expect(document.body.contains(portal)).toBe(true);
-    });
+    render(
+      <Tooltip content="ayuda" container={root}>
+        <button>X</button>
+      </Tooltip>,
+    );
+    await user.hover(screen.getByRole("button", { name: "X" }));
+    expect(root).toContainElement(document.querySelector<HTMLElement>(".ig-tooltip"));
   });
 
   it.each(["", "   "])("avisa si `content` es %j", (content) => {
