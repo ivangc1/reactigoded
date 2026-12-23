@@ -1047,7 +1047,6 @@ CÓMO USAR:
 .modal {
   background: var(--ig-glass-bg);
   backdrop-filter: blur(var(--ig-glass-blur));
-  -webkit-backdrop-filter: blur(var(--ig-glass-blur));
   border: 1px solid var(--ig-glass-border);
 }
 
@@ -1569,6 +1568,9 @@ que bajan de 3:1.
 
 - input-min-text-size: lo menos que mide la letra de un campo. En un iPhone, 16 px: si
   mide menos, Safari acerca la página al tocarlo
+- line-end: el lado en el que acaba la línea, según el `dir` más cercano. Es para la flecha
+  de un `NativeSelect`, porque `background-position` no entiende `inline-end`. Con
+  `:dir(rtl)` no vale: Vite y Next lo cambian por una lista de idiomas
 
 Sus colores se ponen como los de cualquier componente (sección 31): `--ig-input-bg`,
 `--ig-input-border`…
@@ -1583,6 +1585,15 @@ Sus colores se ponen como los de cualquier componente (sección 31): `--ig-input
   :root {
     --ig-input-min-text-size: 16px;
   }
+}
+
+:root,
+[dir="ltr"] {
+  --ig-line-end: right;
+}
+
+[dir="rtl"] {
+  --ig-line-end: left;
 }
 
 

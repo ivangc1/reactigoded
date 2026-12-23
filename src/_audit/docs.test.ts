@@ -105,10 +105,10 @@ describe("DesignTokens.mdx nombra, por su nombre o por su familia,", () => {
     expect([...congelados.tokensTier2, ...congelados.componentCustomProperties].filter(calla)).toEqual([]);
   });
 
-  it("todas las de `tokens.css`, menos dos que son de dentro", () => {
+  it("todas las de `tokens.css`, menos tres que son de dentro", () => {
     const hoja = lee("src/styles/igoded-tokens.css").replace(/\/\*[\s\S]*?\*\//g, "");
     const declaradas = new Set([...hoja.matchAll(/(--ig-[\w-]+):/g)].map(([, nombre = ""]) => nombre));
-    expect([...declaradas].filter(calla).sort()).toEqual(["--ig-input-min-text-size", "--ig-toned"]);
+    expect([...declaradas].filter(calla).sort()).toEqual(["--ig-input-min-text-size", "--ig-line-end", "--ig-toned"]);
   });
 });
 

@@ -2659,12 +2659,12 @@ se parte entre líneas (inline) o entre páginas (block).
 para que cada línea tenga su propio padding/border-radius.
 */
 .ig-box-decoration-slice {
-  box-decoration-break: slice;
   -webkit-box-decoration-break: slice;
+  box-decoration-break: slice;
 }
 .ig-box-decoration-clone {
-  box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 /* Estilos de lista */
@@ -2710,10 +2710,10 @@ Tab size (tamaño de tabulaciones)
 Controla cuántos espacios equivale un carácter de tabulación.
 Útil para bloques de código (<pre>, <code>).
 */
-.ig-tab-1 { tab-size: 1; -moz-tab-size: 1; }
-.ig-tab-2 { tab-size: 2; -moz-tab-size: 2; }
-.ig-tab-4 { tab-size: 4; -moz-tab-size: 4; }
-.ig-tab-8 { tab-size: 8; -moz-tab-size: 8; }
+.ig-tab-1 { tab-size: 1; }
+.ig-tab-2 { tab-size: 2; }
+.ig-tab-4 { tab-size: 4; }
+.ig-tab-8 { tab-size: 8; }
 
 /*
 Word spacing (espaciado entre palabras)
@@ -6753,12 +6753,12 @@ Controla si el navegador puede cambiar los colores al imprimir.
 - economy: el navegador puede eliminar backgrounds para ahorrar tinta
 */
 .ig-print-color-exact {
-  print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 .ig-print-color-economy {
-  print-color-adjust: economy;
   -webkit-print-color-adjust: economy;
+  print-color-adjust: economy;
 }
 
 /*

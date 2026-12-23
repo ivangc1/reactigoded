@@ -1116,6 +1116,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   px.
 - **Con 768 px justos de ancho, `Navbar` ya no se pliega.** Lo hacía en un ancho que para `md:` y
   para `ig-container` es ya el de una pantalla mediana.
+- **En una app hecha con Vite 8 o con Next, `Card glass`, `Navbar glass` y el fondo de los diálogos
+  salían sin desenfoque** en Chrome, Edge y Firefox. Al compilarla, Lightning CSS se quedaba solo
+  con la propiedad de Safari.
 
 ### Eliminado
 

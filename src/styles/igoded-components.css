@@ -558,15 +558,11 @@ CÓMO USAR:
 .ig-native-select {
   padding-inline-end: var(--ig-space-10);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%23708888' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
-  background-position: right var(--ig-space-2) center;
+  background-position: var(--ig-line-end) var(--ig-space-2) center;
   background-repeat: no-repeat;
   background-size: 1.5em 1.5em;
   appearance: none;
   cursor: pointer;
-}
-
-.ig-native-select:where(:dir(rtl)) {
-  background-position: left var(--ig-space-2) center;
 }
 
 /* Tamaños, en los tres campos. El desplegable conserva el hueco de su flecha. */
@@ -1186,8 +1182,8 @@ button:is(button):where(.ig-card) {
   --ig-card-fill: var(--ig-glass-bg);
   --ig-card-line: var(--ig-border-width) solid var(--ig-glass-border);
   --ig-border-subtle: var(--ig-glass-border);
-  backdrop-filter: blur(var(--ig-glass-blur));
   -webkit-backdrop-filter: blur(var(--ig-glass-blur));
+  backdrop-filter: blur(var(--ig-glass-blur));
 }
 
 /* El color, en el fondo y en todo el borde; sin él, el fondo es un poco gris. Con cristal, el
@@ -1490,14 +1486,14 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
 /* Backdrop nativo */
 .ig-dialog::backdrop {
   background-color: rgb(0 0 0 / 0.5);
-  backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
 }
 
 /* Variantes de backdrop */
 .ig-dialog-backdrop-blur::backdrop {
-  backdrop-filter: blur(var(--ig-blur));
   -webkit-backdrop-filter: blur(var(--ig-blur));
+  backdrop-filter: blur(var(--ig-blur));
 }
 
 .ig-dialog-backdrop-dark::backdrop {
@@ -1511,8 +1507,8 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
 /* Fondo transparente: el diálogo sigue siendo modal */
 .ig-dialog-backdrop-none::backdrop {
   background-color: transparent;
-  backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 /* Tamaños */
@@ -3583,8 +3579,8 @@ CUÁNDO USAR:
 
 .ig-navbar-glass {
   background: var(--ig-glass-bg);
-  backdrop-filter: blur(var(--ig-glass-blur));
   -webkit-backdrop-filter: blur(var(--ig-glass-blur));
+  backdrop-filter: blur(var(--ig-glass-blur));
   border-bottom: var(--ig-border-width) solid var(--ig-glass-border);
 }
 
