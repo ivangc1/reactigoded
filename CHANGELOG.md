@@ -433,6 +433,10 @@ las secciones que siguen.
   en vez de `#b1ccf7`, a 0,088, y se lee de sobra: más de 8,5:1 sobre cualquier fondo. `Progress` y
   los degradados con dirección usan ese tono en los dos temas, así que cambian también en el claro.
   **Cambio visual.**
+- **Pide React 19, y no cualquier versión posterior.** El rango pasa de `>=19.0.0` a `^19.0.0`: con
+  el otro, npm instalaría el paquete junto a un React 20 que nadie ha probado, sin avisar. Cuando
+  salga, se prueba y se amplía. Los tipos de React (`@types/react`) van también, como opcionales,
+  para que el paquete use los de tu aplicación y no los de otra del mismo repositorio.
 
 ### Corregido
 
