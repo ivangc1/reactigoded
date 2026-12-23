@@ -543,6 +543,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - El README ya no promete `onCheckedChange` en `Switch`, ni tallas en `Checkbox`, `Radio` y
   `Switch`: no existían. Los que son un campo de HTML llevan `onChange`, con el evento.
 - El ejemplo de Rating de la CSS API pintaba dos estrellas por botón.
+- `<Input type="date">`, y los demás de fecha y hora, cuadran con un campo de texto: en Chrome y
+  Edge eran 2 px más altos.
 
 ### Eliminado
 

@@ -518,6 +518,11 @@ CÓMO USAR:
   color: var(--ig-input-placeholder);
 }
 
+/* Chromium le da 1 px arriba y otro abajo, y el campo medía más que los demás. */
+.ig-input::-webkit-datetime-edit-fields-wrapper {
+  padding: 0;
+}
+
 /* Textarea */
 .ig-textarea {
   display: block;
