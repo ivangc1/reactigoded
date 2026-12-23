@@ -658,6 +658,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Qué `Alert` se anuncia.** Su documentación decía que todos. Los que no son `danger` ni
   `warning`, si aparecen de pronto, puede que un lector de pantalla no los lea: para eso está
   `useToast()`.
+- **Al tocar un `Rating` con el dedo, se quedaban llenas las estrellas hasta la última tocada**,
+  aunque la nota fuera otra: un padre que no la acepta, o que la cambia después.
 
 ### Eliminado
 

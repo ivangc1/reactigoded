@@ -87,7 +87,7 @@ export function Rating({
   getStarLabel,
   "aria-label": ariaLabel,
   className,
-  onMouseLeave,
+  onPointerLeave,
   ref,
   ...rest
 }: RatingProps) {
@@ -104,7 +104,8 @@ export function Rating({
   // La marcada es la última estrella llena.
   const checked = Math.floor(value);
 
-  // Con el puntero encima se ven las que se elegirían.
+  // Con el puntero encima se ven las que se elegirían. Con eventos de puntero, y no
+  // de ratón: al levantar el dedo, el navegador no dice que el ratón haya salido.
   const [hover, setHover] = useState<number | null>(null);
   const shown = readOnly || disabled ? value : (hover ?? value);
 
@@ -151,8 +152,6 @@ export function Rating({
   };
 
   return (
-    // El foco lo reciben las estrellas, no el grupo.
-    // eslint-disable-next-line jsx-a11y/interactive-supports-focus
     <div
       aria-readonly={readOnly || undefined}
       {...rest}
@@ -165,9 +164,9 @@ export function Rating({
         size !== "md" && `ig-rating-${size}`,
         className,
       )}
-      onMouseLeave={(event) => {
+      onPointerLeave={(event) => {
         setHover(null);
-        onMouseLeave?.(event);
+        onPointerLeave?.(event);
       }}
     >
       {Array.from({ length: max }, (_, i) => {
@@ -197,7 +196,7 @@ export function Rating({
             onKeyDown={(event) => {
               handleKeyDown(event, star);
             }}
-            onMouseEnter={() => {
+            onPointerEnter={() => {
               if (!readOnly) setHover(star);
             }}
           />

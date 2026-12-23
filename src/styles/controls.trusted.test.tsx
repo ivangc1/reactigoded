@@ -197,7 +197,7 @@ it.each(CASOS)("tema %s, fondo %s: lo deshabilitado se lee y se ve", (tema, detr
           <TabsTrigger value="dos" disabled>Dos</TabsTrigger>
         </TabsList>
       </Tabs>
-      {["menu-item", "sidebar-item", "navbar-menu-btn", "chip-close", "dialog-close", "toast-close", "star", "star filled"].map(
+      {["menu-item", "sidebar-item", "navbar-menu-button", "chip-close", "dialog-close", "toast-close", "rating-star", "rating-star ig-rating-star-filled"].map(
         (clase) => <button key={clase} className={`suelto ig-${clase}`} disabled>×</button>,
       )}
     </div>,
