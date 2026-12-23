@@ -1033,6 +1033,10 @@ versionado [SemVer](https://semver.org/lang/es/).
   `verify.yml` tienen nombres que se entienden; los de los jobs no cambian, porque son los checks
   obligatorios. Pintar dos veces en el servidor se comprueba ya en todos los componentes, también en
   los que usan `useId`.
+- Los ejemplos del README, de `docs/*.mdx` y de los comentarios de cada componente se compilan
+  contra los tipos publicados (`npm run test:examples`, también en la CI). Tres no se podían copiar
+  tal cual, y se han completado: el segundo de `AlertDialogContent`, el de `dedupeBy` en
+  `ToastProvider` y el de `formatValue` en `Progress`.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

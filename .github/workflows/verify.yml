@@ -133,6 +133,9 @@ jobs:
       - name: Tipos en un proyecto con NodeNext
         run: npm run test:consumer-types:nodenext
 
+      - name: Los ejemplos de la documentación compilan
+        run: npm run test:examples
+
       - name: El paquete, instalado en un proyecto limpio
         # Con cada versión de TypeScript que declara el README. La lista está en
         # `scripts/consumer-gates-common.mjs`, y un test comprueba que coinciden.

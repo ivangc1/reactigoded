@@ -32,7 +32,7 @@ export interface ProgressProps
    * lee un lector de pantalla (`aria-valuetext`); no se ve.
    *
    * @example
-   * (value, max) => `${value} de ${max}`
+   * <Progress value={7} max={12} formatValue={(value, max) => `${value} de ${max}`} />
    */
   formatValue?: ((value: number, max: number) => string) | undefined;
   ref?: Ref<HTMLDivElement> | undefined;

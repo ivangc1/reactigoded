@@ -51,6 +51,8 @@ export type AlertDialogContentProps = DialogContentProps;
  *     if (document.activeElement === document.body) titulo.current?.focus();
  *   }}
  * >
+ *   …
+ * </AlertDialogContent>
  */
 export function AlertDialogContent({
   closeOnBackdrop = false,
