@@ -3009,21 +3009,6 @@ LOS ITEMS:
   }
 }
 
-/* reset.css da el color de los enlaces a cualquier `a:hover`, también sin `href`. */
-@media (hover: hover) {
-  .ig-menu-item:where(a:hover[aria-disabled="true"]) {
-    color: var(--ig-text-body);
-  }
-
-  .ig-menu-item-checked:where(a:hover[aria-disabled="true"]) {
-    color: var(--ig-secondary);
-  }
-
-  .ig-menu-item-danger:where(a:hover[aria-disabled="true"]) {
-    color: var(--ig-danger);
-  }
-}
-
 .ig-menu-separator {
   height: 1px;
   margin: var(--ig-space-1) 0;

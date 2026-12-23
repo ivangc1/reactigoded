@@ -330,7 +330,6 @@ describe("los seis colores de cada componente", () => {
       // Solo hay `danger`.
       ".ig-menu-item-*",
       '@(hover: hover) .ig-menu-item-*:where(:not([aria-disabled="true"]):hover)',
-      '@(hover: hover) .ig-menu-item-*:where(a:hover[aria-disabled="true"])',
       // Sin color, un chip elegido ya es del de `secondary`.
       ".ig-chip-*:where(.ig-chip-selected)",
     ]);
