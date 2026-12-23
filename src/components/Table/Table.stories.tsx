@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 import {
@@ -11,6 +12,7 @@ import {
   TableFoot,
 } from "./index";
 import { Badge } from "@/components/Badge";
+import { Checkbox } from "@/components/Checkbox";
 
 const meta = {
   title: "Componentes/Table",
@@ -145,6 +147,54 @@ export const ConImportes: Story = {
       </TableBody>
     </Table>
   ),
+};
+
+const pedidos = ["A-1001", "A-1002", "A-1003"];
+
+const TablaConCasillas = () => {
+  const [elegidos, setElegidos] = useState(["A-1002"]);
+  return (
+    <Table hover>
+      <TableHead>
+        <TableRow>
+          <TableHeaderCell>
+            <span className="ig-sr-only">Elegido</span>
+          </TableHeaderCell>
+          <TableHeaderCell>Pedido</TableHeaderCell>
+        </TableRow>
+      </TableHead>
+      <TableBody>
+        {pedidos.map((pedido) => {
+          const elegido = elegidos.includes(pedido);
+          return (
+            <TableRow key={pedido} aria-selected={elegido}>
+              <TableCell>
+                <Checkbox
+                  aria-label={`Elegir ${pedido}`}
+                  checked={elegido}
+                  onChange={() => {
+                    setElegidos(elegido ? elegidos.filter((otro) => otro !== pedido) : [...elegidos, pedido]);
+                  }}
+                />
+              </TableCell>
+              <TableHeaderCell scope="row">{pedido}</TableHeaderCell>
+            </TableRow>
+          );
+        })}
+      </TableBody>
+    </Table>
+  );
+};
+
+export const FilasElegidas: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: "Una fila con `aria-selected` sale como elegida. Que no lo diga solo el color: aquí, también la casilla.",
+      },
+    },
+  },
+  render: () => <TablaConCasillas />,
 };
 
 export const Scrollable: Story = {

@@ -2867,7 +2867,7 @@ ESTRUCTURA:
 
 VARIANTES:
 - ig-table-striped: filas alternas con color
-- ig-table-hover: filas se destacan al hover
+- ig-table-hover: se destaca la fila del puntero
 - ig-table-bordered: bordes en todas las celdas
 - ig-table-sm: menos aire en las celdas
 - ig-table-fixed: columnas iguales, sin mirar lo que llevan (ig-table-auto: al revés)
@@ -2876,6 +2876,9 @@ PARTES:
 - ig-table-cell-center, ig-table-cell-end: en un th o un td, dónde va el texto
 - ig-table-caption: en el caption; ig-table-caption-top o -bottom, en qué lado va
 - ig-table-scroll-region: caja en la que la tabla se desplaza si no cabe
+
+ESTADOS:
+- [aria-selected="true"] en una fila: elegida
 */
 
 .ig-table {
@@ -2894,6 +2897,10 @@ PARTES:
 .ig-table :where(th) {
   font-weight: var(--ig-fw-semibold);
   color: var(--ig-text-heading);
+  background-color: transparent;
+}
+
+.ig-table :where(thead th) {
   background-color: var(--ig-bg-muted);
 }
 
@@ -2923,9 +2930,14 @@ PARTES:
   background-color: var(--ig-bg-muted);
 }
 
-/* Hover */
+/* La del puntero y la elegida se distinguen también de una fila con raya. Con más
+   tinte, las líneas bajarían de 3:1. */
 .ig-table-hover :where(tbody tr:hover) {
-  background-color: var(--ig-bg-muted);
+  background-color: color-mix(in oklch, var(--ig-bg-muted), var(--ig-secondary) 7%);
+}
+
+.ig-table :where(tbody tr[aria-selected="true"]) {
+  background-color: color-mix(in oklch, var(--ig-bg-base), var(--ig-brand) 13%);
 }
 
 /* Bordered */
@@ -4552,6 +4564,11 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
   .ig-table th,
   .ig-table td {
     border: 1px solid CanvasText;
+  }
+
+  .ig-table tbody tr[aria-selected="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
   }
 
   .ig-slider:disabled {

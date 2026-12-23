@@ -13,7 +13,7 @@ export type TableLayout = "auto" | "fixed";
 export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
   /** Filas alternas con color de fondo. */
   striped?: boolean | undefined;
-  /** Fila destacada al hover. */
+  /** Destaca la fila del puntero. */
   hover?: boolean | undefined;
   /** Bordes en todas las celdas. */
   bordered?: boolean | undefined;
@@ -116,7 +116,10 @@ export function TableFoot({ ref, ...rest }: TableFootProps) {
 export interface TableRowProps extends HTMLAttributes<HTMLTableRowElement> {
   ref?: Ref<HTMLTableRowElement> | undefined;
 }
-/** TableRow — fila `<tr>`. */
+/**
+ * TableRow — fila `<tr>`. Con `aria-selected` sale como elegida; que lo diga
+ * también una casilla, no solo el color.
+ */
 export function TableRow({ ref, ...rest }: TableRowProps) {
   return <tr ref={ref} {...rest} />;
 }

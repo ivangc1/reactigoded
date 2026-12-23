@@ -28,6 +28,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`TableCell align` y `TableHeaderCell align`:** `"start"`, `"center"` o `"end"`, para los
   importes. `align="right"`, el atributo viejo de HTML, compilaba y no hacía nada; ya no compila. En
   HTML, `ig-table-cell-center` e `ig-table-cell-end`.
+- **Una fila de `Table` con `aria-selected` se ve elegida:** `<TableRow aria-selected={elegida}>`.
+  Que lo diga también una casilla, no solo el color.
 
 ### Cambiado
 
@@ -454,6 +456,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   vacías, con el mensaje solo en `aria-label`, y `SkeletonContainer` tenía `aria-busy`, que hace
   esperar al lector de pantalla. En tus tests, busca el texto y no el nombre:
   `expect(getByRole("status")).toHaveTextContent("Cargando…")`.
+- **`Table striped hover` destaca la fila del puntero.** Tomaba el mismo color que las rayas.
+- **La cabecera de una fila de `Table` (`scope="row"`) y la del pie llevan el fondo de su fila,** no
+  el de la cabecera de la tabla.
 
 ### Eliminado
 
