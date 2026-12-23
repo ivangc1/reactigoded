@@ -1044,6 +1044,16 @@ CÓMO FUNCIONA:
 3. Con :checked se estilizan el mark y el contenido
 */
 
+/* Color: el de la casilla marcada, el radio elegido y el interruptor encendido, y el de la marca,
+   el punto y el tirador, que van encima. */
+.ig-checkbox, .ig-radio, .ig-switch { --ig-check-bg: var(--ig-secondary); --ig-check-text: var(--ig-text-on-secondary); }
+.ig-checkbox-brand, .ig-radio-brand, .ig-switch-brand { --ig-check-bg: var(--ig-brand); --ig-check-text: var(--ig-text-on-brand); }
+.ig-checkbox-secondary, .ig-radio-secondary, .ig-switch-secondary { --ig-check-bg: var(--ig-secondary); --ig-check-text: var(--ig-text-on-secondary); }
+.ig-checkbox-success, .ig-radio-success, .ig-switch-success { --ig-check-bg: var(--ig-success); --ig-check-text: var(--ig-text-on-success); }
+.ig-checkbox-warning, .ig-radio-warning, .ig-switch-warning { --ig-check-bg: var(--ig-warning); --ig-check-text: var(--ig-text-on-warning); }
+.ig-checkbox-danger, .ig-radio-danger, .ig-switch-danger { --ig-check-bg: var(--ig-danger); --ig-check-text: var(--ig-text-on-danger); }
+.ig-checkbox-info, .ig-radio-info, .ig-switch-info { --ig-check-bg: var(--ig-info); --ig-check-text: var(--ig-text-on-info); }
+
 /* Checkbox */
 .ig-checkbox {
   position: relative;
@@ -1060,15 +1070,16 @@ CÓMO FUNCIONA:
   user-select: none;
 }
 
-/* Encima de la marca, y 3 px más por cada lado: 24 × 24 px donde pulsar. Al llegar con
+/* Encima de la marca y centrado con ella: 24 × 24 px donde pulsar, o más. Al llegar con
    Tab, la página se desplaza hasta él. Sin `top` ni `left`, el navegador lo pone donde
    iría la marca. */
 .ig-checkbox :where(input),
 .ig-radio :where(input) {
   position: absolute;
-  width: 1.5rem;
-  height: 1.5rem;
-  margin: -0.1875rem;
+  --ig-check-area: max(1.5rem, var(--ig-check-size, 1.125rem));
+  width: var(--ig-check-area);
+  height: var(--ig-check-area);
+  margin: calc((var(--ig-check-size, 1.125rem) - var(--ig-check-area)) / 2);
   opacity: 0;
   cursor: inherit;
 }
@@ -1077,8 +1088,8 @@ CÓMO FUNCIONA:
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 1.125rem;
-  height: 1.125rem;
+  width: var(--ig-check-size, 1.125rem);
+  height: var(--ig-check-size, 1.125rem);
   background-color: var(--ig-input-bg, var(--ig-bg-surface));
   border: 2px solid var(--ig-input-border, var(--ig-border-control));
   border-radius: var(--ig-rounded);
@@ -1089,18 +1100,17 @@ CÓMO FUNCIONA:
 .ig-checkbox-mark::after {
   content: '';
   display: none;
-  width: 0.375rem;
-  height: 0.625rem;
-  /* El fondo del tema, no blanco: es contra lo que se mide cada variante. */
-  border: solid var(--ig-bg-base);
+  width: calc(var(--ig-check-size, 1.125rem) / 3);
+  height: calc(var(--ig-check-size, 1.125rem) * 5 / 9);
+  border: solid var(--ig-check-text);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
   margin-top: -2px;
 }
 
 :where(.ig-checkbox input:is(:checked, :indeterminate)) + .ig-checkbox-mark {
-  background-color: var(--ig-secondary);
-  border-color: var(--ig-secondary);
+  background-color: var(--ig-check-bg);
+  border-color: var(--ig-check-bg);
 }
 
 :where(.ig-checkbox input:checked) + .ig-checkbox-mark::after {
@@ -1110,39 +1120,13 @@ CÓMO FUNCIONA:
 /* A medias: el mismo fondo, con una raya en vez de la marca. */
 :where(.ig-checkbox input:indeterminate) + .ig-checkbox-mark::after {
   display: block;
-  width: 0.625rem;
+  width: calc(var(--ig-check-size, 1.125rem) * 5 / 9);
   height: 2px;
-  background: var(--ig-bg-base);
+  background: var(--ig-check-text);
   border: 0;
   border-radius: 1px;
   transform: none;
   margin-top: 0;
-}
-
-/* Checkbox - Variantes de color */
-:where(.ig-checkbox-brand input:is(:checked, :indeterminate)) + .ig-checkbox-mark {
-  background-color: var(--ig-brand);
-  border-color: var(--ig-brand);
-}
-:where(.ig-checkbox-secondary input:is(:checked, :indeterminate)) + .ig-checkbox-mark {
-  background-color: var(--ig-secondary);
-  border-color: var(--ig-secondary);
-}
-:where(.ig-checkbox-success input:is(:checked, :indeterminate)) + .ig-checkbox-mark {
-  background-color: var(--ig-success);
-  border-color: var(--ig-success);
-}
-:where(.ig-checkbox-warning input:is(:checked, :indeterminate)) + .ig-checkbox-mark {
-  background-color: var(--ig-warning);
-  border-color: var(--ig-warning);
-}
-:where(.ig-checkbox-danger input:is(:checked, :indeterminate)) + .ig-checkbox-mark {
-  background-color: var(--ig-danger);
-  border-color: var(--ig-danger);
-}
-:where(.ig-checkbox-info input:is(:checked, :indeterminate)) + .ig-checkbox-mark {
-  background-color: var(--ig-info);
-  border-color: var(--ig-info);
 }
 
 :where(.ig-checkbox input):focus-visible + .ig-checkbox-mark {
@@ -1185,8 +1169,8 @@ CÓMO FUNCIONA:
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 1.125rem;
-  height: 1.125rem;
+  width: var(--ig-check-size, 1.125rem);
+  height: var(--ig-check-size, 1.125rem);
   background-color: var(--ig-input-bg, var(--ig-bg-surface));
   border: 2px solid var(--ig-input-border, var(--ig-border-control));
   border-radius: var(--ig-rounded-full);
@@ -1197,45 +1181,19 @@ CÓMO FUNCIONA:
 .ig-radio-mark::after {
   content: '';
   display: none;
-  width: 0.5rem;
-  height: 0.5rem;
-  background-color: var(--ig-bg-base);
+  width: calc(var(--ig-check-size, 1.125rem) * 4 / 9);
+  height: calc(var(--ig-check-size, 1.125rem) * 4 / 9);
+  background-color: var(--ig-check-text);
   border-radius: var(--ig-rounded-full);
 }
 
 :where(.ig-radio input:checked) + .ig-radio-mark {
-  background-color: var(--ig-secondary);
-  border-color: var(--ig-secondary);
+  background-color: var(--ig-check-bg);
+  border-color: var(--ig-check-bg);
 }
 
 :where(.ig-radio input:checked) + .ig-radio-mark::after {
   display: block;
-}
-
-/* Radio - Variantes de color */
-:where(.ig-radio-brand input:checked) + .ig-radio-mark {
-  background-color: var(--ig-brand);
-  border-color: var(--ig-brand);
-}
-:where(.ig-radio-secondary input:checked) + .ig-radio-mark {
-  background-color: var(--ig-secondary);
-  border-color: var(--ig-secondary);
-}
-:where(.ig-radio-success input:checked) + .ig-radio-mark {
-  background-color: var(--ig-success);
-  border-color: var(--ig-success);
-}
-:where(.ig-radio-warning input:checked) + .ig-radio-mark {
-  background-color: var(--ig-warning);
-  border-color: var(--ig-warning);
-}
-:where(.ig-radio-danger input:checked) + .ig-radio-mark {
-  background-color: var(--ig-danger);
-  border-color: var(--ig-danger);
-}
-:where(.ig-radio-info input:checked) + .ig-radio-mark {
-  background-color: var(--ig-info);
-  border-color: var(--ig-info);
 }
 
 :where(.ig-radio input):focus-visible + .ig-radio-mark {
@@ -1340,35 +1298,17 @@ CÓMO FUNCIONA:
 }
 
 :where(.ig-switch input:checked) + .ig-switch-track {
-  background-color: var(--ig-secondary);
+  background-color: var(--ig-check-bg);
 }
 
-/* Encendido, el tirador va del color del fondo: blanco, en el tema oscuro se
+/* Encendido, el tirador va del color que se lee encima: blanco, en el tema oscuro se
    perdería sobre la pista. */
 :where(.ig-switch input:checked) + .ig-switch-track::after {
   inset-inline-start: calc(100% - var(--ig-switch-h, 1.5rem) + 2px);
-  background-color: var(--ig-bg-base);
+  background-color: var(--ig-check-text);
 }
 
 /* Variantes de color */
-:where(.ig-switch-brand input:checked) + .ig-switch-track {
-  background-color: var(--ig-brand);
-}
-:where(.ig-switch-secondary input:checked) + .ig-switch-track {
-  background-color: var(--ig-secondary);
-}
-:where(.ig-switch-success input:checked) + .ig-switch-track {
-  background-color: var(--ig-success);
-}
-:where(.ig-switch-warning input:checked) + .ig-switch-track {
-  background-color: var(--ig-warning);
-}
-:where(.ig-switch-danger input:checked) + .ig-switch-track {
-  background-color: var(--ig-danger);
-}
-:where(.ig-switch-info input:checked) + .ig-switch-track {
-  background-color: var(--ig-info);
-}
 
 /* Deshabilitado: encendido conserva su color, atenuado; apagado se queda hueco, con
    el tirador pequeño. */

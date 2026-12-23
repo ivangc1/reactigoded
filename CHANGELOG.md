@@ -223,6 +223,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   la hoja está su familia, la clase sale, con prefijo y sin él. También con un color tuyo: con
   `colors: ["acme"]`, o `--color acme`, `ig-bg-acme` e `ig-text-acme/60` usan el `--ig-acme` de tu
   CSS.
+- **`--ig-check-size`**: el lado de `Checkbox` y de `Radio`, con su marca y con el sitio donde se
+  pulsa, que no baja de 24 px.
 
 ### Cambiado
 
@@ -1025,6 +1027,10 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   valía en cada `<li>`: ahora se ponen en el contenedor (o en el `<body>`, o en la lista) y, si hay
   dos, manda la más cercana. `ig-print-only` ponía `display: block`, que descolocaba una fila de
   tabla o un `ig-flex`: ahora solo se esconde en pantalla. `ig-mask-squircle` era un círculo.
+- **Con tu color de marca se ven la marca de `Checkbox`, el punto de `Radio` y el tirador de
+  `Switch`.** Iban del color del fondo de la página, y con un `--ig-brand` oscuro no se distinguían
+  en el tema oscuro. Ahora van de `--ig-text-on-brand`, como el texto de un `Button`, y lo mismo con
+  cada variante.
 
 ### Eliminado
 

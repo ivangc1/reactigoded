@@ -9,6 +9,7 @@ import { Checkbox } from "@/components/Checkbox";
 import { Input } from "@/components/Input";
 import { Navbar } from "@/components/Navbar";
 import { Progress } from "@/components/Progress";
+import { Radio } from "@/components/Radio";
 import { Rating } from "@/components/Rating";
 import { Sidebar, SidebarItem } from "@/components/Sidebar";
 import { Skeleton } from "@/components/Skeleton";
@@ -47,6 +48,13 @@ const PIEZAS: Record<string, (props: Con) => ReactElement> = {
       <Card variant="brand" {...props}>
         <CardBody>De la marca</CardBody>
       </Card>
+    </>
+  ),
+  check: (props) => (
+    <>
+      <Checkbox aria-label="Sí" defaultChecked {...props} />
+      <Checkbox aria-label="En parte" indeterminate {...props} />
+      <Radio aria-label="Este" defaultChecked {...props} />
     </>
   ),
   input: (props) => (
@@ -211,6 +219,16 @@ it.each([
   raiz.style.setProperty(token, valor);
   expect(enCadaUno).toEqual(aspecto(todas({}), suelta));
   expect(enCadaUno).not.toEqual(sin);
+});
+
+it.each([12, 18, 40])("una casilla de %i px se pulsa en toda ella, y en 24 px por lo menos", (lado) => {
+  render(PIEZAS["check"]!({ style: con("--ig-check-size", `${String(lado)}px`) }));
+  for (const campo of document.querySelectorAll("input")) {
+    const [zona, marca] = [campo, campo.nextElementSibling!].map((el) => el.getBoundingClientRect());
+    expect([marca!.width, marca!.height]).toEqual([lado, lado]);
+    expect([zona!.width, zona!.height]).toEqual([Math.max(24, lado), Math.max(24, lado)]);
+    expect([zona!.x + zona!.width / 2, zona!.y + zona!.height / 2]).toEqual([marca!.x + lado / 2, marca!.y + lado / 2]);
+  }
 });
 
 it("la receta de la documentación llega a las partes de dentro", () => {

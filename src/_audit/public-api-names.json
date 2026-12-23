@@ -384,6 +384,7 @@
     "--ig-card-bg",
     "--ig-card-border",
     "--ig-card-padding",
+    "--ig-check-size",
     "--ig-cinis",
     "--ig-cinis-lux",
     "--ig-cinis-nox",

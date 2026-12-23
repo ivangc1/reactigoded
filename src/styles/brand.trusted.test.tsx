@@ -7,6 +7,8 @@ import { Button } from "@/components/Button";
 import { Card, CardHeader } from "@/components/Card";
 import { Checkbox } from "@/components/Checkbox";
 import { Progress } from "@/components/Progress";
+import { Radio } from "@/components/Radio";
+import { Switch } from "@/components/Switch";
 import { apilar, contraste, delSistema } from "@/test/colores";
 import doc from "../../docs/DesignTokens.mdx?raw";
 import utilidades from "./igoded-utilities.css?inline";
@@ -119,6 +121,27 @@ it.each(["light", "dark"])("tema %s: `--ig-brand` a solas cambia todo menos lo q
   const antes = mira();
   pon(unPapel);
   expect(quietas(antes, mira())).toEqual(["degradado", "hecho", "barra"]);
+});
+
+it.each(["light", "dark"])("tema %s: con `--ig-brand` a solas se ven la marca de la casilla, el punto del radio y el tirador", (tema) => {
+  document.documentElement.dataset["theme"] = tema;
+  render(
+    <>
+      <Checkbox aria-label="Sí" defaultChecked />
+      <Checkbox aria-label="En parte" indeterminate />
+      <Radio aria-label="Este" defaultChecked />
+      <Switch aria-label="Encendido" defaultChecked />
+    </>,
+  );
+  pon(`* { transition: none !important } ${unPapel}`);
+  const contrastes = [...document.querySelectorAll("input")].map((campo) => {
+    const pieza = campo.nextElementSibling!;
+    const { borderBottomWidth, borderBottomColor, backgroundColor } = getComputedStyle(pieza, "::after");
+    const marca = borderBottomWidth === "0px" ? backgroundColor : borderBottomColor;
+    return contraste(apilar([getComputedStyle(pieza).backgroundColor]), apilar([marca]));
+  });
+  expect(contrastes).toHaveLength(4);
+  expect(Math.min(...contrastes)).toBeGreaterThan(4.5);
 });
 
 it.each(["light", "dark"])("tema %s: el color de más se lee sobre todos los fondos", (tema) => {
