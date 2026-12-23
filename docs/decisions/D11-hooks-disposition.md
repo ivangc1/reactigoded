@@ -2,7 +2,7 @@
 
 **Fecha**: 2026-05-17
 **Estado**: ✅ **IMPLEMENTADO en beta.24** (gate review claudegate3). En rc.5 salen de la API pública
-`useControllableState`, sus tipos y `cn` (ver el final)
+`useControllableState`, sus tipos, `cn` y `FloatingTreeRoot` (ver el final)
 **Origen**: H-11 + C-04 + plan post-beta.20
 
 ## Contexto
@@ -76,10 +76,15 @@ actualización y un símbolo interno para callar su aviso, y a que `cn` aceptara
 `clsx`. Quien necesite algo así en su app tiene `clsx` y una docena de hooks publicados. Volver a
 exportarlos más adelante no rompe a nadie; retirarlos después de la 1.0.0, sí.
 
-Quedan públicos `useTheme`, `useToast`, `FloatingTreeRoot` y sus tipos.
-
 ## rc.5: `UseToastReturn` es el tipo, no un alias
 
 `ToastContextValue` se exportaba para tipar el Provider en mocks, pero `ToastContext` no es público:
 no hay Provider que tipar. Eran dos nombres para lo mismo, y queda `UseToastReturn`. `ToastEntry`, un
 toast de la cola, no salía en ninguna firma pública y tampoco se exporta.
+
+## rc.5: `FloatingTreeRoot` y `useFloatingNode` desaparecen
+
+No hacían nada: H-01 dice qué se midió. Un componente que pide envolver la app entera y no cambia
+nada es peor que no tenerlo, y su nombre enseñaba la librería de dentro.
+
+Quedan públicos `useTheme`, `useToast` y sus tipos.

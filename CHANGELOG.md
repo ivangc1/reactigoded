@@ -899,6 +899,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   igual.
 - **`direction` de `Menu`, y los tipos `MenuAlign` y `MenuDirection`.** El de `placement` es
   `MenuPlacement`.
+- **`FloatingTreeRoot`** y su tipo `FloatingTreeRootProps`: no cambiaban nada. Quita el envoltorio
+  de la raíz de tu app y deja lo de dentro.
 
 ### Interno
 

@@ -29,7 +29,6 @@ import { cn } from "@/utils/cn";
 import { DialogElementContext } from "@/components/Dialog/DialogContext";
 import { useControllableState } from "@/hooks/useControllableState";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
-import { useFloatingNode } from "@/components/floating/primitives/useFloatingNode";
 import { useLayerDismiss } from "@/components/floating/primitives/useLayerDismiss";
 import type { FloatingPlacement } from "@/components/floating/primitives/placement";
 import { MenuContext, MenuGroupContext } from "./MenuContext";
@@ -70,11 +69,8 @@ export interface MenuProps extends HTMLAttributes<HTMLDivElement> {
  *
  * - `useListNavigation`: flechas + Home/End + loop.
  * - `useTypeahead`: focus por primera letra (APG menu).
- * - `useLayerDismiss({ bubbles.escapeKey: true })`: `useDismiss` de FUI con
- *   cascade dismiss vía `<FloatingTreeRoot>` opt-in (cierra ancestros
- *   registrados) y que consume el Escape que cierra el menú: dentro de un
- *   `Dialog`, ese Escape ya no cierra también el diálogo.
- * - `useFloatingNode`: registro en el tree para anidación.
+ * - `useLayerDismiss`: `useDismiss` de FUI que consume el Escape que cierra el
+ *   menú: dentro de un `Dialog`, ese Escape ya no cierra también el diálogo.
  * - `<FloatingFocusManager>`: focus trap + return al trigger al cerrar.
  *
  * **Positioning**: FUI completo desde D2/beta.24. `MenuContent` se monta
@@ -94,16 +90,6 @@ export interface MenuProps extends HTMLAttributes<HTMLDivElement> {
  *     <MenuItem variant="danger" onClick={borrar}>Eliminar</MenuItem>
  *   </MenuContent>
  * </Menu>
- *
- * @example // cascade dismiss con FloatingTreeRoot (Menu dentro de Dialog)
- * <FloatingTreeRoot>
- *   <Dialog open>
- *     <Menu>
- *       <MenuTrigger>...</MenuTrigger>
- *       <MenuContent>...</MenuContent>
- *     </Menu>
- *   </Dialog>
- * </FloatingTreeRoot>
  */
 export function Menu({
   open: openProp,
@@ -124,8 +110,6 @@ export function Menu({
     onChange: onOpenChange,
   });
 
-  const { nodeId } = useFloatingNode();
-
   // Si se cierra porque el foco se va a otro control, no hay que devolverlo. Aún no ha
   // llegado, y parecería que no lo tiene nadie.
   const focusLeavesRef = useRef(false);
@@ -140,7 +124,6 @@ export function Menu({
   const enDialogo = useContext(DialogElementContext) !== undefined;
 
   const { refs, context, floatingStyles } = useFloating({
-    ...(nodeId !== undefined ? { nodeId } : {}),
     open,
     onOpenChange: (next, _event, reason) => {
       setOpen(next, reason);
@@ -188,10 +171,8 @@ export function Menu({
   // useClick: trigger toggle con click + Space/Enter (button nativo).
   const click = useClick(context);
 
-  // useLayerDismiss: outside click + Escape (useDismiss de FUI) y consume el
-  // Escape que cierra el menú, para que no llegue al <dialog> que lo contenga.
-  // bubbles.escapeKey: true para cascade vía FloatingTreeRoot (mismo patrón
-  // que Tooltip H-01).
+  // Con `bubbles`, un Escape cierra a la vez un menú y el que lleva dentro, o
+  // la ayuda de una opción.
   const dismiss = useLayerDismiss(context, {
     bubbles: { escapeKey: true },
   });
@@ -297,7 +278,6 @@ export function Menu({
       setFloating,
       context,
       floatingStyles,
-      nodeId,
     }),
     [
       open,
@@ -310,7 +290,6 @@ export function Menu({
       setFloating,
       context,
       floatingStyles,
-      nodeId,
     ],
   );
 

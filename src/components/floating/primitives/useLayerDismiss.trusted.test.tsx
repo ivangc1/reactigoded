@@ -23,7 +23,6 @@ import {
   MenuTrigger,
 } from "@/components/floating/Menu";
 import { Tooltip } from "@/components/floating/Tooltip";
-import { FloatingTreeRoot } from "@/components/floating/primitives";
 
 function MenuEnDialogo({ closeOnEsc = true }: { closeOnEsc?: boolean }) {
   return (
@@ -109,28 +108,6 @@ describe("dentro de un Dialog se cierra solo lo de arriba", () => {
       expect(dialog.open).toBe(false);
     });
     expect(screen.getByRole("button", { name: "Abrir diálogo" })).toHaveFocus();
-  });
-
-  it("igual con <FloatingTreeRoot> (cierre en cascada de los flotantes)", async () => {
-    render(
-      <FloatingTreeRoot>
-        <MenuEnDialogo />
-      </FloatingTreeRoot>,
-    );
-    const dialog = await abrirDialogo();
-    await abrirMenu();
-
-    await userEvent.keyboard("{Escape}");
-    await vi.waitFor(() => {
-      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
-    });
-    expect(dialog.open).toBe(true);
-    expect(screen.getByRole("button", { name: "Acciones" })).toHaveFocus();
-
-    await userEvent.keyboard("{Escape}");
-    await vi.waitFor(() => {
-      expect(dialog.open).toBe(false);
-    });
   });
 
   it("Menu abierto: el primer clic fuera cierra el menú; el segundo, el diálogo", async () => {

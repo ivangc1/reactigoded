@@ -59,8 +59,6 @@ export interface MenuContextValue {
    * sin tocar geometría.
    */
   floatingStyles: CSSProperties;
-  /** nodeId para envolver el content en `<FloatingNode>` (cascade dismiss). */
-  nodeId: string | undefined;
 }
 
 export const MenuContext = createContext<MenuContextValue | null>(null);

@@ -289,14 +289,7 @@ function Page() {
 | **Formularios** | `Checkbox`, `Input` (+`Label`/`HelperText`/`ErrorText`/`InputGroup`/`InputAddon`), `Radio`, `Rating`, `NativeSelect`, `Slider`, `Switch`, `Textarea`, `ThemeToggle` |
 | **Navegación** | `Accordion`+`AccordionItem`+`AccordionTrigger`+`AccordionContent`, `Breadcrumb`+`BreadcrumbItem`, `Menu`+`MenuTrigger`+`MenuContent`+`MenuItem`+`MenuGroup`+`MenuSeparator`+`MenuLabel`, `Navbar`+`NavbarLogo`+`NavbarNav`+`NavbarLink`+`NavbarActions`+`NavbarMenuButton`, `Sidebar`+`SidebarHeader`+`SidebarNav`+`SidebarItem`+`SidebarFooter`+`SidebarToggle`+`SidebarDivider`+`SidebarSection`, `Stepper`+`Step`, `Table` (+`TableHead`/`Body`/`Foot`/`Row`/`HeaderCell`/`Cell`/`Caption`), `Tabs`+`TabsList`+`TabsTrigger`+`TabsContent` |
 
-Hooks públicos: `useTheme` y `useToast` + el componente helper `FloatingTreeRoot` (anidación de floats). Detalle completo en la sección [Hooks públicos del DS](#hooks-públicos-del-ds) (D11 beta.24).
-
-> **D11 / B-04 (RC1+beta.24)**: los context hooks internos (`useAccordion`,
-> `useTabs`, etc.) quedan retirados del API público. Su shape está
-> acoplada a internals del compound; exponerlos firmaría una API que
-> bloquearía refactor a Floating UI. JSDoc marca explícitamente
-> `@public` / `@internal` (D11). Detalle en
-> `docs/decisions/D11-hooks-disposition.md`.
+Hooks: `useTheme` y `useToast` (ver [Hooks](#hooks)).
 
 ## API CSS pública
 
@@ -469,27 +462,19 @@ atributo que el servidor no mandó.
 
 ### Hooks públicos del DS
 
-El DS expone tres símbolos como API pública estable (`@public` en su
-JSDoc). Importables directamente desde `"reactigoded"`:
+Son dos:
 
-| Símbolo | Para qué sirve | Return type |
+| Hook | Para qué sirve | Lo que devuelve |
 |---|---|---|
 | `useTheme()` | Dice el tema que se ve (el de `<html data-theme>` o, si no lleva, el del sistema) y lo cambia. No lo guarda: eso lo hace `<ThemeToggle />`. | `UseThemeReturn` |
 | `useToast()` | Dispara toasts desde cualquier hijo de `<ToastProvider>`. Devuelve `{ toast, dismiss, dismissAll }`. | `UseToastReturn` |
-| `FloatingTreeRoot` | Componente. Envuelve la app si anidas Tooltips/Popovers/Menus del DS y quieres cascade dismiss. Opt-in: sin el wrapper, cada float opera independiente. | — |
 
 ```tsx
-import {
-  useTheme,
-  useToast,
-  FloatingTreeRoot,
-  type UseToastReturn,
-} from "reactigoded";
+import { useTheme, useToast, type UseToastReturn } from "reactigoded";
 ```
 
-Los demás hooks (`useControllableState`, `useTabs`, `useSidebar`…) son detalle de
-implementación de cada componente. Detalle completo
-en [`docs/decisions/D11-hooks-disposition.md`](docs/decisions/D11-hooks-disposition.md).
+El porqué de que no haya más, en
+[`docs/decisions/D11-hooks-disposition.md`](docs/decisions/D11-hooks-disposition.md).
 
 ### Accesibilidad
 

@@ -2,7 +2,6 @@
 
 import {
   FloatingFocusManager,
-  FloatingNode,
   FloatingPortal,
   useMergeRefs,
 } from "@floating-ui/react";
@@ -16,7 +15,7 @@ import {
 } from "react";
 import { cn } from "@/utils/cn";
 import { DialogElementContext } from "@/components/Dialog/DialogContext";
-import { placementData } from "../primitives/placement";
+import { placementData } from "@/components/floating/primitives/placement";
 import { useMenu } from "./MenuContext";
 
 export interface MenuContentProps
@@ -65,10 +64,6 @@ export interface MenuContentProps
  *   flechas y las letras siguen. Un control tuyo que no sea un `MenuItem` lo
  *   recogería antes que el menú: mejor fuera de él.
  *
- * `<FloatingNode id={nodeId}>` wraps OUTSIDE portal (en el React tree)
- * para que descendants registrados en FloatingTree propaguen cascade
- * dismiss correctamente — el portal mueve DOM, no tree React.
- *
  * Es `role="menu"`, y se llama como el `MenuTrigger`.
  */
 export function MenuContent({
@@ -89,7 +84,6 @@ export function MenuContent({
     getFloatingProps,
     context,
     floatingStyles,
-    nodeId,
   } = useMenu();
 
   const fallbackId = useId();
@@ -129,44 +123,29 @@ export function MenuContent({
     setOpen(false);
   };
 
-  const inner = (
-    <FloatingFocusManager
-      context={context}
-      modal={false}
-      initialFocus={-1}
-      returnFocus={false}
-      restoreFocus
-    >
-      <div
-        {...getFloatingProps({ ...rest, onKeyDown: handleKeyDown })}
-        ref={refMerged}
-        id={id ?? fallbackId}
-        aria-labelledby={context.elements.domReference?.id}
-        {...placementData(context.placement)}
-        data-state="open"
-        style={mergedStyle}
-        className={cn("ig-menu-content", className)}
-      >
-        {children}
-      </div>
-    </FloatingFocusManager>
-  );
-
   // Sin `root`, a `body`. Con `null` (el `<dialog>` se está montando) espera.
-  //
-  // <FloatingNode> wraps por fuera del Portal (React tree, no DOM tree)
-  // para que cascade dismiss del FloatingTree registre este menu como
-  // child del ancestor — el portal mueve DOM placement, no jerarquía
-  // de tree React.
-  const portaled = (
+  return (
     <FloatingPortal {...(root === undefined ? {} : { root })}>
-      {inner}
+      <FloatingFocusManager
+        context={context}
+        modal={false}
+        initialFocus={-1}
+        returnFocus={false}
+        restoreFocus
+      >
+        <div
+          {...getFloatingProps({ ...rest, onKeyDown: handleKeyDown })}
+          ref={refMerged}
+          id={id ?? fallbackId}
+          aria-labelledby={context.elements.domReference?.id}
+          {...placementData(context.placement)}
+          data-state="open"
+          style={mergedStyle}
+          className={cn("ig-menu-content", className)}
+        >
+          {children}
+        </div>
+      </FloatingFocusManager>
     </FloatingPortal>
-  );
-
-  return nodeId === undefined ? (
-    portaled
-  ) : (
-    <FloatingNode id={nodeId}>{portaled}</FloatingNode>
   );
 }

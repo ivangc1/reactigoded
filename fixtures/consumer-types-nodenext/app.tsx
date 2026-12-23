@@ -1,7 +1,6 @@
 import {
   AlertDialogContent,
   Button,
-  FloatingTreeRoot,
   ThemeToggle,
   Toast,
   Tooltip,
@@ -30,7 +29,7 @@ export function App() {
   const { theme, setTheme } = useTheme();
 
   return (
-    <FloatingTreeRoot>
+    <>
       <Button {...buttonProps} onClick={() => setTheme("light")}>
         {theme}
       </Button>
@@ -38,6 +37,6 @@ export function App() {
       <Tooltip {...tooltipProps} />
       <ThemeToggle />
       <Toast title="Guardado" />
-    </FloatingTreeRoot>
+    </>
   );
 }

@@ -1,7 +1,9 @@
 # B-03 — `floating/primitives/` layer
 
 **Fecha**: 2026-05-10
-**Estado**: ✅ **IMPLEMENTADO en RC1** (re-clasificado de "diferido a 1.1+")
+**Estado**: ✅ **IMPLEMENTADO en RC1** (re-clasificado de "diferido a 1.1+"). En rc.5 (2026-12-23) la
+capa sigue con otro contenido: `placement.ts` y `useLayerDismiss.ts`. `FloatingTreeRoot` y
+`useFloatingNode` desaparecen (ver H-01)
 **Origen**: gate review § IV.1 línea 524
 
 ## Contexto

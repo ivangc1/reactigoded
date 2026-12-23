@@ -17,7 +17,6 @@ import {
 } from "react";
 import { Slot } from "@/components/Slot";
 import {
-  FloatingNode,
   FloatingPortal,
   autoUpdate,
   flip,
@@ -32,9 +31,11 @@ import {
 } from "@floating-ui/react";
 import { cn } from "@/utils/cn";
 import { DialogElementContext } from "@/components/Dialog/DialogContext";
-import { placementData, type FloatingPlacement } from "../primitives/placement";
-import { useFloatingNode } from "../primitives/useFloatingNode";
-import { useLayerDismiss } from "../primitives/useLayerDismiss";
+import {
+  placementData,
+  type FloatingPlacement,
+} from "@/components/floating/primitives/placement";
+import { useLayerDismiss } from "@/components/floating/primitives/useLayerDismiss";
 
 const REACT_FORWARD_REF_TYPE = Symbol.for("react.forward_ref");
 const REACT_MEMO_TYPE = Symbol.for("react.memo");
@@ -146,9 +147,6 @@ export interface TooltipProps {
  * Esto cierra:
  *   - **D-01 / M-05**: rompía block-level layouts del consumer porque
  *     todo se envolvía en `<span class="ig-tooltip-wrapper">`.
- *   - **H-01 / B-03**: cascade dismiss vía `<FloatingTreeRoot>` +
- *     `useFloatingNode()` + `<FloatingNode>`. Sin tree, sigue
- *     funcionando independiente.
  *
  * **Migración desde CSS-only (pre-1.0.0-rc.1)**: la API pública
  * (props content/placement/variant) NO cambia. Las clases
@@ -189,13 +187,6 @@ export interface TooltipProps {
  *     <Button>Hover</Button>
  *   </Tooltip>
  * </div>
- *
- * @example // cascade dismiss con FloatingTreeRoot
- * <FloatingTreeRoot>
- *   <Popover content={<Tooltip content="..."><Button>Y</Button></Tooltip>}>
- *     <Button>X</Button>
- *   </Popover>
- * </FloatingTreeRoot>
  */
 export function Tooltip({
   content,
@@ -218,7 +209,6 @@ export function Tooltip({
   const { ref: outerRef, ...outerProps } = rest as Record<string, unknown> & {
     ref?: Ref<HTMLElement>;
   };
-  const { nodeId } = useFloatingNode();
 
   const warnedRef = useRef(false);
   useEffect(() => {
@@ -237,10 +227,6 @@ export function Tooltip({
   const root = container ?? dialogElement;
 
   const { refs, floatingStyles, context } = useFloating({
-    // Spread condicional: `useFloatingNodeId` devuelve `string | undefined`
-    // y `exactOptionalPropertyTypes: true` prohíbe pasar `undefined`
-    // explícito a un `nodeId?: string`. Si no hay tree, omitimos la prop.
-    ...(nodeId !== undefined ? { nodeId } : {}),
     open: isOpen,
     onOpenChange: (open, _event, reason) => {
       // WCAG 1.4.13: que se vaya el puntero no la cierra si el child tiene el
@@ -270,23 +256,9 @@ export function Tooltip({
     handleClose: safePolygon(),
   });
   const focus = useFocus(context);
-  // L-01: Tooltip es hover/focus-only. `outsidePress: false` evita
-  // que FUI monte un listener global de pointerdown en document
-  // mientras open — sin beneficio porque el cierre ya lo manejan
-  // useHover/useFocus al perder hover o blur. Escape sí queda
-  // habilitado (estándar APG: `Escape` cierra cualquier popup).
-  //
-  // H-01 (RC1): con FloatingTreeRoot, `Escape` se propaga en cascada
-  // por el árbol — cierra el tooltip y también los flotantes ancestros
-  // (Menu, Popover) registrados como nodos. `bubbles.escapeKey: true`
-  // es REQUERIDO para activar la propagación — sin él, `useDismiss`
-  // no emite el evento `dismiss` al tree y el cascade efectivamente
-  // no funciona (el tooltip se cierra pero los ancestros NO se
-  // enteran). Codex P1 review sobre PR #62 detectó el bug en revisión.
-  // `bubbles.outsidePress` es irrelevante aquí porque outsidePress
-  // está deshabilitado entero. El `Dialog` del DS no es un nodo del
-  // árbol sino un `<dialog>` nativo: `useLayerDismiss` consume el Escape
-  // que cierra el tooltip para que no cierre también el diálogo.
+  // Sin `outsidePress`: se cierra al irse el puntero o el foco, y un clic en
+  // otra parte no la quita de lo que sigue enfocado. Con `bubbles`, un Escape
+  // cierra a la vez la ayuda de una opción y su menú.
   const dismiss = useLayerDismiss(context, {
     outsidePress: false,
     bubbles: { escapeKey: true },
@@ -372,11 +344,6 @@ export function Tooltip({
   // contexto de layout original (block/inline/grid/etc) sin que el
   // DS introduzca un inline-element silencioso.
   //
-  // H-01 / B-03 (RC1): `<FloatingNode id={nodeId}>` envuelve el portal
-  // para registrar este float en el FloatingTree (cascade dismiss).
-  // Si no hay FloatingTreeRoot ancestor, `nodeId` es `undefined` y
-  // omitimos `<FloatingNode>` — el portal funciona igual independiente.
-  //
   // Sin `root`, el portal va a `body`. Con `null` (el `<dialog>` se está
   // montando) espera.
   //
@@ -416,11 +383,7 @@ export function Tooltip({
       <span ref={descriptionRef} id={tooltipId} hidden>
         {content}
       </span>
-      {nodeId === undefined ? (
-        portal
-      ) : (
-        <FloatingNode id={nodeId}>{portal}</FloatingNode>
-      )}
+      {portal}
     </>
   );
 }

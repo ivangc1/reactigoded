@@ -1,8 +1,23 @@
 # H-01 — Tooltip `FloatingTree` para cascada dismiss
 
 **Fecha**: 2026-05-10
-**Estado**: ✅ **IMPLEMENTADO en RC1** (re-clasificado de "known limitation 1.1+")
+**Estado**: sustituida en rc.5 (2026-12-23): `FloatingTreeRoot` y el registro en el árbol desaparecen
 **Origen**: gate review § IV.2 línea 694
+
+## En rc.5: sin árbol
+
+`FloatingTreeRoot` no cambiaba nada. Se midió con él y sin él la ayuda de una opción de menú y dos
+menús, uno dentro de otro: con Escape, con un clic fuera y al elegir, sale lo mismo.
+
+- **Un clic dentro del de más adentro no cierra el de fuera** porque Floating UI mira el árbol de
+  React, no el suyo: el clic pasa por el de fuera aunque en el DOM esté en otro sitio.
+- **Un Escape los cierra todos** por `bubbles: { escapeKey: true }`, que lo deja pasar. Dentro de un
+  `Dialog`, `useLayerDismiss` hace que ese Escape no cierre también el diálogo.
+
+Con él se van `useFloatingNode` y los `<FloatingNode>` de `Tooltip` y `MenuContent`. Un submenú de los
+que se abren con las flechas sí necesita el árbol; el día que haya uno, lo pone `Menu` por dentro.
+
+Lo que sigue es la decisión anterior.
 
 ## Contexto
 

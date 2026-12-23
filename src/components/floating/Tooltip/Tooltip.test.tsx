@@ -13,15 +13,14 @@ import {
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
-  FloatingNode,
-  useDismiss,
-  useFloating,
-  useFloatingNodeId,
-} from "@floating-ui/react";
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuTrigger,
+} from "@/components/floating/Menu";
 import { Slot } from "@/components/Slot";
 import { perezoso } from "@/test/perezoso";
 import { Tooltip } from "./Tooltip";
-import { FloatingTreeRoot } from "../primitives/FloatingTreeRoot";
 
 // #28 cat 3 — floating-ui dispara un update de posición async fuera de act;
 // happy-dom no tiene layout y ningún test de este fichero assertea posición
@@ -186,6 +185,25 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
     expect(document.querySelector(".ig-tooltip")).toBeNull();
   });
 
+  it("en una opción de menú, un Escape cierra la ayuda y el menú", async () => {
+    const user = userEvent.setup();
+    render(
+      <Menu defaultOpen>
+        <MenuTrigger>Acciones</MenuTrigger>
+        <MenuContent>
+          <Tooltip content="No se puede deshacer">
+            <MenuItem>Borrar</MenuItem>
+          </Tooltip>
+        </MenuContent>
+      </Menu>,
+    );
+    await user.hover(screen.getByRole("menuitem"));
+    expect(document.querySelector(".ig-tooltip")).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(document.querySelector(".ig-tooltip")).toBeNull();
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+
   // L-01: tooltip hover/focus-only no debe cerrar al hacer pointerdown
   // fuera (outsidePress=false). FUI por defecto monta un listener global
   // de pointerdown sobre el document; con outsidePress=false ese listener
@@ -314,110 +332,6 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
     );
     expect(warn).not.toHaveBeenCalled();
     warn.mockRestore();
-  });
-
-  // H-01 / B-03 (RC1): cascade dismiss vía FloatingTreeRoot. El
-  // Tooltip se registra como nodo del FloatingTree (`useFloatingNode`
-  // → `useFloatingNodeId`) y el portal se envuelve en `<FloatingNode>`.
-  describe("H-01 / B-03 — FloatingTreeRoot integration", () => {
-    it("funciona stand-alone sin FloatingTreeRoot (no rompe)", async () => {
-      const user = userEvent.setup();
-      render(
-        <Tooltip content="solo">
-          <button>btn</button>
-        </Tooltip>,
-      );
-      await user.hover(screen.getByRole("button"));
-      expect(document.querySelector(".ig-tooltip")).not.toBeNull();
-      await user.keyboard("{Escape}");
-      expect(document.querySelector(".ig-tooltip")).toBeNull();
-    });
-
-    it("funciona dentro de FloatingTreeRoot (cierra con Escape)", async () => {
-      const user = userEvent.setup();
-      render(
-        <FloatingTreeRoot>
-          <Tooltip content="con tree">
-            <button>btn</button>
-          </Tooltip>
-        </FloatingTreeRoot>,
-      );
-      await user.hover(screen.getByRole("button"));
-      expect(document.querySelector(".ig-tooltip")).not.toBeNull();
-      await user.keyboard("{Escape}");
-      expect(document.querySelector(".ig-tooltip")).toBeNull();
-    });
-
-    it("aria-describedby sigue conectando al sr-only span dentro de tree", () => {
-      render(
-        <FloatingTreeRoot>
-          <Tooltip content="describelo">
-            <button>btn</button>
-          </Tooltip>
-        </FloatingTreeRoot>,
-      );
-      const btn = screen.getByRole("button");
-      const id = btn.getAttribute("aria-describedby") ?? "";
-      expect(id).toBeTruthy();
-      expect(document.getElementById(id)).toHaveTextContent("describelo");
-    });
-
-    // Codex P1 review (PR #62): el claim de cascade dismiss requiere
-    // que `useDismiss` propague el evento por el tree. FUI lo controla
-    // con `bubbles: { escapeKey: true }`. Sin la prop explícita el
-    // bubble NO ocurre y la integración con FloatingTreeRoot no aporta
-    // cascade. Este test monta un ancestor sintético (otro float con
-    // `useFloating` + `useDismiss` registrado como FloatingNode padre
-    // del Tooltip) y verifica que cuando se presiona Escape sobre el
-    // Tooltip, el ancestor también recibe `onOpenChange(false)` en
-    // cascada — comportamiento que rompería sin `bubbles.escapeKey`.
-    it("Escape en Tooltip cierra ancestor floating en cascada (H-01)", async () => {
-      const onAncestorClose = vi.fn();
-
-      function SyntheticAncestor({ children }: { children: ReactNode }) {
-        const [open, setOpen] = useState(true);
-        const nodeId = useFloatingNodeId();
-        const { context } = useFloating({
-          // exactOptionalPropertyTypes: useFloatingNodeId() es
-          // `string | undefined`; spread condicional para no pasar
-          // undefined explícito (consistente con Tooltip.tsx).
-          ...(nodeId !== undefined ? { nodeId } : {}),
-          open,
-          onOpenChange: (next) => {
-            setOpen(next);
-            if (!next) onAncestorClose();
-          },
-        });
-        useDismiss(context, {
-          outsidePress: false,
-          bubbles: { escapeKey: true },
-        });
-        // `nodeId` aquí está garantizado por estar dentro de
-        // <FloatingTreeRoot>; non-null assertion para satisfacer
-        // FloatingNode.id que requiere string.
-        return <FloatingNode id={nodeId ?? ""}>{children}</FloatingNode>;
-      }
-
-      const user = userEvent.setup();
-      render(
-        <FloatingTreeRoot>
-          <SyntheticAncestor>
-            <Tooltip content="anidado">
-              <button>btn</button>
-            </Tooltip>
-          </SyntheticAncestor>
-        </FloatingTreeRoot>,
-      );
-
-      await user.hover(screen.getByRole("button"));
-      expect(document.querySelector(".ig-tooltip")).not.toBeNull();
-      await user.keyboard("{Escape}");
-      // Tooltip se cierra.
-      expect(document.querySelector(".ig-tooltip")).toBeNull();
-      // Ancestor también se cerró en cascada (recibió bubble dismiss
-      // por estar registrado como FloatingNode padre del Tooltip).
-      expect(onAncestorClose).toHaveBeenCalled();
-    });
   });
 
   describe("aviso: un componente que no pasa ref o ...rest", () => {
