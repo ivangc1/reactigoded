@@ -70,10 +70,12 @@ html {
   color: var(--ig-selection-text);
 }
 
-/* Una clase con `display` le gana al `hidden` del navegador. Pesa más que una sola
-   clase, para que tampoco lo enseñe una tuya. `until-found` lo lleva el navegador. */
-:is([class^="ig-"], [class*=" ig-"])[hidden]:not([hidden="until-found"]) {
-  display: none;
+/* Una clase con `display` le gana al `hidden` del navegador. Con `!important`, porque
+   una con varios prefijos, como `md:enabled:ig-flex`, pesa más que cualquier regla.
+   Entre dos clases puede haber un espacio, un tabulador o un salto de línea.
+   `until-found` lo lleva el navegador. */
+:is([class^="ig-"], [class*=" ig-"], [class*="\9 ig-"], [class*="\a ig-"], [class*=":ig-"])[hidden]:not([hidden="until-found"]) {
+  display: none !important;
 }
 
 /* Respeto a prefers-reduced-motion (accesibilidad) */

@@ -13,7 +13,9 @@ import { Slider } from "@/components/Slider";
 import { Switch } from "@/components/Switch";
 import { Table, TableBody, TableCell, TableRow } from "@/components/Table";
 import { conReset } from "@/test/reset";
+import tokens from "@/styles/igoded-tokens.css?raw";
 import utilidades from "@/styles/igoded-utilities.css?inline";
+import { createGenerator } from "../tools/generator.ts";
 
 const historias = Object.values(
   import.meta.glob<Parameters<typeof composeStories>[0]>("../components/**/*.stories.tsx", { eager: true }),
@@ -51,6 +53,28 @@ it.each([
     return display !== "none";
   });
   expect([...new Set(seVen.map((parte) => parte.getAttribute("class") ?? parte.tagName))]).toEqual([]);
+});
+
+it.each([
+  "mia md:ig-flex",
+  "md:enabled:first:only:ig-flex", // pesa más que la regla de `hidden`
+  "mia\n\tig-flex",
+  "mia\nig-flex",
+])("%j se esconde con `hidden`", (clases) => {
+  const { css } = createGenerator({ utilities: utilidades, tokens }).generate(clases.split(/\s+/));
+  const pon = (hidden: boolean) => (
+    <>
+      <style>{css}</style>
+      <div>
+        <button className={clases} hidden={hidden} />
+      </div>
+    </>
+  );
+  const { container, rerender } = render(pon(false));
+  const display = () => getComputedStyle(container.querySelector("button")!).display;
+  expect(display()).toBe("flex");
+  rerender(pon(true));
+  expect(display()).toBe("none");
 });
 
 it.each<[string, ReactElement]>([
