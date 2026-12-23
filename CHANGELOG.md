@@ -260,6 +260,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Una sola variable para la letra del texto: `--ig-font-base`.** Salen `--ig-font-sans` y la clase
   `ig-font-sans`, que eran lo mismo con otro nombre: al cambiar la primera, lo que llevaba la
   segunda se quedaba en Saira.
+- **`selected` y `disabled` de `Chip` solo existen con `selectable`**, y `type` y `aria-pressed` ya
+  no se pueden pasar: los pone el componente.
 
 ### Corregido
 
@@ -608,6 +610,12 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Unas `Tabs`, una `Table` o un `Timeline` dentro de otro igual se ven como si estuvieran solos.**
   Heredaban su aspecto: unas pestañas normales dentro de otras verticales salían en columna, y la
   tabla del detalle de una fila, con las rayas, los bordes y el tamaño de la de fuera.
+- **Un `Chip` que se elige y además se quita son dos botones**, uno para cada cosa: antes la × iba
+  dentro del botón, y con lector de pantalla no se podía saber qué hacía cada uno. `disabled` apaga
+  los dos; antes la × seguía quitándolo. **Contrato DOM:** con `selectable` y `onRemove`, `.ig-chip`
+  es un `<span>` con dos botones, `.ig-chip-action` y `.ig-chip-close`. `className` y `style` van al
+  `<span>`; la `ref`, el `id`, los `aria-*` y los eventos, al que elige.
+- **La × de `Chip` se pulsa en 24 × 24 px**, el mínimo de la WCAG 2.2. El dibujo no cambia.
 
 ### Eliminado
 

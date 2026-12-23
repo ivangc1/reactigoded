@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Chip } from "./Chip";
 import { MatrixGrid, type Variant } from "@/stories/_matrix";
@@ -11,7 +11,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Etiqueta compacta. Inline por defecto; `selectable` la convierte en botón con estado seleccionado. `onRemove` añade una X de eliminación.",
+          "Etiqueta compacta. Con `selectable` es un botón que se elige, y con `onRemove` lleva una × que la quita. Con las dos son dos botones: `className` y `style` van al chip entero; lo demás, al botón que elige.",
       },
     },
   },
@@ -98,6 +98,52 @@ export const Seleccionable: Story = {
   },
 };
 
+export const SeleccionableConRemove: Story = {
+  args: { children: undefined },
+  render: () => {
+    function Demo() {
+      const [ciudades, setCiudades] = useState(["Madrid", "Sevilla", "Bilbao"]);
+      const [elegida, setElegida] = useState("Madrid");
+      const lista = useRef<HTMLDivElement>(null);
+      return (
+        <div ref={lista} tabIndex={-1} role="group" aria-label="Ciudades" className="ig-story-row ig-story-row--gap-sm">
+          {ciudades.map((ciudad) => (
+            <Chip
+              key={ciudad}
+              variant="brand"
+              selectable
+              selected={ciudad === elegida}
+              onClick={() => {
+                setElegida(ciudad);
+              }}
+              removeLabel={`Eliminar ${ciudad}`}
+              onRemove={() => {
+                setCiudades((antes) => antes.filter((otra) => otra !== ciudad));
+                // La × se va con su chip: sin esto, el foco se perdería.
+                lista.current?.focus();
+              }}
+            >
+              {ciudad}
+            </Chip>
+          ))}
+        </div>
+      );
+    }
+    return <Demo />;
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const sevilla = canvas.getByRole("button", { name: "Sevilla" });
+    await userEvent.click(sevilla);
+    await expect(sevilla).toHaveAttribute("aria-pressed", "true");
+
+    await userEvent.click(canvas.getByRole("button", { name: "Eliminar Bilbao" }));
+    await expect(canvas.queryByRole("button", { name: "Bilbao" })).not.toBeInTheDocument();
+    await expect(sevilla).toHaveAttribute("aria-pressed", "true");
+    await expect(canvas.getByRole("group", { name: "Ciudades" })).toHaveFocus();
+  },
+};
+
 export const AllStates: Story = {
   parameters: {
     layout: "padded",
@@ -128,6 +174,12 @@ export const AllStates: Story = {
           </Chip>
           <Chip variant={v as Variant} selectable disabled>
             disabled
+          </Chip>
+          <Chip variant={v as Variant} selectable onRemove={() => {}}>
+            selectable + removable
+          </Chip>
+          <Chip variant={v as Variant} selectable selected disabled onRemove={() => {}}>
+            selected + removable + disabled
           </Chip>
         </>
       )}

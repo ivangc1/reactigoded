@@ -238,14 +238,21 @@ Los estados son los del `<input>`: `checked`, `disabled`, `.indeterminate` y, co
 | Wrapper | `.ig-chip` |
 | Variants | `.ig-chip-{brand,secondary,success,warning,danger,info}` |
 | Sizes | `.ig-chip-{sm,lg}` |
-| Modifiers | `.ig-chip-selectable` · `.ig-chip-selected` · `.ig-chip-close` |
+| Modifiers | `.ig-chip-selectable` · `.ig-chip-selected` |
+| Slots | `.ig-chip-close` (la ×) · `.ig-chip-action` (el botón que elige, si el chip además se quita) |
 
 ```html
 <span class="ig-chip ig-chip-brand">Etiqueta</span>
 <span class="ig-chip ig-chip-success ig-chip-sm">
-  Removible <button class="ig-chip-close" aria-label="Quitar">×</button>
+  Removible <button type="button" class="ig-chip-close" aria-label="Eliminar">×</button>
 </span>
-<button class="ig-chip ig-chip-secondary ig-chip-selectable ig-chip-selected">Selección</button>
+<button type="button" class="ig-chip ig-chip-secondary ig-chip-selectable ig-chip-selected" aria-pressed="true">Selección</button>
+
+<!-- Se elige y se quita: dos botones, uno al lado del otro -->
+<span class="ig-chip ig-chip-selectable">
+  <button type="button" class="ig-chip-action" aria-pressed="false">Selección</button>
+  <button type="button" class="ig-chip-close" aria-label="Eliminar">×</button>
+</span>
 ```
 
 ---

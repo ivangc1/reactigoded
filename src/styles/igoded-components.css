@@ -126,6 +126,7 @@ CÓMO USAR:
 .ig-btn,
 .ig-card,
 .ig-chip,
+.ig-chip-action,
 .ig-chip-close,
 .ig-dialog-close,
 .ig-dialog-trigger,
@@ -3572,9 +3573,15 @@ ESTRUCTURA:
 </span>
 
 <!-- Chip seleccionable -->
-<button class="ig-chip ig-chip-selectable ig-chip-selected">
+<button class="ig-chip ig-chip-selectable ig-chip-selected" aria-pressed="true">
   Frontend
 </button>
+
+<!-- Chip seleccionable con botón de cerrar: un botón no puede ir dentro de otro -->
+<span class="ig-chip ig-chip-selectable">
+  <button class="ig-chip-action" aria-pressed="false">Backend</button>
+  <button class="ig-chip-close" aria-label="Eliminar">×</button>
+</span>
 
 CÓMO USAR:
 1. Span o button con clase ig-chip
@@ -3590,6 +3597,7 @@ CUÁNDO USAR:
 */
 
 .ig-chip {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--ig-space-1);
@@ -3606,7 +3614,35 @@ CUÁNDO USAR:
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
+/* El botón que elige, cuando el chip también se quita. El aspecto, el anillo de foco
+   y lo deshabilitado son del chip entero: de este solo se ve el texto. */
+.ig-chip-action {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: inherit;
+  box-shadow: none;
+  color: inherit;
+  cursor: inherit;
+  font: inherit;
+  opacity: 1;
+  outline: none;
+  transition: none;
+}
+
+/* Se elige desde cualquier punto del chip, borde incluido. */
+.ig-chip-action::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+}
+
 .ig-chip-close {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3625,6 +3661,13 @@ CUÁNDO USAR:
   line-height: 1;
   cursor: pointer;
   transition: var(--ig-transition-fast), visibility 0s;
+}
+
+/* 24 × 24 px donde pulsar. */
+.ig-chip-close::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
 }
 
 .ig-chip-close:where(:hover) {
@@ -4231,7 +4274,7 @@ POR QUÉ AQUÍ: vale para partes de muchos componentes y tiene que ganar a su co
 .ig-btn:where(:disabled, [disabled]),
 .ig-accordion-trigger:where(:disabled),
 .ig-alert-close:where(:disabled),
-.ig-chip:where(:disabled),
+.ig-chip:where(:disabled, :has(> .ig-chip-action:disabled)),
 .ig-chip-close:where(:disabled),
 .ig-dialog-close:where(:disabled),
 .ig-dialog-trigger:where(:disabled),
@@ -4251,7 +4294,7 @@ POR QUÉ AQUÍ: vale para partes de muchos componentes y tiene que ganar a su co
 
 /* Lo neutro va en gris y sin atenuar: el texto secundario bajaría de 3:1. */
 .ig-btn-outline:where(:disabled:not(.ig-btn-loading)),
-.ig-chip:where(:disabled:not(
+.ig-chip:where(:disabled, :has(> .ig-chip-action:disabled)):where(:not(
   .ig-chip-brand, .ig-chip-secondary, .ig-chip-success, .ig-chip-warning, .ig-chip-danger, .ig-chip-info,
   .ig-chip-selected
 )),
@@ -4266,6 +4309,12 @@ POR QUÉ AQUÍ: vale para partes de muchos componentes y tiene que ganar a su co
 .ig-toast-close:where(:disabled) {
   border-color: var(--ig-text-disabled);
   color: var(--ig-text-disabled);
+  opacity: 1;
+}
+
+/* La × de un chip deshabilitado se apaga con él, y no dos veces. */
+:where(.ig-chip-action:disabled) + .ig-chip-close {
+  color: inherit;
   opacity: 1;
 }
 
@@ -4299,6 +4348,7 @@ Con colores forzados no hay sombras: vale el contorno de `igoded-base.css`.
 `src/styles/focus-ring.trusted.test.tsx` lo comprueba en Chromium.
 */
 @media (forced-colors: none) {
+  .ig-chip:has(> .ig-chip-action:focus-visible),
   :is(
     .ig-alert-close,
     .ig-breadcrumb-item,
@@ -4440,8 +4490,10 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
 `src/styles/forced-colors.trusted.test.tsx` lo comprueba en Chromium.
 */
 @media (forced-colors: active) {
-  /* El anillo de los campos y de las marcas es una sombra. Este outline ocupa lo
-     mismo, 4 px. El del resto lo pone `igoded-base.css`, igual. */
+  /* El anillo de los campos, de las marcas y del chip que además se quita es una
+     sombra. Este outline ocupa lo mismo, 4 px. El del resto lo pone
+     `igoded-base.css`, igual. */
+  .ig-chip:has(> .ig-chip-action:focus-visible),
   .ig-input:focus,
   .ig-textarea:focus,
   .ig-native-select:focus,
@@ -4548,6 +4600,7 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
   }
 
   .ig-chip:where(:not(.ig-chip-selected)):disabled,
+  .ig-chip:where(:not(.ig-chip-selected)):has(> .ig-chip-action:disabled),
   .ig-input:disabled,
   .ig-native-select:disabled,
   .ig-pagination-item:disabled,

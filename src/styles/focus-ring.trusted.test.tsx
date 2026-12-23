@@ -48,9 +48,14 @@ afterEach(async () => {
   await forzarColores("none");
 });
 
-/** La casilla, el radio y el interruptor nativos están ocultos: pinta el de al lado. */
+/**
+ * La casilla, el radio y el interruptor nativos están ocultos: pinta el de al lado. El botón
+ * que elige un chip que además se quita no tiene aspecto propio: pinta el chip.
+ */
 const loQuePinta = (control: Element): Element =>
-  (control.matches("[type=checkbox], [type=radio]") && control.nextElementSibling) || control;
+  (control.matches("[type=checkbox], [type=radio]") && control.nextElementSibling) ||
+  (control.matches(".ig-chip-action") && control.parentElement) ||
+  control;
 
 /**
  * Por qué no se ve entero el anillo del control enfocado. Vacío: se ve. Con
@@ -122,7 +127,7 @@ it.each([
       </Tabs>
       <Alert dismissible closeLabel="Cerrar aviso" title="Aviso" />
       <Toast dismissible closeLabel="Cerrar toast" title="Toast" />
-      <Chip selected removeLabel="Quitar filtro" onRemove={() => {}}>Filtro</Chip>
+      <Chip selectable selected removeLabel="Quitar filtro" onRemove={() => {}}>Filtro</Chip>
       <Card as="a" href="#ficha" interactive aria-label="Ficha">…</Card>
       <Card role="button" elevated interactive onClick={() => {}}>Tarjeta que es un botón</Card>
       <Stepper>
@@ -145,7 +150,7 @@ it.each([
   );
 
   const vistos: Record<string, string[]> = {};
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 21; i++) {
     await userEvent.tab();
     const control = document.activeElement!;
     vistos[control.getAttribute("aria-label") ?? control.textContent] = defectos();
@@ -163,6 +168,7 @@ it.each([
     Panel: [],
     "Cerrar aviso": [],
     "Cerrar toast": [],
+    Filtro: [],
     "Quitar filtro": [],
     Ficha: [],
     "Tarjeta que es un botón": [],
