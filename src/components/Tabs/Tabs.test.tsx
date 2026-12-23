@@ -255,9 +255,9 @@ describe("Tabs", () => {
     });
   });
 
-  it("pills añade ig-tabs-pills", () => {
+  it("appearance='pills' añade ig-tabs-pills", () => {
     render(
-      <Tabs defaultValue="a" pills data-testid="t">
+      <Tabs defaultValue="a" appearance="pills" data-testid="t">
         <TabsList>
           <TabsTrigger value="a">A</TabsTrigger>
         </TabsList>

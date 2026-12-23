@@ -264,11 +264,11 @@ describe("la pestaña elegida", () => {
     render(
       <section data-theme={tema} style={{ background: "var(--ig-bg-base)" }}>
         {VARIANTES.flatMap((variant) =>
-          [false, true].flatMap((pills) =>
+          (["underline", "pills"] as const).flatMap((appearance) =>
             (["horizontal", "vertical"] as const).map((orientation) => {
-              const nombre = `${orientation}, ${pills ? "píldoras" : "línea"}, ${variant ?? "sin color"}`;
+              const nombre = `${orientation}, ${appearance}, ${variant ?? "sin color"}`;
               return (
-                <Tabs key={nombre} defaultValue="a" orientation={orientation} pills={pills} variant={variant}>
+                <Tabs key={nombre} defaultValue="a" orientation={orientation} appearance={appearance} variant={variant}>
                   <TabsList aria-label={nombre}>
                     <TabsTrigger value="a">{nombre}</TabsTrigger>
                   </TabsList>
@@ -293,7 +293,7 @@ describe("la pestaña elegida", () => {
     expect(pestana("Envío").getBoundingClientRect()[lado]).toBeCloseTo(lista.getBoundingClientRect()[lado]);
     expect(getComputedStyle(pestana("Envío")).borderInlineEndWidth).toBe("2px");
     // En píldoras la elegida lleva relleno: ni línea ni marca.
-    rerender(<div dir={dir}><Pedido orientation="vertical" pills /></div>);
+    rerender(<div dir={dir}><Pedido orientation="vertical" appearance="pills" /></div>);
     expect(getComputedStyle(lista).borderWidth).toBe("0px");
     expect(getComputedStyle(pestana("Envío")).borderWidth).toBe("0px");
   });
@@ -428,10 +428,10 @@ describe("TabsTrigger deshabilitada: recibe el foco y no se selecciona", () => {
       );
     });
 
-    it.each([false, true])("también si es la seleccionada, en todas las variantes (pills: %s)", (pills) => {
+    it.each(["underline", "pills"] as const)("también si es la seleccionada, en todas las variantes (%s)", (appearance) => {
       render(
         VARIANTES.map((variant) => (
-          <Pedido key={variant ?? "sin"} value="Extras" onValueChange={() => {}} variant={variant} pills={pills} />
+          <Pedido key={variant ?? "sin"} value="Extras" onValueChange={() => {}} variant={variant} appearance={appearance} />
         )),
       );
       for (const extras of screen.getAllByRole("tab", { selected: true })) {
@@ -441,13 +441,13 @@ describe("TabsTrigger deshabilitada: recibe el foco y no se selecciona", () => {
     });
 
     it.each([
-      { pills: false, value: "Envío" },
-      { pills: true, value: "Envío" },
-      { pills: false, value: "Extras" },
-      { pills: true, value: "Extras" },
-    ])("con colores forzados, solo ella va en GrayText (pills: $pills, elegida: $value)", async ({ pills, value }) => {
+      { appearance: "underline", value: "Envío" },
+      { appearance: "pills", value: "Envío" },
+      { appearance: "underline", value: "Extras" },
+      { appearance: "pills", value: "Extras" },
+    ] as const)("con colores forzados, solo ella va en GrayText ($appearance, elegida: $value)", async ({ appearance, value }) => {
       await forzarColores("active");
-      render(<Pedido pills={pills} value={value} onValueChange={() => {}} />);
+      render(<Pedido appearance={appearance} value={value} onValueChange={() => {}} />);
       const grises = screen
         .getAllByRole("tab")
         .filter((tab) => getComputedStyle(tab).color === delSistema("GrayText"));

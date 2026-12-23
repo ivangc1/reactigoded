@@ -114,7 +114,7 @@ it.each([
           </AccordionItem>
         ))}
       </Accordion>
-      <Tabs defaultValue="activa" pills>
+      <Tabs defaultValue="activa" appearance="pills">
         <TabsList aria-label="Píldoras">
           <TabsTrigger value="activa">Píldora activa</TabsTrigger>
         </TabsList>

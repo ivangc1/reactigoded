@@ -1,5 +1,10 @@
 export { Tabs } from "./Tabs";
-export type { TabsProps, TabsVariant } from "./Tabs";
+export type {
+  TabsAppearance,
+  TabsOrientation,
+  TabsProps,
+  TabsVariant,
+} from "./Tabs";
 export { TabsList } from "./TabsList";
 export type { TabsListProps } from "./TabsList";
 export { TabsTrigger } from "./TabsTrigger";

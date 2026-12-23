@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext } from "react";
+import type { TabsOrientation } from "./Tabs";
 
 export interface TabsContextValue {
   /** Id del tab seleccionado. */
@@ -10,7 +11,7 @@ export interface TabsContextValue {
   /** Prefijo único para generar IDs de tab/panel relacionados. */
   baseId: string;
   /** Orientación: condiciona el keyboard nav (←→ vs ↑↓). */
-  orientation: "horizontal" | "vertical";
+  orientation: TabsOrientation;
   /** Registra un TabsTrigger al montarse, y cuando se deshabilita o deja de estarlo. */
   register: (value: string, isDisabled: boolean) => void;
   /** Lo quita del registro al desmontarse. */

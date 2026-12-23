@@ -9,7 +9,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Tabs accesibles con `role=\"tablist\"`/`role=\"tab\"`/`role=\"tabpanel\"`, `aria-selected`, roving tabindex y keyboard nav (←→/↑↓ + Home/End). El panel es parada de Tab solo si no empieza por algo que ya se enfoca (un botón, un campo con su `<label>`); `tabIndex` en `TabsContent` lo fija. Soporta controlled, uncontrolled, variants, pills y orientación vertical.",
+          "Tabs accesibles con `role=\"tablist\"`/`role=\"tab\"`/`role=\"tabpanel\"`, `aria-selected`, roving tabindex y keyboard nav (←→/↑↓ + Home/End). El panel es parada de Tab solo si no empieza por algo que ya se enfoca (un botón, un campo con su `<label>`); `tabIndex` en `TabsContent` lo fija. Con `value` lo controlas tú; con `defaultValue`, ellas. `appearance` y `variant` cambian cómo se ve la elegida; `orientation=\"vertical\"` pone la lista al lado del panel.",
       },
     },
   },
@@ -26,7 +26,7 @@ const meta = {
         "info",
       ],
     },
-    pills: { control: "boolean" },
+    appearance: { control: "select", options: ["underline", "pills"] },
     orientation: { control: "select", options: ["horizontal", "vertical"] },
   },
   args: { defaultValue: "perfil" },
@@ -51,7 +51,7 @@ export const PorDefecto: Story = {
 };
 
 export const Pills: Story = {
-  args: { pills: true, variant: "brand" },
+  args: { appearance: "pills", variant: "brand" },
   render: (args) => (
     <Tabs {...args}>
       <TabsList>
@@ -86,7 +86,7 @@ export const VerticalPills: Story = {
   render: () => (
     <div style={{ display: "grid", gap: "2rem" }}>
       {(["brand", "secondary", "success", "warning", "danger", "info"] as const).map((variant) => (
-        <Tabs key={variant} defaultValue="perfil" orientation="vertical" pills variant={variant}>
+        <Tabs key={variant} defaultValue="perfil" orientation="vertical" appearance="pills" variant={variant}>
           <TabsList aria-label={`Cuenta, ${variant}`}>
             <TabsTrigger value="perfil">Perfil</TabsTrigger>
             <TabsTrigger value="seguridad">Seguridad</TabsTrigger>
@@ -305,7 +305,7 @@ export const AllStates: Story = {
       </div>
       <div>
         <strong>pills</strong>
-        <Tabs defaultValue="a" pills>
+        <Tabs defaultValue="a" appearance="pills">
           <TabsList aria-label="pills">
             <TabsTrigger value="a">A</TabsTrigger>
             <TabsTrigger value="b">B</TabsTrigger>

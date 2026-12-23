@@ -43,6 +43,7 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`AccordionContent` respeta tu `role`**: con más de unos seis paneles que puedan estar abiertos a
   la vez, pasa `role="group"` para no llenar la página de regiones.
 - **`AccordionItem disabled`**: la sección no se puede abrir ni cerrar, y las flechas la saltan.
+- Los tipos `TabsAppearance` y `TabsOrientation`.
 
 ### Cambiado
 
@@ -241,6 +242,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   otra. Para saber qué está abierto, `onValueChange` en `Accordion`.
 - **`AccordionContent forceMount` se llama `keepMounted`**, como en `TabsContent`.
 - **`AccordionTrigger hideIcon` pasa a `icon={false}`**, como en `Toast`.
+- **`Tabs pills` pasa a `appearance="pills"`**, como en `Button` y `Card`. La clase sigue siendo
+  `ig-tabs-pills`.
 
 ### Corregido
 

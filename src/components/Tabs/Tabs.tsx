@@ -23,6 +23,10 @@ export type TabsVariant =
   | "danger"
   | "info";
 
+export type TabsAppearance = "underline" | "pills";
+
+export type TabsOrientation = "horizontal" | "vertical";
+
 export interface TabsProps extends HTMLAttributes<HTMLDivElement> {
   /** TabsTrigger seleccionado (modo controlado). */
   value?: string | undefined;
@@ -30,12 +34,15 @@ export interface TabsProps extends HTMLAttributes<HTMLDivElement> {
   defaultValue?: string | undefined;
   /** Callback al cambiar de tab. */
   onValueChange?: ((value: string) => void) | undefined;
-  /** Color del indicador del tab activo. */
+  /**
+   * Color de la pestaña elegida. Sin él, el de `secondary`; en píldoras, solo en
+   * el texto: el relleno es neutro.
+   */
   variant?: TabsVariant | undefined;
-  /** Estilo "pills" en vez de underline. */
-  pills?: boolean | undefined;
-  /** Orientación del tablist. */
-  orientation?: "horizontal" | "vertical" | undefined;
+  /** La elegida, con una línea (por defecto) o, en `"pills"`, con relleno. */
+  appearance?: TabsAppearance | undefined;
+  /** En `"vertical"`, la lista va al lado del panel y se recorre con ↑ y ↓. */
+  orientation?: TabsOrientation | undefined;
   ref?: Ref<HTMLDivElement> | undefined;
 }
 
@@ -68,7 +75,7 @@ export function Tabs({
   defaultValue,
   onValueChange,
   variant,
-  pills = false,
+  appearance = "underline",
   orientation = "horizontal",
   className,
   children,
@@ -214,7 +221,7 @@ export function Tabs({
         className={cn(
           "ig-tabs",
           variant && `ig-tabs-${variant}`,
-          pills && "ig-tabs-pills",
+          appearance === "pills" && "ig-tabs-pills",
           orientation === "vertical" && "ig-tabs-vertical",
           className,
         )}
