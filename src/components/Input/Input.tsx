@@ -15,7 +15,7 @@ export type InputState = "default" | "invalid" | "valid";
 
 export interface InputProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, "size"> {
-  /** Tamaño del input. `md` no añade clase. */
+  /** Por defecto, `"md"`. */
   size?: InputSize | undefined;
   /**
    * `invalid` pinta el borde de error y pone `aria-invalid`; `valid` solo pinta el

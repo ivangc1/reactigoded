@@ -35,6 +35,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Rating` tiene `disabled` y `form`**, como cualquier campo.
 - **`Checkbox`, `Switch` y `Rating` se pintan como un error con `aria-invalid`.** En los radios va
   en el grupo: `<div role="radiogroup" aria-invalid>`.
+- **`size="sm" | "md" | "lg"` en `NativeSelect` y `Textarea`**, con las mismas medidas que en
+  `Input`. Clases nuevas: `ig-native-select-sm`, `ig-native-select-lg`, `ig-textarea-sm` e
+  `ig-textarea-lg`.
 
 ### Cambiado
 
@@ -219,6 +222,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   `aria-live="polite"`. Si lo buscabas en un test con `getByRole("alert")`, búscalo por su texto.
   Para varios errores a la vez, mejor un resumen en un solo `Alert`.
 - **`<Textarea auto>` pasa a ser `<Textarea autoSize>`.** La clase sigue siendo `ig-textarea-auto`.
+- En `NativeSelect`, `size` es la talla y ya no el número de filas de HTML, que no se veía bien.
+  Para una lista abierta, `multiple`, o un `<select size={4}>` tuyo.
 
 ### Corregido
 

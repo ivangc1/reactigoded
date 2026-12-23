@@ -15,6 +15,7 @@ const meta = {
   },
   argTypes: {
     autoSize: { control: "boolean" },
+    size: { control: "select", options: ["sm", "md", "lg"] },
     state: { control: "select", options: ["default", "invalid", "valid"] },
     disabled: { control: "boolean" },
     rows: { control: "number" },
@@ -33,6 +34,16 @@ export const PorDefecto: Story = {};
 
 export const AutoSize: Story = {
   args: { autoSize: true, defaultValue: "Crece al añadir líneas." },
+};
+
+export const Tallas: Story = {
+  render: () => (
+    <div className="ig-story-form">
+      <Textarea size="sm" rows={2} placeholder="Pequeña" />
+      <Textarea rows={2} placeholder="Mediana" />
+      <Textarea size="lg" rows={2} placeholder="Grande" />
+    </div>
+  ),
 };
 
 export const Estados: Story = {

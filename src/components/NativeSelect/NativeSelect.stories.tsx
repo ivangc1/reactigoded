@@ -9,11 +9,12 @@ const meta = {
     docs: {
       description: {
         component:
-          "`<select>` nativo estilizado con estados de validación. Pasa `<option>` como children.",
+          "Un `<select>` con el aspecto de los demás campos. La lista que se abre la pinta el navegador.",
       },
     },
   },
   argTypes: {
+    size: { control: "select", options: ["sm", "md", "lg"] },
     state: { control: "select", options: ["default", "invalid", "valid"] },
     disabled: { control: "boolean" },
     onChange: { action: "change" },
@@ -37,6 +38,19 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const PorDefecto: Story = {};
+
+export const Tallas: Story = {
+  render: () => (
+    <div className="ig-story-form">
+      {(["sm", "md", "lg"] as const).map((size) => (
+        <NativeSelect key={size} size={size} aria-label={`Plan, ${size}`}>
+          <option>Gratis</option>
+          <option>De pago</option>
+        </NativeSelect>
+      ))}
+    </div>
+  ),
+};
 
 export const Error: Story = { args: { state: "invalid" } };
 

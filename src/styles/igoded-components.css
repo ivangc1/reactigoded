@@ -475,12 +475,12 @@ COMPONENTES:
 - ig-helper-text: texto de ayuda debajo del campo
 - ig-error-text: mensaje de error
 
-ESTADOS:
-- ig-input-invalid: borde rojo para errores
+ESTADOS (igual en ig-textarea y en ig-native-select):
+- ig-input-invalid: borde rojo para errores; también con aria-invalid="true"
 - ig-input-valid: borde verde para validación correcta
 - :disabled: campo deshabilitado
 
-TAMAÑOS:
+TAMAÑOS (igual en ig-textarea y en ig-native-select):
 - ig-input-sm: más pequeño
 - ig-input-lg: más grande
 
@@ -493,8 +493,8 @@ CÓMO USAR:
 <input type="email" class="ig-input" placeholder="tu@email.com" />
 <p class="ig-helper-text">Nunca compartiremos tu email</p>
 
-<input class="ig-input ig-input-invalid" />
-<p class="ig-error-text">Este campo es obligatorio</p>
+<input class="ig-input" aria-invalid="true" aria-describedby="error" />
+<p class="ig-error-text" id="error">Este campo es obligatorio</p>
 */
 
 /* Input base */
@@ -515,17 +515,6 @@ CÓMO USAR:
 
 .ig-input::placeholder {
   color: var(--ig-input-placeholder);
-}
-
-/* Tamaños */
-.ig-input-sm {
-  padding: var(--ig-space-1-5) var(--ig-space-2);
-  font-size: var(--ig-text-xs);
-}
-
-.ig-input-lg {
-  padding: var(--ig-space-3) var(--ig-space-4);
-  font-size: var(--ig-text-base);
 }
 
 /* Textarea */
@@ -587,6 +576,31 @@ CÓMO USAR:
 
 .ig-native-select:where(:dir(rtl)) {
   background-position: left var(--ig-space-2) center;
+}
+
+/* Tamaños, en los tres campos. El desplegable conserva el hueco de su flecha. */
+.ig-input-sm,
+.ig-textarea-sm {
+  padding: var(--ig-space-1-5) var(--ig-space-2);
+  font-size: var(--ig-text-xs);
+}
+
+.ig-input-lg,
+.ig-textarea-lg {
+  padding: var(--ig-space-3) var(--ig-space-4);
+  font-size: var(--ig-text-base);
+}
+
+.ig-native-select-sm {
+  padding-block: var(--ig-space-1-5);
+  padding-inline-start: var(--ig-space-2);
+  font-size: var(--ig-text-xs);
+}
+
+.ig-native-select-lg {
+  padding-block: var(--ig-space-3);
+  padding-inline-start: var(--ig-space-4);
+  font-size: var(--ig-text-base);
 }
 
 /* Foco, válido, inválido y deshabilitado, en los tres campos. */

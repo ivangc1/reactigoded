@@ -10,10 +10,13 @@ import { cn } from "@/utils/cn";
 import { useA11yWarnInput } from "@/utils/useA11yWarnInput";
 import { composeRefs } from "@/components/Slot";
 
+export type TextareaSize = "sm" | "md" | "lg";
 export type TextareaState = "default" | "invalid" | "valid";
 
 export interface TextareaProps
   extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+  /** Por defecto, `"md"`. */
+  size?: TextareaSize | undefined;
   /**
    * Empieza en una línea y crece con lo que se escribe, hasta media pantalla; `rows`
    * no cuenta. Sí cuenta en un navegador sin `field-sizing` (antes de Chrome 123,
@@ -43,6 +46,7 @@ export interface TextareaProps
  * <Textarea aria-label="Mensaje" autoSize />
  */
 export function Textarea({
+  size = "md",
   autoSize = false,
   state = "default",
   "aria-invalid": ariaInvalid = state === "invalid" ? true : undefined,
@@ -63,6 +67,7 @@ export function Textarea({
       ref={setRefs}
       className={cn(
         "ig-textarea",
+        size !== "md" && `ig-textarea-${size}`,
         autoSize && "ig-textarea-auto",
         state === "invalid" && "ig-textarea-invalid",
         state === "valid" && "ig-textarea-valid",
