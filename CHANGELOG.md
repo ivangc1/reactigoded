@@ -362,6 +362,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`role="tooltip"` va en la burbuja, que solo está mientras se ve.** Si en tus pruebas buscabas
   con `getByRole("tooltip")` una ayuda cerrada, mira la descripción del botón:
   `toHaveAccessibleDescription("…")`.
+- **`children` de `Tooltip` admite cualquier `ReactElement`**: ya compila pasarle el que recibe un
+  componente tuyo.
 
 ### Corregido
 
@@ -811,6 +813,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   En el HTML va en un `<span hidden>`; antes, con la clase `ig-sr-only`.
 - **Un `Tooltip` largo se lee entero, también en un móvil**: va en varias líneas, de hasta 20rem.
   Uno corto no cambia.
+- **`Tooltip` con un botón que llega de un Server Component** podía tirar la página: `Cannot read
+  properties of undefined (reading 'ref')`.
 
 ### Eliminado
 

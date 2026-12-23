@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { allowIncidentalConsoleError } from "@/test-utils/allowIncidentalConsoleError";
 import { StrictMode, useRef, useState, type ReactNode } from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { perezoso } from "@/test/perezoso";
 import { Menu } from "./Menu";
 import { MenuTrigger } from "./MenuTrigger";
 import { MenuContent } from "./MenuContent";
@@ -752,14 +753,6 @@ describe("Menu — codex post-D2 fixes", () => {
     expect(menu.getAttribute("style") ?? "").toMatch(/position/);
   });
 });
-
-/** Un hijo como llega a veces de un Server Component: hay que abrirlo para verlo. */
-const perezoso = (hijo: ReactNode) =>
-  ({
-    $$typeof: Symbol.for("react.lazy"),
-    _payload: { status: "pending" },
-    _init: () => hijo,
-  }) as unknown as ReactNode;
 
 describe("MenuTrigger", () => {
   it("default render aplica ig-menu-trigger + tipo button (backwards-compat)", () => {

@@ -6,7 +6,6 @@ import {
   Fragment,
   useEffect,
   useState,
-  type HTMLProps,
   type ReactElement,
   type ReactNode,
   type Ref,
@@ -19,6 +18,8 @@ import {
   useFloating,
   useFloatingNodeId,
 } from "@floating-ui/react";
+import { Slot } from "@/components/Slot";
+import { perezoso } from "@/test/perezoso";
 import { Tooltip } from "./Tooltip";
 import { FloatingTreeRoot } from "../primitives/FloatingTreeRoot";
 
@@ -51,27 +52,17 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
     expect(boton).toHaveAccessibleDescription(texto);
   });
 
-  it("aria-describedby concatena con el del child existente (no sobreescribe)", () => {
+  it("con un botón que llega de un Server Component, funciona igual", async () => {
+    const user = userEvent.setup();
     render(
-      <Tooltip content="Tip">
-        <button aria-describedby="existing-id">x</button>
+      <Tooltip content="Se borra">
+        {perezoso(<button>Borrar</button>)}
       </Tooltip>,
     );
-    const btn = screen.getByRole("button");
-    const value = btn.getAttribute("aria-describedby") ?? "";
-    expect(value.startsWith("existing-id ")).toBe(true);
-  });
-
-  it("aria-describedby único cuando el child no tenía uno", () => {
-    render(
-      <Tooltip content="Tip">
-        <button>x</button>
-      </Tooltip>,
-    );
-    const btn = screen.getByRole("button");
-    const value = btn.getAttribute("aria-describedby") ?? "";
-    expect(value).not.toContain(" ");
-    expect(value).toBeTruthy();
+    const boton = screen.getByRole("button", { name: "Borrar" });
+    expect(boton).toHaveAccessibleDescription("Se borra");
+    await user.hover(boton);
+    expect(document.querySelector(".ig-tooltip")).toBeInTheDocument();
   });
 
   it("portal NO monta el tooltip flotante por defecto (cerrado)", () => {
@@ -466,7 +457,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
       return listo ? <button {...rest}>{children}</button> : null;
     };
 
-    async function avisos(child: ReactElement<HTMLProps<HTMLElement>>) {
+    async function avisos(child: ReactElement) {
       vi.useFakeTimers();
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
       try {
@@ -515,131 +506,45 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
   });
 });
 
-describe("Tooltip — nested asChild forwarding (D14 Bloque C beta.27)", () => {
-  it("outer Slot props (onClick) propagan al child final via Slot interno", async () => {
-    // Reproduce el nested case del D14 edge #6 que motivó Bloque C:
-    //   <Slot {...outerProps}>
-    //     <Tooltip content="...">
-    //       <Button onClick={consumer}>X</Button>
-    //     </Tooltip>
-    //   </Slot>
-    //
-    // Sin el refactor, Tooltip dropeaba los outerProps (TooltipProps no
-    // aceptaba ...rest). Con el refactor, Tooltip's Slot interno
-    // forwardea outerProps + cloneProps al Button final via cloneElement
-    // chain. Resultado: el click en Button chaina consumer onClick →
-    // outer onClick (Slot composeEventHandlers child-first).
-    //
-    // Aquí usamos `<Slot>` directamente como el outer wrapper (en uso
-    // real sería `<DialogClose asChild>` etc.), pero el contrato es el
-    // mismo: Tooltip forwardea cualquier prop no consumida por sí mismo.
+// `<DialogClose asChild><Tooltip>…`: el Tooltip recibe las props y las pasa a su hijo.
+describe("Tooltip dentro de un asChild", () => {
+  it("el botón tiene el onClick y la ref de los dos", async () => {
     const user = userEvent.setup();
-    const outerClick = vi.fn();
-    const consumerClick = vi.fn();
-    // Simulamos outer Slot props via record genérico (lo que un
-    // `DialogClose asChild` pasaría al Tooltip clonado). TooltipProps
-    // index signature acepta cualquier prop adicional.
-    const outerSlotProps: Record<string, unknown> = { onClick: outerClick };
+    const deFuera = vi.fn();
+    const suyo = vi.fn();
+    const refDeFuera = createRef<HTMLElement>();
+    const refSuya = createRef<HTMLButtonElement>();
     render(
-      <Tooltip content="Cancela y cierra" {...outerSlotProps}>
-        <button data-testid="probe" onClick={consumerClick}>
-          Aceptar
-        </button>
-      </Tooltip>,
+      <Slot onClick={deFuera} ref={refDeFuera}>
+        <Tooltip content="Cancela y cierra">
+          <button ref={refSuya} onClick={suyo}>
+            Aceptar
+          </button>
+        </Tooltip>
+      </Slot>,
     );
-    await user.click(screen.getByTestId("probe"));
-    // Child first (consumer), outer second (close handler simulado).
-    // Ambos llamados → ambos se forwardearon al child final.
-    expect(consumerClick).toHaveBeenCalledTimes(1);
-    expect(outerClick).toHaveBeenCalledTimes(1);
+    const boton = screen.getByRole("button");
+    await user.click(boton);
+    expect(suyo).toHaveBeenCalledOnce();
+    expect(deFuera).toHaveBeenCalledOnce();
+    expect(refSuya.current).toBe(boton);
+    expect(refDeFuera.current).toBe(boton);
   });
 
-  it("outer Slot ref propaga al child final junto con FUI ref y child ref", () => {
-    // Verifica que los 3 refs co-existen tras el Slot wrapping:
-    //   - outer ref (simulando DialogClose ref).
-    //   - FUI's refs.setReference (interno de Tooltip).
-    //   - child.props.ref (consumer's ref).
-    const outerRef = createRef<HTMLElement>();
-    const consumerRef = createRef<HTMLButtonElement>();
-    // Spread vía record genérico para evitar narrowing TS sobre `ref`
-    // (TooltipProps usa index signature `[key: string]: unknown`).
-    const outerSlotProps: Record<string, unknown> = { ref: outerRef };
+  it("las descripciones se suman", () => {
     render(
-      <Tooltip content="Pista" {...outerSlotProps}>
-        <button data-testid="probe" ref={consumerRef}>
-          x
-        </button>
-      </Tooltip>,
+      <>
+        <Slot aria-describedby="fuera">
+          <Tooltip content="de la ayuda">
+            <button aria-describedby="suya">Aceptar</button>
+          </Tooltip>
+        </Slot>
+        <p id="fuera">de fuera</p>
+        <p id="suya">del botón</p>
+      </>,
     );
-    const node = screen.getByTestId("probe");
-    expect(outerRef.current).toBe(node);
-    expect(consumerRef.current).toBe(node);
-    // FUI ref se valida indirectamente: si no estuviera conectado, el
-    // tooltip no abriría al hover (probado por los tests de open/close
-    // de las describe blocks anteriores).
-  });
-
-  it("outer aria-describedby se CONCATENA con el de Tooltip (no winner-takes-all)", () => {
-    // Codex P2 round 1 sobre #112: aria-describedby es ID-list ARIA,
-    // semánticamente debe concatenar. Slot's default merge rules ('child
-    // wins') dropearían el ID del outer wrapper silenciosamente,
-    // rompiendo descripciones a11y compuestas (e.g., outer error
-    // message ID + Tooltip's text).
-    //
-    // El fix: Tooltip incluye outerSlotProps['aria-describedby'] en el
-    // 'combined' antes de cloneElement. El Slot posterior aplica
-    // child-wins sobre un combined que ya tiene el outer ID → no se
-    // pierde nada.
-    const outerSlotProps: Record<string, unknown> = {
-      "aria-describedby": "outer-help-text-id",
-    };
-    render(
-      <Tooltip content="Pista interna" {...outerSlotProps}>
-        <button data-testid="probe" aria-describedby="child-id">
-          x
-        </button>
-      </Tooltip>,
+    expect(screen.getByRole("button")).toHaveAccessibleDescription(
+      "de fuera del botón de la ayuda",
     );
-    const describedBy = screen
-      .getByTestId("probe")
-      .getAttribute("aria-describedby");
-    // Los 3 IDs deben estar presentes: outer + child + tooltipId.
-    expect(describedBy).toContain("outer-help-text-id");
-    expect(describedBy).toContain("child-id");
-    // tooltipId es generado dinámicamente — solo verificamos formato
-    // ID-list y que ningún ID se perdió.
-    expect(describedBy?.split(" ").length).toBeGreaterThanOrEqual(3);
-  });
-
-  it("outer aria-describedby aplica también cuando child NO tiene aria-describedby propio", () => {
-    // Edge case: outer pasa aria-describedby pero el child no tiene
-    // ninguna. Sin el fix: child wins → solo tooltipId, outer dropeado.
-    // Con el fix: combined = 'outer-id tooltipId'.
-    const outerSlotProps: Record<string, unknown> = {
-      "aria-describedby": "outer-only-id",
-    };
-    render(
-      <Tooltip content="Pista" {...outerSlotProps}>
-        <button data-testid="probe">x</button>
-      </Tooltip>,
-    );
-    const describedBy = screen
-      .getByTestId("probe")
-      .getAttribute("aria-describedby");
-    expect(describedBy).toContain("outer-only-id");
-  });
-
-  it("Tooltip sin outer props no añade Slot wrapper redundante (skip optimization)", () => {
-    // Hot-path: uso normal de Tooltip sin outer wrapper. El Slot interno
-    // se omite cuando outerSlotProps está vacío. Test indirecto: verify
-    // que el comportamiento estándar de Tooltip no se rompe + que un
-    // attribute aria-describedby está presente (señal de que cloneElement
-    // de Tooltip aplicó su lógica sin Slot intermedio).
-    render(
-      <Tooltip content="Pista">
-        <button data-testid="probe">x</button>
-      </Tooltip>,
-    );
-    expect(screen.getByTestId("probe")).toHaveAttribute("aria-describedby");
   });
 });

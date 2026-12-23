@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Children,
   cloneElement,
   useCallback,
   useContext,
@@ -12,6 +13,7 @@ import {
   type HTMLProps,
   type ReactElement,
   type ReactNode,
+  type Ref,
 } from "react";
 import { Slot } from "@/components/Slot";
 import {
@@ -90,26 +92,12 @@ export interface TooltipProps {
   /** Color del tooltip. */
   variant?: TooltipVariant | undefined;
   /**
-   * Elemento envuelto (típicamente un `<button>` o `<a>`). Debe ser
-   * un único `ReactElement` HTML — no string, fragment, array ni
-   * `ReactNode` arbitrario. El componente inyecta refs / handlers /
-   * `aria-describedby` vía `cloneElement`, lo que requiere un nodo
-   * elemento concreto.
-   *
-   * H-18 (gate review): el tipo previo `ReactNode` permitía
-   * `<Tooltip content="x">texto</Tooltip>` o arrays/fragments en
-   * tiempo de tipos, pero el control no quedaba asociado al SR.
-   * `ReactElement<HTMLProps<HTMLElement>>` rechaza ese caso en
-   * compile-time.
-   *
-   * D-01 / M-05 (gate review, RC1): el child se renderiza directo
-   * (Slot pattern) — no envuelto en un `<span>`. Tooltip era pre-RC1
-   * un wrapper `<span class="ig-tooltip-wrapper">` que rompía
-   * block-level layouts y obligaba a CSS extra. La eliminación es
-   * **breaking** (consumer con reglas dirigidas a `.ig-tooltip-wrapper`
-   * pierden el target) y se refleja en CHANGELOG.
+   * A qué ayuda: un solo elemento, que se pueda enfocar para que la ayuda salga
+   * también con el teclado. No se envuelve en nada: el `Tooltip` le pasa lo suyo. Si
+   * es un componente tuyo, tiene que aceptar `ref` y repartir `...rest` en su
+   * elemento.
    */
-  children: ReactElement<HTMLProps<HTMLElement>>;
+  children: ReactElement;
   /** Delay en ms antes de mostrar al hover. Por defecto `0`. */
   openDelay?: number | undefined;
   /** Delay en ms antes de ocultar al desactivar. Por defecto `0`. */
@@ -240,9 +228,19 @@ export function Tooltip({
   openDelay = 0,
   closeDelay = 0,
   container,
-  ...outerSlotProps
+  ...rest
 }: TooltipProps) {
   const tooltipId = useId();
+  // `toArray` abre los nodos perezosos: es como llegan a veces los hijos que un
+  // Server Component pasa a un componente de cliente.
+  const [child] = Children.toArray(children) as [
+    ReactElement<HTMLProps<HTMLElement>>,
+  ];
+  // Dentro de un `asChild` (`<DialogClose asChild><Tooltip>…`) llegan las props de
+  // fuera: van al hijo.
+  const { ref: outerRef, ...outerProps } = rest as Record<string, unknown> & {
+    ref?: Ref<HTMLElement>;
+  };
   const { nodeId } = useFloatingNode();
 
   const warnedRef = useRef(false);
@@ -328,23 +326,9 @@ export function Tooltip({
     dismiss,
   ]);
 
-  // Preservar el `ref` del child (consumer puede tener uno para foco
-  // programático, mediciones, analytics, etc.) mergeándolo con
-  // `refs.setReference` de Floating UI vía `useMergeRefs`. Si el
-  // child no tiene ref, el merge funciona igual (Floating UI tolera
-  // null en el array).
-  //
-  // H-18 (gate review): `children` ahora es `ReactElement<HTMLProps<
-  // HTMLElement>>` por contrato de tipos, así que el cast a-mano y el
-  // guard runtime `isValidElement` desaparecen — TS los garantiza
-  // en compile-time. Consumer JS sin TS verá un crash inmediato si
-  // pasa string/array/fragment al cloneElement, lo cual es señal
-  // clara mejor que el warn silencioso anterior.
   // Ref callbacks explícitos, no `refs.setX` suelto: FUI los TIPA como
   // métodos aunque los IMPLEMENTA como funciones estables sin `this`, así que
-  // extraerlos deja un método sin receptor a ojos de TypeScript. Envolverlos
-  // declara lo que son aquí —ref callbacks— y `refs` es estable, luego estos
-  // también.
+  // extraerlos deja un método sin receptor a ojos de TypeScript.
   const setReferenceRef = useCallback(
     (node: HTMLElement | null) => {
       refs.setReference(node);
@@ -358,13 +342,7 @@ export function Tooltip({
     [refs],
   );
 
-  const refSeenRef = useRef(false);
-  const probeRef = useCallback((node: Element | null) => {
-    if (node !== null) refSeenRef.current = true;
-  }, []);
-
-  const childRef = children.props.ref ?? null;
-  const referenceRef = useMergeRefs([setReferenceRef, probeRef, childRef]);
+  const referenceRef = useMergeRefs([setReferenceRef, outerRef ?? null]);
 
   // Un componente propio que no pasa `ref` o `...rest` a su elemento deja el
   // tooltip sin abrirse, y no se nota hasta probarlo. El `aria-describedby`
@@ -372,7 +350,7 @@ export function Tooltip({
   // tampoco. Dos segundos, porque el child puede tardar en pintar algo.
   const descriptionRef = useRef<HTMLSpanElement>(null);
   const componentName =
-    typeof children.type === "string" ? null : getChildTypeName(children.type);
+    typeof child.type === "string" ? null : getChildTypeName(child.type);
   useEffect(() => {
     if (!import.meta.env.DEV) return;
     if (componentName === null) return;
@@ -384,7 +362,7 @@ export function Tooltip({
         `[aria-describedby~="${tooltipId}"]`,
       );
       const missing = [
-        !refSeenRef.current && "`ref`",
+        refs.domReference.current === null && "`ref`",
         !described && "`...rest`",
       ].filter(Boolean);
       if (missing.length === 0) return;
@@ -396,41 +374,16 @@ export function Tooltip({
     return () => {
       clearTimeout(timer);
     };
-  }, [componentName, tooltipId]);
+  }, [componentName, refs, tooltipId]);
 
-  // Inyectar handlers/refs de Floating UI MERGEADOS con los del child:
-  // - `getReferenceProps(children.props)` pasa los props existentes,
-  //   así Floating UI fusiona `onMouseEnter`/`onFocus`/`onBlur`/etc.
-  //   del consumer con sus propios listeners en lugar de pisarlos.
-  // - `referenceRef` (mergeado arriba) preserva cualquier ref del
-  //   consumer en lugar de sobreescribirlo.
-  // - `aria-describedby` al final para que NO sea pisado (apunta al
-  //   span de la descripción, no al portal).
-  //
-  // Codex P2 round 1 sobre #112 (D14 Bloque C): aria-describedby es una
-  // ID-list ARIA (space-separated). Cuando un outer Slot wrapper
-  // (`<Foo asChild>`) o el consumer pasa aria-describedby directo a
-  // Tooltip via la nueva API forwardeada, hay que CONCATENAR — no
-  // "child wins" como las default merge rules de Slot harían. Por eso
-  // incluimos `outerSlotProps["aria-describedby"]` en el combined
-  // ANTES de cloneElement. El Slot wrap posterior aplica child-wins
-  // sobre el resultado: como el child ya contiene los IDs del outer
-  // dentro de combined, no se pierde nada (idempotente).
-  const outerDescribedBy =
-    typeof outerSlotProps["aria-describedby"] === "string"
-      ? outerSlotProps["aria-describedby"]
-      : undefined;
-  const childDescribedBy = children.props["aria-describedby"];
-  const combined = [outerDescribedBy, childDescribedBy, tooltipId]
-    .filter((s): s is string => typeof s === "string" && s.length > 0)
+  // Un elemento puede tener varias descripciones: se suman.
+  const describedBy = [
+    outerProps["aria-describedby"],
+    child.props["aria-describedby"],
+    tooltipId,
+  ]
+    .filter((id) => typeof id === "string" && id !== "")
     .join(" ");
-  const referenceProps = getReferenceProps(children.props);
-
-  const child = cloneElement(children, {
-    ...referenceProps,
-    ref: referenceRef,
-    "aria-describedby": combined,
-  });
 
   // D-01 / M-05 (RC1): Slot pattern. Devolvemos un Fragment con:
   //   1. El child clonado (anchor del tooltip).
@@ -476,35 +429,11 @@ export function Tooltip({
     </FloatingPortal>
   );
 
-  // D14 Bloque C beta.27: forward outer Slot props al child final via
-  // Slot primitive. Habilita el patrón nested asChild (edge case #6
-  // de D14):
-  //   <DialogClose asChild>
-  //     <Tooltip content="...">
-  //       <Button>X</Button>
-  //     </Tooltip>
-  //   </DialogClose>
-  //
-  // DialogClose's outer Slot clona Tooltip pasando close-onClick + ref.
-  // Tooltip recibe esos props en `outerSlotProps` (...rest del
-  // destructure) y los forwardea al child clonado via Slot interno.
-  // Resultado: el click en Button cierra el dialog Y el Button es el
-  // anchor del tooltip.
-  //
-  // Si `outerSlotProps` está vacío (uso normal de Tooltip sin outer
-  // wrapper), evitamos el Slot wrapper para no añadir trabajo
-  // redundante — el cloned `child` ya tiene todos los props mergeados
-  // por la propia cloneElement de Tooltip.
-  const hasOuterProps = Object.keys(outerSlotProps).length > 0;
-  const slottedChild = hasOuterProps ? (
-    <Slot {...outerSlotProps}>{child}</Slot>
-  ) : (
-    child
-  );
-
   return (
     <>
-      {slottedChild}
+      <Slot {...getReferenceProps(outerProps)} ref={referenceRef}>
+        {cloneElement(child, { "aria-describedby": describedBy })}
+      </Slot>
       {/* La descripción está siempre, para que se lea al llegar al elemento y no
           solo con la burbuja a la vista. `aria-describedby` lee lo oculto. */}
       <span ref={descriptionRef} id={tooltipId} hidden>
