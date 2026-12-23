@@ -20,10 +20,6 @@ emulando los modos de contraste. Falta:
 
 ## Por decidir
 
-- **`secondary` e `info` en el tema oscuro** (`axis` y `kobalium`) son los dos colores más parecidos de
-  la paleta: ΔE OKLab de 0,052, y el resto pasa de 0,07. Ningún componente los pone juntos, y por eso
-  están en `scripts/perceptual-allowlist.json`. Separarlos cambia un color en todos los componentes:
-  hay que verlo antes, y mejor antes de `1.0.0`.
 - **Publicar igoded.es sola** al fusionar en `main`. Pide guardar en GitHub las credenciales del
   servidor. Hoy se sube a mano: [DEPLOY.md](./DEPLOY.md).
 - **Cambiar la comprobación de `@server-safe` por una regla corta.** Hoy son 12.000 líneas de script y

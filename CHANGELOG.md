@@ -425,6 +425,11 @@ las secciones que siguen.
   en un `InputGroup` con un `Input size="sm"` no casaban. La letra no cambia. Y el botón que abre un
   `Dialog` o un `Menu`, cuando es el del DS, mide lo que un `Button`: 39 px, en vez de lo que diera
   la fuente de la página.
+- **`info` ya no se confunde con `secondary` en el tema oscuro.** Eran casi el mismo color: ΔE de
+  0,052 en OKLab, cuando todas las demás parejas pasan de 0,07. Ahora es un azul más vivo, `#8bc3ff`
+  en vez de `#b1ccf7`, a 0,088, y se lee de sobra: más de 8,5:1 sobre cualquier fondo. `Progress` y
+  los degradados con dirección usan ese tono en los dos temas, así que cambian también en el claro.
+  **Cambio visual.**
 
 ### Corregido
 

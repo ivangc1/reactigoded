@@ -156,9 +156,11 @@ Cuánto contraste tiene cada uno: docs/Contrast.mdx.
   --ig-malum-lux: #620327;
   --ig-malum-nox: #fdb3c0;
 
-  /* ═══ KOBALIUM (Info / Cobalto, H≈260°) ═══ */
+  /* ═══ KOBALIUM (Info / Cobalto, H≈260°) ═══
+     El tono del tema oscuro tira a celeste: si no, se confundiría con axis. Cuánto se
+     distinguen (ΔE) lo dice `npm run test:contrast`. */
   --ig-kobalium-lux: #082e6d;
-  --ig-kobalium-nox: #b1ccf7;
+  --ig-kobalium-nox: #8bc3ff;
 
   /* ═══ Variables adaptativas (modo oscuro por defecto) ═══ */
   --ig-fundus: var(--ig-fundus-nox);

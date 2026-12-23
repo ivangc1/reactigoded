@@ -40,9 +40,9 @@ falla `npm run test:contrast`.
 - un par de esa lista falla si baja más de un 5 % de lo que medía al apuntarlo;
 - por debajo de 0,10, avisa.
 
-`node scripts/check-component-contrast.mjs --print-perceptual-table` los imprime todos. Los tres más justos son `axis` y
-`kobalium` en el tema oscuro (0,052), `malum` y `rutilus` en el oscuro (0,071) y `laurus` y `vitreus` en el claro (0,085). Se
-quedan así porque separarlos más les quitaría contraste con el fondo. Por eso ningún componente dice algo solo con el color.
+`node scripts/check-component-contrast.mjs --print-perceptual-table` los imprime todos. Los tres más justos son `malum` y
+`rutilus` en el tema oscuro (0,071), `laurus` y `vitreus` en el claro (0,085) y `axis` y `kobalium` en el oscuro (0,088).
+Separarlos más les quitaría contraste con el fondo o los acercaría a otro. Por eso ningún componente dice algo solo con el color.
 
 ## En las hojas
 
