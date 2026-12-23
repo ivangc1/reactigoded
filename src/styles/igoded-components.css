@@ -2875,21 +2875,31 @@ LOS ITEMS:
 QUÉ ES: Navegación jerárquica que muestra la ruta actual.
 
 ESTRUCTURA:
-<nav class="ig-breadcrumb">
-  <a href="/" class="ig-breadcrumb-item">Inicio</a>
-  <span class="ig-breadcrumb-separator">/</span>
-  <a href="/productos" class="ig-breadcrumb-item">Productos</a>
-  <span class="ig-breadcrumb-separator">/</span>
-  <span class="ig-breadcrumb-item ig-breadcrumb-item-active">Detalles</span>
+<nav class="ig-breadcrumb" aria-label="Migas de pan">
+  <ol>
+    <li>
+      <a href="/" class="ig-breadcrumb-item">Inicio</a>
+      <span class="ig-breadcrumb-separator" aria-hidden="true">/</span>
+    </li>
+    <li><span class="ig-breadcrumb-item" aria-current="page">Detalles</span></li>
+  </ol>
 </nav>
 */
 
 .ig-breadcrumb {
+  font-size: var(--ig-text-sm);
+}
+
+.ig-breadcrumb :where(ol, li) {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: var(--ig-space-2);
-  font-size: var(--ig-text-sm);
+  margin: 0;
+  padding: 0;
+}
+
+.ig-breadcrumb :where(ol) {
+  flex-wrap: wrap;
 }
 
 .ig-breadcrumb-item {

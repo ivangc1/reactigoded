@@ -11,7 +11,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "`<nav>` con jerarquía de navegación. Pasa `BreadcrumbItem`s como children; el separador se intercala solo. El de la página en la que estás lleva `active` (`aria-current=\"page\"`), con `href` o sin él.",
+          "La ruta hasta la página en la que estás: un `<nav>` con la lista de los `BreadcrumbItem` que recibe. El separador lo pone él. El de la página en la que estás lleva `active` (`aria-current=\"page\"`), con `href` o sin él.",
       },
     },
   },

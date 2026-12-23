@@ -40,6 +40,24 @@ describe("Breadcrumb", () => {
     });
   });
 
+  it("los niveles de un Fragment son niveles como los demás", () => {
+    render(
+      <Breadcrumb>
+        <BreadcrumbItem href="/">Inicio</BreadcrumbItem>
+        <>
+          <BreadcrumbItem href="/ventas">Ventas</BreadcrumbItem>
+          <BreadcrumbItem active>Factura 12</BreadcrumbItem>
+        </>
+        {false}
+      </Breadcrumb>,
+    );
+    expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual([
+      "Inicio/",
+      "Ventas/",
+      "Factura 12",
+    ]);
+  });
+
   it("BreadcrumbItem: `href` decide si es un enlace, y `active` cuál es la página en la que estás", () => {
     // Los dos salen de los datos: nada obliga a escribir dos ramas.
     const migas: { texto: string; href?: string | undefined }[] = [

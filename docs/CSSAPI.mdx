@@ -143,18 +143,26 @@ Pesan más, para que no los quites sin querer:
 
 | Categoría | Clases |
 |---|---|
-| Wrapper | `.ig-breadcrumb` (sobre `<nav>`) |
+| Wrapper | `.ig-breadcrumb` (sobre un `<nav>` con una lista) |
 | Item | `.ig-breadcrumb-item` (un `<a>`, o un `<span>` si no enlaza) |
 | Donde estás | `.ig-breadcrumb-item-active`, o solo `aria-current="page"` |
 | Separator | `.ig-breadcrumb-separator` |
 
 ```html
 <nav class="ig-breadcrumb" aria-label="Migas de pan">
-  <a class="ig-breadcrumb-item" href="/">Inicio</a>
-  <span class="ig-breadcrumb-separator" aria-hidden="true">/</span>
-  <a class="ig-breadcrumb-item" href="/cat">Categoría</a>
-  <span class="ig-breadcrumb-separator" aria-hidden="true">/</span>
-  <span class="ig-breadcrumb-item ig-breadcrumb-item-active" aria-current="page">Producto</span>
+  <ol>
+    <li>
+      <a class="ig-breadcrumb-item" href="/">Inicio</a>
+      <span class="ig-breadcrumb-separator" aria-hidden="true">/</span>
+    </li>
+    <li>
+      <a class="ig-breadcrumb-item" href="/cat">Categoría</a>
+      <span class="ig-breadcrumb-separator" aria-hidden="true">/</span>
+    </li>
+    <li>
+      <span class="ig-breadcrumb-item ig-breadcrumb-item-active" aria-current="page">Producto</span>
+    </li>
+  </ol>
 </nav>
 ```
 

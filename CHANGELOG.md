@@ -389,6 +389,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   `DialogTrigger` o un `MenuTrigger` con `asChild` no hay que poner ninguno.
 - **`NavbarMenuButton` se llama «Menú»**, no «Abrir menú», que con el menú abierto decía lo
   contrario.
+- **`Breadcrumb` es una lista**: dentro del `<nav>` hay un `<ol>`, y cada nivel es un `<li>` con su
+  separador. En React se ve igual; si escribes las clases en HTML, copia la estructura nueva de
+  Storybook → «CSS API pública».
 
 ### Corregido
 
@@ -869,6 +872,7 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **En una pantalla pequeña no se podía llegar a los enlaces de la `Navbar`.** `NavbarMenuButton`
   los saca bajo la barra mientras lleve `aria-expanded={true}`; ponlo justo delante de `NavbarNav`.
   Una `Navbar` sin ese botón ya no los esconde.
+- **Los `BreadcrumbItem` dentro de un Fragment salían sin separador entre ellos.**
 
 ### Eliminado
 
