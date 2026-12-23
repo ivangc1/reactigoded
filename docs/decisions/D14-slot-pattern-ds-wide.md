@@ -178,7 +178,7 @@ Coincide con el patrón ya implementado en `DialogClose.tsx` actual (pre-Slot).
 
 Para `DialogClose` (no-asChild):
 ```html
-<button class="ig-dialog-close" aria-label="Cerrar" onClick=...>
+<button class="ig-btn ig-btn-ghost ig-btn-sm" onClick=...>
   Aceptar
 </button>
 ```
@@ -233,12 +233,12 @@ Estos se pasan a Slot como props normales y se mergean en el cloneElement.
 
 | Componente | Pre-D14 | Post-D14 (beta.27) |
 |---|---|---|
-| `<DialogClose>X</DialogClose>` | Renderiza `<button class="ig-dialog-close">X</button>` (X icon) | Idéntico. Backwards-compat. |
+| `<DialogClose>X</DialogClose>` | Renderiza `<button class="ig-close ig-close-lg">X</button>` (X icon) | Idéntico. Backwards-compat. |
 | `<DialogClose asChild><Button>X</Button></DialogClose>` | N/A | **NUEVO**. Renderiza el Button del consumer con close semantics. |
 | `<DialogAction>X</DialogAction>` | Renderiza `<button>X</button>` unstyled. | **ELIMINADO**. Migration: `<DialogClose asChild><Button>X</Button></DialogClose>`. |
 | `<DialogTrigger>Open</DialogTrigger>` | Renderiza `<button>Open</button>`. | Idéntico. Backwards-compat. |
 | `<DialogTrigger asChild><Button>Open</Button></DialogTrigger>` | N/A | **NUEVO**. Renderiza el Button del consumer con trigger semantics. |
-| `<AlertDialogClose>X</AlertDialogClose>` | Renderiza `<button>X</button>` unstyled. | **CAMBIO**: ahora renderiza `<button class="ig-dialog-close">X</button>` (styled como header X, coherente con DialogClose). Para usar como CTA del footer: `<AlertDialogClose asChild><Button variant="danger">X</Button></AlertDialogClose>`. |
+| `<AlertDialogClose>X</AlertDialogClose>` | Renderiza `<button>X</button>` unstyled. | **CAMBIO**: ahora renderiza `<button class="ig-close ig-close-lg">X</button>` (styled como header X, coherente con DialogClose). Para usar como CTA del footer: `<AlertDialogClose asChild><Button variant="danger">X</Button></AlertDialogClose>`. |
 | `<AlertDialogTrigger>` | Existe vía alias `DialogTrigger`. | Sigue como alias (no se duplica componente). asChild funciona vía DialogTrigger. |
 | `<Tooltip>` | Slot-style D-01 (children: ReactElement). `TooltipProps` no acepta `...rest` → outer Slot props se pierden. | **Refactor interno (bloque C)**: usar `<Slot>` primitive del bloque A internamente + aceptar `...rest` props. API público preservado (`content`, `placement`, `variant`, `children`, delays). El cambio habilita el nested asChild case (edge #6). |
 | `<MenuTrigger>` | Renderiza wrapper button. | Análogo a DialogTrigger: añade `asChild` para hacer Slot del child del consumer. |

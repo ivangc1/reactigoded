@@ -72,13 +72,15 @@ export function DialogClose({
     );
   }
 
+  const withText = hasText(children);
+
   return (
     <button
       {...rest}
       ref={ref}
       type={type}
-      aria-label={ariaLabel ?? (hasText(children) ? undefined : "Cerrar")}
-      className={cn("ig-dialog-close", className)}
+      aria-label={ariaLabel ?? (withText ? undefined : "Cerrar")}
+      className={cn(withText ? "ig-btn ig-btn-ghost ig-btn-sm" : "ig-close ig-close-lg", className)}
       onClick={handleClose}
     >
       {children ?? "×"}

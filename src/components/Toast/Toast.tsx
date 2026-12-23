@@ -111,7 +111,7 @@ export function Toast({
       {dismissible && (
         <button
           type="button"
-          className="ig-toast-close"
+          className="ig-close"
           aria-label={closeLabel}
           onClick={
             onDismiss &&

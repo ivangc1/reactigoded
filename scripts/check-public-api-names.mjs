@@ -62,12 +62,12 @@ const sobran = [
   ...[...abiertas].filter((v) => !variables.includes(v)).map((v) => `variable ${v}`),
 ];
 
-// `Button` es `ig-btn`. El color y `ig-sr-only` no son de ninguno: valen para todos.
+// `Button` es `ig-btn`. El color, la × de cerrar e `ig-sr-only` no son de ninguno: valen para todos.
 const kebab = (nombre) => nombre.replace(/(?<=[a-z])(?=[A-Z])/g, "-").toLowerCase();
 const componentes = json.exports["."].values.filter((n) => /^[A-Z]/.test(n)).map(kebab);
 const raices = ["btn", ...componentes].map((r) => `ig-${r}`);
 const sinComponente = json.classes.filter(
-  (c) => !/^ig-(sr-only$|tone-)/.test(c) && !raices.some((r) => c === r || c.startsWith(`${r}-`)),
+  (c) => !/^ig-(sr-only$|tone-|close(-|$))/.test(c) && !raices.some((r) => c === r || c.startsWith(`${r}-`)),
 );
 
 const problemas = [

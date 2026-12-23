@@ -120,7 +120,7 @@ Pesan más, para que no los quites sin querer:
 |---|---|
 | Base | `.ig-alert` |
 | Color | `.ig-tone-*`; sin ella, neutro |
-| Partes | `.ig-alert-icon` · `.ig-alert-content` · `.ig-alert-title` · `.ig-alert-description` · `.ig-alert-close` |
+| Partes | `.ig-alert-icon` · `.ig-alert-content` · `.ig-alert-title` · `.ig-alert-description` · [la ×](#cerrar) |
 
 ```html
 <div class="ig-alert ig-tone-success" role="status">
@@ -129,7 +129,7 @@ Pesan más, para que no los quites sin querer:
     <div class="ig-alert-title">Guardado</div>
     <div class="ig-alert-description">Cambios persistidos.</div>
   </div>
-  <button type="button" class="ig-alert-close" aria-label="Cerrar">×</button>
+  <button type="button" class="ig-close" aria-label="Cerrar">×</button>
 </div>
 ```
 
@@ -224,7 +224,7 @@ Pesan más, para que no los quites sin querer:
 <button class="ig-btn">Cancelar</button>
 <button class="ig-btn ig-btn-outline ig-tone-danger ig-btn-sm">Eliminar</button>
 <button class="ig-btn ig-btn-ghost ig-tone-secondary" disabled>No disponible</button>
-<button class="ig-btn ig-btn-ghost ig-tone-brand ig-btn-icon" aria-label="Cerrar">×</button>
+<button class="ig-btn ig-btn-ghost ig-tone-brand ig-btn-icon" aria-label="Más opciones">⋯</button>
 <a href="/alta" class="ig-btn ig-tone-brand">Crear cuenta</a>
 <button class="ig-btn ig-tone-brand ig-btn-block ig-btn-loading" aria-busy="true" disabled>Procesando…</button>
 ```
@@ -280,6 +280,27 @@ botones se quedan por encima con `ig-relative`:
 
 ---
 
+### Cerrar
+
+La × de un aviso, de un diálogo o de una etiqueta, que vale también para lo tuyo.
+
+| Qué | Clases |
+|---|---|
+| Base | `.ig-close` |
+| Tallas | `.ig-close-sm`, redonda y para una línea de texto · `.ig-close-lg` |
+
+```html
+<div class="ig-flex ig-bg-brand ig-text-on-brand ig-p-3 ig-rounded-lg">
+  Hay una versión nueva.
+  <button type="button" class="ig-close ig-ms-auto" aria-label="Cerrar">×</button>
+</div>
+```
+
+> Es del color del texto que la rodea, así que se lee en cualquier fondo en el que se lea él. Dentro de
+> un `.ig-alert`, un `.ig-toast` o un `.ig-chip` se coloca sola. Se pulsa en 24 × 24 px o más, mida lo que mida.
+
+---
+
 ### Checkbox
 
 | Qué | Clases |
@@ -308,19 +329,19 @@ Los estados son los del `<input>`: `checked`, `disabled`, `.indeterminate` y, co
 | Color | `.ig-tone-*`; sin ella, neutro |
 | Tallas | `.ig-chip-{sm,lg}` |
 | Modificadores | `.ig-chip-selectable` · `.ig-chip-selected` |
-| Partes | `.ig-chip-close` (la ×) · `.ig-chip-action` (el botón que elige, si el chip además se quita) |
+| Partes | `.ig-chip-action` (el botón que elige, si el chip además se quita) · [la ×](#cerrar) pequeña |
 
 ```html
 <span class="ig-chip ig-tone-brand">Etiqueta</span>
 <span class="ig-chip ig-tone-success ig-chip-sm">
-  Novela <button type="button" class="ig-chip-close" aria-label="Eliminar Novela">×</button>
+  Novela <button type="button" class="ig-close ig-close-sm" aria-label="Eliminar Novela">×</button>
 </span>
 <button type="button" class="ig-chip ig-tone-secondary ig-chip-selectable ig-chip-selected" aria-pressed="true">Selección</button>
 
 <!-- Se elige y se quita: dos botones, uno al lado del otro -->
 <span class="ig-chip ig-chip-selectable">
   <button type="button" class="ig-chip-action" aria-pressed="false">Novela</button>
-  <button type="button" class="ig-chip-close" aria-label="Eliminar Novela">×</button>
+  <button type="button" class="ig-close ig-close-sm" aria-label="Eliminar Novela">×</button>
 </span>
 ```
 
@@ -419,14 +440,14 @@ un `.ig-input-addon`.
 | Base | `.ig-dialog` (sobre `<dialog>`) |
 | Tallas | `.ig-dialog-{sm,lg,xl,full}` |
 | Lo de detrás | `.ig-dialog-backdrop-{blur,dark,light}` · `.ig-dialog-backdrop-none` |
-| Partes | `.ig-dialog-trigger` · `.ig-dialog-header` · `.ig-dialog-body` · `.ig-dialog-footer` · `.ig-dialog-close` |
+| Partes | `.ig-dialog-trigger` · `.ig-dialog-header` · `.ig-dialog-body` · `.ig-dialog-footer` · [la ×](#cerrar) grande |
 | Estado | `.ig-dialog-loading` |
 
 ```html
 <dialog class="ig-dialog ig-dialog-backdrop-blur" open>
   <div class="ig-dialog-header">
     Confirmar
-    <button class="ig-dialog-close" aria-label="Cerrar">×</button>
+    <button class="ig-close ig-close-lg" aria-label="Cerrar">×</button>
   </div>
   <div class="ig-dialog-body">¿Seguro que quieres continuar?</div>
   <div class="ig-dialog-footer">
@@ -863,7 +884,7 @@ No tiene clases propias: es un `Switch`, y el tema lo pone `data-theme` en `<htm
 | Posición | `.ig-toast-container-{top,bottom}-{left,center,right}` |
 | Toast | `.ig-toast` |
 | Color | `.ig-tone-*`; sin ella, neutro |
-| Partes | `.ig-toast-icon` · `.ig-toast-content` · `.ig-toast-title` · `.ig-toast-message` · `.ig-toast-close` |
+| Partes | `.ig-toast-icon` · `.ig-toast-content` · `.ig-toast-title` · `.ig-toast-message` · [la ×](#cerrar) |
 
 ```html
 <div class="ig-toast-container ig-toast-container-bottom-right" aria-live="polite">
@@ -873,7 +894,7 @@ No tiene clases propias: es un `Switch`, y el tema lo pone `data-theme` en `<htm
       <div class="ig-toast-title">Guardado</div>
       <div class="ig-toast-message">Cambios persistidos.</div>
     </div>
-    <button type="button" class="ig-toast-close" aria-label="Cerrar">×</button>
+    <button type="button" class="ig-close" aria-label="Cerrar">×</button>
   </div>
 </div>
 ```

@@ -177,7 +177,7 @@ it.each(CASOS)("tema %s, fondo %s: lo deshabilitado se lee y se ve", (tema, detr
           <Checkbox variant={variant} aria-label="En parte" indeterminate disabled />
           <Radio variant={variant} aria-label="Sí" defaultChecked disabled />
           <Switch variant={variant} aria-label="Sí" defaultChecked disabled />
-          <div className={`ig-alert ig-tone-${variant}`}><button className="ig-alert-close" disabled>×</button></div>
+          <div className={`ig-alert ig-tone-${variant}`}><button className="ig-close" disabled>×</button></div>
         </div>
       ))}
       {/* Lo neutro. */}
@@ -203,7 +203,7 @@ it.each(CASOS)("tema %s, fondo %s: lo deshabilitado se lee y se ve", (tema, detr
           <TabsTrigger value="dos" disabled>Dos</TabsTrigger>
         </TabsList>
       </Tabs>
-      {["menu-item", "sidebar-item", "navbar-menu-button", "chip-close", "dialog-close", "toast-close", "rating-star", "rating-star ig-rating-star-filled"].map(
+      {["menu-item", "sidebar-item", "navbar-menu-button", "close", "rating-star", "rating-star ig-rating-star-filled"].map(
         (clase) => <button key={clase} className={`suelto ig-${clase}`} disabled>×</button>,
       )}
     </div>,
@@ -225,7 +225,7 @@ it.each(CASOS)("tema %s, fondo %s: lo deshabilitado se lee y se ve", (tema, detr
   expect(mide(":not(:checked) + .ig-switch-track", "box-shadow")).toBe(1);
   expect(mide(":not(:checked) + .ig-switch-track", "background-color", "::after")).toBe(1);
   expect(mide(".ig-slider", "--ig-neutral-500")).toBe(1);
-  expect(mide(".ig-accordion-trigger, .ig-tabs-trigger, .suelto", "color")).toBe(11);
+  expect(mide(".ig-accordion-trigger, .ig-tabs-trigger, .suelto", "color")).toBe(9);
 });
 
 it("lo deshabilitado no parece que se pueda usar", () => {

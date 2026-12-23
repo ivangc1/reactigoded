@@ -609,7 +609,17 @@ describe("Dialog subcomponents", () => {
     render(<DialogClose />);
     const btn = screen.getByRole("button", { name: /cerrar/i });
     expect(btn).toHaveTextContent("×");
-    expect(btn).toHaveClass("ig-dialog-close");
+    expect(btn).toHaveClass("ig-close", "ig-close-lg");
+  });
+
+  it.each([
+    ["solo", <DialogClose key="a">Volver</DialogClose>, "Volver"],
+    ["y otro nombre", <DialogClose key="b" aria-label="Volver sin guardar">Volver</DialogClose>, "Volver sin guardar"],
+  ])("DialogClose con texto %s es un botón, y no la ×", (_, close, name) => {
+    render(close);
+    const btn = screen.getByRole("button", { name });
+    expect(btn).toHaveClass("ig-btn");
+    expect(btn).not.toHaveClass("ig-close");
   });
 
   it("DialogClose permite override de children y aria-label", () => {
@@ -742,7 +752,7 @@ describe("Dialog subcomponents", () => {
     );
   });
 
-  it("DialogClose asChild cierra vía contexto sin aplicar ig-dialog-close (footer CTA)", async () => {
+  it("DialogClose asChild cierra vía contexto sin aplicar ig-close (footer CTA)", async () => {
     const user = userEvent.setup();
     const closeSpy = vi.spyOn(HTMLDialogElement.prototype, "close");
     render(
@@ -757,13 +767,13 @@ describe("Dialog subcomponents", () => {
       </Dialog>,
     );
     const btn = screen.getByRole("button", { name: "Aceptar" });
-    expect(btn).not.toHaveClass("ig-dialog-close");
+    expect(btn).not.toHaveClass("ig-close");
     await user.click(btn);
     expect(closeSpy).toHaveBeenCalled();
     closeSpy.mockRestore();
   });
 
-  it("DialogClose asChild con className consumer NO añade ig-dialog-close", () => {
+  it("DialogClose asChild con className consumer NO añade ig-close", () => {
     render(
       <Dialog defaultOpen>
         <DialogContent>
@@ -780,7 +790,7 @@ describe("Dialog subcomponents", () => {
     const btn = screen.getByRole("button", { name: "Confirmar" });
     expect(btn).toHaveClass("ig-btn");
     expect(btn).toHaveClass("ig-tone-brand");
-    expect(btn).not.toHaveClass("ig-dialog-close");
+    expect(btn).not.toHaveClass("ig-close");
   });
 
   it("DialogClose asChild + onClick consumer con preventDefault NO cierra", async () => {

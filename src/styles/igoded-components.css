@@ -149,21 +149,19 @@ CÓMO USAR:
 <button class="ig-btn ig-tone-danger ig-btn-sm">Eliminar</button>
 <button class="ig-btn ig-btn-outline ig-btn-lg">Ver detalles</button>
 <button class="ig-btn ig-btn-outline ig-tone-info">Más info</button>
-<button class="ig-btn ig-btn-ghost ig-btn-icon">×</button>
+<button class="ig-btn ig-btn-ghost ig-btn-icon" aria-label="Más opciones">⋯</button>
 */
 
 /* Lo que tienen en común todas las partes que son un botón o un enlace. El navegador,
    `reset.css` y cualquier otra hoja de la página dan efectos a los suyos: aquí se
    quitan, y cada parte pone después los que lleve. */
 .ig-accordion-trigger,
-.ig-alert-close,
 .ig-breadcrumb-item,
 .ig-btn,
 .ig-card,
 .ig-chip,
 .ig-chip-action,
-.ig-chip-close,
-.ig-dialog-close,
+.ig-close,
 .ig-dialog-trigger,
 .ig-menu-item,
 .ig-menu-trigger,
@@ -175,8 +173,7 @@ CÓMO USAR:
 .ig-sidebar-toggle,
 .ig-rating-star,
 .ig-step-button,
-.ig-tabs-trigger,
-.ig-toast-close {
+.ig-tabs-trigger {
   margin: 0;
   filter: none;
   text-shadow: none;
@@ -393,6 +390,83 @@ CÓMO USAR:
   border-radius: 50%;
   animation: var(--ig-anim-spin);
 }
+
+/*
+═══════════════════════════════════════════════════════════════════════════════
+71a. CERRAR
+═══════════════════════════════════════════════════════════════════════════════
+
+QUÉ ES: La × que cierra un aviso, un diálogo o una etiqueta, y la que quieras poner en
+un panel tuyo. Es del color del texto que la rodea: se lee donde se lea él.
+
+TAMAÑOS:
+- ig-close-sm: redonda, para una línea de texto
+- (sin modificador): tamaño normal
+- ig-close-lg: la de un diálogo
+
+CÓMO USAR:
+<button type="button" class="ig-close" aria-label="Cerrar">×</button>
+
+Dentro de `.ig-alert`, `.ig-toast` y `.ig-chip` se coloca sola.
+*/
+
+.ig-close {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--ig-close-size, 1.5rem);
+  height: var(--ig-close-size, 1.5rem);
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: var(--ig-rounded-md);
+  color: color-mix(in srgb, currentColor 80%, transparent);
+  font-family: inherit;
+  font-size: 1.25rem;
+  font-weight: var(--ig-fw-semibold);
+  line-height: 1;
+  cursor: pointer;
+  transition: var(--ig-transition-fast), visibility 0s;
+}
+
+/* Se pulsa en 24 × 24 px o más, mida lo que mida. */
+.ig-close::before {
+  content: "";
+  position: absolute;
+  inset: min(0px, (100% - 1.5rem) / 2);
+}
+
+@media (hover: hover) {
+  .ig-close:where(:hover) {
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+    color: inherit;
+  }
+}
+
+.ig-close-sm {
+  --ig-close-size: 1rem;
+  border-radius: var(--ig-rounded-full);
+  font-size: 1rem;
+}
+
+.ig-close-lg {
+  --ig-close-size: 2rem;
+}
+
+/* Al final, y a la altura de la primera línea. */
+:where(.ig-alert, .ig-toast) > .ig-close {
+  margin-block: -0.125rem;
+  margin-inline-start: auto;
+  margin-inline-end: calc(var(--ig-space-1-5) * -1);
+}
+
+:where(.ig-chip) > .ig-close {
+  margin-inline-start: var(--ig-space-1);
+  margin-inline-end: calc(var(--ig-space-unit) * -1);
+}
+
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
@@ -1292,7 +1366,7 @@ ESTRUCTURA:
     <div class="ig-alert-title">¡Guardado!</div>
     <div class="ig-alert-description">Los cambios se guardaron correctamente.</div>
   </div>
-  <button class="ig-alert-close" aria-label="Cerrar">×</button>
+  <button class="ig-close" aria-label="Cerrar">×</button>
 </div>
 
 COLOR (sin ninguno, gris):
@@ -1306,7 +1380,7 @@ PARTES:
 - ig-alert-icon: icono a la izquierda
 - ig-alert-title: título destacado
 - ig-alert-description: texto descriptivo
-- ig-alert-close: botón para cerrar
+- ig-close: la × que lo cierra
 */
 
 .ig-alert {
@@ -1348,40 +1422,6 @@ PARTES:
 
 /* 24 × 24 px donde pulsar, y la × donde quedaría sin ellos, a la altura del título: los
    márgenes descuentan el aire que tiene alrededor. */
-.ig-alert-close {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  margin-block: -0.125rem;
-  margin-inline-start: auto;
-  margin-inline-end: calc(var(--ig-space-1-5) * -1);
-  padding: 0;
-  background: none;
-  border: none;
-  border-radius: var(--ig-rounded-md);
-  cursor: pointer;
-  opacity: 0.8;
-  transition: var(--ig-transition-fast), visibility 0s;
-  font-family: inherit;
-  font-size: 1.25rem;
-  font-weight: var(--ig-fw-semibold);
-  line-height: 1;
-  color: currentColor;
-}
-
-.ig-alert-close:focus-visible {
-  opacity: 1;
-}
-
-@media (hover: hover) {
-  .ig-alert-close:where(:hover) {
-    opacity: 1;
-  }
-}
-
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
@@ -1639,39 +1679,6 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
 }
 
 /* Botón de cerrar */
-.ig-dialog-close {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 2rem;
-  height: 2rem;
-  padding: 0 0.375rem;
-  background: none;
-  border: none;
-  border-radius: var(--ig-rounded-md);
-  cursor: pointer;
-  color: var(--ig-text-muted);
-  font-family: inherit;
-  font-size: 1.25rem;
-  font-weight: var(--ig-fw-semibold);
-  line-height: 1;
-  transition: var(--ig-transition-fast), visibility 0s;
-}
-
-/* Sin `aria-label` se llama como lo que lleva escrito: no es la ×. */
-.ig-dialog-close:where(:not([aria-label])) {
-  padding: 0 var(--ig-space-4);
-  color: inherit;
-  font-size: var(--ig-text-sm);
-}
-
-@media (hover: hover) {
-  .ig-dialog-close:where(:hover) {
-    background-color: var(--ig-bg-muted);
-    color: var(--ig-text-heading);
-  }
-}
-
 /* Estado de carga dentro del dialog */
 .ig-dialog-loading {
   pointer-events: none;
@@ -2743,7 +2750,7 @@ ESTRUCTURA:
       <div class="ig-toast-title">Guardado</div>
       <div class="ig-toast-message">Los cambios se guardaron.</div>
     </div>
-    <button class="ig-toast-close" aria-label="Cerrar">×</button>
+    <button class="ig-close" aria-label="Cerrar">×</button>
   </div>
 </div>
 
@@ -2847,38 +2854,6 @@ COLOR: ig-tone-success, ig-tone-danger… Sin ninguno, gris.
 .ig-toast-message {
   font-size: var(--ig-text-sm);
   color: var(--ig-text-muted);
-}
-
-.ig-toast-close {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  margin-block: -0.125rem;
-  margin-inline-end: calc(var(--ig-space-1-5) * -1);
-  padding: 0;
-  background: none;
-  border: none;
-  border-radius: var(--ig-rounded-md);
-  cursor: pointer;
-  color: var(--ig-text-muted);
-  font-family: inherit;
-  font-size: 1.25rem;
-  font-weight: var(--ig-fw-semibold);
-  line-height: 1;
-  transition: var(--ig-transition-fast), visibility 0s;
-}
-
-.ig-toast-close:focus-visible {
-  color: var(--ig-text-heading);
-}
-
-@media (hover: hover) {
-  .ig-toast-close:where(:hover) {
-    color: var(--ig-text-heading);
-  }
 }
 
 
@@ -3338,7 +3313,7 @@ ESTRUCTURA:
 <!-- Chip con botón de cerrar -->
 <span class="ig-chip">
   JavaScript
-  <button class="ig-chip-close" aria-label="Eliminar JavaScript">×</button>
+  <button class="ig-close ig-close-sm" aria-label="Eliminar JavaScript">×</button>
 </span>
 
 <!-- Chip seleccionable -->
@@ -3349,12 +3324,12 @@ ESTRUCTURA:
 <!-- Chip seleccionable con botón de cerrar: un botón no puede ir dentro de otro -->
 <span class="ig-chip ig-chip-selectable">
   <button class="ig-chip-action" aria-pressed="false">Backend</button>
-  <button class="ig-chip-close" aria-label="Eliminar Backend">×</button>
+  <button class="ig-close ig-close-sm" aria-label="Eliminar Backend">×</button>
 </span>
 
 CÓMO USAR:
 1. Span o button con clase ig-chip
-2. Añadir ig-chip-close dentro si es removible
+2. Añadir ig-close ig-close-sm dentro si se puede quitar
 3. Añadir ig-chip-selectable si se puede seleccionar
 4. Añadir ig-chip-selected para marcar como activo
 5. Añadir ig-tone-brand, ig-tone-success… para darle color
@@ -3424,43 +3399,6 @@ CUÁNDO USAR:
   border-radius: inherit;
 }
 
-.ig-chip-close {
-  position: relative;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1rem;
-  height: 1rem;
-  padding: 0;
-  margin-inline-start: var(--ig-space-1);
-  margin-inline-end: calc(var(--ig-space-unit) * -1);
-  background: none;
-  border: none;
-  border-radius: var(--ig-rounded-full);
-  color: var(--ig-text-muted);
-  font-family: inherit;
-  font-size: 1rem;
-  font-weight: var(--ig-fw-semibold);
-  line-height: 1;
-  cursor: pointer;
-  transition: var(--ig-transition-fast), visibility 0s;
-}
-
-/* 24 × 24 px donde pulsar. */
-.ig-chip-close::before {
-  content: "";
-  position: absolute;
-  inset: -4px;
-}
-
-@media (hover: hover) {
-  .ig-chip-close:where(:hover) {
-    background-color: var(--ig-bg-muted);
-    color: var(--ig-text-body);
-  }
-}
-
 /* Chip seleccionable */
 .ig-chip-selectable {
   cursor: pointer;
@@ -3482,23 +3420,6 @@ CUÁNDO USAR:
 @media (hover: hover) {
   .ig-chip-selectable:where(.ig-chip-selected:hover) {
     filter: brightness(1.1);
-  }
-}
-
-:where(.ig-chip-selected) .ig-chip-close {
-  color: inherit;
-  opacity: 0.8;
-}
-
-:where(.ig-chip-selected) .ig-chip-close:focus-visible {
-  opacity: 1;
-  background-color: color-mix(in srgb, black 10%, transparent);
-}
-
-@media (hover: hover) {
-  :where(.ig-chip-selected) .ig-chip-close:where(:hover) {
-    opacity: 1;
-    background-color: color-mix(in srgb, black 10%, transparent);
   }
 }
 
@@ -4051,11 +3972,9 @@ POR QUÉ AQUÍ: vale para partes de muchos componentes y tiene que ganar a su co
    cualquier botón, pero es opcional. */
 .ig-btn:where(:disabled, [disabled], [aria-disabled="true"]),
 .ig-accordion-trigger:where(:disabled),
-.ig-alert-close:where(:disabled),
 .ig-card:where(:disabled),
 .ig-chip:where(:disabled, :has(> .ig-chip-action:disabled)),
-.ig-chip-close:where(:disabled),
-.ig-dialog-close:where(:disabled),
+.ig-close:where(:disabled),
 .ig-dialog-trigger:where(:disabled),
 .ig-menu-item:where(:disabled),
 .ig-menu-trigger:where(:disabled),
@@ -4064,11 +3983,15 @@ POR QUÉ AQUÍ: vale para partes de muchos componentes y tiene que ganar a su co
 .ig-sidebar-item:where(:disabled),
 .ig-sidebar-toggle:where(:disabled),
 .ig-rating-star:where(:disabled),
-.ig-step-button:where(:disabled),
-.ig-toast-close:where(:disabled) {
+.ig-step-button:where(:disabled) {
   opacity: var(--ig-disabled-opacity);
   cursor: not-allowed;
   pointer-events: none;
+}
+
+/* Ya es más suave que el texto: sin esto se atenuaría dos veces. */
+.ig-close:where(:disabled) {
+  color: inherit;
 }
 
 /* Lo neutro va en gris y sin atenuar: el texto secundario bajaría de 3:1. */
@@ -4084,23 +4007,19 @@ POR QUÉ AQUÍ: vale para partes de muchos componentes y tiene que ganar a su co
   opacity: calc(var(--ig-disabled-opacity) * var(--ig-toned));
 }
 
-.ig-chip-close:where(:disabled:not(.ig-chip-selected *)),
-.ig-dialog-close:where(:disabled),
 .ig-dialog-trigger:where(:disabled:not(.ig-btn)),
 .ig-menu-trigger:where(:disabled:not(.ig-btn)),
 .ig-pagination-item:where(:disabled:not(.ig-pagination-item-active), [aria-disabled="true"]),
 .ig-sidebar-toggle:where(:disabled),
 .ig-rating-star:where(:disabled:not(.ig-rating-star-filled)),
-.ig-step-button:where(:disabled:not(.ig-step-active *, .ig-step-complete *)),
-.ig-toast-close:where(:disabled) {
+.ig-step-button:where(:disabled:not(.ig-step-active *, .ig-step-complete *)) {
   border-color: var(--ig-text-disabled);
   color: var(--ig-text-disabled);
   opacity: 1;
 }
 
 /* La × de un chip deshabilitado se apaga con él, y no dos veces. */
-:where(.ig-chip-action:disabled) + .ig-chip-close {
-  color: inherit;
+:where(.ig-chip-action:disabled) + .ig-close {
   opacity: 1;
 }
 
@@ -4147,14 +4066,12 @@ Con colores forzados no hay sombras: vale el contorno de `igoded-base.css`.
 @media (forced-colors: none) {
   .ig-chip:has(> .ig-chip-action:focus-visible),
   :is(
-    .ig-alert-close,
     .ig-breadcrumb-item,
     .ig-btn,
     .ig-card,
     .ig-chip,
-    .ig-chip-close,
+    .ig-close,
     .ig-dialog,
-    .ig-dialog-close,
     .ig-dialog-trigger,
     .ig-menu-content,
     .ig-menu-item,
@@ -4168,8 +4085,7 @@ Con colores forzados no hay sombras: vale el contorno de `igoded-base.css`.
     .ig-rating-star,
     .ig-step-button,
     .ig-tabs-content,
-    .ig-tabs-trigger,
-    .ig-toast-close
+    .ig-tabs-trigger
   ):focus-visible {
     /* El contorno coincide con el tono de fuera: si una sombra tuya
        sustituye a la del anillo, el foco se sigue viendo. */
@@ -4367,7 +4283,7 @@ de los componentes.
   }
 
   /* El foco de la ×, sobre ese mismo relleno. */
-  .ig-chip-selected .ig-chip-close:focus-visible {
+  .ig-chip-selected > .ig-close:focus-visible {
     outline: 3px solid HighlightText;
     outline-offset: 1px;
   }
@@ -4572,10 +4488,9 @@ en `igoded-utilities.css`.
   }
 
   /* Solo sirven en pantalla. */
-  .ig-alert-close,
   .ig-breadcrumb,
   .ig-btn,
-  .ig-chip-close,
+  .ig-close,
   .ig-dialog,
   .ig-dialog-trigger,
   .ig-menu-content,

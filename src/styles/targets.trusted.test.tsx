@@ -17,9 +17,9 @@ const FUERA = [
   // Un enlace en una línea de texto mide lo que su texto.
   ".ig-breadcrumb-item",
   "[class*='ig-btn-link']",
-  // Se pulsan también en su `::before`: lo mide `Chip.trusted.test.tsx`.
+  // Se pulsan también en su `::before`: lo miden `Chip.trusted.test.tsx` y `close.trusted.test.tsx`.
   ".ig-chip-action",
-  ".ig-chip-close",
+  ".ig-close-sm",
 ];
 
 it("todo lo que se pulsa mide 24 × 24 px o más", () => {

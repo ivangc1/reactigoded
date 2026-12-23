@@ -174,6 +174,6 @@ describe("Chip — AllStates regression", () => {
     for (const v of VARIANTS) {
       expect(container.querySelector(`.ig-chip.ig-tone-${v}`)).not.toBeNull();
     }
-    expect(container.querySelector(".ig-chip-close")).not.toBeNull();
+    expect(container.querySelector(".ig-close")).not.toBeNull();
   });
 });

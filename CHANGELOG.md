@@ -67,14 +67,17 @@ las secciones que siguen.
 | Clase o variable, en HTML o en tu CSS | Ahora |
 | --- | --- |
 | `ig-accordion-header` | `ig-accordion-trigger` |
+| `ig-alert-close`, `ig-toast-close` | `ig-close` |
 | `ig-avatar-rounded` | `ig-avatar-square` |
 | `ig-break-before`, `ig-break-after` | `ig-break-before-page`, `ig-break-after-page` |
 | `ig-breadcrumb-current` | `ig-breadcrumb-item ig-breadcrumb-item-active` |
 | `ig-btn-link` | `ig-btn-link ig-tone-secondary` (sola es del color del texto) |
 | `ig-caption-top`, `ig-caption-bottom` | `ig-table-caption ig-table-caption-top`, `…-bottom` |
 | `ig-card-{color}-filled` | `ig-card-soft ig-tone-{color}` |
+| `ig-chip-close` | `ig-close ig-close-sm` |
 | `ig-col-span-all`, `ig-col-span-none` | `ig-column-span-all`, `ig-column-span-none` |
 | `ig-decoration-slice`, `ig-decoration-clone` | `ig-box-decoration-slice`, `ig-box-decoration-clone` |
+| `ig-dialog-close` | `ig-close ig-close-lg` |
 | `ig-dialog-no-backdrop` | `ig-dialog-backdrop-none` |
 | `ig-error` | `ig-error-text` |
 | `ig-flat`, `ig-preserve-3d` | `ig-transform-flat`, `ig-transform-3d` |
@@ -243,6 +246,10 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   `MenuItem`, `Navbar`, `Rating`, `Sidebar`, `Slider`, `Stepper` y `Table`. Va en `className`:
   `<Avatar className="ig-tone-info">`. En un `Stepper`, en la lista o en un solo `Step`; en un menú,
   en cada opción.
+- **`ig-close`**, la × de cerrar, para lo tuyo: `<button type="button" class="ig-close"
+  aria-label="Cerrar">×</button>`. Es del color del texto que la rodea, así que se lee en cualquier
+  fondo en el que se lea él, y se pulsa en 24 × 24 px o más. Tiene dos tallas más, `ig-close-sm` e
+  `ig-close-lg`, y una variable, `--ig-close-size`.
 
 ### Cambiado
 
@@ -537,6 +544,10 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   uno tenía las suyas: eran 120 nombres y son 7, contando `ig-tone-neutral`, que lo quita. Si solo
   usas React no cambia nada; en HTML escrito a mano o en tu CSS, los nombres nuevos están en la
   tabla.
+- **La × de cerrar es la misma en `Alert`, `Toast`, `Dialog` y `Chip`.** Es del color del texto que
+  tiene al lado, también en un `Chip` de color, y con el puntero encima lleva un fondo suave en los
+  cuatro.
+- **`DialogClose` con texto es un `Button` pequeño con `appearance="ghost"`**, lleve o no `aria-label`.
 
 ### Corregido
 
@@ -870,7 +881,7 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - **Un `Chip` que se elige y además se quita son dos botones**, uno para cada cosa: antes la × iba
   dentro del botón, y con lector de pantalla no se podía saber qué hacía cada uno. `disabled` apaga
   los dos; antes la × seguía quitándolo. **Contrato DOM:** con `selectable` y `onRemove`, `.ig-chip`
-  es un `<span>` con dos botones, `.ig-chip-action` y `.ig-chip-close`. `className` y `style` van al
+  es un `<span>` con dos botones, `.ig-chip-action` y `.ig-close`. `className` y `style` van al
   `<span>`; la `ref`, el `id`, los `aria-*` y los eventos, al que elige.
 - **Lo que se pulsa mide 24 × 24 px o más**, el mínimo de la WCAG 2.2, aunque se vea más pequeño: la
   × de `Alert` y `Toast` (se pulsaba en 12 × 20) y la de `Chip` (16 × 16), las casillas y los radios

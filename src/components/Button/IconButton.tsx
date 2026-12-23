@@ -17,7 +17,7 @@ export interface IconButtonProps extends Omit<ButtonProps, "block" | "aria-label
  *
  * @example
  * <IconButton aria-label="Favorito">★</IconButton>
- * <IconButton aria-label="Cerrar" appearance="ghost" size="sm">×</IconButton>
+ * <IconButton aria-label="Más opciones" appearance="ghost" size="sm">⋯</IconButton>
  *
  * @example // Un enlace
  * <IconButton asChild aria-label="Tu perfil">

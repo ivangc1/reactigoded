@@ -57,6 +57,11 @@ const PIEZAS: Record<string, (props: Con) => ReactElement> = {
       <Radio aria-label="Este" defaultChecked {...props} />
     </>
   ),
+  close: (props) => (
+    <button type="button" className="ig-close" {...props}>
+      ×
+    </button>
+  ),
   input: (props) => (
     <>
       <Input aria-label="Vacío" placeholder="Ejemplo" {...props} />
@@ -148,6 +153,7 @@ it.each(VARIABLES.filter((variable) => !EN_FOTO.includes(variable)))("%s cambia 
 
 it.each([
   ["la talla de Avatar", <Avatar key="a" initials="AR" size="lg" style={con("--ig-avatar-size")} />, "width", "37px"],
+  ["la talla de la ×", <button key="e" className="ig-close ig-close-lg" style={con("--ig-close-size")} />, "height", "37px"],
   ["la talla de Skeleton", <Skeleton key="b" shape="avatar" size="lg" style={con("--ig-avatar-size")} />, "width", "37px"],
   ["la talla de Rating", <Rating key="c" aria-label="Nota" size="lg" style={con("--ig-rating-size")} />, "font-size", "37px"],
   ["la variante de Progress", <Progress key="d" aria-label="Subida" variant="success" style={con("--ig-progress-fill")} />, "background-color", COLOR],

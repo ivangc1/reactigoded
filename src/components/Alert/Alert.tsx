@@ -101,7 +101,7 @@ export function Alert({
       {dismissible && (
         <button
           type="button"
-          className="ig-alert-close"
+          className="ig-close"
           onClick={() => {
             setVisible(false);
           }}

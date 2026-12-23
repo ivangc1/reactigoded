@@ -244,7 +244,7 @@ export function ToastProvider({
         ? (region.children[focus.index] ?? region.lastElementChild)
         : null;
       const target =
-        neighbour?.querySelector<HTMLElement>(".ig-toast-close") ?? focus.from;
+        neighbour?.querySelector<HTMLElement>(":scope > .ig-close") ?? focus.from;
       target?.focus({ preventScroll: !focus.keyboard });
     }
     if (!region.contains(document.activeElement)) focusRef.current = null;
