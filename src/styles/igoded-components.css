@@ -596,9 +596,11 @@ CÓMO USAR:
   color: var(--ig-input-placeholder);
 }
 
-/* Chromium le da 1 px arriba y otro abajo, y el campo medía más que los demás. */
-.ig-input::-webkit-datetime-edit-fields-wrapper {
-  padding: 0;
+/* En los campos de fecha y hora, Chromium les da un relleno arriba y abajo, y el campo
+   mediría más que los demás. */
+.ig-input::-webkit-datetime-edit-fields-wrapper,
+.ig-input::-webkit-calendar-picker-indicator {
+  padding-block: 0;
 }
 
 /* Textarea */
@@ -707,6 +709,37 @@ CÓMO USAR:
 
 .ig-input-lg:where([type="color"]) {
   height: 3.125rem;
+}
+
+/* El botón de un campo de fichero, como un `.ig-input-addon`: con la letra y el alto del
+   campo. Pulsar en el resto también abre el diálogo del sistema. */
+.ig-input:where([type="file"]) {
+  padding-block: 0;
+  padding-inline-start: 0;
+  cursor: pointer;
+}
+
+.ig-input::file-selector-button {
+  margin: 0;
+  margin-inline-end: var(--ig-space-3);
+  padding: var(--ig-space-2) var(--ig-space-3);
+  font: inherit;
+  color: inherit;
+  background-color: var(--ig-bg-muted);
+  border: 0;
+  border-inline-end: 1px solid var(--ig-input-border);
+  border-radius: 0;
+  cursor: inherit;
+}
+
+.ig-input-sm::file-selector-button {
+  margin-inline-end: var(--ig-space-2);
+  padding: var(--ig-space-1-5) var(--ig-space-2);
+}
+
+.ig-input-lg::file-selector-button {
+  margin-inline-end: var(--ig-space-4);
+  padding: var(--ig-space-3) var(--ig-space-4);
 }
 
 /* Foco, válido, inválido y deshabilitado, en los tres campos. */
@@ -4667,6 +4700,10 @@ contraste de Windows suele activar los dos.
   .ig-menu-content {
     border-style: solid;
     border-width: 2px;
+  }
+
+  .ig-input::file-selector-button {
+    border-inline-end-width: 2px;
   }
 
   /* En un InputGroup, una sola línea entre dos piezas. */

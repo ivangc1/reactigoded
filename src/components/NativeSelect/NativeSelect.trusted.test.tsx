@@ -14,13 +14,15 @@ it.each([
       <Input size={size} aria-label="Nombre" />
       <Input size={size} aria-label="Color" type="color" />
       <Input size={size} aria-label="Fecha" type="date" />
+      <Input size={size} aria-label="Hora" type="time" />
+      <Input size={size} aria-label="Foto" type="file" />
       <Textarea size={size} aria-label="Notas" rows={1} />
       <NativeSelect size={size} aria-label="País" />
     </>,
   );
   const desplegable = screen.getByRole("combobox");
   const campos = screen.getAllByLabelText(/./);
-  expect(campos.map((el) => el.offsetHeight)).toEqual([alto, alto, alto, alto, alto]);
+  expect(campos.map((el) => el.getBoundingClientRect().height)).toEqual(campos.map(() => alto));
   const { fontSize, paddingInlineEnd } = getComputedStyle(desplegable);
   expect(new Set(campos.map((el) => getComputedStyle(el).fontSize))).toEqual(new Set([fontSize]));
   // La flecha mide 1,5 em y está a 8 px del borde.

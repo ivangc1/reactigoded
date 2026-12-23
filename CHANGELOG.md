@@ -706,6 +706,8 @@ las secciones que siguen.
 - `<NativeSelect multiple>` ya no lleva la flecha del desplegable ni corta una fila.
 - En `<Input type="color">` se ve el color: antes era una raya de 2 px. Mide lo mismo que los demás
   campos.
+- **El botón de `<Input type="file">` lleva la letra y los colores del campo**, como un `InputAddon`,
+  y no los grises del navegador. El campo mide lo mismo que los demás.
 - Un `InputGroup` mide lo mismo que su campo en cada talla: con `size="sm"` se quedaba en 39 px, y
   ahora son 32.
 - En un `InputGroup`, el anillo de foco se ve entero, y la última pieza conserva sus esquinas aunque
