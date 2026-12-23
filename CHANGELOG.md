@@ -605,6 +605,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   crece con ella.** Era fija: con la letra a 20 px, las líneas de `ig-text-3xl` se pisaban. Con la
   de siempre se ven igual, y ahora lo de dentro con otra talla lleva una altura de línea a su
   medida.
+- **Unas `Tabs`, una `Table` o un `Timeline` dentro de otro igual se ven como si estuvieran solos.**
+  Heredaban su aspecto: unas pestañas normales dentro de otras verticales salían en columna, y la
+  tabla del detalle de una fila, con las rayas, los bordes y el tamaño de la de fuera.
 
 ### Eliminado
 

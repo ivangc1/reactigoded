@@ -2290,15 +2290,103 @@ VARIANTES DE COLOR (6 colores):
 NOTA: Necesitas JS para manejar el cambio entre tabs activos.
 */
 
+/* Lo que cambia con la orientación, el aspecto y el color. Cada `.ig-tabs` lo dice
+   todo: unas pestañas dentro de otras no heredan nada de las de fuera. */
 .ig-tabs {
+  --ig-tabs-flow: row wrap;
+  --ig-tabs-align: center;
+  --ig-tabs-line-below: 1px;
+  --ig-tabs-line-beside: 0px;
+  --ig-tabs-panel-gap: var(--ig-space-4);
+  --ig-tabs-pill: 0;
+  --ig-tabs-track: transparent;
+  --ig-tabs-fill: var(--ig-tab-bg-active);
+  --ig-tabs-shadow: none;
+  --ig-tabs-active-text: var(--ig-tab-text-active);
+  --ig-tabs-active-line: var(--ig-tab-border-active);
+  --ig-tabs-active-fill: var(--ig-tabs-fill);
   width: 100%;
+}
+
+/* En vertical, la línea y la marca van al lado del panel. */
+.ig-tabs-vertical {
+  --ig-tabs-flow: column;
+  --ig-tabs-align: start;
+  --ig-tabs-line-below: 0px;
+  --ig-tabs-line-beside: 1px;
+  --ig-tabs-panel-gap: 0px;
+  display: flex;
+  gap: var(--ig-space-4);
+}
+
+.ig-tabs-brand {
+  --ig-tabs-active-text: var(--ig-brand);
+  --ig-tabs-active-line: var(--ig-brand);
+}
+.ig-tabs-secondary {
+  --ig-tabs-active-text: var(--ig-secondary);
+  --ig-tabs-active-line: var(--ig-secondary);
+}
+.ig-tabs-success {
+  --ig-tabs-active-text: var(--ig-success);
+  --ig-tabs-active-line: var(--ig-success);
+}
+.ig-tabs-warning {
+  --ig-tabs-active-text: var(--ig-warning);
+  --ig-tabs-active-line: var(--ig-warning);
+}
+.ig-tabs-danger {
+  --ig-tabs-active-text: var(--ig-danger);
+  --ig-tabs-active-line: var(--ig-danger);
+}
+.ig-tabs-info {
+  --ig-tabs-active-text: var(--ig-info);
+  --ig-tabs-active-line: var(--ig-info);
+}
+
+/* En píldoras, sin línea ni marca: la elegida lleva relleno. */
+.ig-tabs-pills {
+  --ig-tabs-line-below: 0px;
+  --ig-tabs-line-beside: 0px;
+  --ig-tabs-pill: 1;
+  --ig-tabs-track: var(--ig-bg-muted);
+  --ig-tabs-fill: var(--ig-bg-surface);
+  --ig-tabs-shadow: var(--ig-shadow-sm);
+}
+.ig-tabs-pills:where(.ig-tabs-brand) {
+  --ig-tabs-active-text: var(--ig-text-on-brand);
+  --ig-tabs-active-fill: var(--ig-brand);
+}
+.ig-tabs-pills:where(.ig-tabs-secondary) {
+  --ig-tabs-active-text: var(--ig-text-on-secondary);
+  --ig-tabs-active-fill: var(--ig-secondary);
+}
+.ig-tabs-pills:where(.ig-tabs-success) {
+  --ig-tabs-active-text: var(--ig-text-on-success);
+  --ig-tabs-active-fill: var(--ig-success);
+}
+.ig-tabs-pills:where(.ig-tabs-warning) {
+  --ig-tabs-active-text: var(--ig-text-on-warning);
+  --ig-tabs-active-fill: var(--ig-warning);
+}
+.ig-tabs-pills:where(.ig-tabs-danger) {
+  --ig-tabs-active-text: var(--ig-text-on-danger);
+  --ig-tabs-active-fill: var(--ig-danger);
+}
+.ig-tabs-pills:where(.ig-tabs-info) {
+  --ig-tabs-active-text: var(--ig-text-on-info);
+  --ig-tabs-active-fill: var(--ig-info);
 }
 
 .ig-tabs-list {
   display: flex;
-  flex-wrap: wrap;
+  flex-flow: var(--ig-tabs-flow);
   gap: var(--ig-tabs-gap);
-  border-bottom: 1px solid var(--ig-border-subtle);
+  padding: calc(var(--ig-tabs-pill) * var(--ig-space-1));
+  background-color: var(--ig-tabs-track);
+  border-block-end: var(--ig-tabs-line-below) solid var(--ig-border-subtle);
+  border-inline-end: var(--ig-tabs-line-beside) solid var(--ig-border-subtle);
+  border-radius: calc(var(--ig-tabs-pill) * var(--ig-rounded-lg));
 }
 
 .ig-tabs-trigger {
@@ -2307,130 +2395,30 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
   font-size: var(--ig-text-sm);
   font-weight: var(--ig-fw-medium);
   line-height: normal;
+  text-align: var(--ig-tabs-align);
   color: var(--ig-tab-text);
   background: var(--ig-tab-bg);
   border: none;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  margin-bottom: -1px;
+  border-block-end: calc(2 * var(--ig-tabs-line-below)) solid transparent;
+  border-inline-end: calc(2 * var(--ig-tabs-line-beside)) solid transparent;
+  border-radius: calc(var(--ig-tabs-pill) * var(--ig-rounded-md));
+  /* La marca va encima de la línea de la lista. */
+  margin-block-end: calc(-1 * var(--ig-tabs-line-below));
+  margin-inline-end: calc(-1 * var(--ig-tabs-line-beside));
   cursor: pointer;
   transition: var(--ig-transition-fast), visibility 0s;
-}
-
-/* En vertical, la línea y la marca van al lado del panel. */
-.ig-tabs-vertical {
-  display: flex;
-  gap: var(--ig-space-4);
-}
-
-:where(.ig-tabs-vertical) .ig-tabs-list {
-  flex-flow: column;
-  border-bottom: none;
-  border-inline-end: 1px solid var(--ig-border-subtle);
-}
-
-:where(.ig-tabs-vertical) .ig-tabs-trigger {
-  border-bottom: none;
-  border-inline-end: 2px solid transparent;
-  margin-inline-end: -1px;
-  margin-bottom: 0;
-  text-align: start;
-}
-
-/* El borde solo se ve en el lado de la marca. */
-.ig-tabs-trigger-active {
-  color: var(--ig-tab-text-active);
-  background: var(--ig-tab-bg-active);
-  border-color: var(--ig-tab-border-active);
 }
 
 .ig-tabs-trigger:where(:hover) {
   color: var(--ig-text-heading);
 }
 
-/* Variantes de color */
-:where(.ig-tabs-brand) .ig-tabs-trigger-active {
-  color: var(--ig-brand);
-  border-color: var(--ig-brand);
-}
-:where(.ig-tabs-secondary) .ig-tabs-trigger-active {
-  color: var(--ig-secondary);
-  border-color: var(--ig-secondary);
-}
-:where(.ig-tabs-success) .ig-tabs-trigger-active {
-  color: var(--ig-success);
-  border-color: var(--ig-success);
-}
-:where(.ig-tabs-warning) .ig-tabs-trigger-active {
-  color: var(--ig-warning);
-  border-color: var(--ig-warning);
-}
-:where(.ig-tabs-danger) .ig-tabs-trigger-active {
-  color: var(--ig-danger);
-  border-color: var(--ig-danger);
-}
-:where(.ig-tabs-info) .ig-tabs-trigger-active {
-  color: var(--ig-info);
-  border-color: var(--ig-info);
-}
-
-.ig-tabs-content {
-  padding-top: var(--ig-space-4);
-}
-
-:where(.ig-tabs-vertical) .ig-tabs-content {
-  padding-top: 0;
-  flex: 1;
-}
-
-.ig-tabs-content-active {
-  animation: var(--ig-anim-fade-in);
-}
-
-/* En píldoras, sin línea ni marca: la elegida lleva relleno. */
-:where(.ig-tabs-pills) .ig-tabs-list {
-  border: none;
-  background-color: var(--ig-bg-muted);
-  padding: var(--ig-space-1);
-  border-radius: var(--ig-rounded-lg);
-  gap: var(--ig-space-1);
-}
-
-:where(.ig-tabs-pills) .ig-tabs-trigger {
-  border: none;
-  border-radius: var(--ig-rounded-md);
-  margin: 0;
-}
-
-:where(.ig-tabs-pills) .ig-tabs-trigger-active {
-  background-color: var(--ig-bg-surface);
-  box-shadow: var(--ig-shadow-sm);
-}
-
-/* Pills con color */
-:where(.ig-tabs-pills.ig-tabs-brand) .ig-tabs-trigger-active {
-  background-color: var(--ig-brand);
-  color: var(--ig-text-on-brand);
-}
-:where(.ig-tabs-pills.ig-tabs-secondary) .ig-tabs-trigger-active {
-  background-color: var(--ig-secondary);
-  color: var(--ig-text-on-secondary);
-}
-:where(.ig-tabs-pills.ig-tabs-success) .ig-tabs-trigger-active {
-  background-color: var(--ig-success);
-  color: var(--ig-text-on-success);
-}
-:where(.ig-tabs-pills.ig-tabs-warning) .ig-tabs-trigger-active {
-  background-color: var(--ig-warning);
-  color: var(--ig-text-on-warning);
-}
-:where(.ig-tabs-pills.ig-tabs-danger) .ig-tabs-trigger-active {
-  background-color: var(--ig-danger);
-  color: var(--ig-text-on-danger);
-}
-:where(.ig-tabs-pills.ig-tabs-info) .ig-tabs-trigger-active {
-  background-color: var(--ig-info);
-  color: var(--ig-text-on-info);
+/* El borde solo se ve en el lado de la marca. */
+.ig-tabs-trigger-active {
+  color: var(--ig-tabs-active-text);
+  background: var(--ig-tabs-active-fill);
+  border-color: var(--ig-tabs-active-line);
+  box-shadow: var(--ig-tabs-shadow);
 }
 
 .ig-tabs-trigger:where(:disabled, [aria-disabled="true"]) {
@@ -2440,9 +2428,21 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
   opacity: 1;
 }
 
-/* En píldoras, sin el relleno de color: el gris no se leería encima. */
-:where(.ig-tabs-pills) .ig-tabs-trigger-active:where(:disabled, [aria-disabled="true"]) {
-  background-color: var(--ig-bg-surface);
+/* Sin el relleno de color: el gris no se leería encima. */
+.ig-tabs-trigger-active:where(:disabled, [aria-disabled="true"]) {
+  background: var(--ig-tabs-fill);
+}
+
+.ig-tabs-content {
+  padding-top: var(--ig-tabs-panel-gap);
+}
+
+:where(.ig-tabs-vertical) > .ig-tabs-content {
+  flex: 1;
+}
+
+.ig-tabs-content-active {
+  animation: var(--ig-anim-fade-in);
 }
 
 
@@ -2958,23 +2958,24 @@ ESTADOS:
   font-size: var(--ig-text-sm);
 }
 
-.ig-table :where(th, td) {
+/* Con `>`: una tabla dentro de una celda no toma nada de la de fuera. */
+.ig-table > * > :where(tr) > :where(th, td) {
   padding: var(--ig-space-3) var(--ig-space-4);
   text-align: start;
   border-bottom: 1px solid var(--ig-border-subtle);
 }
 
-.ig-table :where(th) {
+.ig-table > * > :where(tr) > :where(th) {
   font-weight: var(--ig-fw-semibold);
   color: var(--ig-text-heading);
   background-color: transparent;
 }
 
-.ig-table :where(thead th) {
+.ig-table > :where(thead) > :where(tr) > :where(th) {
   background-color: var(--ig-bg-muted);
 }
 
-.ig-table :where(td) {
+.ig-table > * > :where(tr) > :where(td) {
   color: var(--ig-text-body);
 }
 
@@ -2984,7 +2985,7 @@ ESTADOS:
 /* Table layout */
 .ig-table-auto { table-layout: auto; }
 .ig-table-fixed { table-layout: fixed; }
-.ig-table-fixed :where(th, td) { overflow-wrap: break-word; }
+.ig-table-fixed > * > :where(tr) > :where(th, td) { overflow-wrap: break-word; }
 
 .ig-table-scroll-region { overflow-x: auto; }
 
@@ -2997,26 +2998,26 @@ ESTADOS:
 .ig-table-caption-bottom { caption-side: bottom; }
 
 /* Striped */
-.ig-table-striped :where(tbody tr:nth-child(odd)) {
+.ig-table-striped > :where(tbody) > :where(tr:nth-child(odd)) {
   background-color: var(--ig-bg-muted);
 }
 
 /* La del puntero y la elegida se distinguen también de una fila con raya. Con más
    tinte, las líneas bajarían de 3:1. */
-.ig-table-hover :where(tbody tr:hover) {
+.ig-table-hover > :where(tbody) > :where(tr:hover) {
   background-color: color-mix(in oklch, var(--ig-bg-muted), var(--ig-secondary) 7%);
 }
 
-.ig-table :where(tbody tr[aria-selected="true"]) {
+.ig-table > :where(tbody) > :where(tr[aria-selected="true"]) {
   background-color: color-mix(in oklch, var(--ig-bg-base), var(--ig-brand) 13%);
 }
 
 /* Bordered */
-.ig-table-bordered :where(th, td) {
+.ig-table-bordered > * > :where(tr) > :where(th, td) {
   border: 1px solid var(--ig-border-subtle);
 }
 
-.ig-table-sm :where(th, td) {
+.ig-table-sm > * > :where(tr) > :where(th, td) {
   padding: var(--ig-space-2) var(--ig-space-3);
 }
 
@@ -4168,11 +4169,11 @@ CUÁNDO USAR:
   height: max(var(--ig-timeline-dot-size), 1.5rem);
 }
 
-.ig-timeline:where(:has(.ig-timeline-dot:not(:empty)))::before {
+.ig-timeline:where(:has(> .ig-timeline-item > .ig-timeline-dot:not(:empty)))::before {
   inset-inline-start: calc((max(var(--ig-timeline-dot-size), 1.5rem) - var(--ig-timeline-line-w)) / 2);
 }
 
-:where(.ig-timeline:has(.ig-timeline-dot:not(:empty))) .ig-timeline-dot:where(:empty) {
+:where(.ig-timeline:has(> .ig-timeline-item > .ig-timeline-dot:not(:empty)) > .ig-timeline-item) > .ig-timeline-dot:where(:empty) {
   margin: calc((max(var(--ig-timeline-dot-size), 1.5rem) - var(--ig-timeline-dot-size)) / 2);
 }
 
@@ -4410,7 +4411,8 @@ contraste de Windows suele activar los dos.
   }
 
   .ig-tabs-trigger-active {
-    border-width: 3px;
+    border-block-end-width: calc(3 * var(--ig-tabs-line-below));
+    border-inline-end-width: calc(3 * var(--ig-tabs-line-beside));
   }
 
   a:where([class^="ig-"], [class*=" ig-"]):not(.ig-btn, .ig-card),
@@ -4456,7 +4458,6 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
   .ig-pagination .ig-pagination-item-active,
   .ig-step-active .ig-step-dot,
   .ig-chip-selected,
-  .ig-tabs.ig-tabs-pills .ig-tabs-trigger-active:not([aria-disabled="true"]),
   .ig-menu-item-active,
   .ig-menu-item:hover:not(:disabled, [aria-disabled="true"]),
   .ig-sidebar-item-active,
@@ -4484,6 +4485,20 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
   .ig-chip-selected .ig-chip-close:focus-visible {
     outline: 3px solid HighlightText;
     outline-offset: 1px;
+  }
+
+  .ig-tabs {
+    --ig-tabs-color-adjust: auto;
+  }
+
+  .ig-tabs-pills {
+    --ig-tabs-color-adjust: none;
+    --ig-tabs-active-fill: Highlight;
+    --ig-tabs-active-text: HighlightText;
+  }
+
+  .ig-tabs-trigger-active:not([aria-disabled="true"]) {
+    forced-color-adjust: var(--ig-tabs-color-adjust);
   }
 
   .ig-tabs .ig-tabs-trigger {
@@ -4601,12 +4616,12 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
   .ig-avatar-group .ig-avatar,
   .ig-card-elevated,
   .ig-slider,
-  .ig-table th,
-  .ig-table td {
+  .ig-table > * > tr > th,
+  .ig-table > * > tr > td {
     border: 1px solid CanvasText;
   }
 
-  .ig-table tbody tr[aria-selected="true"] {
+  .ig-table > tbody > tr[aria-selected="true"] {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
