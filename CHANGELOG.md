@@ -578,6 +578,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   `aria-controls` hacia un panel que no existe.
 - **En `Pagination`, «Siguiente» se movía de debajo del puntero** al avanzar por las primeras
   páginas, y una elipsis podía tapar una sola. Ahora siempre se ven los mismos huecos.
+- **`Pagination` con `variant` escribía la página actual con el texto de `secondary`.** Con una
+  marca propia podía no leerse; ahora usa `--ig-text-on-{variant}`, como los demás.
 
 ### Eliminado
 

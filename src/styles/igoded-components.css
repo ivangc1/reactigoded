@@ -2864,26 +2864,32 @@ VARIANTES DE COLOR (6 colores):
 :where(.ig-pagination-brand) .ig-pagination-item-active {
   background-color: var(--ig-brand);
   border-color: var(--ig-brand);
+  color: var(--ig-text-on-brand);
 }
 :where(.ig-pagination-secondary) .ig-pagination-item-active {
   background-color: var(--ig-secondary);
   border-color: var(--ig-secondary);
+  color: var(--ig-text-on-secondary);
 }
 :where(.ig-pagination-success) .ig-pagination-item-active {
   background-color: var(--ig-success);
   border-color: var(--ig-success);
+  color: var(--ig-text-on-success);
 }
 :where(.ig-pagination-warning) .ig-pagination-item-active {
   background-color: var(--ig-warning);
   border-color: var(--ig-warning);
+  color: var(--ig-text-on-warning);
 }
 :where(.ig-pagination-danger) .ig-pagination-item-active {
   background-color: var(--ig-danger);
   border-color: var(--ig-danger);
+  color: var(--ig-text-on-danger);
 }
 :where(.ig-pagination-info) .ig-pagination-item-active {
   background-color: var(--ig-info);
   border-color: var(--ig-info);
+  color: var(--ig-text-on-info);
 }
 
 .ig-pagination-ellipsis {

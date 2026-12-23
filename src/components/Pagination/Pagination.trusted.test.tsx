@@ -22,6 +22,22 @@ it("«Siguiente» no se mueve de debajo del puntero al ir pasando páginas", asy
   }
 });
 
+it("cada color lleva encima su texto, también con el de tu marca", () => {
+  const variantes = ["brand", "secondary", "success", "warning", "danger", "info"] as const;
+  const marca = Object.fromEntries(
+    variantes.map((variant, i) => [`--ig-text-on-${variant}`, `rgb(${String(i)}, 0, 0)`]),
+  );
+  render(
+    <div style={marca}>
+      {variantes.map((variant) => (
+        <Pagination key={variant} aria-label={variant} variant={variant} totalPages={1} />
+      ))}
+    </div>,
+  );
+  const actuales = screen.getAllByRole("button", { current: "page" });
+  expect(actuales.map((el) => getComputedStyle(el).color)).toEqual(Object.values(marca));
+});
+
 describe("Pagination: el foco al llegar a un extremo", () => {
   it("Enter en «Siguiente» hasta la última página: el foco pasa a la página actual", async () => {
     render(<Pagination totalPages={4} />);
