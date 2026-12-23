@@ -85,11 +85,11 @@ antes faltaban, y `hover.css` ya no lleva dentro las de `peer-hover:`. Los demá
 
 | CSS | Real | Presupuesto |
 |---|---|---|
-| `components.css` | 12 KB | 15 KB |
+| `components.css` | 12,6 KB | 15 KB |
 | `utilities.css` | 20,9 KB | 24 KB |
 | `state/hover.css`, como cualquier otro estado | 21 KB | 25 KB |
 | los 41 estados | 876 KB | 1000 KB |
-| `reset.css` | 1,2 KB | 1,6 KB |
+| `reset.css` | 1,3 KB | 1,6 KB |
 
 `reset.css` sube de 1,2 a 1,6 KB: ha ido creciendo con arreglos (alto contraste, impresión, `<fieldset>`)
 y se había quedado sin margen.

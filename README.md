@@ -147,9 +147,9 @@ dale `selected` y `onSelectedChange`.
 | `design.css` | Las cuatro que siguen | 39 KB |
 | `tokens.css` | Las variables `--ig-*`: colores de los dos temas, letra, espacios, sombras | 6 KB |
 | `base.css` | Lo mínimo para toda la página: `box-sizing`, barras de desplazamiento, menos movimiento para quien lo pide | 0,4 KB |
-| `components.css` | Los componentes | 12 KB |
+| `components.css` | Los componentes | 13 KB |
 | `utilities.css` | Clases que hacen una sola cosa, como `ig-flex` o `ig-p-4`. Ningún componente las necesita | 21 KB |
-| `reset.css` | Aparte: letra y fondo de la página, y el HTML suelto (títulos, enlaces, tablas) | 1,2 KB |
+| `reset.css` | Aparte: letra y fondo de la página, y el HTML suelto (títulos, enlaces, tablas) | 1,3 KB |
 | `fonts.css` | Aparte: las tres tipografías del sistema, desde Google Fonts | 0,2 KB |
 | `state/*.css` | Aparte: las clases de `utilities.css` por estado (`hover:ig-underline`), para HTML sin React | 21 KB cada una |
 
