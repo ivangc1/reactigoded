@@ -257,6 +257,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   de las clases `ig-border` e `ig-divide-*` sin número. Vale 1 px y, con `prefers-contrast: more`,
   2: ahí engordan ahora también las líneas que separan, y un `IconButton` sigue midiendo lo que un
   `Button`. Ponlo con unidad, también para quitarlos: `0px`.
+- **Variables para el desenfoque**, `--ig-blur-sm` a `--ig-blur-3xl`, con los nombres de sus clases,
+  y **dos anchos más**, `--ig-container-3xs` y `--ig-container-2xs` (256 y 288 px), con
+  `ig-max-w-3xs`, `ig-max-w-2xs` y los prefijos `@3xs:` y `@2xs:`.
 
 ### Cambiado
 
@@ -1085,6 +1088,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - **`ig-leading-*`, `ig-duration-*` e `ig-ease-*` mandan también cuando lo demás lleva prefijo.** En
   `ig-leading-loose md:ig-text-6xl`, la segunda volvía a poner su altura de línea, y en
   `ig-duration-700 motion-safe:ig-transition-transform`, su duración y su curva.
+- **Con otro `--ig-text-base` crecen ya todas las letras.** Se quedaban igual las fluidas
+  (`ig-text-fluid-*`), la de `ig-badge-sm`, la × y la flecha de `Accordion`. También se quedaban
+  igual `ig-translate-z-*`, al cambiar `--ig-space-unit`.
 
 ### Eliminado
 

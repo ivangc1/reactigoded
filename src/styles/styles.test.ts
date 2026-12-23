@@ -266,6 +266,21 @@ describe("lo que tiene variable no se escribe a mano", () => {
     expect(aMano).toEqual([]);
   });
 
+  it("ni una talla de letra", () => {
+    const aMano = declaraciones.filter(
+      ([propiedad, valor]) => /^(font-size|--ig-text-(\w+-)?(xs|sm|lg|\d?xl))$/.test(propiedad) && /\d(rem|px)/.test(valor.replace(/var\(.*?\)/g, "")),
+    );
+    expect(aMano).toEqual([]);
+  });
+
+  it("ni una medida en `rem`, en una clase suelta: sale del espaciado o de los anchos", () => {
+    const aMano: string[] = [];
+    postcss.parse(utilitiesCss).walkDecls(({ prop, value }) => {
+      if (/\drem/.test(value) || /blur\([1-9]/.test(value)) aMano.push(`${prop}: ${value}`);
+    });
+    expect(aMano).toEqual([]);
+  });
+
   it("ni lo que se aclara u oscurece un botón", () => {
     const filtros = postcss.parse(componentsCss + resetCss);
     const aMano: string[] = [];

@@ -327,6 +327,7 @@
     "--ig-switch-h",
     "--ig-switch-track",
     "--ig-switch-w",
+    "--ig-text-base",
     "--ig-text-body",
     "--ig-text-disabled",
     "--ig-text-heading",

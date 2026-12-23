@@ -640,7 +640,7 @@ CUÁNDO USAR:
   --ig-font-base: 'Saira', system-ui, sans-serif;
   --ig-font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
 
-  /* Tamaño base de texto - CAMBIAR ESTE VALOR PARA ESCALAR TODO */
+  /* De aquí salen todas las tallas: cambia esta y cambian todas */
   --ig-text-base: 1rem;
 
   /* Tamaños de texto (proporcionales a base) */
@@ -665,21 +665,21 @@ CUÁNDO USAR:
   Fórmula: clamp(min, base + escalado, max)
   - min: tamaño mínimo en móvil
   - preferred: base + porcentaje del viewport
-  - max: tamaño máximo en desktop
+  - max: la talla fija del mismo nombre
   */
-  --ig-text-fluid-xs: clamp(0.625rem, 0.6rem + 0.15vw, 0.75rem);
-  --ig-text-fluid-sm: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
-  --ig-text-fluid-base: clamp(0.875rem, 0.8rem + 0.4vw, 1rem);
-  --ig-text-fluid-lg: clamp(1rem, 0.9rem + 0.5vw, 1.125rem);
-  --ig-text-fluid-xl: clamp(1.125rem, 1rem + 0.6vw, 1.25rem);
-  --ig-text-fluid-2xl: clamp(1.25rem, 1.1rem + 0.75vw, 1.5rem);
-  --ig-text-fluid-3xl: clamp(1.5rem, 1.25rem + 1.25vw, 1.875rem);
-  --ig-text-fluid-4xl: clamp(1.75rem, 1.4rem + 1.75vw, 2.25rem);
-  --ig-text-fluid-5xl: clamp(2rem, 1.5rem + 2.5vw, 3rem);
-  --ig-text-fluid-6xl: clamp(2.25rem, 1.5rem + 3.75vw, 3.75rem);
-  --ig-text-fluid-7xl: clamp(2.5rem, 1.5rem + 5vw, 4.5rem);
-  --ig-text-fluid-8xl: clamp(3rem, 1.5rem + 7vw, 6rem);
-  --ig-text-fluid-9xl: clamp(3.5rem, 1.5rem + 9vw, 8rem);
+  --ig-text-fluid-xs: clamp(var(--ig-text-base) * 0.625, var(--ig-text-base) * 0.6 + 0.15vw, var(--ig-text-xs));
+  --ig-text-fluid-sm: clamp(var(--ig-text-base) * 0.75, var(--ig-text-base) * 0.7 + 0.25vw, var(--ig-text-sm));
+  --ig-text-fluid-base: clamp(var(--ig-text-base) * 0.875, var(--ig-text-base) * 0.8 + 0.4vw, var(--ig-text-base));
+  --ig-text-fluid-lg: clamp(var(--ig-text-base), var(--ig-text-base) * 0.9 + 0.5vw, var(--ig-text-lg));
+  --ig-text-fluid-xl: clamp(var(--ig-text-base) * 1.125, var(--ig-text-base) + 0.6vw, var(--ig-text-xl));
+  --ig-text-fluid-2xl: clamp(var(--ig-text-base) * 1.25, var(--ig-text-base) * 1.1 + 0.75vw, var(--ig-text-2xl));
+  --ig-text-fluid-3xl: clamp(var(--ig-text-base) * 1.5, var(--ig-text-base) * 1.25 + 1.25vw, var(--ig-text-3xl));
+  --ig-text-fluid-4xl: clamp(var(--ig-text-base) * 1.75, var(--ig-text-base) * 1.4 + 1.75vw, var(--ig-text-4xl));
+  --ig-text-fluid-5xl: clamp(var(--ig-text-base) * 2, var(--ig-text-base) * 1.5 + 2.5vw, var(--ig-text-5xl));
+  --ig-text-fluid-6xl: clamp(var(--ig-text-base) * 2.25, var(--ig-text-base) * 1.5 + 3.75vw, var(--ig-text-6xl));
+  --ig-text-fluid-7xl: clamp(var(--ig-text-base) * 2.5, var(--ig-text-base) * 1.5 + 5vw, var(--ig-text-7xl));
+  --ig-text-fluid-8xl: clamp(var(--ig-text-base) * 3, var(--ig-text-base) * 1.5 + 7vw, var(--ig-text-8xl));
+  --ig-text-fluid-9xl: clamp(var(--ig-text-base) * 3.5, var(--ig-text-base) * 1.5 + 9vw, var(--ig-text-9xl));
 
   /* Pesos de fuente */
   --ig-fw-light: 300;
@@ -1025,6 +1025,31 @@ CUÁNDO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
+14a. DESENFOQUES
+═══════════════════════════════════════════════════════════════════════════════
+
+QUÉ ES: Cuánto se desenfoca algo, o lo que tiene detrás.
+
+CÓMO USAR:
+  filter: blur(var(--ig-blur-sm));
+  backdrop-filter: blur(var(--ig-blur-md));
+
+O las clases: `ig-blur-sm`, `ig-backdrop-blur-md`.
+*/
+
+:root {
+  --ig-blur-sm: 4px;
+  --ig-blur: 8px;
+  --ig-blur-md: 12px;
+  --ig-blur-lg: 16px;
+  --ig-blur-xl: 24px;
+  --ig-blur-2xl: 40px;
+  --ig-blur-3xl: 64px;
+}
+
+
+/*
+═══════════════════════════════════════════════════════════════════════════════
 15. GLASSMORPHISM
 ═══════════════════════════════════════════════════════════════════════════════
 
@@ -1058,7 +1083,7 @@ CUÁNDO USAR:
 
 :root {
   /* Configuración base del glass */
-  --ig-glass-blur: 12px;
+  --ig-glass-blur: var(--ig-blur-md);
   --ig-glass-border: color-mix(in srgb, white 40%, transparent);
   --ig-glass-light: color-mix(in srgb, white 15%, transparent);
 }
@@ -1435,7 +1460,7 @@ QUÉ ES: Anchos máximos para contenedores de contenido.
 Evitan que el texto se estire demasiado en pantallas grandes.
 
 TAMAÑOS:
-- xs a 7xl: de más estrecho a más ancho
+- 3xs a 7xl: de más estrecho a más ancho
 - prose: ancho óptimo para lectura (65 caracteres aprox)
 
 CÓMO USAR:
@@ -1446,6 +1471,8 @@ CÓMO USAR:
 */
 
 :root {
+  --ig-container-3xs: 16rem;   /* 256px */
+  --ig-container-2xs: 18rem;   /* 288px */
   --ig-container-xs: 20rem;    /* 320px */
   --ig-container-sm: 24rem;    /* 384px */
   --ig-container-md: 28rem;    /* 448px */

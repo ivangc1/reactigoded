@@ -72,6 +72,7 @@ describe("de una clase, su CSS", () => {
   it("un contenedor puede llevar cualquier nombre", () => {
     expect(css("ig-@container/ficha")).toBe(String.raw`.ig-\@container\/ficha { container: ficha / inline-size; }` + "\n");
     expect(css("@md/ficha:ig-uno")).toContain("@container ficha (width >= 28rem) {");
+    expect(css("@3xs:ig-uno")).toContain("@container (width >= 16rem) {");
   });
 
   it("junta las que dicen lo mismo", () => {

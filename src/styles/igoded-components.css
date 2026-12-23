@@ -396,7 +396,7 @@ Dentro de `.ig-alert`, `.ig-toast` y `.ig-chip` se coloca sola.
   border-radius: var(--ig-rounded-md);
   color: color-mix(in srgb, currentColor 80%, transparent);
   font-family: inherit;
-  font-size: 1.25rem;
+  font-size: var(--ig-text-xl);
   font-weight: var(--ig-fw-semibold);
   line-height: 1;
   cursor: pointer;
@@ -420,7 +420,7 @@ Dentro de `.ig-alert`, `.ig-toast` y `.ig-chip` se coloca sola.
 .ig-close-sm {
   --ig-close-size: 1rem;
   border-radius: var(--ig-rounded-full);
-  font-size: 1rem;
+  font-size: var(--ig-text-base);
 }
 
 .ig-close-lg {
@@ -622,16 +622,17 @@ CÓMO USAR:
 /* La muestra de color, con la altura de los demás campos. El relleno de un texto la
    dejaría en una raya. */
 .ig-input:where([type="color"]) {
-  height: 2.4375rem;
+  /* Lo que mide un campo con texto: su línea, su relleno y su borde. */
+  height: calc(var(--ig-text-sm) * 1.5 + 2 * var(--ig-space-2) + 2 * var(--ig-border-width));
   padding: var(--ig-space-1);
 }
 
 .ig-input-sm:where([type="color"]) {
-  height: 2rem;
+  height: calc(var(--ig-text-xs) * 1.5 + 2 * var(--ig-space-1-5) + 2 * var(--ig-border-width));
 }
 
 .ig-input-lg:where([type="color"]) {
-  height: 3.125rem;
+  height: calc(var(--ig-text-base) * 1.5 + 2 * var(--ig-space-3) + 2 * var(--ig-border-width));
 }
 
 /* El botón de un campo de fichero, como un `.ig-input-addon`: con la letra y el alto del
@@ -1374,7 +1375,7 @@ MODIFICADORES:
 
 .ig-badge-sm {
   padding: 0 var(--ig-space-1-5);
-  font-size: 0.625rem;
+  font-size: calc(var(--ig-text-base) * 0.625);
 }
 
 .ig-badge-lg {
@@ -1495,8 +1496,8 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
 
 /* Variantes de backdrop */
 .ig-dialog-backdrop-blur::backdrop {
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(var(--ig-blur));
+  -webkit-backdrop-filter: blur(var(--ig-blur));
 }
 
 .ig-dialog-backdrop-dark::backdrop {
@@ -2214,7 +2215,7 @@ NOTA: Necesitas JS para abrir/cerrar items (togglear ig-accordion-item-open).
 }
 
 .ig-accordion-icon {
-  font-size: 0.75rem;
+  font-size: var(--ig-text-xs);
   transition: transform var(--ig-duration-200) var(--ig-ease);
 }
 

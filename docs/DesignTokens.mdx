@@ -100,6 +100,7 @@ opción `colors` y no hace falta que la escribas. Tendrás esa y las sueltas: `i
 :root {
   --ig-font-base: "Inter", system-ui, sans-serif;
   --ig-font-heading: "Inter", system-ui, sans-serif;
+  --ig-text-base: 1.0625rem; /* todas las tallas de letra, en proporción */
   --ig-rounded-md: 0.75rem; /* botones, campos, opciones */
   --ig-rounded-lg: 1rem; /* tarjetas, diálogos, menús, avisos */
   --ig-space-unit: 0.3rem; /* todo el espaciado, en proporción */
@@ -217,7 +218,7 @@ Desde la 1.0, renombrar uno de estos pide una versión mayor. Están en
 `src/_audit/public-api-names.json`:
 
 - la paleta y los papeles de arriba, y el color de un componente: `--ig-tone` y `--ig-text-on-tone`, el del texto que va encima;
-- lo que se cambia para adaptar el DS: `--ig-font-{base|heading|mono}`, `--ig-rounded*`,
+- lo que se cambia para adaptar el DS: `--ig-font-{base|heading|mono}`, `--ig-text-base`, `--ig-rounded*`,
   `--ig-space-unit`, `--ig-border-width` y `--ig-focus-ring-width` (el grosor del anillo de foco: 2 px, y 3
   con `prefers-contrast: more`);
 - las de [Un solo componente](#un-solo-componente);
@@ -232,11 +233,11 @@ sobre ellos, copia el valor a una variable tuya:
 | Espaciado y layout | `--ig-space-*`, `--ig-container-*`, `--ig-screen-*`, `--ig-z-*`, `--ig-aspect-*` |
 | Tipografía | `--ig-text-*` (tamaños), `--ig-leading-*`, `--ig-tracking-*`, `--ig-fw-*` |
 | Movimiento | `--ig-anim-*`, `--ig-duration-*`, `--ig-transition-*`, `--ig-ease-*` |
-| Efectos | `--ig-shadow-*`, `--ig-glow-*`, `--ig-glass-*`, `--ig-gradient-*`, `--ig-neuo-*`, `--ig-filter-*`, `--ig-clip-*` |
+| Efectos | `--ig-shadow-*`, `--ig-glow-*`, `--ig-blur*`, `--ig-glass-*`, `--ig-gradient-*`, `--ig-neuo-*`, `--ig-filter-*`, `--ig-clip-*` |
 
 ## Letra
 
-Hay tres familias, y las tallas van de `--ig-text-xs` a `--ig-text-9xl`. Los tipos de letra no vienen con `design.css`: los trae
+Hay tres familias, y las tallas van de `--ig-text-xs` a `--ig-text-9xl`: todas salen de `--ig-text-base`. Los tipos de letra no vienen con `design.css`: los trae
 `fonts.css`, y sin él se usa el del sistema.
 
 <div className="sb-unstyled ig-my-6 ig-grid ig-gap-4">

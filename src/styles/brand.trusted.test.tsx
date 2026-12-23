@@ -101,6 +101,22 @@ it("la letra y las esquinas cambian en los componentes, y la letra también en s
   expect(quietas(antes, como())).toEqual(["ig-font-mono"]);
 });
 
+it("y todas las tallas de letra, también las fluidas", () => {
+  const tallas = [...utilidades.matchAll(/^\.(ig-text-(?:fluid-)?(?:xs|sm|base|lg|\d?xl)) \{/gm)].map(([, clase = ""]) => clase);
+  expect(tallas).toHaveLength(26);
+  render(
+    <>
+      {tallas.map((clase) => (
+        <p key={clase} className={clase} data-testid={clase} />
+      ))}
+    </>,
+  );
+  const como = () => Object.fromEntries(tallas.map((clase) => [clase, getComputedStyle(screen.getByTestId(clase)).fontSize]));
+  const antes = como();
+  pon(letraYEsquinas);
+  expect(quietas(antes, como())).toEqual([]);
+});
+
 it.each(["light", "dark"])("tema %s: con dos tonos, o con los que salen de uno, cambia todo lo que lleva la marca", (tema) => {
   document.documentElement.dataset["theme"] = tema;
   render(<Piezas />);
