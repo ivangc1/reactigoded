@@ -999,6 +999,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   todas las secciones.
 - `SKILL.md` y `docs/STORY_CATALOG_CONVENTIONS.md` dicen lo que vale hoy, sin la historia de las
   betas.
+- **`test:public-api-signatures`: ninguna prop ni ningún tipo publicado cambia sin que se vea.**
+  Hasta ahora solo se guardaban los nombres. Las firmas están en
+  `src/_audit/public-api-signatures.txt`, y lo que cambie sale en el PR.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

@@ -206,6 +206,10 @@ jobs:
         # las dos fixtures en verde mientras un consumer real rompe con TS2724.
         run: npm run test:public-api-exports
 
+      - name: Firmas publicadas (props y tipos)
+        # Quitar una prop o cambiar un tipo deja los nombres en su sitio y rompe igual.
+        run: npm run test:public-api-signatures
+
       - name: README declara la version publicada (A-DOC-01)
         run: npm run test:readme-version
 
