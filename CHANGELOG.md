@@ -84,6 +84,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   se marcan.
 - **`asChild` en `MenuItem`**: `<MenuItem asChild><Link to="/ajustes">Ajustes</Link></MenuItem>`.
   Navega tu router, y el menú se cierra. También deshabilitado: no navega.
+- **`variant="neutral"` en `Tooltip`**: el color por defecto, ya con nombre, como en los demás
+  componentes.
 
 ### Cambiado
 

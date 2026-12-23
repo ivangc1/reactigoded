@@ -73,6 +73,7 @@ const DISPLAY_CONTENTS: CSSProperties = { display: "contents" };
 export type TooltipPlacement = FloatingPlacement;
 
 export type TooltipVariant =
+  | "neutral"
   | "brand"
   | "secondary"
   | "success"
@@ -89,7 +90,7 @@ export interface TooltipProps {
   content: ReactNode;
   /** Posición preferida relativa al child. Por defecto `"top"`. */
   placement?: TooltipPlacement | undefined;
-  /** Color del tooltip. */
+  /** De qué color es la burbuja. Por defecto `"neutral"`. */
   variant?: TooltipVariant | undefined;
   /**
    * A qué ayuda: un solo elemento, que se pueda enfocar para que la ayuda salga
@@ -199,7 +200,7 @@ export interface TooltipProps {
 export function Tooltip({
   content,
   placement = "top",
-  variant,
+  variant = "neutral",
   children,
   openDelay = 0,
   closeDelay = 0,
@@ -393,7 +394,7 @@ export function Tooltip({
         style={floatingStyles}
         className={cn(
           "ig-tooltip",
-          variant && `ig-tooltip-${variant}`,
+          variant !== "neutral" && `ig-tooltip-${variant}`,
         )}
         {...placementData(context.placement)}
         {...getFloatingProps({ tabIndex: undefined })}

@@ -219,7 +219,7 @@ describe("Tooltip: el texto se lee sobre el fondo de cada variante", () => {
   it.each(["dark", "light"])("tema %s", async (tema) => {
     document.documentElement.dataset["theme"] = tema;
     const contrastes: Record<string, number> = {};
-    for (const variant of [undefined, "brand", "secondary", "success", "warning", "danger", "info"] as const) {
+    for (const variant of ["neutral", "brand", "secondary", "success", "warning", "danger", "info"] as const) {
       const { unmount } = render(
         <Tooltip content="Se borra para siempre" variant={variant}>
           <button type="button">Eliminar</button>
@@ -230,7 +230,7 @@ describe("Tooltip: el texto se lee sobre el fondo de cada variante", () => {
         expect(burbuja()).toBeInTheDocument();
       });
       await Promise.all(burbuja()!.getAnimations().map((a) => a.finished));
-      contrastes[variant ?? "neutra"] = contrasteDelTexto(burbuja()!);
+      contrastes[variant] = contrasteDelTexto(burbuja()!);
       unmount();
     }
     expect(Object.entries(contrastes).filter(([, contraste]) => contraste < 4.5)).toEqual([]);

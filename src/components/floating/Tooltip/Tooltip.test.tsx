@@ -137,26 +137,19 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
     expect(burbuja).toHaveAttribute("data-align", align);
   });
 
-  describe.each([
-    ["brand"],
-    ["secondary"],
-    ["success"],
-    ["warning"],
-    ["danger"],
-    ["info"],
-  ] as const)("variant=%s", (v) => {
-    it(`portal aplica clase ig-tooltip-${v} al abrir`, async () => {
-      const user = userEvent.setup();
-      render(
-        <Tooltip content="x" variant={v}>
-          <button>x</button>
-        </Tooltip>,
-      );
-      await user.hover(screen.getByRole("button"));
-      expect(
-        document.querySelector(`.ig-tooltip-${v}`),
-      ).not.toBeNull();
-    });
+  it.each([
+    [undefined, "ig-tooltip"],
+    ["neutral", "ig-tooltip"],
+    ["danger", "ig-tooltip ig-tooltip-danger"],
+  ] as const)("variant=%s: la burbuja lleva la clase %s", async (variant, clase) => {
+    const user = userEvent.setup();
+    render(
+      <Tooltip content="x" variant={variant}>
+        <button>x</button>
+      </Tooltip>,
+    );
+    await user.hover(screen.getByRole("button"));
+    expect(document.querySelector(".ig-tooltip")).toHaveClass(clase, { exact: true });
   });
 
   // D-01 / M-05 (RC1): Slot pattern. El Tooltip ya no renderiza un

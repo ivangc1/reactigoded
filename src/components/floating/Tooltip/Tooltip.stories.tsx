@@ -52,7 +52,7 @@ const meta = {
     variant: {
       control: "select",
       options: [
-        undefined,
+        "neutral",
         "brand",
         "secondary",
         "success",
@@ -65,6 +65,7 @@ const meta = {
   args: {
     content: "Texto del tooltip",
     placement: "top",
+    variant: "neutral",
     children: <Button>Hover me</Button>,
   },
   // El tooltip flota fuera del trigger; necesita espacio en todos los lados
@@ -141,6 +142,9 @@ export const Placements: Story = {
 export const Variantes: Story = {
   render: () => (
     <div className="ig-story-row">
+      <Tooltip content="Neutral">
+        <Button variant="secondary">neutral</Button>
+      </Tooltip>
       <Tooltip content="Brand" variant="brand">
         <Button>brand</Button>
       </Tooltip>
