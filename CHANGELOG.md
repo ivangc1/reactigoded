@@ -158,6 +158,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   oye qué pasos están completados. En HTML, `ig-step` es ahora el paso entero, con su
   `ig-step-active` o `ig-step-complete`, e `ig-step-dot`, su círculo; el paso pinta su línea y
   desaparecen `ig-step-item*`, `ig-step-line*`, `ig-stepper-labeled` e `ig-step-interactive`.
+- **`ThemeToggle` con `theme` solo avisa.** Llama a `onThemeChange` y ya no pone `data-theme` ni
+  escribe en `localStorage`: antes le cambiaba a next-themes su «system» guardado. Si contabas con
+  que cambiara la página, no le pases `theme`, o pásale el de `useTheme()` con su `setTheme`.
 
 ### Corregido
 
@@ -449,6 +452,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   blanco y del negro, `--ig-glass-brand` y las de los otros colores (la clase `ig-glass-brand`
   sigue), `--ig-state-*`, `--ig-theme-transition` y las que solo repetían una palabra de CSS
   (`--ig-ease-in`, `--ig-shadow-none`…). Escribe su valor en tu CSS.
+- **`ThemeToggle attribute`.** El CSS solo mira `data-theme`, y con `attribute="class"` se borraban
+  las clases de `<html>`. En lugar de `attribute={null}`, lleva tú el tema: `<ThemeToggle
+  theme={tema} onThemeChange={setTema} />`.
 
 ### Interno
 

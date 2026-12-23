@@ -18,7 +18,6 @@ describe("ThemeToggle", () => {
     // su propio hook y no está garantizado que vaya antes—, y ThemeToggle lo
     // observa: recibía una notificación legítima fuera de act().
     document.documentElement.removeAttribute("data-theme");
-    document.documentElement.removeAttribute("data-mode");
   });
 
   it("renderiza por defecto en dark y muestra label 'Dark' (dark-first desde 1.0.0-beta.3)", () => {
@@ -78,14 +77,17 @@ describe("ThemeToggle", () => {
     expect(document.documentElement).toHaveAttribute("data-theme", "dark");
   });
 
-  it("modo controlado: respeta theme y dispara onThemeChange", async () => {
+  it("controlado solo avisa: ni cambia la página ni toca lo guardado", async () => {
     const user = userEvent.setup();
     const onThemeChange = vi.fn();
+    // `"system"` es lo que guarda next-themes, con la misma clave.
+    window.localStorage.setItem("theme", "system");
     render(<ThemeToggle theme="dark" onThemeChange={onThemeChange} />);
-    expect(screen.getByRole("switch")).toBeChecked();
     await user.click(screen.getByRole("switch"));
-    expect(onThemeChange).toHaveBeenCalledWith("light");
+    expect(onThemeChange).toHaveBeenCalledExactlyOnceWith("light");
     expect(screen.getByRole("switch")).toBeChecked();
+    expect(document.documentElement).not.toHaveAttribute("data-theme");
+    expect(window.localStorage.getItem("theme")).toBe("system");
   });
 
   it("storageKey={null} no persiste en localStorage", async () => {
@@ -93,21 +95,6 @@ describe("ThemeToggle", () => {
     render(<ThemeToggle storageKey={null} />);
     await user.click(screen.getByRole("switch"));
     expect(window.localStorage.getItem("theme")).toBeNull();
-  });
-
-  it("attribute={null} no aplica nada al <html>", async () => {
-    const user = userEvent.setup();
-    render(<ThemeToggle attribute={null} />);
-    await user.click(screen.getByRole("switch"));
-    expect(document.documentElement).not.toHaveAttribute("data-theme");
-  });
-
-  it("attribute custom usa el atributo indicado", async () => {
-    const user = userEvent.setup();
-    render(<ThemeToggle attribute="data-mode" />);
-    // Default dark; primer click → light.
-    await user.click(screen.getByRole("switch"));
-    expect(document.documentElement).toHaveAttribute("data-mode", "light");
   });
 
   it("label custom como función recibe el tema actual", async () => {
@@ -165,7 +152,6 @@ describe("ThemeToggle — respects pre-set html[data-theme] on mount (B-08)", ()
   beforeEach(() => {
     window.localStorage.clear();
     document.documentElement.removeAttribute("data-theme");
-    document.documentElement.removeAttribute("data-mode");
   });
 
   afterAll(() => {
@@ -174,7 +160,6 @@ describe("ThemeToggle — respects pre-set html[data-theme] on mount (B-08)", ()
     // su propio hook y no está garantizado que vaya antes—, y ThemeToggle lo
     // observa: recibía una notificación legítima fuera de act().
     document.documentElement.removeAttribute("data-theme");
-    document.documentElement.removeAttribute("data-mode");
   });
 
   it("conserva data-theme='light' pre-puesto cuando no hay storage ni override", () => {
@@ -192,14 +177,6 @@ describe("ThemeToggle — respects pre-set html[data-theme] on mount (B-08)", ()
   it("sin attr y sin storage usa defaultTheme='light'", () => {
     render(<ThemeToggle defaultTheme="light" />);
     expect(screen.getByRole("switch")).not.toBeChecked();
-  });
-
-  it("attribute={null} ignora data-theme pre-puesto y usa defaultTheme", () => {
-    // Anti-regresión: si attribute=null el componente NO debe leer ni escribir
-    // el atributo. defaultTheme='dark' debe ganar al data-theme='light' del DOM.
-    document.documentElement.setAttribute("data-theme", "light");
-    render(<ThemeToggle attribute={null} defaultTheme="dark" />);
-    expect(screen.getByRole("switch")).toBeChecked();
   });
 
   it("data-theme con valor inválido ('system') cae a defaultTheme", () => {
@@ -426,7 +403,6 @@ async function cambiarEnOtraPestana(tema: Theme | null): Promise<void> {
 function limpiarTema(): void {
   window.localStorage.clear();
   document.documentElement.removeAttribute("data-theme");
-  document.documentElement.removeAttribute("data-mode");
 }
 
 /** El interruptor, la página y, si se guarda, lo guardado dicen `tema`. */
@@ -585,17 +561,16 @@ describe("ThemeToggle — lo guardado y lo que cambia con el interruptor desmont
   });
 
   it("si otra pestaña borra lo guardado, no cambia nada", async () => {
-    // Sin atributo, lo guardado era lo único que lo sostenía.
     window.localStorage.setItem("theme", "light");
-    const { rerender } = render(<ThemeToggle attribute={null} />);
+    const { rerender } = render(<ThemeToggle />);
     await cambiarEnOtraPestana(null);
-    rerender(<ThemeToggle attribute={null} />);
+    rerender(<ThemeToggle />);
     expect(screen.getByRole("switch")).not.toBeChecked();
     // `localStorage.clear()` llega sin clave.
     await trasUn(() => {
       window.dispatchEvent(new StorageEvent("storage", { key: null }));
     });
-    rerender(<ThemeToggle attribute={null} />);
+    rerender(<ThemeToggle />);
     expect(screen.getByRole("switch")).not.toBeChecked();
   });
 
@@ -654,51 +629,25 @@ describe("ThemeToggle — lo guardado y lo que cambia con el interruptor desmont
     esperarTema("light", "dark");
   });
 
-  it("un cambio de useTheme solo cuenta para data-theme, el atributo que escribe", async () => {
-    window.localStorage.setItem("theme", "dark");
-    document.documentElement.setAttribute("data-mode", "light");
-    await cambiarConUseTheme("light");
-    const { unmount } = render(<ThemeToggle attribute="data-mode" />);
-    expect(screen.getByRole("switch")).toBeChecked();
-    unmount();
-    // Y ese otro interruptor no lo da por guardado.
-    montar();
-    esperarTema("light");
-  });
-
   it("controlado: decide el padre, no useTheme ni otra pestaña", async () => {
     const onThemeChange = vi.fn();
     render(<ThemeToggle theme="dark" onThemeChange={onThemeChange} />);
     await cambiarConUseTheme("light");
-    expect(window.localStorage.getItem("theme")).toBe("dark");
+    expect(window.localStorage.getItem("theme")).toBeNull();
     await cambiarEnOtraPestana("light");
     expect(screen.getByRole("switch")).toBeChecked();
-    expect(document.documentElement).toHaveAttribute("data-theme", "light");
-    expect(window.localStorage.getItem("theme")).toBe("light");
     expect(onThemeChange).not.toHaveBeenCalled();
-  });
-
-  it("defaultTheme vale mientras nadie haya puesto un tema; después, no", async () => {
-    const user = userEvent.setup();
-    const props = { attribute: null, storageKey: null };
-    const { rerender } = render(<ThemeToggle {...props} defaultTheme="dark" />);
-    rerender(<ThemeToggle {...props} defaultTheme="light" />);
-    expect(screen.getByRole("switch")).not.toBeChecked();
-    await user.click(screen.getByRole("switch"));
-    rerender(<ThemeToggle {...props} defaultTheme="dark" />);
-    rerender(<ThemeToggle {...props} defaultTheme="light" />);
-    expect(screen.getByRole("switch")).toBeChecked();
   });
 
   it("al cambiar storageKey gana lo guardado en la clave nueva; si no hay nada, sigue el tema que había", async () => {
     const user = userEvent.setup();
     window.localStorage.setItem("ana", "dark");
-    const { rerender } = render(<ThemeToggle attribute={null} />);
+    const { rerender } = render(<ThemeToggle />);
     await user.click(screen.getByRole("switch"));
-    rerender(<ThemeToggle attribute={null} storageKey="luis" />);
+    rerender(<ThemeToggle storageKey="luis" />);
     expect(screen.getByRole("switch")).not.toBeChecked();
     expect(window.localStorage.getItem("luis")).toBe("light");
-    rerender(<ThemeToggle attribute={null} storageKey="ana" />);
+    rerender(<ThemeToggle storageKey="ana" />);
     expect(screen.getByRole("switch")).toBeChecked();
     expect(window.localStorage.getItem("ana")).toBe("dark");
   });

@@ -412,6 +412,10 @@ lo guardado solo decide al arrancar la página. Si no hay ningún `<ThemeToggle 
 montado, cambia el tema con `useTheme()`: el que se monte después lo respeta y lo
 guarda, mientras que un cambio manual cede ante el tema guardado.
 
+Si el tema lo lleva otra librería (next-themes, por ejemplo), dale el suyo a
+`<ThemeToggle theme={…} onThemeChange={…} />`: entonces solo avisa, y ni cambia la
+página ni guarda nada.
+
 Para evitar el flash de tema incorrecto en SSR (Next.js, Remix), inyecta un
 script blocking en `<head>` que aplique `data-theme` antes del paint:
 
