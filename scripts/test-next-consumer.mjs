@@ -359,14 +359,14 @@ export default function Page() {
 `,
   );
 
-  // (3): solo componentes de servidor, y `cn` llamado en el servidor.
+  // (3): solo componentes de servidor.
   writeFileSync(
     join(app, "page.tsx"),
-    `import { Badge, Button, cn } from "reactigoded";
+    `import { Badge, Button } from "reactigoded";
 
 export default function Page() {
   return (
-    <main className={cn("ig-p-4", { "ig-flex": true })}>
+    <main className="ig-p-4 ig-flex">
       <Button>servidor</Button>
       <Badge>nuevo</Badge>
     </main>

@@ -335,7 +335,7 @@ function Page() {
 | **Formularios** | `Checkbox`, `Input` (+`Label`/`Helper`/`ErrorText`/`InputGroup`/`InputAddon`), `Radio`, `Rating`, `NativeSelect`, `Slider`, `Switch`, `Textarea`, `ThemeToggle` |
 | **Navegación** | `Accordion`+`AccordionItem`+`AccordionHeader`+`AccordionContent`, `Breadcrumb`+`BreadcrumbItem`, `Menu`+`MenuTrigger`+`MenuContent`+`MenuItem`+`MenuGroup`+`MenuSeparator`+`MenuLabel`, `Navbar`+`NavbarLogo`+`NavbarNav`+`NavbarLink`+`NavbarActions`+`NavbarMenuButton`, `Sidebar`+`SidebarHeader`+`SidebarNav`+`SidebarItem`+`SidebarFooter`+`SidebarToggle`+`SidebarDivider`+`SidebarSection`, `Stepper`+`Step`, `Table` (+`TableHead`/`Body`/`Foot`/`Row`/`HeaderCell`/`Cell`/`Caption`), `Tabs`+`TabsList`+`TabsTrigger`+`TabsContent` |
 
-Hooks públicos: `useTheme`, `useToast`, `useControllableState` + el componente helper `FloatingTreeRoot` (anidación de floats). Detalle completo en la sección [Hooks públicos del DS](#hooks-públicos-del-ds) (D11 beta.24).
+Hooks públicos: `useTheme` y `useToast` + el componente helper `FloatingTreeRoot` (anidación de floats). Detalle completo en la sección [Hooks públicos del DS](#hooks-públicos-del-ds) (D11 beta.24).
 
 > **D11 / B-04 (RC1+beta.24)**: los context hooks internos (`useAccordion`,
 > `useTabs`, etc.) quedan retirados del API público. Su shape está
@@ -488,28 +488,26 @@ script blocking en `<head>` que aplique `data-theme` antes del paint:
 
 ### Hooks públicos del DS
 
-El DS expone cuatro símbolos como API pública estable (`@public` en su
+El DS expone tres símbolos como API pública estable (`@public` en su
 JSDoc). Importables directamente desde `"reactigoded"`:
 
 | Símbolo | Para qué sirve | Return type |
 |---|---|---|
 | `useTheme()` | Lee/escribe el tema activo (`data-theme` en `<html>`). No lo guarda: eso lo hace `<ThemeToggle />`. Observer con `useSyncExternalStore`, SSR-safe. | `UseThemeReturn` |
-| `useControllableState()` | Pattern controlled/uncontrolled estándar para componentes con estado. Soporta modo `derive()` para fuentes externas (storage, MediaQuery). | `UseControllableStateReturn<T>` |
 | `useToast()` | Dispara toasts desde cualquier hijo de `<ToastProvider>`. Devuelve `{ toast, dismiss, dismissAll }`. | `UseToastReturn` |
 | `FloatingTreeRoot` | Componente. Envuelve la app si anidas Tooltips/Popovers/Menus del DS y quieres cascade dismiss. Opt-in: sin el wrapper, cada float opera independiente. | — |
 
 ```tsx
 import {
   useTheme,
-  useControllableState,
   useToast,
   FloatingTreeRoot,
   type UseToastReturn,
 } from "reactigoded";
 ```
 
-Hooks `useDropdown` / `useTabs` / `useFloatingNode` / `useSidebar` / etc. NO son
-públicos — son detalle de implementación de cada componente. Detalle completo
+Los demás hooks (`useControllableState`, `useTabs`, `useSidebar`…) son detalle de
+implementación de cada componente. Detalle completo
 en [`docs/decisions/D11-hooks-disposition.md`](docs/decisions/D11-hooks-disposition.md).
 
 ### Accesibilidad
@@ -569,7 +567,7 @@ El paquete trae un fichero por componente, y cada uno dice si necesita el navega
   solo descarga los que usa la página.
 
 Dos cosas piden un componente tuyo con `"use client"`, como con cualquier librería de React: llamar a
-un hook (`useTheme`, `useToast`, `useControllableState`) y pasar una función (`onClick`,
+un hook (`useTheme`, `useToast`) y pasar una función (`onClick`,
 `onValueChange`, `formatValue`…).
 
 ### SSR / hydration

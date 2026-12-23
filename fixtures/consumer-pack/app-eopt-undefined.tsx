@@ -10,7 +10,7 @@
  * - **CLASE 1 sanity** (1 prop): Tooltip.openDelay (number opcional
  *   simple, sin discriminator). Pre-widening falla; post-widening pasa.
  *
- * - **CLASE 2 (18 props, useControllableState pattern — 1 caso por
+ * - **CLASE 2 (18 props, controlado o sin controlar — 1 caso por
  *   componente controlado)**:
  *   - Accordion.SingleProps × 3 (value, defaultValue, onValueChange).
  *   - Accordion.MultipleProps × 3 (value, defaultValue, onValueChange).

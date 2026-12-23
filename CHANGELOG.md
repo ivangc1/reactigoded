@@ -281,6 +281,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   `DialogContentSize` y `DialogContentBackdrop`. `onClose` en `DialogContent` es el evento del
   `<dialog>` y sigue igual.
 - **`reactigoded/server-safe` y `reactigoded/cn`.** Importa lo mismo de `reactigoded`.
+- **`useControllableState`, sus tres tipos y `cn`**: eran piezas para escribir los componentes, no para
+  usarlos. Para juntar clases, `clsx`.
 
 ### Interno
 

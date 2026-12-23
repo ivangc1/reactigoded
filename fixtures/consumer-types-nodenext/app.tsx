@@ -5,8 +5,7 @@ import {
   ThemeToggle,
   Toast,
   Tooltip,
-  cn,
-  useControllableState,
+  useTheme,
   type AlertDialogContentProps,
   type ButtonProps,
   type TooltipProps,
@@ -28,20 +27,17 @@ const tooltipProps: TooltipProps = {
 };
 
 export function App() {
-  const { value, setValue } = useControllableState({
-    defaultValue: 1,
-    onChange: () => {},
-  });
+  const { theme, setTheme } = useTheme();
 
   return (
     <FloatingTreeRoot>
-      <Button {...buttonProps} onClick={() => setValue((prev) => prev + 1)}>
-        {value}
+      <Button {...buttonProps} onClick={() => setTheme("light")}>
+        {theme}
       </Button>
       <AlertDialogContent {...alertDialogProps} />
       <Tooltip {...tooltipProps} />
       <ThemeToggle aria-label="Cambiar tema" />
-      <Toast title={cn("ok", { no: false })} />
+      <Toast title="Guardado" />
     </FloatingTreeRoot>
   );
 }

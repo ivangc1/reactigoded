@@ -1,7 +1,8 @@
 # D11 — Disposición pública de hooks del DS
 
 **Fecha**: 2026-05-17
-**Estado**: ✅ **IMPLEMENTADO en beta.24** (gate review claudegate3)
+**Estado**: ✅ **IMPLEMENTADO en beta.24** (gate review claudegate3). En rc.5 salen de la API pública
+`useControllableState`, sus tipos y `cn` (ver el final)
 **Origen**: H-11 + C-04 + plan post-beta.20
 
 ## Contexto
@@ -78,3 +79,13 @@ Patrón existente en el codebase: `@internal` ya se usaba en `Stepper/Step.tsx`,
 ## No hay breaking change
 
 API pública pre-D11 ya exponía `useToast` + `FloatingTreeRoot`. El alias `UseToastReturn` es adicional (no rompe consumers que ya tipaban con `ToastContextValue`). El `@internal` sobre `useFloatingNode` es documentación, no remueve nada del bundle root (ya fue removido en D7.4).
+
+## rc.5: `useControllableState` y `cn` dejan de ser públicos
+
+Los dos sirven para escribir los componentes del sistema, no para usarlos. Publicarlos obligaba a
+mantener hasta la 2.0.0 la forma exacta de un hook con dos modos, `silent`, funciones de
+actualización y un símbolo interno para callar su aviso, y a que `cn` aceptara todo lo que acepta
+`clsx`. Quien necesite algo así en su app tiene `clsx` y una docena de hooks publicados. Volver a
+exportarlos más adelante no rompe a nadie; retirarlos después de la 1.0.0, sí.
+
+Quedan públicos `useTheme`, `useToast`, `FloatingTreeRoot` y sus tipos.

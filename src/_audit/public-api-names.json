@@ -520,8 +520,6 @@
         "Toast",
         "ToastProvider",
         "Tooltip",
-        "cn",
-        "useControllableState",
         "useTheme",
         "useToast"
       ],
@@ -611,7 +609,6 @@
         "RadioVariant",
         "RatingProps",
         "RatingSize",
-        "SetValueOptions",
         "SidebarDividerProps",
         "SidebarFooterProps",
         "SidebarHeaderProps",
@@ -663,8 +660,6 @@
         "TooltipPlacement",
         "TooltipProps",
         "TooltipVariant",
-        "UseControllableStateOptions",
-        "UseControllableStateReturn",
         "UseThemeReturn",
         "UseToastReturn"
       ]
