@@ -827,6 +827,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - Las páginas de documentación salen en el tema elegido, con las letras y los colores del sistema:
   eran siempre blancas. Sus tablas se ven como tablas, y no como texto con barras, y el índice lleva
   todas las secciones.
+- `SKILL.md` y `docs/STORY_CATALOG_CONVENTIONS.md` dicen lo que vale hoy, sin la historia de las
+  betas.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

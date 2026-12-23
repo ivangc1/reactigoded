@@ -1,58 +1,58 @@
 {
-  "_doc": "Allowlist de pares perceptualmente cercanos por tema. Cada entrada documenta un par cuyo ΔE OKLab está bajo umbral 'warn_threshold' (0.10, informativo) o 'error_threshold' (0.07, gate fail si no está allowlisted) por decisión consciente. Si el ΔE real cae bajo 'deltaE_at_decision' * drift_tolerance (95% por defecto), el script falla — detecta drift silencioso sobre el valor ratificado. Nombre del par alfabético (a-b, no b-a). v2 (beta.27, #154): error_threshold subido 0.05→0.07 para blindar el invariante; axis-kobalium dark (0.0522) sigue como excepción consciente vía allowlist, pero cualquier par nuevo bajo 0.07 sin entrada explícita rompe CI.",
+  "_doc": "Pares de colores que se parecen. `npm run test:contrast` mide la distancia (ΔE en OKLab) entre los colores de la interfaz: por debajo de `warn_threshold` avisa, y por debajo de `error_threshold` falla si el par no está aquí. Un par de esta lista falla si baja de `deltaE_at_decision` por `drift_tolerance`. El nombre va en orden alfabético. Las reglas de la paleta están en SKILL.md.",
   "version": 2,
   "warn_threshold": 0.10,
   "error_threshold": 0.07,
   "drift_tolerance": 0.95,
   "allowlist": [
     {
-      "pair": "laurus-vitreus",
-      "theme": "light",
-      "deltaE_at_decision": 0.0847,
-      "decision_date": "2026-04-10",
-      "justification": "Eje fresco verde-cyan compartido. Decisión consciente desde beta.5; recalibrado en beta.8 desde 0.054 → 0.0847. Diferenciados por iconografía y semántica de role (brand vs success), no por color puro."
+      "pair": "axis-kobalium",
+      "theme": "dark",
+      "deltaE_at_decision": 0.0522,
+      "decision_date": "2026-05-06",
+      "justification": "`secondary` e `info`, el par más justo. Mover el matiz de cualquiera de los dos obliga a revisar el contraste de más de treinta componentes, y ninguno los usa uno al lado del otro. Se vuelve a mirar si alguien los confunde o si un componente los junta (docs/POST_RC1_BACKLOG.md)."
     },
     {
       "pair": "malum-rutilus",
       "theme": "dark",
       "deltaE_at_decision": 0.0706,
       "decision_date": "2026-05-04",
-      "justification": "Par perceptualmente más estrecho del sistema en DARK. Ambos cardinales cálidos (rojo-granate vs cobre). Diferenciados por iconografía/semántica (danger vs warning) y luminancia distinta. Recalibrar bajaría WCAG sobre fundus."
-    },
-    {
-      "pair": "axis-kobalium",
-      "theme": "dark",
-      "deltaE_at_decision": 0.0522,
-      "decision_date": "2026-05-06",
-      "justification": "Reversión consciente del tripwire de c8a5202 (beta.18). c8a5202 dejó este par fuera de la allowlist con la intención de que un drift hacia menor ΔE rompiese CI; la decisión nunca fue operativa porque error_threshold (0.05) está por debajo de 0.0522, así que el valor pasaba como warn no como error. Razones de la reversión: (1) ningún componente del DS usa axis y kobalium adyacentes en patrones documentados, (2) recalibrar el hue de cualquiera dispara cascada WCAG en 30+ componentes, (3) el riesgo es teórico, no observado en feedback. Reabrir si: consumer reporta confusión visual axis↔kobalium, nuevo componente usa el par adyacente, o el cross-check de 1.0.0 final revisa el threshold. Tracking en docs/POST_RC1_BACKLOG.md. Beta.27 (#154): RATIFICADA para rc.1 vía subida de error_threshold a 0.07. La excepción consciente sobrevive vía allowlist (drift gate sigue activo sobre el valor 0.0522), pero el invariante queda blindado: cualquier par nuevo o degradación adicional bajo 0.07 sin allowlist explícita rompe CI."
-    },
-    {
-      "pair": "axis-kobalium",
-      "theme": "light",
-      "deltaE_at_decision": 0.0951,
-      "decision_date": "2026-05-10",
-      "justification": "No usado adyacente en ningún componente del DS ni expuesto vía utility class. No existe `.ig-gradient-secondary-info` ni `.ig-gradient-info-secondary` en igoded-components.css. Verificado por grep en src/components/ el 2026-05-10. ΔE 0.0951 vs threshold 0.10 — slack informativo cerca del límite, no riesgo real de contraste."
-    },
-    {
-      "pair": "kobalium-vitreus",
-      "theme": "light",
-      "deltaE_at_decision": 0.0962,
-      "decision_date": "2026-05-10",
-      "justification": "No usado adyacente en ningún componente del DS ni expuesto vía utility class. No existe `.ig-gradient-brand-info`/`.ig-gradient-info-brand` en igoded-components.css. Verificado por grep en src/components/ el 2026-05-10. ΔE 0.0962 vs threshold 0.10 — slack informativo cerca del límite, no riesgo real de contraste."
-    },
-    {
-      "pair": "malum-rutilus",
-      "theme": "light",
-      "deltaE_at_decision": 0.0943,
-      "decision_date": "2026-05-10",
-      "justification": "Par usado únicamente por la utility class `.ig-gradient-warning-danger` (igoded-utilities.css), opt-in para el consumer. La cercanía perceptual ES el efecto deseado del gradient — transición suave entre estados semánticos warning→danger (escalado de severidad). No se usa adyacente como background+border ni text+background en ningún componente; grep de src/components/ verificado el 2026-05-10. ΔE 0.0943 vs threshold 0.10 — comportamiento esperado de gradient bicolor."
+      "justification": "`danger` y `warning`, los dos cálidos. Separarlos más les quitaría contraste con el fondo. Se distinguen por el icono y el texto."
     },
     {
       "pair": "axis-malum",
       "theme": "dark",
       "deltaE_at_decision": 0.0929,
       "decision_date": "2026-05-10",
-      "justification": "Par usado únicamente por la utility class `.ig-gradient-secondary-danger` (igoded-utilities.css), opt-in para el consumer. La cercanía perceptual ES el efecto deseado del gradient — transición suave entre estados semánticos secondary→danger (escalado neutral→crítico). No se usa adyacente como background+border ni text+background en ningún componente; grep de src/components/ verificado el 2026-05-10. ΔE 0.0929 vs threshold 0.10 — comportamiento esperado de gradient bicolor."
+      "justification": "`secondary` y `danger`. Solo se juntan en el degradado `.ig-gradient-secondary-danger`, donde el paso suave es lo que se busca."
+    },
+    {
+      "pair": "laurus-vitreus",
+      "theme": "light",
+      "deltaE_at_decision": 0.0847,
+      "decision_date": "2026-04-10",
+      "justification": "`success` y `brand`, los dos entre el verde y el azul. Se distinguen por el icono y el texto."
+    },
+    {
+      "pair": "malum-rutilus",
+      "theme": "light",
+      "deltaE_at_decision": 0.0943,
+      "decision_date": "2026-05-10",
+      "justification": "`danger` y `warning`. Solo se juntan en el degradado `.ig-gradient-warning-danger`, donde el paso suave es lo que se busca."
+    },
+    {
+      "pair": "axis-kobalium",
+      "theme": "light",
+      "deltaE_at_decision": 0.0951,
+      "decision_date": "2026-05-10",
+      "justification": "`secondary` e `info`. Ningún componente los usa uno al lado del otro."
+    },
+    {
+      "pair": "kobalium-vitreus",
+      "theme": "light",
+      "deltaE_at_decision": 0.0962,
+      "decision_date": "2026-05-10",
+      "justification": "`info` y `brand`. Ningún componente los usa uno al lado del otro."
     }
   ]
 }
