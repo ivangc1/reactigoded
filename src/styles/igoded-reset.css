@@ -138,9 +138,9 @@ input, textarea, select {
   font-family: var(--ig-font-base);
   font-size: var(--ig-text-base);
   padding: var(--ig-space-2) var(--ig-space-3);
-  background-color: var(--ig-input-bg);
-  color: var(--ig-input-text);
-  border: 1px solid var(--ig-input-border);
+  background-color: var(--ig-input-bg, var(--ig-bg-surface));
+  color: var(--ig-input-text, var(--ig-text-body));
+  border: 1px solid var(--ig-input-border, var(--ig-border-control));
   border-radius: var(--ig-rounded-md);
   transition: var(--ig-transition-colors);
 }
@@ -157,13 +157,13 @@ input::-webkit-date-and-time-value {
 }
 
 input::placeholder, textarea::placeholder {
-  color: var(--ig-input-placeholder);
+  color: var(--ig-input-placeholder, var(--ig-text-muted));
 }
 
 input:where(:focus), textarea:where(:focus), select:where(:focus) {
   outline: none;
-  border-color: var(--ig-input-border-focus);
-  box-shadow: var(--ig-input-ring);
+  border-color: var(--ig-input-border-focus, var(--ig-secondary));
+  box-shadow: var(--ig-input-ring, var(--ig-focus-ring));
 }
 
 /* Con colores forzados no hay sombras: el anillo es un outline del mismo tamaño. */
@@ -177,8 +177,8 @@ input:where(:focus), textarea:where(:focus), select:where(:focus) {
 
 input:where(:disabled), textarea:where(:disabled), select:where(:disabled) {
   --ig-input-border: var(--ig-text-disabled);
-  background-color: var(--ig-input-bg-disabled);
-  color: var(--ig-input-text-disabled);
+  background-color: var(--ig-input-bg-disabled, var(--ig-bg-muted));
+  color: var(--ig-input-text-disabled, var(--ig-text-disabled));
   cursor: not-allowed;
   /* El navegador atenúa además algunos. */
   opacity: 1;

@@ -28,6 +28,7 @@ const css = hojas
 
 const congelados = JSON.parse(lee("src/_audit/public-api-names.json")) as {
   classes: string[];
+  tokensTier2: string[];
   componentCustomProperties: string[];
   exports: Record<".", { values: string[] }>;
 };
@@ -39,7 +40,8 @@ const clases = new Set([
 ]);
 const variables = new Set([
   ...[...css.matchAll(/(--ig-[\w-]+)(?=\s*[:{])/g)].map(([, v = ""]) => v),
-  ...congelados.componentCustomProperties,
+  // Las de un componente no se declaran: se leen con un valor por defecto.
+  ...[...css.matchAll(/var\(\s*(--ig-[\w-]+)\s*,/g)].map(([, v = ""]) => v),
 ]);
 
 /**
@@ -90,6 +92,12 @@ describe.each([...paginas, ...hojas, ...codigo])("%s", (fichero) => {
     // `--ig-acme` es, en los ejemplos, un color de quien usa la librería.
     expect(nombradas.filter((v) => !["--ig-*", "--ig-", "--ig-acme"].includes(v) && !existe(v, variables))).toEqual([]);
   });
+});
+
+it("DesignTokens.mdx nombra todas las variables estables", () => {
+  const nombradas = nombra(lee("docs/DesignTokens.mdx"), /--ig-(?:[\w*-]|\{[^}\n]*\})*/g).filter((v) => v !== "--ig-*");
+  const dicha = (variable: string): boolean => nombradas.some((nombre) => existe(nombre, new Set([variable])));
+  expect([...congelados.tokensTier2, ...congelados.componentCustomProperties].filter((v) => !dicha(v))).toEqual([]);
 });
 
 it("CSSAPI.mdx nombra todas las clases de los componentes", () => {

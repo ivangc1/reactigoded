@@ -368,7 +368,7 @@ function checkPerceptualSeparation(lightMap, darkMap) {
 // Un anillo puede caer sobre cualquier color: la página, una tarjeta, un chip
 // o una sección rellena de un color. Con dos tonos opacos y ≥ 9:1 entre
 // ellos, sobre CUALQUIER fondo uno de los dos llega a 3:1 (√9; técnica C40 de
-// WCAG). Se exige a los dos tokens y a los anillos que las reglas `:focus` de
+// WCAG). Se exige al token y a los anillos que las reglas `:focus` de
 // los componentes declaran por su cuenta, y se informa de cuánto da en la peor
 // superficie del DS.
 
@@ -379,10 +379,7 @@ const RING_SURFACES = [
 
 function checkFocusRings(themeName, themeMap) {
   const { resolve, merged } = themeResolver(themeName);
-  const rings = new Map([
-    ["--ig-focus-ring", "var(--ig-focus-ring)"],
-    ["--ig-input-ring", "var(--ig-input-ring)"],
-  ]);
+  const rings = new Map([["--ig-focus-ring", "var(--ig-focus-ring)"]]);
   postcss.parse(classesCss).walkDecls(/^(box-shadow|--ig-ring)$/, (decl) => {
     const selector = decl.parent.selector ?? "";
     // `:not(:focus-visible)` es justo donde no hay anillo.
@@ -393,8 +390,8 @@ function checkFocusRings(themeName, themeMap) {
   });
 
   const expand = (value) => {
-    const ref = value.match(/^var\(\s*--([\w-]+)\s*\)$/);
-    return ref ? expand(merged.get(ref[1]) ?? "") : value;
+    const ref = value.match(/^var\(\s*--([\w-]+)\s*(?:,\s*(.+))?\)$/);
+    return ref ? expand(merged.get(ref[1]) ?? ref[2] ?? "") : value;
   };
   const errors = [];
   let worst = { ratio: Infinity };

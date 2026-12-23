@@ -639,15 +639,15 @@ CÓMO USAR:
   font-family: var(--ig-font-base);
   font-size: max(var(--ig-text-sm), var(--ig-input-min-text-size));
   line-height: calc(var(--ig-text-sm) * 1.5);
-  color: var(--ig-input-text);
-  background-color: var(--ig-input-bg);
-  border: 1px solid var(--ig-input-border);
+  color: var(--ig-input-text, var(--ig-text-body));
+  background-color: var(--ig-input-bg, var(--ig-bg-surface));
+  border: 1px solid var(--ig-input-border, var(--ig-border-control));
   border-radius: var(--ig-rounded-md);
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-input::placeholder {
-  color: var(--ig-input-placeholder);
+  color: var(--ig-input-placeholder, var(--ig-text-muted));
 }
 
 /* Safari les deja a estos su aspecto propio, por mucho borde y fondo que lleven, y en un
@@ -693,16 +693,16 @@ CÓMO USAR:
   font-family: var(--ig-font-base);
   font-size: max(var(--ig-text-sm), var(--ig-input-min-text-size));
   line-height: 1.5;
-  color: var(--ig-input-text);
-  background-color: var(--ig-input-bg);
-  border: 1px solid var(--ig-input-border);
+  color: var(--ig-input-text, var(--ig-text-body));
+  background-color: var(--ig-input-bg, var(--ig-bg-surface));
+  border: 1px solid var(--ig-input-border, var(--ig-border-control));
   border-radius: var(--ig-rounded-md);
   resize: vertical;
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-textarea::placeholder {
-  color: var(--ig-input-placeholder);
+  color: var(--ig-input-placeholder, var(--ig-text-muted));
 }
 
 .ig-textarea:where([rows]) {
@@ -727,13 +727,13 @@ CÓMO USAR:
   font-family: var(--ig-font-base);
   font-size: max(var(--ig-text-sm), var(--ig-input-min-text-size));
   line-height: calc(var(--ig-text-sm) * 1.5);
-  color: var(--ig-input-text);
-  background-color: var(--ig-input-bg);
+  color: var(--ig-input-text, var(--ig-text-body));
+  background-color: var(--ig-input-bg, var(--ig-bg-surface));
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%23708888' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
   background-position: right var(--ig-space-2) center;
   background-repeat: no-repeat;
   background-size: 1.5em 1.5em;
-  border: 1px solid var(--ig-input-border);
+  border: 1px solid var(--ig-input-border, var(--ig-border-control));
   border-radius: var(--ig-rounded-md);
   appearance: none;
   cursor: pointer;
@@ -825,7 +825,7 @@ CÓMO USAR:
   color: inherit;
   background-color: var(--ig-bg-muted);
   border: 0;
-  border-inline-end: 1px solid var(--ig-input-border);
+  border-inline-end: 1px solid var(--ig-input-border, var(--ig-border-control));
   border-radius: 0;
   cursor: inherit;
 }
@@ -845,20 +845,20 @@ CÓMO USAR:
 .ig-textarea:focus,
 .ig-native-select:focus {
   outline: none;
-  border-color: var(--ig-input-border-focus);
-  box-shadow: var(--ig-input-ring);
+  border-color: var(--ig-input-border-focus, var(--ig-secondary));
+  box-shadow: var(--ig-input-ring, var(--ig-focus-ring));
 }
 
 .ig-input-valid,
 .ig-textarea-valid,
 .ig-native-select-valid {
-  border-color: var(--ig-input-border-valid);
+  border-color: var(--ig-input-border-valid, var(--ig-success));
 }
 
 .ig-input-valid:focus,
 .ig-textarea-valid:focus,
 .ig-native-select-valid:focus {
-  border-color: var(--ig-input-border-valid);
+  border-color: var(--ig-input-border-valid, var(--ig-success));
   box-shadow:
     0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
     0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-success);
@@ -871,7 +871,7 @@ CÓMO USAR:
 .ig-textarea:where([aria-invalid="true"]),
 .ig-native-select-invalid,
 .ig-native-select:where([aria-invalid="true"]) {
-  border-color: var(--ig-input-border-invalid);
+  border-color: var(--ig-input-border-invalid, var(--ig-danger));
 }
 
 .ig-input-invalid:focus,
@@ -880,7 +880,7 @@ CÓMO USAR:
 .ig-textarea:where([aria-invalid="true"]):focus,
 .ig-native-select-invalid:focus,
 .ig-native-select:where([aria-invalid="true"]):focus {
-  border-color: var(--ig-input-border-invalid);
+  border-color: var(--ig-input-border-invalid, var(--ig-danger));
   box-shadow:
     0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
     0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-danger);
@@ -890,8 +890,8 @@ CÓMO USAR:
 .ig-textarea:where(:disabled),
 .ig-native-select:where(:disabled) {
   --ig-input-border: var(--ig-text-disabled);
-  background-color: var(--ig-input-bg-disabled);
-  color: var(--ig-input-text-disabled);
+  background-color: var(--ig-input-bg-disabled, var(--ig-bg-muted));
+  color: var(--ig-input-text-disabled, var(--ig-text-disabled));
   cursor: not-allowed;
   /* Ya va en gris. El navegador atenúa además algunos: Chromium, los desplegables;
      Safari en iOS, todos. */
@@ -956,7 +956,7 @@ CÓMO USAR:
   font-size: var(--ig-text-sm);
   color: var(--ig-text-muted);
   background-color: var(--ig-bg-muted);
-  border: 1px solid var(--ig-input-border);
+  border: 1px solid var(--ig-input-border, var(--ig-border-control));
 }
 
 /* Entre dos piezas, una sola línea: cada una pisa el borde de la anterior. Un addon
@@ -1079,8 +1079,8 @@ CÓMO FUNCIONA:
   justify-content: center;
   width: 1.125rem;
   height: 1.125rem;
-  background-color: var(--ig-input-bg);
-  border: 2px solid var(--ig-input-border);
+  background-color: var(--ig-input-bg, var(--ig-bg-surface));
+  border: 2px solid var(--ig-input-border, var(--ig-border-control));
   border-radius: var(--ig-rounded);
   transition: var(--ig-transition-fast), visibility 0s;
   flex-shrink: 0;
@@ -1187,8 +1187,8 @@ CÓMO FUNCIONA:
   justify-content: center;
   width: 1.125rem;
   height: 1.125rem;
-  background-color: var(--ig-input-bg);
-  border: 2px solid var(--ig-input-border);
+  background-color: var(--ig-input-bg, var(--ig-bg-surface));
+  border: 2px solid var(--ig-input-border, var(--ig-border-control));
   border-radius: var(--ig-rounded-full);
   transition: var(--ig-transition-fast), visibility 0s;
   flex-shrink: 0;
@@ -1306,19 +1306,20 @@ CÓMO FUNCIONA:
    pasar el puntero. */
 .ig-switch :where(input) {
   position: absolute;
-  width: var(--ig-switch-w);
-  height: var(--ig-switch-h);
+  width: var(--ig-switch-w, calc(var(--ig-switch-h, 1.5rem) * 11 / 6));
+  height: var(--ig-switch-h, 1.5rem);
   margin: 0;
   opacity: 0;
   cursor: inherit;
 }
 
+/* No lleva borde: lo que lo deja ver es el color de su pista. */
 .ig-switch-track {
   position: relative;
   pointer-events: none;
-  width: var(--ig-switch-w);
-  height: var(--ig-switch-h);
-  background-color: var(--ig-switch-bg);
+  width: var(--ig-switch-w, calc(var(--ig-switch-h, 1.5rem) * 11 / 6));
+  height: var(--ig-switch-h, 1.5rem);
+  background-color: var(--ig-switch-track, var(--ig-neutral-500));
   border-radius: var(--ig-rounded-full);
   transition: var(--ig-transition-fast), visibility 0s;
   flex-shrink: 0;
@@ -1330,8 +1331,8 @@ CÓMO FUNCIONA:
   top: 50%;
   inset-inline-start: 2px;
   transform: translateY(-50%);
-  width: var(--ig-switch-thumb);
-  height: var(--ig-switch-thumb);
+  width: calc(var(--ig-switch-h, 1.5rem) - 4px);
+  height: calc(var(--ig-switch-h, 1.5rem) - 4px);
   background-color: white;
   border-radius: var(--ig-rounded-full);
   transition: var(--ig-transition-fast), visibility 0s;
@@ -1339,13 +1340,13 @@ CÓMO FUNCIONA:
 }
 
 :where(.ig-switch input:checked) + .ig-switch-track {
-  background-color: var(--ig-switch-bg-on);
+  background-color: var(--ig-secondary);
 }
 
 /* Encendido, el tirador va del color del fondo: blanco, en el tema oscuro se
    perdería sobre la pista. */
 :where(.ig-switch input:checked) + .ig-switch-track::after {
-  inset-inline-start: calc(100% - var(--ig-switch-thumb) - 2px);
+  inset-inline-start: calc(100% - var(--ig-switch-h, 1.5rem) + 2px);
   background-color: var(--ig-bg-base);
 }
 
@@ -1400,12 +1401,12 @@ CÓMO FUNCIONA:
    cada uno. */
 :where(.ig-checkbox input[aria-invalid="true"]:not(:disabled)) + .ig-checkbox-mark,
 :where([role="radiogroup"][aria-invalid="true"] .ig-radio input:not(:disabled)) + .ig-radio-mark {
-  border-color: var(--ig-input-border-invalid);
+  border-color: var(--ig-input-border-invalid, var(--ig-danger));
 }
 
 /* La pista no tiene borde. Este va por dentro: por fuera está el anillo de foco. */
 :where(.ig-switch input[aria-invalid="true"]:not(:disabled)) + .ig-switch-track {
-  outline: 2px solid var(--ig-input-border-invalid);
+  outline: 2px solid var(--ig-input-border-invalid, var(--ig-danger));
   outline-offset: -2px;
 }
 
@@ -1453,9 +1454,9 @@ UN ENLACE EN TODA LA CARD, y botones aparte: dale al enlace un `::after` con
 
 .ig-card {
   position: relative;
-  background-color: var(--ig-card-bg);
-  border: 1px solid var(--ig-card-border);
-  border-radius: var(--ig-card-radius);
+  background-color: var(--ig-card-bg, var(--ig-bg-surface));
+  border: 1px solid var(--ig-card-border, var(--ig-border-default));
+  border-radius: var(--ig-rounded-lg);
   overflow: hidden;
   overflow-wrap: break-word;
 }
@@ -1518,27 +1519,27 @@ button:is(button):where(.ig-card) {
 
 /* Variantes de color con fondo suave */
 .ig-card-soft-brand {
-  background-color: color-mix(in srgb, var(--ig-brand) 10%, var(--ig-card-bg));
+  background-color: color-mix(in srgb, var(--ig-brand) 10%, var(--ig-card-bg, var(--ig-bg-surface)));
   border: 1px solid var(--ig-brand);
 }
 .ig-card-soft-secondary {
-  background-color: color-mix(in srgb, var(--ig-secondary) 10%, var(--ig-card-bg));
+  background-color: color-mix(in srgb, var(--ig-secondary) 10%, var(--ig-card-bg, var(--ig-bg-surface)));
   border: 1px solid var(--ig-secondary);
 }
 .ig-card-soft-success {
-  background-color: color-mix(in srgb, var(--ig-success) 10%, var(--ig-card-bg));
+  background-color: color-mix(in srgb, var(--ig-success) 10%, var(--ig-card-bg, var(--ig-bg-surface)));
   border: 1px solid var(--ig-success);
 }
 .ig-card-soft-warning {
-  background-color: color-mix(in srgb, var(--ig-warning) 10%, var(--ig-card-bg));
+  background-color: color-mix(in srgb, var(--ig-warning) 10%, var(--ig-card-bg, var(--ig-bg-surface)));
   border: 1px solid var(--ig-warning);
 }
 .ig-card-soft-danger {
-  background-color: color-mix(in srgb, var(--ig-danger) 10%, var(--ig-card-bg));
+  background-color: color-mix(in srgb, var(--ig-danger) 10%, var(--ig-card-bg, var(--ig-bg-surface)));
   border: 1px solid var(--ig-danger);
 }
 .ig-card-soft-info {
-  background-color: color-mix(in srgb, var(--ig-info) 10%, var(--ig-card-bg));
+  background-color: color-mix(in srgb, var(--ig-info) 10%, var(--ig-card-bg, var(--ig-bg-surface)));
   border: 1px solid var(--ig-info);
 }
 
@@ -1585,18 +1586,18 @@ button:is(button):where(.ig-card) {
 }
 
 .ig-card-header {
-  padding: var(--ig-card-padding);
+  padding: var(--ig-card-padding, var(--ig-space-4));
   border-bottom: 1px solid var(--ig-border-subtle);
   font-weight: var(--ig-fw-semibold);
   color: var(--ig-text-heading);
 }
 
 .ig-card-body {
-  padding: var(--ig-card-padding);
+  padding: var(--ig-card-padding, var(--ig-space-4));
 }
 
 .ig-card-footer {
-  padding: var(--ig-card-padding);
+  padding: var(--ig-card-padding, var(--ig-space-4));
   border-top: 1px solid var(--ig-border-subtle);
   background-color: var(--ig-bg-muted);
 }
@@ -1653,10 +1654,10 @@ PARTES:
 .ig-alert {
   display: flex;
   align-items: flex-start;
-  gap: var(--ig-alert-gap);
-  padding: var(--ig-alert-padding);
+  gap: var(--ig-space-3);
+  padding: var(--ig-space-4);
   background-color: var(--ig-bg-muted);
-  border-radius: var(--ig-alert-radius);
+  border-radius: var(--ig-rounded-lg);
   border-inline-start: 4px solid var(--ig-border-default);
   color: var(--ig-text-body);
 }
@@ -1705,8 +1706,8 @@ PARTES:
 
 .ig-alert-icon {
   flex-shrink: 0;
-  width: var(--ig-alert-icon-size);
-  height: var(--ig-alert-icon-size);
+  width: var(--ig-alert-icon-size, 1.25rem);
+  height: var(--ig-alert-icon-size, 1.25rem);
 }
 
 .ig-alert-title {
@@ -2180,12 +2181,12 @@ ESTADOS:
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--ig-avatar-md);
-  height: var(--ig-avatar-md);
+  width: var(--ig-avatar-size, 2.5rem);
+  height: var(--ig-avatar-size, 2.5rem);
   border-radius: var(--ig-rounded-full);
   background-color: var(--ig-neutral-600);
   color: var(--ig-neutral-100);
-  font-size: calc(var(--ig-avatar-md) * 0.4);
+  font-size: calc(var(--ig-avatar-size, 2.5rem) * 0.4);
   font-weight: var(--ig-fw-medium);
   overflow: hidden;
   flex-shrink: 0;
@@ -2206,11 +2207,11 @@ ESTADOS:
   border-radius: inherit;
 }
 
-.ig-avatar-xs { width: var(--ig-avatar-xs); height: var(--ig-avatar-xs); font-size: calc(var(--ig-avatar-xs) * 0.4); }
-.ig-avatar-sm { width: var(--ig-avatar-sm); height: var(--ig-avatar-sm); font-size: calc(var(--ig-avatar-sm) * 0.4); }
-.ig-avatar-lg { width: var(--ig-avatar-lg); height: var(--ig-avatar-lg); font-size: calc(var(--ig-avatar-lg) * 0.4); }
-.ig-avatar-xl { width: var(--ig-avatar-xl); height: var(--ig-avatar-xl); font-size: calc(var(--ig-avatar-xl) * 0.4); }
-.ig-avatar-2xl { width: var(--ig-avatar-2xl); height: var(--ig-avatar-2xl); font-size: calc(var(--ig-avatar-2xl) * 0.4); }
+.ig-avatar-xs, .ig-skeleton-avatar-xs { --ig-avatar-size: 1.5rem; }
+.ig-avatar-sm, .ig-skeleton-avatar-sm { --ig-avatar-size: 2rem; }
+.ig-avatar-lg, .ig-skeleton-avatar-lg { --ig-avatar-size: 3rem; }
+.ig-avatar-xl, .ig-skeleton-avatar-xl { --ig-avatar-size: 4rem; }
+.ig-avatar-2xl, .ig-skeleton-avatar-2xl { --ig-avatar-size: 5rem; }
 
 .ig-avatar-square {
   border-radius: var(--ig-rounded-lg);
@@ -2286,8 +2287,8 @@ TAMAÑOS:
   vertical-align: middle;
   width: 1.5rem;
   height: 1.5rem;
-  border: var(--ig-spinner-w) solid var(--ig-spinner-track);
-  border-top-color: var(--ig-spinner-color);
+  border: 3px solid var(--ig-spinner-track);
+  border-top-color: var(--ig-secondary);
   border-radius: var(--ig-rounded-full);
   animation: var(--ig-anim-spin);
 }
@@ -2339,8 +2340,8 @@ MODIFICADORES:
 
 .ig-progress {
   width: 100%;
-  height: var(--ig-progress-h);
-  background-color: var(--ig-progress-track);
+  height: 0.5rem;
+  background-color: var(--ig-progress-track, var(--ig-neutral-700));
   border-radius: var(--ig-rounded-full);
   /* El relleno y la pista se distinguen entre sí, pero no los dos del fondo de la
      página: lo que mide la barra entera lo dice su contorno. */
@@ -2351,7 +2352,7 @@ MODIFICADORES:
 .ig-progress-bar {
   height: 100%;
   width: var(--ig-progress-percent, 0%);
-  background-color: var(--ig-progress-fill);
+  background-color: var(--ig-progress-fill, var(--ig-axis-nox));
   border-radius: var(--ig-rounded-full);
   transition: width var(--ig-duration-300) ease;
 }
@@ -2359,13 +2360,13 @@ MODIFICADORES:
 /* Con variante, el tono vivo de la paleta (`-nox`) en los dos temas: en una franja de 8 px,
    los oscuros del tema claro parecen todos iguales. Por eso la pista es oscura también en el
    claro: sobre una clara, estos colores se quedan en 1,1:1. Son la única pieza que lee la
-   paleta: para que siga a tu marca, cambia `--ig-vitreus-nox` y no solo `--ig-brand`. */
-:where(.ig-progress-brand) .ig-progress-bar { background-color: var(--ig-vitreus-nox); }
-:where(.ig-progress-secondary) .ig-progress-bar { background-color: var(--ig-axis-nox); }
-:where(.ig-progress-success) .ig-progress-bar { background-color: var(--ig-laurus-nox); }
-:where(.ig-progress-warning) .ig-progress-bar { background-color: var(--ig-rutilus-nox); }
-:where(.ig-progress-danger) .ig-progress-bar { background-color: var(--ig-malum-nox); }
-:where(.ig-progress-info) .ig-progress-bar { background-color: var(--ig-kobalium-nox); }
+   paleta: si tu marca es solo `--ig-brand`, pon también `--ig-progress-fill`. */
+.ig-progress-brand { --ig-progress-fill: var(--ig-vitreus-nox); }
+.ig-progress-secondary { --ig-progress-fill: var(--ig-axis-nox); }
+.ig-progress-success { --ig-progress-fill: var(--ig-laurus-nox); }
+.ig-progress-warning { --ig-progress-fill: var(--ig-rutilus-nox); }
+.ig-progress-danger { --ig-progress-fill: var(--ig-malum-nox); }
+.ig-progress-info { --ig-progress-fill: var(--ig-kobalium-nox); }
 
 .ig-progress-sm { height: 0.25rem; }
 .ig-progress-lg { height: 0.75rem; }
@@ -2393,7 +2394,7 @@ MODIFICADORES:
     background-image: repeating-linear-gradient(
       135deg,
       transparent 0 0.5rem,
-      var(--ig-progress-track) 0.5rem 1rem
+      var(--ig-progress-track, var(--ig-neutral-700)) 0.5rem 1rem
     );
   }
 }
@@ -2461,16 +2462,11 @@ GRUPO:
 
 .ig-skeleton-avatar {
   flex-shrink: 0;
-  width: var(--ig-avatar-md);
-  height: var(--ig-avatar-md);
+  width: var(--ig-avatar-size, 2.5rem);
+  height: var(--ig-avatar-size, 2.5rem);
   border-radius: var(--ig-rounded-full);
 }
 
-.ig-skeleton-avatar-xs { width: var(--ig-avatar-xs); height: var(--ig-avatar-xs); }
-.ig-skeleton-avatar-sm { width: var(--ig-avatar-sm); height: var(--ig-avatar-sm); }
-.ig-skeleton-avatar-lg { width: var(--ig-avatar-lg); height: var(--ig-avatar-lg); }
-.ig-skeleton-avatar-xl { width: var(--ig-avatar-xl); height: var(--ig-avatar-xl); }
-.ig-skeleton-avatar-2xl { width: var(--ig-avatar-2xl); height: var(--ig-avatar-2xl); }
 
 .ig-skeleton-card {
   width: 100%;
@@ -2519,7 +2515,7 @@ ha quedado, que no siempre es donde se pidió.
 /* Tooltip flotante en portal. Position lo controla Floating UI vía
    style inline; aquí solo styling visual. */
 .ig-tooltip {
-  padding: var(--ig-tooltip-padding);
+  padding: var(--ig-space-1) var(--ig-space-2);
   background-color: var(--ig-tooltip-bg);
   color: var(--ig-tooltip-text);
   /* En el tema oscuro, la burbuja es casi del color de la página. */
@@ -2530,7 +2526,7 @@ ha quedado, que no siempre es donde se pidió.
   width: max-content;
   max-width: min(20rem, calc(100% - 1rem));
   overflow-wrap: anywhere;
-  border-radius: var(--ig-tooltip-radius);
+  border-radius: var(--ig-rounded-md);
   z-index: var(--ig-z-tooltip);
   /* Suavizado de aparición. Floating UI no inyecta animation; el
      tooltip aparece/desaparece junto al mount/unmount del portal. */
@@ -2610,10 +2606,10 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
   --ig-tabs-panel-gap: var(--ig-space-4);
   --ig-tabs-pill: 0;
   --ig-tabs-track: transparent;
-  --ig-tabs-fill: var(--ig-tab-bg-active);
+  --ig-tabs-fill: transparent;
   --ig-tabs-shadow: none;
-  --ig-tabs-active-text: var(--ig-tab-text-active);
-  --ig-tabs-active-line: var(--ig-tab-border-active);
+  --ig-tabs-active-text: var(--ig-secondary);
+  --ig-tabs-active-line: var(--ig-secondary);
   --ig-tabs-active-fill: var(--ig-tabs-fill);
   width: 100%;
 }
@@ -2691,7 +2687,7 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
 .ig-tabs-list {
   display: flex;
   flex-flow: var(--ig-tabs-flow);
-  gap: var(--ig-tabs-gap);
+  gap: var(--ig-space-1);
   padding: calc(var(--ig-tabs-pill) * var(--ig-space-1));
   background-color: var(--ig-tabs-track);
   border-block-end: var(--ig-tabs-line-below) solid var(--ig-border-subtle);
@@ -2706,8 +2702,8 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
   font-weight: var(--ig-fw-medium);
   line-height: normal;
   text-align: var(--ig-tabs-align);
-  color: var(--ig-tab-text);
-  background: var(--ig-tab-bg);
+  color: var(--ig-text-muted);
+  background: transparent;
   border: none;
   border-block-end: calc(2 * var(--ig-tabs-line-below)) solid transparent;
   border-inline-end: calc(2 * var(--ig-tabs-line-beside)) solid transparent;
@@ -2936,10 +2932,10 @@ LOS ITEMS:
   scroll-padding: var(--ig-space-1);
   overflow-wrap: anywhere;
   padding: var(--ig-space-1);
-  background-color: var(--ig-menu-bg);
-  border: 1px solid var(--ig-menu-border);
-  border-radius: var(--ig-menu-radius);
-  box-shadow: var(--ig-menu-shadow);
+  background-color: var(--ig-bg-elevated);
+  border: 1px solid var(--ig-border-subtle);
+  border-radius: var(--ig-rounded-lg);
+  box-shadow: var(--ig-shadow-lg);
 }
 
 .ig-menu-item {
@@ -2972,7 +2968,7 @@ LOS ITEMS:
 
 @media (hover: hover) {
   .ig-menu-item:where(:not([aria-disabled="true"]):hover) {
-    background-color: var(--ig-menu-item-hover);
+    background-color: var(--ig-bg-muted);
     color: var(--ig-text-heading);
   }
 }
@@ -3616,11 +3612,11 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
   flex: 1;
   min-width: var(--ig-space-2);
   height: 2px;
-  background-color: var(--ig-stepper-line);
+  background-color: var(--ig-stepper-line, var(--ig-border-default));
 }
 
 .ig-step-complete:where(:not(:last-child))::before {
-  background-color: var(--ig-stepper-line-complete);
+  background-color: var(--ig-success);
 }
 
 .ig-step-button {
@@ -3634,7 +3630,7 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
   background: none;
   border: none;
   /* Un círculo si solo está el número. */
-  border-radius: calc(var(--ig-stepper-dot-size) / 2);
+  border-radius: calc(var(--ig-stepper-dot-size, 2rem) / 2);
   cursor: pointer;
 }
 
@@ -3643,24 +3639,24 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: var(--ig-stepper-dot-size);
-  height: var(--ig-stepper-dot-size);
+  width: var(--ig-stepper-dot-size, 2rem);
+  height: var(--ig-stepper-dot-size, 2rem);
   font-weight: var(--ig-fw-semibold);
-  background-color: var(--ig-stepper-dot-bg);
+  background-color: var(--ig-stepper-dot, var(--ig-bg-muted));
   border-radius: var(--ig-rounded-full);
   /* El de un paso pendiente: su relleno casi no se distingue del fondo. */
-  box-shadow: inset 0 0 0 2px var(--ig-stepper-line);
+  box-shadow: inset 0 0 0 2px var(--ig-stepper-line, var(--ig-border-default));
   transition: var(--ig-transition-normal), visibility 0s;
 }
 
 :where(.ig-step-active) .ig-step-dot {
-  background-color: var(--ig-stepper-dot-bg-active);
+  background-color: var(--ig-secondary);
   color: var(--ig-text-on-secondary);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--ig-secondary) 20%, transparent);
 }
 
 :where(.ig-step-complete) .ig-step-dot {
-  background-color: var(--ig-stepper-dot-bg-complete);
+  background-color: var(--ig-success);
   color: var(--ig-text-on-success);
   box-shadow: none;
 }
@@ -3685,8 +3681,8 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
 
 :where(.ig-stepper:has(.ig-step-label)) .ig-step::before {
   position: absolute;
-  top: calc(var(--ig-stepper-dot-size) / 2 - 1px);
-  inset-inline: calc(50% + var(--ig-stepper-dot-size) / 2) calc(var(--ig-stepper-dot-size) / 2 - 50%);
+  top: calc(var(--ig-stepper-dot-size, 2rem) / 2 - 1px);
+  inset-inline: calc(50% + var(--ig-stepper-dot-size, 2rem) / 2) calc(var(--ig-stepper-dot-size, 2rem) / 2 - 50%);
 }
 
 
@@ -3715,12 +3711,12 @@ CÓMO FUNCIONA:
 .ig-rating {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: var(--ig-rating-gap);
+  gap: var(--ig-space-1);
 }
 
 .ig-rating-star {
   font-family: inherit;
-  font-size: var(--ig-rating-size);
+  font-size: var(--ig-rating-size, 1.5rem);
   font-weight: var(--ig-fw-semibold);
   background: none;
   border: none;
@@ -3742,7 +3738,7 @@ CÓMO FUNCIONA:
 
 /* Llena: con el color de `warning`. */
 .ig-rating-star-filled {
-  color: var(--ig-rating-filled);
+  color: var(--ig-warning);
 }
 
 .ig-rating-star-filled::before {
@@ -3751,7 +3747,7 @@ CÓMO FUNCIONA:
 
 /* Con error, las que faltan. */
 :where(.ig-rating[aria-invalid="true"]) .ig-rating-star:where(:not(.ig-rating-star-filled)) {
-  color: var(--ig-input-border-invalid);
+  color: var(--ig-input-border-invalid, var(--ig-danger));
 }
 
 /* Solo lectura */
@@ -3760,9 +3756,9 @@ CÓMO FUNCIONA:
 }
 
 /* Tamaños */
-:where(.ig-rating-sm) .ig-rating-star { font-size: 1rem; }
-:where(.ig-rating-lg) .ig-rating-star { font-size: 2rem; }
-:where(.ig-rating-xl) .ig-rating-star { font-size: 2.5rem; }
+.ig-rating-sm { --ig-rating-size: 1rem; }
+.ig-rating-lg { --ig-rating-size: 2rem; }
+.ig-rating-xl { --ig-rating-size: 2.5rem; }
 
 
 /*
@@ -3809,7 +3805,7 @@ CUÁNDO USAR:
   appearance: none;
   width: 100%;
   /* La barra es fina, pero se pulsa en todo este alto. */
-  height: max(1.5rem, var(--ig-slider-thumb-size));
+  height: max(1.5rem, var(--ig-slider-thumb-size, 18px));
   /* Los de un campo de texto, que `reset.css` da a todo `<input>`: engordarían la caja y
      le pondrían un anillo además del suyo al tirador. */
   margin: 0;
@@ -3823,26 +3819,26 @@ CUÁNDO USAR:
 }
 
 .ig-slider::-webkit-slider-runnable-track {
-  height: var(--ig-slider-track-h);
-  background: var(--ig-slider-track);
+  height: var(--ig-slider-track-h, 6px);
+  background: var(--ig-slider-track, var(--ig-neutral-500));
   border-radius: var(--ig-rounded-full);
 }
 
 .ig-slider::-moz-range-track {
   box-sizing: border-box;
-  height: var(--ig-slider-track-h);
-  background: var(--ig-slider-track);
+  height: var(--ig-slider-track-h, 6px);
+  background: var(--ig-slider-track, var(--ig-neutral-500));
   border-radius: var(--ig-rounded-full);
 }
 
 .ig-slider::-webkit-slider-thumb {
   appearance: none;
   box-sizing: border-box;
-  width: var(--ig-slider-thumb-size);
-  height: var(--ig-slider-thumb-size);
+  width: var(--ig-slider-thumb-size, 18px);
+  height: var(--ig-slider-thumb-size, 18px);
   /* Empieza donde la barra: sube hasta quedar centrado en ella. */
-  margin-top: calc((var(--ig-slider-track-h) - var(--ig-slider-thumb-size)) / 2);
-  background: var(--ig-slider-thumb-bg);
+  margin-top: calc((var(--ig-slider-track-h, 6px) - var(--ig-slider-thumb-size, 18px)) / 2);
+  background: var(--ig-slider-thumb, var(--ig-secondary));
   border: 2px solid var(--ig-bg-base);
   border-radius: var(--ig-rounded-full);
   box-shadow: var(--ig-shadow-md);
@@ -3852,9 +3848,9 @@ CUÁNDO USAR:
 /* Firefox lo centra él. */
 .ig-slider::-moz-range-thumb {
   box-sizing: border-box;
-  width: var(--ig-slider-thumb-size);
-  height: var(--ig-slider-thumb-size);
-  background: var(--ig-slider-thumb-bg);
+  width: var(--ig-slider-thumb-size, 18px);
+  height: var(--ig-slider-thumb-size, 18px);
+  background: var(--ig-slider-thumb, var(--ig-secondary));
   border: 2px solid var(--ig-bg-base);
   border-radius: var(--ig-rounded-full);
   box-shadow: var(--ig-shadow-md);
@@ -3890,7 +3886,7 @@ CUÁNDO USAR:
 /* Sin atenuar, que es lo que hace un iPhone por su cuenta: la barra está justo en 3:1. Lo
    que cambia es el tirador. */
 .ig-slider:where(:disabled) {
-  --ig-slider-thumb-bg: var(--ig-text-disabled);
+  --ig-slider-thumb: var(--ig-text-disabled);
   opacity: 1;
   cursor: not-allowed;
 }
@@ -3977,15 +3973,17 @@ CUÁNDO USAR:
   display: inline-flex;
   align-items: center;
   gap: var(--ig-space-1);
-  padding: var(--ig-chip-padding);
+  padding: var(--ig-space-1) var(--ig-space-3);
   font-family: inherit;
   font-size: var(--ig-text-sm);
   font-weight: var(--ig-fw-medium);
   line-height: 1.5;
-  color: var(--ig-chip-text);
-  background-color: var(--ig-chip-bg);
-  border: 1px solid var(--ig-chip-border);
-  border-radius: var(--ig-chip-radius);
+  color: var(--ig-text-body);
+  background-color: var(--ig-bg-elevated);
+  border: 1px solid var(--ig-border-control);
+  /* Más de la mitad de su alto. Con uno mayor, las esquinas se comen el texto que ocupa
+     varias líneas. */
+  border-radius: min(var(--ig-rounded-full), 1.5rem);
   text-align: start;
   /* En una línea, como `nowrap`, también junto a un título largo o en una tabla. Solo
      se parte lo que no cabe en el ancho de su caja. */
@@ -4239,16 +4237,16 @@ CUÁNDO USAR:
   position: sticky;
   top: var(--ig-sidebar-top);
   flex-shrink: 0;
-  width: var(--ig-sidebar-w);
+  width: var(--ig-sidebar-w, 280px);
   height: calc(100dvh - var(--ig-sidebar-top));
-  background-color: var(--ig-sidebar-bg);
-  border-inline-end: 1px solid var(--ig-sidebar-border);
+  background-color: var(--ig-bg-base);
+  border-inline-end: 1px solid var(--ig-border-subtle);
   transition: width var(--ig-duration-300) var(--ig-ease-out);
   overflow: hidden;
 }
 
 .ig-sidebar-collapsed {
-  width: var(--ig-sidebar-w-collapsed);
+  width: var(--ig-sidebar-w-collapsed, 64px);
 }
 
 .ig-sidebar-header {
@@ -4290,13 +4288,13 @@ CUÁNDO USAR:
 
 .ig-sidebar-item-active,
 .ig-sidebar-item:where([aria-current]:not([aria-current="false"])) {
-  background-color: color-mix(in srgb, var(--ig-sidebar-item-active) 15%, transparent);
-  color: var(--ig-sidebar-item-active);
+  background-color: color-mix(in srgb, var(--ig-secondary) 15%, transparent);
+  color: var(--ig-secondary);
 }
 
 @media (hover: hover) {
   .ig-sidebar-item:where(:hover) {
-    background-color: var(--ig-sidebar-item-hover);
+    background-color: var(--ig-bg-elevated);
   }
 }
 
@@ -4436,8 +4434,8 @@ CUÁNDO USAR:
   gap: var(--ig-space-2);
   min-height: var(--ig-navbar-h);
   padding: 0 var(--ig-space-6);
-  background-color: var(--ig-navbar-bg);
-  border-bottom: 1px solid var(--ig-navbar-border);
+  background-color: var(--ig-navbar-bg, var(--ig-bg-base));
+  border-bottom: 1px solid var(--ig-navbar-border, var(--ig-border-subtle));
 }
 
 .ig-navbar-sticky {
@@ -4565,8 +4563,8 @@ CUÁNDO USAR:
     max-height: calc(100dvh - 100%);
     padding: var(--ig-space-3);
     overflow-y: auto;
-    background-color: var(--ig-navbar-bg);
-    border-bottom: 1px solid var(--ig-navbar-border);
+    background-color: var(--ig-navbar-bg, var(--ig-bg-base));
+    border-bottom: 1px solid var(--ig-navbar-border, var(--ig-border-subtle));
   }
 
   /* El sitio que sobra queda tras el logo, no a los lados del botón. */
@@ -4622,11 +4620,11 @@ CUÁNDO USAR:
 .ig-timeline::before {
   content: '';
   position: absolute;
-  inset-inline-start: calc((var(--ig-timeline-dot-size) - var(--ig-timeline-line-w)) / 2);
+  inset-inline-start: calc((var(--ig-timeline-dot-size, 12px) - var(--ig-timeline-line-w, 2px)) / 2);
   top: 0;
   bottom: 0;
-  width: var(--ig-timeline-line-w);
-  background-color: var(--ig-timeline-line);
+  width: var(--ig-timeline-line-w, 2px);
+  background-color: var(--ig-border-default);
 }
 
 .ig-timeline-item {
@@ -4646,10 +4644,10 @@ CUÁNDO USAR:
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--ig-timeline-dot-size);
-  height: var(--ig-timeline-dot-size);
+  width: var(--ig-timeline-dot-size, 12px);
+  height: var(--ig-timeline-dot-size, 12px);
   border-radius: var(--ig-rounded-full);
-  background-color: var(--ig-timeline-dot-bg);
+  background-color: var(--ig-secondary);
   border: 2px solid var(--ig-bg-base);
   color: var(--ig-text-on-secondary);
   font-size: var(--ig-text-xs);
@@ -4660,16 +4658,16 @@ CUÁNDO USAR:
 /* Un número o un icono necesitan más sitio. La línea y los puntos vacíos de la
    misma lista se centran con el que lo lleva. */
 .ig-timeline-dot:where(:not(:empty)) {
-  width: max(var(--ig-timeline-dot-size), 1.5rem);
-  height: max(var(--ig-timeline-dot-size), 1.5rem);
+  width: max(var(--ig-timeline-dot-size, 12px), 1.5rem);
+  height: max(var(--ig-timeline-dot-size, 12px), 1.5rem);
 }
 
 .ig-timeline:where(:has(> .ig-timeline-item > .ig-timeline-dot:not(:empty)))::before {
-  inset-inline-start: calc((max(var(--ig-timeline-dot-size), 1.5rem) - var(--ig-timeline-line-w)) / 2);
+  inset-inline-start: calc((max(var(--ig-timeline-dot-size, 12px), 1.5rem) - var(--ig-timeline-line-w, 2px)) / 2);
 }
 
 :where(.ig-timeline:has(> .ig-timeline-item > .ig-timeline-dot:not(:empty)) > .ig-timeline-item) > .ig-timeline-dot:where(:empty) {
-  margin: calc((max(var(--ig-timeline-dot-size), 1.5rem) - var(--ig-timeline-dot-size)) / 2);
+  margin: calc((max(var(--ig-timeline-dot-size, 12px), 1.5rem) - var(--ig-timeline-dot-size, 12px)) / 2);
 }
 
 .ig-timeline-dot-brand { background-color: var(--ig-brand); color: var(--ig-text-on-brand); }
@@ -5190,7 +5188,7 @@ de los componentes.
 
   /* El tirador empieza dentro del borde de la barra: sube lo que mide. */
   .ig-slider::-webkit-slider-thumb {
-    margin-top: calc((var(--ig-slider-track-h) - var(--ig-slider-thumb-size)) / 2 - 1px);
+    margin-top: calc((var(--ig-slider-track-h, 6px) - var(--ig-slider-thumb-size, 18px)) / 2 - 1px);
   }
 
   .ig-slider:disabled::-webkit-slider-runnable-track {

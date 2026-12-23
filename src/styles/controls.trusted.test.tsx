@@ -91,7 +91,7 @@ it.each(CASOS)("tema %s, fondo %s: se ven los bordes, las pistas y las líneas",
   expect(mide(otros, "border-top-color", undefined, 5)).toBe(6);
   expect(mide(".ig-pagination-item:enabled", "border-top-color", undefined, 5)).toBeGreaterThan(2);
   expect(mide(".ig-switch-track", "background-color")).toBe(1);
-  expect(mide(".ig-slider", "--ig-slider-track")).toBe(1);
+  expect(mide(".ig-slider", "--ig-neutral-500")).toBe(1);
   expect(mide(".ig-step:not(:last-child)", "background-color", "::before")).toBe(2);
   expect(mide(".ig-timeline", "background-color", "::before")).toBe(1);
   expect(mide(".ig-step:not(.ig-step-active) .ig-step-dot", "box-shadow")).toBe(2);
@@ -130,7 +130,7 @@ it.each(CASOS)("tema %s, fondo %s: con `aria-invalid` se ve el error", (tema, de
   render(
     <div
       data-testid="error"
-      style={{ backgroundColor: `var(--ig-bg-${detras})`, color: "var(--ig-input-border-invalid)" }}
+      style={{ backgroundColor: `var(--ig-bg-${detras})`, color: "var(--ig-danger)" }}
     >
       <style>{"* { transition: none !important }"}</style>
       <Input aria-label="Nombre" aria-invalid />
@@ -223,7 +223,7 @@ it.each(CASOS)("tema %s, fondo %s: lo deshabilitado se lee y se ve", (tema, detr
   expect(mide(".ig-checkbox:has(:disabled), .ig-radio:has(:disabled), .ig-switch:has(:disabled)", "color")).toBe(27);
   expect(mide(":not(:checked) + .ig-switch-track", "box-shadow")).toBe(1);
   expect(mide(":not(:checked) + .ig-switch-track", "background-color", "::after")).toBe(1);
-  expect(mide(".ig-slider", "--ig-slider-track")).toBe(1);
+  expect(mide(".ig-slider", "--ig-neutral-500")).toBe(1);
   expect(mide(".ig-accordion-trigger, .ig-tabs-trigger, .suelto", "color")).toBe(11);
 });
 
@@ -241,7 +241,7 @@ it("lo deshabilitado no parece que se pueda usar", () => {
   )));
   const aspecto = (el: Element) => {
     const estilo = getComputedStyle(el);
-    return ["background-color", "border-top-width", "color", "opacity", "--ig-slider-thumb-bg"]
+    return ["background-color", "border-top-width", "color", "opacity", "--ig-slider-thumb"]
       .map((propiedad) => estilo.getPropertyValue(propiedad));
   };
   for (const clase of ["checkbox", "checkbox-mark", "radio", "radio-mark", "switch", "switch-track", "slider", "input", "chip", "btn"]) {

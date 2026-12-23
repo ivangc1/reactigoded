@@ -1556,69 +1556,15 @@ que bajan de 3:1.
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-27. FORMULARIOS / INPUTS
+27. CAMPOS
 ═══════════════════════════════════════════════════════════════════════════════
 
-QUÉ ES: Variables específicas para campos de formulario.
-Colores de fondo, texto, bordes y estados de validación.
-
-FONDOS:
-- input-bg: fondo normal del input
-- input-bg-disabled: fondo cuando está deshabilitado
-
-TEXTOS:
-- input-text: color del texto que escribe el usuario
-- input-text-disabled: texto cuando está deshabilitado
-- input-placeholder: color del placeholder (texto de ayuda)
-
-BORDES:
-- input-border: borde normal
-- input-border-focus: borde cuando tiene foco
-- input-border-valid: borde cuando el valor es válido (verde)
-- input-border-invalid: borde cuando hay error (rojo)
-
-FOCUS RING:
-- input-ring: el anillo que aparece alrededor cuando tiene foco (el mismo de la
-  sección 28)
-
-LETRA:
 - input-min-text-size: lo menos que mide la letra de un campo. En un iPhone, 16 px: si
   mide menos, Safari acerca la página al tocarlo
 
-CÓMO USAR:
-input {
-  background: var(--ig-input-bg);
-  color: var(--ig-input-text);
-  border: 1px solid var(--ig-input-border);
-}
-input:focus {
-  border-color: var(--ig-input-border-focus);
-  box-shadow: var(--ig-input-ring);
-}
-
-CUÁNDO USAR: En todos los campos de formulario (input, textarea, select).
+Sus colores se ponen como los de cualquier componente (sección 31): `--ig-input-bg`,
+`--ig-input-border`…
 */
-
-:root,
-[data-theme] {
-  /* Fondos - modo oscuro */
-  --ig-input-bg: var(--ig-bg-surface);
-  --ig-input-bg-disabled: var(--ig-bg-muted);
-
-  /* Textos */
-  --ig-input-text: var(--ig-text-body);
-  --ig-input-text-disabled: var(--ig-text-disabled);
-  --ig-input-placeholder: var(--ig-text-muted);
-
-  /* Bordes */
-  --ig-input-border: var(--ig-border-control);
-  --ig-input-border-focus: var(--ig-secondary);
-  --ig-input-border-valid: var(--ig-success);
-  --ig-input-border-invalid: var(--ig-danger);
-
-  /* Focus ring */
-  --ig-input-ring: var(--ig-focus-ring);
-}
 
 :root {
   --ig-input-min-text-size: 0px;
@@ -1752,165 +1698,27 @@ Los enlaces sin clase los pinta `igoded-reset.css`, que es opcional.
 31. VARIABLES DE COMPONENTES
 ═══════════════════════════════════════════════════════════════════════════════
 
-QUÉ ES: lo que cambia un componente sin tocar los demás: su relleno, sus esquinas, su tamaño,
-sus colores. Debajo, uno por uno.
+Casi ninguna se declara: cada componente lee las suyas con lo que valen si nadie las pone,
+`var(--ig-card-padding, var(--ig-space-4))`. Así hacen efecto en `:root`, en un trozo de la página
+y en un solo componente, y siguen al tema de donde estén. Están todas en
+`docs/DesignTokens.mdx`, «Un solo componente».
 
-CÓMO USAR: en tu CSS. Los colores, en `:root, [data-theme]`, para que valgan en los dos temas:
-
-  :root {
-    --ig-card-padding: 2rem;
-  }
+Aquí van las que cambian con el tema, y dos medidas que usa también tu página.
 */
 
 :root {
-  /* === ALERT === */
-  --ig-alert-padding: var(--ig-space-4);
-  --ig-alert-gap: var(--ig-space-3);
-  --ig-alert-radius: var(--ig-rounded-lg);
-  --ig-alert-icon-size: 1.25rem;
-
-  /* DIALOG no tiene tokens propios: usa `--ig-bg-surface` y `--ig-rounded-lg`.
-     `--ig-z-modal` y `--ig-z-modal-backdrop` son para lo que hagas tú. */
-
-  /* === TOOLTIP === */
-  --ig-tooltip-radius: var(--ig-rounded-md);
-  --ig-tooltip-padding: var(--ig-space-1) var(--ig-space-2);
-
-  /* === TABS === */
-  --ig-tab-bg: transparent;
-  --ig-tab-bg-active: transparent;
-  --ig-tabs-gap: var(--ig-space-1);
-
-  /* === CARD === */
-  --ig-card-radius: var(--ig-rounded-lg);
-  --ig-card-padding: var(--ig-space-4);
-
-  /* === AVATAR (tamaños) === */
-  --ig-avatar-xs: 1.5rem;
-  --ig-avatar-sm: 2rem;
-  --ig-avatar-md: 2.5rem;
-  --ig-avatar-lg: 3rem;
-  --ig-avatar-xl: 4rem;
-  --ig-avatar-2xl: 5rem;
-
-  /* === SPINNER === */
-  --ig-spinner-w: 3px;
-
-  /* === PROGRESS === */
-  /* Un relleno vivo sobre una pista oscura en los dos temas: así se ve hasta dónde llega. */
-  --ig-progress-fill: var(--ig-axis-nox);
-  --ig-progress-h: 0.5rem;
-
-  /* === SWITCH === */
-  --ig-switch-w: 2.75rem;
-  --ig-switch-h: 1.5rem;
-  --ig-switch-thumb: 1.25rem;
-
-  /* === STEPPER === */
-  --ig-stepper-dot-size: 2rem;
-
-  /* === RATING === */
-  --ig-rating-size: 1.5rem;
-  --ig-rating-gap: var(--ig-space-1);
-
-  /* === SLIDER === */
-  --ig-slider-track-h: 6px;
-  --ig-slider-thumb-size: 18px;
-
-  /* === CHIP === */
-  /* Más de la mitad de su alto. Con uno mayor, las esquinas se comen el texto que
-     ocupa varias líneas. */
-  --ig-chip-radius: min(var(--ig-rounded-full), 1.5rem);
-  --ig-chip-padding: var(--ig-space-1) var(--ig-space-3);
-
-  /* === SIDEBAR === */
-  --ig-sidebar-w: 280px;
-  --ig-sidebar-w-collapsed: 64px;
+  --ig-navbar-h: 64px;
   /* Lo que tapa una barra pegada arriba: con una Navbar, `var(--ig-navbar-h)`. */
   --ig-sidebar-top: 0px;
-
-  /* === NAVBAR === */
-  --ig-navbar-h: 64px;
-
-  /* === MENU === */
-  --ig-menu-radius: var(--ig-rounded-lg);
-
-  /* === TIMELINE === */
-  --ig-timeline-line-w: 2px;
-  --ig-timeline-dot-size: 12px;
 }
 
-/* Lo que cambia con el tema. */
 :root,
 [data-theme] {
-  /* === TOOLTIP === */
   --ig-tooltip-bg: var(--ig-neutral-900);
   --ig-tooltip-text: var(--ig-neutral-100);
-
-  /* === TABS === */
-  --ig-tab-text: var(--ig-text-muted);
-  --ig-tab-text-active: var(--ig-secondary);
-  --ig-tab-border-active: var(--ig-secondary);
-
-  /* === CARD === */
-  --ig-card-bg: var(--ig-bg-surface);
-  --ig-card-border: var(--ig-border-default);
-
-  /* === SPINNER === */
-  --ig-spinner-color: var(--ig-secondary);
   --ig-spinner-track: var(--ig-neutral-700);
-
-  /* === PROGRESS === */
-  --ig-progress-track: var(--ig-neutral-700);
-
-  /* === SKELETON === */
   --ig-skeleton-base: var(--ig-neutral-800);
   --ig-skeleton-shine: var(--ig-neutral-700);
-
-  /* === SWITCH === */
-  /* No lleva borde: su pista es lo que lo deja ver. Como la del slider. */
-  --ig-switch-bg: var(--ig-neutral-500);
-  --ig-switch-bg-on: var(--ig-secondary);
-
-  /* === STEPPER === */
-  --ig-stepper-line: var(--ig-border-default);
-  --ig-stepper-line-complete: var(--ig-success);
-  --ig-stepper-dot-bg: var(--ig-bg-muted);
-  --ig-stepper-dot-bg-active: var(--ig-secondary);
-  --ig-stepper-dot-bg-complete: var(--ig-success);
-
-  /* === RATING === */
-  /* La estrella vacía no tiene token: usa `--ig-text-muted`. */
-  --ig-rating-filled: var(--ig-warning);
-
-  /* === SLIDER === */
-  --ig-slider-track: var(--ig-neutral-500);
-  --ig-slider-thumb-bg: var(--ig-secondary);
-
-  /* === CHIP === */
-  --ig-chip-bg: var(--ig-bg-elevated);
-  --ig-chip-text: var(--ig-text-body);
-  --ig-chip-border: var(--ig-border-control);
-
-  /* === SIDEBAR === */
-  --ig-sidebar-bg: var(--ig-bg-base);
-  --ig-sidebar-border: var(--ig-border-subtle);
-  --ig-sidebar-item-hover: var(--ig-bg-elevated);
-  --ig-sidebar-item-active: var(--ig-secondary);
-
-  /* === NAVBAR === */
-  --ig-navbar-bg: var(--ig-bg-base);
-  --ig-navbar-border: var(--ig-border-subtle);
-
-  /* === MENU === */
-  --ig-menu-bg: var(--ig-bg-elevated);
-  --ig-menu-border: var(--ig-border-subtle);
-  --ig-menu-shadow: var(--ig-shadow-lg);
-  --ig-menu-item-hover: var(--ig-bg-muted);
-
-  /* === TIMELINE === */
-  --ig-timeline-line: var(--ig-border-default);
-  --ig-timeline-dot-bg: var(--ig-secondary);
 }
 
 @media (prefers-color-scheme: light), print {
@@ -1927,10 +1735,8 @@ CÓMO USAR: en tu CSS. Los colores, en `:root, [data-theme]`, para que valgan en
   --ig-tooltip-bg: var(--ig-neutral-800);
   --ig-tooltip-text: var(--ig-neutral-50);
   --ig-spinner-track: var(--ig-neutral-300);
-  --ig-progress-track: var(--ig-neutral-700);
   --ig-skeleton-base: var(--ig-neutral-200);
   --ig-skeleton-shine: var(--ig-neutral-100);
-  --ig-switch-bg: var(--ig-neutral-500);
 }
 
 @media not print {
@@ -1938,10 +1744,8 @@ CÓMO USAR: en tu CSS. Los colores, en `:root, [data-theme]`, para que valgan en
     --ig-tooltip-bg: var(--ig-neutral-900);
     --ig-tooltip-text: var(--ig-neutral-100);
     --ig-spinner-track: var(--ig-neutral-700);
-    --ig-progress-track: var(--ig-neutral-700);
     --ig-skeleton-base: var(--ig-neutral-800);
     --ig-skeleton-shine: var(--ig-neutral-700);
-    --ig-switch-bg: var(--ig-neutral-500);
   }
 }
 

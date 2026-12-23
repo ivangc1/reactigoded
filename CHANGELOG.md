@@ -103,6 +103,32 @@ las secciones que siguen.
 | `ig-filter-vitreus`, `--ig-glow-vitreus`… | `ig-filter-brand`, `--ig-glow-brand`… |
 | `--ig-vitreus-alpha-20`… | `color-mix(in srgb, var(--ig-brand) 20%, transparent)`… |
 
+Las variables de los componentes que siguen están en la documentación, en «Un solo componente». Lo
+demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip { … }`):
+
+| Variable de un componente | Ahora |
+| --- | --- |
+| `--ig-alert-gap`, `--ig-alert-padding`, `--ig-alert-radius` | tu clase |
+| `--ig-avatar-md` | `--ig-avatar-size` |
+| `--ig-avatar-{xs\|sm\|lg\|xl\|2xl}` | `--ig-avatar-size` en `.ig-avatar-{talla}` |
+| `--ig-card-radius` | tu clase |
+| `--ig-chip-{bg\|border\|padding\|radius\|text}` | tu clase |
+| `--ig-input-*`, leídas en tu CSS | el papel: `--ig-bg-surface`, `--ig-border-control`… Se siguen poniendo igual |
+| `--ig-menu-{bg\|border\|radius\|shadow}`, `--ig-menu-item-hover` | tu clase, en `MenuContent` o en `MenuItem` |
+| `--ig-progress-h` | tu clase, como `ig-h-1`, o `size` |
+| `--ig-rating-filled`, `--ig-rating-gap` | `--ig-warning` en el componente, tu clase |
+| `--ig-sidebar-{bg\|border}` | tu clase |
+| `--ig-sidebar-item-active`, `--ig-sidebar-item-hover` | `--ig-secondary` en el componente, tu clase en `SidebarItem` |
+| `--ig-slider-thumb-bg` | `--ig-slider-thumb` |
+| `--ig-spinner-color`, `--ig-spinner-w` | `variant`, tu clase |
+| `--ig-stepper-dot-bg` | `--ig-stepper-dot` |
+| `--ig-stepper-{dot-bg-active\|dot-bg-complete\|line-complete}` | `--ig-secondary` y `--ig-success` en el componente |
+| `--ig-switch-bg`, `--ig-switch-bg-on` | `--ig-switch-track`, `variant` |
+| `--ig-switch-thumb` | nada: sale de `--ig-switch-h` |
+| `--ig-tab-*`, `--ig-tabs-gap` | tu clase; el color de la elegida, con `--ig-secondary` en el componente |
+| `--ig-timeline-dot-bg`, `--ig-timeline-line` | `--ig-secondary` y `--ig-border-default` en el componente |
+| `--ig-tooltip-padding`, `--ig-tooltip-radius` | `.ig-tooltip { … }` en tu CSS |
+
 ### Añadido
 
 - **`closeLabel` en `ToastProvider`**: el nombre accesible del botón de cerrar de todos sus toasts,
@@ -478,6 +504,14 @@ las secciones que siguen.
   `ig-transform-flat`. Las parejas están en la tabla del principio. Las de dos lados (`ig-px-4`,
   `ig-my-2`, `ig-inset-x-0`, `ig-border-y`…) se escriben con la propiedad lógica: en horizontal no
   cambia nada, y en una escritura vertical siguen al texto.
+- **Las variables de un componente hacen efecto en toda la página, en un trozo o en uno solo**, con
+  `style`, y le ganan a la talla y a la variante: `<Avatar size="lg" style={{ "--ig-avatar-size":
+  "6rem" }} />`. Antes, muchas solo funcionaban en `:root`. Quedan 41, las que hacen falta para
+  llegar a donde no llega una clase, y son nombres estables.
+- **Un papel cambiado en un componente llega a todas sus partes.** Con `--ig-secondary` en un
+  `Stepper`, un `Timeline`, un `Slider` o unas pestañas cambiaba el texto y no el relleno. Lo mismo
+  con las esquinas y el espaciado: `--ig-rounded-lg: 0` en un trozo de la página no llegaba a `Card`
+  ni a `Alert`.
 
 ### Corregido
 
@@ -949,7 +983,6 @@ las secciones que siguen.
 - **El `aria-label` que le dabas a `SidebarToggle` se perdía.**
 - **El `role` que le dabas a `SidebarDivider` se perdía**, y un `<hr class="ig-sidebar-divider">`
   sin `reset.css` salía con el borde del navegador.
-- **`--ig-sidebar-item-active` no hacía nada.** Ahora es el color del `SidebarItem` en el que estás.
 - **Una `Navbar` con `position="fixed"` podía quedar debajo de algo pegado con `--ig-z-sticky`.**
   Ahora va en la capa `--ig-z-fixed`.
 - **`<DialogContent aria-busy>` llega al diálogo.** Sin `loading`, se perdía.

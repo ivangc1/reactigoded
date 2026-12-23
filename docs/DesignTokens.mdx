@@ -97,8 +97,55 @@ opción `colors` y tendrás las suyas: `ig-bg-acme`, `ig-border-acme`, `ig-text-
 }
 ```
 
-Los pasos del espaciado están en [Espaciado](?path=/docs/fundamentos-espaciado--docs). Para un solo componente, usa su
-clase: `.mi-vista .ig-btn { border-radius: 999px; }`.
+Los pasos del espaciado están en [Espaciado](?path=/docs/fundamentos-espaciado--docs).
+
+### Un solo componente
+
+Tu clase en `className` le gana siempre a la suya. Para otro color, cambia el papel en él, y llega también a las partes de
+dentro:
+
+```css
+.mis-pasos {
+  --ig-secondary: #fde047;
+  --ig-text-on-secondary: black;
+}
+```
+
+Para lo que no alcanza una clase hay una variable. Vale en `:root`, en un trozo de la página y en un solo componente, con
+`style`:
+
+| Variable | Si no la pones | Qué cambia |
+|---|---|---|
+| `--ig-alert-icon-size` | `1.25rem` | El icono de `Alert` |
+| `--ig-avatar-size` | `2.5rem` | `Avatar`, con sus iniciales, y `Skeleton` con su forma |
+| `--ig-card-bg` | `--ig-bg-surface` | El fondo de `Card`, y el de sus variantes suaves, que se tiñe sobre él |
+| `--ig-card-border` | `--ig-border-default` | El borde de `Card` sin variante |
+| `--ig-card-padding` | `--ig-space-4` | La cabecera, el cuerpo y el pie de `Card` a la vez |
+| `--ig-input-bg`, `--ig-input-text` | `--ig-bg-surface`, `--ig-text-body` | `Input`, `Textarea` y `NativeSelect`; el fondo, también el de `Checkbox` y `Radio` sin marcar |
+| `--ig-input-bg-disabled`, `--ig-input-text-disabled` | `--ig-bg-muted`, `--ig-text-disabled` | Un campo deshabilitado |
+| `--ig-input-placeholder` | `--ig-text-muted` | El texto de ejemplo de un campo vacío |
+| `--ig-input-border`, `--ig-input-border-focus` | `--ig-border-control`, `--ig-secondary` | El borde de un campo, y con el foco |
+| `--ig-input-border-valid`, `--ig-input-border-invalid` | `--ig-success`, `--ig-danger` | El borde de un campo que está bien o mal |
+| `--ig-input-ring` | `--ig-focus-ring` | El anillo de un campo con el foco |
+| `--ig-navbar-bg`, `--ig-navbar-border` | `--ig-bg-base`, `--ig-border-subtle` | `Navbar`, y sus enlaces desplegados |
+| `--ig-navbar-h` | `64px` | El alto de `Navbar` |
+| `--ig-progress-track`, `--ig-progress-fill` | `--ig-neutral-700`, `--ig-axis-nox` | `Progress`: el fondo y la barra |
+| `--ig-rating-size` | `1.5rem` | Las estrellas de `Rating` |
+| `--ig-sidebar-top` | `0px` | Dónde empieza la `Sidebar`: debajo de una `Navbar`, `var(--ig-navbar-h)` |
+| `--ig-sidebar-w`, `--ig-sidebar-w-collapsed` | `280px`, `64px` | El ancho de `Sidebar`, abierta y plegada |
+| `--ig-skeleton-base`, `--ig-skeleton-shine` | Según el tema | `Skeleton` y su brillo |
+| `--ig-slider-track`, `--ig-slider-track-h` | `--ig-neutral-500`, `6px` | La barra de `Slider` |
+| `--ig-slider-thumb`, `--ig-slider-thumb-size` | `--ig-secondary`, `18px` | Su tirador |
+| `--ig-spinner-track` | Según el tema | El aro de `Spinner` |
+| `--ig-stepper-line` | `--ig-border-default` | La línea de `Stepper`, y el borde de los pasos por hacer |
+| `--ig-stepper-dot`, `--ig-stepper-dot-size` | `--ig-bg-muted`, `2rem` | Los círculos de `Stepper` |
+| `--ig-switch-track` | `--ig-neutral-500` | `Switch` apagado |
+| `--ig-switch-h` | `1.5rem` | El alto de `Switch`, con su tirador |
+| `--ig-switch-w` | En proporción al alto | Su ancho |
+| `--ig-timeline-dot-size`, `--ig-timeline-line-w` | `12px`, `2px` | Los puntos y la línea de `Timeline` |
+| `--ig-tooltip-bg`, `--ig-tooltip-text` | Según el tema | `Tooltip`. Ponlas en `:root`: va fuera del botón que lo abre |
+
+Las que dicen «según el tema», en `:root, [data-theme]` si van para toda la app.
 
 ## Fondos y textos
 
@@ -168,7 +215,7 @@ Desde la 1.0, renombrar uno de estos pide una versión mayor. Están en
 - lo que se cambia para adaptar el DS: `--ig-font-{base|heading|mono}`, `--ig-rounded*`,
   `--ig-space-unit` y `--ig-focus-ring-width` (el grosor del anillo de foco: 2 px, y 3 con
   `prefers-contrast: more`);
-- `--ig-navbar-h`, el alto de la `Navbar`, y `--ig-sidebar-top`, dónde empieza la `Sidebar`;
+- las de [Un solo componente](#un-solo-componente);
 - `--ig-progress-percent` y `--ig-menu-max-height`, que escriben `Progress` y `Menu` y lee el CSS.
 
 Los demás pueden cambiar de nombre en una versión menor, avisado en el CHANGELOG. Si construyes
@@ -181,7 +228,6 @@ sobre ellos, copia el valor a una variable tuya:
 | Tipografía | `--ig-text-*` (tamaños), `--ig-leading-*`, `--ig-tracking-*`, `--ig-fw-*` |
 | Movimiento | `--ig-anim-*`, `--ig-duration-*`, `--ig-transition-*`, `--ig-ease-*` |
 | Efectos | `--ig-shadow-*`, `--ig-glow-*`, `--ig-glass-*`, `--ig-gradient-*`, `--ig-neuo-*`, `--ig-filter-*`, `--ig-clip-*` |
-| Por componente | `--ig-card-*`, `--ig-input-*`, `--ig-alert-*`… |
 
 ## Letra
 

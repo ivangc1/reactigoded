@@ -65,8 +65,7 @@ it("la caja mide lo mismo con el número y sin él, y el tirador cabe", () => {
   const { container, rerender } = render(<Slider aria-label="Volumen" />);
   const caja = container.firstElementChild!;
   const { height } = caja.getBoundingClientRect();
-  const tirador = Number.parseFloat(getComputedStyle(caja).getPropertyValue("--ig-slider-thumb-size"));
-  expect(height).toBeGreaterThanOrEqual(tirador);
+  expect(height).toBeGreaterThanOrEqual(18);
   rerender(<Slider aria-label="Volumen" showValue />);
   expect(caja.getBoundingClientRect().height).toBe(height);
 });
@@ -83,10 +82,10 @@ it("se pulsa en 24 px de alto; la barra, fina, y el tirador van en el medio", as
     const buscado = apilar([delSistema(`var(${variable})`)]).join();
     return Array.from({ length: height }, (_, y) => y).filter((y) => color(x, y).join() === buscado);
   };
-  expect(filas(Math.round(width * 0.75), "--ig-slider-track")).toEqual([9, 10, 11, 12, 13, 14]);
+  expect(filas(Math.round(width * 0.75), "--ig-neutral-500")).toEqual([9, 10, 11, 12, 13, 14]);
   // Centrado: 18 px, con 2 de borde del color de la página. En las filas del extremo, el
   // navegador suaviza la curva.
-  expect(filas(9, "--ig-slider-thumb-bg")).toEqual([6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]);
+  expect(filas(9, "--ig-secondary")).toEqual([6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]);
 
   await userEvent.click(slider, { position: { x: width / 2, y: 1 } });
   expect(slider.value).toBe("50");

@@ -362,6 +362,20 @@ describe("igoded-tokens.css — solo variables, sin selectores globales", () => 
     expect(leidas.filter((nombre) => !existen.has(nombre))).toEqual([]);
   });
 
+  it("las que lee un componente sin que nadie las declare tienen siempre el mismo valor por defecto", () => {
+    const defectos = new Map<string, Set<string>>();
+    postcss.parse(baseCss + resetCss + componentsCss).walkDecls(({ value }) => {
+      for (const { index, 0: inicio, 1: nombre = "" } of value.matchAll(/var\((--ig-[\w-]+),\s*/g)) {
+        const desde = index + inicio.length;
+        let hasta = desde;
+        for (let abiertos = 1; abiertos > 0; hasta++) abiertos += { "(": 1, ")": -1 }[value[hasta]!] ?? 0;
+        defectos.set(nombre, (defectos.get(nombre) ?? new Set()).add(value.slice(desde, hasta - 1).replace(/\s+/g, " ")));
+      }
+    });
+    expect(defectos.size).toBeGreaterThan(30);
+    expect([...defectos].filter(([, valores]) => valores.size > 1)).toEqual([]);
+  });
+
   it("--ig-text-muted en light cumple ratio AA sobre bg-muted", () => {
     expect(tokensCss).toMatch(/--ig-text-muted:\s*#5e5667/);
     expect(tokensCss).not.toMatch(/--ig-text-muted:\s*#7a7288/);
@@ -395,7 +409,7 @@ describe("igoded-tokens.css — solo variables, sin selectores globales", () => 
         })),
     );
     const conTema = new Set(declaraciones.filter((d) => d.conTema).map((d) => d.token));
-    expect(conTema.size).toBeGreaterThan(100);
+    expect(conTema.size).toBeGreaterThan(90);
     const sueltos = declaraciones.filter(
       ({ token, valor }) =>
         !conTema.has(token) && [...valor.matchAll(/var\((--[\w-]+)/g)].some(([, usa = ""]) => conTema.has(usa)),
