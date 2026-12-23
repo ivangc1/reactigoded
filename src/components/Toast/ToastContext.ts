@@ -30,80 +30,44 @@ export interface ToastOptions {
   onDismiss?: (() => void) | undefined;
 }
 
-export interface ToastEntry extends ToastOptions {
-  id: string;
-}
-
-export interface ToastContextValue {
-  /** Crea un toast y devuelve su id. */
+export interface UseToastReturn {
+  /** Lanza un toast y devuelve su id. */
   toast: (options: ToastOptions) => string;
-  /** Cierra un toast por id. */
+  /** Cierra el toast de ese id. */
   dismiss: (id: string) => void;
-  /** Cierra todos los toasts. */
+  /** Los cierra todos. */
   dismissAll: () => void;
 }
 
+export const ToastContext = createContext<UseToastReturn | null>(null);
+
 /**
- * D11 (beta.24 gate review): alias canónico del return de
- * `useToast()`. Convención DS-wide `Use{Name}Return` (cf.
- * `UseThemeReturn`, `UseControllableStateReturn`). El interfaz
- * underlying `ToastContextValue` queda exportado para consumers que
- * necesitan tipar el shape del Provider en mocks o adapters, pero
- * el nombre que el consumer tipea al destructurar `useToast()` es
- * `UseToastReturn`.
+ * useToast — lanza toasts, y los cierra, desde cualquier componente que esté dentro
+ * de un `ToastProvider`. Fuera, da un error.
  *
  * @public
- */
-export type UseToastReturn = ToastContextValue;
-
-export const ToastContext = createContext<ToastContextValue | null>(null);
-
-/**
- * Hook para disparar toasts desde cualquier componente envuelto en un
- * `<ToastProvider>`. Lanza error si se llama fuera del Provider — no
- * intentes hacer try/catch del hook, monta el Provider en la raíz de tu
- * app (igual que `<QueryClientProvider>` o similares).
  *
  * @example
- * // En la raíz de tu app:
- * <ToastProvider position="top-right" defaultDuration={5000}>
- *   <App />
- * </ToastProvider>
- *
- * // En un componente hijo:
- * function SaveButton() {
- *   const { toast } = useToast();
+ * function Subir({ fichero }: { fichero: File }) {
+ *   const { toast, dismiss } = useToast();
  *   return (
  *     <Button
  *       onClick={async () => {
+ *         const id = toast({ title: "Subiendo…", duration: 0 });
  *         try {
- *           await save();
- *           toast({ variant: "success", title: "Guardado" });
- *         } catch (err) {
- *           toast({ variant: "danger", title: "Error", message: String(err) });
+ *           await subir(fichero);
+ *           toast({ variant: "success", title: "Subido" });
+ *         } catch (error) {
+ *           toast({ variant: "danger", title: "No se ha subido", message: String(error) });
+ *         } finally {
+ *           dismiss(id);
  *         }
  *       }}
  *     >
- *       Guardar
+ *       Subir
  *     </Button>
  *   );
  * }
- *
- * @example
- * // Dismiss programático (devuelve un id):
- * function NotificationOnFlight() {
- *   const { toast, dismiss } = useToast();
- *   useEffect(() => {
- *     const id = toast({ variant: "info", title: "Subiendo…", duration: 0 });
- *     uploadFile().finally(() => { dismiss(id); });
- *   }, [toast, dismiss]);
- *   return null;
- * }
- *
- * @returns `{ toast, dismiss, dismissAll }` — todas estables (memoizadas).
- * @throws Error si se llama fuera de `<ToastProvider>`.
- *
- * @public
  */
 export function useToast(): UseToastReturn {
   const ctx = useContext(ToastContext);

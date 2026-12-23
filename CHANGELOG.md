@@ -717,6 +717,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   `Divider`. En React, `variant="neutral"` no cambia.
 - **`Badge outline`.** Usa `appearance="outline"`: `<Badge variant="danger" appearance="outline">`.
   Las clases no cambian.
+- **Los tipos `ToastContextValue` y `ToastEntry`.** Lo que devuelve `useToast()` es
+  `UseToastReturn`, y lo que recibe `toast()`, `ToastOptions`.
 
 ### Interno
 

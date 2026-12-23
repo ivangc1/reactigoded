@@ -16,12 +16,7 @@ import { createPortal } from "react-dom";
 import { cn } from "@/utils/cn";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { Toast, type ToastInternalProps } from "./Toast";
-import {
-  ToastContext,
-  type ToastContextValue,
-  type ToastEntry,
-  type ToastOptions,
-} from "./ToastContext";
+import { ToastContext, type ToastOptions, type UseToastReturn } from "./ToastContext";
 
 export type ToastPosition =
   | "top-right"
@@ -71,6 +66,11 @@ export interface ToastProviderProps {
   /** El nombre de la × de sus toasts, que se oye y no se ve. `"Cerrar"` por defecto. */
   closeLabel?: string | undefined;
   children?: ReactNode | undefined;
+}
+
+/** Un toast de la cola. */
+interface ToastEntry extends ToastOptions {
+  id: string;
 }
 
 /** El foco, mientras está dentro de los toasts. */
@@ -257,7 +257,7 @@ export function ToastProvider({
     () => null,
   );
 
-  const value = useMemo<ToastContextValue>(
+  const value = useMemo<UseToastReturn>(
     () => ({ toast, dismiss, dismissAll }),
     [toast, dismiss, dismissAll],
   );

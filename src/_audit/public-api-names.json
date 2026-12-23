@@ -668,8 +668,6 @@
         "TimelineDotVariant",
         "TimelineItemProps",
         "TimelineProps",
-        "ToastContextValue",
-        "ToastEntry",
         "ToastOptions",
         "ToastPosition",
         "ToastProps",
