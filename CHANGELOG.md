@@ -352,6 +352,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   `ig-menu-item-active`, es `ig-menu-item-checked`.
 - **`<MenuItem danger>` es `<MenuItem variant="danger">`**. Por defecto, `"neutral"`. El tipo es
   `MenuItemVariant`.
+- **Los tipos de `Menu` ya no aceptan lo que no hacía nada**: `role` en `MenuContent`, `MenuGroup`,
+  `MenuSeparator` y `MenuItem`, y en este también `tabIndex` y `onSelect`. Para saber cuándo se
+  elige una opción, `onClick`.
 
 ### Corregido
 
@@ -789,6 +792,10 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Un `Menu` con más opciones de las que caben en la ventana se desplaza por dentro**, en vez de
   hacer crecer la página. Con menos alto, basta un `max-height` tuyo en `MenuContent`. En un móvil,
   las opciones largas saltan de línea.
+- **El `id` de `MenuTrigger`, el del botón que lleve dentro con `asChild` y el de `MenuContent` se
+  respetan.** Antes se cambiaban por uno propio.
+- **`MenuTrigger asChild` con un botón que llega de un Server Component**: el menú se llama siempre
+  como él.
 
 ### Eliminado
 

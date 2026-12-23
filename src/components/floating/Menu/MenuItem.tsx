@@ -47,8 +47,11 @@ interface CommonProps {
 type ItemMouseHandler = (e: MouseEvent<HTMLElement>) => void;
 type ItemKeyboardHandler = (e: KeyboardEvent<HTMLElement>) => void;
 
+/** Los pone el item, o en él no hacen nada (`onSelect` es de los campos de texto). */
+type Propias = "role" | "tabIndex" | "onSelect" | "onClick" | "onKeyDown";
+
 type ButtonItemProps = CommonProps &
-  Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onClick" | "onKeyDown"> & {
+  Omit<ButtonHTMLAttributes<HTMLButtonElement>, Propias> & {
     href?: undefined;
     onClick?: ItemMouseHandler | undefined;
     onKeyDown?: ItemKeyboardHandler | undefined;
@@ -56,7 +59,7 @@ type ButtonItemProps = CommonProps &
   };
 
 type AnchorItemProps = CommonProps &
-  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "onClick" | "onKeyDown"> & {
+  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, Propias> & {
     href: string;
     onClick?: ItemMouseHandler | undefined;
     onKeyDown?: ItemKeyboardHandler | undefined;

@@ -8,6 +8,7 @@ import {
 } from "@floating-ui/react";
 import {
   useContext,
+  useId,
   type HTMLAttributes,
   type KeyboardEvent,
   type Ref,
@@ -18,7 +19,8 @@ import { DialogElementContext } from "@/components/Dialog/DialogContext";
 import { placementData } from "../primitives/placement";
 import { useMenu } from "./MenuContext";
 
-export interface MenuContentProps extends HTMLAttributes<HTMLDivElement> {
+export interface MenuContentProps
+  extends Omit<HTMLAttributes<HTMLDivElement>, "role"> {
   ref?: Ref<HTMLDivElement> | undefined;
   /**
    * Dónde se monta el menú. Por defecto, el `Dialog` en el que esté y, si no hay,
@@ -67,13 +69,12 @@ export interface MenuContentProps extends HTMLAttributes<HTMLDivElement> {
  * para que descendants registrados en FloatingTree propaguen cascade
  * dismiss correctamente — el portal mueve DOM, no tree React.
  *
- * ARIA inyectada por `useRole({ role: "menu" })`:
- * - `role="menu"`
- * - `aria-labelledby={triggerId}` (vinculado al MenuTrigger)
+ * Es `role="menu"`, y se llama como el `MenuTrigger`.
  */
 export function MenuContent({
   className,
   children,
+  id,
   ref,
   container,
   style: consumerStyle,
@@ -81,8 +82,6 @@ export function MenuContent({
   ...rest
 }: MenuContentProps) {
   const {
-    menuId,
-    triggerId,
     open,
     setOpen,
     listRef,
@@ -93,6 +92,7 @@ export function MenuContent({
     nodeId,
   } = useMenu();
 
+  const fallbackId = useId();
   const refMerged = useMergeRefs([setFloating, ref ?? null]);
   const dialogElement = useContext(DialogElementContext);
   const root = container ?? dialogElement;
@@ -140,9 +140,8 @@ export function MenuContent({
       <div
         {...getFloatingProps({ ...rest, onKeyDown: handleKeyDown })}
         ref={refMerged}
-        id={menuId}
-        role="menu"
-        aria-labelledby={triggerId}
+        id={id ?? fallbackId}
+        aria-labelledby={context.elements.domReference?.id}
         {...placementData(context.placement)}
         data-state="open"
         style={mergedStyle}

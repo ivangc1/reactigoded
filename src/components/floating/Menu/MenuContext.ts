@@ -15,10 +15,6 @@ export interface MenuContextValue {
   open: boolean;
   /** Cambia visibilidad y dispara `onOpenChange`. */
   setOpen: (next: boolean) => void;
-  /** ID del trigger (para `aria-labelledby` del menu). */
-  triggerId: string;
-  /** ID del menu (para `aria-controls` del trigger). */
-  menuId: string;
   /** Si los items deben cerrar el menu al activarse. */
   closeOnSelect: boolean;
   /**
@@ -38,10 +34,6 @@ export interface MenuContextValue {
   listRef: RefObject<Array<HTMLElement | null>>;
   /** Labels (texto plano) de los items para `useTypeahead`. */
   labelsRef: RefObject<Array<string | null>>;
-  /** Index del item con focus virtual (roving). */
-  activeIndex: number | null;
-  /** Setter del index activo. */
-  setActiveIndex: (index: number | null) => void;
   /**
    * Ref callback para que `MenuTrigger` registre su elemento.
    *
@@ -85,10 +77,9 @@ export const MenuGroupContext = createContext<{
 } | null>(null);
 
 /**
- * Hook que expone el contexto de un `<Menu>` (open, setOpen, ids para
- * `aria-controls`/`aria-labelledby`, closeOnSelect, y los `getReferenceProps`/
- * `getFloatingProps`/`getItemProps` de Floating UI). Lo usan internamente
- * `MenuTrigger`, `MenuContent` y `MenuItem`.
+ * Hook que expone el contexto de un `<Menu>` (open, setOpen, closeOnSelect, y los
+ * `getReferenceProps`/`getFloatingProps`/`getItemProps` de Floating UI). Lo usan
+ * internamente `MenuTrigger`, `MenuContent` y `MenuItem`.
  *
  * También útil si construyes tu propio item custom o quieres cerrar el
  * menu desde código en respuesta a algún evento externo.

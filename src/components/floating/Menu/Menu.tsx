@@ -3,7 +3,6 @@
 import {
   useCallback,
   useContext,
-  useId,
   useMemo,
   useRef,
   useState,
@@ -117,10 +116,6 @@ export function Menu({
   ref,
   ...rest
 }: MenuProps) {
-  const reactId = useId();
-  const triggerId = `${reactId}-trigger`;
-  const menuId = `${reactId}-menu`;
-
   const { value: open, setValue } = useControllableState<boolean>({
     component: "Menu",
     prop: "open",
@@ -293,16 +288,12 @@ export function Menu({
     () => ({
       open,
       setOpen,
-      triggerId,
-      menuId,
       closeOnSelect,
       getReferenceProps,
       getFloatingProps,
       getItemProps,
       listRef,
       labelsRef,
-      activeIndex,
-      setActiveIndex,
       setReference,
       setFloating,
       context,
@@ -312,13 +303,10 @@ export function Menu({
     [
       open,
       setOpen,
-      triggerId,
-      menuId,
       closeOnSelect,
       getReferenceProps,
       getFloatingProps,
       getItemProps,
-      activeIndex,
       setReference,
       setFloating,
       context,

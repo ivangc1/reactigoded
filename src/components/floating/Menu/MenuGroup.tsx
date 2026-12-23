@@ -3,7 +3,8 @@
 import { useMemo, useState, type HTMLAttributes, type Ref } from "react";
 import { MenuGroupContext } from "./MenuContext";
 
-export interface MenuGroupProps extends HTMLAttributes<HTMLDivElement> {
+export interface MenuGroupProps
+  extends Omit<HTMLAttributes<HTMLDivElement>, "role"> {
   /**
    * Si pueden estar marcadas varias de sus opciones (los `MenuItem` con `checked`),
    * como las columnas que se ven en una tabla. Por defecto `false`: se elige una.

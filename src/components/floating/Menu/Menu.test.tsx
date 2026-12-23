@@ -571,9 +571,9 @@ describe("MenuGroup", () => {
     expect(grupo()).not.toHaveAttribute("aria-labelledby");
   });
 
-  it("reenvía ref, className y data-* al elemento, y es un grupo aunque le pasen otro rol", () => {
+  it("reenvía ref, className y data-* al elemento", () => {
     const ref = { current: null as HTMLDivElement | null };
-    render(<MenuGroup ref={ref} className="mio" data-testid="g" role="none" />);
+    render(<MenuGroup ref={ref} className="mio" data-testid="g" />);
     expect(screen.getByTestId("g")).toBe(ref.current);
     expect(grupo()).toBe(ref.current);
     expect(ref.current).toHaveClass("mio", { exact: true });
@@ -753,7 +753,15 @@ describe("Menu — codex post-D2 fixes", () => {
   });
 });
 
-describe("MenuTrigger — asChild Slot pattern (D14 Bloque D beta.27)", () => {
+/** Un hijo como llega a veces de un Server Component: hay que abrirlo para verlo. */
+const perezoso = (hijo: ReactNode) =>
+  ({
+    $$typeof: Symbol.for("react.lazy"),
+    _payload: { status: "pending" },
+    _init: () => hijo,
+  }) as unknown as ReactNode;
+
+describe("MenuTrigger", () => {
   it("default render aplica ig-menu-trigger + tipo button (backwards-compat)", () => {
     render(
       <Menu>
@@ -866,39 +874,34 @@ describe("MenuTrigger — asChild Slot pattern (D14 Bloque D beta.27)", () => {
     });
   });
 
-  it("asChild fuerza triggerId sobre child id propio (codex P2 round 1 sobre #113)", () => {
-    // MenuContent referencia triggerId via aria-labelledby. Si Slot's
-    // default child-wins rule dejara ganar al id del consumer (ej.
-    // <button id='my-custom-id'>), aria-labelledby quedaría apuntando
-    // a un id desconocido → menú sin accessible label.
-    //
-    // Fix: pre-clonar el child con `id: triggerId` ANTES del Slot, así
-    // child.props.id = triggerId siempre, sin importar lo que el
-    // consumer pusiera. Comportamiento consistente con path default
-    // (`<button id={triggerId}>` también overwriteaba en pre-D14).
+  it.each([
+    ["sin nada", <MenuTrigger key="t">Opciones</MenuTrigger>, null],
+    ["con `id`", <MenuTrigger key="t" id="boton">Opciones</MenuTrigger>, "boton"],
+    ["con `id` sin definir", <MenuTrigger key="t" id={undefined}>Opciones</MenuTrigger>, null],
+    [
+      "con un hijo que trae el suyo",
+      <MenuTrigger key="t" asChild><button id="boton">Opciones</button></MenuTrigger>,
+      "boton",
+    ],
+    [
+      "con un hijo que llega de un Server Component",
+      <MenuTrigger key="t" asChild>{perezoso(<button>Opciones</button>)}</MenuTrigger>,
+      null,
+    ],
+  ])("%s, el menú se llama como el botón", (_, trigger, id) => {
     render(
-      <Menu defaultOpen>
-        <MenuTrigger asChild>
-          <button data-testid="custom-trigger" id="my-custom-id">
-            Opciones
-          </button>
-        </MenuTrigger>
-        <MenuContent>
+      <Menu>
+        {trigger}
+        <MenuContent id="menu">
           <MenuItem>Uno</MenuItem>
         </MenuContent>
       </Menu>,
     );
-    const trigger = screen.getByTestId("custom-trigger");
-    // El id del consumer DEBE haber sido sobrescrito por triggerId
-    // (no es "my-custom-id").
-    expect(trigger.getAttribute("id")).not.toBe("my-custom-id");
-    // El triggerId del MenuContext debe estar presente y ser el id real
-    // del trigger — verificamos que aria-labelledby del menu apunta
-    // efectivamente a ESTE elemento.
-    const menu = screen.getByRole("menu");
-    const labelledBy = menu.getAttribute("aria-labelledby");
-    expect(labelledBy).toBe(trigger.getAttribute("id"));
-    expect(labelledBy).toBeTruthy();
+    const boton = screen.getByRole("button", { name: "Opciones" });
+    fireEvent.click(boton);
+    expect(screen.getByRole("menu", { name: "Opciones" })).toHaveAttribute("id", "menu");
+    expect(boton).toHaveAttribute("aria-controls", "menu");
+    if (id !== null) expect(boton).toHaveAttribute("id", id);
   });
 
   it("asChild forwardea type al child (default 'button' contra submit accidental)", () => {
