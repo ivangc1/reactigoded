@@ -12,7 +12,8 @@ import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { composeRefs } from "@/components/Slot";
 import { useTabs } from "./TabsContext";
 
-export interface TabsContentProps extends HTMLAttributes<HTMLDivElement> {
+export interface TabsContentProps
+  extends Omit<HTMLAttributes<HTMLDivElement>, "id" | "role" | "hidden" | "aria-labelledby"> {
   /** Identificador del tab al que pertenece este panel. */
   value: string;
   /** Si `true`, el panel se mantiene en el DOM aunque no sea el activo (oculto con `hidden`). */

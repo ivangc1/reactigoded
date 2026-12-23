@@ -4,7 +4,8 @@ import { type HTMLAttributes, type Ref } from "react";
 import { cn } from "@/utils/cn";
 import { useAccordionItem } from "./AccordionContext";
 
-export interface AccordionContentProps extends HTMLAttributes<HTMLDivElement> {
+export interface AccordionContentProps
+  extends Omit<HTMLAttributes<HTMLDivElement>, "id" | "aria-labelledby"> {
   /**
    * Si es `true`, el panel sigue en el DOM cuando está cerrado, oculto con
    * `hidden`: conserva lo que tuviera dentro (un campo a medio escribir).

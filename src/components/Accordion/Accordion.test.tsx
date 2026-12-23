@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, expectTypeOf, vi } from "vitest";
 import { createRef, useState, type MouseEvent } from "react";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -7,7 +7,9 @@ import {
   AccordionItem,
   AccordionTrigger,
   AccordionContent,
+  type AccordionContentProps,
   type AccordionProps,
+  type AccordionTriggerProps,
 } from "./index";
 import { useAccordion, useAccordionItem } from "./AccordionContext";
 
@@ -153,6 +155,11 @@ describe("Accordion", () => {
     await user.click(screen.getByRole("button", { name: "B" }));
     expect(onChange).toHaveBeenCalledWith("b");
     expect(screen.getByText("PB")).toBeInTheDocument();
+  });
+
+  it("no admite las props que pone siempre el componente", () => {
+    expectTypeOf<Extract<keyof AccordionTriggerProps, "id" | "type">>().toBeNever();
+    expectTypeOf<Extract<keyof AccordionContentProps, "id">>().toBeNever();
   });
 
   it("flecha abajo mueve el foco al siguiente botón", async () => {

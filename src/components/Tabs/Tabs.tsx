@@ -27,7 +27,8 @@ export type TabsAppearance = "underline" | "pills";
 
 export type TabsOrientation = "horizontal" | "vertical";
 
-export interface TabsProps extends HTMLAttributes<HTMLDivElement> {
+export interface TabsProps
+  extends Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange"> {
   /** El `value` de la pestaña elegida, si la llevas tú. */
   value?: string | undefined;
   /**

@@ -14,7 +14,11 @@ import { isShortcut } from "@/utils/isShortcut";
 import { composeRefs } from "@/components/Slot";
 import { useAccordion, useAccordionItem } from "./AccordionContext";
 
-export interface AccordionTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+export interface AccordionTriggerProps
+  extends Omit<
+    ButtonHTMLAttributes<HTMLButtonElement>,
+    "id" | "type" | "aria-expanded" | "aria-controls"
+  > {
   /** El texto del botón. */
   children: ReactNode;
   /** La flecha del final, que gira al abrir. Otro nodo la cambia; `false` la quita. */

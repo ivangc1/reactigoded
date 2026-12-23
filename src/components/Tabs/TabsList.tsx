@@ -4,7 +4,8 @@ import type { HTMLAttributes, Ref } from "react";
 import { cn } from "@/utils/cn";
 import { useTabs } from "./TabsContext";
 
-export interface TabsListProps extends HTMLAttributes<HTMLDivElement> {
+export interface TabsListProps
+  extends Omit<HTMLAttributes<HTMLDivElement>, "role" | "aria-orientation"> {
   ref?: Ref<HTMLDivElement> | undefined;
 }
 

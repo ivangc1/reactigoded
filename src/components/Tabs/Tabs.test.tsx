@@ -1,9 +1,27 @@
-import { afterEach, beforeEach, describe, it, expect, vi, type MockInstance } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  it,
+  expect,
+  expectTypeOf,
+  vi,
+  type MockInstance,
+} from "vitest";
 import { Activity, createRef, Fragment, StrictMode, useState } from "react";
 import { renderToString } from "react-dom/server";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "./index";
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+  type TabsContentProps,
+  type TabsListProps,
+  type TabsProps,
+  type TabsTriggerProps,
+} from "./index";
 import { useTabs } from "./TabsContext";
 
 function basicTabs(props?: Partial<React.ComponentProps<typeof Tabs>>) {
@@ -187,6 +205,13 @@ describe("Tabs", () => {
     await user.click(screen.getByRole("tab", { name: "B" }));
     expect(onChange).toHaveBeenCalledWith("b");
     expect(screen.getByText("PB")).toBeInTheDocument();
+  });
+
+  it("no admite las props que pone siempre el componente", () => {
+    expectTypeOf<Extract<keyof TabsProps, "onChange">>().toBeNever();
+    expectTypeOf<Extract<keyof TabsListProps, "role">>().toBeNever();
+    expectTypeOf<Extract<keyof TabsTriggerProps, "id" | "role" | "type" | "tabIndex">>().toBeNever();
+    expectTypeOf<Extract<keyof TabsContentProps, "id" | "role" | "hidden">>().toBeNever();
   });
 
   it("flecha derecha mueve foco al siguiente tab y lo activa", async () => {

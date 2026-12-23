@@ -9,7 +9,11 @@ import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { composeRefs } from "@/components/Slot";
 import { useTabs } from "./TabsContext";
 
-export interface TabsTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+export interface TabsTriggerProps
+  extends Omit<
+    ButtonHTMLAttributes<HTMLButtonElement>,
+    "id" | "role" | "type" | "tabIndex" | "aria-selected" | "aria-controls"
+  > {
   /** Identificador único del tab. Debe coincidir con el `value` del `TabsContent` correspondiente. */
   value: string;
   /**

@@ -648,6 +648,10 @@ versionado [SemVer](https://semver.org/lang/es/).
   input:disabled)`, que además funciona dentro de un `<fieldset disabled>`.
 - El token `--ig-slider-fill`: ninguna regla lo leía. Los colores de `Slider` son
   `--ig-slider-track` y `--ig-slider-thumb-bg`.
+- **Props que `Tabs` y `Accordion` aceptaban y pisaban:** `id`, `role`, `type` y `tabIndex` de
+  `TabsTrigger`; `id`, `role` y `hidden` de `TabsContent`; `role` de `TabsList`; `id` y `type` de
+  `AccordionTrigger`, e `id` de `AccordionContent`. También el `onChange` nativo de `Tabs`: el suyo
+  es `onValueChange`. Para encontrarlos en un test, usa el rol y el nombre o un `data-testid`.
 
 ### Interno
 
