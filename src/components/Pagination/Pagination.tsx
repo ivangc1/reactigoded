@@ -190,6 +190,8 @@ export function Pagination({
   useEffect(() => {
     if (!import.meta.env.DEV) return;
     if (warnedRef.current) return;
+    // Una lista vacía, o que aún no ha llegado: no hay nada que corregir.
+    if (totalPages === 0) return;
     const isControlled = pageProp !== undefined;
     const outOfRange =
       isControlled

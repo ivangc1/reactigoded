@@ -161,6 +161,15 @@ describe("Pagination — clamp de inputs fuera de rango", () => {
     ).toBeInTheDocument();
   });
 
+  it("con cero páginas no avisa: la lista está vacía o aún no ha llegado", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { rerender } = render(<Pagination page={3} totalPages={0} onPageChange={() => undefined} />);
+    expect(warn).not.toHaveBeenCalled();
+    rerender(<Pagination page={3} totalPages={2} onPageChange={() => undefined} />);
+    expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("page=3 totalPages=2"));
+    warn.mockRestore();
+  });
+
   it("clamp NaN cae a defaults (1, 1)", () => {
     render(
       <Pagination

@@ -596,6 +596,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Tabs`, `Pagination` y `Accordion` se salían de una pantalla de 320 px.** Ahora las pestañas y
   las páginas siguen en otra línea, y una palabra larga no saca la flecha del acordeón. También con
   el texto al 200 %.
+- **`Pagination` avisaba en desarrollo con `totalPages={0}`**, que es lo que tiene una lista vacía o
+  sin cargar. Ahora solo avisa si `page` o `totalPages` no pueden ser.
 
 ### Eliminado
 
