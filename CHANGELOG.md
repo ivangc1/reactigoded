@@ -402,6 +402,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`SidebarSection` es `SidebarLabel`**, `SidebarSectionProps` es `SidebarLabelProps` y la clase
   `ig-sidebar-section`, `ig-sidebar-label`. Es solo el rótulo: los `SidebarItem` van después, no
   dentro.
+- **El README, escrito de nuevo**: solo lo que hace falta para usar la librería. Es también la
+  portada de igoded.es, y la página de npm lleva allí. Lo de cambiar la librería está en
+  `CONTRIBUTING.md`.
 
 ### Corregido
 
