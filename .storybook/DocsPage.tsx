@@ -1,4 +1,4 @@
-import { DocsContainer, type DocsContainerProps } from "@storybook/addon-docs/blocks";
+import { DocsContainer, Stories, type DocsContainerProps } from "@storybook/addon-docs/blocks";
 import type { PropsWithChildren } from "react";
 import { useTheme } from "../src/hooks/useTheme";
 import { dark, light } from "./themes";
@@ -7,4 +7,9 @@ import { dark, light } from "./themes";
 export default function DocsPage(props: PropsWithChildren<DocsContainerProps>) {
   const { theme } = useTheme();
   return <DocsContainer {...props} theme={theme === "light" ? light : dark} />;
+}
+
+/** Los ejemplos de un componente, con el título en español. */
+export function Ejemplos() {
+  return <Stories title="Ejemplos" />;
 }

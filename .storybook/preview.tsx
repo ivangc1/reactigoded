@@ -34,9 +34,12 @@ const preview: Preview = {
     },
     docs: {
       lang: "es",
-      toc: { headingSelector: "h2, h3" },
+      toc: { title: "En esta página", headingSelector: "h2, h3" },
       // Aparte, para que un ejemplo suelto no cargue lo de las páginas.
       container: lazy(() => import("./DocsPage")),
+      components: {
+        Stories: lazy(async () => ({ default: (await import("./DocsPage")).Ejemplos })),
+      },
     },
   },
   initialGlobals: {
