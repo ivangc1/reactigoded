@@ -596,6 +596,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   aria-describedby={hayError ? `${ayuda} ${error}` : ayuda} ``.
 - El atributo `data-disabled` de la etiqueta de `Checkbox`, `Radio` y `Switch`. En CSS, `label:has(>
   input:disabled)`, que además funciona dentro de un `<fieldset disabled>`.
+- El token `--ig-slider-fill`: ninguna regla lo leía. Los colores de `Slider` son
+  `--ig-slider-track` y `--ig-slider-thumb-bg`.
 
 ### Interno
 
