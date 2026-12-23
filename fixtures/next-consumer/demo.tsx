@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDialog, AlertDialogBody, AlertDialogClose,
   AlertDialogContent, AlertDialogFooter, AlertDialogHeader, AlertDialogTrigger, Avatar, AvatarGroup, Badge, Breadcrumb,
@@ -19,6 +20,7 @@ export function Demo() {
         <NavbarNav aria-label="Secciones">
           <NavbarLink href="/a" active>Uno</NavbarLink>
           <NavbarLink href="/b">Dos</NavbarLink>
+          <NavbarLink asChild><Link href="/c">Tres</Link></NavbarLink>
         </NavbarNav>
         <NavbarActions><ThemeToggle /></NavbarActions>
       </Navbar>
@@ -26,12 +28,13 @@ export function Demo() {
         <SidebarHeader>Menú <SidebarToggle /></SidebarHeader>
         <SidebarNav aria-label="Lateral">
           <SidebarSection title="Cosas"><SidebarItem href="/x" icon={<i>x</i>}>Equis</SidebarItem></SidebarSection>
+          <SidebarItem asChild icon={<i>y</i>}><Link href="/y">Y griega</Link></SidebarItem>
         </SidebarNav>
       </Sidebar>
       <main>
         <Breadcrumb>
           <BreadcrumbItem href="/">Inicio</BreadcrumbItem>
-          <BreadcrumbItem href="/b">Libros</BreadcrumbItem>
+          <BreadcrumbItem asChild><Link href="/b">Libros</Link></BreadcrumbItem>
           <BreadcrumbItem active>Este</BreadcrumbItem>
         </Breadcrumb>
         <Stepper active={1}><Step>Datos</Step><><Step>Pago</Step><Step>Fin</Step></></Stepper>

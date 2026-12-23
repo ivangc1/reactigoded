@@ -9,20 +9,24 @@ it.each([
   ["NavbarLink", NavbarLink],
   ["SidebarItem", SidebarItem],
   ["BreadcrumbItem", BreadcrumbItem],
-])("%s: con `aria-current` se ve como con `active`", (_nombre, Enlace) => {
+])("%s: con `aria-current`, tuyo o de tu enlace, se ve como con `active`", (_nombre, Enlace) => {
   render(
     <Sidebar>
       <Enlace href="#a" active>Activo</Enlace>
       <Enlace href="#b" aria-current="page">Con aria-current</Enlace>
+      <Enlace asChild>
+        <a href="#b" aria-current="page">De un router</a>
+      </Enlace>
       <Enlace href="#c" aria-current="false">Con «false»</Enlace>
       <Enlace href="#d">Otro</Enlace>
     </Sidebar>,
   );
-  const [activo, conAriaCurrent, conFalse, otro] = screen.getAllByRole("link").map((el) => {
+  const [activo, conAriaCurrent, deUnRouter, conFalse, otro] = screen.getAllByRole("link").map((el) => {
     const { color, backgroundColor, fontWeight } = getComputedStyle(el);
     return { color, backgroundColor, fontWeight };
   });
   expect(conAriaCurrent).toEqual(activo);
+  expect(deUnRouter).toEqual(activo);
   expect(conFalse).toEqual(otro);
   expect(otro).not.toEqual(activo);
 });

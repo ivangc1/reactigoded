@@ -17,6 +17,9 @@ it("plegada, cada item se oye con todo lo que lleva dentro, aunque no se vea", a
         <SidebarItem href="#clientes" icon="C">
           Clientes <Nuevos cuantos={3} />
         </SidebarItem>
+        <SidebarItem asChild icon="F">
+          <a href="#facturas">Facturas</a>
+        </SidebarItem>
         <SidebarItem icon="S">
           Salir <span>ya</span>
         </SidebarItem>
@@ -25,7 +28,13 @@ it("plegada, cada item se oye con todo lo que lleva dentro, aunque no se vea", a
   );
   const barra = screen.getByRole("complementary");
   const items = (await arbolDe(barra)).flatMap((nodo) => /^(link|button) "[^"]*"/.exec(nodo)?.[0] ?? []);
-  expect(items).toEqual(['link "Inicio"', 'link "Pedidos 12"', 'link "Clientes 3"', 'button "Salir ya"']);
+  expect(items).toEqual([
+    'link "Inicio"',
+    'link "Pedidos 12"',
+    'link "Clientes 3"',
+    'link "Facturas"',
+    'button "Salir ya"',
+  ]);
 
   for (const texto of barra.querySelectorAll(".ig-sidebar-text")) {
     const { width, height } = texto.getBoundingClientRect();

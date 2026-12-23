@@ -1,4 +1,5 @@
 import type { AnchorHTMLAttributes, HTMLAttributes, Ref } from "react";
+import { Slot } from "@/components/Slot";
 import { cn } from "@/utils/cn";
 
 interface CommonProps {
@@ -9,12 +10,18 @@ interface CommonProps {
 type AsAnchor = CommonProps &
   AnchorHTMLAttributes<HTMLAnchorElement> & {
     href: string;
+    asChild?: false | undefined;
     ref?: Ref<HTMLAnchorElement> | undefined;
   };
 
 type AsSpan = CommonProps &
   HTMLAttributes<HTMLSpanElement> & {
     href?: undefined;
+    /**
+     * Pasa su aspecto y sus atributos al elemento que lleva dentro, como el enlace
+     * de tu router, en vez de pintar uno propio.
+     */
+    asChild?: boolean | undefined;
     ref?: Ref<HTMLSpanElement> | undefined;
   };
 
@@ -32,17 +39,35 @@ export type BreadcrumbItemProps = AsAnchor | AsSpan;
  *     {texto}
  *   </BreadcrumbItem>
  * ));
+ *
+ * // Con el enlace de un router:
+ * <BreadcrumbItem asChild>
+ *   <Link href="/facturas">Facturas</Link>
+ * </BreadcrumbItem>
  */
-export function BreadcrumbItem(props: BreadcrumbItemProps) {
-  const { active, className, children, ...rest } = props;
+export function BreadcrumbItem({
+  active,
+  asChild,
+  className,
+  children,
+  "aria-current": ariaCurrent = active ? "page" : undefined,
+  ...rest
+}: BreadcrumbItemProps) {
   const shared = {
-    "aria-current": rest["aria-current"] ?? (active ? "page" : undefined),
+    "aria-current": ariaCurrent,
     className: cn(
       "ig-breadcrumb-item",
       active && "ig-breadcrumb-item-active",
       className,
     ),
   };
+  if (asChild) {
+    return (
+      <Slot {...rest} {...shared}>
+        {children}
+      </Slot>
+    );
+  }
   return rest.href !== undefined ? (
     <a {...rest} {...shared}>
       {children}

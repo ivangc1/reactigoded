@@ -433,6 +433,22 @@ abre un diálogo, o el enlace de tu router es una opción de menú:
   `Button` y el `Link` de React Router o de Next.js.
 - Si los dos llevan `onClick`, va primero el de dentro. Con `preventDefault()` en él no pasa nada más:
   ni corre el otro, ni se abre el diálogo.
+### El enlace de tu router
+
+`NavbarLink`, `NavbarLogo`, `SidebarItem` y `BreadcrumbItem` pintan un `<a>`, que recarga la página. Con
+`asChild` no lo pintan: le dan su aspecto al enlace que lleven dentro, y navega tu router.
+
+```tsx
+// Next.js
+<SidebarItem asChild icon={<IconoClientes />} active={pathname === "/clientes"}>
+  <Link href="/clientes">Clientes</Link>
+</SidebarItem>
+
+// React Router: `NavLink` pone `aria-current` solo, así que sobra `active`.
+<SidebarItem asChild icon={<IconoClientes />}>
+  <NavLink to="/clientes">Clientes</NavLink>
+</SidebarItem>
+```
 
 ### Tema light/dark
 

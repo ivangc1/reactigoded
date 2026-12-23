@@ -1,47 +1,51 @@
-import {
-  type AnchorHTMLAttributes,
-  type HTMLAttributes,
-  type Ref,
-} from "react";
+import type { AnchorHTMLAttributes, HTMLAttributes, Ref } from "react";
+import { Slot } from "@/components/Slot";
 import { cn } from "@/utils/cn";
 
-type CommonProps = {
-  className?: string | undefined;
+type AsAnchor = AnchorHTMLAttributes<HTMLAnchorElement> & {
+  href: string;
+  asChild?: false | undefined;
+  ref?: Ref<HTMLAnchorElement> | undefined;
 };
 
-type AsAnchor = CommonProps &
-  AnchorHTMLAttributes<HTMLAnchorElement> & {
-    /** Si se proporciona `href`, se renderiza como `<a>`. */
-    href: string;
-    ref?: Ref<HTMLAnchorElement> | undefined;
-  };
-
-type AsDiv = CommonProps &
-  HTMLAttributes<HTMLDivElement> & {
-    href?: undefined;
-    ref?: Ref<HTMLDivElement> | undefined;
-  };
+type AsDiv = HTMLAttributes<HTMLDivElement> & {
+  href?: undefined;
+  /**
+   * Pasa su aspecto y sus atributos al elemento que lleva dentro, como el enlace
+   * de tu router, en vez de pintar uno propio.
+   */
+  asChild?: boolean | undefined;
+  ref?: Ref<HTMLDivElement> | undefined;
+};
 
 export type NavbarLogoProps = AsAnchor | AsDiv;
 
 /**
- * NavbarLogo — área del logo y nombre. Por defecto es `<div>`; si se pasa
- * `href` se renderiza como `<a>` (clicable).
-  *
+ * NavbarLogo — el logo y el nombre de la app. Con `href` es un enlace; sin él, un
+ * `<div>`. Con el enlace de un router, `asChild` y el enlace dentro.
+ *
  * @server-safe
  */
-export function NavbarLogo(props: NavbarLogoProps) {
-  if (props.href !== undefined) {
-    const { className, ref, children, ...rest } = props;
+export function NavbarLogo({
+  asChild,
+  className,
+  children,
+  ...rest
+}: NavbarLogoProps) {
+  const logoClass = cn("ig-navbar-logo", className);
+  if (asChild) {
     return (
-      <a ref={ref} className={cn("ig-navbar-logo", className)} {...rest}>
+      <Slot {...rest} className={logoClass}>
         {children}
-      </a>
+      </Slot>
     );
   }
-  const { className, ref, children, ...rest } = props;
-  return (
-    <div ref={ref} className={cn("ig-navbar-logo", className)} {...rest}>
+  return rest.href !== undefined ? (
+    <a {...rest} className={logoClass}>
+      {children}
+    </a>
+  ) : (
+    <div {...rest} className={logoClass}>
       {children}
     </div>
   );

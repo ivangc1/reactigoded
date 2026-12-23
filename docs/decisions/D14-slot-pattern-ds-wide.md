@@ -358,6 +358,10 @@ para un enlace genérico, como el de TanStack Router, ni para un envoltorio con
 `ComponentProps<typeof Card>`. Deja también de hacer de botón un `<div>`: una card que se pulsa es un
 `<button>` o un enlace, y sin ese código no necesita el navegador.
 
+`asChild` llega a los enlaces de navegación (`NavbarLink`, `NavbarLogo`, `SidebarItem` y
+`BreadcrumbItem`): es como se usa el `Link` de un router sin copiar clases. `asChild` y `href` a la vez
+no compilan en los tres últimos, porque la dirección es la del enlace que va dentro.
+
 Cambian además dos casos de la lista de arriba. Con `null` o `false` (caso 5 de la tabla de riesgos)
 `Slot` calla: `{condición && <Button />}` es un uso normal. Y los mensajes hablan de `asChild`, que es
 lo que se escribe, y no de `<Slot>`, que nadie ve.

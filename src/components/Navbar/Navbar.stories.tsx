@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 import {
@@ -51,6 +52,35 @@ export const PorDefecto: Story = {
         <Button appearance="ghost">Login</Button>
         <Button variant="brand">Sign Up</Button>
       </NavbarActions>
+    </Navbar>
+  ),
+};
+
+/** Hace aquí de `Link` de un router. */
+const Link = ({ children, ...props }: ComponentProps<"a">) => <a {...props}>{children}</a>;
+
+export const ConTuRouter: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Con `asChild`, `NavbarLogo` y `NavbarLink` no pintan un enlace: visten el que llevan dentro. Así navega tu router, sin recargar la página.",
+      },
+    },
+  },
+  render: () => (
+    <Navbar>
+      <NavbarLogo asChild>
+        <Link href="#">Acme</Link>
+      </NavbarLogo>
+      <NavbarNav>
+        <NavbarLink asChild active>
+          <Link href="#">Inicio</Link>
+        </NavbarLink>
+        <NavbarLink asChild>
+          <Link href="#">Precios</Link>
+        </NavbarLink>
+      </NavbarNav>
     </Navbar>
   ),
 };

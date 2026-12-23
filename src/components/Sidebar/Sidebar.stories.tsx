@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
@@ -193,6 +193,38 @@ export const ConBotones: Story = {
         <h2>Items como botones</h2>
         <p>Los items sin <code>href</code> renderizan un <code>&lt;button&gt;</code>.</p>
       </main>
+    </div>
+  ),
+};
+
+/** Hace aquí de `Link` de un router. */
+const Link = ({ children, ...props }: ComponentProps<"a">) => <a {...props}>{children}</a>;
+
+export const ConTuRouter: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Con `asChild`, `SidebarItem` no pinta un enlace: viste el que lleva dentro y le mete el icono. Así navega tu router, sin recargar la página.",
+      },
+    },
+  },
+  render: (args) => (
+    <div className="ig-story-shell">
+      <Sidebar {...args}>
+        <SidebarNav>
+          <SidebarItem asChild icon={I.home} active>
+            <Link href="#inicio">Inicio</Link>
+          </SidebarItem>
+          <SidebarItem asChild icon={I.users}>
+            <Link href="#equipo">Equipo</Link>
+          </SidebarItem>
+        </SidebarNav>
+        <SidebarFooter>
+          <SidebarToggle />
+        </SidebarFooter>
+      </Sidebar>
+      <main className="ig-story-shell__main">Contenido</main>
     </div>
   ),
 };

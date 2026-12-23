@@ -89,6 +89,10 @@ versionado [SemVer](https://semver.org/lang/es/).
   `MenuTrigger` con solo un icono.
 - **El README explica `asChild`**: para qué sirve, qué se puede poner dentro y cuál de los dos
   `onClick` va primero.
+- **`asChild` en `NavbarLink`, `NavbarLogo`, `SidebarItem` y `BreadcrumbItem`**, para poner el
+  enlace de tu router: `<SidebarItem asChild icon={…}><Link
+  href="/clientes">Clientes</Link></SidebarItem>`. Con `NavLink` de React Router sobra `active`: ya
+  sabe si es la página en la que estás.
 
 ### Cambiado
 

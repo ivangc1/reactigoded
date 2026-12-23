@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { Breadcrumb } from "./Breadcrumb";
@@ -42,6 +43,30 @@ export const SeparatorIcono: Story = {
       <BreadcrumbItem href="/blog">Blog</BreadcrumbItem>
       <BreadcrumbItem href="/blog/2026">2026</BreadcrumbItem>
       <BreadcrumbItem active>Mi artículo</BreadcrumbItem>
+    </Breadcrumb>
+  ),
+};
+
+/** Hace aquí de `Link` de un router. */
+const Link = ({ children, ...props }: ComponentProps<"a">) => <a {...props}>{children}</a>;
+
+export const ConTuRouter: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Con `asChild`, `BreadcrumbItem` no pinta un enlace: viste el que lleva dentro. Así navega tu router, sin recargar la página.",
+      },
+    },
+  },
+  render: () => (
+    <Breadcrumb>
+      <BreadcrumbItem asChild>
+        <Link href="/">Inicio</Link>
+      </BreadcrumbItem>
+      <BreadcrumbItem asChild active>
+        <Link href="/facturas">Facturas</Link>
+      </BreadcrumbItem>
     </Breadcrumb>
   ),
 };

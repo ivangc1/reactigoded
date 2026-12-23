@@ -4,6 +4,7 @@ import type {
   ReactNode,
   Ref,
 } from "react";
+import { Slot } from "@/components/Slot";
 import { cn } from "@/utils/cn";
 import { hasContent } from "@/utils/hasContent";
 
@@ -17,12 +18,18 @@ interface CommonProps {
 type AsAnchor = CommonProps &
   AnchorHTMLAttributes<HTMLAnchorElement> & {
     href: string;
+    asChild?: false | undefined;
     ref?: Ref<HTMLAnchorElement> | undefined;
   };
 
 type AsButton = CommonProps &
   ButtonHTMLAttributes<HTMLButtonElement> & {
     href?: undefined;
+    /**
+     * Pasa su aspecto y sus atributos al elemento que lleva dentro, como el enlace
+     * de tu router, en vez de pintar uno propio.
+     */
+    asChild?: boolean | undefined;
     ref?: Ref<HTMLButtonElement> | undefined;
   };
 
@@ -34,10 +41,20 @@ export type SidebarItemProps = AsAnchor | AsButton;
  * sigue siendo su nombre para un lector de pantalla.
  *
  * @server-safe
+ *
+ * @example
+ * <SidebarItem href="/clientes" icon={<IconoClientes />} active>Clientes</SidebarItem>
+ *
+ * // Con el enlace de un router. `NavLink` de React Router ya sabe si es la
+ * // página en la que estás; con los demás lo dice `active`.
+ * <SidebarItem asChild icon={<IconoClientes />} active={pathname === "/clientes"}>
+ *   <Link href="/clientes">Clientes</Link>
+ * </SidebarItem>
  */
 export function SidebarItem({
   icon,
   active,
+  asChild,
   className,
   children,
   "aria-current": ariaCurrent = active ? "page" : undefined,
@@ -51,23 +68,30 @@ export function SidebarItem({
       className,
     ),
   };
-  const content = (
+  const withIcon = (text: ReactNode) => (
     <>
       {hasContent(icon) && (
         <span className="ig-sidebar-icon" aria-hidden="true">
           {icon}
         </span>
       )}
-      <span className="ig-sidebar-text">{children}</span>
+      <span className="ig-sidebar-text">{text}</span>
     </>
   );
+  if (asChild) {
+    return (
+      <Slot {...rest} {...shared} wrapChildren={withIcon}>
+        {children}
+      </Slot>
+    );
+  }
   return rest.href !== undefined ? (
     <a {...rest} {...shared}>
-      {content}
+      {withIcon(children)}
     </a>
   ) : (
     <button {...rest} {...shared} type={rest.type ?? "button"}>
-      {content}
+      {withIcon(children)}
     </button>
   );
 }
