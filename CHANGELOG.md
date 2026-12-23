@@ -262,6 +262,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   segunda se quedaba en Saira.
 - **`selected` y `disabled` de `Chip` solo existen con `selectable`**, y `type` y `aria-pressed` ya
   no se pueden pasar: los pone el componente.
+- **`<Toast onClose>` es `<Toast onDismiss>`**, como en `toast()`, y la × sale solo si lo pasas:
+  antes un `<Toast>` suelto la pintaba siempre, aunque no hiciera nada.
 
 ### Corregido
 
@@ -680,6 +682,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   `TabsTrigger`; `id`, `role` y `hidden` de `TabsContent`; `role` de `TabsList`; `id` y `type` de
   `AccordionTrigger`, e `id` de `AccordionContent`. También el `onChange` nativo de `Tabs`: el suyo
   es `onValueChange`. Para encontrarlos en un test, usa el rol y el nombre o un `data-testid`.
+- **La prop `message` de `<Toast>`.** El mensaje va dentro: `<Toast title="Guardado">Todo
+  listo</Toast>`. En `toast({ title, message })` sigue igual.
 
 ### Interno
 

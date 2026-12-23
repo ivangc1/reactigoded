@@ -51,10 +51,6 @@ describe("Toast — primitivo", () => {
     expect(container.querySelector(".ig-toast-icon")).toBeNull();
   });
 
-  // L-06: defaults consistentes — pre-fix warning/info eran ASCII plain
-  // ("!" y "i") mientras los demás eran Unicode. Este test cubre los 6
-  // variants no-neutral y verifica que ninguno cae a un char [0-9A-Za-z!]
-  // (regression guard contra reintroducir defaults estilo letra).
   it.each([
     ["success", "✓"],
     ["warning", "⚠︎"],
@@ -63,15 +59,10 @@ describe("Toast — primitivo", () => {
     ["brand", "★"],
     ["secondary", "•"],
   ] as const)(
-    "default icon variant=%s es '%s' (Unicode no-ASCII) [L-06]",
+    "el icono de %s es %s",
     (variant, expected) => {
       const { container } = render(<Toast variant={variant} title="x" />);
-      const iconEl = container.querySelector(".ig-toast-icon");
-      expect(iconEl?.textContent).toBe(expected);
-      // Regression guard: ningún default cae a ASCII basic (letras/símbolos
-      // del flow text). Sin esto, alguien podría re-introducir 'i'/'!' por
-      // simplicidad y romper la consistencia visual sin que un test lo cace.
-      expect(iconEl?.textContent).not.toMatch(/^[ -~]+$/);
+      expect(container.querySelector(".ig-toast-icon")?.textContent).toBe(expected);
     },
   );
 
@@ -82,24 +73,24 @@ describe("Toast — primitivo", () => {
     expect(container.querySelector(".ig-toast-icon")?.textContent).toBe("ℹ");
   });
 
-  it("renderiza title y message", () => {
-    render(<Toast title="Guardado" message="Cambios persistidos" />);
+  it("pinta el título y, en `children`, el mensaje", () => {
+    render(<Toast title="Guardado">Cambios persistidos</Toast>);
     expect(screen.getByText("Guardado")).toHaveClass("ig-toast-title");
     expect(screen.getByText("Cambios persistidos")).toHaveClass(
       "ig-toast-message",
     );
   });
 
-  it("dispara onClose al click en ×", () => {
-    const onClose = vi.fn();
-    render(<Toast title="x" onClose={onClose} />);
-    fireEvent.click(screen.getByRole("button", { name: /cerrar/i }));
-    expect(onClose).toHaveBeenCalledOnce();
-  });
+  it("la × sale si hay `onDismiss` que la atienda, salvo con `dismissible={false}`", () => {
+    const onDismiss = vi.fn();
+    const { rerender } = render(<Toast title="x" onDismiss={onDismiss} />);
+    fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+    expect(onDismiss).toHaveBeenCalledExactlyOnceWith();
 
-  it("dismissible=false oculta el botón cerrar", () => {
-    render(<Toast title="x" dismissible={false} />);
-    expect(screen.queryByRole("button", { name: /cerrar/i })).not.toBeInTheDocument();
+    rerender(<Toast title="x" />);
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    rerender(<Toast title="x" onDismiss={onDismiss} dismissible={false} />);
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 });
 

@@ -178,7 +178,7 @@ it("el gris del sistema queda para lo deshabilitado y los textos de ejemplo", as
       <Timeline>
         <TimelineItem date="15 nov" title="Alta" />
       </Timeline>
-      <Toast title="Guardado" onClose={() => {}}>
+      <Toast title="Guardado" onDismiss={() => {}}>
         Ya está
       </Toast>
       <Input aria-label="Nombre" placeholder="Ana" />

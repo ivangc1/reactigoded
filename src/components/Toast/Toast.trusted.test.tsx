@@ -349,7 +349,7 @@ it.each(["dark", "light"])("tema %s: la «×» se ve en reposo", (tema) => {
   render(
     <>
       <style>{"* { animation: none !important }"}</style>
-      <Toast title="Guardado" onClose={() => {}} />
+      <Toast title="Guardado" onDismiss={() => {}} />
     </>,
   );
   expect(contrasteDelTexto(screen.getByRole("button"))).toBeGreaterThanOrEqual(4.5);

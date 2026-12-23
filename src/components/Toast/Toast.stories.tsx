@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 import { Toast } from "./Toast";
 import { ToastProvider } from "./ToastProvider";
 import { useToast } from "./ToastContext";
@@ -13,7 +13,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Notificación efímera. Usa `Toast` como primitivo presentational, o monta `ToastProvider` y dispara con `useToast().toast({...})`. Variants `danger`/`warning` se anuncian con `role=\"alert\"`. Con `ToastProvider`, los demás los anuncia el contenedor, que es una región viva y está en la página desde el principio; la cuenta atrás se pausa mientras el puntero está sobre un toast o el foco está dentro, y al cerrar un toast el foco no se pierde: con teclado pasa al «Cerrar» del vecino; sin vecinos, o con el puntero, vuelve a donde estaba.",
+          "Un aviso breve. Pon `ToastProvider` en la raíz de tu app y lánzalos con `useToast().toast({...})`, o pinta tú un `Toast` suelto. `danger` y `warning` llevan `role=\"alert\"`; en `ToastProvider`, los demás los anuncia el contenedor, que es una región viva y está en la página desde el principio. La cuenta atrás se pausa mientras el puntero está sobre un toast o el foco está dentro. Al cerrar uno, el foco no se pierde: con teclado pasa al «Cerrar» del vecino; sin vecinos, o con el puntero, vuelve a donde estaba.",
       },
     },
   },
@@ -35,8 +35,8 @@ const meta = {
   args: {
     variant: "neutral",
     title: "Guardado",
-    message: "Los cambios se guardaron correctamente.",
-    dismissible: true,
+    children: "Los cambios se guardaron correctamente.",
+    onDismiss: fn(),
   },
 } satisfies Meta<typeof Toast>;
 
@@ -47,13 +47,13 @@ export const PorDefecto: Story = {};
 
 export const Success: Story = { args: { variant: "success" } };
 export const Warning: Story = {
-  args: { variant: "warning", title: "Atención", message: "Comprueba la red." },
+  args: { variant: "warning", title: "Atención", children: "Comprueba la red." },
 };
 export const Danger: Story = {
-  args: { variant: "danger", title: "Error", message: "Algo ha fallado." },
+  args: { variant: "danger", title: "Error", children: "Algo ha fallado." },
 };
 export const Info: Story = {
-  args: { variant: "info", title: "Info", message: "Hay una nueva versión." },
+  args: { variant: "info", title: "Info", children: "Hay una nueva versión." },
 };
 
 export const TodasLasVariantes: Story = {
@@ -62,12 +62,9 @@ export const TodasLasVariantes: Story = {
       {(
         ["neutral", "success", "warning", "danger", "info", "brand", "secondary"] as const
       ).map((v) => (
-        <Toast
-          key={v}
-          variant={v}
-          title={v}
-          message={`Toast con variant ${v}.`}
-        />
+        <Toast key={v} variant={v} title={v}>
+          Toast con variant {v}.
+        </Toast>
       ))}
     </div>
   ),
@@ -95,7 +92,7 @@ export const FireInteraction: Story = {
     docs: {
       description: {
         story:
-          "Click en el botón llama a `toast()` y aparece un Toast con la variant aplicada. El payload (variant/title/message) se lee de los Controls.",
+          "Click en el botón llama a `toast()` y aparece un Toast con el color, el título y el mensaje de los controles. En `toast()` el mensaje es `message`; en `<Toast>`, `children`.",
       },
     },
   },
@@ -106,10 +103,10 @@ export const FireInteraction: Story = {
         <Button
           onClick={() => {
             toast({
+              variant: args.variant,
+              title: args.title,
+              message: args.children,
               duration: 0,
-              ...(args.title !== undefined && { title: args.title }),
-              ...(args.message !== undefined && { message: args.message }),
-              ...(args.variant !== undefined && { variant: args.variant }),
             });
           }}
         >

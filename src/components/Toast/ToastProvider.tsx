@@ -385,13 +385,12 @@ export function ToastProvider({
           <Toast
             ref={showOnEnter}
             {...({ inLiveRegion: true } satisfies ToastInternalProps)}
-            {...(t.variant !== undefined ? { variant: t.variant } : {})}
-            {...(t.title !== undefined ? { title: t.title } : {})}
-            {...(t.message !== undefined ? { message: t.message } : {})}
-            {...(t.icon !== undefined ? { icon: t.icon } : {})}
-            dismissible={t.dismissible ?? true}
+            variant={t.variant}
+            title={t.title}
+            icon={t.icon}
+            dismissible={t.dismissible}
             closeLabel={closeLabel}
-            onClose={() => { dismiss(t.id); }}
+            onDismiss={() => { dismiss(t.id); }}
             onPointerEnter={() => { setHoveredId(t.id); }}
             onPointerLeave={() => { setHoveredId(null); }}
             onFocus={(e) => {
@@ -409,7 +408,9 @@ export function ToastProvider({
               };
               setFocusedId(t.id);
             }}
-          />
+          >
+            {t.message}
+          </Toast>
           <ToastTimer
             id={t.id}
             duration={t.duration ?? defaultDuration}

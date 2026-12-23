@@ -126,7 +126,7 @@ it.each([
         <TabsContent value="activa">Panel</TabsContent>
       </Tabs>
       <Alert dismissible closeLabel="Cerrar aviso" title="Aviso" />
-      <Toast dismissible closeLabel="Cerrar toast" title="Toast" />
+      <Toast onDismiss={() => {}} closeLabel="Cerrar toast" title="Toast" />
       <Chip selectable selected removeLabel="Quitar filtro" onRemove={() => {}}>Filtro</Chip>
       <Card as="a" href="#ficha" interactive aria-label="Ficha">…</Card>
       <Card role="button" elevated interactive onClick={() => {}}>Tarjeta que es un botón</Card>
