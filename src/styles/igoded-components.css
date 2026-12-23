@@ -2799,7 +2799,8 @@ CUÁNDO USAR:
  *   .ig-menu-content[data-state="open"] { animation: fade-in 150ms; }
  */
 .ig-menu-content {
-  z-index: var(--ig-z-dropdown);
+  /* Por encima de una cabecera fija, que es donde suele ir el botón. */
+  z-index: var(--ig-z-popover);
   min-width: 180px;
   padding: var(--ig-space-1);
   background-color: var(--ig-menu-bg);

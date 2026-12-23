@@ -14,6 +14,7 @@ import {
   DialogContent,
   DialogTrigger,
 } from "@/components/Dialog";
+import { Navbar, NavbarActions } from "@/components/Navbar";
 import { contrasteDelTexto, delSistema } from "@/test/colores";
 import {
   Menu,
@@ -351,6 +352,28 @@ describe("Menu: salir con Tab", () => {
     await userEvent.tab();
     await seCierra();
     expect(screen.getByRole("button", { name: "Después" })).toHaveFocus();
+  });
+});
+
+it("abierto desde una Navbar fija, se ve por encima de ella", async () => {
+  render(
+    <Navbar position="sticky">
+      <NavbarActions>
+        <Menu defaultOpen>
+          <MenuTrigger>Abrir</MenuTrigger>
+          <MenuContent>
+            <MenuItem>Perfil</MenuItem>
+          </MenuContent>
+        </Menu>
+      </NavbarActions>
+    </Navbar>,
+  );
+  const menu = await screen.findByRole("menu");
+  await vi.waitFor(() => {
+    const { left, top } = menu.getBoundingClientRect();
+    expect(top).toBeGreaterThan(boton().getBoundingClientRect().bottom);
+    expect(top).toBeLessThan(screen.getByRole("banner").getBoundingClientRect().bottom);
+    expect(menu).toContainElement(document.elementFromPoint(left + 20, top + 2) as HTMLElement);
   });
 });
 

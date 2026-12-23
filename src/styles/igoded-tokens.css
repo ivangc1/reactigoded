@@ -1356,17 +1356,17 @@ QUÉ ES: Variables para controlar qué elemento queda "encima" de cuál.
 Cuanto mayor el número, más arriba en la pila.
 
 LA ESCALA:
-- dropdown: menús desplegables
+- dropdown: lo que se despliega por debajo de una cabecera fija
 - sticky: headers/footers fijos
 - fixed: elementos fixed normales
 - modal-backdrop: el fondo oscuro del modal
 - modal: el modal en sí
-- popover: popovers y menus contextuales
+- popover: menús y popovers
 - tooltip: tooltips (siempre arriba de todo menos toasts)
 - toast: notificaciones (lo más arriba de todo)
 
 CÓMO USAR:
-- var(--ig-z-dropdown) para menús desplegables
+- var(--ig-z-popover) para menús desplegables
 - var(--ig-z-modal) para modales
 - var(--ig-z-tooltip) para tooltips
 */

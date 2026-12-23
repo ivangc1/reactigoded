@@ -770,6 +770,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   `AlertDialogClose`. Se llamaba «Cerrar» para un lector de pantalla y salía cortado, en los 32 px
   de la ×. Para los botones del pie sigue siendo mejor `asChild` con un `Button`.
 - **La × de `DialogClose` no se encoge** al lado de un título que no cabe en una línea.
+- **Un `Menu` abierto desde una `Navbar` fija se ve entero, por encima de ella.** Va en la capa
+  `--ig-z-popover`; antes, en `--ig-z-dropdown`.
 
 ### Eliminado
 
