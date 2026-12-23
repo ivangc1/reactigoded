@@ -7,6 +7,7 @@ import { render } from "@testing-library/react";
 import { cdp, page, userEvent } from "vitest/browser";
 import tokens from "@/styles/igoded-tokens.css?raw";
 import utilities from "@/styles/igoded-utilities.css?raw";
+import { contrasteDelTexto, delSistema } from "@/test/colores";
 import { findClasses } from "./findClasses.ts";
 import { createGenerator } from "./generator.ts";
 
@@ -435,6 +436,28 @@ it("el color de un componente, con prefijo y sin él", async () => {
   for (const id of ["c", "d", "e"]) expect(colores(id)).toEqual(["rgb(0, 0, 255)", "rgb(255, 255, 255)", "1"]);
   await page.viewport(700, 800);
   expect(colores("d")).not.toEqual(colores("e"));
+});
+
+describe.each(["light", "dark"])("los ocho colores de la paleta, por su nombre, en el tema %s", (tema) => {
+  const OCHO = ["vitreus", "axis", "laurus", "rutilus", "malum", "kobalium", "cinis", "fundus"];
+
+  it("son el color de un componente, y lo de encima se lee", () => {
+    document.documentElement.dataset["theme"] = tema;
+    pon(OCHO.map((color) => `<button id="${color}" class="ig-btn ig-tone-${color}">Enviar</button>`).join(""), ["ig-btn"]);
+    for (const color of OCHO) {
+      expect.soft(estilo(color).backgroundColor, color).toBe(delSistema(`var(--ig-${color})`));
+      expect.soft(contrasteDelTexto(elemento(color)), color).toBeGreaterThan(7);
+    }
+  });
+
+  it("y con los colores del sistema, también", async () => {
+    document.documentElement.dataset["theme"] = tema;
+    await emula({ "forced-colors": "active" });
+    // Sin que el navegador los fuerce: lo que se mira es lo que dicen las variables.
+    pon(OCHO.map((color) => `<p id="${color}" class="ig-forced-color-adjust-none ig-bg-${color} ig-text-on-${color}">Texto</p>`).join(""));
+    for (const color of OCHO) expect.soft(contrasteDelTexto(elemento(color)), color).toBeGreaterThan(4.5);
+    expect([estilo("cinis").backgroundColor, estilo("fundus").backgroundColor]).toEqual(["CanvasText", "Canvas"].map(delSistema));
+  });
 });
 
 it("el interlineado, la duración y la curva mandan también si lo demás lleva prefijo", () => {

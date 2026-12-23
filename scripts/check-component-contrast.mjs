@@ -40,7 +40,7 @@ const CARDINALS = [
   "kobalium",
 ];
 
-// Los que hacen de fondo, que se ven uno al lado de otro. `cinis` es el color del texto.
+// Los que tienen un papel, que se ven uno al lado de otro. `cinis` es el color del texto.
 const UI_CARDINALS = CARDINALS.filter((c) => c !== "cinis");
 
 /** Las hojas con clases, una detrás de otra. */
@@ -374,7 +374,7 @@ function checkPerceptualSeparation(lightMap, darkMap) {
 
 const RING_SURFACES = [
   ...["base", "surface", "sunken", "elevated", "muted"].map((name) => `ig-bg-${name}`),
-  ...UI_CARDINALS.map((c) => `ig-${c}`),
+  ...CARDINALS.map((c) => `ig-${c}`),
 ];
 
 function checkFocusRings(themeName, themeMap) {

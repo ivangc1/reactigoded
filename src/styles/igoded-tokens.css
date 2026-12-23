@@ -91,8 +91,11 @@ CÓMO FUNCIONAN EN LOS MODOS:
 - `--ig-vitreus`, sin sufijo, es el tono del modo activo
 - Al imprimir: el modo light, también con `data-theme="dark"`
 
-CÓMO USAR: en tu CSS, por su papel (`--ig-brand`, `--ig-success`…, sección 8). La paleta es
-donde se cambia un color. Tu marca, en los dos modos:
+CÓMO USAR: en tu CSS, por su papel (`--ig-brand`, `--ig-success`…, sección 8). Por su nombre
+valen también, los ocho, en cualquier clase que lleve un color: `ig-bg-vitreus`,
+`hover:ig-text-malum/60`, `ig-tone-cinis`. Las escribe el generador (docs/CSSAPI.mdx).
+
+La paleta es donde se cambia un color. Tu marca, en los dos modos:
 
   :root {
     --ig-vitreus-lux: #5b21b6;
@@ -137,8 +140,8 @@ Cuánto contraste tiene cada uno: docs/Contrast.mdx.
   --ig-axis-nox: #d2bff7;
 
   /* ═══ CINIS (Texto / Gris azulado, H≈267°) ═══
-     No tiene papel de color, a diferencia de los otros seis: es el texto (`--ig-text-body`)
-     y nunca un fondo. El tinte azul lo distingue de un gris cualquiera. */
+     No tiene papel de color, a diferencia de los otros seis: es el texto (`--ig-text-body`).
+     El tinte azul lo distingue de un gris cualquiera. */
   --ig-cinis-lux: #243154;
   --ig-cinis-nox: #c4cada;
 
@@ -315,15 +318,6 @@ CUÁNDO USAR:
   /* A 4.5:1 o más sobre los cinco fondos. */
   --ig-text-muted: #7e9696;
   --ig-text-disabled: var(--ig-neutral-500);
-
-  /* Lo que se lee encima de un color: oscuro en el tema oscuro, donde los colores son
-     claros, y claro en el claro. */
-  --ig-text-on-vitreus: var(--ig-fundus-nox);
-  --ig-text-on-axis: var(--ig-fundus-nox);
-  --ig-text-on-rutilus: var(--ig-fundus-nox);
-  --ig-text-on-laurus: var(--ig-fundus-nox);
-  --ig-text-on-malum: var(--ig-fundus-nox);
-  --ig-text-on-kobalium: var(--ig-fundus-nox);
 }
 
 @media (prefers-color-scheme: light), print {
@@ -332,12 +326,6 @@ CUÁNDO USAR:
     --ig-text-body: var(--ig-cinis);
     /* A 4.5:1 o más sobre los cinco fondos. */
     --ig-text-muted: #5e5667;
-    --ig-text-on-vitreus: var(--ig-fundus-lux);
-    --ig-text-on-axis: var(--ig-fundus-lux);
-    --ig-text-on-rutilus: var(--ig-fundus-lux);
-    --ig-text-on-laurus: var(--ig-fundus-lux);
-    --ig-text-on-malum: var(--ig-fundus-lux);
-    --ig-text-on-kobalium: var(--ig-fundus-lux);
   }
 }
 
@@ -347,12 +335,6 @@ CUÁNDO USAR:
   /* A 4.5:1 o más sobre los cinco fondos. */
   --ig-text-muted: #5e5667;
   --ig-text-disabled: var(--ig-neutral-500);
-  --ig-text-on-vitreus: var(--ig-fundus-lux);
-  --ig-text-on-axis: var(--ig-fundus-lux);
-  --ig-text-on-rutilus: var(--ig-fundus-lux);
-  --ig-text-on-laurus: var(--ig-fundus-lux);
-  --ig-text-on-malum: var(--ig-fundus-lux);
-  --ig-text-on-kobalium: var(--ig-fundus-lux);
 }
 
 @media not print {
@@ -362,13 +344,22 @@ CUÁNDO USAR:
     /* A 4.5:1 o más sobre los cinco fondos. */
     --ig-text-muted: #7e9696;
     --ig-text-disabled: var(--ig-neutral-500);
-    --ig-text-on-vitreus: var(--ig-fundus-nox);
-    --ig-text-on-axis: var(--ig-fundus-nox);
-    --ig-text-on-rutilus: var(--ig-fundus-nox);
-    --ig-text-on-laurus: var(--ig-fundus-nox);
-    --ig-text-on-malum: var(--ig-fundus-nox);
-    --ig-text-on-kobalium: var(--ig-fundus-nox);
   }
+}
+
+/* Lo que se lee encima de cada color de la paleta: el de la página, que es oscuro en el tema
+   oscuro, donde los colores son claros, y claro en el claro. Encima del de la página, el del
+   texto. */
+:root,
+[data-theme] {
+  --ig-text-on-vitreus: var(--ig-fundus);
+  --ig-text-on-axis: var(--ig-fundus);
+  --ig-text-on-cinis: var(--ig-fundus);
+  --ig-text-on-rutilus: var(--ig-fundus);
+  --ig-text-on-laurus: var(--ig-fundus);
+  --ig-text-on-malum: var(--ig-fundus);
+  --ig-text-on-kobalium: var(--ig-fundus);
+  --ig-text-on-fundus: var(--ig-cinis);
 }
 
 
@@ -467,8 +458,7 @@ los degradados con dirección.
   --ig-danger: var(--ig-malum);
   --ig-info: var(--ig-kobalium);
 
-  /* El texto de encima: oscuro en el tema oscuro, donde los colores son claros, y claro en
-     el claro. `cinis` no lleva, porque es el color del texto y nunca un fondo. */
+  /* El texto de encima, que también sale de la paleta. */
   --ig-text-on-brand: var(--ig-text-on-vitreus);
   --ig-text-on-secondary: var(--ig-text-on-axis);
   --ig-text-on-success: var(--ig-text-on-laurus);
@@ -2115,7 +2105,12 @@ REFERENCIA: WCAG 2.2 + CSS Color Adjustment Module Level 1.
   :root,
   [data-theme="light"],
   [data-theme="dark"] {
-    /* Fondos y texto del cuerpo */
+    /* La página y el texto. De ellos sale lo que va encima de cada color, `--ig-text-on-*`:
+       `Canvas` sobre `LinkText` o `CanvasText` es la pareja que el tema garantiza legible
+       (`HighlightText` solo lo es sobre `Highlight`). */
+    --ig-fundus: Canvas;
+    --ig-cinis: CanvasText;
+
     --ig-bg-base: Canvas;
     --ig-bg-surface: Canvas;
     --ig-bg-sunken: Canvas;
@@ -2135,23 +2130,15 @@ REFERENCIA: WCAG 2.2 + CSS Color Adjustment Module Level 1.
     --ig-border-control: CanvasText;
     --ig-glass-border: CanvasText;
 
-    /* Roles interactivos (links, botones primarios, info) → LinkText.
-       El texto encima usa Canvas: es la pareja que el tema garantiza legible
-       (HighlightText solo lo es sobre Highlight). */
+    /* Lo que se pulsa (enlaces, botones de la marca) y la información. */
     --ig-vitreus: LinkText;
     --ig-axis: LinkText;
     --ig-kobalium: LinkText;
-    --ig-text-on-vitreus: Canvas;
-    --ig-text-on-axis: Canvas;
-    --ig-text-on-kobalium: Canvas;
 
-    /* Estados (success/warning/danger) → CanvasText con texto en Canvas. */
+    /* Lo que ha ido bien, los avisos y los errores. */
     --ig-laurus: CanvasText;
     --ig-rutilus: CanvasText;
     --ig-malum: CanvasText;
-    --ig-text-on-laurus: Canvas;
-    --ig-text-on-rutilus: Canvas;
-    --ig-text-on-malum: Canvas;
   }
 
   /* El color de un componente, aunque la marca sea otra o sea uno tuyo (`ig-tone-acme`). */

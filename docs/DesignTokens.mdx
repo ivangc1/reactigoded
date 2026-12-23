@@ -43,6 +43,8 @@ Los demás colores se cambian igual:
 | `warning` | Avisos, y las estrellas de `Rating` | `--ig-rutilus-{lux\|nox}` |
 | `danger` | Errores, y los campos no válidos | `--ig-malum-{lux\|nox}` |
 | `info` | Información | `--ig-kobalium-{lux\|nox}` |
+| El texto | Lo que se lee: `--ig-text-body` | `--ig-cinis-{lux\|nox}` |
+| La página | El fondo, los otros cuatro que salen de él y el texto que va encima de un color | `--ig-fundus-{lux\|nox}` |
 
 ### En un trozo de la página
 
@@ -193,7 +195,10 @@ Cinco fondos, del de la página al de lo que flota. El texto normal, el secundar
 
 - **Paleta**: `--ig-{cardinal}-{lux|nox}`, dos tonos por color. Es donde se cambia un color. Los
   valores que trae cumplen una geometría OKLCH que se comprueba en CI. `--ig-{cardinal}`, sin sufijo, es el
-  tono del tema activo.
+  tono del tema activo, y `--ig-text-on-{cardinal}`, el texto que se lee encima. Son [ocho](?path=/docs/fundamentos-paleta--docs):
+  `vitreus`, `axis`, `laurus`, `rutilus`, `malum`, `kobalium`, `cinis` (el texto) y `fundus` (la página). Por su nombre valen en
+  cualquier clase, si te las hace [el plugin o la orden](?path=/docs/fundamentos-css-api-pública--docs): `ig-bg-vitreus`,
+  `hover:ig-text-malum/60`, `ig-tone-cinis`.
 - **Papeles**: `--ig-{role}` (`brand`, `secondary`, `success`, `warning`, `danger`, `info`) y
   `--ig-text-on-{role}`, el texto que se lee encima; `--ig-bg-{base|surface|sunken|elevated|muted}`,
   `--ig-text-{heading|body|muted|disabled}` y `--ig-border-{subtle|default|strong|control}`. Es lo

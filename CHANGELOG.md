@@ -260,6 +260,10 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - **Variables para el desenfoque**, `--ig-blur-sm` a `--ig-blur-3xl`, con los nombres de sus clases,
   y **dos anchos más**, `--ig-container-3xs` y `--ig-container-2xs` (256 y 288 px), con
   `ig-max-w-3xs`, `ig-max-w-2xs` y los prefijos `@3xs:` y `@2xs:`.
+- **Los ocho colores de la paleta valen en cualquier clase**, si te las hace el plugin o la orden:
+  `ig-bg-vitreus`, `hover:ig-text-malum/60`, `ig-tone-cinis`. A dos les faltaba la variable del
+  texto que va encima: `--ig-text-on-cinis` y `--ig-text-on-fundus`. `ig-tone-fundus` es el color de
+  la página, para un botón encima de una banda de color.
 
 ### Cambiado
 

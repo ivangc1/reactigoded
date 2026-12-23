@@ -54,6 +54,16 @@ tema claro y otro para el oscuro. En React va en `className` y, en un `Tooltip`,
 }
 ```
 
+Los ocho colores de la [paleta](?path=/docs/fundamentos-paleta--docs) valen también por su nombre, si las clases te las hace
+[el plugin o la orden](#cómo-se-cargan). `ig-tone-fundus` es el de la página, para un botón encima de una banda de color:
+
+```html
+<section class="ig-bg-brand ig-text-on-brand ig-p-6">
+  <p>Hay sitio este viernes.</p>
+  <a class="ig-btn ig-tone-fundus" href="/salas">Ver las salas</a>
+</section>
+```
+
 En algo que no es un componente, las [clases sueltas](#clases-sueltas-utilitiescss) que acaban en `-tone` son del color que
 lleve él, o lo que lo contiene. Así cambia entero con una sola:
 
@@ -1174,7 +1184,7 @@ Son estas, y si dos se contradicen gana la que se carga después, así que cárg
 | `ig-p-13`, `ig--mt-7`, `ig-w-9.25`, `ig-leading-7.5` | Cualquier paso. Son 4 px cada uno y van de cuarto en cuarto, así que se llega a cualquier píxel: 37 px son `ig-w-9.25` |
 | `ig-z-35`, `ig-opacity-35`, `ig-rotate-17`, `ig-duration-250`, `ig-grid-cols-16` | Cualquier número entero, en lo que no se mide en pasos |
 | `ig-w-5/7`, `ig-aspect-3/2` | Cualquier fracción y cualquier proporción |
-| `ig-border-neutral-300`, `ig-fill-text-muted`, `ig-bg-vitreus-lux` | Cualquier color de los [tokens](?path=/docs/fundamentos-design-tokens--docs), en toda familia que tenga `-brand` |
+| `ig-border-neutral-300`, `ig-fill-text-muted`, `ig-bg-vitreus`, `ig-tone-cinis` | Cualquier color de los [tokens](?path=/docs/fundamentos-design-tokens--docs), en toda familia que tenga `-brand` |
 | `ig-bg-brand/35`, `ig-ring-danger/70` | Cualquier color, con esa opacidad |
 | `ig-tone-acme`, `ig-bg-acme`, `hover:ig-text-acme/60`, `ig-glow-acme-lg` | Un color tuyo, con la opción `colors` |
 

@@ -346,7 +346,8 @@ describe("color de `info`", () => {
 
 describe("los colores se leen por su papel", () => {
   // Una regla con `var(--ig-vitreus)` no se entera de que alguien cambia `--ig-brand`.
-  const deLaPaleta = /var\(--ig-(?:text-on-)?(?:vitreus|axis|laurus|rutilus|malum|kobalium|cinis|fundus)\)/;
+  const paleta = "--ig-(?:text-on-)?(?:vitreus|axis|laurus|rutilus|malum|kobalium|cinis|fundus)";
+  const deLaPaleta = new RegExp(`var\\(${paleta}\\)`);
 
   it("ninguna regla lee el color de la paleta", () => {
     const reglas = sinComentarios(baseCss + componentsCss + utilitiesCss + resetCss).split(/[;{}]/);
@@ -355,7 +356,7 @@ describe("los colores se leen por su papel", () => {
 
   it("de los tokens, solo los papeles y el degradado de la firma", () => {
     const nombres = [...sinComentarios(tokensCss).matchAll(/(--ig-[\w-]+):([^;]+);/g)]
-      .filter(([, , valor = ""]) => deLaPaleta.test(valor))
+      .filter(([, nombre = "", valor = ""]) => deLaPaleta.test(valor) && !new RegExp(`^${paleta}$`).test(nombre))
       .map(([, nombre]) => nombre);
     const papeles = ["brand", "secondary", "success", "warning", "danger", "info"];
     expect([...new Set(nombres)].sort()).toEqual(
@@ -441,15 +442,12 @@ describe("igoded-tokens.css — solo variables, sin selectores globales", () => 
     expect(tokensCss).not.toMatch(/--ig-text-muted:\s*#708888/);
   });
 
-  it("contiene los 8 colores cardinales (Fundus + 7)", () => {
-    expect(tokensCss).toMatch(/--ig-fundus:/);
-    expect(tokensCss).toMatch(/--ig-vitreus:/);
-    expect(tokensCss).toMatch(/--ig-axis:/);
-    expect(tokensCss).toMatch(/--ig-cinis:/);
-    expect(tokensCss).toMatch(/--ig-laurus:/);
-    expect(tokensCss).toMatch(/--ig-rutilus:/);
-    expect(tokensCss).toMatch(/--ig-malum:/);
-    expect(tokensCss).toMatch(/--ig-kobalium:/);
+  it("los ocho colores de la paleta tienen sus dos tonos, el del tema y el del texto de encima", () => {
+    const veces = (variable: string) => [...sinComentarios(tokensCss).matchAll(new RegExp(`${variable}:`, "g"))].length;
+    for (const color of ["vitreus", "axis", "laurus", "rutilus", "malum", "kobalium", "cinis", "fundus"]) {
+      // El del tema: el oscuro, que es el que sale sin decir nada, los dos claros, el oscuro a propósito y los forzados.
+      expect.soft([`--ig-${color}-lux`, `--ig-${color}-nox`, `--ig-${color}`, `--ig-text-on-${color}`].map(veces), color).toEqual([1, 1, 5, 1]);
+    }
   });
 
   it("lo que depende del tema se declara también en `[data-theme]`", () => {

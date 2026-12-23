@@ -82,6 +82,13 @@ describe.each([
     expect(does?.replaceAll(/\s/g, "")).toBe(body.replaceAll(/\s/g, ""));
   });
 
+  it.each(["vitreus", "axis", "laurus", "rutilus", "malum", "kobalium", "cinis", "fundus"])("todas las de %s, el color de la paleta", (color) => {
+    const familias = ["bg", "text", "text-on", "border", "ring", "outline", "fill", "stroke", "from", "to", "decoration", "caret", "accent", "divide", "tone"];
+    const names = familias.flatMap((familia) => [`ig-${familia}-${color}`, `hover:ig-${familia}-${color}`, `md:dark:ig-${familia}-${color}`]);
+    expect([...generate([...names, `ig-bg-${color}/20`, `hover:ig-text-${color}/60`]).unknown.keys()]).toEqual([]);
+    expect(generate([`ig-bg-${color}`]).css).toBe(generate(["ig-bg-brand"]).css.replaceAll("brand", color));
+  });
+
   it("no se inventa las que no se sabe qué harían", () => {
     const names = [
       ...["ig-p-9.3", "ig-z-1.5", "ig-text-neutral-150", "ig-tracking-7", "ig-blur-5"],
