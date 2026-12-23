@@ -75,6 +75,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **El tipo `AvatarShape`.**
 - **`keepMounted` en `DialogContent` y `AlertDialogContent`** deja montado lo de dentro con el
   diálogo cerrado.
+- **`initialFocus` en `DialogContent` y `AlertDialogContent`**: la ref de lo que recibe el foco al
+  abrirse, en vez del primer control. `autoFocus` no vale para eso, porque React enfoca con el
+  diálogo aún cerrado.
 
 ### Cambiado
 

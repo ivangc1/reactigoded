@@ -162,6 +162,9 @@ Si el compound necesita sync de `open` por prop externa que cambia (no por inter
   montado: los campos de tres diálogos cerrados estaban en la página, sus efectos corrían, y tras «Descartar
   los cambios» seguía escrito lo descartado. `keepMounted` en `DialogContent` lo deja montado (se llama así
   en Base UI, MUI y Mantine).
+- **`initialFocus` elige lo que recibe el foco al abrir.** `autoFocus` no puede: React enfoca al montar, con el
+  diálogo aún cerrado. Se pone como atributo `autofocus` mientras se abre, y no con `focus()` después: así el
+  primer control no gana el foco para perderlo, que hace saltar las validaciones al salir de un campo.
 
 ## Out of scope
 

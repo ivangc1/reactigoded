@@ -3,11 +3,12 @@
  * Escape y si lo cierra lo decide el navegador, y uno sintético no lo dispara; y
  * happy-dom no calcula cajas ni desplaza nada.
  */
-import { Fragment, StrictMode, Suspense, use, useState } from "react";
+import { Fragment, StrictMode, Suspense, use, useRef, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { cdp, page, userEvent } from "vitest/browser";
 import {
+  AlertDialog,
   AlertDialogContent,
   type AlertDialogContentProps,
 } from "@/components/AlertDialog";
@@ -419,6 +420,95 @@ describe.each(MODOS)("controlado, si el padre no acepta el cierre ($modo)", ({ o
     await esperarAbiertos();
     // La pregunta se abrió desde la ficha, que ya no está: a lo que abrió la ficha.
     expect(boton("Abrir Ficha")).toHaveFocus();
+  });
+});
+
+describe("initialFocus", () => {
+  /** `alPasar` salta cuando el primer campo gana el foco o lo pierde. */
+  function ConCodigo({ alPasar, ...props }: CuadroProps & { alPasar?: () => void }) {
+    const codigo = useRef<HTMLInputElement>(null);
+    return (
+      <Cuadro {...props} initialFocus={codigo}>
+        <input aria-label="Nombre" onFocus={alPasar} onBlur={alPasar} />
+        <input aria-label="Código" ref={codigo} />
+      </Cuadro>
+    );
+  }
+
+  it("recibe el foco al abrirse, sin que pase por el primer control", async () => {
+    const alPasar = vi.fn();
+    render(<ConCodigo nombre="Ficha" alPasar={alPasar} />);
+    await pulsar("Abrir Ficha");
+    await esperarAbiertos("Ficha");
+    expect(screen.getByLabelText("Código")).toHaveFocus();
+    expect(alPasar).not.toHaveBeenCalled();
+  });
+
+  it("también si se abre a la vez que el que lo contiene, o si se vuelve a abrir", async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <Cuadro nombre="Lista" defaultOpen>
+        <ConCodigo nombre="Ficha" open onOpenChange={onOpenChange} />
+      </Cuadro>,
+    );
+    await esperarAbiertos("Lista", "Ficha");
+    expect(screen.getByLabelText("Código")).toHaveFocus();
+    // Tantos Escapes como hagan falta para que el navegador cierre sin preguntar.
+    for (let i = 1; i <= 3; i += 1) {
+      await userEvent.keyboard("{Escape}");
+      await vi.waitFor(() => {
+        expect(onOpenChange).toHaveBeenCalledTimes(i);
+      });
+      await esperarAbiertos("Lista", "Ficha");
+    }
+    expect(screen.getByLabelText("Código")).toHaveFocus();
+  });
+});
+
+it("si lo que lo abrió se ha borrado, onClose puede llevar el foco a otro sitio", async () => {
+  function Lista() {
+    const [filas, setFilas] = useState(["Atlas", "Boreal"]);
+    const [fila, setFila] = useState<string | null>(null);
+    const titulo = useRef<HTMLHeadingElement>(null);
+    return (
+      <>
+        <h1 ref={titulo} tabIndex={-1}>Proyectos</h1>
+        {filas.map((f) => (
+          <button key={f} type="button" onClick={() => { setFila(f); }}>Borrar {f}</button>
+        ))}
+        <AlertDialog
+          open={fila !== null}
+          onOpenChange={() => {
+            setFila(null);
+          }}
+        >
+          <AlertDialogContent
+            aria-label="¿Borrar?"
+            onClose={() => {
+              if (document.activeElement === document.body) titulo.current?.focus();
+            }}
+          >
+            <DialogClose />
+            <DialogClose asChild>
+              <button type="button" onClick={() => { setFilas(filas.filter((f) => f !== fila)); }}>
+                Sí, borrar
+              </button>
+            </DialogClose>
+          </AlertDialogContent>
+        </AlertDialog>
+      </>
+    );
+  }
+  render(<Lista />);
+  await pulsar("Borrar Boreal");
+  await userEvent.keyboard("{Escape}");
+  await vi.waitFor(() => {
+    expect(boton("Borrar Boreal")).toHaveFocus();
+  });
+  await pulsar("Borrar Boreal");
+  await pulsar("Sí, borrar");
+  await vi.waitFor(() => {
+    expect(screen.getByRole("heading")).toHaveFocus();
   });
 });
 

@@ -1,12 +1,15 @@
 "use client";
 
-import type { DialogHTMLAttributes } from "react";
+import type { DialogHTMLAttributes, RefObject } from "react";
 
-type ClosedBy = DialogHTMLAttributes<HTMLDialogElement>["closedby"];
-
-interface OpenDialog {
+interface OpenOptions {
   /** El que pide. El que lleva depende de si está encima (ver `sync`). */
-  closedby: ClosedBy;
+  closedby: DialogHTMLAttributes<HTMLDialogElement>["closedby"];
+  /** Lo que recibe el foco cada vez que se abre, en vez del primer control. */
+  initialFocus: RefObject<HTMLElement | null> | undefined;
+}
+
+interface OpenDialog extends OpenOptions {
   /**
    * Adónde vuelve el foco al cerrarlo: a lo que lo tenía al abrirlo y, si eso
    * estaba en otro diálogo que también se ha cerrado, a lo que abrió ese.
@@ -66,12 +69,20 @@ function sync(): void {
 function raise(dialog: HTMLDialogElement, entry: OpenDialog): void {
   openDialogs.delete(dialog);
   if (dialog.open) dialog.close();
+  // Con el atributo, el navegador lo enfoca directamente. Con `focus()` después de
+  // abrirlo, el primer control ganaría el foco y lo perdería, y los formularios que
+  // validan al salir de un campo empezarían con un error.
+  const target = entry.initialFocus?.current;
+  target?.setAttribute("autofocus", "");
   dialog.showModal();
+  target?.removeAttribute("autofocus");
+  // Si aun así no lo tiene: happy-dom y jsdom, por ejemplo, no enfocan nada al abrir.
+  if (target && document.activeElement !== target) target.focus();
   openDialogs.set(dialog, entry);
 }
 
 /**
- * Lo abre encima de los demás; si ya lo está, solo cambia su `closedby`.
+ * Lo abre encima de los demás; si ya lo está, solo cambia lo que pide.
  *
  * Los que lleve dentro ya abiertos quedan encima de él: cuando se abren a la vez,
  * el efecto del de dentro corre antes que el del que lo contiene, y el navegador
@@ -79,10 +90,10 @@ function raise(dialog: HTMLDialogElement, entry: OpenDialog): void {
  *
  * @internal
  */
-export function openDialog(dialog: HTMLDialogElement, closedby: ClosedBy): void {
+export function openDialog(dialog: HTMLDialogElement, options: OpenOptions): void {
   const entry = openDialogs.get(dialog);
   if (entry && dialog.open) {
-    entry.closedby = closedby;
+    Object.assign(entry, options);
   } else {
     const inside = [...openDialogs].filter(
       ([other]) => other !== dialog && dialog.contains(other),
@@ -92,7 +103,7 @@ export function openDialog(dialog: HTMLDialogElement, closedby: ClosedBy): void 
       document.activeElement,
       ...(below?.openers ?? []),
     ];
-    raise(dialog, { closedby, openers });
+    raise(dialog, { ...options, openers });
     for (const [inner, own] of inside) raise(inner, own);
   }
   sync();

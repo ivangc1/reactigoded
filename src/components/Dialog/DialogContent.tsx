@@ -8,6 +8,7 @@ import {
   useState,
   type DialogHTMLAttributes,
   type Ref,
+  type RefObject,
 } from "react";
 import { cn } from "@/utils/cn";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
@@ -50,6 +51,13 @@ export interface DialogContentProps
    * cerrar.
    */
   keepMounted?: boolean | undefined;
+  /**
+   * Lo que recibe el foco al abrirse. Por defecto, el primer control.
+   *
+   * `autoFocus` no sirve aquí: React enfoca al montar, y el diálogo aún no se ha
+   * abierto.
+   */
+  initialFocus?: RefObject<HTMLElement | null> | undefined;
   ref?: Ref<HTMLDialogElement> | undefined;
 }
 
@@ -79,6 +87,7 @@ export function DialogContent({
   closeOnEsc = true,
   loading = false,
   keepMounted = false,
+  initialFocus,
   className,
   children,
   ref,
@@ -142,8 +151,8 @@ export function DialogContent({
   // quitado, y se vería la caja vacía.
   useEffect(() => {
     const dialog = innerRef.current;
-    if (dialog && show) openDialog(dialog, closedby);
-  }, [show, closedby]);
+    if (dialog && show) openDialog(dialog, { closedby, initialFocus });
+  }, [show, closedby, initialFocus]);
   useIsoLayoutEffect(() => {
     const dialog = innerRef.current;
     if (dialog && !show) closeDialog(dialog);
@@ -159,7 +168,7 @@ export function DialogContent({
     if (!closedByBrowserRef.current) return;
     closedByBrowserRef.current = false;
     const dialog = innerRef.current;
-    if (dialog && open) openDialog(dialog, closedby);
+    if (dialog && open) openDialog(dialog, { closedby, initialFocus });
   });
 
   const setRefs = useCallback(
