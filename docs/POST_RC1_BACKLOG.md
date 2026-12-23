@@ -617,18 +617,3 @@ nativos, pero un paso no es un radio. Hay que decidir cuál de los dos comportam
 
 *Acción*: decidirlo. Si se queda como está, basta con no olvidar el destino pendiente mientras el foco
 siga dentro del `Stepper`.
-
----
-
-## Lo que `reset.css` todavía cambia en los componentes
-
-**De dónde sale**: en la `rc.5` los componentes dejaron de depender de `reset.css` y al revés. Un test
-compara fondo, borde, cursor, letra, opacidad y subrayado de todas las stories con y sin él
-(`src/styles/reset.trusted.test.tsx`). Quedan diferencias que ese test no mira.
-
-- Los enlaces del DS llevan un halo al pasar por encima (`text-shadow` de `a:hover`).
-- `Pagination` va en peso 600 y `NavbarMenuButton` en 14 px y 600, que son los del `button` del reset.
-- Las estrellas de `Rating` cambian de relleno, y las tablas, las listas y `p.ig-helper` de margen.
-
-**Por qué no se tocan**: se ven bien con y sin él. *Acción*: ninguna, salvo que alguien lo eche en
-falta; entonces la clase tiene que decir su valor.

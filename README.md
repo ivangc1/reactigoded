@@ -173,10 +173,10 @@ import "reactigoded/styles/state.css";      // todos: ~810 KB con gzip
 
 | Caso de uso                                       | Imports                                    |
 |---------------------------------------------------|--------------------------------------------|
-| Uso normal del DS                                 | `design.css`                               |
+| App nueva                                         | `design.css` + `reset.css`                 |
+| Ya usas Tailwind, Bootstrap u otro reset          | `design.css`                               |
 | Solo los componentes: ya tienes tus utilidades (Tailwind…) | `tokens.css` + `base.css` + `components.css` |
-| DS + tipografías oficiales Google Fonts           | `design.css` + `fonts.css`                 |
-| DS + estilos para HTML nativo                     | `design.css` + `reset.css`                 |
+| Con las tipografías del DS, desde Google Fonts    | lo anterior + `fonts.css`                  |
 | HTML sin React, con estados (`hover:`, `peer-*:`…) | `design.css` + los `state/*.css` que uses |
 | Solo tokens, construyo encima                     | `tokens.css`                               |
 | Tokens + a11y baseline, mis componentes           | `tokens.css` + `base.css`                  |
@@ -186,25 +186,22 @@ import "reactigoded/styles/state.css";      // todos: ~810 KB con gzip
 > `var(--ig-*)` definidos en `design.css`. **Si solo importas `state.css` o
 > `reset.css`, los componentes no tendrán estilo.**
 
-> El `reset.css` se separó del `design.css` en `1.0.0-beta.1` (antes estaba
-> activo dentro de `design.css`). Si actualizas desde una beta anterior y
-> notas que tu HTML nativo perdió estilos, importa `reset.css`. Los
-> componentes no lo necesitan, y sus reglas pierden contra cualquier clase,
-> tuya o del DS.
+Los componentes se ven igual con `reset.css` y sin él: es para el resto de la página. Si no lo
+cargas, ni otro que haga lo mismo, la página sale en Times New Roman, y los textos dentro de un
+componente la heredan. Con esto basta:
 
-> ⚠️ **Breaking visual desde `1.0.0-beta.5`**: el `reset.css` ya no estiliza
-> `<button>` con la marca. Antes daba a todo `<button>` `background: vitreus`
-> + `color: text-on-vitreus`; ahora salen `background: transparent`,
-> `color: inherit`, `border: 0`, `padding: 0`, `cursor: pointer`. Si tu app
-> dependía de que cualquier `<button>` nativo apareciera con look brand
-> "gratis", ahora los verás transparentes. **Migración**: añade la clase
-> base `.ig-btn` + la variante (`.ig-btn-brand`, `.ig-btn-secondary`,
-> `.ig-btn-success`, `.ig-btn-warning`, `.ig-btn-danger`, `.ig-btn-info`,
-> `.ig-btn-outline-*`, `.ig-btn-ghost-*`, `.ig-btn-link`) a esos
-> elementos — usa preferentemente el componente `<Button variant="…">`
-> de la librería, esas clases son la API CSS pública subyacente.
-> **Razón**: combinaciones bg/color heredadas rompían contraste cuando
-> un wrapper aplicaba sus propios colores.
+```css
+html {
+  font-family: var(--ig-font-base);
+  line-height: var(--ig-leading-normal);
+  color: var(--ig-text-body);
+  background-color: var(--ig-bg-base);
+}
+
+body {
+  margin: 0;
+}
+```
 
 ### Tu marca
 

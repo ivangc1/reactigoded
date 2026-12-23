@@ -117,6 +117,57 @@ CÓMO USAR:
 <button class="ig-btn ig-btn-ghost ig-btn-icon">×</button>
 */
 
+/* Lo que tienen en común todas las partes que son un botón o un enlace. El navegador,
+   `reset.css` y cualquier otra hoja de la página dan efectos a los suyos: aquí se
+   quitan, y cada parte pone después los que lleve. */
+.ig-accordion-header,
+.ig-alert-close,
+.ig-breadcrumb-item,
+.ig-btn,
+.ig-card,
+.ig-chip,
+.ig-chip-close,
+.ig-dialog-close,
+.ig-dialog-trigger,
+.ig-menu-item,
+.ig-menu-trigger,
+.ig-navbar-link,
+.ig-navbar-logo,
+.ig-navbar-menu-btn,
+.ig-pagination-item,
+.ig-sidebar-item,
+.ig-sidebar-toggle,
+.ig-star,
+.ig-tabs-trigger,
+.ig-toast-close {
+  margin: 0;
+  filter: none;
+  text-shadow: none;
+  transform: none;
+}
+
+/* El botón que abre un diálogo o un menú, cuando es el del DS. Con `asChild` es el
+   tuyo, y no lleva esta clase. */
+.ig-dialog-trigger,
+.ig-menu-trigger {
+  padding: var(--ig-space-2) var(--ig-space-4);
+  font-family: var(--ig-font-base);
+  font-size: var(--ig-text-sm);
+  font-weight: var(--ig-fw-semibold);
+  line-height: normal;
+  color: inherit;
+  background-color: transparent;
+  border: none;
+  border-radius: var(--ig-rounded-md);
+  cursor: pointer;
+  transition: var(--ig-transition-fast), visibility 0s;
+}
+
+.ig-dialog-trigger:where(:hover),
+.ig-menu-trigger:where(:hover) {
+  background-color: var(--ig-bg-muted);
+}
+
 /* Base del botón */
 .ig-btn {
   display: inline-flex;
@@ -135,6 +186,10 @@ CÓMO USAR:
   transition: var(--ig-transition-fast), visibility 0s;
   user-select: none;
   white-space: nowrap;
+}
+
+.ig-btn:where(:active) {
+  transform: scale(0.98);
 }
 
 /* ─── VARIANTES DE COLOR (6 colores) ─── */
@@ -445,6 +500,7 @@ CÓMO USAR:
 .ig-input {
   display: block;
   width: 100%;
+  margin: 0;
   padding: var(--ig-space-2) var(--ig-space-3);
   font-family: var(--ig-font-base);
   font-size: var(--ig-text-sm);
@@ -475,6 +531,7 @@ CÓMO USAR:
 .ig-textarea {
   display: block;
   width: 100%;
+  margin: 0;
   min-height: 100px;
   padding: var(--ig-space-2) var(--ig-space-3);
   font-family: var(--ig-font-base);
@@ -523,6 +580,7 @@ SOPORTE: Chrome 123+, Edge 123+, Firefox 152+, Safari 26.2+
 .ig-native-select {
   display: block;
   width: 100%;
+  margin: 0;
   padding: var(--ig-space-2) var(--ig-space-3);
   padding-inline-end: var(--ig-space-10);
   font-family: var(--ig-font-base);
@@ -630,14 +688,14 @@ SOPORTE: Chrome 123+, Edge 123+, Firefox 152+, Safari 26.2+
 
 /* Helper text */
 .ig-helper {
-  margin-top: var(--ig-space-1);
+  margin: var(--ig-space-1) 0 0;
   font-size: var(--ig-text-xs);
   color: var(--ig-text-muted);
 }
 
 /* Error text */
 .ig-error {
-  margin-top: var(--ig-space-1);
+  margin: var(--ig-space-1) 0 0;
   font-size: var(--ig-text-xs);
   color: var(--ig-danger);
 }
@@ -1112,7 +1170,6 @@ PARTES OPCIONALES:
   color: inherit;
   text-align: start;
   text-decoration: none;
-  text-shadow: none;
 }
 
 button:is(button):where(.ig-card) {
@@ -1334,11 +1391,13 @@ PARTES:
   padding: 0;
   background: none;
   border: none;
+  border-radius: var(--ig-rounded-md);
   cursor: pointer;
   opacity: 0.8;
   transition: var(--ig-transition-fast), visibility 0s;
   font-family: inherit;
   font-size: 1.25rem;
+  font-weight: var(--ig-fw-semibold);
   line-height: 1;
   color: currentColor;
 }
@@ -1545,6 +1604,8 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
 /* Estilos base del dialog */
 .ig-dialog {
   position: fixed;
+  /* Lo centra. Es lo que ya dice el navegador, pero cualquier `* { margin: 0 }` lo quita. */
+  margin: auto;
   max-width: min(90vw, 32rem);
   max-height: min(90vh, 85vh);
   padding: 0;
@@ -1625,8 +1686,10 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
 
 .ig-dialog-header :where(h2, h3) {
   margin: 0;
+  font-family: var(--ig-font-heading);
   font-size: var(--ig-text-lg);
   font-weight: var(--ig-fw-semibold);
+  line-height: var(--ig-leading-tight);
   color: var(--ig-text-heading);
 }
 
@@ -1661,6 +1724,7 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
   color: var(--ig-text-muted);
   font-family: inherit;
   font-size: 1.25rem;
+  font-weight: var(--ig-fw-semibold);
   line-height: 1;
   transition: var(--ig-transition-fast), visibility 0s;
 }
@@ -2193,10 +2257,12 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
   font-family: var(--ig-font-base);
   font-size: var(--ig-text-sm);
   font-weight: var(--ig-fw-medium);
+  line-height: normal;
   color: var(--ig-tab-text);
   background: var(--ig-tab-bg);
   border: none;
   border-bottom: 2px solid transparent;
+  border-radius: 0;
   margin-bottom: -1px;
   cursor: pointer;
   transition: var(--ig-transition-fast), visibility 0s;
@@ -2355,10 +2421,7 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
 .ig-tabs-trigger:where(:disabled, [aria-disabled="true"]) {
   color: var(--ig-text-disabled);
   cursor: not-allowed;
-  /* El reset aclara y encoge los botones al pasar por encima y al pulsar, y
-     atenúa los deshabilitados. */
-  filter: none;
-  transform: none;
+  /* Ya va en gris, y `reset.css` atenúa cualquier botón. */
   opacity: 1;
 }
 
@@ -2424,6 +2487,7 @@ NOTA: Necesitas JS para abrir/cerrar items (togglear ig-accordion-item-open).
   width: 100%;
   margin: 0;
   font: inherit;
+  color: inherit;
 }
 
 .ig-accordion-header {
@@ -2435,9 +2499,11 @@ NOTA: Necesitas JS para abrir/cerrar items (togglear ig-accordion-item-open).
   font-family: var(--ig-font-base);
   font-size: var(--ig-text-sm);
   font-weight: var(--ig-fw-medium);
+  line-height: normal;
   color: var(--ig-text-heading);
   background-color: var(--ig-bg-surface);
   border: none;
+  border-radius: 0;
   cursor: pointer;
   text-align: start;
   transition: var(--ig-transition-fast), visibility 0s;
@@ -2535,10 +2601,6 @@ CUÁNDO USAR:
   display: inline-block;
 }
 
-.ig-menu-trigger:where(:not(:disabled)) {
-  cursor: pointer;
-}
-
 /*
  * D2 (RC1 gate review beta.24): MenuContent renderizado en FloatingPortal
  * (document.body) con positioning inline via floatingStyles. Reglas
@@ -2611,14 +2673,11 @@ CUÁNDO USAR:
   color: var(--ig-danger);
 }
 
-/* Deshabilitado: recibe el foco y el puntero, pero no se puede elegir. Fuera el
-   brillo y la pulsación que reset.css da a cualquier botón. Sin transición: con
-   el foco, la opacidad pasa de golpe del item a su contenido. */
+/* Deshabilitado: recibe el foco y el puntero, pero no se puede elegir. Sin
+   transición: con el foco, la opacidad pasa de golpe del item a su contenido. */
 .ig-menu-item:where([aria-disabled="true"]) {
   opacity: var(--ig-disabled-opacity);
   cursor: not-allowed;
-  filter: none;
-  transform: none;
   transition: none;
 }
 
@@ -2638,7 +2697,6 @@ CUÁNDO USAR:
 /* reset.css da el color de los enlaces a cualquier `a:hover`, también sin `href`. */
 .ig-menu-item:where(a:hover[aria-disabled="true"]) {
   color: var(--ig-text-body);
-  text-shadow: none;
 }
 
 .ig-menu-item-active:where(a:hover[aria-disabled="true"]) {
@@ -2754,6 +2812,8 @@ VARIANTES DE COLOR (6 colores):
   padding: 0 var(--ig-space-2);
   font-family: inherit;
   font-size: var(--ig-text-sm);
+  font-weight: var(--ig-fw-semibold);
+  line-height: normal;
   color: var(--ig-text-body);
   text-decoration: none;
   background-color: transparent;
@@ -2849,6 +2909,7 @@ VARIANTES:
 
 .ig-table {
   width: 100%;
+  margin: 0;
   border-collapse: collapse;
   font-size: var(--ig-text-sm);
 }
@@ -3010,10 +3071,12 @@ VARIANTES:
   padding: 0;
   background: none;
   border: none;
+  border-radius: var(--ig-rounded-md);
   cursor: pointer;
   color: var(--ig-text-muted);
   font-family: inherit;
   font-size: 1.25rem;
+  font-weight: var(--ig-fw-semibold);
   line-height: 1;
   transition: var(--ig-transition-fast), visibility 0s;
 }
@@ -3317,8 +3380,10 @@ CUÁNDO USAR:
 .ig-star {
   font-family: inherit;
   font-size: var(--ig-rating-size);
+  font-weight: var(--ig-fw-semibold);
   background: none;
   border: none;
+  border-radius: var(--ig-rounded-md);
   /* COLOR — canal 1 (WCAG 1.4.11 AA, ≥3:1 vs --ig-bg-base con margen):
    * empty consume `--ig-text-muted` (capa semántica de foreground
    * atenuado — coincide con "estrella no seleccionada"). Pasa light
@@ -3338,6 +3403,7 @@ CUÁNDO USAR:
   color: var(--ig-text-muted);
   cursor: pointer;
   line-height: 1;
+  padding: var(--ig-space-1);
   transition: color var(--ig-duration-150) var(--ig-ease);
 }
 
@@ -3413,6 +3479,7 @@ CUÁNDO USAR:
   height: var(--ig-slider-track-h);
   /* Los de un campo de texto, que `reset.css` da a todo `<input>`, engordarían la
      barra y le pondrían un anillo además del suyo al tirador. */
+  margin: 0;
   padding: 0;
   border: none;
   box-shadow: none;
@@ -3543,6 +3610,7 @@ CUÁNDO USAR:
   font-family: inherit;
   font-size: var(--ig-text-sm);
   font-weight: var(--ig-fw-medium);
+  line-height: 1.5;
   color: var(--ig-chip-text);
   background-color: var(--ig-chip-bg);
   border: 1px solid var(--ig-chip-border);
@@ -3566,6 +3634,7 @@ CUÁNDO USAR:
   color: var(--ig-text-muted);
   font-family: inherit;
   font-size: 1rem;
+  font-weight: var(--ig-fw-semibold);
   line-height: 1;
   cursor: pointer;
   transition: var(--ig-transition-fast), visibility 0s;
@@ -3838,6 +3907,9 @@ CUÁNDO USAR:
   width: 100%;
   padding: var(--ig-space-2);
   font-family: inherit;
+  font-size: var(--ig-text-sm);
+  font-weight: var(--ig-fw-semibold);
+  line-height: normal;
   background: none;
   border: 1px solid var(--ig-border-control);
   border-radius: var(--ig-rounded-md);
@@ -3996,10 +4068,19 @@ CUÁNDO USAR:
   display: none;
   padding: var(--ig-space-2);
   font-family: inherit;
+  font-size: var(--ig-text-sm);
+  font-weight: var(--ig-fw-semibold);
+  line-height: normal;
   background: none;
   border: none;
+  border-radius: var(--ig-rounded-md);
   color: var(--ig-text-body);
   cursor: pointer;
+  transition: var(--ig-transition-fast), visibility 0s;
+}
+
+.ig-navbar-menu-btn:where(:hover) {
+  background-color: var(--ig-bg-muted);
 }
 
 @media (max-width: 768px) {
@@ -4155,7 +4236,9 @@ POR QUÉ AQUÍ: vale para partes de muchos componentes y tiene que ganar a su co
 .ig-chip:where(:disabled),
 .ig-chip-close:where(:disabled),
 .ig-dialog-close:where(:disabled),
+.ig-dialog-trigger:where(:disabled),
 .ig-menu-item:where(:disabled),
+.ig-menu-trigger:where(:disabled),
 .ig-navbar-menu-btn:where(:disabled),
 .ig-pagination-item:where(:disabled),
 .ig-sidebar-item:where(:disabled),
@@ -4175,6 +4258,8 @@ POR QUÉ AQUÍ: vale para partes de muchos componentes y tiene que ganar a su co
 )),
 .ig-chip-close:where(:disabled:not(.ig-chip-selected *)),
 .ig-dialog-close:where(:disabled),
+.ig-dialog-trigger:where(:disabled:not(.ig-btn)),
+.ig-menu-trigger:where(:disabled:not(.ig-btn)),
 .ig-pagination-item:where(:disabled:not(.ig-pagination-active)),
 .ig-sidebar-toggle:where(:disabled),
 .ig-star:where(:disabled:not(.ig-star-filled)),
@@ -4187,11 +4272,6 @@ POR QUÉ AQUÍ: vale para partes de muchos componentes y tiene que ganar a su co
 /* Menos apagado que uno deshabilitado: está trabajando. */
 .ig-btn-loading:where(:disabled) {
   opacity: 0.8;
-}
-
-/* `MenuTrigger` sin `asChild` es el botón del navegador, que deja el texto en 1,9:1. */
-:where(.ig-menu-trigger:disabled) {
-  color: var(--ig-text-disabled);
 }
 
 /* Pesa más que una clase: una tuya con `display` no enseña lo que está cerrado. */

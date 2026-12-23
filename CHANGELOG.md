@@ -17,8 +17,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   patrón APG. Una `MenuLabel` fuera de un grupo sale como antes.
 - **`headingLevel` en `Accordion`**: el nivel del encabezado que envuelve cada cabecera, de 1 a 6 (3
   por defecto). Con `null` no hay encabezado: dentro de una navegación, o si ya lo pones tú.
-- **Clase `ig-dialog-trigger`** en `DialogTrigger` y `AlertDialogTrigger` sin `asChild`: solo les da
-  el anillo de foco. **Contrato DOM:** afecta a quien compare instantáneas del DOM.
+- **Clase `ig-dialog-trigger`** en `DialogTrigger` y `AlertDialogTrigger` sin `asChild`: les da el
+  aspecto de un botón neutro. **Contrato DOM:** afecta a quien compare instantáneas del DOM.
 - **Token `--ig-border-control`**: el borde de lo que se usa (campos, casillas, `Chip`,
   `Pagination`, botones de contorno). Llega a 5:1 sobre los fondos del DS.
 - **Token `--ig-focus-ring-width`**: el grosor del anillo de foco de todos los componentes, 2 px (3
@@ -116,6 +116,15 @@ versionado [SemVer](https://semver.org/lang/es/).
   pública](docs/CSSAPI.mdx#tu-css-encima).
   De paso, un botón deshabilitado ya no cambia con el puntero encima, el addon de un campo no gana
   un borde doble con más contraste y `<Divider variant="brand" dashed />` sale discontinuo.
+- **Cada componente se ve igual con `reset.css` y sin él, también con el puntero encima, pulsado o
+  deshabilitado.** Su clase dice ya todo lo que le ponían el navegador o esa hoja: el peso, el
+  tamaño y el interlineado de la letra, el relleno, las esquinas y los márgenes. Vale también contra
+  otras hojas: con `* { margin: 0 }`, un diálogo sigue en el centro. `reset.css` queda para el resto
+  de la página. **Cambio visual:** las estrellas de `Rating` van más juntas (32 px cada una, no 56);
+  la raya de la pestaña elegida y las cabeceras de `Accordion` tienen las esquinas rectas; un `Chip`
+  que se elige mide de alto lo mismo que los demás; `Helper`, `ErrorText`, `Table` y `Slider` no
+  dejan margen alrededor: el hueco lo pone quien los coloca. `DialogTrigger` y `MenuTrigger` sin
+  `asChild` dejan de ser el botón gris del navegador, y solo `Button` se encoge un poco al pulsarlo.
 
 ### Corregido
 
