@@ -1,6 +1,8 @@
 import { useId } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
+import { Button } from "@/components/Button";
+import { NativeSelect } from "@/components/NativeSelect";
 import { Input } from "./Input";
 import { Label } from "./Label";
 import { HelperText } from "./HelperText";
@@ -92,4 +94,21 @@ export const AllStates: Story = {
     const inputs = canvasElement.querySelectorAll("input");
     await expect(inputs.length).toBeGreaterThanOrEqual(4);
   },
+};
+
+export const ConDesplegableYBoton: Story = {
+  render: () => (
+    <div className="ig-story-form">
+      {(["sm", "md", "lg"] as const).map((size) => (
+        <InputGroup key={size}>
+          <NativeSelect size={size} aria-label={`Prefijo, ${size}`}>
+            <option>+34</option>
+            <option>+351</option>
+          </NativeSelect>
+          <Input size={size} type="tel" aria-label={`Teléfono, ${size}`} />
+          <Button size={size}>Llamar</Button>
+        </InputGroup>
+      ))}
+    </div>
+  ),
 };

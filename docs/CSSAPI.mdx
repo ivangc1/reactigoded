@@ -309,15 +309,25 @@ Los estados son los del `<input>`: `checked`, `disabled`, `.indeterminate` y, co
 Con `aria-invalid="true"` el borde de error sale sin la clase. Igual en
 `Textarea` y en `NativeSelect`.
 
+En `.ig-input-group`, cada hijo directo es una pieza: un campo, un `.ig-btn` o
+un `.ig-input-addon`.
+
 ```html
 <label class="ig-label ig-label-required" for="email">Email</label>
-<input id="email" class="ig-input" type="email" aria-invalid="true" />
-<p class="ig-error-text">Formato inválido.</p>
+<input id="email" class="ig-input" type="email" required aria-invalid="true" aria-describedby="email-error" />
+<p id="email-error" class="ig-error-text">Formato inválido.</p>
 
 <div class="ig-input-group">
-  <span class="ig-input-addon">$</span>
-  <input class="ig-input" type="number" />
-  <span class="ig-input-addon">USD</span>
+  <span class="ig-input-addon">€</span>
+  <input class="ig-input" type="number" aria-label="Precio en euros" />
+</div>
+
+<div class="ig-input-group">
+  <select class="ig-native-select" aria-label="Prefijo">
+    <option>+34</option>
+  </select>
+  <input class="ig-input" type="tel" aria-label="Teléfono" />
+  <button class="ig-btn ig-btn-brand" type="button">Llamar</button>
 </div>
 ```
 

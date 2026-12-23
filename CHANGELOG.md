@@ -38,6 +38,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`size="sm" | "md" | "lg"` en `NativeSelect` y `Textarea`**, con las mismas medidas que en
   `Input`. Clases nuevas: `ig-native-select-sm`, `ig-native-select-lg`, `ig-textarea-sm` e
   `ig-textarea-lg`.
+- **`InputGroup` admite `NativeSelect` y `Button`**: un prefijo de teléfono, un buscador. Al lado de
+  un `Input`, el desplegable mide lo que su texto y como mucho la mitad del grupo.
 
 ### Cambiado
 
@@ -224,6 +226,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`<Textarea auto>` pasa a ser `<Textarea autoSize>`.** La clase sigue siendo `ig-textarea-auto`.
 - En `NativeSelect`, `size` es la talla y ya no el número de filas de HTML, que no se veía bien.
   Para una lista abierta, `multiple`, o un `<select size={4}>` tuyo.
+- Las piezas de un `InputGroup` son sus hijos directos. Un `Input` dentro de un `<div>` tuyo se ve
+  como uno suelto.
 
 ### Corregido
 
@@ -530,6 +534,10 @@ versionado [SemVer](https://semver.org/lang/es/).
 - `<NativeSelect multiple>` ya no lleva la flecha del desplegable ni corta una fila.
 - En `<Input type="color">` se ve el color: antes era una raya de 2 px. Mide lo mismo que los demás
   campos.
+- Un `InputGroup` mide lo mismo que su campo en cada talla: con `size="sm"` se quedaba en 39 px, y
+  ahora son 32.
+- En un `InputGroup`, el anillo de foco se ve entero, y la última pieza conserva sus esquinas aunque
+  lleve un `Tooltip`.
 
 ### Eliminado
 

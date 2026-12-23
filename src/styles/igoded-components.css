@@ -485,8 +485,9 @@ TAMAÑOS (igual en ig-textarea y en ig-native-select):
 - ig-input-lg: más grande
 
 INPUT GROUPS:
-- ig-input-group: contenedor para input con addons
-- ig-input-addon: elemento decorativo (icono, texto) antes o después
+- ig-input-group: una fila con un campo y lo que lo acompaña (ig-input-addon,
+  ig-native-select, ig-btn). Cada hijo directo es una pieza
+- ig-input-addon: texto o icono antes o después del campo
 
 CÓMO USAR:
 <label class="ig-label">Email</label>
@@ -735,48 +736,68 @@ CÓMO USAR:
   color: var(--ig-danger);
 }
 
-/* Input Group */
+/* Input Group. Cada hijo es una pieza: un campo, un botón o un addon. */
 .ig-input-group {
   display: flex;
   align-items: stretch;
 }
 
-:where(.ig-input-group) .ig-input {
-  flex: 1;
-  min-width: 0;
-  border-radius: 0;
-}
-
-:where(.ig-input-group) .ig-input:where(:first-child) {
-  border-start-start-radius: var(--ig-rounded-md);
-  border-end-start-radius: var(--ig-rounded-md);
-}
-
-:where(.ig-input-group) .ig-input:where(:last-child) {
-  border-start-end-radius: var(--ig-rounded-md);
-  border-end-end-radius: var(--ig-rounded-md);
-}
-
 .ig-input-addon {
   display: flex;
   align-items: center;
-  padding: var(--ig-space-2) var(--ig-space-3);
+  padding: 0 var(--ig-space-3);
   font-size: var(--ig-text-sm);
   color: var(--ig-text-muted);
   background-color: var(--ig-bg-muted);
   border: 1px solid var(--ig-input-border);
 }
 
-.ig-input-addon:where(:first-child) {
-  border-inline-end: 0;
+/* Entre dos piezas, una sola línea: cada una pisa el borde de la anterior. Un addon
+   taparía el de un campo con error: va a continuación, y sin borde por ese lado. */
+.ig-input-group > * + :where(:not(.ig-input-addon)) {
+  margin-inline-start: -1px;
+}
+
+.ig-input-addon:where(* + *) {
+  border-inline-start: 0;
+}
+
+/* Para que se vea entero su anillo. */
+.ig-input-group > :where(:focus) {
+  z-index: 1;
+}
+
+.ig-input-group > * {
+  border-radius: 0;
+}
+
+/* Las esquinas de fuera. Cuentan las piezas y no los hijos: `Tooltip` deja un texto
+   oculto detrás de la suya. */
+.ig-input-group > :where(:nth-child(1 of .ig-input, .ig-textarea, .ig-native-select, .ig-btn, .ig-input-addon)) {
   border-start-start-radius: var(--ig-rounded-md);
   border-end-start-radius: var(--ig-rounded-md);
 }
 
-.ig-input-addon:where(:last-child) {
-  border-inline-start: 0;
+.ig-input-group > :where(:nth-last-child(1 of .ig-input, .ig-textarea, .ig-native-select, .ig-btn, .ig-input-addon)) {
   border-start-end-radius: var(--ig-rounded-md);
   border-end-end-radius: var(--ig-rounded-md);
+}
+
+:where(.ig-input-group) > .ig-input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Al lado de un `Input`, lo que ocupe su texto y como mucho la mitad. Con `width: auto`
+   una opción larga ensancharía el grid o el flex en el que esté. */
+:where(.ig-input-group:has(> .ig-input)) > .ig-native-select {
+  flex-basis: content;
+  max-width: 50%;
+}
+
+/* La altura la pone el campo. */
+:where(.ig-input-group) > .ig-btn {
+  padding-block: 0;
 }
 
 
@@ -4418,12 +4439,12 @@ contraste de Windows suele activar los dos.
     border-width: 2px;
   }
 
-  /* El lado que toca al campo, sin él. */
-  .ig-input-addon:where(:first-child) {
-    border-inline-end: 0;
+  /* En un InputGroup, una sola línea entre dos piezas. */
+  .ig-input-group > * + :where(:not(.ig-input-addon)) {
+    margin-inline-start: -2px;
   }
 
-  .ig-input-addon:where(:last-child) {
+  .ig-input-addon:where(* + *) {
     border-inline-start: 0;
   }
 
