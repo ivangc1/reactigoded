@@ -31,6 +31,12 @@ import {
   AccordionTrigger,
   AccordionItem,
   Alert,
+  AlertDialog,
+  AlertDialogBody,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
   Avatar,
   AvatarGroup,
   Badge,
@@ -63,6 +69,7 @@ import {
   DialogContent,
   DialogFooter,
   DialogHeader,
+  DialogTrigger,
   Navbar,
   NavbarActions,
   NavbarLogo,
@@ -238,21 +245,39 @@ const cases: SsrCase[] = [
     expects: "ig-input-group",
   },
   {
-    name: "Dialog (compound, open=false)",
+    name: "Dialog (compound)",
     jsx: () => (
-      <Dialog open={false} onOpenChange={() => {}}>
+      <Dialog defaultOpen>
         <DialogContent>
-          <DialogHeader title="x" />
+          <DialogHeader>
+            <h2>Editar</h2>
+            <DialogClose />
+          </DialogHeader>
           <DialogBody>cuerpo</DialogBody>
           <DialogFooter>pie</DialogFooter>
-          <DialogClose />
         </DialogContent>
       </Dialog>
     ),
-    // Dialog (D6 compound) renderea el <dialog> en estado cerrado vía
-    // DialogContent. El SSR emite la clase base; el `open` HTML attr
-    // queda ausente (controlado por dialog.showModal() en cliente).
-    expects: "ig-dialog",
+    // Cerrado no llevaría nada dentro. Abierto va entero, y sin el atributo `open`: lo
+    // pone el navegador al abrirlo con `showModal()`.
+    expects: 'class="ig-dialog"><div',
+  },
+  {
+    name: "AlertDialog (compound)",
+    jsx: () => (
+      <AlertDialog defaultOpen>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <h2>Borrar</h2>
+          </AlertDialogHeader>
+          <AlertDialogBody>No se puede deshacer.</AlertDialogBody>
+          <AlertDialogFooter>
+            <AlertDialogClose>Cancelar</AlertDialogClose>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    ),
+    expects: 'role="alertdialog"',
   },
   {
     name: "Navbar (compound)",
@@ -493,9 +518,8 @@ describe("SSR — renderToString por componente del DS", () => {
  *      diseñado). Catch: comparar `innerHTML` antes y después de
  *      hidratar.
  *
- * Selección 4 componentes representativos (no toda la suite — los 38
- * `renderToString` cases ya cubren server-safety; hidratación es un
- * spot check del ciclo completo):
+ * Una selección, no toda la suite: los casos de `renderToString` ya cubren
+ * server-safety y la hidratación es un spot check del ciclo completo:
  *
  *   - **Button**: golden path simple, sin context ni useId. Si esto
  *     falla, algo está roto a nivel infraestructura.
@@ -508,11 +532,8 @@ describe("SSR — renderToString por componente del DS", () => {
  *     trigger/panel pairing. Caso histórico de mismatch en DSs que
  *     no aíslan el ID counter correctamente.
  *
- * Componentes que NO se incluyen (decisión consciente):
- *   - **Dialog / Menu / Tooltip / Toast**: client-only por design
- *     (portales, "use client" granular, FUI). El consumer NO los
- *     server-renderiza; meterlos en hydrateRoot tests probaría algo
- *     que no es invariante del DS.
+ *   - **Dialog, Menu y Tooltip**: el servidor los pinta cerrados, y es el
+ *     navegador el que abre el diálogo y pone el menú y la ayuda en su sitio.
  *
  * **ThemeToggle** enseña el tema de la página, que el servidor no conoce. Sus
  * casos llevan `beforeHydrate` (lo guardado y `<html data-theme>`, que el
@@ -575,6 +596,45 @@ const HYDRATE_CASES: HydrateCase[] = [
         </TabsList>
         <TabsContent value="a">contenido</TabsContent>
       </Tabs>
+    ),
+  },
+  {
+    name: "Dialog (abierto de entrada)",
+    jsx: () => (
+      <Dialog defaultOpen>
+        <DialogTrigger asChild>
+          <Button>Editar</Button>
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <h2>Editar</h2>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
+    ),
+    // Se abre al hidratar, y entonces lleva `open` y el nombre de su título.
+    expectDomStable: false,
+    afterSettle: (container) => {
+      expect(container.querySelector("dialog")).toHaveProperty("open", true);
+    },
+  },
+  {
+    name: "Menu",
+    jsx: () => (
+      <Menu>
+        <MenuTrigger>Acciones</MenuTrigger>
+        <MenuContent>
+          <MenuItem>Abrir</MenuItem>
+        </MenuContent>
+      </Menu>
+    ),
+  },
+  {
+    name: "Tooltip",
+    jsx: () => (
+      <Tooltip content="No se puede deshacer">
+        <Button>Borrar</Button>
+      </Tooltip>
     ),
   },
   // En todos los de ThemeToggle, el interruptor acaba diciendo el tema que se ve.
@@ -769,7 +829,8 @@ describe("SSR — hydrateRoot ciclo server→cliente (H-08)", () => {
  */
 const USES_USE_ID = new Set([
   "Accordion",
-  "Dialog (compound, open=false)",
+  "AlertDialog (compound)",
+  "Dialog (compound)",
   "Menu (compound)",
   "Sidebar (compound)",
   "Tabs (compound)",
