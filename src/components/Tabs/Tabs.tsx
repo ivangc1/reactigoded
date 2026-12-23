@@ -228,7 +228,7 @@ export function Tabs<T extends string = string>({
         }}
         className={cn(
           "ig-tabs",
-          variant && `ig-tabs-${variant}`,
+          variant && `ig-tone-${variant}`,
           appearance === "pills" && "ig-tabs-pills",
           orientation === "vertical" && "ig-tabs-vertical",
           className,

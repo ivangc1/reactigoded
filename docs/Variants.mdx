@@ -33,7 +33,7 @@ El color solo no basta: hay quien no distingue el verde del rojo. Di también co
 `variant="neutral"` es para lo que no tiene que destacar: un botón «Cancelar», una insignia que solo informa. No la tienen los
 que siempre necesitan un color para verse, como `Checkbox` o `Progress`.
 
-En CSS es la clase base sola: `ig-btn` es el botón neutro e `ig-btn ig-btn-brand`, el de la marca.
+En CSS es la clase base sola: `ig-btn` es el botón neutro e `ig-btn ig-tone-brand`, el de la marca.
 
 ## Aspecto
 
@@ -43,4 +43,5 @@ un enlace (`"link"`). En cada pantalla, mejor un solo botón relleno: el de la a
 ## Cambiar un color
 
 Cada uno sale de dos tonos de la [paleta](?path=/docs/fundamentos-paleta--docs), uno por tema. Cámbialos y cambia en todos los
-componentes: está en [Design Tokens](?path=/docs/fundamentos-design-tokens--docs).
+componentes: está en [Design Tokens](?path=/docs/fundamentos-design-tokens--docs). Allí está también cómo añadir uno tuyo, que
+vale en todos con una clase: `<Button className="ig-tone-acme">`.

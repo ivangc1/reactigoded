@@ -18,7 +18,7 @@ import { splitOutside } from "./splitOutside.ts";
 export interface Sheets {
   /** `igoded-utilities.css`: de ahí sale lo que hace cada clase. */
   utilities: string;
-  /** `igoded-tokens.css`: de ahí salen los anchos de `md:` y de `@md:`, los pasos y los colores. */
+  /** `igoded-tokens.css`: de ahí salen los anchos de `md:` y de `@md:`, los pasos, los colores e `ig-tone-*`. */
   tokens: string;
 }
 
@@ -122,8 +122,11 @@ function write(rules: Made[]): string {
 
 /** @param own  Los anchos de pantalla y los colores de quien usa la librería. */
 export function createGenerator(sheets: Sheets, { screens = {}, colors = [] }: Omit<Options, "content"> = {}) {
-  const { classes, properties, keyframes } = readClasses(sheets.utilities);
+  const { classes, properties, keyframes, last } = readClasses(sheets.utilities);
   const tokens = readTokens(sheets.tokens);
+  // El color de un componente está en la hoja de los tokens, que va siempre: aquí, solo con prefijo o si es uno tuyo.
+  const tones = new Map([...readClasses(sheets.tokens, last).classes].filter(([name]) => name.startsWith("ig-tone-")));
+  for (const [name, rules] of tones) classes.set(name, rules);
   const deduce = createDeduction(classes, tokens, colors);
   const prefixes = createPrefixes({
     screens: { ...widths(tokens, "screen"), ...screens },
@@ -143,7 +146,7 @@ export function createGenerator(sheets: Sheets, { screens = {}, colors = [] }: O
   function make(name: string): Made[] | string {
     const parts = splitOutside(name, ":");
     const own = parts.pop() ?? "";
-    if (parts.length === 0 && MARK.test(own)) return [];
+    if (parts.length === 0 && (MARK.test(own) || tones.has(own))) return [];
     const rules = rulesOf(own);
     if (!rules) return own;
     const found: Prefix[] = [];

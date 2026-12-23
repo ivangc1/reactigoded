@@ -221,7 +221,7 @@ Las clases son parte de lo que se publica: valen en HTML escrito a mano, en un c
 framework. Están todas, con ejemplos, en [CSS API pública](https://igoded.es/?path=/docs/fundamentos-css-api-pública--docs).
 
 ```html
-<button class="ig-btn ig-btn-brand">Guardar</button>
+<button class="ig-btn ig-tone-brand">Guardar</button>
 ```
 
 ## Tema claro y oscuro

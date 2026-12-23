@@ -72,7 +72,7 @@ export function Checkbox({
   };
 
   return (
-    <label className={cn("ig-checkbox", `ig-checkbox-${variant}`, className)} style={style} hidden={hidden}>
+    <label className={cn("ig-checkbox", `ig-tone-${variant}`, className)} style={style} hidden={hidden}>
       <input
         {...rest}
         ref={setRefs}

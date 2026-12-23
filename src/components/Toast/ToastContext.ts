@@ -10,6 +10,8 @@ export interface ToastOptions {
   message?: ReactNode | undefined;
   /** Color. `neutral` por defecto: ninguno. */
   variant?: ToastVariant | undefined;
+  /** Una clase para este: la de un color tuyo, por ejemplo. */
+  className?: string | undefined;
   /**
    * Cuánto dura, en ms. Con `0` o `Infinity`, hasta que se cierre. Por defecto, el
    * `defaultDuration` de `ToastProvider`. No corre mientras el puntero está sobre

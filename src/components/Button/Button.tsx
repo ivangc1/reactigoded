@@ -35,7 +35,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
    * <Button asChild><a href="/alta">Crear cuenta</a></Button>
    */
   asChild?: boolean | undefined;
-  /** Color. Por defecto `"brand"`. */
+  /** Color. Por defecto `"brand"`; con `appearance="link"`, `"secondary"`, el de los enlaces. */
   variant?: ButtonVariant | undefined;
   /** Aspecto. Por defecto `"solid"`. */
   appearance?: ButtonAppearance | undefined;
@@ -81,8 +81,8 @@ function swallow(event: MouseEvent) {
  */
 export function Button({
   asChild = false,
-  variant = "brand",
   appearance = "solid",
+  variant = appearance === "link" ? "secondary" : "brand",
   size = "md",
   loading = false,
   block = false,
@@ -94,11 +94,8 @@ export function Button({
 }: ButtonProps) {
   const classes = cn(
     "ig-btn",
-    variant === "neutral"
-      ? appearance !== "solid" && `ig-btn-${appearance}`
-      : appearance === "solid"
-        ? `ig-btn-${variant}`
-        : `ig-btn-${appearance}-${variant}`,
+    appearance !== "solid" && `ig-btn-${appearance}`,
+    variant !== "neutral" && `ig-tone-${variant}`,
     size !== "md" && `ig-btn-${size}`,
     loading && "ig-btn-loading",
     block && "ig-btn-block",

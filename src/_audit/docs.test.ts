@@ -89,8 +89,9 @@ describe.each([...paginas, ...hojas, ...codigo])("%s", (fichero) => {
 
   it("solo nombra variables que existen", () => {
     const nombradas = nombra(texto, /--ig-(?:[\w*-]|\{[^}\n]*\})*/g);
-    // `--ig-acme` es, en los ejemplos, un color de quien usa la librería.
-    expect(nombradas.filter((v) => !["--ig-*", "--ig-", "--ig-acme"].includes(v) && !existe(v, variables))).toEqual([]);
+    // `--ig-acme` es, en los ejemplos, un color de quien usa la librería, y la otra, la de su texto.
+    const deEjemplo = ["--ig-*", "--ig-", "--ig-acme", "--ig-text-on-acme"];
+    expect(nombradas.filter((v) => !deEjemplo.includes(v) && !existe(v, variables))).toEqual([]);
   });
 });
 

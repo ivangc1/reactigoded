@@ -7,9 +7,9 @@
  * también a lo que lo rodea, lo pensado para uno pinta el otro, y el texto puede quedarse sin
  * contraste.
  *
- * Saca de `igoded-components.css` las clases que terminan como un estado, un color, un aspecto o un
- * tamaño (`MODIFIER_SUFFIXES`) y las busca en `src/components/**.tsx`, sin pruebas ni stories. La
- * que sale en dos líneas de un fichero es un riesgo.
+ * Saca de `igoded-components.css`, y de `igoded-tokens.css` las del color (`ig-tone-*`), las clases que
+ * terminan como un estado, un color, un aspecto o un tamaño (`MODIFIER_SUFFIXES`) y las busca en
+ * `src/components/**.tsx`, sin pruebas ni stories. La que sale en dos líneas de un fichero es un riesgo.
  *
  * Es una aproximación: no ve lo que un elemento hereda de otro. Eso lo miden las stories con axe y
  * `src/styles/contrast.trusted.test.tsx`, ya en el navegador. Las que se quedan a propósito están en
@@ -28,7 +28,7 @@ import postcss from "postcss";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, "..");
-const COMPONENTS_CSS = resolve(repoRoot, "src/styles/igoded-components.css");
+const SHEETS = ["components", "tokens"].map((name) => resolve(repoRoot, `src/styles/igoded-${name}.css`));
 const COMPONENTS_DIR = resolve(repoRoot, "src/components");
 const ALLOWLIST_FILE = resolve(__dirname, "scope-leak-allowlist.json");
 
@@ -89,7 +89,7 @@ function extractClassName(selector) {
   return cls;
 }
 
-const css = readFileSync(COMPONENTS_CSS, "utf8");
+const css = SHEETS.map((sheet) => readFileSync(sheet, "utf8")).join("\n");
 const root = postcss.parse(css);
 const allLooseClasses = new Set();
 root.walkRules((rule) => {

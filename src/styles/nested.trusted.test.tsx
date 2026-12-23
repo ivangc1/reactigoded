@@ -9,22 +9,11 @@ import { cdp } from "vitest/browser";
 import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@/components/Table";
 import { Tabs, TabsContent, TabsList, TabsTrigger, type TabsProps } from "@/components/Tabs";
 import { Timeline, TimelineItem } from "@/components/Timeline";
+import { aspecto, diferencias } from "@/test/aspecto";
 
-/** Lo que depende del sitio que haya. */
-const MEDIDAS = /^(width|height|inline-size|block-size|perspective-origin|transform-origin)$/;
-
-/** Lo que cambia entre dos partes iguales, con su clase. */
-function diferencias(unas: Element, otras: Element) {
-  const partes = [unas, otras].map((raiz) => [raiz, ...raiz.querySelectorAll("*")]) as [Element[], Element[]];
-  expect(partes[0].length).toBe(partes[1].length);
-  return partes[0].flatMap((parte, i) => {
-    const otra = getComputedStyle(partes[1][i]!);
-    const una = getComputedStyle(parte);
-    return [...una]
-      .filter((nombre) => !MEDIDAS.test(nombre) && una.getPropertyValue(nombre) !== otra.getPropertyValue(nombre))
-      .map((nombre) => `${parte.className || parte.tagName} ${nombre}: ${una.getPropertyValue(nombre)} ≠ ${otra.getPropertyValue(nombre)}`);
-  });
-}
+/** Lo que cambia de uno a otro, menos lo que depende del sitio que haya. */
+const cambia = (uno: Element, otro: Element) =>
+  diferencias(aspecto([uno]), aspecto([otro])).filter((linea) => !/ (?:(?:width|height|(?:inline|block)-size)|(?:perspective|transform)-origin): /.test(linea));
 
 const sinTransiciones = <style>{"*, ::before { transition: none !important; animation: none !important }"}</style>;
 
@@ -76,7 +65,7 @@ describe.each([
     );
     for (const elegida of ["a", "c"]) {
       for (const [nombre] of dePestañas) {
-        expect(diferencias(screen.getByTestId(`sola-${elegida}`), screen.getByTestId(`${elegida} en ${nombre}`))).toEqual([]);
+        expect(cambia(screen.getByTestId(`sola-${elegida}`), screen.getByTestId(`${elegida} en ${nombre}`))).toEqual([]);
       }
     }
   });
@@ -112,7 +101,7 @@ it.each([
       {tabla(tabla("Celda", "dentro"), "fuera", { striped: true, hover: true, bordered: true, size: "sm" })}
     </>,
   );
-  expect(diferencias(screen.getByTestId("sola"), screen.getByTestId("dentro"))).toEqual([]);
+  expect(cambia(screen.getByTestId("sola"), screen.getByTestId("dentro"))).toEqual([]);
 });
 
 it("los puntos de una cronología no cambian de sitio por los de otra que lleve dentro", () => {

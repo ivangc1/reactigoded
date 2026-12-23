@@ -74,16 +74,25 @@ degradados con dirección (`ig-gradient-to-r-brand`…).
 
 ### Un color más
 
-Con `light-dark()`, un tono para cada tema:
+Con `light-dark()`, un tono para cada tema. Y otro para el texto que va encima:
 
 ```css
 :root {
-  --ig-acme: light-dark(#115e59, #5eead4);
+  --ig-acme: light-dark(#134e4a, #5eead4);
+  --ig-text-on-acme: light-dark(white, black);
+}
+
+.ig-tone-acme {
+  --ig-tone: var(--ig-acme);
+  --ig-text-on-tone: var(--ig-text-on-acme);
 }
 ```
 
+Con la clase, cualquier componente es de ese color: `<Button className="ig-tone-acme">`. Elige tonos con 8:1 o más con el
+fondo de la página: en un aviso, la letra va sobre ese mismo color, aclarado.
+
 Si las clases con prefijo te las hace [el plugin o la orden](?path=/docs/fundamentos-css-api-pública--docs), ponlo en su
-opción `colors` y tendrás las suyas: `ig-bg-acme`, `ig-border-acme`, `ig-text-acme/60`…
+opción `colors` y no hace falta que la escribas. Tendrás esa y las sueltas: `ig-bg-acme`, `ig-border-acme`, `ig-text-acme/60`…
 
 ### Letra, esquinas y espaciado
 
@@ -212,7 +221,7 @@ líneas que solo separan; `strong` es igual de fuerte.
 Desde la 1.0, renombrar uno de estos pide una versión mayor. Están en
 `src/_audit/public-api-names.json`:
 
-- la paleta y los papeles de arriba;
+- la paleta y los papeles de arriba, y el color de un componente: `--ig-tone` y `--ig-text-on-tone`, el del texto que va encima;
 - lo que se cambia para adaptar el DS: `--ig-font-{base|heading|mono}`, `--ig-rounded*`,
   `--ig-space-unit` y `--ig-focus-ring-width` (el grosor del anillo de foco: 2 px, y 3 con
   `prefers-contrast: more`);

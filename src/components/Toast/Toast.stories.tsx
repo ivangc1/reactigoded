@@ -155,7 +155,7 @@ export const PruebaLanzar: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /lanzar toast/i }));
     const toastNode = await screen.findByText("Lanzado");
-    await expect(toastNode.closest(".ig-toast")).toHaveClass("ig-toast-success");
+    await expect(toastNode.closest(".ig-toast")).toHaveClass("ig-tone-success");
   },
 };
 

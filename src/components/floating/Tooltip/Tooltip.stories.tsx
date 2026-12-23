@@ -403,7 +403,7 @@ export const AllStates: Story = {
       {/* Las burbujas, sueltas: de las de arriba no se ve ninguna hasta que se señala su botón. */}
       <div className="ig-story-row ig-story-row--gap-lg">
         {VARIANTES.map((v) => (
-          <span key={v} className={v === "neutral" ? "ig-tooltip" : `ig-tooltip ig-tooltip-${v}`}>
+          <span key={v} className={v === "neutral" ? "ig-tooltip" : `ig-tooltip ig-tone-${v}`}>
             Se borra para siempre
           </span>
         ))}

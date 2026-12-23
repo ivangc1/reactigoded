@@ -89,7 +89,7 @@ export function Chip(props: ChipProps) {
     hidden,
     className: cn(
       "ig-chip",
-      variant !== "neutral" && `ig-chip-${variant}`,
+      variant !== "neutral" && `ig-tone-${variant}`,
       size !== "md" && `ig-chip-${size}`,
       selectable && "ig-chip-selectable",
       selectable && selected && "ig-chip-selected",

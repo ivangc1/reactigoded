@@ -192,7 +192,7 @@ export const Link: Story = {
     docs: {
       description: {
         story:
-          "Como un enlace de texto: sin relleno en ninguna talla, para que se alinee con lo que tiene al lado. Con `variant=\"brand\"`, el de por defecto, es del color de los enlaces del DS.",
+          "Como un enlace de texto: sin relleno en ninguna talla, para que se alinee con lo que tiene al lado. Por defecto es del color de los enlaces del DS, `variant=\"secondary\"`.",
       },
     },
   },

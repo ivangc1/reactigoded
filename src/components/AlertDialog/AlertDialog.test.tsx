@@ -93,12 +93,12 @@ describe("AlertDialog", () => {
           <AlertDialogBody>Esta acción es irreversible.</AlertDialogBody>
           <AlertDialogFooter>
             <AlertDialogClose asChild>
-              <button type="button" className="ig-btn ig-btn-secondary">
+              <button type="button" className="ig-btn ig-tone-secondary">
                 Cancelar
               </button>
             </AlertDialogClose>
             <AlertDialogClose asChild>
-              <button type="button" className="ig-btn ig-btn-danger">
+              <button type="button" className="ig-btn ig-tone-danger">
                 Sí, borrar
               </button>
             </AlertDialogClose>

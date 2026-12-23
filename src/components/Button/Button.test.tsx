@@ -13,42 +13,47 @@ describe("Button", () => {
   it("renderiza con clase base + default variant=brand y type=button", () => {
     render(<Button>Aceptar</Button>);
     const btn = screen.getByRole("button", { name: "Aceptar" });
-    expect(btn).toHaveClass("ig-btn", "ig-btn-brand");
+    expect(btn).toHaveClass("ig-btn", "ig-tone-brand");
     expect(btn).toHaveAttribute("type", "button");
   });
 
   describe.each(VARIANTS)("variant=%s", (v) => {
-    it(`appearance default (solid) → ig-btn-${v}`, () => {
+    it(`appearance default (solid) → ig-tone-${v}`, () => {
       render(<Button variant={v}>x</Button>);
-      expect(screen.getByRole("button")).toHaveClass(`ig-btn-${v}`);
+      expect(screen.getByRole("button")).toHaveClass(`ig-tone-${v}`);
     });
 
-    it(`appearance=outline → ig-btn-outline-${v}`, () => {
+    it(`appearance=outline → ig-btn-outline e ig-tone-${v}`, () => {
       render(
         <Button variant={v} appearance="outline">
           x
         </Button>,
       );
-      expect(screen.getByRole("button")).toHaveClass(`ig-btn-outline-${v}`);
+      expect(screen.getByRole("button")).toHaveClass("ig-btn-outline", `ig-tone-${v}`);
     });
 
-    it(`appearance=ghost → ig-btn-ghost-${v}`, () => {
+    it(`appearance=ghost → ig-btn-ghost e ig-tone-${v}`, () => {
       render(
         <Button variant={v} appearance="ghost">
           x
         </Button>,
       );
-      expect(screen.getByRole("button")).toHaveClass(`ig-btn-ghost-${v}`);
+      expect(screen.getByRole("button")).toHaveClass("ig-btn-ghost", `ig-tone-${v}`);
     });
 
-    it(`appearance=link → ig-btn-link-${v}`, () => {
+    it(`appearance=link → ig-btn-link e ig-tone-${v}`, () => {
       render(
         <Button variant={v} appearance="link">
           x
         </Button>,
       );
-      expect(screen.getByRole("button")).toHaveClass(`ig-btn-link-${v}`);
+      expect(screen.getByRole("button")).toHaveClass("ig-btn-link", `ig-tone-${v}`);
     });
+  });
+
+  it("un enlace, sin `variant`, es del color de los enlaces", () => {
+    render(<Button appearance="link">Ver más</Button>);
+    expect(screen.getByRole("button")).toHaveClass("ig-btn ig-btn-link ig-tone-secondary", { exact: true });
   });
 
   it.each([
@@ -149,7 +154,7 @@ describe("Button asChild", () => {
       </Button>,
     );
     const link = screen.getByRole("link", { name: "Crear cuenta" });
-    expect(link).toHaveClass("ig-btn", "ig-btn-danger", "ig-btn-lg", "mia", "suya");
+    expect(link).toHaveClass("ig-btn", "ig-tone-danger", "ig-btn-lg", "mia", "suya");
     expect(link).not.toHaveAttribute("type");
     expect(ref.current).toBe(link);
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
@@ -217,9 +222,9 @@ describe("Button — AllStates regression", () => {
     const Story = composeStory(stories.AllStates, stories.default);
     const { container } = render(<Story />);
     for (const v of VARIANTS) {
-      expect(container.querySelector(`.ig-btn-${v}`)).not.toBeNull();
-      expect(container.querySelector(`.ig-btn-outline-${v}`)).not.toBeNull();
-      expect(container.querySelector(`.ig-btn-ghost-${v}`)).not.toBeNull();
+      expect(container.querySelector(`.ig-btn.ig-tone-${v}`)).not.toBeNull();
+      expect(container.querySelector(`.ig-btn-outline.ig-tone-${v}`)).not.toBeNull();
+      expect(container.querySelector(`.ig-btn-ghost.ig-tone-${v}`)).not.toBeNull();
     }
   });
 });

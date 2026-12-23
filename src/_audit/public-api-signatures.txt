@@ -1043,6 +1043,7 @@ export interface ToastOptions {
 title?: ReactNode | undefined;
 message?: ReactNode | undefined;
 variant?: ToastVariant | undefined;
+className?: string | undefined;
 duration?: number | undefined;
 icon?: ReactNode | undefined;
 dismissible?: boolean | undefined;
@@ -1181,6 +1182,7 @@ export interface TooltipProps {
 content: ReactNode;
 placement?: TooltipPlacement | undefined;
 variant?: TooltipVariant | undefined;
+contentClassName?: string | undefined;
 children: ReactElement;
 openDelay?: number | undefined;
 closeDelay?: number | undefined;

@@ -11,22 +11,22 @@ describe("Badge", () => {
     render(<Badge>Nuevo</Badge>);
     const el = screen.getByText("Nuevo");
     expect(el.tagName).toBe("SPAN");
-    expect(el).toHaveClass("ig-badge", "ig-badge-brand");
+    expect(el).toHaveClass("ig-badge", "ig-tone-brand");
   });
 
   describe.each(VARIANTS)("variant=%s", (v) => {
-    it(`aplica clase ig-badge-${v}`, () => {
+    it(`aplica clase ig-tone-${v}`, () => {
       render(<Badge variant={v}>x</Badge>);
-      expect(screen.getByText("x")).toHaveClass(`ig-badge-${v}`);
+      expect(screen.getByText("x")).toHaveClass(`ig-tone-${v}`);
     });
 
-    it(`con appearance=outline, en su lugar, ig-badge-outline-${v}`, () => {
+    it(`con appearance=outline, además, ig-badge-outline`, () => {
       render(
         <Badge appearance="outline" variant={v}>
           x
         </Badge>,
       );
-      expect(screen.getByText("x")).toHaveClass("ig-badge", `ig-badge-outline-${v}`, { exact: true });
+      expect(screen.getByText("x")).toHaveClass("ig-badge", "ig-badge-outline", `ig-tone-${v}`, { exact: true });
     });
   });
 
@@ -68,7 +68,7 @@ describe("Badge", () => {
       </Badge>,
     );
     const el = screen.getByText("x");
-    expect(el).toHaveClass("ig-badge", "ig-badge-brand", "extra", "otra");
+    expect(el).toHaveClass("ig-badge", "ig-tone-brand", "extra", "otra");
   });
 
   it("forwarda ref al span", () => {
@@ -94,9 +94,9 @@ describe("Badge — AllStates regression", () => {
     const Story = composeStory(stories.AllStates, stories.default);
     const { container } = render(<Story />);
     for (const v of VARIANTS) {
-      expect(container.querySelector(`.ig-badge-${v}`)).not.toBeNull();
+      expect(container.querySelector(`.ig-badge.ig-tone-${v}`)).not.toBeNull();
       expect(
-        container.querySelector(`.ig-badge-outline-${v}`),
+        container.querySelector(`.ig-badge-outline.ig-tone-${v}`),
       ).not.toBeNull();
     }
     expect(container.querySelector(".ig-badge-pill")).not.toBeNull();

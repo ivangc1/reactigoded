@@ -95,7 +95,7 @@ export function Toast({
       aria-live={ariaLive ?? (role === "status" ? "polite" : undefined)}
       className={cn(
         "ig-toast",
-        variant !== "neutral" && `ig-toast-${variant}`,
+        variant !== "neutral" && `ig-tone-${variant}`,
         className,
       )}
     >

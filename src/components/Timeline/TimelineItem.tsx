@@ -56,7 +56,7 @@ export function TimelineItem({
   return (
     <li {...rest} ref={ref} className={cn("ig-timeline-item", className)}>
       <span
-        className={cn("ig-timeline-dot", dotVariant && `ig-timeline-dot-${dotVariant}`)}
+        className={cn("ig-timeline-dot", dotVariant && `ig-tone-${dotVariant}`)}
         aria-hidden="true"
       >
         {dotContent}

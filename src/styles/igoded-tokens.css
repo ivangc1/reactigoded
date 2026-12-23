@@ -475,6 +475,46 @@ los degradados con dirección.
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
+8a. EL COLOR DE UN COMPONENTE
+═══════════════════════════════════════════════════════════════════════════════
+
+QUÉ ES: La clase que le da uno de esos seis colores, la misma en todos:
+
+  <button class="ig-btn ig-tone-danger">Borrar</button>
+  <div class="ig-alert ig-tone-success">Guardado</div>
+
+`ig-tone-neutral` se lo quita. Sirve con un prefijo: `disabled:ig-tone-neutral`.
+
+EN LO TUYO: `ig-bg-tone`, `ig-text-tone`, `ig-border-tone`… (igoded-utilities.css) son del color
+que diga esta clase, en el mismo elemento o en uno de fuera. Lo que hagas con ellas cambia
+entero de color con una sola.
+
+UN COLOR TUYO: una clase que empiece igual, con el color y el del texto que va encima, los dos
+con un tono para cada tema. Vale en todos los componentes:
+
+  .ig-tone-acme {
+    --ig-tone: light-dark(#831843, #fbcfe8);
+    --ig-text-on-tone: light-dark(white, black);
+  }
+*/
+
+/* 1 si hay color: lo usa lo que un componente solo hace cuando lo tiene. */
+[class^="ig-tone-"],
+[class*=" ig-tone-"] {
+  --ig-toned: 1;
+}
+
+.ig-tone-brand { --ig-tone: var(--ig-brand); --ig-text-on-tone: var(--ig-text-on-brand); --ig-toned: 1; }
+.ig-tone-secondary { --ig-tone: var(--ig-secondary); --ig-text-on-tone: var(--ig-text-on-secondary); --ig-toned: 1; }
+.ig-tone-success { --ig-tone: var(--ig-success); --ig-text-on-tone: var(--ig-text-on-success); --ig-toned: 1; }
+.ig-tone-warning { --ig-tone: var(--ig-warning); --ig-text-on-tone: var(--ig-text-on-warning); --ig-toned: 1; }
+.ig-tone-danger { --ig-tone: var(--ig-danger); --ig-text-on-tone: var(--ig-text-on-danger); --ig-toned: 1; }
+.ig-tone-info { --ig-tone: var(--ig-info); --ig-text-on-tone: var(--ig-text-on-info); --ig-toned: 1; }
+.ig-tone-neutral { --ig-tone: initial; --ig-text-on-tone: initial; --ig-toned: initial; }
+
+
+/*
+═══════════════════════════════════════════════════════════════════════════════
 9. NEUTROS TINTADOS
 ═══════════════════════════════════════════════════════════════════════════════
 
@@ -2066,5 +2106,26 @@ REFERENCIA: WCAG 2.2 + CSS Color Adjustment Module Level 1.
     --ig-text-on-laurus: Canvas;
     --ig-text-on-rutilus: Canvas;
     --ig-text-on-malum: Canvas;
+  }
+
+  /* El color de un componente, aunque la marca sea otra o sea uno tuyo (`ig-tone-acme`). */
+  .ig-tone-brand,
+  .ig-tone-secondary,
+  .ig-tone-info,
+  :where([class^="ig-tone-"], [class*=" ig-tone-"]) {
+    --ig-tone: LinkText !important;
+    --ig-text-on-tone: Canvas !important;
+  }
+
+  .ig-tone-success,
+  .ig-tone-warning,
+  .ig-tone-danger {
+    --ig-tone: CanvasText !important;
+    --ig-text-on-tone: Canvas !important;
+  }
+
+  .ig-tone-neutral {
+    --ig-tone: initial !important;
+    --ig-text-on-tone: initial !important;
   }
 }

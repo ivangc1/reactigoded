@@ -4,7 +4,7 @@
  *
  * - `ig-p-13`: de `ig-p-12` a `ig-p-14` solo cambia un número, y cambia con el paso.
  * - `ig-w-5/7`: esa parte de lo que mide `ig-w-full`. `ig-aspect-3/2`: esa proporción, como `ig-aspect-square`.
- * - `ig-border-neutral-300`: lo que hace `ig-border-brand`, con otro color.
+ * - `ig-border-neutral-300`: lo que hace `ig-border-brand`, con otro color. `ig-tone-acme`, con uno tuyo.
  * - `ig-text-brand/60`: ese color, al 60 %.
  */
 import type { Rule } from "./sheet.ts";
@@ -100,10 +100,13 @@ export function createDeduction(classes: ReadonlyMap<string, Rule[]>, tokens: Re
   function byColor(name: string): Rule[] | undefined {
     const [, family = "", size = ""] = COLORED.exec(name) ?? [];
     const color = name.slice(family.length, name.length - size.length);
-    // `ig-text-on-*` es el texto que va encima de un color, y no lo tienen todos.
-    const start = family === "ig-text-on-" ? "--ig-text-on-" : "--ig-";
-    if (!tokens.has(start + color) && !own.includes(color)) return undefined;
-    return swap(open(`${family}brand${size}`, /^--ig-(?!text-on-).+-brand/), `var(${start}brand)`, `var(${start}${color})`);
+    // Se leería a sí misma.
+    if (name === "ig-tone-tone") return undefined;
+    const rules = open(`${family}brand${size}`, /^--ig-(?!text-on-).+-brand/);
+    // El color, y el del texto que va encima, que no lo tienen todos.
+    const used = ["--ig-", "--ig-text-on-"].filter((start) => rules.some(({ body }) => body.includes(`var(${start}brand)`)));
+    if (used.length === 0 || used.some((start) => !tokens.has(start + color) && !own.includes(color))) return undefined;
+    return used.reduce((all, start) => swap(all, `var(${start}brand)`, `var(${start}${color})`) ?? all, rules);
   }
 
   function byOpacity(name: string): Rule[] | undefined {

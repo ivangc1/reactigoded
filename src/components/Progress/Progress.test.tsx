@@ -80,7 +80,7 @@ describe("Progress", () => {
     "variant=%s pone su clase",
     (variant) => {
       render(<Progress variant={variant} />);
-      expect(barra()).toHaveClass("ig-progress", `ig-progress-${variant}`, { exact: true });
+      expect(barra()).toHaveClass("ig-progress", `ig-tone-${variant}`, { exact: true });
     },
   );
 
@@ -103,7 +103,7 @@ describe("Progress — AllStates", () => {
     const Story = composeStory(stories.AllStates, stories.default);
     const { container } = render(<Story />);
     for (const v of ["brand", "secondary", "success", "warning", "danger", "info"]) {
-      expect(container.querySelector(`.ig-progress-${v}`)).not.toBeNull();
+      expect(container.querySelector(`.ig-progress.ig-tone-${v}`)).not.toBeNull();
     }
     expect(container.querySelector(".ig-progress-indeterminate")).not.toBeNull();
   });

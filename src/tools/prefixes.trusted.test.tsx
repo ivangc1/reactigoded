@@ -12,10 +12,10 @@ import { createGenerator } from "./generator.ts";
 
 const { generate } = createGenerator({ utilities, tokens }, { colors: ["acme"] });
 
-/** Pone un HTML con el CSS de las clases que nombra. */
-function pon(html: string) {
+/** Pone un HTML con el CSS de las clases que nombra, menos las de los componentes, que ya están puestas. */
+function pon(html: string, deComponentes: string[] = []) {
   const { css, unknown } = generate(findClasses(html), { standalone: false });
-  expect([...unknown]).toEqual([]);
+  expect([...unknown.keys()]).toEqual(deComponentes);
   render(
     <>
       <style>{css}</style>
@@ -412,6 +412,29 @@ it("las que no están en la hoja, con prefijo y sin él", () => {
   expect([estilo("a").paddingTop, estilo("a").paddingLeft, estilo("a").marginTop]).toEqual(["52px", "8px", "37px"]);
   expect([estilo("b").backgroundColor, estilo("b").color]).toEqual(["rgb(0, 0, 255)", "color(srgb 0 0 1 / 0.5)"]);
   expect([estilo("c").width, estilo("c").height]).toEqual(["300px", "200px"]);
+});
+
+it("el color de un componente, con prefijo y sin él", async () => {
+  document.documentElement.dataset["theme"] = "dark";
+  const html = `
+    <button id="a" class="ig-btn ig-tone-danger disabled:ig-tone-neutral" disabled>Eliminar</button>
+    <button id="a-gris" class="ig-btn" disabled>Eliminar</button>
+    <button id="b" class="ig-btn ig-tone-brand hover:ig-tone-danger">Enviar</button>
+    <button id="b-rojo" class="ig-btn ig-tone-danger">Enviar</button>
+    <div style="--ig-acme: #0000ff; --ig-text-on-acme: #ffffff">
+      <b id="c" class="ig-badge ig-tone-brand dark:ig-tone-acme">Nuevo</b>
+      <b id="d" class="ig-badge md:ig-tone-acme">Nuevo</b>
+      <b id="e" class="ig-badge ig-tone-acme">Nuevo</b>
+    </div>`;
+  pon(html, ["ig-btn", "ig-badge"]);
+  const colores = (id: string) => [estilo(id).backgroundColor, estilo(id).color, estilo(id).opacity];
+  expect(colores("a")).toEqual(colores("a-gris"));
+  expect(colores("b")).not.toEqual(colores("b-rojo"));
+  await userEvent.hover(elemento("b"));
+  await expect.poll(() => colores("b")).toEqual(colores("b-rojo"));
+  for (const id of ["c", "d", "e"]) expect(colores(id)).toEqual(["rgb(0, 0, 255)", "rgb(255, 255, 255)", "1"]);
+  await page.viewport(700, 800);
+  expect(colores("d")).not.toEqual(colores("e"));
 });
 
 it("`starting:` es de donde sale la transición al aparecer", async () => {

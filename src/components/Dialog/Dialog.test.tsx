@@ -769,7 +769,7 @@ describe("Dialog subcomponents", () => {
         <DialogContent>
           <DialogFooter>
             <DialogClose asChild>
-              <button type="button" className="ig-btn ig-btn-brand">
+              <button type="button" className="ig-btn ig-tone-brand">
                 Confirmar
               </button>
             </DialogClose>
@@ -779,7 +779,7 @@ describe("Dialog subcomponents", () => {
     );
     const btn = screen.getByRole("button", { name: "Confirmar" });
     expect(btn).toHaveClass("ig-btn");
-    expect(btn).toHaveClass("ig-btn-brand");
+    expect(btn).toHaveClass("ig-tone-brand");
     expect(btn).not.toHaveClass("ig-dialog-close");
   });
 

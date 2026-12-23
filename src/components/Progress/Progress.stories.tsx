@@ -77,8 +77,8 @@ export const Variantes: Story = {
   ),
   play: async ({ canvasElement }) => {
     // Regresión: cada variant debe resolver a un background-color computado
-    // distinto. Si alguien rompe la cascade (token huérfano, override pisando
-    // `.ig-progress-{v} .ig-progress-bar`, etc.) este test cae.
+    // distinto. Si alguien rompe la cascada (un token huérfano, una regla que
+    // pise la de `.ig-progress-bar`…) este test cae.
     const canvas = within(canvasElement);
     const bars = canvas
       .getAllByRole("progressbar")

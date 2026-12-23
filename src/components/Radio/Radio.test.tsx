@@ -15,7 +15,7 @@ describe("Radio", () => {
     const { container } = render(<Radio>x</Radio>);
     expect(container.querySelector("label")).toHaveClass(
       "ig-radio",
-      "ig-radio-brand",
+      "ig-tone-brand",
     );
   });
 
@@ -27,9 +27,9 @@ describe("Radio", () => {
     ["danger"],
     ["info"],
   ] as const)("variant=%s", (v) => {
-    it(`label recibe ig-radio-${v}`, () => {
+    it(`label recibe ig-tone-${v}`, () => {
       const { container } = render(<Radio variant={v}>x</Radio>);
-      expect(container.querySelector("label")).toHaveClass(`ig-radio-${v}`);
+      expect(container.querySelector("label")).toHaveClass(`ig-tone-${v}`);
     });
   });
 
@@ -41,7 +41,7 @@ describe("Radio", () => {
     );
     const input = screen.getByRole("radio");
     const label = input.closest("label");
-    expect(label).toHaveClass("ig-radio", "ig-radio-brand", "mia");
+    expect(label).toHaveClass("ig-radio", "ig-tone-brand", "mia");
     expect(label).toHaveStyle({ marginTop: "40px" });
     expect(input).toHaveAttribute("title", "Ayuda");
     expect(input).not.toHaveAttribute("style");

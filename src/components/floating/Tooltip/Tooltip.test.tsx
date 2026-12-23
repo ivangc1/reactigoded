@@ -136,13 +136,14 @@ describe("Tooltip", () => {
   });
 
   it.each([
-    [undefined, "ig-tooltip"],
-    ["neutral", "ig-tooltip"],
-    ["danger", "ig-tooltip ig-tooltip-danger"],
-  ] as const)("variant=%s: la burbuja lleva la clase %s", async (variant, clase) => {
+    [undefined, undefined, "ig-tooltip"],
+    ["neutral", undefined, "ig-tooltip"],
+    ["danger", undefined, "ig-tooltip ig-tone-danger"],
+    [undefined, "ig-tone-acme", "ig-tooltip ig-tone-acme"],
+  ] as const)("variant=%s y contentClassName=%s: la burbuja lleva la clase %s", async (variant, contentClassName, clase) => {
     const user = userEvent.setup();
     render(
-      <Tooltip content="x" variant={variant}>
+      <Tooltip content="x" variant={variant} contentClassName={contentClassName}>
         <button>x</button>
       </Tooltip>,
     );

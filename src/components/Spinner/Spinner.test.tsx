@@ -24,13 +24,13 @@ describe("Spinner", () => {
     "variant=%s pone su clase",
     (variant) => {
       render(<Spinner variant={variant} />);
-      expect(aro()).toHaveClass("ig-spinner", `ig-spinner-${variant}`, { exact: true });
+      expect(aro()).toHaveClass("ig-spinner", `ig-tone-${variant}`, { exact: true });
     },
   );
 
   it.each(["xs", "sm", "lg", "xl"] as const)("size=%s pone su clase", (size) => {
     render(<Spinner size={size} />);
-    expect(aro()).toHaveClass("ig-spinner", "ig-spinner-brand", `ig-spinner-${size}`, {
+    expect(aro()).toHaveClass("ig-spinner", "ig-tone-brand", `ig-spinner-${size}`, {
       exact: true,
     });
   });
@@ -49,7 +49,7 @@ describe("Spinner — AllStates", () => {
     const Story = composeStory(stories.AllStates, stories.default);
     const { container } = render(<Story />);
     for (const v of ["brand", "secondary", "success", "warning", "danger", "info"]) {
-      expect(container.querySelectorAll(`.ig-spinner-${v}`)).toHaveLength(5);
+      expect(container.querySelectorAll(`.ig-spinner.ig-tone-${v}`)).toHaveLength(5);
     }
   });
 });

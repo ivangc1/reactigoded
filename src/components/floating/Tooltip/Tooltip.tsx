@@ -94,6 +94,8 @@ export interface TooltipProps {
   placement?: TooltipPlacement | undefined;
   /** De qué color es la burbuja. Por defecto `"neutral"`. */
   variant?: TooltipVariant | undefined;
+  /** Una clase para la burbuja: la de un color tuyo, por ejemplo. */
+  contentClassName?: string | undefined;
   /**
    * A qué ayuda: un solo elemento, que se pueda enfocar para que la ayuda salga
    * también con el teclado. No se envuelve en nada: el `Tooltip` le pasa lo suyo. Si
@@ -144,6 +146,7 @@ export function Tooltip({
   content,
   placement = "top",
   variant = "neutral",
+  contentClassName,
   children,
   openDelay = 0,
   closeDelay = 0,
@@ -292,10 +295,7 @@ export function Tooltip({
         aria-labelledby={tooltipId}
         ref={setFloatingRef}
         style={floatingStyles}
-        className={cn(
-          "ig-tooltip",
-          variant !== "neutral" && `ig-tooltip-${variant}`,
-        )}
+        className={cn("ig-tooltip", variant !== "neutral" && `ig-tone-${variant}`, contentClassName)}
         {...placementData(context.placement)}
         {...getFloatingProps({ tabIndex: undefined })}
       >

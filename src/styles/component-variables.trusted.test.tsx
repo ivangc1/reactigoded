@@ -19,6 +19,7 @@ import { Step, Stepper } from "@/components/Stepper";
 import { Switch } from "@/components/Switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/Tabs";
 import { Timeline, TimelineItem } from "@/components/Timeline";
+import { diferencias, ver } from "@/test/aspecto";
 import { fotografiar } from "@/test/foto";
 import doc from "../../docs/DesignTokens.mdx?raw";
 
@@ -119,20 +120,6 @@ const Pestañas = (props: Con) => (
   </Tabs>
 );
 
-/** Lo que se calcula de cada elemento de `pieza`, con sus pseudoelementos. */
-const aspecto = (pieza: ReactElement, trozo?: CSSProperties) => {
-  const { container, unmount } = render(<div style={trozo}>{pieza}</div>);
-  const estilos = [...container.firstElementChild!.querySelectorAll("*")].flatMap((el) =>
-    [null, "::before", "::after"].map((parte) => {
-      const estilo = getComputedStyle(el, parte);
-      const propiedades = [...estilo].filter((nombre) => !nombre.startsWith("--"));
-      return `${el.className}${parte ?? ""} ${propiedades.map((nombre) => `${nombre}: ${estilo.getPropertyValue(nombre)}`).join("; ")}`;
-    }),
-  );
-  unmount();
-  return estilos;
-};
-
 const COLOR = "rgb(200, 0, 200)";
 const valorPara = (variable: string) => {
   if (variable.endsWith("-ring")) return `0 0 0 5px ${COLOR}`;
@@ -153,11 +140,11 @@ afterEach(() => {
 
 it.each(VARIABLES.filter((variable) => !EN_FOTO.includes(variable)))("%s cambia un componente, un trozo de la página o la página entera", (variable) => {
   const Pieza = PIEZAS[/^--ig-([a-z]+)/.exec(variable)?.[1] ?? ""]!;
-  const sin = aspecto(<Pieza />);
-  expect.soft(aspecto(<Pieza style={con(variable)} />), "un componente").not.toEqual(sin);
-  expect.soft(aspecto(<Pieza />, con(variable)), "un trozo").not.toEqual(sin);
+  const sin = ver(<Pieza />);
+  expect.soft(diferencias(ver(<Pieza style={con(variable)} />), sin), "un componente").not.toEqual([]);
+  expect.soft(diferencias(ver(<Pieza />, { style: con(variable) }), sin), "un trozo").not.toEqual([]);
   raiz.style.setProperty(variable, valorPara(variable));
-  expect.soft(aspecto(<Pieza />), "la página").not.toEqual(sin);
+  expect.soft(diferencias(ver(<Pieza />), sin), "la página").not.toEqual([]);
 });
 
 it.each([
@@ -201,24 +188,26 @@ it.each([
   ["--ig-rounded-lg", "0px"],
   ["--ig-space-4", "40px"],
 ])("%s cambia lo mismo en el componente que en la página entera", (token, valor) => {
-  const { tooltip: _, ...conEstilo } = PIEZAS;
+  const { tooltip: _, progress: Barra, ...conEstilo } = PIEZAS;
+  // `Progress` usa los tonos de la paleta: los papeles de la página no le llegan.
+  const piezas = [...Object.values(conEstilo), Pestañas, ...(token === "--ig-secondary" ? [] : [Barra!])];
   const todas = (props: Con) => (
     <>
-      {[...Object.values(conEstilo), Pestañas].map((Pieza, i) => (
+      {piezas.map((Pieza, i) => (
         <Pieza key={i} {...props} />
       ))}
     </>
   );
   // El anillo del foco, la sombra y lo que se hereda son los de la página.
-  const suelta = {
+  const style = {
     ...{ color: "black", accentColor: "auto", caretColor: "auto" },
     ...{ "--ig-focus-ring": "none", "--ig-shadow-sm": "none" },
   } as CSSProperties;
-  const sin = aspecto(todas({}), suelta);
-  const enCadaUno = aspecto(todas({ style: con(token, valor) }), suelta);
+  const sin = ver(todas({}), { style });
+  const enCadaUno = ver(todas({ style: con(token, valor) }), { style });
   raiz.style.setProperty(token, valor);
-  expect(enCadaUno).toEqual(aspecto(todas({}), suelta));
-  expect(enCadaUno).not.toEqual(sin);
+  expect(diferencias(enCadaUno, ver(todas({}), { style }))).toEqual([]);
+  expect(diferencias(enCadaUno, sin)).not.toEqual([]);
 });
 
 it.each([12, 18, 40])("una casilla de %i px se pulsa en toda ella, y en 24 px por lo menos", (lado) => {

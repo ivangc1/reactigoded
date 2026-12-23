@@ -97,7 +97,7 @@ Opcional: para casos uncontrolled, eliminar `useState` externo:
 -   <DialogHeader />...
 - </Dialog>
 + <Dialog defaultOpen={false}>
-+   <DialogTrigger className="ig-btn ig-btn-brand">Abrir</DialogTrigger>
++   <DialogTrigger className="ig-btn ig-tone-brand">Abrir</DialogTrigger>
 +   <DialogContent>
 +     <DialogHeader />...
 +   </DialogContent>
@@ -106,9 +106,9 @@ Opcional: para casos uncontrolled, eliminar `useState` externo:
 
 ### `DialogTrigger` styling
 
-`DialogTrigger` es un `<button>` plano para preservar HTML válido (no `<button>` dentro de `<button>` con `<Button>`). Para estilarlo como Button del DS, pasar la clase via `className="ig-btn ig-btn-brand"`. Un patrón `asChild` (Radix-style) que permita pasar un `<Button>` como child se evalúa para 1.1, no para 1.0 — añade complejidad de tipos no justificada en RC1.
+`DialogTrigger` es un `<button>` plano para preservar HTML válido (no `<button>` dentro de `<button>` con `<Button>`). Para estilarlo como Button del DS, pasar la clase via `className="ig-btn ig-tone-brand"`. Un patrón `asChild` (Radix-style) que permita pasar un `<Button>` como child se evalúa para 1.1, no para 1.0 — añade complejidad de tipos no justificada en RC1.
 
-Mismo razonamiento para `DialogClose`: cuando el caso de uso es "botón × en el header", el componente solito sirve. Cuando el caso es "Aceptar/Cancelar en el footer", se pueden poner DialogClose con `className="ig-btn ig-btn-brand"` para que se vean como Button.
+Mismo razonamiento para `DialogClose`: cuando el caso de uso es "botón × en el header", el componente solito sirve. Cuando el caso es "Aceptar/Cancelar en el footer", se pueden poner DialogClose con `className="ig-btn ig-tone-brand"` para que se vean como Button.
 
 ## Por qué breaking change limpio
 

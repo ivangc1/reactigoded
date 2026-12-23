@@ -92,7 +92,7 @@ export function Progress({
       aria-valuenow={indeterminate ? undefined : clamped}
       className={cn(
         "ig-progress",
-        variant && `ig-progress-${variant}`,
+        variant && `ig-tone-${variant}`,
         size !== "md" && `ig-progress-${size}`,
         indeterminate && "ig-progress-indeterminate",
         className,

@@ -27,8 +27,8 @@ describe("con reset.css", () => {
   it.each(["dark", "light"])("tema %s: un enlace con las clases del DS se lee con el puntero encima", async (tema) => {
     document.documentElement.dataset["theme"] = tema;
     const clases = [
-      ...["brand", "secondary", "success", "warning", "danger", "info"].map((v) => `ig-btn ig-btn-${v}`),
-      "ig-badge ig-badge-brand",
+      ...["brand", "secondary", "success", "warning", "danger", "info"].map((v) => `ig-btn ig-tone-${v}`),
+      "ig-badge ig-tone-brand",
       "ig-pagination-item ig-pagination-item-active",
     ];
     render(

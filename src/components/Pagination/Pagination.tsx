@@ -235,7 +235,7 @@ export function Pagination({
       aria-label={ariaLabel}
       className={cn(
         "ig-pagination",
-        variant && `ig-pagination-${variant}`,
+        variant && `ig-tone-${variant}`,
         className,
       )}
     >

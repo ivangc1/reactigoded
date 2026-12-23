@@ -51,7 +51,7 @@ export function Radio({
   ...rest
 }: RadioProps) {
   return (
-    <label className={cn("ig-radio", `ig-radio-${variant}`, className)} style={style} hidden={hidden}>
+    <label className={cn("ig-radio", `ig-tone-${variant}`, className)} style={style} hidden={hidden}>
       <input {...rest} ref={ref} type="radio" />
       <span className="ig-radio-mark" aria-hidden="true" />
       {children !== undefined && <span>{children}</span>}

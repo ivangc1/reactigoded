@@ -177,7 +177,7 @@ it.each(CASOS)("tema %s, fondo %s: lo deshabilitado se lee y se ve", (tema, detr
           <Checkbox variant={variant} aria-label="En parte" indeterminate disabled />
           <Radio variant={variant} aria-label="Sí" defaultChecked disabled />
           <Switch variant={variant} aria-label="Sí" defaultChecked disabled />
-          <div className={`ig-alert ig-alert-${variant}`}><button className="ig-alert-close" disabled>×</button></div>
+          <div className={`ig-alert ig-tone-${variant}`}><button className="ig-alert-close" disabled>×</button></div>
         </div>
       ))}
       {/* Lo neutro. */}
@@ -216,8 +216,9 @@ it.each(CASOS)("tema %s, fondo %s: lo deshabilitado se lee y se ve", (tema, detr
 
   const campos = ".ig-input, .ig-textarea, .ig-native-select, .nativo";
   const botones = ":is(.ig-btn:not(.ig-btn-ghost, .ig-btn-link), .ig-chip, .ig-pagination-prev, .ig-sidebar-toggle):not(.de-color *)";
+  const soloTexto = ":is(.ig-btn-ghost, .ig-btn-link):not(.de-color *)";
   const marcas = ":not(:checked, :indeterminate) + .ig-checkbox-mark, :not(:checked) + .ig-radio-mark";
-  expect(mide(`${campos}, ${botones}, .ig-btn-ghost, .ig-btn-link`, "color")).toBe(11);
+  expect(mide(`${campos}, ${botones}, ${soloTexto}`, "color")).toBe(11);
   expect(mide(`${campos}, ${botones}, ${marcas}`, "border-top-color")).toBe(11);
   expect(mide(".ig-input, .ig-textarea, .nativo", "color", "::placeholder")).toBe(3);
   expect(mide(".ig-checkbox:has(:disabled), .ig-radio:has(:disabled), .ig-switch:has(:disabled)", "color")).toBe(27);

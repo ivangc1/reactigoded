@@ -14,7 +14,7 @@ describe.each([
   ["publicada, que va minificada", (css: string) => transformSync(css, { loader: "css", minify: true }).code],
 ])("con la hoja %s", (_, como) => {
   const sheets = { utilities: como(read("utilities")), tokens: como(read("tokens")) };
-  const { classes } = readClasses(sheets.utilities);
+  const classes = new Map([...readClasses(sheets.utilities).classes, ...readClasses(sheets.tokens).classes]);
   const tokens = readTokens(sheets.tokens);
   const deduce = createDeduction(classes, tokens, ["acme"]);
   const { generate } = createGenerator(sheets, { colors: ["acme"] });
@@ -33,7 +33,10 @@ describe.each([
     // Escritas de otra forma: el 0, y el negro y el blanco con opacidad (`rgb(0 0 0 / 0.5)`).
     const names = [...classes.keys()].filter((name) => !/-0$|(?:black|white)\/\d+$/.test(name) && deduce(name));
     expect(names.length).toBeGreaterThan(2000);
-    expect(names.filter((name) => String(says(deduce(name))) !== String(says(classes.get(name))))).toEqual([]);
+    expect(names.filter((name) => String(says(deduce(name))) !== String(says(classes.get(name))))).toEqual([
+      // Con colores forzados van del color del texto, y la marca, del de los enlaces.
+      ...["ig-tone-success", "ig-tone-warning", "ig-tone-danger"],
+    ]);
   });
 
   it("de las que llevan un número o la marca, las que no siguen a sus hermanas son estas", () => {
@@ -44,7 +47,6 @@ describe.each([
       "ig--translate-1/2",
       // Estas llevan más colores que la marca.
       "ig-filter-brand",
-      "ig-glow-pulse-brand",
       "ig-gradient-conic-brand",
       "ig-gradient-radial-brand",
       ...["b", "bl", "br", "l", "r", "t", "tl", "tr"].map((side) => `ig-gradient-to-${side}-brand`),
@@ -70,6 +72,9 @@ describe.each([
     ["ig-ring-acme/60", "--ig-ring-color: color-mix(in srgb, var(--ig-acme) 60%, transparent)"],
     ["ig-text-on-acme", "color: var(--ig-text-on-acme)"],
     ["ig-text-shadow-acme", "text-shadow: 0 2px 8px color-mix(in srgb, var(--ig-acme) 50%, transparent)"],
+    ["ig-glow-pulse-acme", "--ig-glow-pulse-color: var(--ig-acme); animation: ig-glow-pulse-color 2s ease-in-out infinite"],
+    ["ig-tone-acme", "--ig-tone: var(--ig-acme); --ig-text-on-tone: var(--ig-text-on-acme); --ig-toned: 1"],
+    ["ig-bg-tone/35", "background-color: color-mix(in srgb, var(--ig-tone) 35%, transparent)"],
   ])("%s: %s", (name, body) => {
     const [, selector, does] = /^\.(\S+) \{ (.*?);? \}/m.exec(generate([name]).css.replace(/^@.*\n/gm, "")) ?? [];
     expect(selector?.replaceAll("\\", "")).toBe(name);
@@ -80,7 +85,8 @@ describe.each([
     const names = [
       ...["ig-p-9.3", "ig-z-1.5", "ig-text-neutral-150", "ig-leading-7", "ig-blur-5"],
       ...["ig-w-1/0", "ig-p-1/2", "ig-font-1/2"],
-      ...["ig-bg-otro", "ig-text-on-neutral-300", "ig-shadow-acme", "ig-gradient-to-r-acme", "ig-glow-pulse-acme", "ig-btn-acme"],
+      ...["ig-bg-otro", "ig-text-on-neutral-300", "ig-shadow-acme", "ig-gradient-to-r-acme", "ig-btn-acme"],
+      ...["ig-tone-otro", "ig-tone-neutral-300", "ig-tone-text-muted", "ig-tone-tone", "ig-tone-brand/50"],
       ...["ig-bg-brand/135", "ig-bg-brand/1.5", "ig-p-4/50", "ig-text-gradient-brand/50"],
     ];
     expect([...generate(names).unknown.keys()]).toEqual(names);

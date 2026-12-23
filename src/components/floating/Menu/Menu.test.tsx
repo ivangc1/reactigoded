@@ -683,7 +683,7 @@ describe("MenuTrigger", () => {
     render(
       <Menu>
         <MenuTrigger asChild>
-          <button data-testid="custom-trigger" className="ig-btn ig-btn-brand">
+          <button data-testid="custom-trigger" className="ig-btn ig-tone-brand">
             Abrir menú
           </button>
         </MenuTrigger>
@@ -694,7 +694,7 @@ describe("MenuTrigger", () => {
     );
     const btn = screen.getByTestId("custom-trigger");
     expect(btn).toHaveClass("ig-btn");
-    expect(btn).toHaveClass("ig-btn-brand");
+    expect(btn).toHaveClass("ig-tone-brand");
     expect(btn).not.toHaveClass("ig-menu-trigger");
   });
 

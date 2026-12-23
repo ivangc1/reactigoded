@@ -70,9 +70,9 @@ las secciones que siguen.
 | `ig-avatar-rounded` | `ig-avatar-square` |
 | `ig-break-before`, `ig-break-after` | `ig-break-before-page`, `ig-break-after-page` |
 | `ig-breadcrumb-current` | `ig-breadcrumb-item ig-breadcrumb-item-active` |
-| `ig-btn-link` | `ig-btn-link-brand` (sola es del color del texto) |
+| `ig-btn-link` | `ig-btn-link ig-tone-secondary` (sola es del color del texto) |
 | `ig-caption-top`, `ig-caption-bottom` | `ig-table-caption ig-table-caption-top`, `…-bottom` |
-| `ig-card-{color}-filled` | `ig-card-soft-{color}` |
+| `ig-card-{color}-filled` | `ig-card-soft ig-tone-{color}` |
 | `ig-col-span-all`, `ig-col-span-none` | `ig-column-span-all`, `ig-column-span-none` |
 | `ig-decoration-slice`, `ig-decoration-clone` | `ig-box-decoration-slice`, `ig-box-decoration-clone` |
 | `ig-dialog-no-backdrop` | `ig-dialog-backdrop-none` |
@@ -100,6 +100,8 @@ las secciones que siguen.
 | `ig-table-scroll-region` | `ig-table-scroll-area` |
 | `ig-toast-top-right` y las otras cinco | `ig-toast-container-top-right`… |
 | `ig-alert-neutral`, `ig-avatar-md`, `ig-dialog-md` | nada: es lo que sale sin ellas |
+| `ig-btn-danger`, `ig-alert-danger`… y así cada componente con cada color, menos `ig-menu-item-danger` | `ig-tone-danger`…: `ig-btn ig-tone-danger`, `ig-alert ig-tone-danger` |
+| `ig-btn-outline-danger`, `ig-btn-ghost-danger`, `ig-badge-outline-danger`… | `ig-btn-outline ig-tone-danger`, `ig-btn-ghost ig-tone-danger`, `ig-badge-outline ig-tone-danger`… |
 | `ig-filter-vitreus`, `--ig-glow-vitreus`… | `ig-filter-brand`, `--ig-glow-brand`… |
 | `--ig-vitreus-alpha-20`… | `color-mix(in srgb, var(--ig-brand) 20%, transparent)`… |
 
@@ -190,7 +192,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   nuevo: un botón sin color, con un relleno suave y borde, para lo que no tiene que destacar
   («Cancelar»), también con `appearance="outline"` y `"ghost"`.
 - **`appearance="link"` de `Button` admite `variant`.** «Eliminar» puede ser un enlace rojo:
-  `<Button variant="danger" appearance="link">`. En CSS, `ig-btn-link-{color}`.
+  `<Button variant="danger" appearance="link">`. En CSS, `ig-btn-link ig-tone-danger`. Sin `variant`
+  sigue del color de los enlaces, y con `variant="brand"` es del de la marca.
 - **`Avatar` admite una foto que puede faltar.** `<Avatar src={usuario.foto} alt={usuario.nombre}
   initials="AG" />` vale con `null` y `undefined`: salen las iniciales, y se lee el nombre.
 - **`keepMounted` en `DialogContent` y `AlertDialogContent`** deja montado lo de dentro con el
@@ -225,6 +228,17 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   CSS.
 - **`--ig-check-size`**: el lado de `Checkbox` y de `Radio`, con su marca y con el sitio donde se
   pulsa, que no baja de 24 px.
+- **Un color tuyo en cualquier componente.** Es una clase que empieza como las demás, con el color y
+  el del texto que va encima, y se pone en `className`: `<Button className="ig-tone-acme">`. Si las
+  clases con prefijo te las hace el plugin o la orden, basta con nombrarlo en `colors`. Para que
+  llegue a todos, `toast()` admite `className` y `Tooltip`, `contentClassName`, que va en la
+  burbuja. La receta está en «Un color más», en la página de tokens.
+- **El color de un componente también cambia con un prefijo**: `disabled:ig-tone-neutral`,
+  `dark:ig-tone-info`, `md:ig-tone-acme`.
+- **Clases sueltas del color de lo que las contiene**: `ig-bg-tone`, `ig-text-tone`,
+  `ig-border-tone/50`… Una sección hecha con ellas cambia entera al cambiar su `ig-tone-warning` por
+  otra.
+- **`appearance="soft"` de `Card` vale también sin color**: el fondo es un poco gris.
 
 ### Cambiado
 
@@ -328,7 +342,7 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   `Progress`, `Radio`, `Slider`, `Stepper`, `Switch`, `Timeline` y la pestaña elegida. Tampoco salen
   ya los botones de cerrar ni los `Tooltip`.
 - **Cada clase CSS lleva el nombre de su componente**, y la que cambia algo se suma a la suya en vez
-  de sustituirla: `ig-card ig-card-soft-brand`, `ig-divider ig-divider-vertical`,
+  de sustituirla: `ig-btn ig-btn-outline`, `ig-divider ig-divider-vertical`,
   `ig-breadcrumb-item ig-breadcrumb-item-active`. La talla normal no lleva clase. Si solo usas React
   no cambia nada; en HTML escrito a mano o en tu CSS, los nombres nuevos están en la tabla.
 - **`Stepper` es una lista, y cada paso que se puede pulsar, un `<button>`.** La etiqueta va dentro
@@ -514,6 +528,11 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   `Stepper`, un `Timeline`, un `Slider` o unas pestañas cambiaba el texto y no el relleno. Lo mismo
   con las esquinas y el espaciado: `--ig-rounded-lg: 0` en un trozo de la página no llegaba a `Card`
   ni a `Alert`.
+- **El color de un componente es la misma clase en todos.** Va con la que le da nombre: `ig-btn
+  ig-tone-danger`, `ig-alert ig-tone-danger`, `ig-badge ig-badge-outline ig-tone-danger`. Antes cada
+  uno tenía las suyas: eran 120 nombres y son 7, contando `ig-tone-neutral`, que lo quita. Si solo
+  usas React no cambia nada; en HTML escrito a mano o en tu CSS, los nombres nuevos están en la
+  tabla.
 
 ### Corregido
 

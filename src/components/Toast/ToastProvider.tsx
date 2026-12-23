@@ -301,6 +301,7 @@ export function ToastProvider({
             ref={showOnEnter}
             {...({ inLiveRegion: true } satisfies ToastInternalProps)}
             variant={t.variant}
+            className={t.className}
             title={t.title}
             icon={t.icon}
             dismissible={t.dismissible}

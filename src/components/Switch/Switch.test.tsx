@@ -29,7 +29,7 @@ describe("Switch", () => {
   it("renderiza con clase wrapper y default variant=brand", () => {
     const { container } = render(<Switch>x</Switch>);
     const label = container.querySelector("label");
-    expect(label).toHaveClass("ig-switch", "ig-switch-brand");
+    expect(label).toHaveClass("ig-switch", "ig-tone-brand");
   });
 
   describe.each([
@@ -40,9 +40,9 @@ describe("Switch", () => {
     ["danger"],
     ["info"],
   ] as const)("variant=%s", (v) => {
-    it(`label recibe ig-switch-${v}`, () => {
+    it(`label recibe ig-tone-${v}`, () => {
       const { container } = render(<Switch variant={v}>x</Switch>);
-      expect(container.querySelector("label")).toHaveClass(`ig-switch-${v}`);
+      expect(container.querySelector("label")).toHaveClass(`ig-tone-${v}`);
     });
   });
 
@@ -54,7 +54,7 @@ describe("Switch", () => {
     );
     const input = screen.getByRole("switch");
     const label = input.closest("label");
-    expect(label).toHaveClass("ig-switch", "ig-switch-brand", "mia");
+    expect(label).toHaveClass("ig-switch", "ig-tone-brand", "mia");
     expect(label).toHaveStyle({ marginTop: "40px" });
     expect(input).toHaveAttribute("title", "Ayuda");
     expect(input).not.toHaveAttribute("style");
@@ -117,7 +117,7 @@ describe("Switch — AllStates regression", () => {
     const Story = composeStory(stories.AllStates, stories.default);
     const { container } = render(<Story />);
     for (const v of VARIANTS) {
-      expect(container.querySelector(`.ig-switch-${v}`)).not.toBeNull();
+      expect(container.querySelector(`.ig-switch.ig-tone-${v}`)).not.toBeNull();
     }
   });
 });

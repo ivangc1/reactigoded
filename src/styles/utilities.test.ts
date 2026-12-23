@@ -39,7 +39,8 @@ describe("ninguna familia se queda a medias", () => {
   const OUT = "px 0.5 1 1.5 2 3 4 5 6 8 10 12 16";
   const NUMBER = /^(?:px|[\d.]+)$/;
   const COLORS = "brand secondary success warning danger info";
-  const COLOR = new RegExp(`^(?:${COLORS.replaceAll(" ", "|")})$`);
+  const WITH_TONE = `${COLORS} tone`;
+  const COLOR = new RegExp(`^(?:${WITH_TONE.replaceAll(" ", "|")})$`);
 
   const PART = /^\d+\/\d+$/;
 
@@ -68,9 +69,11 @@ describe("ninguna familia se queda a medias", () => {
     ["auto contain none", /^[a-z]+$/, "overscroll overscroll-x overscroll-y"],
     ["start end center stretch", /^(?:start|end|center|stretch)$/, "items self place-items place-self justify-items justify-self"],
     ["1 2 3 6 12 45 90 180", /^[1-9]\d*$/, "rotate -rotate"],
-    [COLORS, COLOR, "text text-on text-gradient text-glow text-shadow bg gradient from via to border divide column-rule decoration"],
-    [COLORS, COLOR, "ring outline caret accent fill stroke marker placeholder selection glass neuo glow drop-shadow filter"],
-    ["10 20", NUMBER, COLORS.replace(/\w+/g, "bg-$&/")],
+    [WITH_TONE, COLOR, "text text-on text-gradient text-glow text-shadow bg gradient from via to border divide column-rule"],
+    [WITH_TONE, COLOR, "decoration ring outline caret accent fill stroke marker placeholder selection glass neuo"],
+    [WITH_TONE, COLOR, "glow glow-pulse drop-shadow"],
+    [COLORS, COLOR, "filter"],
+    ["10 20", NUMBER, WITH_TONE.replace(/\w+/g, "bg-$&/")],
     ["10 20 30 50 70", NUMBER, "bg-black/ from-black/ via-black/ to-black/"],
     ["10 20 30 50", NUMBER, "bg-white/ from-white/ via-white/ to-white/"],
   ])("%s, en las que son como %s", (steps, like, families) => {
@@ -80,4 +83,20 @@ describe("ninguna familia se queda a medias", () => {
       expect(new Set(found.filter((step) => like.test(step))), family).toEqual(new Set(steps.split(" ")));
     }
   });
+});
+
+it("la que tiene los seis colores tiene también `tone`, el del componente", () => {
+  const brand = [...classes.keys()].filter((name) => /-brand\b/.test(name));
+  expect(brand.length).toBeGreaterThan(40);
+  expect(brand.filter((name) => !classes.has(name.replace("-brand", "-tone"))).toSorted()).toEqual([
+    // Un filtro hecho para cada una.
+    "ig-filter-brand",
+    // Dos colores a la vez.
+    ...["danger", "secondary", "success", "warning"].map((color) => `ig-gradient-brand-${color}`),
+    // Los dos tonos de la paleta.
+    "ig-gradient-conic-brand",
+    "ig-gradient-radial-brand",
+    ...["b", "bl", "br", "l", "r", "t", "tl", "tr"].map((side) => `ig-gradient-to-${side}-brand`),
+    ...["secondary", "success"].map((color) => `ig-text-gradient-brand-${color}`),
+  ]);
 });

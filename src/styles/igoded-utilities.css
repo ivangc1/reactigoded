@@ -38,6 +38,15 @@ PASOS: cada uno son 4 px (`ig-p-4`, 16 px), y son los mismos en todas las que se
 - lo que se sale o se mueve (`ig--mt-4`, `ig--top-2`, `ig-translate-x-4`…): px, 0.5, 1, 1.5, 2, 3,
   4, 5, 6, 8, 10, 12 y 16
 
+COLORES: donde están los seis (`brand`, `secondary`, `success`, `warning`, `danger` e `info`) está
+también `tone`, el que diga la clase `ig-tone-*` (igoded-tokens.css) de ese elemento o de uno de
+fuera. Lo que se escribe con ellas cambia entero de color con una sola:
+
+<div class="ig-tone-danger ig-bg-tone/10 ig-border ig-border-tone ig-text-tone">
+
+No lo tienen las que llevan dos tonos de la paleta (`ig-gradient-to-r-brand`) o un filtro hecho
+para cada uno (`ig-filter-brand`).
+
 PREFIJO `ig-`: para no chocar con Tailwind, Bootstrap u otros.
 
 PREFIJOS: todas las clases los admiten (`hover:ig-shadow-lg`, `md:ig-flex`, `dark:ig-hidden`).
@@ -89,6 +98,7 @@ tokens. Con `inherits: false`, lo que lleva un elemento no les llega a los de de
 @property --ig-ring-color { syntax: "*"; inherits: false; }
 @property --ig-ring-inset { syntax: "*"; inherits: false; }
 @property --ig-glow { syntax: "*"; inherits: false; }
+@property --ig-glow-pulse-color { syntax: "*"; inherits: false; }
 @property --ig-box-shadow { syntax: "*"; inherits: false; }
 @property --ig-glass-fill { syntax: "*"; inherits: false; }
 @property --ig-glass-tint { syntax: "*"; inherits: false; }
@@ -286,13 +296,14 @@ QUÉ ES: Clases para aplicar efecto "cristal esmerilado" (blur + transparencia).
 CLASES BÁSICAS:
 - ig-glass: glass neutro (el más usado)
 
-VARIANTES DE COLOR (6):
+VARIANTES DE COLOR:
 - ig-glass-brand: con tinte vitreus
 - ig-glass-secondary: con tinte axis
 - ig-glass-success: con tinte laurus
 - ig-glass-warning: con tinte rutilus
 - ig-glass-danger: con tinte malum
 - ig-glass-info: con tinte kobalium
+- ig-glass-tone: el color del componente (`ig-tone-*`)
 
 VARIANTES DE INTENSIDAD (3):
 - ig-glass-light: blur sutil (4px), fondo 60%
@@ -319,9 +330,10 @@ CUÁNDO USAR:
 .ig-glass-warning { --ig-glass-tint: var(--ig-warning); }
 .ig-glass-danger { --ig-glass-tint: var(--ig-danger); }
 .ig-glass-info { --ig-glass-tint: var(--ig-info); }
+.ig-glass-tone { --ig-glass-tint: var(--ig-tone); }
 
 .ig-glass, .ig-glass-brand, .ig-glass-secondary, .ig-glass-success, .ig-glass-warning,
-.ig-glass-danger, .ig-glass-info, .ig-glass-light, .ig-glass-medium, .ig-glass-heavy {
+.ig-glass-danger, .ig-glass-info, .ig-glass-tone, .ig-glass-light, .ig-glass-medium, .ig-glass-heavy {
   --ig-backdrop-blur: blur(var(--ig-glass-radius, var(--ig-glass-blur)));
   background-color: var(--ig-glass-fill, var(--ig-glass-bg));
   border: 1px solid var(--ig-glass-border);
@@ -329,7 +341,7 @@ CUÁNDO USAR:
 
 /* Con color */
 .ig-glass-brand, .ig-glass-secondary, .ig-glass-success, .ig-glass-warning, .ig-glass-danger,
-.ig-glass-info {
+.ig-glass-info, .ig-glass-tone {
   background-color: color-mix(in srgb, var(--ig-glass-tint) 15%, var(--ig-glass-fill, var(--ig-glass-bg)));
   border-color: color-mix(in srgb, var(--ig-glass-tint) 20%, var(--ig-glass-border));
 }
@@ -348,13 +360,14 @@ CLASES BASE:
 - ig-neuo-raised: elemento que sobresale
 - ig-neuo-pressed: elemento hundido (para :active)
 
-VARIANTES DE COLOR (6):
+VARIANTES DE COLOR:
 - ig-neuo-brand: fondo con tinte vitreus
 - ig-neuo-secondary: fondo con tinte axis
 - ig-neuo-success: fondo con tinte laurus
 - ig-neuo-warning: fondo con tinte rutilus
 - ig-neuo-danger: fondo con tinte malum
 - ig-neuo-info: fondo con tinte kobalium
+- ig-neuo-tone: el color del componente (`ig-tone-*`)
 
 CÓMO USAR:
 <div class="ig-neuo ig-neuo-raised">Card neumórfica</div>
@@ -373,6 +386,7 @@ sobre un fondo uniforme.
 .ig-neuo-warning { background-color: color-mix(in srgb, var(--ig-warning) 8%, var(--ig-neuo-bg)); }
 .ig-neuo-danger { background-color: color-mix(in srgb, var(--ig-danger) 8%, var(--ig-neuo-bg)); }
 .ig-neuo-info { background-color: color-mix(in srgb, var(--ig-info) 8%, var(--ig-neuo-bg)); }
+.ig-neuo-tone { background-color: color-mix(in srgb, var(--ig-tone) 8%, var(--ig-neuo-bg)); }
 
 .ig-neuo-flat { --ig-box-shadow: 0 0 #0000; }
 .ig-neuo-raised { --ig-box-shadow: var(--ig-neuo-raised); }
@@ -1228,7 +1242,7 @@ CUÁNDO USAR:
 .ig-divide-x-0 > * + * { border-inline-start-width: 0; }
 
 /* Colores de divide
-   Semánticos: brand, secondary, success, warning, danger, info
+   Semánticos: brand, secondary, success, warning, danger, info, tone
    Semánticos UI: subtle, default, strong
    Básicos: transparent, current */
 .ig-divide-transparent > * + * { --ig-divide-color: transparent; }
@@ -1242,6 +1256,7 @@ CUÁNDO USAR:
 .ig-divide-warning > * + * { --ig-divide-color: var(--ig-warning); }
 .ig-divide-danger > * + * { --ig-divide-color: var(--ig-danger); }
 .ig-divide-info > * + * { --ig-divide-color: var(--ig-info); }
+.ig-divide-tone > * + * { --ig-divide-color: var(--ig-tone); }
 
 /* Estilos de divide */
 .ig-divide-solid > * + * { --ig-divide-style: solid; }
@@ -2648,7 +2663,7 @@ para que cada línea tenga su propio padding/border-radius.
 Marker: la viñeta o el número de una lista, y la flecha de un `<summary>`.
 En la lista entera, o en un solo `<li>`.
 
-COLORES: brand, secondary, success, warning, danger, info, muted
+COLORES: brand, secondary, success, warning, danger, info, tone, muted
 TAMAÑOS: sm, lg
 */
 .ig-marker-brand { --ig-marker-color: var(--ig-brand); }
@@ -2657,6 +2672,7 @@ TAMAÑOS: sm, lg
 .ig-marker-warning { --ig-marker-color: var(--ig-warning); }
 .ig-marker-danger { --ig-marker-color: var(--ig-danger); }
 .ig-marker-info { --ig-marker-color: var(--ig-info); }
+.ig-marker-tone { --ig-marker-color: var(--ig-tone); }
 .ig-marker-muted { --ig-marker-color: var(--ig-text-muted); }
 .ig-marker-sm { --ig-marker-size: 0.75em; }
 .ig-marker-lg { --ig-marker-size: 1.25em; }
@@ -2666,6 +2682,7 @@ TAMAÑOS: sm, lg
 .ig-marker-warning::marker, .ig-marker-warning *::marker,
 .ig-marker-danger::marker, .ig-marker-danger *::marker,
 .ig-marker-info::marker, .ig-marker-info *::marker,
+.ig-marker-tone::marker, .ig-marker-tone *::marker,
 .ig-marker-muted::marker, .ig-marker-muted *::marker,
 .ig-marker-sm::marker, .ig-marker-sm *::marker,
 .ig-marker-lg::marker, .ig-marker-lg *::marker {
@@ -2713,6 +2730,7 @@ Ajusta el espacio entre palabras. Útil para títulos o efectos especiales.
 .ig-decoration-warning { text-decoration-color: var(--ig-warning); }
 .ig-decoration-danger { text-decoration-color: var(--ig-danger); }
 .ig-decoration-info { text-decoration-color: var(--ig-info); }
+.ig-decoration-tone { text-decoration-color: var(--ig-tone); }
 .ig-decoration-auto { text-decoration-thickness: auto; }
 .ig-decoration-1 { text-decoration-thickness: 1px; }
 .ig-decoration-2 { text-decoration-thickness: 2px; }
@@ -2825,11 +2843,13 @@ usa ig-break-inside-avoid en ese elemento.
 .ig-column-rule-warning { --ig-column-rule-color: var(--ig-warning); }
 .ig-column-rule-danger { --ig-column-rule-color: var(--ig-danger); }
 .ig-column-rule-info { --ig-column-rule-color: var(--ig-info); }
+.ig-column-rule-tone { --ig-column-rule-color: var(--ig-tone); }
 .ig-column-rule-dashed { --ig-column-rule-style: dashed; }
 .ig-column-rule-dotted { --ig-column-rule-style: dotted; }
 .ig-column-rule, .ig-column-rule-2, .ig-column-rule-brand, .ig-column-rule-secondary,
 .ig-column-rule-dashed, .ig-column-rule-dotted, .ig-column-rule-4, .ig-column-rule-8,
-.ig-column-rule-success, .ig-column-rule-warning, .ig-column-rule-danger, .ig-column-rule-info {
+.ig-column-rule-success, .ig-column-rule-warning, .ig-column-rule-danger, .ig-column-rule-info,
+.ig-column-rule-tone {
   column-rule: var(--ig-column-rule-width, 1px) var(--ig-column-rule-style, solid) var(--ig-column-rule-color, var(--ig-border-subtle));
 }
 .ig-column-rule-none { column-rule: none; }
@@ -2871,8 +2891,11 @@ COLORES DE ESTADO:
 - ig-text-danger: malum (error)
 - ig-text-info: kobalium (información)
 
+EL DEL COMPONENTE:
+- ig-text-tone: el que diga `ig-tone-*`
+
 ENCIMA DE UN COLOR:
-- ig-text-on-{brand,secondary,success,warning,danger,info}: sobre el `ig-bg-*` del mismo nombre
+- ig-text-on-{brand,secondary,success,warning,danger,info,tone}: sobre el `ig-bg-*` del mismo nombre
 
 NEUTROS:
 - ig-text-neutral-50 a ig-text-neutral-950
@@ -2904,6 +2927,7 @@ CÓMO USAR:
 .ig-text-warning { color: var(--ig-warning); }
 .ig-text-danger { color: var(--ig-danger); }
 .ig-text-info { color: var(--ig-info); }
+.ig-text-tone { color: var(--ig-tone); }
 
 /* El texto que va encima de `ig-bg-{color}` */
 .ig-text-on-brand { color: var(--ig-text-on-brand); }
@@ -2912,6 +2936,7 @@ CÓMO USAR:
 .ig-text-on-warning { color: var(--ig-text-on-warning); }
 .ig-text-on-danger { color: var(--ig-text-on-danger); }
 .ig-text-on-info { color: var(--ig-text-on-info); }
+.ig-text-on-tone { color: var(--ig-text-on-tone); }
 
 /* Neutros */
 .ig-text-neutral-50 { color: var(--ig-neutral-50); }
@@ -2958,6 +2983,9 @@ COLORES DE ESTADO:
 - ig-bg-danger: malum (error)
 - ig-bg-info: kobalium (información)
 
+EL DEL COMPONENTE:
+- ig-bg-tone: el que diga `ig-tone-*`
+
 CASI TRANSPARENTES:
 - ig-bg-brand/10, ig-bg-danger/20…: el fondo de un aviso o de una etiqueta
 - ig-bg-black/50, ig-bg-white/20…: un velo encima de una foto
@@ -2992,6 +3020,7 @@ CÓMO USAR:
 .ig-bg-warning { background-color: var(--ig-warning); }
 .ig-bg-danger { background-color: var(--ig-danger); }
 .ig-bg-info { background-color: var(--ig-info); }
+.ig-bg-tone { background-color: var(--ig-tone); }
 
 /* El color, casi transparente. Encima se leen `ig-text-body` e `ig-text-{color}`; `ig-text-muted`, no siempre */
 .ig-bg-brand\/10 { background-color: color-mix(in srgb, var(--ig-brand) 10%, transparent); }
@@ -3000,12 +3029,14 @@ CÓMO USAR:
 .ig-bg-warning\/10 { background-color: color-mix(in srgb, var(--ig-warning) 10%, transparent); }
 .ig-bg-danger\/10 { background-color: color-mix(in srgb, var(--ig-danger) 10%, transparent); }
 .ig-bg-info\/10 { background-color: color-mix(in srgb, var(--ig-info) 10%, transparent); }
+.ig-bg-tone\/10 { background-color: color-mix(in srgb, var(--ig-tone) 10%, transparent); }
 .ig-bg-brand\/20 { background-color: color-mix(in srgb, var(--ig-brand) 20%, transparent); }
 .ig-bg-secondary\/20 { background-color: color-mix(in srgb, var(--ig-secondary) 20%, transparent); }
 .ig-bg-success\/20 { background-color: color-mix(in srgb, var(--ig-success) 20%, transparent); }
 .ig-bg-warning\/20 { background-color: color-mix(in srgb, var(--ig-warning) 20%, transparent); }
 .ig-bg-danger\/20 { background-color: color-mix(in srgb, var(--ig-danger) 20%, transparent); }
 .ig-bg-info\/20 { background-color: color-mix(in srgb, var(--ig-info) 20%, transparent); }
+.ig-bg-tone\/20 { background-color: color-mix(in srgb, var(--ig-tone) 20%, transparent); }
 
 /* Neutros */
 .ig-bg-neutral-50 { background-color: var(--ig-neutral-50); }
@@ -3098,7 +3129,7 @@ GRADIENTES PREDEFINIDOS (CLASES DIRECTAS)
 QUÉ ES: Clases para aplicar los gradientes Igoded directamente como fondos o texto.
 A diferencia de las de `ig-from-*` e `ig-to-*`, estas son clases "todo en uno".
 
-GRADIENTES DE FONDO (6 semánticos):
+GRADIENTES DE FONDO:
 - ig-gradient-{color}: del color a transparente
 - ig-gradient-igoded: la firma Igoded, de tres colores
 
@@ -3118,7 +3149,7 @@ GRADIENTES RADIALES (6):
 GRADIENTES CÓNICOS (6):
 - ig-gradient-conic-{color}: degradado rotacional
 
-TEXTO CON GRADIENTE (7):
+TEXTO CON GRADIENTE:
 - ig-text-gradient-brand, ig-text-gradient-secondary, etc.
 - ig-text-gradient-igoded: firma multicolor
 
@@ -3142,6 +3173,7 @@ EJEMPLOS:
 .ig-text-gradient-warning,
 .ig-text-gradient-danger,
 .ig-text-gradient-info,
+.ig-text-gradient-tone,
 .ig-text-gradient-igoded,
 .ig-text-gradient-brand-secondary,
 .ig-text-gradient-brand-success {
@@ -3157,12 +3189,13 @@ EJEMPLOS:
 .ig-text-gradient-warning { background-image: linear-gradient(135deg, var(--ig-warning), color-mix(in oklab, var(--ig-warning), var(--ig-neutral-500))); }
 .ig-text-gradient-danger { background-image: linear-gradient(135deg, var(--ig-danger), color-mix(in oklab, var(--ig-danger), var(--ig-neutral-500))); }
 .ig-text-gradient-info { background-image: linear-gradient(135deg, var(--ig-info), color-mix(in oklab, var(--ig-info), var(--ig-neutral-500))); }
+.ig-text-gradient-tone { background-image: linear-gradient(135deg, var(--ig-tone), color-mix(in oklab, var(--ig-tone), var(--ig-neutral-500))); }
 .ig-text-gradient-igoded { background-image: var(--ig-gradient-igoded); }
 .ig-text-gradient-brand-secondary { background-image: linear-gradient(135deg, var(--ig-brand), var(--ig-secondary)); }
 .ig-text-gradient-brand-success { background-image: linear-gradient(135deg, var(--ig-brand), var(--ig-success)); }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   GRADIENTES DE FONDO - 6 colores semánticos
+   GRADIENTES DE FONDO
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* Del color a transparente */
@@ -3172,6 +3205,7 @@ EJEMPLOS:
 .ig-gradient-warning { background-image: var(--ig-gradient-warning); }
 .ig-gradient-danger { background-image: var(--ig-gradient-danger); }
 .ig-gradient-info { background-image: var(--ig-gradient-info); }
+.ig-gradient-tone { background-image: linear-gradient(135deg, var(--ig-tone), color-mix(in srgb, var(--ig-tone) 30%, transparent)); }
 
 /* Gradiente firma Igoded */
 .ig-gradient-igoded { background-image: var(--ig-gradient-igoded); }
@@ -3349,7 +3383,7 @@ CÓMO USAR:
 .ig-bg-clip-text { -webkit-background-clip: text; background-clip: text; }
 
 /* FROM - color inicial
-   Colores: brand, secondary, success, warning, danger, info
+   Colores: brand, secondary, success, warning, danger, info, tone
    Básicos: transparent, current, black, white
    Con opacidad: black/10-70, white/10-50 */
 .ig-from-transparent { --ig-gradient-from: transparent; }
@@ -3362,6 +3396,7 @@ CÓMO USAR:
 .ig-from-warning { --ig-gradient-from: var(--ig-warning); }
 .ig-from-danger { --ig-gradient-from: var(--ig-danger); }
 .ig-from-info { --ig-gradient-from: var(--ig-info); }
+.ig-from-tone { --ig-gradient-from: var(--ig-tone); }
 
 /* FROM con opacidad */
 .ig-from-black\/10 { --ig-gradient-from: rgb(0 0 0 / 0.1); }
@@ -3375,7 +3410,7 @@ CÓMO USAR:
 .ig-from-white\/50 { --ig-gradient-from: rgb(255 255 255 / 0.5); }
 
 /* VIA - color intermedio (opcional)
-   Colores: brand, secondary, success, warning, danger, info
+   Colores: brand, secondary, success, warning, danger, info, tone
    Básicos: transparent, current, black, white
    Con opacidad: black/10-70, white/10-50
    Ejemplo: ig-from-brand ig-via-warning ig-to-danger
@@ -3399,9 +3434,10 @@ CÓMO USAR:
 .ig-via-warning { --ig-gradient-via: var(--ig-warning),; }
 .ig-via-danger { --ig-gradient-via: var(--ig-danger),; }
 .ig-via-info { --ig-gradient-via: var(--ig-info),; }
+.ig-via-tone { --ig-gradient-via: var(--ig-tone),; }
 
 /* TO - color final
-   Colores: brand, secondary, success, warning, danger, info
+   Colores: brand, secondary, success, warning, danger, info, tone
    Básicos: transparent, current, black, white
    Con opacidad: black/10-70, white/10-50 */
 .ig-to-transparent { --ig-gradient-to: transparent; }
@@ -3414,6 +3450,7 @@ CÓMO USAR:
 .ig-to-warning { --ig-gradient-to: var(--ig-warning); }
 .ig-to-danger { --ig-gradient-to: var(--ig-danger); }
 .ig-to-info { --ig-gradient-to: var(--ig-info); }
+.ig-to-tone { --ig-gradient-to: var(--ig-tone); }
 
 /* TO con opacidad */
 .ig-to-black\/10 { --ig-gradient-to: rgb(0 0 0 / 0.1); }
@@ -3448,6 +3485,7 @@ COLORES DE BORDE:
 - ig-border-control: el de un campo, que se tiene que distinguir
 - ig-border-brand, ig-border-secondary: colores Igoded
 - ig-border-success, ig-border-warning, ig-border-danger, ig-border-info: estados
+- ig-border-tone: el del componente (`ig-tone-*`)
 - ig-border-transparent: borde invisible (útil para mantener tamaño)
 - ig-border-current: el color del texto
 
@@ -3531,6 +3569,7 @@ CÓMO USAR:
 .ig-border-warning { border-color: var(--ig-warning); }
 .ig-border-danger { border-color: var(--ig-danger); }
 .ig-border-info { border-color: var(--ig-info); }
+.ig-border-tone { border-color: var(--ig-tone); }
 
 .ig-border-transparent { border-color: transparent; }
 .ig-border-current { border-color: currentColor; }
@@ -3746,7 +3785,7 @@ BOX-SHADOW (escala):
 - ig-shadow-none, ig-shadow-sm, ig-shadow, ig-shadow-md
 - ig-shadow-lg, ig-shadow-xl, ig-shadow-2xl, ig-shadow-inner
 
-DROP-SHADOW (6 colores × 2 tamaños = 12):
+DROP-SHADOW, en dos tamaños:
 - ig-drop-shadow-brand / ig-drop-shadow-brand-lg
 - ig-drop-shadow-secondary / ig-drop-shadow-secondary-lg
 - ig-drop-shadow-success / ig-drop-shadow-success-lg
@@ -3754,11 +3793,11 @@ DROP-SHADOW (6 colores × 2 tamaños = 12):
 - ig-drop-shadow-danger / ig-drop-shadow-danger-lg
 - ig-drop-shadow-info / ig-drop-shadow-info-lg
 
-TEXT-SHADOW (6 colores):
+TEXT-SHADOW:
 - ig-text-shadow-brand, ig-text-shadow-secondary, ig-text-shadow-success
 - ig-text-shadow-warning, ig-text-shadow-danger, ig-text-shadow-info
 
-TEXT-GLOW (6 colores × 2 tamaños = 12):
+TEXT-GLOW, en dos tamaños:
 - ig-text-glow-brand / ig-text-glow-brand-lg
 - ig-text-glow-secondary / ig-text-glow-secondary-lg
 - ig-text-glow-success / ig-text-glow-success-lg
@@ -3805,6 +3844,7 @@ drop-shadow: crea sombra de la FORMA REAL del elemento
 .ig-drop-shadow-warning { --ig-drop-shadow: drop-shadow(0 4px 6px color-mix(in srgb, var(--ig-warning) 30%, transparent)); }
 .ig-drop-shadow-danger { --ig-drop-shadow: drop-shadow(0 4px 6px color-mix(in srgb, var(--ig-danger) 30%, transparent)); }
 .ig-drop-shadow-info { --ig-drop-shadow: drop-shadow(0 4px 6px color-mix(in srgb, var(--ig-info) 30%, transparent)); }
+.ig-drop-shadow-tone { --ig-drop-shadow: drop-shadow(0 4px 6px color-mix(in srgb, var(--ig-tone) 30%, transparent)); }
 
 /* Drop shadows intensos - 6 variantes */
 .ig-drop-shadow-brand-lg { --ig-drop-shadow: drop-shadow(0 8px 12px color-mix(in srgb, var(--ig-brand) 40%, transparent)); }
@@ -3813,6 +3853,7 @@ drop-shadow: crea sombra de la FORMA REAL del elemento
 .ig-drop-shadow-warning-lg { --ig-drop-shadow: drop-shadow(0 8px 12px color-mix(in srgb, var(--ig-warning) 40%, transparent)); }
 .ig-drop-shadow-danger-lg { --ig-drop-shadow: drop-shadow(0 8px 12px color-mix(in srgb, var(--ig-danger) 40%, transparent)); }
 .ig-drop-shadow-info-lg { --ig-drop-shadow: drop-shadow(0 8px 12px color-mix(in srgb, var(--ig-info) 40%, transparent)); }
+.ig-drop-shadow-tone-lg { --ig-drop-shadow: drop-shadow(0 8px 12px color-mix(in srgb, var(--ig-tone) 40%, transparent)); }
 
 
 /*
@@ -3843,6 +3884,7 @@ NOTA: A diferencia de box-shadow, text-shadow no soporta spread ni inset.
 .ig-text-shadow-warning { text-shadow: 0 2px 8px color-mix(in srgb, var(--ig-warning) 50%, transparent); }
 .ig-text-shadow-danger { text-shadow: 0 2px 8px color-mix(in srgb, var(--ig-danger) 50%, transparent); }
 .ig-text-shadow-info { text-shadow: 0 2px 8px color-mix(in srgb, var(--ig-info) 50%, transparent); }
+.ig-text-shadow-tone { text-shadow: 0 2px 8px color-mix(in srgb, var(--ig-tone) 50%, transparent); }
 
 /* Efecto glow de texto - 6 variantes */
 .ig-text-glow-brand { text-shadow: 0 0 10px color-mix(in srgb, var(--ig-brand) 70%, transparent), 0 0 20px color-mix(in srgb, var(--ig-brand) 40%, transparent); }
@@ -3851,6 +3893,7 @@ NOTA: A diferencia de box-shadow, text-shadow no soporta spread ni inset.
 .ig-text-glow-warning { text-shadow: 0 0 10px color-mix(in srgb, var(--ig-warning) 70%, transparent), 0 0 20px color-mix(in srgb, var(--ig-warning) 40%, transparent); }
 .ig-text-glow-danger { text-shadow: 0 0 10px color-mix(in srgb, var(--ig-danger) 70%, transparent), 0 0 20px color-mix(in srgb, var(--ig-danger) 40%, transparent); }
 .ig-text-glow-info { text-shadow: 0 0 10px color-mix(in srgb, var(--ig-info) 70%, transparent), 0 0 20px color-mix(in srgb, var(--ig-info) 40%, transparent); }
+.ig-text-glow-tone { text-shadow: 0 0 10px color-mix(in srgb, var(--ig-tone) 70%, transparent), 0 0 20px color-mix(in srgb, var(--ig-tone) 40%, transparent); }
 
 /* Glow intenso de texto - 6 variantes */
 .ig-text-glow-brand-lg { text-shadow: 0 0 15px color-mix(in srgb, var(--ig-brand) 80%, transparent), 0 0 30px color-mix(in srgb, var(--ig-brand) 50%, transparent), 0 0 45px color-mix(in srgb, var(--ig-brand) 25%, transparent); }
@@ -3859,6 +3902,7 @@ NOTA: A diferencia de box-shadow, text-shadow no soporta spread ni inset.
 .ig-text-glow-warning-lg { text-shadow: 0 0 15px color-mix(in srgb, var(--ig-warning) 80%, transparent), 0 0 30px color-mix(in srgb, var(--ig-warning) 50%, transparent), 0 0 45px color-mix(in srgb, var(--ig-warning) 25%, transparent); }
 .ig-text-glow-danger-lg { text-shadow: 0 0 15px color-mix(in srgb, var(--ig-danger) 80%, transparent), 0 0 30px color-mix(in srgb, var(--ig-danger) 50%, transparent), 0 0 45px color-mix(in srgb, var(--ig-danger) 25%, transparent); }
 .ig-text-glow-info-lg { text-shadow: 0 0 15px color-mix(in srgb, var(--ig-info) 80%, transparent), 0 0 30px color-mix(in srgb, var(--ig-info) 50%, transparent), 0 0 45px color-mix(in srgb, var(--ig-info) 25%, transparent); }
+.ig-text-glow-tone-lg { text-shadow: 0 0 15px color-mix(in srgb, var(--ig-tone) 80%, transparent), 0 0 30px color-mix(in srgb, var(--ig-tone) 50%, transparent), 0 0 45px color-mix(in srgb, var(--ig-tone) 25%, transparent); }
 
 /* Efecto de grabado (texto hundido) */
 .ig-text-shadow-inset { text-shadow: 0 1px 0 rgb(255 255 255 / 0.3), 0 -1px 0 rgb(0 0 0 / 0.2); }
@@ -3873,9 +3917,10 @@ QUÉ ES: Clases para aplicar resplandores/efectos de luz a elementos.
 
 CLASES:
 - ig-glow-{brand,secondary,success,warning,danger,info}: del color de cada papel
+- ig-glow-tone: del color del componente (`ig-tone-*`)
 - con -sm al final, más suave; con -lg, más fuerte
 - ig-glow-none: lo quita, y deja la sombra
-- ig-glow-pulse-{brand,secondary,success,warning,danger,info}: late
+- ig-glow-pulse-{brand,secondary,success,warning,danger,info,tone}: late
 
 CÓMO USAR:
 <button class="ig-glow-brand">Botón con resplandor</button>
@@ -3886,10 +3931,9 @@ CUÁNDO USAR: Con moderación. Los glows cansan la vista si hay muchos.
 Úsalos para CTAs importantes o elementos hero.
 */
 
-/* Glows adaptativos - 6 colores × 3 tamaños = 18 variantes */
+.ig-glow-none { --ig-glow: 0 0 #0000; }
 
 /* Brand (vitreus) */
-.ig-glow-none { --ig-glow: 0 0 #0000; }
 .ig-glow-brand-sm { --ig-glow: var(--ig-glow-brand-sm); }
 .ig-glow-brand { --ig-glow: var(--ig-glow-brand); }
 .ig-glow-brand-lg { --ig-glow: var(--ig-glow-brand-lg); }
@@ -3919,37 +3963,23 @@ CUÁNDO USAR: Con moderación. Los glows cansan la vista si hay muchos.
 .ig-glow-info { --ig-glow: var(--ig-glow-info); }
 .ig-glow-info-lg { --ig-glow: var(--ig-glow-info-lg); }
 
-/* Glow animado (pulso) - 6 colores */
-.ig-glow-pulse-brand { animation: ig-glow-pulse-brand 2s ease-in-out infinite; }
-.ig-glow-pulse-secondary { animation: ig-glow-pulse-secondary 2s ease-in-out infinite; }
-.ig-glow-pulse-success { animation: ig-glow-pulse-success 2s ease-in-out infinite; }
-.ig-glow-pulse-warning { animation: ig-glow-pulse-warning 2s ease-in-out infinite; }
-.ig-glow-pulse-danger { animation: ig-glow-pulse-danger 2s ease-in-out infinite; }
-.ig-glow-pulse-info { animation: ig-glow-pulse-info 2s ease-in-out infinite; }
+/* El color del componente (`ig-tone-*`) */
+.ig-glow-tone-sm { --ig-glow: 0 0 10px color-mix(in srgb, var(--ig-tone) 30%, transparent), 0 0 20px color-mix(in srgb, var(--ig-tone) 15%, transparent); }
+.ig-glow-tone { --ig-glow: 0 0 20px color-mix(in srgb, var(--ig-tone) 40%, transparent), 0 0 40px color-mix(in srgb, var(--ig-tone) 20%, transparent); }
+.ig-glow-tone-lg { --ig-glow: 0 0 30px color-mix(in srgb, var(--ig-tone) 60%, transparent), 0 0 60px color-mix(in srgb, var(--ig-tone) 30%, transparent); }
 
-@keyframes ig-glow-pulse-brand {
-  0%, 100% { box-shadow: 0 0 10px color-mix(in srgb, var(--ig-brand) 30%, transparent); }
-  50% { box-shadow: 0 0 30px color-mix(in srgb, var(--ig-brand) 60%, transparent); }
-}
-@keyframes ig-glow-pulse-secondary {
-  0%, 100% { box-shadow: 0 0 10px color-mix(in srgb, var(--ig-secondary) 30%, transparent); }
-  50% { box-shadow: 0 0 30px color-mix(in srgb, var(--ig-secondary) 60%, transparent); }
-}
-@keyframes ig-glow-pulse-success {
-  0%, 100% { box-shadow: 0 0 10px color-mix(in srgb, var(--ig-success) 30%, transparent); }
-  50% { box-shadow: 0 0 30px color-mix(in srgb, var(--ig-success) 60%, transparent); }
-}
-@keyframes ig-glow-pulse-warning {
-  0%, 100% { box-shadow: 0 0 10px color-mix(in srgb, var(--ig-warning) 30%, transparent); }
-  50% { box-shadow: 0 0 30px color-mix(in srgb, var(--ig-warning) 60%, transparent); }
-}
-@keyframes ig-glow-pulse-danger {
-  0%, 100% { box-shadow: 0 0 10px color-mix(in srgb, var(--ig-danger) 30%, transparent); }
-  50% { box-shadow: 0 0 30px color-mix(in srgb, var(--ig-danger) 60%, transparent); }
-}
-@keyframes ig-glow-pulse-info {
-  0%, 100% { box-shadow: 0 0 10px color-mix(in srgb, var(--ig-info) 30%, transparent); }
-  50% { box-shadow: 0 0 30px color-mix(in srgb, var(--ig-info) 60%, transparent); }
+/* El que late */
+.ig-glow-pulse-brand { --ig-glow-pulse-color: var(--ig-brand); animation: ig-glow-pulse-color 2s ease-in-out infinite; }
+.ig-glow-pulse-secondary { --ig-glow-pulse-color: var(--ig-secondary); animation: ig-glow-pulse-color 2s ease-in-out infinite; }
+.ig-glow-pulse-success { --ig-glow-pulse-color: var(--ig-success); animation: ig-glow-pulse-color 2s ease-in-out infinite; }
+.ig-glow-pulse-warning { --ig-glow-pulse-color: var(--ig-warning); animation: ig-glow-pulse-color 2s ease-in-out infinite; }
+.ig-glow-pulse-danger { --ig-glow-pulse-color: var(--ig-danger); animation: ig-glow-pulse-color 2s ease-in-out infinite; }
+.ig-glow-pulse-info { --ig-glow-pulse-color: var(--ig-info); animation: ig-glow-pulse-color 2s ease-in-out infinite; }
+.ig-glow-pulse-tone { --ig-glow-pulse-color: var(--ig-tone); animation: ig-glow-pulse-color 2s ease-in-out infinite; }
+
+@keyframes ig-glow-pulse-color {
+  0%, 100% { box-shadow: 0 0 10px color-mix(in srgb, var(--ig-glow-pulse-color) 30%, transparent); }
+  50% { box-shadow: 0 0 30px color-mix(in srgb, var(--ig-glow-pulse-color) 60%, transparent); }
 }
 
 
@@ -5582,7 +5612,7 @@ CUÁNDO USAR:
 - Para dar feedback visual (ej: rojo si hay error)
 - Para mantener consistencia con tu marca
 
-COLORES: brand, secondary, success, warning, danger, info
+COLORES: brand, secondary, success, warning, danger, info, tone
 BÁSICOS: transparent, current, auto, white, black
 
 CÓMO USAR:
@@ -5600,6 +5630,7 @@ CÓMO USAR:
 .ig-caret-warning { caret-color: var(--ig-warning); }
 .ig-caret-danger { caret-color: var(--ig-danger); }
 .ig-caret-info { caret-color: var(--ig-info); }
+.ig-caret-tone { caret-color: var(--ig-tone); }
 .ig-caret-white { caret-color: #ffffff; }
 .ig-caret-black { caret-color: #000000; }
 
@@ -5620,7 +5651,7 @@ CUÁNDO USAR:
 - Para mantener consistencia con tu paleta
 - Para evitar el azul por defecto del navegador
 
-COLORES: brand, secondary, success, warning, danger, info
+COLORES: brand, secondary, success, warning, danger, info, tone
 BÁSICOS: auto, white, black
 
 CÓMO USAR:
@@ -5640,6 +5671,7 @@ En navegadores antiguos, simplemente se ignora y usa el color por defecto.
 .ig-accent-warning { accent-color: var(--ig-warning); }
 .ig-accent-danger { accent-color: var(--ig-danger); }
 .ig-accent-info { accent-color: var(--ig-info); }
+.ig-accent-tone { accent-color: var(--ig-tone); }
 .ig-accent-white { accent-color: #ffffff; }
 .ig-accent-black { accent-color: #000000; }
 
@@ -5769,7 +5801,7 @@ Para iconos como imagen, usa filter o mask-image.
 */
 
 /* Fill (relleno SVG)
-   Colores: brand, secondary, success, warning, danger, info
+   Colores: brand, secondary, success, warning, danger, info, tone
    Básicos: none, transparent, current, inherit, black, white */
 .ig-fill-none { fill: none; }
 .ig-fill-transparent { fill: transparent; }
@@ -5783,9 +5815,10 @@ Para iconos como imagen, usa filter o mask-image.
 .ig-fill-warning { fill: var(--ig-warning); }
 .ig-fill-danger { fill: var(--ig-danger); }
 .ig-fill-info { fill: var(--ig-info); }
+.ig-fill-tone { fill: var(--ig-tone); }
 
 /* Stroke (trazo SVG)
-   Colores: brand, secondary, success, warning, danger, info
+   Colores: brand, secondary, success, warning, danger, info, tone
    Básicos: none, transparent, current, inherit, black, white */
 .ig-stroke-none { stroke: none; }
 .ig-stroke-transparent { stroke: transparent; }
@@ -5799,6 +5832,7 @@ Para iconos como imagen, usa filter o mask-image.
 .ig-stroke-warning { stroke: var(--ig-warning); }
 .ig-stroke-danger { stroke: var(--ig-danger); }
 .ig-stroke-info { stroke: var(--ig-info); }
+.ig-stroke-tone { stroke: var(--ig-tone); }
 
 /* Stroke width (grosor del trazo) */
 .ig-stroke-0 { stroke-width: 0; }
@@ -6088,7 +6122,8 @@ CÓMO USAR:
 .ig-drop-shadow-xl, .ig-drop-shadow-2xl, .ig-drop-shadow-brand, .ig-drop-shadow-secondary,
 .ig-drop-shadow-success, .ig-drop-shadow-warning, .ig-drop-shadow-danger, .ig-drop-shadow-info,
 .ig-drop-shadow-brand-lg, .ig-drop-shadow-secondary-lg, .ig-drop-shadow-success-lg,
-.ig-drop-shadow-warning-lg, .ig-drop-shadow-danger-lg, .ig-drop-shadow-info-lg, .ig-filter-disabled,
+.ig-drop-shadow-warning-lg, .ig-drop-shadow-danger-lg, .ig-drop-shadow-info-lg,
+.ig-drop-shadow-tone, .ig-drop-shadow-tone-lg, .ig-filter-disabled,
 .ig-filter-hover, .ig-filter-loading, .ig-filter-bw, .ig-filter-muted, .ig-filter-vintage,
 .ig-filter-vivid, .ig-filter-warm, .ig-filter-cool, .ig-filter-dramatic, .ig-filter-faded,
 .ig-filter-bright, .ig-filter-brand, .ig-filter-secondary, .ig-filter-success, .ig-filter-warning,
@@ -6107,7 +6142,7 @@ CÓMO USAR:
 }
 
 .ig-glass, .ig-glass-brand, .ig-glass-secondary, .ig-glass-success, .ig-glass-warning,
-.ig-glass-danger, .ig-glass-info, .ig-glass-light, .ig-glass-medium, .ig-glass-heavy,
+.ig-glass-danger, .ig-glass-info, .ig-glass-tone, .ig-glass-light, .ig-glass-medium, .ig-glass-heavy,
 .ig-backdrop-blur-none, .ig-backdrop-blur-sm, .ig-backdrop-blur, .ig-backdrop-blur-md,
 .ig-backdrop-blur-lg, .ig-backdrop-blur-xl, .ig-backdrop-blur-2xl, .ig-backdrop-brightness-0,
 .ig-backdrop-brightness-50, .ig-backdrop-brightness-75, .ig-backdrop-brightness-90,
@@ -6526,7 +6561,7 @@ CÓMO USAR:
 .ig--outline-offset-4 { outline-offset: -4px; }
 
 /* Outline color
-   Colores: brand, secondary, success, warning, danger, info
+   Colores: brand, secondary, success, warning, danger, info, tone
    Básicos: transparent, current */
 .ig-outline-transparent { outline-color: transparent; }
 .ig-outline-current { outline-color: currentColor; }
@@ -6536,6 +6571,7 @@ CÓMO USAR:
 .ig-outline-warning { outline-color: var(--ig-warning); }
 .ig-outline-danger { outline-color: var(--ig-danger); }
 .ig-outline-info { outline-color: var(--ig-info); }
+.ig-outline-tone { outline-color: var(--ig-tone); }
 
 /* Anillo: `ig-ring` es el del foco. Los demás suman grosor, color e `inset` (hacia dentro). */
 .ig-ring-0 { --ig-ring-width: 0px; }
@@ -6548,23 +6584,25 @@ CÓMO USAR:
 .ig-ring-warning { --ig-ring-color: var(--ig-warning); }
 .ig-ring-danger { --ig-ring-color: var(--ig-danger); }
 .ig-ring-info { --ig-ring-color: var(--ig-info); }
+.ig-ring-tone { --ig-ring-color: var(--ig-tone); }
 .ig-ring-inset { --ig-ring-inset: inset; }
 
 .ig-ring, .ig-focus-ring:focus-visible { --ig-ring: var(--ig-focus-ring); }
 .ig-ring-0, .ig-ring-1, .ig-ring-2, .ig-ring-4, .ig-ring-brand, .ig-ring-secondary,
-.ig-ring-success, .ig-ring-warning, .ig-ring-danger, .ig-ring-info, .ig-ring-inset {
+.ig-ring-success, .ig-ring-warning, .ig-ring-danger, .ig-ring-info, .ig-ring-tone, .ig-ring-inset {
   --ig-ring: var(--ig-ring-inset,) 0 0 0 var(--ig-ring-width, 3px) var(--ig-ring-color, var(--ig-secondary));
 }
 
 /* Aquí se juntan el anillo, el halo y la sombra. */
 .ig-ring, .ig-focus-ring:focus-visible, .ig-ring-0, .ig-ring-1, .ig-ring-2, .ig-ring-4,
 .ig-ring-brand, .ig-ring-secondary, .ig-ring-success, .ig-ring-warning, .ig-ring-danger,
-.ig-ring-info, .ig-ring-inset, .ig-shadow-none, .ig-shadow-sm, .ig-shadow, .ig-shadow-md,
+.ig-ring-info, .ig-ring-tone, .ig-ring-inset, .ig-shadow-none, .ig-shadow-sm, .ig-shadow, .ig-shadow-md,
 .ig-shadow-lg, .ig-shadow-xl, .ig-shadow-2xl, .ig-shadow-inner, .ig-glow-brand-sm, .ig-glow-brand,
 .ig-glow-brand-lg, .ig-glow-secondary-sm, .ig-glow-secondary, .ig-glow-secondary-lg,
 .ig-glow-success-sm, .ig-glow-success, .ig-glow-success-lg, .ig-glow-warning-sm, .ig-glow-warning,
 .ig-glow-warning-lg, .ig-glow-danger-sm, .ig-glow-danger, .ig-glow-danger-lg, .ig-glow-info-sm,
-.ig-glow-info, .ig-glow-info-lg, .ig-neuo-flat, .ig-neuo-raised, .ig-neuo-pressed, .ig-glow-none {
+.ig-glow-info, .ig-glow-info-lg, .ig-glow-tone-sm, .ig-glow-tone, .ig-glow-tone-lg, .ig-neuo-flat,
+.ig-neuo-raised, .ig-neuo-pressed, .ig-glow-none {
   box-shadow: var(--ig-ring, 0 0 #0000), var(--ig-glow, 0 0 #0000), var(--ig-box-shadow, 0 0 #0000);
 }
 
@@ -6586,7 +6624,7 @@ Placeholder color utilities
 Cambia el color del texto placeholder en inputs.
 Usa estas clases en el propio input, no en un contenedor.
 
-COLORES: brand, secondary, success, warning, danger, info
+COLORES: brand, secondary, success, warning, danger, info, tone
 UI: muted, subtle
 */
 .ig-placeholder-muted::placeholder { color: var(--ig-text-muted); opacity: 1; }
@@ -6597,13 +6635,14 @@ UI: muted, subtle
 .ig-placeholder-warning::placeholder { color: var(--ig-warning); opacity: 0.7; }
 .ig-placeholder-danger::placeholder { color: var(--ig-danger); opacity: 0.7; }
 .ig-placeholder-info::placeholder { color: var(--ig-info); opacity: 0.7; }
+.ig-placeholder-tone::placeholder { color: var(--ig-tone); opacity: 0.7; }
 
 /*
 Selection color utilities
 Cambia el color de selección de texto (cuando el usuario selecciona con el cursor), en ese elemento y en lo que
 lleva dentro. En el `<body>`, en todo el sitio.
 
-COLORES: brand, secondary, success, warning, danger, info
+COLORES: brand, secondary, success, warning, danger, info, tone
 UI: default (usa variables de tema)
 */
 .ig-selection-default { --ig-selection-bg: color-mix(in srgb, var(--ig-secondary) 30%, transparent); --ig-selection-text: var(--ig-text-heading); }
@@ -6613,6 +6652,7 @@ UI: default (usa variables de tema)
 .ig-selection-warning { --ig-selection-bg: color-mix(in srgb, var(--ig-warning) 40%, transparent); --ig-selection-text: currentcolor; }
 .ig-selection-danger { --ig-selection-bg: color-mix(in srgb, var(--ig-danger) 40%, transparent); --ig-selection-text: currentcolor; }
 .ig-selection-info { --ig-selection-bg: color-mix(in srgb, var(--ig-info) 40%, transparent); --ig-selection-text: currentcolor; }
+.ig-selection-tone { --ig-selection-bg: color-mix(in srgb, var(--ig-tone) 40%, transparent); --ig-selection-text: currentcolor; }
 
 /* Alto o ancho según lo escrito (`field-sizing`) */
 .ig-field-sizing-content { field-sizing: content; }

@@ -49,12 +49,16 @@ function parse(sheet: string): Block[] {
 
 const print = ({ head, blocks, body }: Block): string => `${head} { ${blocks.map(print).join(" ")}${body} }`;
 
-/** Las reglas de cada clase, y las `@property` y las animaciones que usan. */
-export function readClasses(sheet: string) {
+/**
+ * Las reglas de cada clase, y las `@property` y las animaciones que usan.
+ *
+ * @param after  Si va detrás de otra hoja, el sitio de la última regla de esa.
+ */
+export function readClasses(sheet: string, after = 0) {
   const classes = new Map<string, Rule[]>();
   const properties = new Map<string, string>();
   const keyframes = new Map<string, string>();
-  let order = 0;
+  let order = after;
   const visit = (blocks: Block[], within: string[]): void => {
     for (const block of blocks) {
       const [, at, name = ""] = /^@([\w-]+)\s*(\S*)/.exec(block.head) ?? [];
@@ -73,7 +77,7 @@ export function readClasses(sheet: string) {
     }
   };
   visit(parse(sheet), []);
-  return { classes, properties, keyframes };
+  return { classes, properties, keyframes, last: order };
 }
 
 /** Lo que vale cada token (`--ig-space-4`) en `:root`, que es lo primero que se escribe. */

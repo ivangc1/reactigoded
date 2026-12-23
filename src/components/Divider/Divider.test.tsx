@@ -41,9 +41,9 @@ describe("Divider", () => {
     ["danger"],
     ["info"],
   ] as const)("variant=%s", (v) => {
-    it(`<hr> recibe ig-divider-${v}`, () => {
+    it(`<hr> recibe ig-tone-${v}`, () => {
       const { container } = render(<Divider variant={v} />);
-      expect(container.querySelector("hr")).toHaveClass(`ig-divider-${v}`);
+      expect(container.querySelector("hr")).toHaveClass(`ig-tone-${v}`);
     });
   });
 
@@ -59,9 +59,9 @@ describe("Divider — AllStates regression", () => {
     const stories = await import("./Divider.stories");
     const Story = composeStory(stories.AllStates, stories.default);
     const { container } = render(<Story />);
-    expect(container.querySelector(".ig-divider-brand")).not.toBeNull();
-    expect(container.querySelector(".ig-divider-success")).not.toBeNull();
-    expect(container.querySelector(".ig-divider-danger")).not.toBeNull();
+    expect(container.querySelector(".ig-divider.ig-tone-brand")).not.toBeNull();
+    expect(container.querySelector(".ig-divider.ig-tone-success")).not.toBeNull();
+    expect(container.querySelector(".ig-divider.ig-tone-danger")).not.toBeNull();
     expect(container.querySelector(".ig-divider-dashed")).not.toBeNull();
     expect(container.querySelector(".ig-divider-vertical")).not.toBeNull();
     expect(container.querySelector(".ig-divider-with-text")).not.toBeNull();

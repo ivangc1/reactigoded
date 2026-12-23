@@ -52,7 +52,6 @@ export function Badge({
   ref,
   ...rest
 }: BadgeProps) {
-  const outline = appearance === "outline";
   return (
     <span
       // Un `<span>` sin rol no admite `aria-label`.
@@ -61,11 +60,8 @@ export function Badge({
       ref={ref}
       className={cn(
         "ig-badge",
-        variant === "neutral"
-          ? outline && "ig-badge-outline"
-          : outline
-            ? `ig-badge-outline-${variant}`
-            : `ig-badge-${variant}`,
+        appearance === "outline" && "ig-badge-outline",
+        variant !== "neutral" && `ig-tone-${variant}`,
         size !== "md" && `ig-badge-${size}`,
         pill && "ig-badge-pill",
         dot && "ig-badge-dot",
