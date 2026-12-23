@@ -215,6 +215,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   `<input>`, que no se ve. Lo demás sigue yendo al `<input>`.
 - **`Helper` pasa a llamarse `HelperText`**, y `HelperProps`, `HelperTextProps`. La clase sigue
   siendo `ig-helper-text`.
+- **`ErrorText` ya no lleva `role="alert"`**: anuncia el mensaje sin interrumpir, con
+  `aria-live="polite"`. Si lo buscabas en un test con `getByRole("alert")`, búscalo por su texto.
+  Para varios errores a la vez, mejor un resumen en un solo `Alert`.
 
 ### Corregido
 
@@ -515,6 +518,7 @@ versionado [SemVer](https://semver.org/lang/es/).
   ya no avisa nadie.
 - `Checkbox` con `indeterminate` ya no lleva `aria-checked`, que «ARIA in HTML» no admite en una
   casilla. Un lector de pantalla sigue diciendo que está a medias.
+- `ErrorText` respeta el `role` y el `aria-live` que le pases. Antes los pisaba.
 
 ### Eliminado
 

@@ -81,12 +81,19 @@ describe("HelperText / ErrorText", () => {
     expect(el).toHaveClass("ig-helper-text");
   });
 
-  it("ErrorText renderiza con role=alert y aria-live=polite", () => {
-    render(<ErrorText>Error grave</ErrorText>);
-    const el = screen.getByRole("alert");
-    expect(el).toHaveTextContent("Error grave");
+  it("ErrorText anuncia sus cambios sin interrumpir, y manda lo que le pases", () => {
+    const { rerender } = render(<ErrorText>Falta la arroba</ErrorText>);
+    const el = screen.getByText("Falta la arroba");
     expect(el).toHaveClass("ig-error-text");
     expect(el).toHaveAttribute("aria-live", "polite");
+    expect(el).not.toHaveAttribute("role");
+    rerender(
+      <ErrorText role="status" aria-live="off">
+        Falta la arroba
+      </ErrorText>,
+    );
+    expect(el).toHaveAttribute("aria-live", "off");
+    expect(el).toHaveAttribute("role", "status");
   });
 });
 
