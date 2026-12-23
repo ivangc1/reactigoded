@@ -2271,22 +2271,7 @@ GRUPO:
 - ig-skeleton-container: dice una vez que está cargando. No añade ninguna caja
 */
 
-/* SkeletonContainer: layout neutro, no añade caja al flujo.
- *
- * Fallback documentado para navegadores antiguos donde `display:
- * contents` saca el elemento del árbol de accesibilidad (bug arreglado
- * en Chrome ~120 / Firefox ~117). Si llega un report de un consumer
- * en Electron viejo o WebView corporativo donde el SR no anuncia la
- * carga, sustituir esta regla por:
- *
- *   :where(.ig-skeleton-container) {
- *     display: block;
- *     margin: 0; padding: 0; border: 0; background: transparent;
- *   }
- *
- * Coste: el wrapper pasa a estar en el flujo (block-level box).
- * El cambio es 1 línea CSS sin tocar JSX.
- */
+/* Sin caja propia: lo de dentro se coloca como si el contenedor no estuviera. */
 :where(.ig-skeleton-container) {
   display: contents;
 }
@@ -4616,7 +4601,7 @@ Con colores forzados no hay sombras: vale el contorno de `igoded-base.css`.
     .ig-tabs-trigger,
     .ig-toast-close
   ):focus-visible {
-    /* El contorno coincide con el tono de fuera: si una sombra del consumer
+    /* El contorno coincide con el tono de fuera: si una sombra tuya
        sustituye a la del anillo, el foco se sigue viendo. */
     outline: var(--ig-focus-ring-width) solid var(--ig-secondary);
     outline-offset: var(--ig-focus-ring-offset);
@@ -4679,7 +4664,7 @@ contraste de Windows suele activar los dos.
     border-inline-start: 0;
   }
 
-  /* El lado izquierdo ya medía 4 px, con el color de la variante. */
+  /* El borde del principio sigue en 4 px, con el color de la variante. */
   .ig-alert,
   .ig-toast,
   .ig-card-brand,

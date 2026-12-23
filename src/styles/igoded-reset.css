@@ -101,11 +101,8 @@ button {
   font-family: var(--ig-font-base);
   font-weight: var(--ig-fw-semibold);
   font-size: var(--ig-text-sm);
-  /* Reset neutro: bg transparent + color heredado del padre. Cualquier
-     `<button>` con clase ig-btn-* (o cualquier otro componente que envuelva
-     un button como SidebarItem) aplica encima sus propios bg/color sin
-     riesgo de mezcla incoherente. Antes el reset forzaba bg=vitreus, que
-     se quedaba si un componente sobre-escribía solo el color. */
+  /* Sin fondo, y con el color de lo que lo rodea: una clase que cambie solo uno de los
+     dos no se encuentra el otro puesto. */
   background-color: transparent;
   color: inherit;
   border: none;

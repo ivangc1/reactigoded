@@ -1,4 +1,7 @@
-/** La documentación nombra solo lo que existe, y no se deja ninguna clase ni ningún componente. */
+/**
+ * La documentación y los comentarios del código nombran solo lo que existe, y la documentación no se
+ * deja ninguna clase ni ningún componente.
+ */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { toId } from "storybook/internal/csf";
@@ -10,11 +13,15 @@ const lee = (ruta: string): string => readFileSync(join(root, ruta), "utf8");
 const enDocs = (extension: string): string[] =>
   readdirSync(join(root, "docs")).filter((f) => f.endsWith(extension)).map((f) => `docs/${f}`);
 
-const paginas = ["README.md", ...enDocs(".mdx")];
+const enSrc = readdirSync(join(root, "src"), { recursive: true, encoding: "utf8" }).map((f) => `src/${f.replaceAll("\\", "/")}`);
 
-const css = readdirSync(join(root, "src/styles"))
-  .filter((f) => f.endsWith(".css"))
-  .map((f) => lee(`src/styles/${f}`))
+const paginas = ["README.md", ...enDocs(".mdx")];
+const hojas = enSrc.filter((f) => f.startsWith("src/styles/") && f.endsWith(".css"));
+/** Lo que se publica, sin las pruebas ni las historias. */
+const codigo = enSrc.filter((f) => /^src\/(?:components|hooks|utils)\/.*\.tsx?$/.test(f) && !/\.(?:test|stories)\./.test(f));
+
+const css = hojas
+  .map(lee)
   .concat([...hojasDeEstado().values()])
   .join("\n")
   .replace(/\/\*[\s\S]*?\*\//g, "");
@@ -23,7 +30,10 @@ const congelados = JSON.parse(lee("src/_audit/public-api-names.json")) as {
   classes: string[];
   componentCustomProperties: string[];
 };
-const clases = new Set([...css.matchAll(/\.((?:\\.|[\w-])+)/g)].map(([, c = ""]) => c.replaceAll("\\", "")));
+/** Con las animaciones, que también empiezan por `ig-`. */
+const clases = new Set(
+  [...css.matchAll(/(?:\.|@keyframes )((?:\\.|[\w-])+)/g)].map(([, c = ""]) => c.replaceAll("\\", "")),
+);
 const variables = new Set([
   ...[...css.matchAll(/(--ig-[\w-]+)(?=\s*[:{])/g)].map(([, v = ""]) => v),
   ...congelados.componentCustomProperties,
@@ -51,8 +61,10 @@ const existe = (nombre: string, nombres: Set<string>): boolean => {
   return [...nombres].some((otro) => comodin.test(otro));
 };
 
-describe.each(paginas)("%s", (pagina) => {
-  const texto = lee(pagina);
+const comentarios = (texto: string): string => [...texto.matchAll(/\/\*[\s\S]*?\*\/|(?<=^|\s)\/\/ .*/g)].join("\n");
+
+describe.each([...paginas, ...hojas, ...codigo])("%s", (fichero) => {
+  const texto = paginas.includes(fichero) ? lee(fichero) : comentarios(lee(fichero));
 
   it("solo nombra clases que existen", () => {
     const nombradas = nombra(texto, /(?<![\w-])ig-(?:[\w./*-]|\{[^}\n]*\})*/g).filter((c) => !/^ig-(?:foundation|story)/.test(c));
@@ -76,9 +88,7 @@ it("CSSAPI.mdx nombra todas las clases de los componentes", () => {
 /** El título de cada página del catálogo, y su dirección en igoded.es. */
 const titulos = [
   ...enDocs(".mdx").map((f) => /<Meta title="([^"]+)"/.exec(lee(f))?.[1]),
-  ...readdirSync(join(root, "src"), { recursive: true, encoding: "utf8" })
-    .filter((f) => f.endsWith(".stories.tsx"))
-    .map((f) => /^ {2}title: "([^"]+)"/m.exec(lee(`src/${f}`))?.[1]),
+  ...enSrc.filter((f) => f.endsWith(".stories.tsx")).map((f) => /^ {2}title: "([^"]+)"/m.exec(lee(f))?.[1]),
 ].filter((titulo) => titulo !== undefined);
 const direccion = (titulo: string): string => `https://igoded.es/?path=/docs/${toId(titulo, "Docs")}`;
 

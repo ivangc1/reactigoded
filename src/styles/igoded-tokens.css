@@ -17,47 +17,28 @@ LOS COLORES, EN TRES CAPAS
                    ESTO es lo que leen los componentes, y lo que usar en tu CSS.
 
   3 — Escalas:     --ig-neutral-{50..950}
-                   --ig-glow-{role}, --ig-glass-{role}, --ig-gradient-{role}…
+                   --ig-glow-{role}, --ig-gradient-{role}, --ig-filter-{role}
 
-GUARDRAILS DE CI
-
-  scripts/check-component-contrast.mjs valida en CI:
-    1. WCAG ≥ 4.5 en cada par bg/color resuelto en ambos temas.
-    2. Geometría OKLCH dual: ΔH ≤ 10° entre lux/nox; L_lux ≈ 0.32; L_nox
-       ≈ 0.84; L_lux + L_nox ≈ 1.16.
+Lo comprueba `scripts/check-component-contrast.mjs`: que cada texto se lea sobre su fondo, a
+4.5:1 o más en los dos temas, y que los dos tonos de un color sean el mismo color: ΔH ≤ 10°,
+L_lux ≈ 0.32, L_nox ≈ 0.84 y, entre los dos, ≈ 1.16.
 
 ═══════════════════════════════════════════════════════════════════════════════
 
-QUÉ CONTIENE: 100% variables CSS y keyframes:
-- Tokens (`--ig-*`): colores, fondos, textos, espaciado, tipografía,
-  bordes, sombras, glows, glassmorphism, neumorphism, gradientes,
-  transiciones, z-index, breakpoints, etc.
-- Keyframes (`@keyframes ig-*`) usados por las clases de animación.
-- (Las fuentes Google Fonts vivían aquí antes de `1.0.0-beta.3`. Ahora
-  están en `igoded-fonts.css` como import opt-in para no meter request
-  remoto en cualquier consumer del paquete.)
+QUÉ CONTIENE: solo variables (`--ig-*`) y animaciones (`@keyframes ig-*`). No da estilo a nada:
+sirve también para hacer tus propios componentes con los colores y las medidas del DS.
 
-QUÉ NO CONTIENE — **cero selectores globales**:
-- `box-sizing: border-box` baseline → `igoded-base.css` (desde `1.0.0-beta.2`).
-- Globales `html` / scrollbars / `::selection` / prefers-* → `igoded-base.css`.
-- Clases de componentes (`.ig-btn`, `.ig-card`, ...) → `igoded-components.css`.
-- Reset de HTML nativo (`h1`, `p`, `button`, `input`, `table`...) → `igoded-reset.css`.
-- Clases que hacen una sola cosa (`ig-flex`, `ig-p-4`…) → `igoded-utilities.css`.
-- Las mismas según el estado (`hover:ig-bg-brand`) → `state.css`, que se genera.
-
-TAMAÑO: ~98 KB sin gzip. Útil si construyes tu propia capa de componentes
-sobre los tokens del DS sin querer cargar el resto del paquete.
+DÓNDE ESTÁ LO DEMÁS:
+- `box-sizing`, la barra de desplazamiento, `::selection` → `igoded-base.css`
+- Los componentes (`.ig-btn`, `.ig-card`…) → `igoded-components.css`
+- Las clases que hacen una sola cosa (`ig-flex`, `ig-p-4`…) → `igoded-utilities.css`
+- Las mismas según el estado (`hover:ig-bg-brand`) → `state.css`, que se genera
+- El HTML sin clases (`h1`, `p`, `button`…) → `igoded-reset.css`
+- Los tipos de letra → `igoded-fonts.css`
 
 USO:
-  // Solo tokens (sin estilos aplicados a nada):
-  import "reactigoded/styles/tokens.css";
-
-  // Tokens + a11y baseline (componentes propios sobre Igoded):
-  import "reactigoded/styles/tokens.css";
-  import "reactigoded/styles/base.css";
-
-  // DS completo:
-  import "reactigoded/styles/design.css";   // tokens + base + components + utilities
+  import "reactigoded/styles/tokens.css";   // solo las variables
+  import "reactigoded/styles/design.css";   // el DS: tokens + base + components + utilities
 */
 
 /*
@@ -66,26 +47,14 @@ PARTE 1: VARIABLES CSS
 ═══════════════════════════════════════════════════════════════════════════════
 
 ═══════════════════════════════════════════════════════════════════════════════
-1. IMPORTS / FUENTES
+1. TIPOS DE LETRA
 ═══════════════════════════════════════════════════════════════════════════════
 
-FUENTES QUE EL DS ESPERA:
-- Electrolize: titulares (`--ig-font-heading`).
-- Saira: cuerpo (`--ig-font-base`).
-- JetBrains Mono: código (`--ig-font-mono`).
+- Electrolize: títulos (`--ig-font-heading`)
+- Saira: lo demás (`--ig-font-base`)
+- JetBrains Mono: código (`--ig-font-mono`)
 
-CARGA: este archivo NO carga las fuentes desde 1.0.0-beta.3 (antes hacía
-`@import url(...)` a Google Fonts y eso metía request remoto en cualquier
-consumer). Los tokens `--ig-font-*` declaran fallbacks system-ui/serif/
-monospace, así que el DS funciona sin fuentes Google.
-
-Para tener las fuentes oficiales en tu app:
-
-  import "reactigoded/styles/fonts.css";
-
-…o self-hostea con `next/font`, `@fontsource/*`, etc. y sobreescribe los
-tokens. Storybook importa `fonts.css` para que el catálogo se vea con la
-tipografía oficial.
+Aquí no se cargan: los trae `igoded-fonts.css`, y sin él se usan los del sistema.
 */
 
 
@@ -108,14 +77,12 @@ LOS 7 CARDINALES:
 │ Nombre    │ Significado │ Uso                                                 │
 ├───────────┼─────────────┼─────────────────────────────────────────────────────┤
 │ VITREUS   │ Vidrio      │ Marca, títulos, identidad. Transparencia y solidez. │
-│ AXIS      │ Eje         │ Secondary, indigo. Dirección y movimiento.          │
+│ AXIS      │ Eje         │ Secondary, violeta. Dirección y movimiento.         │
 │ CINIS     │ Ceniza      │ Texto body. Residuo material neutro.                │
 │ RUTILUS   │ Resplandor  │ Warning. Luz cálida de aviso.                       │
 │ LAURUS    │ Laurel      │ Success. La planta de la victoria.                  │
 │ MALUM     │ Manzana/Mal │ Danger. El fruto del error.                         │
-│ KOBALIUM  │ Cobalto     │ Info. Azul cobalto propio (desde beta.3 separado de │
-│           │             │ axis; renombrado de "cyaneus" + reasignado de cyan  │
-│           │             │ H≈214° a cobalt H≈260° en beta.7)                   │
+│ KOBALIUM  │ Cobalto     │ Info. Azul cobalto.                                 │
 └───────────┴─────────────┴─────────────────────────────────────────────────────┘
 
 CÓMO FUNCIONAN EN LOS MODOS:
@@ -134,46 +101,34 @@ donde se cambia un color. Tu marca, en los dos modos:
 
 La receta entera está en docs/DesignTokens.mdx.
 
-CUÁNDO USAR CADA UNO:
-- Vitreus: títulos H1, logo, hero sections, elementos de marca
-- Axis: enlaces, botones secundarios, elementos interactivos
-- Cinis: párrafos, texto de lectura, contenido largo
-- Rutilus: warnings, alertas de precaución, badges de atención
-- Laurus: éxito, confirmaciones, validaciones correctas
-- Malum: errores, peligro, acciones destructivas
-- Kobalium: info, mensajes informativos, badges neutros con peso
+PARA QUÉ ES CADA UNO:
+- Vitreus: la marca, los títulos y el botón principal
+- Axis: enlaces, foco, selección y botones secundarios
+- Cinis: el texto
+- Rutilus: avisos
+- Laurus: lo que ha salido bien
+- Malum: errores, y lo que no se puede deshacer
+- Kobalium: información
 
-ESPECIFICACIONES TÉCNICAS:
-- Ratios: ~12.2:1 (lux sobre fundus-lux), ~11.4:1 (nox sobre fundus-nox)
-- Saturación uniforme entre variantes lux/nox de cada color
-- Separación mínima entre hues: 35°
+Cuánto contraste tiene cada uno: docs/Contrast.mdx.
 */
 
 :root {
-  /* color-scheme: indica al navegador el tema preferido para que ajuste
-     scrollbars, controles nativos, cursores y form-controls del UA al
-     tema activo. `dark light` significa "preferimos dark, fallback light". */
+  /* De qué tema pinta el navegador lo suyo: barras de desplazamiento, calendarios, casillas… */
   color-scheme: dark light;
 
   /* ═══ FUNDUS (Fondos base) ═══ */
   --ig-fundus-lux: #faf9fc;  /* oklch(98.4% 0.004 301) */
   --ig-fundus-nox: #0c1515;  /* oklch(18.7% 0.013 196) */
 
-  /* ═══ Paleta cardinal — geometría OKLCH uniforme (1.0.0)
-     Todos los pares lux/nox cumplen:
-       L_lux ≈ 0.32 ± 0.02
-       L_nox ≈ 0.84 ± 0.02
-       L_lux + L_nox ≈ 1.16 ± 0.04
-       ΔH OKLCH ≤ 10° entre lux y nox (mismo H por cardinal)
-     Validado en CI por scripts/check-component-contrast.js. */
+  /* ═══ Los siete, con la misma geometría OKLCH ═══
+       L_lux ≈ 0.32 ± 0.02 · L_nox ≈ 0.84 ± 0.02 · L_lux + L_nox ≈ 1.16 ± 0.04
+       ΔH ≤ 10° entre los dos tonos de cada uno
+     Lo comprueba scripts/check-component-contrast.mjs. */
 
   /* ═══ VITREUS (Marca / Teal-Cyan, H=207.5°) ═══
-     H=207.5° es el centro perceptual matemático verde↔azul en OKLCH:
-     punto medio entre verde Hering (~145°) y azul Hering (~270°), los
-     hues opponent-color sobre los que se construye el espacio. La
-     versión anterior estaba en H≈194.83° (cyan puro sRGB, artefacto
-     histórico de la paleta), no en el centro perceptual prometido por
-     la identidad del DS. Marca, --ig-text-heading y alphas heredan. */
+     A medio camino entre el verde (~145°) y el azul (~270°) de los colores opuestos de
+     Hering, sobre los que se construye OKLCH. */
   --ig-vitreus-lux: #053a40;
   --ig-vitreus-nox: #3ae2f7;
 
@@ -181,12 +136,9 @@ ESPECIFICACIONES TÉCNICAS:
   --ig-axis-lux: #411271;
   --ig-axis-nox: #d2bff7;
 
-  /* ═══ CINIS (Texto body / Gris azulado, H≈267°) — cardinal especial:
-     no tiene alias de rol semántico (a diferencia de los otros 6).
-     Solo se usa como --ig-text-body, nunca como bg de componente.
-     Su tinte azulado (H≈267°, croma bajo) aporta personalidad al texto
-     del cuerpo del DS, diferenciándolo de los grises neutros de los
-     design systems genéricos. La asimetría es deliberada, no olvido. ═══ */
+  /* ═══ CINIS (Texto / Gris azulado, H≈267°) ═══
+     No tiene papel de color, a diferencia de los otros seis: es el texto (`--ig-text-body`)
+     y nunca un fondo. El tinte azul lo distingue de un gris cualquiera. */
   --ig-cinis-lux: #243154;
   --ig-cinis-nox: #c4cada;
 
@@ -194,12 +146,9 @@ ESPECIFICACIONES TÉCNICAS:
   --ig-rutilus-lux: #4d2809;
   --ig-rutilus-nox: #f7bc94;
 
-  /* ═══ LAURUS (Success / Verde laurel, H≈140°) — recalibrado desde
-     H=149° en 1.0.0-beta.8 para subir ΔE laurus↔vitreus en LIGHT por
-     encima del umbral Check 3 = 0.05. Más vegetal puro, menos "menta
-     caribeña". (Tras la recolocación de vitreus en beta.16 a H=207.5°
-     el ΔE actual es ≈0.0847 — regenerar tabla con
-     `npm run test:contrast` si se recalibra alguno de los dos.) ═══ */
+  /* ═══ LAURUS (Success / Verde laurel, H≈140°) ═══
+     Más hoja que menta: si no, en el tema claro se confundiría con vitreus. Cuánto se
+     distinguen (ΔE) lo dice `npm run test:contrast`. */
   --ig-laurus-lux: #143d0a;
   --ig-laurus-nox: #6aed4a;
 
@@ -207,7 +156,7 @@ ESPECIFICACIONES TÉCNICAS:
   --ig-malum-lux: #620327;
   --ig-malum-nox: #fdb3c0;
 
-  /* ═══ KOBALIUM (Info / Cobalt blue, H≈260°) — antes "cyaneus" (H≈214° cyan) hasta beta.6 ═══ */
+  /* ═══ KOBALIUM (Info / Cobalto, H≈260°) ═══ */
   --ig-kobalium-lux: #082e6d;
   --ig-kobalium-nox: #b1ccf7;
 
@@ -268,39 +217,25 @@ ESPECIFICACIONES TÉCNICAS:
 5. FONDOS
 ═══════════════════════════════════════════════════════════════════════════════
 
-QUÉ ES: Colores de fondo para diferentes niveles de elevación.
+QUÉ ES: los cinco fondos, del de la página al de lo que flota.
 
-POR QUÉ TINTADOS: Los fondos no son grises puros, tienen un toque de Vitreus.
-Esto hace que todo se sienta más cohesivo y menos "plano".
+- base: la página, y las barras de navegación. Es fundus
+- surface: tarjetas, diálogos y campos
+- elevated: lo que flota: menús y avisos
+- muted: la cabecera de una tabla, y la opción que señala el puntero
+- sunken: para lo tuyo, un hueco dentro de la página
 
-FUNDUS: El fondo base del sistema está definido en la sección 2 como:
-- --ig-fundus-lux: #faf9fc (modo light)
-- --ig-fundus-nox: #0c1515 (modo dark)
-Los bg-* son derivados de fundus con diferentes luminosidades.
+El texto normal, el secundario y los seis colores se leen sobre todos.
 
-NIVELES DE ELEVACIÓN (de más bajo a más alto):
-- sunken: por debajo del base (inputs, headers de tabla)
-- base: el fondo de la página = fundus
-- surface: tarjetas, contenedores normales
-- elevated: modales, dropdowns, cosas que flotan
-- muted: áreas destacadas sutilmente (sidebars, código)
+POR QUÉ TINTADOS: salen de fundus, que no es gris. Así todo parece de la misma familia.
 
 CÓMO USAR:
 body { background: var(--ig-bg-base); }
-.card { background: var(--ig-bg-surface); }
-.modal { background: var(--ig-bg-elevated); }
-input { background: var(--ig-bg-sunken); }
-
-CUÁNDO USAR:
-- sunken: inputs, headers de tabla, nested containers
-- base: siempre en el body o contenedor principal
-- surface: cards, secciones, cualquier contenedor
-- elevated: modales, tooltips, dropdowns, popovers
-- muted: sidebars, bloques de código, áreas secundarias
+.mi-tarjeta { background: var(--ig-bg-surface); }
+.mi-menu { background: var(--ig-bg-elevated); }
 */
 
-/* Todos los bg-* derivan de --ig-fundus-{lux,nox} vía color-mix. Si cambias
-   fundus, todo el tema acompaña automáticamente. */
+/* Salen todos de `--ig-fundus-{lux,nox}`: si lo cambias, cambian con él. */
 
 :root {
   /* Modo oscuro por defecto */
@@ -314,11 +249,8 @@ CUÁNDO USAR:
 @media (prefers-color-scheme: light), print {
   :root {
     --ig-bg-base:     var(--ig-fundus-lux);
-    /* En light el fundus-lux ya es casi blanco (#faf9fc); mezclar con
-       white solo lo hacía más blanco y se solapaba con el body. La
-       elevación en light se consigue OSCURECIENDO ligeramente con un
-       tinte azulado coherente (cinis-lux). En dark se mantiene mezcla
-       con white porque el fundus-nox sí tiene margen para aclarar. */
+    /* Aquí lo que sube se oscurece un poco, con el tinte del texto: aclararlo no se
+       notaría, porque fundus-lux ya es casi blanco. */
     --ig-bg-surface:  color-mix(in oklch, var(--ig-fundus-lux), var(--ig-cinis-lux) 4%);
     --ig-bg-sunken:   color-mix(in oklch, var(--ig-fundus-lux), var(--ig-axis-lux) 5%);
     --ig-bg-elevated: color-mix(in oklch, var(--ig-fundus-lux), var(--ig-cinis-lux) 8%);
@@ -378,15 +310,12 @@ CUÁNDO USAR:
   /* Textos principales - modo oscuro */
   --ig-text-heading: var(--ig-brand);
   --ig-text-body: var(--ig-cinis);
-  /* WCAG AA: 5.31 sobre bg-muted #152020 (era 4.42 con #708888) */
+  /* A 4.5:1 o más sobre los cinco fondos. */
   --ig-text-muted: #7e9696;
   --ig-text-disabled: var(--ig-neutral-500);
 
-  /* Textos sobre colores Igoded como FONDO (modo dark por defecto)
-     En dark: los fondos de color usan variantes -nox (CLARAS, L≈82-85%)
-              → necesitan texto OSCURO (fundus-nox) para contraste
-     En light: los fondos de color usan variantes -lux (OSCURAS, L≈30-34%)
-              → necesitan texto CLARO (fundus-lux) para contraste */
+  /* Lo que se lee encima de un color: oscuro en el tema oscuro, donde los colores son
+     claros, y claro en el claro. */
   --ig-text-on-vitreus: var(--ig-fundus-nox);
   --ig-text-on-axis: var(--ig-fundus-nox);
   --ig-text-on-rutilus: var(--ig-fundus-nox);
@@ -399,11 +328,8 @@ CUÁNDO USAR:
   :root {
     --ig-text-heading: var(--ig-brand);
     --ig-text-body: var(--ig-cinis);
-    /* WCAG AA ≥ 4.5 sobre bg-muted (color-mix de fundus+axis al 8% =
-       #eae6f1 en light tras la nueva paleta dual). #5e5667 da 5.06. */
+    /* A 4.5:1 o más sobre los cinco fondos. */
     --ig-text-muted: #5e5667;
-
-    /* En light, los fondos de color son oscuros, texto claro */
     --ig-text-on-vitreus: var(--ig-fundus-lux);
     --ig-text-on-axis: var(--ig-fundus-lux);
     --ig-text-on-rutilus: var(--ig-fundus-lux);
@@ -416,8 +342,7 @@ CUÁNDO USAR:
 [data-theme="light"] {
   --ig-text-heading: var(--ig-brand);
   --ig-text-body: var(--ig-cinis);
-  /* WCAG AA ≥ 4.5 sobre bg-muted (color-mix de fundus+axis al 8% =
-     #eae6f1 en light tras la nueva paleta dual). #5e5667 da 5.06. */
+  /* A 4.5:1 o más sobre los cinco fondos. */
   --ig-text-muted: #5e5667;
   --ig-text-disabled: var(--ig-neutral-500);
   --ig-text-on-vitreus: var(--ig-fundus-lux);
@@ -432,7 +357,7 @@ CUÁNDO USAR:
   [data-theme="dark"] {
     --ig-text-heading: var(--ig-brand);
     --ig-text-body: var(--ig-cinis);
-    /* WCAG AA: 5.31 sobre bg-muted #152020 (era 4.42 con #708888) */
+    /* A 4.5:1 o más sobre los cinco fondos. */
     --ig-text-muted: #7e9696;
     --ig-text-disabled: var(--ig-neutral-500);
     --ig-text-on-vitreus: var(--ig-fundus-nox);
@@ -551,30 +476,18 @@ los degradados con dirección.
 9. NEUTROS TINTADOS
 ═══════════════════════════════════════════════════════════════════════════════
 
-QUÉ ES: Una escala de grises del 50 al 950, pero no son grises puros.
-Están tintados con Vitreus para que combinen mejor con el sistema.
+QUÉ ES: una escala de grises del 50, casi blanco, al 950, casi negro. Tiran a teal en el tema
+oscuro y a violeta en el claro, para que peguen con lo demás.
 
-POR QUÉ TINTADOS: Los grises puros (#808080) se ven "muertos" y desconectados.
-Un gris con un toque de teal se integra mejor con la paleta.
-
-LA ESCALA:
-- 50-100: muy claros, para fondos en modo light
-- 200-400: claros, para bordes y textos secundarios en light
-- 500: el punto medio
-- 600-800: oscuros, para textos en light, fondos en dark
-- 900-950: muy oscuros, para fondos en modo dark
+NO SE INVIERTEN CON EL TEMA: el 100 es claro y el 900 oscuro en los dos. Para un gris que lo
+siga, `--ig-text-muted`, `--ig-bg-muted` o `--ig-border-subtle`.
 
 CÓMO USAR:
-background: var(--ig-neutral-100);  (fondos claros)
-color: var(--ig-neutral-500);       (texto sutil)
-background: var(--ig-neutral-900);  (fondos oscuros)
-
-CUÁNDO USAR: Cuando necesites un gris específico y no quieras usar
-los fondos semánticos (bg-base, bg-surface, etc.).
+.mi-pie { background: var(--ig-neutral-900); color: var(--ig-neutral-100); }
 */
 
 :root {
-  /* Modo oscuro: tintados con Vitreus (teal) */
+  /* Modo oscuro: tiran a teal */
   --ig-neutral-50: #f0f5f5;
   --ig-neutral-100: #e0eaea;
   --ig-neutral-200: #c0d5d5;
@@ -590,7 +503,7 @@ los fondos semánticos (bg-base, bg-surface, etc.).
 
 @media (prefers-color-scheme: light), print {
   :root {
-    /* Modo claro: tintados con toque violeta sutil */
+    /* Modo claro: tiran a violeta */
     --ig-neutral-50: #faf8fc;
     --ig-neutral-100: #f0ecf5;
     --ig-neutral-200: #e0d8ea;
@@ -1807,7 +1720,7 @@ VARIABLES:
 - link-color-visited: color de enlaces visitados
 
 CÓMO USAR: Se aplica automáticamente. Cambia las variables para personalizar.
-Los links se aplican en el reset CSS opcional (sección 100).
+Los enlaces sin clase los pinta `igoded-reset.css`, que es opcional.
 */
 
 :root,
@@ -1822,26 +1735,14 @@ Los links se aplican en el reset CSS opcional (sección 100).
 31. VARIABLES DE COMPONENTES
 ═══════════════════════════════════════════════════════════════════════════════
 
-QUÉ ES: Variables específicas para los componentes prediseñados.
-Cada componente (alert, modal, tooltip, etc) tiene sus propias variables.
+QUÉ ES: lo que cambia un componente sin tocar los demás: su relleno, sus esquinas, su tamaño,
+sus colores. Debajo, uno por uno.
 
-POR QUÉ SEPARADAS: Así puedes personalizar un componente sin afectar otros.
-Por ejemplo, cambiar el padding de los alerts sin cambiar el de los modales.
+CÓMO USAR: en tu CSS. Los colores, en `:root, [data-theme]`, para que valgan en los dos temas:
 
-COMPONENTES CON VARIABLES:
-- Alert: padding, gap, radius, colores por tipo
-- Tooltip: fondo, texto, radius, padding
-- Tabs: colores de fondo, texto, borde activo, gap
-- Card: fondo, borde, radius, padding
-- Avatar: tamaños (xs a 2xl)
-- Spinner: color, track, grosor
-- Progress: track, fill, altura
-- Skeleton: colores base y brillo
-- Switch: dimensiones, colores
-- Links: color, hover, glow, visited (en reset)
-
-CÓMO USAR: Cambia las variables en tu propio :root para personalizar.
-Ejemplo: --ig-alert-padding o --ig-tooltip-bg.
+  :root {
+    --ig-card-padding: 2rem;
+  }
 */
 
 :root {
@@ -1851,7 +1752,7 @@ Ejemplo: --ig-alert-padding o --ig-tooltip-bg.
   --ig-alert-radius: var(--ig-rounded-lg);
   --ig-alert-icon-size: 1.25rem;
 
-  /* DIALOG no tiene tokens propios: usa `--ig-bg-elevated` y `--ig-rounded-xl`.
+  /* DIALOG no tiene tokens propios: usa `--ig-bg-surface` y `--ig-rounded-lg`.
      `--ig-z-modal` y `--ig-z-modal-backdrop` son para lo que hagas tú. */
 
   /* === TOOLTIP === */
@@ -2044,7 +1945,7 @@ Ejemplo: --ig-alert-padding o --ig-tooltip-bg.
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-PARTE 2: KEYFRAMES Y ESTILOS BASE
+PARTE 2: ANIMACIONES
 ═══════════════════════════════════════════════════════════════════════════════
 */
 

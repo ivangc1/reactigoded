@@ -1020,6 +1020,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   `src/_audit/public-api-signatures.txt`, y lo que cambie sale en el PR.
 - Un test comprueba que el README y las páginas de `docs/` nombran solo clases, variables, páginas y
   ficheros que existen, y que no se dejan ninguna clase publicada ni ningún componente.
+- Los comentarios del código y de las hojas de estilos dicen lo que hay: sin historia, sin códigos
+  internos y sin medidas viejas. Una prueba comprueba que solo nombran clases y variables que
+  existen, como ya hacía con la documentación.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

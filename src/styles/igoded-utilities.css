@@ -531,8 +531,8 @@ POSICIÓN (dónde empieza/termina):
 - ig-row-end-1 a ig-row-end-7: fila donde termina
 
 PLACE (alineación de todos los items):
-- ig-place-items-start/end/center/stretch
-- ig-place-content-start/end/center/between/around/evenly
+- ig-place-items-{start,end,center,stretch}
+- ig-place-content-{start,end,center,between,around,evenly}
 
 CÓMO USAR:
 <div class="ig-grid ig-grid-cols-3 ig-gap-4">
@@ -1799,13 +1799,13 @@ QUÉ ES: Clases para establecer límites mínimos y máximos de tamaño.
 MIN-WIDTH:
 - ig-min-w-0: mínimo de 0 (puede encogerse completamente)
 - ig-min-w-full: mínimo del 100% del padre
-- ig-min-w-min/max/fit: según el contenido
+- ig-min-w-{min,max,fit}: según el contenido
 
 MAX-WIDTH:
 - ig-max-w-xs a ig-max-w-7xl: anchos máximos fijos
 - ig-max-w-none: sin límite
 - ig-max-w-full: máximo del 100% del padre
-- ig-max-w-screen-sm/md/lg/xl/2xl: máximo según breakpoints
+- ig-max-w-screen-{sm,md,lg,xl,2xl}: el ancho de una pantalla de esa talla
 - ig-max-w-prose: ideal para texto largo (~65 caracteres)
 
 MIN-HEIGHT:
@@ -2663,20 +2663,8 @@ EJEMPLOS:
 .ig-gradient-brand-danger { background-image: linear-gradient(135deg, var(--ig-brand), var(--ig-danger)); }
 .ig-gradient-secondary-success { background-image: linear-gradient(135deg, var(--ig-secondary), var(--ig-success)); }
 .ig-gradient-secondary-warning { background-image: linear-gradient(135deg, var(--ig-secondary), var(--ig-warning)); }
-/*
- * L-04: cercanía perceptual deliberada (axis↔malum, ΔE ≈ 0.093 dark).
- * Allowlistado en scripts/perceptual-allowlist.json. El gradient busca
- * transición suave secondary→danger (escalado neutral→crítico); un ΔE
- * alto rompería la lectura semántica del gradient bicolor.
- */
 .ig-gradient-secondary-danger { background-image: linear-gradient(135deg, var(--ig-secondary), var(--ig-danger)); }
 .ig-gradient-success-warning { background-image: linear-gradient(135deg, var(--ig-success), var(--ig-warning)); }
-/*
- * L-04: cercanía perceptual deliberada (rutilus↔malum, ΔE ≈ 0.094 light).
- * Allowlistado en scripts/perceptual-allowlist.json. El gradient busca
- * transición suave warning→danger (escalado de severidad); un ΔE alto
- * rompería la lectura semántica del gradient bicolor.
- */
 .ig-gradient-warning-danger { background-image: linear-gradient(135deg, var(--ig-warning), var(--ig-danger)); }
 
 
@@ -2817,7 +2805,7 @@ ANCHO DE BORDE:
 - ig-border-0: sin borde
 - ig-border: borde de 1px (el más común)
 - ig-border-2, ig-border-4, ig-border-8: bordes más gruesos
-- ig-border-t/r/b/l: borde solo en un lado
+- ig-border-{t,r,b,l}: borde solo en un lado
 - ig-border-s, ig-border-e: solo donde empieza o donde acaba el texto
 - ig-border-x, ig-border-y: bordes horizontal/vertical
 
@@ -3149,17 +3137,10 @@ GLOWS
 
 QUÉ ES: Clases para aplicar resplandores/efectos de luz a elementos.
 
-VARIANTES DE COLOR (6 colores × 3 tamaños = 18):
-- ig-glow-brand-sm/brand/brand-lg: vitreus (marca)
-- ig-glow-secondary-sm/secondary/secondary-lg: axis (secundario)
-- ig-glow-success-sm/success/success-lg: laurus (éxito)
-- ig-glow-warning-sm/warning/warning-lg: rutilus (precaución)
-- ig-glow-danger-sm/danger/danger-lg: malum (error)
-- ig-glow-info-sm/info/info-lg: kobalium (información)
-
-GLOW ANIMADO (6 colores):
-- ig-glow-pulse-brand, ig-glow-pulse-secondary, ig-glow-pulse-success
-- ig-glow-pulse-warning, ig-glow-pulse-danger, ig-glow-pulse-info
+CLASES:
+- ig-glow-{brand,secondary,success,warning,danger,info}: del color de cada papel
+- con -sm al final, más suave; con -lg, más fuerte
+- ig-glow-pulse-{brand,secondary,success,warning,danger,info}: late
 
 CÓMO USAR:
 <button class="ig-glow-brand">Botón con resplandor</button>
@@ -3294,7 +3275,7 @@ COORDENADAS (requieren position relativa/absoluta/fixed/sticky):
 - ig-inset-0: top, right, bottom, left = 0 (llena el padre)
 - ig-inset-auto: todos auto
 - ig-top-0, ig-right-0, ig-bottom-0, ig-left-0: en el borde
-- ig-top-1/2/3/4/etc: con offset desde el borde
+- ig-top-{1…24}: separado del borde, en pasos de `--ig-space-*`
 
 CÓMO USAR:
 <div class="ig-relative">

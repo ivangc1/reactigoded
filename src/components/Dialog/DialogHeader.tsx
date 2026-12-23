@@ -44,7 +44,7 @@ function esIntrinseco(nodo: ReactNode): nodo is Intrinseco {
 
 /**
  * Hijo directo que NO forma parte del título: un componente (`DialogClose`,
- * `Tooltip`, `Button`, uno del consumer…) o un elemento HTML interactivo.
+ * `Tooltip`, `Button`, uno tuyo…) o un elemento HTML interactivo.
  */
 function esControl(nodo: ReactNode): boolean {
   if (!isValidElement(nodo)) return false;
