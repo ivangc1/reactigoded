@@ -70,6 +70,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   menos de JavaScript comprimido (Next 16.5.3).
   El código se publica sin minificar: lo minifica tu bundler, y en las DevTools cada componente sale
   con su nombre.
+- **`Breadcrumb`, `Navbar`, `NavbarNav` y `SidebarNav` ya no son componentes de cliente**: se
+  pintan en el servidor sin mandar JavaScript al navegador. Lo único que se lo impedía eran dos
+  avisos de desarrollo sobre puntos de referencia repetidos, que además fallaban.
 
 ### Corregido
 

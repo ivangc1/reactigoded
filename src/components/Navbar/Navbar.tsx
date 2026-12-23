@@ -1,14 +1,5 @@
-"use client";
-
-import {
-  useCallback,
-  useRef,
-  type HTMLAttributes,
-  type Ref,
-} from "react";
+import type { HTMLAttributes, Ref } from "react";
 import { cn } from "@/utils/cn";
-import { useTopLevelLandmarkCheck } from "@/utils/useTopLevelLandmarkCheck";
-import { composeRefs } from "@/components/Slot";
 
 export type NavbarPosition = "sticky" | "fixed";
 
@@ -35,13 +26,11 @@ export interface NavbarProps extends HTMLAttributes<HTMLElement> {
  * `position` controla el comportamiento sticky/fixed; `glass` se puede
  * combinar con cualquier `position`.
  *
- * **A11y dev warn**: `<header>` es role banner por defecto. Axe rule
- * `landmark-no-duplicate-banner` solo permite UN banner top-level por
- * documento. Si se montan dos `<Navbar>` top-level (típico en galerías
- * `AllStates`), se emite warn (capa 1.3 debt doc). Mitigación
- * documentada en `docs/STORY_CATALOG_CONVENTIONS.md`: envolver cada
- * instancia en `<section aria-label="Demo X">` que la despromueve a
- * `region`.
+ * `<header>` es el `banner` de la página, y solo puede haber uno: si pones
+ * más de una (una galería, por ejemplo), envuelve cada una en
+ * `<section aria-label="…">`.
+ *
+ * @server-safe
  *
  * @example
  * <Navbar position="sticky">
@@ -63,16 +52,9 @@ export function Navbar({
   ref,
   ...rest
 }: NavbarProps) {
-  const internalRef = useRef<HTMLElement>(null);
-  useTopLevelLandmarkCheck(internalRef, "banner");
-  const setRefs = useCallback(
-    (el: HTMLElement | null) => composeRefs(internalRef, ref)?.(el),
-    [ref],
-  );
-
   return (
     <header
-      ref={setRefs}
+      ref={ref}
       className={cn(
         "ig-navbar",
         position && `ig-navbar-${position}`,

@@ -1,5 +1,3 @@
-"use client";
-
 import {
   Children,
   Fragment,
@@ -9,7 +7,6 @@ import {
   type Ref,
 } from "react";
 import { cn } from "@/utils/cn";
-import { useLandmarkRegistry } from "@/utils/useLandmarkRegistry";
 
 export interface BreadcrumbProps extends HTMLAttributes<HTMLElement> {
   /** Separador entre items. Por defecto `"/"`. Puede ser nodo (icono). */
@@ -23,6 +20,8 @@ export interface BreadcrumbProps extends HTMLAttributes<HTMLElement> {
  *
  * El último item debería tener `current=true` (renderiza `<span aria-current="page">`
  * en vez de `<a>`).
+ *
+ * @server-safe
  */
 export function Breadcrumb({
   separator = "/",
@@ -35,9 +34,6 @@ export function Breadcrumb({
   // 1.0.0-beta.4: aria-label del rest (HTML std).
   const { "aria-label": ariaLabelOverride, ...navRest } = rest;
   const resolvedAriaLabel = ariaLabelOverride ?? "Migas de pan";
-  // Capa 1.2 debt doc: warn dev si dos <nav aria-label="..."> con el
-  // mismo label viven al mismo tiempo (axe rule landmark-unique).
-  useLandmarkRegistry("navigation", resolvedAriaLabel);
 
   return (
     <nav

@@ -263,8 +263,6 @@
     "dist/utils/mergeDescribedBy.js",
     "dist/utils/useA11yWarnInput.js",
     "dist/utils/useIsoLayoutEffect.js",
-    "dist/utils/useLandmarkRegistry.js",
-    "dist/utils/useTopLevelLandmarkCheck.js",
     "package.json"
   ]
 }

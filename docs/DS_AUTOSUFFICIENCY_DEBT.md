@@ -73,47 +73,19 @@ useEffect(() => {
 **Estimación**: 1-2h.
 **Detectado**: beta.19 (AllStates Ola 1).
 
-### 1.2 Multi-landmarks `<nav>`/`<aside>` sin aria-label único ✅ aplicada en post-RC1
+### 1.2 y 1.3 Puntos de referencia repetidos: retirados en rc.5
 
-**Solución aplicada**: hook `src/utils/useLandmarkRegistry.ts` con
-registry shared a nivel módulo (role → Map<label, count>). Warn dev
-cuando dos componentes con el mismo role landmark tienen aria-label
-idéntico vivos al mismo tiempo. Aplicado a Breadcrumb (navigation),
-NavbarNav (navigation), Pagination (navigation), Sidebar
-(complementary), SidebarNav (navigation). Tests anti-regresión
-cubren: NO warn con role distinto / label distinto / undefined,
-SÍ warn con colisión, unmount limpia el registry, 3 instancias
-warnean 2 veces.
+Dos hooks avisaban en desarrollo cuando dos `<nav>` o `<aside>` compartían
+nombre (`useLandmarkRegistry`) o había dos `<header>` sueltos
+(`useTopLevelLandmarkCheck`). Se quitaron porque se equivocaban: avisaban con
+`aria-labelledby` distintos, con una copia oculta y con
+`<Navbar role="presentation">`, y callaban si el otro `<nav>` lo escribía la
+app. `axe` comprueba lo mismo sobre el DOM real (`landmark-unique` y
+`landmark-no-duplicate-banner`), y en las stories ya hace fallar los tests.
 
-**Componentes afectados**: Sidebar, SidebarNav, Pagination, Breadcrumb,
-cualquier componente con `<nav>` o `<aside>`.
-**Estimación**: 2-3h (hook + adopción).
-**Detectado**: beta.19 (Breadcrumb), beta.20 sub-B (SidebarNav).
-
-### 1.3 Multi-landmarks `<header>`/`<footer>` top-level ✅ aplicada en post-RC1
-
-**Solución aplicada**: hook
-`src/utils/useTopLevelLandmarkCheck.ts` con counter shared a nivel
-módulo. En mount, usa `closest(WRAPPER_SELECTOR)` para verificar si
-el elemento está dentro de un wrapper landmark (`<main>`, `<article>`,
-`<section aria-label>`, `[role="region"]`, etc.). Si NO está
-envuelto, contribuye al counter top-level. Si el counter sube de
-1 a 2, warn dev con el role afectado y mitigación sugerida
-(envolver en `<section aria-label>`). Aplicado a Navbar (banner).
-Tests anti-regresión cubren: 1 top-level NO warn, 2 SÍ warn,
-envuelto en main/section[aria-label]/[role=region] NO cuenta,
-mezcla top-level + envuelto.
-
-**Patrón documentado de mitigación story-level** (cuando el componente
-todavía no implementa el warn): envolver cada instancia en
-`<section aria-label="Demo X">` que la despromueve a `region`. Es la
-solución aplicada hoy en `Navbar.stories.tsx → AllStates`. Funciona
-también para `<footer>` con `contentinfo`.
-
-**Componentes afectados**: Navbar (header), Footer si existe.
-**Estimación**: 2h (lógica + tests).
-**Detectado**: beta.20 sub-B (Navbar `landmark-no-duplicate-banner`,
-4 instancias en grid AllStates).
+Sin ellos, `Breadcrumb`, `Navbar`, `NavbarNav` y `SidebarNav` son
+`@server-safe`. En una galería de stories, envuelve cada `<Navbar>` en
+`<section aria-label="Demo X">`, como en `Navbar.stories.tsx → AllStates`.
 
 ### 1.4 `value=` sin `onChange=` (controlled sin handler) ✅ aplicada en beta.21
 
@@ -553,8 +525,7 @@ está. Solo documentación.
 | 1.5 utility `queryAllByRoleSafe` | 30 min | beta.20 | ✅ aplicado |
 | 1.6 utility `expectAtLeast` | 30 min | beta.20 | ✅ aplicado |
 | 1.1 hook `useA11yWarnInput` | 1h real | post-RC1 | ✅ aplicada |
-| 1.2 hook `useLandmarkRegistry` | 1.5h real | post-RC1 | ✅ aplicada |
-| 1.3 detección banner top-level | 1h real | post-RC1 | ✅ aplicada |
+| 1.2 y 1.3 avisos de puntos de referencia repetidos | 2.5h real | post-RC1 | retirados en rc.5: lo comprueba `axe` |
 | 3.1 script CSS scope-leak | 2h real | beta.21 | ✅ aplicada |
 | 3.2 script hex drift detection | 2h real | post-RC1 | ✅ aplicada |
 | 2.2 stories focus-visible | 1h real | post-RC1 | ✅ aplicada |

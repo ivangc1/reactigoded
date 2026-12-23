@@ -64,7 +64,7 @@ export function useToast(): UseToastReturn { /* ... */ }
 2. Habilitan automatización futura (api-extractor, tsdoc-emit, etc.) sin refactor.
 3. Trazan la disposición que `D11-hooks-disposition.md` documenta como narrativa.
 
-Patrón existente en el codebase: `@internal` ya se usaba en `Stepper/Step.tsx`, `useControllableState.ts:32` (símbolo de escape hatch), `useLandmarkRegistry.ts:81`, `useTopLevelLandmarkCheck.ts:109`. D11 estandariza `@public` con la misma sintaxis (línea de JSDoc, sin metadata adicional).
+Patrón existente en el codebase: `@internal` ya se usaba en `Stepper/Step.tsx`, `useControllableState.ts:32` (símbolo de escape hatch). D11 estandariza `@public` con la misma sintaxis (línea de JSDoc, sin metadata adicional).
 
 ## Implementación beta.24
 

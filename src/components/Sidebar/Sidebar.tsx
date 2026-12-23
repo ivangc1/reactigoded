@@ -3,7 +3,6 @@
 import { useId, useMemo, type HTMLAttributes, type Ref } from "react";
 import { cn } from "@/utils/cn";
 import { useControllableState } from "@/hooks/useControllableState";
-import { useLandmarkRegistry } from "@/utils/useLandmarkRegistry";
 import { SidebarContext } from "./SidebarContext";
 
 export interface SidebarProps extends HTMLAttributes<HTMLElement> {
@@ -55,10 +54,6 @@ export function Sidebar({
   // consumer si lo pasó por rest; si no, generamos uno con useId.
   const generatedId = useId();
   const asideId = idOverride ?? generatedId;
-  // Capa 1.2 debt doc: warn dev si dos <aside aria-label="..."> con
-  // mismo label viven simultáneamente (ej. galería con varios sidebars
-  // sin labels únicos).
-  useLandmarkRegistry("complementary", resolvedAriaLabel);
   const { value: collapsed, setValue: setCollapsed } = useControllableState<boolean>({
     value: collapsedProp,
     defaultValue: defaultCollapsed,
