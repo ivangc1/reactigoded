@@ -139,12 +139,33 @@ describe("una utilidad en el `className` de un componente", () => {
   });
 });
 
-it("`ig-focus:outline-none` deja el contorno donde no hay sombras: con colores forzados", async () => {
-  await cdp().send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value: "active" }] });
-  render(<button type="button" className="ig-focus:outline-none ig-focus:ring">Uno</button>);
-  const [sombra, contorno] = await anillo();
-  expect(sombra).toBe("none");
-  expect(contorno).toMatch(/^3px solid/);
+describe("`ig-focus-ring`", () => {
+  const enlace = <a href="#dos" className="ig-focus-ring">Dos</a>;
+
+  it("es el anillo de los componentes", async () => {
+    render(<>{sinTransiciones}<Button>Uno</Button>{enlace}</>);
+    const uno = await anillo();
+    const dos = await anillo();
+    expect(screen.getByRole("link", { name: "Dos" })).toHaveFocus();
+    expect(dos[0]).toContain(uno[0]);
+    expect(dos[1]).toBe(uno[1]);
+  });
+
+  it("no sale al pulsar con el ratón", async () => {
+    render(enlace);
+    const dos = screen.getByRole("link", { name: "Dos" });
+    await userEvent.click(dos);
+    expect(dos).toHaveFocus();
+    expect(estilo(dos).boxShadow).toBe("none");
+  });
+
+  it("se ve también con colores forzados, donde no hay sombras", async () => {
+    await cdp().send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value: "active" }] });
+    render(enlace);
+    const [sombra, contorno] = await anillo();
+    expect(sombra).toBe("none");
+    expect(contorno).toMatch(/^2px solid/);
+  });
 });
 
 it("`ig-print-hidden` y `ig-print-only`: una sale en pantalla y la otra en papel", async () => {

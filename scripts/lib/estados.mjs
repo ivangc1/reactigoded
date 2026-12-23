@@ -70,13 +70,13 @@ const partes = (selector) => /^(:where\()?\.((?:[\w-]|\\.)+)([^]*)$/.exec(select
 export function hojasDeEstado(css = readFileSync(UTILIDADES, "utf8")) {
   const reglas = [];
   // Las que ya dependen del medio (`ig-container`, `ig-print-only`) o de un estado
-  // (`ig-focus:ring`) no se repiten: a medias harían otra cosa.
+  // (`ig-focus-ring`) no se repiten: a medias harían otra cosa.
   const fuera = new Set();
   postcss.parse(css).walkRules((regla) => {
     if (regla.parent.type === "atrule" && regla.parent.name === "keyframes") return;
     for (const selector of regla.selectors) {
-      const [, clase] = partes(selector);
-      if (regla.parent.type !== "root" || clase.includes(":")) fuera.add(clase);
+      const [, clase, resto] = partes(selector);
+      if (regla.parent.type !== "root" || resto.startsWith(":focus")) fuera.add(clase);
     }
     const cuerpo = regla.nodes.filter((nodo) => nodo.type === "decl").join("; ");
     reglas.push({ selectores: regla.selectors.map(partes), cuerpo });

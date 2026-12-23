@@ -411,6 +411,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   tabla no tiene nombre. Decía «scroll», que una voz en español lee mal.
 - **La página «CSS API pública» de igoded.es, en español claro**, con las variantes de cada clase
   por su nombre.
+- **Anillo de foco para un elemento tuyo**: la clase `ig-focus-ring` le pone el de los componentes,
+  que sale al llegar con el teclado. Sustituye a `ig-focus:ring` e `ig-focus:outline-none`, que
+  había que poner juntas: con la segunda sola, el foco dejaba de verse.
 
 ### Corregido
 
