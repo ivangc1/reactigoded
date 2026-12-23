@@ -33,18 +33,18 @@ describe("Radio", () => {
     });
   });
 
-  it("className del consumer se mergea sin pisar las del componente", () => {
-    const { container } = render(
-      <Radio variant="brand" className="extra otra">
+  it("`className` y `style` van a la etiqueta, y lo demás al `<input>`", () => {
+    render(
+      <Radio className="mia" style={{ marginTop: 40 }} title="Ayuda">
         x
       </Radio>,
     );
-    expect(container.querySelector("label")).toHaveClass(
-      "ig-radio",
-      "ig-radio-brand",
-      "extra",
-      "otra",
-    );
+    const input = screen.getByRole("radio");
+    const label = input.closest("label");
+    expect(label).toHaveClass("ig-radio", "ig-radio-brand", "mia");
+    expect(label).toHaveStyle({ marginTop: "40px" });
+    expect(input).toHaveAttribute("title", "Ayuda");
+    expect(input).not.toHaveAttribute("style");
   });
 
   it("disabled propaga al input", () => {

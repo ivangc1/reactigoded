@@ -211,6 +211,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   "0"`, ahora es `null`, igual que con un grupo de radios sin marcar.
 - El tipo de `Rating` ya no admite `role` ni `children`, que no hacían nada, y el `onChange` que
   reparte una librería de formularios da error en vez de ignorarse: el aviso es `onValueChange`.
+- **En `Checkbox`, `Radio` y `Switch`, `style` va a la etiqueta, con `className`.** Antes caía en el
+  `<input>`, que no se ve. Lo demás sigue yendo al `<input>`.
 
 ### Corregido
 
@@ -507,6 +509,10 @@ versionado [SemVer](https://semver.org/lang/es/).
   centrados con el texto de su línea.
 - **`aria-invalid` llega a `Input`, `Textarea` y `NativeSelect`, y pinta el borde de error.** Antes
   se perdía sin avisar. Si pasas también `state`, manda el atributo.
+- `Checkbox` con `checked` y sin `onChange`: avisa React, como en cualquier campo, y con `readOnly`
+  ya no avisa nadie.
+- `Checkbox` con `indeterminate` ya no lleva `aria-checked`, que «ARIA in HTML» no admite en una
+  casilla. Un lector de pantalla sigue diciendo que está a medias.
 
 ### Eliminado
 
@@ -558,6 +564,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   `Slider`.** Usa `aria-describedby`, con los ids separados por un espacio: `describedBy={[ayuda,
   error]}` pasa a ser `` aria-describedby={`${ayuda} ${error}`} ``. Si el error va y viene, ``
   aria-describedby={hayError ? `${ayuda} ${error}` : ayuda} ``.
+- El atributo `data-disabled` de la etiqueta de `Checkbox`, `Radio` y `Switch`. En CSS, `label:has(>
+  input:disabled)`, que además funciona dentro de un `<fieldset disabled>`.
 
 ### Interno
 
