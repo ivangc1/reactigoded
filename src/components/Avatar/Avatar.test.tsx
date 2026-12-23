@@ -3,24 +3,65 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { Avatar } from "./Avatar";
 import { AvatarGroup } from "./AvatarGroup";
 
+/** Lo corriente: una foto que puede faltar. */
+const Persona = ({ foto }: { foto: string | null | undefined }) => (
+  <Avatar src={foto} alt="Ana Gil" initials="AG" status="online" />
+);
+
 describe("Avatar", () => {
-  it("renderiza img cuando se pasa src", () => {
-    render(<Avatar src="/user.png" alt="Jane Doe" />);
-    const img = screen.getByAltText("Jane Doe");
-    expect(img.tagName).toBe("IMG");
-    expect(img).toHaveAttribute("src", "/user.png");
+  it("con foto, la carga al acercarse, y con `loading` se decide", () => {
+    const { rerender } = render(<Avatar src="/ana.png" alt="Ana Gil" />);
+    const foto = screen.getByRole("img", { name: "Ana Gil" });
+    expect(foto).toHaveAttribute("src", "/ana.png");
+    expect(foto).toHaveAttribute("loading", "lazy");
+    rerender(<Avatar src="/ana.png" alt="Ana Gil" loading="eager" />);
+    expect(foto).toHaveAttribute("loading", "eager");
   });
 
-  it("renderiza iniciales cuando se pasan", () => {
-    render(<Avatar initials="JD" />);
-    expect(screen.getByText("JD")).toBeInTheDocument();
+  it.each([["null", null], ["undefined", undefined], ["vacía", ""], ["que falla", "/rota.png"]])(
+    "con una foto %s salen las iniciales, con el nombre y aparte del estado",
+    (_caso, foto) => {
+      const { container } = render(<Persona foto={foto} />);
+      if (foto) fireEvent.error(container.querySelector("img")!);
+      expect(container.querySelector("img")).toBeNull();
+      const iniciales = screen.getByRole("img", { name: "Ana Gil" });
+      expect(iniciales).toHaveTextContent("AG");
+      expect(iniciales).not.toContainElement(screen.getByRole("img", { name: "Estado: en línea" }));
+    },
+  );
+
+  it("si la foto falla y no hay iniciales, queda el nombre", () => {
+    const { container } = render(<Avatar src="/rota.png" alt="Ana Gil" />);
+    fireEvent.error(container.querySelector("img")!);
+    expect(container.querySelector("img")).toBeNull();
+    expect(screen.getByRole("img", { name: "Ana Gil" })).toBeEmptyDOMElement();
   });
 
-  describe.each(["xs", "sm", "lg", "xl"] as const)("size=%s", (s) => {
-    it(`aplica clase ig-avatar-${s}`, () => {
-      render(<Avatar initials="X" size={s} data-testid="a" />);
-      expect(screen.getByTestId("a")).toHaveClass(`ig-avatar-${s}`);
-    });
+  it("con otra foto vuelve a probar", () => {
+    const { container, rerender } = render(<Persona foto="/rota.png" />);
+    fireEvent.error(container.querySelector("img")!);
+    rerender(<Persona foto="/nueva.png" />);
+    expect(container.querySelector("img")).toHaveAttribute("src", "/nueva.png");
+    expect(screen.queryByText("AG")).not.toBeInTheDocument();
+  });
+
+  it("`aria-label` gana a `alt`, y se lee una vez", () => {
+    render(<Avatar src="/ana.png" alt="Ana" aria-label="Ana Gil" />);
+    expect(screen.getAllByRole("img").map((el) => el.getAttribute("alt"))).toEqual(["Ana Gil"]);
+  });
+
+  it.each([
+    ["con foto y `alt=\"\"`", <Avatar key="foto" src="/ana.png" alt="" />],
+    ["solo con iniciales", <Avatar key="iniciales" initials="AG" />],
+  ])("%s no se lee nada: el nombre está al lado", (_caso, avatar) => {
+    render(avatar);
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+    expect(screen.queryByText("AG", { ignore: "[aria-hidden]" })).not.toBeInTheDocument();
+  });
+
+  it.each(["xs", "sm", "lg", "xl", "2xl"] as const)("size=%s", (size) => {
+    render(<Avatar initials="X" size={size} data-testid="a" />);
+    expect(screen.getByTestId("a")).toHaveClass("ig-avatar", `ig-avatar-${size}`, { exact: true });
   });
 
   it("rounded añade ig-avatar-rounded", () => {
@@ -28,76 +69,9 @@ describe("Avatar", () => {
     expect(screen.getByTestId("a")).toHaveClass("ig-avatar-rounded");
   });
 
-  it("status muestra indicator con aria-label traducido", () => {
-    render(<Avatar initials="X" status="online" />);
-    expect(screen.getByLabelText("Estado: en línea")).toBeInTheDocument();
-  });
-
-  it("ariaLabel marca el contenedor como role=img", () => {
-    render(<Avatar initials="JD" aria-label="Avatar de Jane" data-testid="a" />);
-    const el = screen.getByTestId("a");
-    expect(el).toHaveAttribute("role", "img");
-    expect(el).toHaveAttribute("aria-label", "Avatar de Jane");
-  });
-
-  // M-10 (gate review): img con loading="lazy" por defecto + fallback
-  // automático a initials cuando la imagen falla a cargar.
-  describe("M-10 — onError fallback + loading lazy", () => {
-    it("img recibe loading=\"lazy\" por defecto", () => {
-      render(<Avatar src="/u.png" alt="J" />);
-      expect(screen.getByAltText("J")).toHaveAttribute("loading", "lazy");
-    });
-
-    it("loading=\"eager\" override para avatares above-the-fold", () => {
-      render(<Avatar src="/u.png" alt="J" loading="eager" />);
-      expect(screen.getByAltText("J")).toHaveAttribute("loading", "eager");
-    });
-
-    it("error de carga + initials fallback → muestra initials", () => {
-      render(<Avatar src="/broken.png" alt="J" initials="JD" />);
-      // Antes del error: img montada, no hay initials.
-      const img = screen.getByAltText("J");
-      expect(img).toBeInTheDocument();
-      expect(screen.queryByText("JD")).not.toBeInTheDocument();
-      // Simular fallo de carga.
-      fireEvent.error(img);
-      // Tras el error: img desmontada, initials montadas.
-      expect(screen.queryByAltText("J")).not.toBeInTheDocument();
-      expect(screen.getByText("JD")).toBeInTheDocument();
-    });
-
-    it("error de carga sin initials → quedan vacío (no crash)", () => {
-      render(<Avatar src="/broken.png" alt="J" data-testid="a" />);
-      const img = screen.getByAltText("J");
-      fireEvent.error(img);
-      expect(screen.queryByAltText("J")).not.toBeInTheDocument();
-      // El contenedor sigue montado, simplemente vacío.
-      expect(screen.getByTestId("a")).toBeInTheDocument();
-    });
-
-    // Codex P1 sobre PR #36: imgFailed se resetea cuando cambia src.
-    // Sin esto, una imagen rota dejaba el slot bloqueado para siempre
-    // (regresión en avatars dinámicos: TableRow reusada con distintos
-    // usuarios, retry tras network fail).
-    it("cambiar src tras error reintenta la imagen (codex P1)", () => {
-      const { rerender } = render(
-        <Avatar src="/broken.png" alt="J" initials="JD" />,
-      );
-      // Trigger error → muestra initials.
-      fireEvent.error(screen.getByAltText("J"));
-      expect(screen.queryByAltText("J")).not.toBeInTheDocument();
-      expect(screen.getByText("JD")).toBeInTheDocument();
-      // Cambiar a una src nueva: el componente debe reintentar la
-      // carga (img montada otra vez), no quedarse pegado en initials.
-      rerender(<Avatar src="/valid.png" alt="K" initials="KL" />);
-      const newImg = screen.getByAltText("K");
-      expect(newImg).toBeInTheDocument();
-      expect(newImg).toHaveAttribute("src", "/valid.png");
-      // Las initials previas ya no se muestran (la nueva imagen aún
-      // no ha fallado).
-      expect(screen.queryByText("JD")).not.toBeInTheDocument();
-      expect(screen.queryByText("KL")).not.toBeInTheDocument();
-    });
+  it("`statusLabel` cambia lo que se lee del estado", () => {
+    render(<Avatar initials="X" status="away" statusLabel="Status: away" />);
+    expect(screen.getByRole("img", { name: "Status: away" })).toHaveClass("ig-avatar-status-away");
   });
 });
 
@@ -122,84 +96,5 @@ describe("Avatar — AllStates regression", () => {
     expect(container.querySelectorAll(".ig-avatar").length).toBeGreaterThan(15);
     expect(container.querySelector(".ig-avatar-group")).not.toBeNull();
     expect(container.querySelector(".ig-avatar-rounded")).not.toBeNull();
-  });
-});
-
-// Codex P2 post-audit sobre PR #36: cuando la img falla y caemos a
-// initials, los descendants son aria-hidden → el avatar pierde el
-// `alt` que era su único accessible name. Fix: el wrapper recibe
-// role=img + aria-label=alt en fallback mode.
-describe("Avatar — fallback aria-label preserva alt (codex P2 post-audit)", () => {
-  it("img falla con alt: wrapper queda con role=img + aria-label=alt", () => {
-    const { container } = render(
-      <Avatar src="invalid://broken.url" alt="Iván Goded" initials="IG" />,
-    );
-    const wrapper = container.querySelector(".ig-avatar");
-    const img = container.querySelector("img");
-    expect(img).not.toBeNull();
-    fireEvent.error(img!);
-    // Tras fallback: wrapper expone alt como accessible name.
-    expect(wrapper?.getAttribute("role")).toBe("img");
-    expect(wrapper?.getAttribute("aria-label")).toBe("Iván Goded");
-  });
-
-  it("img falla con alt='' (vacío) y sin ariaLabel: avatar queda silencioso (decisión consciente)", () => {
-    const { container } = render(
-      <Avatar src="invalid://broken.url" alt="" initials="IG" />,
-    );
-    const wrapper = container.querySelector(".ig-avatar");
-    const img = container.querySelector("img");
-    fireEvent.error(img!);
-    // alt vacío (falsy) y sin aria-label explícito: sin nombre
-    // accesible → wrapper sin role/aria-label.
-    expect(wrapper?.hasAttribute("role")).toBe(false);
-    expect(wrapper?.hasAttribute("aria-label")).toBe(false);
-  });
-
-  it("aria-label explícito tiene prioridad sobre alt en fallback", () => {
-    const { container } = render(
-      <Avatar
-        src="invalid://broken.url"
-        alt="alt val"
-        aria-label="custom"
-        initials="X"
-      />,
-    );
-    const wrapper = container.querySelector(".ig-avatar");
-    fireEvent.error(container.querySelector("img")!);
-    expect(wrapper?.getAttribute("aria-label")).toBe("custom");
-  });
-
-  // H-01 RC1 gate review beta.24 (audit EXC-A2-1 verificado): img
-  // falla SIN initials pero CON alt. Pre-fix gap: showInitials=false →
-  // fallbackAccessibleName se omitía → wrapper silencioso aunque alt
-  // estaba presente. Post-fix: aria-label fallback aplica siempre que
-  // imgFailed && alt, independiente de initials.
-  it("H-01: img falla SIN initials pero CON alt → wrapper queda con role=img + aria-label=alt", () => {
-    const { container } = render(
-      <Avatar src="invalid://broken.url" alt="Iván Goded" />,
-    );
-    const wrapper = container.querySelector(".ig-avatar");
-    const img = container.querySelector("img");
-    expect(img).not.toBeNull();
-    fireEvent.error(img!);
-    // H-01 fix: aún sin initials, el alt preservado como accessible name.
-    expect(wrapper?.getAttribute("role")).toBe("img");
-    expect(wrapper?.getAttribute("aria-label")).toBe("Iván Goded");
-    // Sin initials: no hay span de fallback visual. Decisión consciente
-    // del consumer (no pasó initials). El SR sigue anunciando algo
-    // significativo gracias al alt-as-aria-label.
-    expect(container.querySelector("span[aria-hidden]")).toBeNull();
-  });
-
-  it("H-01: img falla SIN initials Y SIN alt → wrapper silencioso (decisión consciente)", () => {
-    const { container } = render(<Avatar src="invalid://broken.url" alt="" />);
-    const wrapper = container.querySelector(".ig-avatar");
-    const img = container.querySelector("img");
-    fireEvent.error(img!);
-    // Sin alt ni initials ni ariaLabel: consumer no proporcionó nombre.
-    // Wrapper silencioso es comportamiento esperado.
-    expect(wrapper?.hasAttribute("role")).toBe(false);
-    expect(wrapper?.hasAttribute("aria-label")).toBe(false);
   });
 });

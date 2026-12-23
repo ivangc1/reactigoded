@@ -29,7 +29,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Imagen de usuario o iniciales. 6 tamaños (`xs`–`2xl`), modo `rounded` y punto de estado opcional.",
+          "La foto de una persona, o sus iniciales si no la tiene o si falla. `alt` es su nombre, haya foto o no.",
       },
     },
   },
@@ -55,7 +55,19 @@ export const ConImagen: Story = {
 };
 
 export const ConIniciales: Story = {
-  args: { initials: "JD", size: "md" },
+  args: { initials: "JD", alt: "Jane Doe", size: "md" },
+};
+
+/** Si la foto puede faltar, `src` admite `null`: salen las iniciales, con el mismo nombre. */
+export const FotoQuePuedeFaltar: Story = {
+  args: { initials: "X" },
+  render: () => (
+    <div className="ig-story-row">
+      {[demoAvatar, null].map((foto) => (
+        <Avatar key={foto} src={foto} alt="Ana Gil" initials="AG" status="online" size="lg" />
+      ))}
+    </div>
+  ),
 };
 
 export const Sizes: Story = {
@@ -101,9 +113,7 @@ export const Grupo: Story = {
 };
 
 export const AllStates: Story = {
-  // Args dummy: el meta exige src+alt por la unión AvatarImage|AvatarInitials,
-  // pero el render no usa args (renderiza una matriz propia).
-  args: { src: demoAvatar, alt: "" },
+  args: { initials: "X" },
   parameters: {
     layout: "padded",
     docs: { disable: true },

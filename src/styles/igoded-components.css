@@ -1947,22 +1947,22 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
 79. AVATAR
 ═══════════════════════════════════════════════════════════════════════════════
 
-QUÉ ES: Imagen circular para representar usuarios.
+QUÉ ES: La foto de una persona, o sus iniciales.
 
 ESTRUCTURA:
 <div class="ig-avatar">
-  <img src="user.jpg" alt="Usuario" />
+  <img src="ana.jpg" alt="Ana Gil" />
 </div>
 
-<!-- Con fallback de iniciales -->
+<!-- Sin foto -->
 <div class="ig-avatar ig-avatar-lg">
-  <span>JD</span>
+  <span role="img" aria-label="Ana Gil">AG</span>
 </div>
 
-<!-- Con indicador de estado -->
+<!-- Con su estado -->
 <div class="ig-avatar">
-  <img src="user.jpg" alt="Usuario" />
-  <span class="ig-avatar-status ig-avatar-status-online"></span>
+  <img src="ana.jpg" alt="Ana Gil" />
+  <span class="ig-avatar-status ig-avatar-status-online" role="img" aria-label="Estado: en línea"></span>
 </div>
 
 TAMAÑOS:

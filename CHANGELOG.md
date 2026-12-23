@@ -70,6 +70,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   y `"ghost"`. En `Card` es el valor por defecto.
 - **`appearance="link"` de `Button` admite `variant`.** «Eliminar» puede ser un enlace rojo:
   `<Button variant="danger" appearance="link">`. En CSS, `ig-btn-link-{color}`.
+- **`Avatar` admite una foto que puede faltar.** `<Avatar src={usuario.foto} alt={usuario.nombre}
+  initials="AG" />` vale con `null` y `undefined`: salen las iniciales, y se lee el nombre.
 
 ### Cambiado
 
@@ -315,6 +317,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   que se note en el tema oscuro.
 - **La clase `ig-btn-link` sola es del color del texto.** Para el color de los enlaces, el de antes,
   `ig-btn-link-brand`. Con `<Button appearance="link">` no cambia nada.
+- **`alt` da nombre al `Avatar` también cuando solo se ven las iniciales**, y con él ya no hace
+  falta `aria-label`. El nombre va en la foto o en las iniciales, y no en el `<div>`: si lo buscas
+  en un test, `getByRole("img", { name })` vale para los dos.
 
 ### Corregido
 
@@ -710,6 +715,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   mismo alto en todas las tallas: 28, 35, 39, 50 y 61 px.
 - **Un `Button` con aspecto de enlace no lleva relleno en ninguna talla.** Con `size` se separaba
   del texto de al lado, y sin él medía 23 px de alto: ahora mide 24 px o más.
+- **El estado de un `Avatar` se lee aparte de su nombre**, también sin foto. Y con `alt` y
+  `aria-label` ya no se leen los dos: gana `aria-label`.
 
 ### Eliminado
 
@@ -784,6 +791,7 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Button icon`**: usa `IconButton`, que exige `aria-label`. `<Button icon
   aria-label="Favorito">★</Button>` pasa a ser `<IconButton aria-label="Favorito">★</IconButton>`.
 - **`IconButton block`**, que daba un cuadrado del ancho de la página.
+- **`children` en el tipo de `Avatar`.** Se aceptaba y no se pintaba.
 
 ### Interno
 
