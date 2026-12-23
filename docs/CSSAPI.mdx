@@ -386,6 +386,10 @@ un `.ig-input-addon`.
 </dialog>
 ```
 
+Mientras hay uno abierto con `showModal()`, la página de detrás no se desplaza: la raíz lleva
+`overflow: hidden`. Si tu `body` tiene `overflow-x: hidden`, cámbialo por `overflow-x: clip`: con
+`hidden`, lo que lleve `position: sticky` se suelta mientras tanto.
+
 ---
 
 ### Navbar (compound)

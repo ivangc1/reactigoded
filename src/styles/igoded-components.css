@@ -1838,6 +1838,12 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
   }
 }
 
+/* La página de detrás no se desplaza. No da un salto: `igoded-base.css` guarda siempre
+   el hueco de la barra. */
+:root:where(:has(.ig-dialog:modal)) {
+  overflow: hidden;
+}
+
 /* Backdrop nativo */
 .ig-dialog::backdrop {
   background-color: rgb(0 0 0 / 0.5);

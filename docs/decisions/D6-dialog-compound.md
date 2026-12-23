@@ -160,5 +160,5 @@ Si el compound necesita sync de `open` por prop externa que cambia (no por inter
 
 - `asChild` (Radix-style polymorphism): evaluado para 1.1, no para 1.0. Complejidad de tipos (`Slot`) no justificada en RC1.
 - `AlertDialog`: B2-PR3 (D8) sobre esta base. Hereda Provider + Content + Trigger + `role="alertdialog"`.
-- Scroll lock del body: el browser ya lo hace con `<dialog>` top-layer; no cambia.
+- Scroll lock del body: se dio por hecho que lo hacía el navegador, y no. Desde rc.5 lo hace la hoja de estilos, con `overflow: hidden` en la raíz mientras hay un `.ig-dialog` modal.
 - C-02 (Tooltip dentro de Dialog): el patrón `container={dialogRef.current}` manual quedaba igual. Desde rc.5 no hace falta: ver C-02.

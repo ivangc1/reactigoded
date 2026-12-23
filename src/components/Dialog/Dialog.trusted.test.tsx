@@ -464,6 +464,36 @@ const seToca = (el: Element) => {
   return el.contains(document.elementFromPoint(left + width / 2, top + height / 2));
 };
 
+it("con uno abierto, la página de detrás no se desplaza ni se mueve de sitio", async () => {
+  render(
+    <>
+      <div style={{ height: 4000 }}>Página larga</div>
+      <Cuadro nombre="Ficha" />
+    </>,
+  );
+  const pagina = document.scrollingElement!;
+  const donde = () => ({ alto: pagina.scrollTop, ancho: document.body.getBoundingClientRect().width });
+  boton("Abrir Ficha").focus({ preventScroll: true });
+  pagina.scrollTop = 200;
+  const antes = donde();
+  await userEvent.keyboard("{Enter}");
+  await esperarAbiertos("Ficha");
+  // Sobre el fondo, sobre el diálogo y con el teclado.
+  await rueda(20, 20, 300);
+  await rueda(640, 400, 300);
+  await userEvent.keyboard("{PageDown}");
+  await new Promise((r) => setTimeout(r, 300));
+  expect(donde()).toEqual(antes);
+
+  await userEvent.keyboard("{Escape}");
+  await esperarAbiertos();
+  expect(donde()).toEqual(antes);
+  await rueda(640, 400, 300);
+  await vi.waitFor(() => {
+    expect(pagina.scrollTop).toBe(500);
+  });
+});
+
 describe("caja", () => {
   afterEach(() => page.viewport(1280, 800));
 

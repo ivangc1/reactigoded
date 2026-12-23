@@ -741,6 +741,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   cuerpo y el pie, sin `DialogBody` y en ventanas bajas, el final quedaba cortado.
 - **Los botones de `DialogFooter`** que no caben pasan a otra línea. En un móvil, el primero se
   salía por la izquierda.
+- **Con un `Dialog` abierto, la página de detrás no se desplaza** con la rueda ni con el teclado. Si
+  tu `body` lleva `overflow-x: hidden` y tienes algo con `position: sticky`, cámbialo por
+  `overflow-x: clip`.
 
 ### Eliminado
 
