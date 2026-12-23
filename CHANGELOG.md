@@ -887,6 +887,7 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **El `aria-label` que le dabas a `SidebarToggle` se perdía.**
 - **El `role` que le dabas a `SidebarDivider` se perdía**, y un `<hr class="ig-sidebar-divider">`
   sin `reset.css` salía con el borde del navegador.
+- **`--ig-sidebar-item-active` no hacía nada.** Ahora es el color del `SidebarItem` en el que estás.
 
 ### Eliminado
 

@@ -105,3 +105,16 @@ it("la línea de SidebarDivider es la misma en un <hr>, con reset.css y sin él"
   conReset(false);
   expect(lineas()).toEqual([linea, linea]);
 });
+
+it("`--ig-sidebar-item-active` es el color del item en el que estás", () => {
+  render(
+    <Sidebar style={{ "--ig-sidebar-item-active": "rgb(1 2 3)" } as CSSProperties}>
+      <SidebarItem href="#inicio" active>Inicio</SidebarItem>
+      <SidebarItem href="#ventas">Ventas</SidebarItem>
+    </Sidebar>,
+  );
+  const [inicio, ventas] = screen.getAllByRole("link").map((el) => getComputedStyle(el));
+  expect(inicio?.color).toBe("rgb(1, 2, 3)");
+  expect(inicio?.backgroundColor).toMatch(/0\.15\)$/);
+  expect(ventas?.color).not.toBe("rgb(1, 2, 3)");
+});

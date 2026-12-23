@@ -4065,8 +4065,8 @@ CUÁNDO USAR:
 
 .ig-sidebar-item-active,
 .ig-sidebar-item:where([aria-current]:not([aria-current="false"])) {
-  background-color: color-mix(in srgb, var(--ig-secondary) 15%, transparent);
-  color: var(--ig-secondary);
+  background-color: color-mix(in srgb, var(--ig-sidebar-item-active) 15%, transparent);
+  color: var(--ig-sidebar-item-active);
 }
 
 .ig-sidebar-item:where(:hover) {

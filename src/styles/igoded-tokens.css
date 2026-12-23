@@ -1992,6 +1992,7 @@ Ejemplo: --ig-alert-padding o --ig-tooltip-bg.
   --ig-sidebar-bg: var(--ig-bg-base);
   --ig-sidebar-border: var(--ig-border-subtle);
   --ig-sidebar-item-hover: var(--ig-bg-elevated);
+  --ig-sidebar-item-active: var(--ig-secondary);
 
   /* === NAVBAR === */
   --ig-navbar-bg: var(--ig-bg-base);
