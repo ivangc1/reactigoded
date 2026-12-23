@@ -198,11 +198,10 @@ las secciones que siguen.
   `#d0c8e0` en el claro.
 - **Todo se importa de `reactigoded`, también desde un Server Component.** El paquete trae un
   fichero por componente, cada uno con su `"use client"` si lo necesita. Antes, en Next.js, un
-  `import { Dialog }` desde un Server Component pasaba el typecheck y fallaba al construir, y una
-  página con un solo componente de cliente cargaba los de todos: con un `Dialog` son ahora 37 kB
-  menos de JavaScript comprimido (Next 16.5.3).
-  El código se publica sin minificar: lo minifica tu bundler, y en las DevTools cada componente sale
-  con su nombre.
+  `import { Dialog }` desde un Server Component pasaba el typecheck y fallaba al construir. Cada
+  página carga solo los componentes de cliente que usa; con webpack, añade a tu `next.config` la
+  línea que da el README. El código se publica sin minificar: lo minifica tu bundler, y en las
+  DevTools cada componente sale con su nombre.
 - **`Breadcrumb`, `Card`, `Navbar`, `NavbarNav`, `SidebarItem`, `SidebarNav` y `Switch` ya no son
   componentes de cliente**: se pintan en el servidor sin mandar JavaScript al navegador.
   `SidebarItem`, además, ya no exige estar dentro de `Sidebar`.

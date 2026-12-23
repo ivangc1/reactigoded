@@ -73,9 +73,13 @@ import { Button, Dialog, DialogContent, DialogTrigger } from "reactigoded";
 
 **Qué sustituye.** De beta.24 a rc.4, `dist/index.js` era un solo fichero con `"use client"` y la
 condición `react-server` de `exports` llevaba a otro, `dist/server-safe.js`, con 43 de los 98 exports
-(D1-P3). Desde un Server Component, `import { Dialog }` pasaba el typecheck y fallaba al construir, y
-una página que usara cualquier componente de cliente cargaba los de todos: con Next 16.5.3, 173,5 kB
-de JavaScript frente a los 136,5 kB de ahora en una página con un `Dialog`.
+(D1-P3). Desde un Server Component, `import { Dialog }` pasaba el typecheck y fallaba al construir.
+
+**Qué llega al navegador.** Los componentes de cliente que usa cada página. Con webpack llegan los de
+toda la librería en cuanto un Server Component importa uno; lo evita `optimizePackageImports`, que
+está en el README. Medido con Next 16.5.3, en JavaScript con gzip, en una página de servidor con un
+`Dialog`: 140 kB con Turbopack; con webpack, 177 sin esa línea y 138 con ella. La página vacía son
+137 y 134.
 
 Lo vigilan `test:next-consumer` (una app Next con el mismo JSX en una página de servidor y en otra de
 cliente, con Webpack y con Turbopack) y `src/_audit/use-client.test.ts` (cada módulo dice en qué lado

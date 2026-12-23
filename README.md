@@ -250,7 +250,12 @@ Todo se importa de `reactigoded`, también desde un Server Component: el ejemplo
 
 Cada componente va en su fichero, y el fichero dice si necesita el navegador. Los que no tienen estado (`Button`,
 `Card`, `Table`…) se quedan en el servidor y no añaden JavaScript. Los que sí (`Dialog`, `Tabs`, `Menu`…) se pintan
-en el servidor y se activan en el navegador, que solo descarga los de esa página.
+en el servidor y se activan en el navegador, que solo descarga los de esa página. Si construyes con webpack en vez de
+con Turbopack, para eso hace falta esta línea en `next.config.mjs`:
+
+```js
+export default { experimental: { optimizePackageImports: ["reactigoded"] } };
+```
 
 Piden un componente tuyo con `"use client"`, como con cualquier librería, llamar a un hook (`useToast`,
 `useTheme`) y pasar una función (`onClick`, `onValueChange`…).
