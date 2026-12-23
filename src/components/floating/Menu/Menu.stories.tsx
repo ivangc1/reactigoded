@@ -134,12 +134,12 @@ export const AbreHaciaArriba: Story = {
   ),
 };
 
-export const ItemActivo: Story = {
+export const OpcionElegida: Story = {
   parameters: {
     docs: {
       description: {
         story:
-          "`active` marca la opción elegida de un grupo excluyente (aquí, el orden). Con `active` definido el item es `role=\"menuitemradio\"` con `aria-checked`, y el lector anuncia cuál está marcada: pásalo a todas las opciones, `true` a la elegida y `false` al resto, y mételas en un `MenuGroup`. Sin `active`, el item es un `menuitem` de acción.",
+          "Con `checked`, el item no hace algo sino que es una opción: `role=\"menuitemradio\"` con `aria-checked`, y el lector de pantalla dice cuál está elegida. Dáselo a todas, `true` a la elegida y `false` a las demás, y mételas en un `MenuGroup`. Sin `checked`, es un `menuitem`.",
       },
     },
   },
@@ -156,12 +156,58 @@ export const ItemActivo: Story = {
               {opciones.map((opcion) => (
                 <MenuItem
                   key={opcion}
-                  active={orden === opcion}
+                  checked={orden === opcion}
                   onClick={() => {
                     setOrden(opcion);
                   }}
                 >
                   {opcion}
+                </MenuItem>
+              ))}
+            </MenuGroup>
+          </MenuContent>
+        </Menu>
+      );
+    }
+    return (
+      <div style={{ minHeight: 240 }}>
+        <Demo />
+      </div>
+    );
+  },
+};
+
+export const VariasOpciones: Story = {
+  args: { closeOnSelect: false },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Con `multiple` en el `MenuGroup` puede haber varias opciones con `checked`: salen como `role=\"menuitemcheckbox\"`. `closeOnSelect={false}` deja el menú abierto para marcar unas cuantas.",
+      },
+    },
+  },
+  render: (args) => {
+    function Demo() {
+      const columnas = ["Nombre", "Fecha", "Tamaño"] as const;
+      const [visibles, setVisibles] = useState<readonly string[]>(["Nombre", "Fecha"]);
+      return (
+        <Menu {...args}>
+          <MenuTrigger>Columnas ▼</MenuTrigger>
+          <MenuContent>
+            <MenuGroup multiple>
+              <MenuLabel>Columnas visibles</MenuLabel>
+              {columnas.map((columna) => (
+                <MenuItem
+                  key={columna}
+                  checked={visibles.includes(columna)}
+                  onClick={() => {
+                    setVisibles((v) =>
+                      v.includes(columna) ? v.filter((c) => c !== columna) : [...v, columna],
+                    );
+                  }}
+                >
+                  {columna}
                 </MenuItem>
               ))}
             </MenuGroup>
@@ -338,7 +384,7 @@ export const AllStates: Story = {
             <MenuGroup>
               <MenuLabel>Cuenta</MenuLabel>
               <MenuItem>Perfil</MenuItem>
-              <MenuItem active>Ajustes (active)</MenuItem>
+              <MenuItem checked>Ajustes (checked)</MenuItem>
               <MenuItem disabled>Bloqueado</MenuItem>
             </MenuGroup>
             <MenuSeparator />

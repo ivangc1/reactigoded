@@ -1,28 +1,28 @@
 "use client";
 
 import { useMergeRefs } from "@floating-ui/react";
-import type {
-  AnchorHTMLAttributes,
-  ButtonHTMLAttributes,
-  KeyboardEvent,
-  MouseEvent,
-  ReactNode,
-  Ref,
+import {
+  useContext,
+  type AnchorHTMLAttributes,
+  type ButtonHTMLAttributes,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+  type Ref,
 } from "react";
 import { cn } from "@/utils/cn";
-import { useMenu } from "./MenuContext";
+import { MenuGroupContext, useMenu } from "./MenuContext";
 
 interface CommonProps {
   /** Marca el item como acción destructiva (color malum). */
   danger?: boolean | undefined;
   /**
-   * Marca el item como la opción elegida de un grupo de opciones
-   * excluyentes (un orden, una vista…). Con `active` definido (`true` o
-   * `false`) el item es `role="menuitemradio"` con `aria-checked`: pásalo a
-   * todas las opciones del grupo, y mételas en un `MenuGroup`. Sin `active`
-   * es un `menuitem` de acción.
+   * Si está elegida, cuando el item no hace algo sino que es una opción: por qué
+   * ordenar, cómo ver la lista… Dáselo a todas, `true` a la elegida y `false` a las
+   * demás, y mételas en un `MenuGroup`; con `multiple` en él puede haber varias. El
+   * lector de pantalla dice cuáles lo están.
    */
-  active?: boolean | undefined;
+  checked?: boolean | undefined;
   /**
    * El item no se puede elegir. Recibe el foco, para que quien usa teclado o
    * lector de pantalla sepa que está, pero ni el clic ni Enter ni Espacio
@@ -93,9 +93,8 @@ function extractLabel(children: ReactNode): string {
  * de Floating UI sobre el primitive layer.
  *
  * **A11y APG menu**:
- * - `role="menuitem"`; con `active` definido, `role="menuitemradio"` +
- *   `aria-checked={active}` (la opción elegida de un grupo excluyente, no
- *   solo un color: el estado llega al lector de pantalla).
+ * - `role="menuitem"`; con `checked`, `role="menuitemradio"` (o
+ *   `"menuitemcheckbox"` en un `MenuGroup` con `multiple`) y `aria-checked`.
  * - Deshabilitado (`disabled` o `aria-disabled`): recibe el foco y no se
  *   activa.
  * - Roving tabindex: `tabIndex={-1}` para todos.
@@ -156,12 +155,13 @@ export function MenuItem({ ref, disabled, ...props }: MenuItemProps) {
   const ariaDisabled = disabled === true || props["aria-disabled"];
   const isDisabled = ariaDisabled === true || ariaDisabled === "true";
 
-  // `active` definido → opción de un grupo excluyente (menuitemradio);
-  // `aria-current` no vale: ARIA lo reserva para «el actual de un conjunto»
-  // (página, paso), no para una selección.
-  const esOpcion = props.active !== undefined;
-  const rolDeItem = esOpcion ? "menuitemradio" : "menuitem";
-  const ariaChecked = esOpcion ? props.active === true : undefined;
+  const multiple = useContext(MenuGroupContext)?.multiple === true;
+  const rolDeItem =
+    props.checked === undefined
+      ? "menuitem"
+      : multiple
+        ? "menuitemcheckbox"
+        : "menuitemradio";
 
   // tabIndex={-1} hardcoded — APG menu pattern: Tab NO navega items
   // del menu (solo arrows + typeahead). El foco entra al primer/último
@@ -212,7 +212,7 @@ export function MenuItem({ ref, disabled, ...props }: MenuItemProps) {
       children,
       className,
       danger,
-      active,
+      checked,
       ...anchorRest
     } = anchorProps;
 
@@ -227,13 +227,13 @@ export function MenuItem({ ref, disabled, ...props }: MenuItemProps) {
         // Sin `href` no hay enlace que seguir: tampoco con el botón central.
         href={isDisabled ? undefined : href}
         role={rolDeItem}
-        aria-checked={ariaChecked}
+        aria-checked={checked}
         aria-disabled={ariaDisabled}
         tabIndex={-1}
         className={cn(
           "ig-menu-item",
           danger && "ig-menu-item-danger",
-          active && "ig-menu-item-active",
+          checked && "ig-menu-item-checked",
           className,
         )}
       >
@@ -249,7 +249,7 @@ export function MenuItem({ ref, disabled, ...props }: MenuItemProps) {
     children,
     className,
     danger,
-    active,
+    checked,
     type = "button",
     ...buttonRest
   } = buttonProps;
@@ -264,13 +264,13 @@ export function MenuItem({ ref, disabled, ...props }: MenuItemProps) {
       ref={refMerged}
       type={type}
       role={rolDeItem}
-      aria-checked={ariaChecked}
+      aria-checked={checked}
       aria-disabled={ariaDisabled}
       tabIndex={-1}
       className={cn(
         "ig-menu-item",
         danger && "ig-menu-item-danger",
-        active && "ig-menu-item-active",
+        checked && "ig-menu-item-checked",
         className,
       )}
     >

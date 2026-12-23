@@ -79,6 +79,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   abrirse, en vez del primer control. `autoFocus` no vale para eso, porque React enfoca con el
   diálogo aún cerrado.
 - **`--ig-menu-max-height`** en `.ig-menu-content`: el alto que queda libre en la ventana.
+- **`multiple` en `MenuGroup`**: varias de sus opciones pueden tener `checked` a la vez
+  (`role="menuitemcheckbox"`). Con `closeOnSelect={false}` en `Menu`, el menú sigue abierto mientras
+  se marcan.
 
 ### Cambiado
 
@@ -344,6 +347,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   quítalo; `placement="right"` → `"bottom-end"`; `direction="up"` → `placement="top-start"`;
   `direction="up"` y `placement="right"` → `"top-end"`. **Cuidado**: `"left"` y `"right"` siguen
   compilando, y ahora abren al lado del botón.
+- **`active` de `MenuItem` se llama `checked`**, con el mismo comportamiento: `<MenuItem
+  active={orden === "fecha"}>` → `<MenuItem checked={orden === "fecha"}>`. Su clase,
+  `ig-menu-item-active`, es `ig-menu-item-checked`.
 
 ### Corregido
 

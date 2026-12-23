@@ -642,7 +642,7 @@ describe("Menu: items deshabilitados", () => {
           {formas.flatMap(([forma, props]) => [
             <MenuItem key={forma} {...props}>{forma}</MenuItem>,
             <MenuItem key={`${forma} danger`} {...props} danger>{forma}</MenuItem>,
-            <MenuItem key={`${forma} active`} {...props} active>{forma}</MenuItem>,
+            <MenuItem key={`${forma} checked`} {...props} checked>{forma}</MenuItem>,
           ])}
         </MenuContent>
       </Menu>,
@@ -707,7 +707,7 @@ describe("Menu: items deshabilitados", () => {
             Borrar <kbd>Supr</kbd>
           </MenuItem>
           <MenuItem disabled danger href="#x">Vaciar</MenuItem>
-          <MenuItem disabled active>
+          <MenuItem disabled checked>
             Por fecha <kbd>F</kbd>
           </MenuItem>
         </MenuContent>
@@ -719,7 +719,7 @@ describe("Menu: items deshabilitados", () => {
     const items = [...document.querySelectorAll(".ig-menu-item")];
     // En el elegido, al revés: el gris es el relleno.
     expect(
-      items.map((el) => getComputedStyle(el)[el.matches(".ig-menu-item-active") ? "backgroundColor" : "color"]),
+      items.map((el) => getComputedStyle(el)[el.matches(".ig-menu-item-checked") ? "backgroundColor" : "color"]),
     ).toEqual(items.map(() => delSistema("GrayText")));
     for (const el of document.querySelectorAll(".ig-menu-item, .ig-menu-item *")) {
       const { opacity, color, webkitTextFillColor } = getComputedStyle(el);

@@ -173,7 +173,7 @@
     "ig-menu",
     "ig-menu-content",
     "ig-menu-item",
-    "ig-menu-item-active",
+    "ig-menu-item-checked",
     "ig-menu-item-danger",
     "ig-menu-label",
     "ig-menu-separator",

@@ -73,14 +73,16 @@ export interface MenuContextValue {
 
 export const MenuContext = createContext<MenuContextValue | null>(null);
 
-/**
- * Los ids de las `MenuLabel` de un `MenuGroup`: el primero le da nombre. Una
- * lista y no un solo id, para que al irse la primera etiqueta quede la otra.
- * `null` fuera de un grupo.
- */
-export const MenuGroupContext = createContext<Dispatch<
-  SetStateAction<string[]>
-> | null>(null);
+/** Lo que un `MenuGroup` dice a lo que lleva dentro. `null` fuera de un grupo. */
+export const MenuGroupContext = createContext<{
+  /** Si sus opciones son de marcar varias. */
+  multiple: boolean;
+  /**
+   * Los ids de sus `MenuLabel`: el primero le da nombre. Una lista y no un solo id,
+   * para que al irse la primera etiqueta quede la otra.
+   */
+  setLabelIds: Dispatch<SetStateAction<string[]>>;
+} | null>(null);
 
 /**
  * Hook que expone el contexto de un `<Menu>` (open, setOpen, ids para

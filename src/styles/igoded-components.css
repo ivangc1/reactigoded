@@ -2745,7 +2745,7 @@ CSS lleva `data-state="open"` y el lado y la alineación con los que ha quedado:
 `data-side="top|bottom|left|right"` y `data-align="start|center|end"`.
 
 LOS ITEMS:
-- `ig-menu-item-active`: la opción elegida.
+- `ig-menu-item-checked`: la opción elegida.
 - `ig-menu-item-danger`: borrar y compañía.
 - `aria-disabled="true"`: deshabilitado. Recibe el foco, pero no se activa.
 */
@@ -2794,8 +2794,8 @@ LOS ITEMS:
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-/* Estado activo (item seleccionado) */
-.ig-menu-item-active {
+/* La opción elegida */
+.ig-menu-item-checked {
   background-color: color-mix(in srgb, var(--ig-secondary) 15%, transparent);
   color: var(--ig-secondary);
 }
@@ -2840,7 +2840,7 @@ LOS ITEMS:
   color: var(--ig-text-body);
 }
 
-.ig-menu-item-active:where(a:hover[aria-disabled="true"]) {
+.ig-menu-item-checked:where(a:hover[aria-disabled="true"]) {
   color: var(--ig-secondary);
 }
 
@@ -4676,7 +4676,7 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
   .ig-pagination .ig-pagination-item-active,
   .ig-step-active .ig-step-dot,
   .ig-chip-selected,
-  .ig-menu-item-active,
+  .ig-menu-item-checked,
   .ig-menu-item:hover:not(:disabled, [aria-disabled="true"]),
   .ig-sidebar-item-active,
   .ig-sidebar-item:hover,
@@ -4694,7 +4694,7 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
   }
 
   /* Elegido y deshabilitado: el gris pasa a ser el relleno. */
-  .ig-menu-item-active[aria-disabled="true"] {
+  .ig-menu-item-checked[aria-disabled="true"] {
     background-color: GrayText;
     color: Canvas;
   }

@@ -369,13 +369,13 @@ describe("Menu — keyboard", () => {
 });
 
 describe("MenuItem — variantes y href", () => {
-  it("aplica ig-menu-item-danger y -active", () => {
+  it("aplica ig-menu-item-danger y -checked", () => {
     render(
       <Menu defaultOpen>
         <MenuTrigger>x</MenuTrigger>
         <MenuContent>
           <MenuItem danger>Del</MenuItem>
-          <MenuItem active>Sel</MenuItem>
+          <MenuItem checked>Sel</MenuItem>
         </MenuContent>
       </Menu>,
     );
@@ -384,7 +384,7 @@ describe("MenuItem — variantes y href", () => {
     );
     expect(
       screen.getByRole("menuitemradio", { name: /sel/i, checked: true }),
-    ).toHaveClass("ig-menu-item-active");
+    ).toHaveClass("ig-menu-item-checked");
   });
 
   it("renderiza <a> cuando recibe href", () => {
@@ -503,11 +503,11 @@ describe("MenuGroup", () => {
         <>
           <MenuGroup>
             <MenuLabel>Ordenar por</MenuLabel>
-            <MenuItem active>Fecha</MenuItem>
+            <MenuItem checked>Fecha</MenuItem>
           </MenuGroup>
           <MenuGroup>
             <MenuLabel>Ver como</MenuLabel>
-            <MenuItem active>Lista</MenuItem>
+            <MenuItem checked>Lista</MenuItem>
           </MenuGroup>
         </>,
       ),
@@ -917,25 +917,23 @@ describe("MenuTrigger — asChild Slot pattern (D14 Bloque D beta.27)", () => {
   });
 });
 
-// `active` es «la opción elegida» de un grupo (p. ej. un orden): el estado
-// tiene que llegar al árbol de accesibilidad, no solo al color.
-describe("MenuItem active: opción elegida (menuitemradio + aria-checked)", () => {
-  it("active → menuitemradio marcado; active={false} → menuitemradio sin marcar; sin active → menuitem", () => {
+// Que está elegida tiene que llegar al lector de pantalla, y no solo al color.
+describe("MenuItem checked: la opción elegida", () => {
+  it("con checked es un menuitemradio, marcado o no; sin él, un menuitem", () => {
     render(
       <Menu defaultOpen>
         <MenuTrigger>Ordenar</MenuTrigger>
         <MenuContent>
-          <MenuItem active={false}>Más reciente</MenuItem>
-          <MenuItem active>Más antiguo</MenuItem>
+          <MenuItem checked={false}>Más reciente</MenuItem>
+          <MenuItem checked>Más antiguo</MenuItem>
           <MenuItem>Restablecer</MenuItem>
         </MenuContent>
       </Menu>,
     );
     const elegido = screen.getByRole("menuitemradio", { name: "Más antiguo" });
     expect(elegido).toBeChecked();
-    expect(elegido).toHaveClass("ig-menu-item-active");
+    expect(elegido).toHaveClass("ig-menu-item-checked");
     expect(screen.getByRole("menuitemradio", { name: "Más reciente" })).not.toBeChecked();
-    // Sin `active`, sigue siendo un menuitem de acción (getByRole lo exige).
     expect(screen.getByRole("menuitem", { name: "Restablecer" })).toBeInTheDocument();
   });
 
@@ -944,10 +942,10 @@ describe("MenuItem active: opción elegida (menuitemradio + aria-checked)", () =
       <Menu defaultOpen>
         <MenuTrigger>Vista</MenuTrigger>
         <MenuContent>
-          <MenuItem href="#lista" active>
+          <MenuItem href="#lista" checked>
             Lista
           </MenuItem>
-          <MenuItem href="#tabla" active={false}>
+          <MenuItem href="#tabla" checked={false}>
             Tabla
           </MenuItem>
         </MenuContent>
@@ -957,13 +955,38 @@ describe("MenuItem active: opción elegida (menuitemradio + aria-checked)", () =
     expect(screen.getByRole("menuitemradio", { name: "Tabla", checked: false })).toBeInTheDocument();
   });
 
+  it("en un MenuGroup con `multiple` es un menuitemcheckbox, y puede haber varias", () => {
+    render(
+      <Menu defaultOpen>
+        <MenuTrigger>Ver</MenuTrigger>
+        <MenuContent>
+          <MenuGroup multiple>
+            <MenuLabel>Columnas</MenuLabel>
+            <MenuItem checked>Nombre</MenuItem>
+            <MenuItem checked href="#fecha">Fecha</MenuItem>
+            <MenuItem checked={false}>Tamaño</MenuItem>
+            <MenuItem>Las de siempre</MenuItem>
+          </MenuGroup>
+          <MenuItem checked>Compacta</MenuItem>
+        </MenuContent>
+      </Menu>,
+    );
+    const textos = (rol: string, options?: { checked: boolean }) =>
+      screen.getAllByRole(rol, options).map((el) => el.textContent);
+    expect(textos("menuitemcheckbox", { checked: true })).toEqual(["Nombre", "Fecha"]);
+    expect(textos("menuitemcheckbox", { checked: false })).toEqual(["Tamaño"]);
+    expect(textos("menuitem")).toEqual(["Las de siempre"]);
+    expect(textos("menuitemradio")).toEqual(["Compacta"]);
+    expect(screen.getByRole("group", { name: "Columnas" })).not.toHaveAttribute("multiple");
+  });
+
   it("el item elegido sigue siendo activable: onClick y cierre del menú", () => {
     const onClick = vi.fn();
     render(
       <Menu defaultOpen>
         <MenuTrigger>Ordenar</MenuTrigger>
         <MenuContent>
-          <MenuItem active onClick={onClick}>
+          <MenuItem checked onClick={onClick}>
             Más antiguo
           </MenuItem>
         </MenuContent>

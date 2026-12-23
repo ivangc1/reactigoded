@@ -78,8 +78,8 @@ it.each(["dark", "light"])("paleta %s: se leen los textos y se distinguen los es
       <Menu defaultOpen>
         <MenuTrigger>Orden</MenuTrigger>
         <MenuContent>
-          <MenuItem active>Por fecha</MenuItem>
-          <MenuItem active={false}>Por nombre</MenuItem>
+          <MenuItem checked>Por fecha</MenuItem>
+          <MenuItem checked={false}>Por nombre</MenuItem>
         </MenuContent>
       </Menu>
       <Navbar>

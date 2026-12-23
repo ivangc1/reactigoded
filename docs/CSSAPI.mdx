@@ -302,7 +302,7 @@ Los estados son los del `<input>`: `checked`, `disabled`, `.indeterminate` y, co
 | Wrapper | `.ig-menu` |
 | Trigger | `.ig-menu-trigger` (sobre `<button>`) |
 | Menu | `.ig-menu-content` (`role="menu"`) |
-| Item | `.ig-menu-item` (`role="menuitem"`) · `.ig-menu-item-active` (opción elegida: `role="menuitemradio"` + `aria-checked="true"`) · `.ig-menu-item-danger` · `[aria-disabled="true"]` (deshabilitado; sin el atributo `disabled`, que no admite foco) |
+| Item | `.ig-menu-item` (`role="menuitem"`) · `.ig-menu-item-checked` (opción elegida: `role="menuitemradio"`, o `"menuitemcheckbox"` si pueden ser varias, y `aria-checked="true"`) · `.ig-menu-item-danger` · `[aria-disabled="true"]` (deshabilitado; sin el atributo `disabled`, que no admite foco) |
 | Grupo | sin clase: `role="group"`, con el nombre de su etiqueta (`aria-labelledby`) |
 | Slots | `.ig-menu-label` · `.ig-menu-separator` |
 | Estado | `[data-state="open"]` en `.ig-menu-content`; cerrado, no está en el DOM |
@@ -315,7 +315,7 @@ Los estados son los del `<input>`: `checked`, `disabled`, `.indeterminate` y, co
   <div class="ig-menu-content" role="menu">
     <div role="group" aria-labelledby="vista">
       <div class="ig-menu-label" id="vista">Ver como</div>
-      <button class="ig-menu-item ig-menu-item-active" role="menuitemradio" aria-checked="true">Lista</button>
+      <button class="ig-menu-item ig-menu-item-checked" role="menuitemradio" aria-checked="true">Lista</button>
       <button class="ig-menu-item" role="menuitemradio" aria-checked="false">Tabla</button>
     </div>
     <hr class="ig-menu-separator" />
