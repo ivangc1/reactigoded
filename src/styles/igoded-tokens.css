@@ -1262,6 +1262,8 @@ DURACIONES:
 CURVAS (cómo acelera/desacelera):
 - ease: empieza lento, acelera, termina lento (la más natural)
 - ease-out: empieza rápido, frena (algo que "llega")
+- ease-in: empieza lento, acelera (algo que "se va")
+- ease-in-out: lento al principio y al final (algo que va y vuelve)
 
 TRANSICIONES PREARMADAS (ya llevan la propiedad: con otra delante o dentro de
 `animation`, el navegador descarta la declaración entera). Las que son `all`
@@ -1291,14 +1293,19 @@ CÓMO USAR:
 
   /* Curvas de aceleración */
   --ig-ease: ease;
+  --ig-ease-in: ease-in;
   --ig-ease-out: ease-out;
+  --ig-ease-in-out: ease-in-out;
 
   /* Transiciones prearmadas */
-  --ig-transition-fast: all 150ms ease;
-  --ig-transition-normal: all 300ms ease;
-  --ig-transition-slow: all 500ms ease;
-  --ig-transition-slower: all 700ms ease;
-  --ig-transition-colors: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+  --ig-transition-fast: all var(--ig-duration-150) var(--ig-ease);
+  --ig-transition-normal: all var(--ig-duration-300) var(--ig-ease);
+  --ig-transition-slow: all var(--ig-duration-500) var(--ig-ease);
+  --ig-transition-slower: all var(--ig-duration-700) var(--ig-ease);
+  --ig-transition-colors:
+    color var(--ig-duration-150) var(--ig-ease),
+    background-color var(--ig-duration-150) var(--ig-ease),
+    border-color var(--ig-duration-150) var(--ig-ease);
 }
 
 
@@ -1459,7 +1466,8 @@ Como los filtros de Instagram pero en CSS.
 
 FILTROS DE ESTADO:
 - disabled: gris y desvanecido (para elementos deshabilitados)
-- hover: ligeramente más brillante
+- hover: ligeramente más brillante, con el puntero encima
+- active: ligeramente más oscuro, al pulsar
 - loading: muy desvanecido (mientras carga)
 
 FILTROS ESTÉTICOS:
@@ -1487,6 +1495,7 @@ CUÁNDO USAR:
   /* Filtros de estado */
   --ig-filter-disabled: grayscale(100%) opacity(var(--ig-disabled-opacity));
   --ig-filter-hover: brightness(1.1);
+  --ig-filter-active: brightness(0.95);
   --ig-filter-loading: opacity(0.3);
 
   /* Filtros estéticos */
@@ -1830,8 +1839,8 @@ EFECTOS:
 - ig-shimmer: brillo que pasa por encima (para skeletons)
 
 VARIABLES DE ANIMACIÓN:
-Cada keyframe tiene una variable lista para usar:
---ig-anim-spin: spin 1s linear infinite;
+Cada keyframe tiene una variable lista para usar, con su nombre: --ig-anim-spin. Las
+que no se repiten sin parar van al paso de --ig-duration-* y --ig-ease-*.
 
 CÓMO USAR:
 - var(--ig-anim-spin) para spinners de carga
@@ -1999,19 +2008,19 @@ CÓMO USAR:
   --ig-anim-ping: ig-ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
   --ig-anim-pulse: ig-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   --ig-anim-bounce: ig-bounce 1s infinite;
-  --ig-anim-shake: ig-shake 0.5s ease-in-out;
-  --ig-anim-fade-in: ig-fade-in 0.2s ease-out;
-  --ig-anim-fade-out: ig-fade-out 0.2s ease-out;
-  --ig-anim-slide-up: ig-slide-up 0.3s ease-out;
-  --ig-anim-slide-down: ig-slide-down 0.3s ease-out;
-  --ig-anim-slide-left: ig-slide-left 0.3s ease-out;
-  --ig-anim-slide-right: ig-slide-right 0.3s ease-out;
-  --ig-anim-scale-in: ig-scale-in 0.2s ease-out;
-  --ig-anim-zoom-in: ig-zoom-in 0.3s ease-out;
-  --ig-anim-zoom-out: ig-zoom-out 0.3s ease-out;
-  --ig-anim-flip-x: ig-flip-x 0.5s ease-out;
-  --ig-anim-flip-y: ig-flip-y 0.5s ease-out;
-  --ig-anim-wiggle: ig-wiggle 0.5s ease-in-out;
+  --ig-anim-shake: ig-shake var(--ig-duration-500) var(--ig-ease-in-out);
+  --ig-anim-fade-in: ig-fade-in var(--ig-duration-200) var(--ig-ease-out);
+  --ig-anim-fade-out: ig-fade-out var(--ig-duration-200) var(--ig-ease-out);
+  --ig-anim-slide-up: ig-slide-up var(--ig-duration-300) var(--ig-ease-out);
+  --ig-anim-slide-down: ig-slide-down var(--ig-duration-300) var(--ig-ease-out);
+  --ig-anim-slide-left: ig-slide-left var(--ig-duration-300) var(--ig-ease-out);
+  --ig-anim-slide-right: ig-slide-right var(--ig-duration-300) var(--ig-ease-out);
+  --ig-anim-scale-in: ig-scale-in var(--ig-duration-200) var(--ig-ease-out);
+  --ig-anim-zoom-in: ig-zoom-in var(--ig-duration-300) var(--ig-ease-out);
+  --ig-anim-zoom-out: ig-zoom-out var(--ig-duration-300) var(--ig-ease-out);
+  --ig-anim-flip-x: ig-flip-x var(--ig-duration-500) var(--ig-ease-out);
+  --ig-anim-flip-y: ig-flip-y var(--ig-duration-500) var(--ig-ease-out);
+  --ig-anim-wiggle: ig-wiggle var(--ig-duration-500) var(--ig-ease-in-out);
   --ig-anim-heartbeat: ig-heartbeat 1.5s ease-in-out infinite;
   --ig-anim-shimmer: ig-shimmer 2s infinite linear;
   --ig-anim-glow-pulse: ig-glow-pulse 2s ease-in-out infinite;

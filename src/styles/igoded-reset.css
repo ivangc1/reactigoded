@@ -115,7 +115,7 @@ button {
 
 @media (hover: hover) {
   button:where(:hover) {
-    filter: brightness(1.1);
+    filter: var(--ig-filter-hover);
   }
 }
 

@@ -219,13 +219,13 @@ CÓMO USAR:
 @media (hover: hover) {
   .ig-btn:where(:hover) {
     background-color: var(--ig-tone, color-mix(in srgb, var(--ig-bg-base), var(--ig-text-body) 20%));
-    filter: brightness(calc(1.1 * var(--ig-toned)));
+    filter: var(--ig-filter-hover) brightness(var(--ig-toned));
   }
 }
 
 .ig-btn:where(:active) {
   transform: scale(0.98);
-  filter: brightness(calc(0.95 * var(--ig-toned)));
+  filter: var(--ig-filter-active) brightness(var(--ig-toned));
 }
 
 /* ─── ESTILOS ─── */
@@ -1470,7 +1470,7 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
 .ig-dialog:where([open]) {
   display: flex;
   flex-direction: column;
-  animation: ig-dialog-show 0.2s ease-out;
+  animation: ig-dialog-show var(--ig-duration-200) var(--ig-ease-out);
 }
 
 /* Sin `transform`: mientras dura, recortaría el menú o la ayuda que se abran dentro. */
@@ -1797,7 +1797,7 @@ MODIFICADORES:
   width: var(--ig-progress-percent, 0%);
   background-color: var(--ig-progress-fill, var(--ig-tone, var(--ig-secondary)));
   border-radius: var(--ig-rounded-full);
-  transition: width var(--ig-duration-300) ease;
+  transition: width var(--ig-duration-300) var(--ig-ease);
 }
 
 .ig-progress-sm { height: 0.25rem; }
@@ -2215,7 +2215,7 @@ NOTA: Necesitas JS para abrir/cerrar items (togglear ig-accordion-item-open).
 
 .ig-accordion-icon {
   font-size: 0.75rem;
-  transition: transform var(--ig-duration-200) ease;
+  transition: transform var(--ig-duration-200) var(--ig-ease);
 }
 
 :where(.ig-accordion-item-open) .ig-accordion-icon {
@@ -2497,7 +2497,7 @@ COLOR, el de la página actual: ig-tone-brand, ig-tone-success… Sin ninguno, e
 @media (hover: hover) {
   .ig-pagination-item-active:where(:hover) {
     background-color: var(--ig-tone, var(--ig-secondary));
-    filter: brightness(1.1);
+    filter: var(--ig-filter-hover);
   }
 }
 
@@ -3313,7 +3313,7 @@ CUÁNDO USAR:
 
 @media (hover: hover) {
   .ig-chip-selectable:where(.ig-chip-selected:hover) {
-    filter: brightness(1.1);
+    filter: var(--ig-filter-hover);
   }
 }
 

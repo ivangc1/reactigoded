@@ -236,6 +236,32 @@ describe("tokens --ig-transition-*", () => {
   });
 });
 
+describe("lo que tiene variable no se escribe a mano", () => {
+  const declaraciones: [propiedad: string, valor: string][] = [];
+  postcss.parse(hojas).walkDecls(({ prop, value }) => {
+    declaraciones.push([prop, value]);
+  });
+
+  it("ni una duración ni una curva, salvo en lo que se repite sin parar", () => {
+    const aMano = declaraciones.filter(
+      ([propiedad, valor]) =>
+        /^(--ig-)?(transition|anim)/.test(propiedad) &&
+        !valor.includes("infinite") &&
+        /(?<![\w.-])(?:(?:75|100|150|200|300|500|700|1000)ms|0?\.(?:1|2|3|5|7)s|1s|ease[a-z-]*)(?![\w-])/.test(valor),
+    );
+    expect(aMano).toEqual([]);
+  });
+
+  it("ni lo que se aclara u oscurece un botón", () => {
+    const filtros = postcss.parse(componentsCss + resetCss);
+    const aMano: string[] = [];
+    filtros.walkDecls("filter", ({ value }) => {
+      if (/brightness\([\d.]/.test(value)) aMano.push(value);
+    });
+    expect(aMano).toEqual([]);
+  });
+});
+
 describe("las clases sueltas que se suman", () => {
   const reglas = postcss.parse(utilitiesCss);
 

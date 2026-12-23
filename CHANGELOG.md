@@ -554,6 +554,11 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   className="ig-btn-outline ig-tone-brand">`. `SidebarToggle` es uno de contorno y
   `NavbarMenuButton`, uno cuadrado sin borde. **Cambio visual:** miden de alto lo que un `Button`,
   su texto pesa lo mismo y en una fila no se encogen por lo que tienen al lado.
+- **Las duraciones, las curvas y los filtros de estado se cambian desde sus variables.**
+  `--ig-duration-*`, `--ig-ease*` y `--ig-filter-hover` llegan ahora a las transiciones ya hechas
+  (`--ig-transition-fast`…), a las animaciones de entrada, a las clases `ig-transition-*` e
+  `ig-delay-*`, a los diálogos y a los botones: muchos tenían el número escrito. Lo que un botón se
+  oscurece al pulsarlo es `--ig-filter-active`, nueva, con su clase `ig-filter-active`.
 
 ### Corregido
 
@@ -1103,7 +1108,7 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   espaciado (`--ig-space-md` es `--ig-space-4`), las capas con número (`--ig-z-10`), las
   transparencias del blanco y del negro, `--ig-glass-brand` y las de los otros colores (la clase
   `ig-glass-brand` sigue), `--ig-state-*`, `--ig-theme-transition`, `--ig-slider-fill` y las que
-  solo repetían una palabra de CSS (`--ig-ease-in`, `--ig-shadow-none`…). Escribe su valor en tu
+  solo repetían una palabra de CSS (`--ig-ease-linear`, `--ig-shadow-none`…). Escribe su valor en tu
   CSS. Tampoco están las de los colores de `Alert` (`--ig-alert-info-bg`…): cambia el del papel
   (`--ig-info`) o el de la clase.
 - **`ThemeToggle attribute`.** El CSS solo mira `data-theme`, y con `attribute="class"` se borraban

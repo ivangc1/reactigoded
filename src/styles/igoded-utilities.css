@@ -4994,28 +4994,28 @@ CÓMO USAR:
 
 .ig-transition-all {
   transition-property: all;
-  transition-timing-function: ease;
-  transition-duration: 150ms;
+  transition-timing-function: var(--ig-ease);
+  transition-duration: var(--ig-duration-150);
 }
 .ig-transition-colors {
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
-  transition-timing-function: ease;
-  transition-duration: 150ms;
+  transition-timing-function: var(--ig-ease);
+  transition-duration: var(--ig-duration-150);
 }
 .ig-transition-opacity {
   transition-property: opacity;
-  transition-timing-function: ease;
-  transition-duration: 150ms;
+  transition-timing-function: var(--ig-ease);
+  transition-duration: var(--ig-duration-150);
 }
 .ig-transition-shadow {
   transition-property: box-shadow;
-  transition-timing-function: ease;
-  transition-duration: 150ms;
+  transition-timing-function: var(--ig-ease);
+  transition-duration: var(--ig-duration-150);
 }
 .ig-transition-transform {
   transition-property: transform, translate, scale, rotate;
-  transition-timing-function: ease;
-  transition-duration: 150ms;
+  transition-timing-function: var(--ig-ease);
+  transition-duration: var(--ig-duration-150);
 }
 
 /* También lo que no tiene término medio, como `display`: para que algo se vaya poco a poco */
@@ -5041,21 +5041,21 @@ CÓMO USAR:
 
 /* Curvas de aceleración */
 .ig-ease-linear { transition-timing-function: linear; }
-.ig-ease { transition-timing-function: ease; }
-.ig-ease-in { transition-timing-function: ease-in; }
-.ig-ease-out { transition-timing-function: ease-out; }
-.ig-ease-in-out { transition-timing-function: ease-in-out; }
+.ig-ease { transition-timing-function: var(--ig-ease); }
+.ig-ease-in { transition-timing-function: var(--ig-ease-in); }
+.ig-ease-out { transition-timing-function: var(--ig-ease-out); }
+.ig-ease-in-out { transition-timing-function: var(--ig-ease-in-out); }
 
 /* Delays */
 .ig-delay-0 { transition-delay: 0s; }
-.ig-delay-75 { transition-delay: 75ms; }
-.ig-delay-100 { transition-delay: 100ms; }
-.ig-delay-150 { transition-delay: 150ms; }
-.ig-delay-200 { transition-delay: 200ms; }
-.ig-delay-300 { transition-delay: 300ms; }
-.ig-delay-500 { transition-delay: 500ms; }
-.ig-delay-700 { transition-delay: 700ms; }
-.ig-delay-1000 { transition-delay: 1000ms; }
+.ig-delay-75 { transition-delay: var(--ig-duration-75); }
+.ig-delay-100 { transition-delay: var(--ig-duration-100); }
+.ig-delay-150 { transition-delay: var(--ig-duration-150); }
+.ig-delay-200 { transition-delay: var(--ig-duration-200); }
+.ig-delay-300 { transition-delay: var(--ig-duration-300); }
+.ig-delay-500 { transition-delay: var(--ig-duration-500); }
+.ig-delay-700 { transition-delay: var(--ig-duration-700); }
+.ig-delay-1000 { transition-delay: var(--ig-duration-1000); }
 .ig-delay-1500 { transition-delay: 1500ms; }
 .ig-delay-2000 { transition-delay: 2000ms; }
 .ig-delay-2500 { transition-delay: 2500ms; }
@@ -5947,6 +5947,7 @@ QUÉ ES: Clases para aplicar filtros visuales a elementos (como filtros de Insta
 FILTROS DE ESTADO:
 - ig-filter-disabled: gris y transparente
 - ig-filter-hover: más brillante
+- ig-filter-active: más oscuro
 - ig-filter-loading: muy transparente
 
 FILTROS ESTÉTICOS:
@@ -5976,6 +5977,7 @@ CÓMO USAR:
 
 .ig-filter-disabled { --ig-filter: var(--ig-filter-disabled); }
 .ig-filter-hover { --ig-filter: var(--ig-filter-hover); }
+.ig-filter-active { --ig-filter: var(--ig-filter-active); }
 .ig-filter-loading { --ig-filter: var(--ig-filter-loading); }
 .ig-filter-bw { --ig-filter: var(--ig-filter-bw); }
 .ig-filter-muted { --ig-filter: var(--ig-filter-muted); }
@@ -6123,7 +6125,7 @@ CÓMO USAR:
 .ig-drop-shadow-success, .ig-drop-shadow-warning, .ig-drop-shadow-danger, .ig-drop-shadow-info,
 .ig-drop-shadow-brand-lg, .ig-drop-shadow-secondary-lg, .ig-drop-shadow-success-lg,
 .ig-drop-shadow-warning-lg, .ig-drop-shadow-danger-lg, .ig-drop-shadow-info-lg,
-.ig-drop-shadow-tone, .ig-drop-shadow-tone-lg, .ig-filter-disabled,
+.ig-drop-shadow-tone, .ig-drop-shadow-tone-lg, .ig-filter-disabled, .ig-filter-active,
 .ig-filter-hover, .ig-filter-loading, .ig-filter-bw, .ig-filter-muted, .ig-filter-vintage,
 .ig-filter-vivid, .ig-filter-warm, .ig-filter-cool, .ig-filter-dramatic, .ig-filter-faded,
 .ig-filter-bright, .ig-filter-brand, .ig-filter-secondary, .ig-filter-success, .ig-filter-warning,
