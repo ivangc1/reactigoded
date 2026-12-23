@@ -276,7 +276,6 @@
     "dist/utils/flattenChildren.js",
     "dist/utils/hasContent.js",
     "dist/utils/isShortcut.js",
-    "dist/utils/mergeDescribedBy.js",
     "dist/utils/useA11yWarnInput.js",
     "dist/utils/useFormReset.js",
     "dist/utils/useIsoLayoutEffect.js",

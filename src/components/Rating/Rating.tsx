@@ -5,7 +5,6 @@ import { useRef, useState } from "react";
 import { cn } from "@/utils/cn";
 import { arrowKey } from "@/utils/arrowKey";
 import { isShortcut } from "@/utils/isShortcut";
-import { mergeDescribedBy } from "@/utils/mergeDescribedBy";
 import { useFormReset } from "@/utils/useFormReset";
 import { useControllableState } from "@/hooks/useControllableState";
 
@@ -42,11 +41,6 @@ export interface RatingProps
   onValueChange?: ((value: number) => void) | undefined;
   /** No está: el aviso es `onValueChange`, que da la nota y no el evento. */
   onChange?: never;
-  /**
-   * Ids extra para `aria-describedby`: uno, o una lista. Se suman a los de
-   * `aria-describedby`.
-   */
-  describedBy?: string | string[] | undefined;
   /**
    * El nombre de cada estrella para un lector de pantalla. Por defecto,
    * «1 estrella», «2 estrellas»…
@@ -90,10 +84,8 @@ export function Rating({
   form,
   size = "md",
   onValueChange,
-  describedBy,
   getStarLabel,
   "aria-label": ariaLabel,
-  "aria-describedby": ariaDescribedBy,
   className,
   onMouseLeave,
   ref,
@@ -167,7 +159,6 @@ export function Rating({
       ref={ref}
       role="radiogroup"
       aria-label={ariaLabel ?? "Puntuación"}
-      aria-describedby={mergeDescribedBy(ariaDescribedBy, describedBy)}
       className={cn(
         "ig-rating",
         readOnly && "ig-rating-readonly",

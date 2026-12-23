@@ -111,37 +111,37 @@ export const FormularioCompleto: Story = {
   ),
 };
 
-export const ConDescribedBy: Story = {
+export const ConAyudaYError: Story = {
   parameters: {
     docs: {
       description: {
         story:
-          "Patrón recomendado para enlazar `Helper` y `ErrorText` con tecnologías asistivas: genera ids con `useId()` y pásalos a `describedBy` (string o array). El `Input` los concatena en `aria-describedby` automáticamente.",
+          "Con los `id` de la ayuda y del error en `aria-describedby`, separados por un espacio, un lector de pantalla los dice al llegar al campo.",
       },
     },
   },
   render: () => {
     function Demo() {
-      const helperId = useId();
-      const errorId = useId();
+      const id = useId();
       return (
         <div className="ig-story-form">
           <div>
-            <Label htmlFor="user-email" required>
+            <Label htmlFor={id} required>
               Email
             </Label>
             <Input
-              id="user-email"
+              id={id}
               type="email"
+              required
               placeholder="tu@email.com"
-              describedBy={[helperId, errorId]}
+              aria-describedby={`${id}-ayuda ${id}-error`}
               state="invalid"
               defaultValue="bad@email"
             />
-            <Helper id={helperId}>
+            <Helper id={`${id}-ayuda`}>
               Lo usaremos solo para enviarte verificación.
             </Helper>
-            <ErrorText id={errorId}>Email no válido.</ErrorText>
+            <ErrorText id={`${id}-error`}>Email no válido.</ErrorText>
           </div>
         </div>
       );

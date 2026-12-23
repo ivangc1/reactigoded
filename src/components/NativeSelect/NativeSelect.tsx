@@ -7,7 +7,6 @@ import {
   type SelectHTMLAttributes,
 } from "react";
 import { cn } from "@/utils/cn";
-import { mergeDescribedBy } from "@/utils/mergeDescribedBy";
 import { useA11yWarnInput } from "@/utils/useA11yWarnInput";
 import { composeRefs } from "@/components/Slot";
 
@@ -19,12 +18,6 @@ export interface NativeSelectProps extends SelectHTMLAttributes<HTMLSelectElemen
    * suyo. Un `aria-invalid` tuyo pinta también el de error.
    */
   state?: NativeSelectState | undefined;
-  /**
-   * IDs de elementos descriptivos (`Helper`/`ErrorText`) combinados en
-   * `aria-describedby`. Acepta un id o lista de ids. Si pasas también
-   * `aria-describedby` directo (vía rest), AMBOS se concatenan.
-   */
-  describedBy?: string | string[] | undefined;
   ref?: Ref<HTMLSelectElement> | undefined;
 }
 
@@ -49,22 +42,18 @@ export interface NativeSelectProps extends SelectHTMLAttributes<HTMLSelectElemen
  *   <option value="mx">México</option>
  *   <option value="ar">Argentina</option>
  * </NativeSelect>
- * <NativeSelect state="invalid" describedBy={errorId}>
+ * <NativeSelect state="invalid" aria-describedby={errorId}>
  *   <option value="">Selecciona…</option>
  * </NativeSelect>
  */
 export function NativeSelect({
   state = "default",
-  describedBy,
   "aria-invalid": ariaInvalid = state === "invalid" ? true : undefined,
   className,
   children,
   ref,
   ...rest
 }: NativeSelectProps) {
-  const { "aria-describedby": ariaDescribedByNative, ...selectRest } = rest;
-  const describedByValue = mergeDescribedBy(ariaDescribedByNative, describedBy);
-
   const internalRef = useRef<HTMLSelectElement>(null);
   useA11yWarnInput(internalRef, "NativeSelect");
   const setRefs = useCallback(
@@ -74,7 +63,7 @@ export function NativeSelect({
 
   return (
     <select
-      {...selectRest}
+      {...rest}
       ref={setRefs}
       className={cn(
         "ig-native-select",
@@ -83,7 +72,6 @@ export function NativeSelect({
         className,
       )}
       aria-invalid={ariaInvalid}
-      aria-describedby={describedByValue}
     >
       {children}
     </select>

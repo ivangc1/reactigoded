@@ -7,7 +7,6 @@ import {
   type TextareaHTMLAttributes,
 } from "react";
 import { cn } from "@/utils/cn";
-import { mergeDescribedBy } from "@/utils/mergeDescribedBy";
 import { useA11yWarnInput } from "@/utils/useA11yWarnInput";
 import { composeRefs } from "@/components/Slot";
 
@@ -22,12 +21,6 @@ export interface TextareaProps
    * suyo. Un `aria-invalid` tuyo pinta también el de error.
    */
   state?: TextareaState | undefined;
-  /**
-   * IDs de elementos descriptivos (`Helper`/`ErrorText`) combinados en
-   * `aria-describedby`. Acepta un id o lista de ids. Si pasas también
-   * `aria-describedby` directo (vía rest), AMBOS se concatenan.
-   */
-  describedBy?: string | string[] | undefined;
   ref?: Ref<HTMLTextAreaElement> | undefined;
 }
 
@@ -60,21 +53,17 @@ export interface TextareaProps
  *
  * @example
  * <Textarea placeholder="Cuéntanos…" rows={4} />
- * <Textarea state="invalid" describedBy={errorId} />
+ * <Textarea state="invalid" aria-describedby={errorId} />
  * <Textarea auto value={text} onChange={(e) => setText(e.target.value)} />
  */
 export function Textarea({
   auto = false,
   state = "default",
-  describedBy,
   "aria-invalid": ariaInvalid = state === "invalid" ? true : undefined,
   className,
   ref,
   ...rest
 }: TextareaProps) {
-  const { "aria-describedby": ariaDescribedByNative, ...textareaRest } = rest;
-  const describedByValue = mergeDescribedBy(ariaDescribedByNative, describedBy);
-
   const internalRef = useRef<HTMLTextAreaElement>(null);
   useA11yWarnInput(internalRef, "Textarea");
   const setRefs = useCallback(
@@ -84,7 +73,7 @@ export function Textarea({
 
   return (
     <textarea
-      {...textareaRest}
+      {...rest}
       ref={setRefs}
       className={cn(
         "ig-textarea",
@@ -94,7 +83,6 @@ export function Textarea({
         className,
       )}
       aria-invalid={ariaInvalid}
-      aria-describedby={describedByValue}
     />
   );
 }

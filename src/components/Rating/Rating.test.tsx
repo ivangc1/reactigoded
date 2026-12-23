@@ -302,21 +302,6 @@ describe("Rating — valores fuera de rango", () => {
     expect(onValueChange).toHaveBeenLastCalledWith(3); // floor(3.9)=3
   });
 
-  it("describedBy aplica aria-describedby al radiogroup + concatena con nativo", () => {
-    render(
-      <Rating
-        defaultValue={3}
-        aria-describedby="native-id"
-        describedBy={["helper-1", "error-1"]}
-      />,
-    );
-    const group = screen.getByRole("radiogroup");
-    expect(group).toHaveAttribute(
-      "aria-describedby",
-      "native-id helper-1 error-1",
-    );
-  });
-
   it.each<RatingProps>([{ value: NaN }, { defaultValue: NaN }, { max: NaN }, { max: Infinity }])(
     "%o: cinco estrellas sin nota, y se llega con Tab",
     async (props) => {

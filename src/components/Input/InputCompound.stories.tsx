@@ -52,7 +52,7 @@ export const AllStates: Story = {
             id={id1}
             type="email"
             placeholder="tu@email.com"
-            describedBy={help1}
+            aria-describedby={help1}
           />
           <Helper id={help1}>Nunca compartiremos tu email.</Helper>
         </div>
@@ -64,7 +64,7 @@ export const AllStates: Story = {
             id={id2}
             type="password"
             state="invalid"
-            describedBy={err2}
+            aria-describedby={err2}
           />
           <ErrorText id={err2}>
             La contraseña debe tener al menos 8 caracteres.

@@ -1,6 +1,5 @@
 import type { InputHTMLAttributes, ReactNode, Ref } from "react";
 import { cn } from "@/utils/cn";
-import { mergeDescribedBy } from "@/utils/mergeDescribedBy";
 
 export type SwitchVariant =
   | "brand"
@@ -16,13 +15,6 @@ export interface SwitchProps
   variant?: SwitchVariant | undefined;
   /** Etiqueta visible junto al switch. */
   children?: ReactNode | undefined;
-  /**
-   * Ids extra para `aria-describedby`. Pasar string para un único id o
-   * array para varios. Se concatenan con cualquier `aria-describedby`
-   * que el consumer pase por rest. Patrón canónico del DS para enlazar
-   * `Helper` / `ErrorText` / live-regions con tecnologías asistivas.
-   */
-  describedBy?: string | string[] | undefined;
   ref?: Ref<HTMLInputElement> | undefined;
 }
 
@@ -50,28 +42,21 @@ export function Switch({
   children,
   ref,
   disabled,
-  describedBy,
   ...rest
 }: SwitchProps) {
-  const { "aria-describedby": ariaDescribedByNative, ...inputRest } = rest;
-  const describedByValue = mergeDescribedBy(
-    ariaDescribedByNative,
-    describedBy,
-  );
   return (
     <label
       className={cn("ig-switch", `ig-switch-${variant}`, className)}
       data-disabled={disabled ? "true" : undefined}
     >
       <input
-        {...inputRest}
+        {...rest}
         ref={ref}
         type="checkbox"
         // «ARIA in HTML» no deja poner `aria-checked` aquí: el estado lo da el `<input>`.
         // eslint-disable-next-line jsx-a11y/role-has-required-aria-props
         role="switch"
         disabled={disabled}
-        aria-describedby={describedByValue}
       />
       <span className="ig-switch-track" aria-hidden="true" />
       {children !== undefined && <span>{children}</span>}

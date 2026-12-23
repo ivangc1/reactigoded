@@ -38,44 +38,4 @@ describe("NativeSelect", () => {
     await userEvent.selectOptions(screen.getByLabelText("plan"), "b");
     expect(onChange).toHaveBeenCalled();
   });
-
-  it("describedBy prop concatena en aria-describedby", () => {
-    render(
-      <NativeSelect aria-label="plan" describedBy={["a", "b"]}>
-        <option>x</option>
-      </NativeSelect>,
-    );
-    expect(screen.getByLabelText("plan")).toHaveAttribute(
-      "aria-describedby",
-      "a b",
-    );
-  });
-
-  it("aria-describedby nativo SOBREVIVE sin describedBy (regression beta.3)", () => {
-    render(
-      <NativeSelect aria-label="plan" aria-describedby="native-id">
-        <option>x</option>
-      </NativeSelect>,
-    );
-    expect(screen.getByLabelText("plan")).toHaveAttribute(
-      "aria-describedby",
-      "native-id",
-    );
-  });
-
-  it("aria-describedby nativo + describedBy se concatenan (regression beta.3)", () => {
-    render(
-      <NativeSelect
-        aria-label="plan"
-        aria-describedby="native"
-        describedBy={["a", "b"]}
-      >
-        <option>x</option>
-      </NativeSelect>,
-    );
-    expect(screen.getByLabelText("plan")).toHaveAttribute(
-      "aria-describedby",
-      "native a b",
-    );
-  });
 });

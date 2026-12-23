@@ -105,66 +105,6 @@ describe("InputGroup / InputAddon", () => {
     render(<InputAddon>USD</InputAddon>);
     expect(screen.getByText("USD")).toHaveClass("ig-input-addon");
   });
-
-  it("describedBy string aplica aria-describedby con ese id", () => {
-    render(<Input placeholder="x" describedBy="helper-1" />);
-    expect(screen.getByPlaceholderText("x")).toHaveAttribute(
-      "aria-describedby",
-      "helper-1",
-    );
-  });
-
-  it("describedBy array concatena los ids con espacio", () => {
-    render(
-      <Input placeholder="x" describedBy={["helper-1", "error-1"]} />,
-    );
-    expect(screen.getByPlaceholderText("x")).toHaveAttribute(
-      "aria-describedby",
-      "helper-1 error-1",
-    );
-  });
-
-  it("describedBy array filtra valores vacíos/falsy", () => {
-    render(
-      <Input
-        placeholder="x"
-        describedBy={["", "helper-1", "", "error-1"]}
-      />,
-    );
-    expect(screen.getByPlaceholderText("x")).toHaveAttribute(
-      "aria-describedby",
-      "helper-1 error-1",
-    );
-  });
-
-  it("sin describedBy NO emite aria-describedby", () => {
-    render(<Input placeholder="x" />);
-    expect(screen.getByPlaceholderText("x")).not.toHaveAttribute(
-      "aria-describedby",
-    );
-  });
-
-  it("aria-describedby nativo del consumer SOBREVIVE sin describedBy prop (regression beta.3)", () => {
-    render(<Input placeholder="x" aria-describedby="helper-1" />);
-    expect(screen.getByPlaceholderText("x")).toHaveAttribute(
-      "aria-describedby",
-      "helper-1",
-    );
-  });
-
-  it("aria-describedby nativo + describedBy prop se concatenan (regression beta.3)", () => {
-    render(
-      <Input
-        placeholder="x"
-        aria-describedby="native-id"
-        describedBy={["prop-id-1", "prop-id-2"]}
-      />,
-    );
-    expect(screen.getByPlaceholderText("x")).toHaveAttribute(
-      "aria-describedby",
-      "native-id prop-id-1 prop-id-2",
-    );
-  });
 });
 
 describe("Input — AllStates regression", () => {

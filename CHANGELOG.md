@@ -554,6 +554,10 @@ versionado [SemVer](https://semver.org/lang/es/).
   aria-label="Enviando…" />`. Salen también de las props `role` y, en `Spinner`, `children`.
 - **`dotVariant="default"` de `TimelineItem`:** quítalo y el punto se ve igual. Pintaba lo mismo que
   `secondary`.
+- **`describedBy` en `Input`, `Textarea`, `NativeSelect`, `Checkbox`, `Radio`, `Switch`, `Rating` y
+  `Slider`.** Usa `aria-describedby`, con los ids separados por un espacio: `describedBy={[ayuda,
+  error]}` pasa a ser `` aria-describedby={`${ayuda} ${error}`} ``. Si el error va y viene, ``
+  aria-describedby={hayError ? `${ayuda} ${error}` : ayuda} ``.
 
 ### Interno
 

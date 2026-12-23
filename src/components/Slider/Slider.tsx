@@ -3,7 +3,6 @@
 import type { HTMLAttributes, InputHTMLAttributes, Ref } from "react";
 import { useCallback, useRef, useState } from "react";
 import { cn } from "@/utils/cn";
-import { mergeDescribedBy } from "@/utils/mergeDescribedBy";
 import { useFormReset } from "@/utils/useFormReset";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { composeRefs } from "@/components/Slot";
@@ -33,11 +32,6 @@ export interface SliderProps
   onValueChange?: ((value: number) => void) | undefined;
   /** No está: el aviso es `onValueChange`, que da el número y no el evento. */
   onChange?: never;
-  /**
-   * Ids extra para `aria-describedby`: uno, o una lista. Se suman a los de
-   * `aria-describedby`.
-   */
-  describedBy?: string | string[] | undefined;
   ref?: Ref<HTMLInputElement> | undefined;
 }
 
@@ -69,8 +63,6 @@ export function Slider({
   showValue = false,
   formatValue,
   onValueChange,
-  describedBy,
-  "aria-describedby": ariaDescribedBy,
   "aria-valuetext": ariaValueText,
   className,
   style,
@@ -107,7 +99,6 @@ export function Slider({
       max={max}
       step={step}
       aria-valuetext={ariaValueText ?? (formatValue && text)}
-      aria-describedby={mergeDescribedBy(ariaDescribedBy, describedBy)}
       {...(value === undefined ? { defaultValue } : { value })}
       // Con `value` y sin `onValueChange`, React avisa de que no se podrá mover.
       onChange={
