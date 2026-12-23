@@ -67,6 +67,18 @@ export const ConFlechas: Story = {
   },
 };
 
+export const ConEnlaces: Story = {
+  args: { page: 1, getPageHref: (page) => `#pagina-${String(page)}` },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Con `getPageHref`, las páginas son enlaces: se abren en otra pestaña, se copian y los sigue un buscador. Con `onPageChange`, un clic normal lo llama en vez de ir a la dirección.",
+      },
+    },
+  },
+};
+
 export const Interactiva: Story = {
   render: () => {
     function Demo() {

@@ -392,10 +392,10 @@ un `.ig-input-addon`.
 |---|---|
 | Wrapper | `.ig-pagination` (sobre `<nav>`) |
 | Variants | `.ig-pagination-{brand,secondary,success,warning,danger,info}` |
-| Item | `.ig-pagination-item` |
+| Item | `.ig-pagination-item` (sobre `<button>` o `<a>`) |
 | Active | `.ig-pagination-item-active` |
 | Ellipsis | `.ig-pagination-ellipsis` |
-| Prev/Next | `.ig-pagination-prev` · `.ig-pagination-next` |
+| Prev/Next | `.ig-pagination-prev` · `.ig-pagination-next` · en el extremo, con `disabled` o, si es un `<a>`, sin `href` y con `aria-disabled="true"` |
 
 ```html
 <nav class="ig-pagination ig-pagination-brand" aria-label="Paginación">
@@ -409,7 +409,7 @@ un `.ig-input-addon`.
 ```
 
 En React, con `page` y `onPageChange` la página la llevas tú; con `defaultPage`
-(1 si no lo pasas), el componente.
+(1 si no lo pasas), el componente. Con `getPageHref` son enlaces.
 
 ---
 

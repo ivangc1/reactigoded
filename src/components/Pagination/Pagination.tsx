@@ -29,6 +29,12 @@ export interface PaginationProps
   siblingCount?: number | undefined;
   /** Se llama con la página que pide el usuario. */
   onPageChange?: ((page: number) => void) | undefined;
+  /**
+   * La dirección de cada página. Con ella son enlaces y no botones: se abren en
+   * otra pestaña, se copian y los sigue un buscador. Un clic normal va a la
+   * dirección o, si pasas `onPageChange`, solo lo llama.
+   */
+  getPageHref?: ((page: number) => string) | undefined;
   /** Color de la página actual. Sin él, el de `secondary`. */
   variant?: PaginationVariant | undefined;
   /** El texto del botón que retrocede. Por defecto `"Anterior"`. */
@@ -60,15 +66,65 @@ function buildPages(current: number, total: number, siblings: number) {
   return [1, "start" as const, ...range(current - siblings, current + siblings), "end" as const, total];
 }
 
+interface ItemProps
+  extends Pick<HTMLAttributes<HTMLElement>, "className" | "children" | "aria-label" | "aria-current"> {
+  /** La página a la que lleva; `null`, si no hay más hacia ese lado. */
+  to: number | null;
+  getPageHref: PaginationProps["getPageHref"];
+  /** Ir a ella sin salir de esta. Sin él, el enlace va a su dirección. */
+  onGo: ((page: number) => void) | undefined;
+  ref: Ref<HTMLAnchorElement & HTMLButtonElement> | undefined;
+}
+
+/** «Anterior», «Siguiente» o una página: un botón o, con `getPageHref`, un enlace. */
+function Item({ to, getPageHref, onGo, children, ...props }: ItemProps) {
+  if (!getPageHref) {
+    return (
+      <button
+        {...props}
+        type="button"
+        disabled={to === null}
+        onClick={() => {
+          if (to !== null) onGo?.(to);
+        }}
+      >
+        {children}
+      </button>
+    );
+  }
+  if (to === null) {
+    // Sin `tabIndex`, el navegador le quitaría el foco en el acto, antes de poder
+    // pasarlo a la página actual.
+    return (
+      <a {...props} role="link" aria-disabled="true" tabIndex={-1}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <a
+      {...props}
+      href={getPageHref(to)}
+      onClick={(e) => {
+        // Con una de estas teclas se abre en otra pestaña, en otra ventana o se guarda.
+        if (!onGo || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        onGo(to);
+      }}
+    >
+      {children}
+    </a>
+  );
+}
+
 /**
  * Pagination — navegación paginada accesible.
  *
  * Un `<nav>` con «Anterior», las páginas (con elipsis cuando son muchas) y
  * «Siguiente». La actual lleva `aria-current="page"`.
  *
- * En la primera y en la última, «Anterior» o «Siguiente» queda `disabled`. Si
- * tenía el foco porque se acaba de pulsar, el foco pasa al botón de la página
- * actual.
+ * En la primera y en la última, «Anterior» o «Siguiente» queda apagado. Si tenía
+ * el foco porque se acaba de pulsar, el foco pasa a la página actual.
  *
  * Con `page` y `onPageChange` la página la llevas tú; con `defaultPage`, el
  * componente.
@@ -79,6 +135,15 @@ function buildPages(current: number, total: number, siblings: number) {
  * @example
  * const [page, setPage] = useState(1);
  * <Pagination totalPages={20} page={page} onPageChange={setPage} />
+ *
+ * @example
+ * // Con direcciones. Sin `onPageChange`, cada enlace va a la suya.
+ * <Pagination
+ *   totalPages={20}
+ *   page={page}
+ *   getPageHref={(p) => `/pedidos?page=${p}`}
+ *   onPageChange={(p) => navigate(`/pedidos?page=${p}`)}
+ * />
  */
 export function Pagination({
   page: pageProp,
@@ -86,6 +151,7 @@ export function Pagination({
   totalPages,
   siblingCount = 1,
   onPageChange,
+  getPageHref,
   variant,
   // i18n: ES default deliberado. Override: prevLabel, nextLabel, getPageLabel, aria-label.
   prevLabel = "Anterior",
@@ -98,7 +164,6 @@ export function Pagination({
   ref,
   ...rest
 }: PaginationProps) {
-
   // Con `|| 1`, también `NaN` se queda en la primera.
   const safeTotal = Math.max(1, Math.floor(totalPages || 1));
   const inRange = (page: number) => Math.min(Math.max(1, Math.floor(page || 1)), safeTotal);
@@ -142,11 +207,11 @@ export function Pagination({
   const canPrev = safeCurrent > 1;
   const canNext = safeCurrent < safeTotal;
 
-  // El navegador le quita el foco al botón que pasa a `disabled`, pero no en el
-  // acto: aquí todavía se sabe que lo tenía.
-  const prevRef = useRef<HTMLButtonElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
-  const currentRef = useRef<HTMLButtonElement>(null);
+  // El navegador le quita el foco al que se apaga, pero no en el acto: aquí
+  // todavía se sabe que lo tenía.
+  const prevRef = useRef<HTMLAnchorElement & HTMLButtonElement>(null);
+  const nextRef = useRef<HTMLAnchorElement & HTMLButtonElement>(null);
+  const currentRef = useRef<HTMLAnchorElement & HTMLButtonElement>(null);
   useIsoLayoutEffect(() => {
     const focused = document.activeElement;
     if (
@@ -158,9 +223,9 @@ export function Pagination({
   }, [canPrev, canNext]);
 
   const goTo = (next: number) => {
-    if (next === safeCurrent) return;
-    setPage(next);
+    if (next !== safeCurrent) setPage(next);
   };
+  const go = { getPageHref, onGo: getPageHref && !onPageChange ? undefined : goTo };
 
   return (
     <nav
@@ -173,18 +238,15 @@ export function Pagination({
         className,
       )}
     >
-      <button
+      <Item
+        {...go}
         ref={prevRef}
-        type="button"
+        to={canPrev ? safeCurrent - 1 : null}
         className="ig-pagination-item ig-pagination-prev"
-        disabled={!canPrev}
         aria-label={prevLabel}
-        onClick={() => {
-          if (canPrev) goTo(safeCurrent - 1);
-        }}
       >
         {hasContent(prevIcon) ? prevIcon : prevLabel}
-      </button>
+      </Item>
       {pages.map((p) => {
         if (typeof p === "string") {
           return (
@@ -195,36 +257,28 @@ export function Pagination({
         }
         const isActive = p === safeCurrent;
         return (
-          <button
+          <Item
+            {...go}
             key={p}
             ref={isActive ? currentRef : undefined}
-            type="button"
-            className={cn(
-              "ig-pagination-item",
-              isActive && "ig-pagination-item-active",
-            )}
+            to={p}
+            className={cn("ig-pagination-item", isActive && "ig-pagination-item-active")}
             aria-current={isActive ? "page" : undefined}
             aria-label={getPageLabel(p)}
-            onClick={() => {
-              if (!isActive) goTo(p);
-            }}
           >
             {p}
-          </button>
+          </Item>
         );
       })}
-      <button
+      <Item
+        {...go}
         ref={nextRef}
-        type="button"
+        to={canNext ? safeCurrent + 1 : null}
         className="ig-pagination-item ig-pagination-next"
-        disabled={!canNext}
         aria-label={nextLabel}
-        onClick={() => {
-          if (canNext) goTo(safeCurrent + 1);
-        }}
       >
         {hasContent(nextIcon) ? nextIcon : nextLabel}
-      </button>
+      </Item>
     </nav>
   );
 }

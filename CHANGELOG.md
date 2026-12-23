@@ -44,6 +44,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   la vez, pasa `role="group"` para no llenar la página de regiones.
 - **`AccordionItem disabled`**: la sección no se puede abrir ni cerrar, y las flechas la saltan.
 - Los tipos `TabsAppearance` y `TabsOrientation`.
+- **`Pagination getPageHref`: las páginas son enlaces**, que se abren en otra pestaña, se copian y
+  los sigue un buscador. Con `onPageChange`, un clic normal solo lo llama: ahí va el `navigate` de
+  tu router.
 
 ### Cambiado
 
