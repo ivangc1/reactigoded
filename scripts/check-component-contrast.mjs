@@ -1,45 +1,22 @@
 #!/usr/bin/env node
 /**
- * Guardrail CI: valida invariantes del DS sin levantar navegador.
+ * check-component-contrast.mjs — los colores, mirados en las hojas, sin navegador.
  *
- *   (1) ERROR: WCAG ≥ 4.5 en cada par bg/color resuelto en ambos temas
- *       para cada regla de igoded-components.css y de igoded-utilities.css
- *       que declare ambos.
- *   (2) ERROR: Geometría OKLCH dual: ΔH ≤ 10° entre {cardinal}-lux y
- *       {cardinal}-nox; L_lux ≈ 0.32 ± 0.04; L_nox ≈ 0.84 ± 0.04;
- *       L_lux + L_nox ≈ 1.16 ± 0.08.
- *   (3) ERROR/WARN: Separación perceptual ΔE OKLab entre cardinales de
- *       UI activa (excluye cinis, que es texto del cuerpo). ERROR si el
- *       par cae bajo `error_threshold` (0.07)
- *       salvo allowlist explícita; WARN si está bajo `warn_threshold`
- *       (0.10) o si un par allowlisted ha derivado más de
- *       (1 - drift_tolerance) por debajo de su valor de decisión.
- *       Allowlist en `scripts/perceptual-allowlist.json`. Modo
- *       `--print-perceptual-table` los imprime todos y sale.
- *   (4) ERROR: Anillos de foco: dos tonos opacos con ≥ 9:1 entre sí, que es
- *       lo que da ≥ 3:1 sobre cualquier fondo (WCAG 1.4.11), en ambos temas.
+ *   1. Cada regla de `components.css` y de `utilities.css` que pone a la vez texto y fondo llega a 4,5:1 en los
+ *      dos temas.
+ *   2. Los dos tonos de cada color son el mismo color: el matiz cambia 10° como mucho, la claridad es 0,32 en
+ *      `-lux` y 0,84 en `-nox` (±0,04), y entre las dos suman 1,16 (±0,08).
+ *   3. Los colores se distinguen entre sí: ΔE (OKLab) de 0,07 o más, y por debajo de 0,10 avisa. Las excepciones
+ *      están en `perceptual-allowlist.json`, con la medida que se aceptó: si una baja de ahí más de un 5 %, falla.
+ *      `--print-perceptual-table` los enseña todos y sale.
+ *   4. Los dos tonos del anillo de foco tienen 9:1 entre sí, que es lo que da 3:1 sobre cualquier fondo.
  *
- * Diseñado para correr en CI (rápido, sin browser). Complementa el
- * runner storybook+axe que valida contraste en el DOM real.
+ * El texto de un elemento sobre el fondo de otro no se ve desde aquí: lo miden axe en cada historia y
+ * `src/styles/contrast.trusted.test.tsx`.
  *
- * ─── Contrato de invocación ─────────────────────────────────────
- * • **Invoker**: `npm run test:contrast` (script en package.json) +
- *   encadenado en `verify:unit` pipeline. CI workflow
- *   `.github/workflows/verify.yml` lo invoca como gate previo a
- *   `Build` y `Size budgets`.
- * • **Entorno requerido**: PostCSS y culori (devDeps). Lectura de
- *   `src/styles/igoded-tokens.css`, `src/styles/igoded-components.css`,
- *   `src/styles/igoded-utilities.css` y `scripts/perceptual-allowlist.json`
- *   (todos commited al repo).
- * • **Fallback / errores**: ERROR (exit 1) si cualquier invariante
- *   (1)/(2)/(3)/(4) falla o si la allowlist es inválida JSON. WARN
- *   (exit 0) para hallazgos en `warn_threshold`. Modo
- *   `--print-perceptual-table` los imprime todos y sale 0.
+ *   npm run test:contrast
  *
- * Limitación documentada: solo audita pares bg/color DENTRO del
- * mismo bloque CSS. NO captura cascada cruzada (regla global de bg
- * en padre + color en regla más específica del descendiente). Para
- * eso está el gate storybook+axe en DOM real.
+ * En `verify:unit` y en `verify.yml`. Sale con 1 si algo no se cumple.
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -63,9 +40,7 @@ const CARDINALS = [
   "kobalium",
 ];
 
-// Cardinales que se usan como bg de componente. Cinis se excluye porque
-// es texto del cuerpo: la confusión perceptual real ocurre entre
-// cardinales que aparecen como fondos contiguos, no contra texto.
+// Los que hacen de fondo, que se ven uno al lado de otro. `cinis` es el color del texto.
 const UI_CARDINALS = CARDINALS.filter((c) => c !== "cinis");
 
 /** Las hojas con clases, una detrás de otra. */
@@ -81,18 +56,13 @@ function pairKey(a, b) {
   return [a, b].sort().join("-");
 }
 
-// ─── Lectura de tokens ──────────────────────────────────────────────
+// ─── Las variables ───
 //
-// Resolvemos --ig-* leyendo el CSS y procesando dos pasadas: primero
-// los hex literales (fundus-{lux,nox}, cardinales-{lux,nox}, neutral-*,
-// los bg-* que sean hex) y después las cadenas var(--...) hasta llegar
-// a un literal o a un color-mix.
-//
-// Para cada tema light/dark resolvemos un mapa independiente respetando
-// la prioridad: [data-theme=THEME] > :root.
+// Cada tema, con las suyas por delante de las de `:root`. Se sigue cada `var()` hasta un hexadecimal o un
+// `color-mix()`, que se calcula.
 
+/** `layer`: `"root"`, `"light"` o `"dark"`. */
 function readTokenLayer(css, layer) {
-  // layer: "light" | "dark" | "root"
   const map = new Map();
   const root = postcss.parse(css);
   root.walkRules((rule) => {
@@ -104,7 +74,7 @@ function readTokenLayer(css, layer) {
     if (!match) return;
     rule.walkDecls((decl) => {
       if (!decl.prop.startsWith("--ig-")) return;
-      const name = decl.prop.slice(2); // "ig-..."
+      const name = decl.prop.slice(2);
       map.set(name, decl.value.trim());
     });
   });
@@ -112,15 +82,13 @@ function readTokenLayer(css, layer) {
 }
 
 function buildResolver(rootMap, themeMap) {
-  // value es la cadena cruda del CSS; resolvemos var() hasta hex.
   const merged = new Map([...rootMap, ...themeMap]);
 
   function resolve(value, depth = 0) {
     if (depth > 10) return null;
     const trimmed = value.trim();
-    // Hex literal directo
     if (/^#[0-9a-fA-F]{3,8}$/.test(trimmed)) return trimmed;
-    // color-mix: parse mínimo `color-mix(in <space>, <c1> <p1?>, <c2> <p2?>)`
+    // `color-mix(in <espacio>, <color> <%>, <color> <%>)`
     const mixMatch = trimmed.match(/^color-mix\(\s*in\s+([a-z]+)\s*,\s*(.+?)\s*\)$/i);
     if (mixMatch) {
       const space = mixMatch[1];
@@ -133,7 +101,6 @@ function buildResolver(rootMap, themeMap) {
       if (!ca || !cb) return null;
       return mixColors(space, ca, a.percent, cb, b.percent);
     }
-    // var(--ig-*)
     const varMatch = trimmed.match(/^var\(\s*--([\w-]+)\s*(?:,\s*(.+))?\)$/);
     if (varMatch) {
       const ref = varMatch[1];
@@ -141,18 +108,16 @@ function buildResolver(rootMap, themeMap) {
       if (varMatch[2]) return resolve(varMatch[2], depth + 1);
       return null;
     }
-    // keywords
     if (trimmed === "white") return "#ffffff";
     if (trimmed === "black") return "#000000";
-    if (trimmed === "transparent") return null;
     return null;
   }
 
   return { resolve, merged };
 }
 
+/** Corta por las comas de fuera, y no por las de un `var()` o un `color-mix()` de dentro. */
 function splitMixArgs(str, separator = ",") {
-  // Split por coma respetando paréntesis anidados (var(...), color-mix(...)).
   const out = [];
   let depth = 0;
   let buf = "";
@@ -170,8 +135,8 @@ function splitMixArgs(str, separator = ",") {
   return out;
 }
 
+/** `<color>` o `<color> 40%`. */
 function parseMixComponent(s) {
-  // "<color>" | "<color> <p>%"
   const m = s.match(/^(.+?)(?:\s+(\d+(?:\.\d+)?)%)?$/);
   if (!m) return null;
   return { color: m[1].trim(), percent: m[2] ? Number(m[2]) / 100 : null };
@@ -181,7 +146,7 @@ function mixColors(space, hexA, pA, hexB, pB) {
   const a = parse(hexA);
   const b = parse(hexB);
   if (!a || !b) return null;
-  // Por defecto color-mix usa 50/50 si solo uno tiene %; si ninguno, 50/50.
+  // Sin porcentajes, mitad y mitad; con uno solo, el otro es lo que falta.
   let weightA = pA;
   let weightB = pB;
   if (weightA == null && weightB == null) {
@@ -192,15 +157,11 @@ function mixColors(space, hexA, pA, hexB, pB) {
   } else if (weightB == null) {
     weightB = 1 - weightA;
   }
-  // Mezcla en oklch o srgb (las dos que usamos en tokens).
   if (space === "oklch") {
     const la = oklch(a);
     const lb = oklch(b);
     if (!la || !lb) return null;
-    // Hue es circular [0, 360). Una mezcla lineal entre 350° y 10°
-    // pasa por 180° (camino largo) en vez de por 0° (camino corto).
-    // Tomamos el path angular más corto: si |dh| > 180, ajustamos
-    // sumando/restando 360 antes de promediar.
+    // El matiz es un círculo: de 350° a 10° se va por 0°, no por 180°.
     const ha = la.h ?? 0;
     const hb = lb.h ?? 0;
     let dh = hb - ha;
@@ -215,7 +176,6 @@ function mixColors(space, hexA, pA, hexB, pB) {
     };
     return formatHex(out);
   }
-  // srgb fallback
   const out = {
     mode: "rgb",
     r: a.r * weightA + b.r * weightB,
@@ -246,7 +206,6 @@ function buildThemeMap(themeKey) {
 // `src/styles/contrast.trusted.test.tsx`, ya en el navegador.
 
 function extractRoleFromColorVar(value) {
-  // Captura el primer var(--ig-XXXX) presente en `value`.
   const m = value.match(/var\(\s*--(ig-[\w-]+)\s*\)/);
   return m ? m[1] : null;
 }
@@ -255,8 +214,8 @@ function findContrastViolations(themeMap, themeName) {
   const root = postcss.parse(classesCss);
   const errors = [];
   root.walkRules((rule) => {
-    // Reglas :disabled / [disabled] / [aria-disabled] están exentas WCAG 1.4.3. Sus
-    // 3:1 los mide `src/styles/contrast.trusted.test.tsx`, ya con la opacidad.
+    // Lo deshabilitado no tiene mínimo (WCAG 1.4.3). El suyo, 3:1, lo mide
+    // `src/styles/contrast.trusted.test.tsx`, ya con la opacidad.
     if (/:disabled\b|\[disabled\]|\[aria-disabled="true"\]/.test(rule.selector)) {
       return;
     }
@@ -277,10 +236,8 @@ function findContrastViolations(themeMap, themeName) {
       }
     });
     if (!bgRef || !colorRef) return;
-    // Patrón "tinted/outline": bg semi-transparente (color-mix con transparent)
-    // usando el mismo cardinal que el color del texto. El contraste real
-    // depende del bg padre (bg-base/surface) — el runner storybook+axe lo
-    // valida en DOM real. Aquí no podemos resolverlo sin contexto.
+    // Un fondo que deja ver el de detrás, del color del texto: el contraste depende de lo que haya debajo,
+    // y lo mide axe.
     const bgIsTransparentMix =
       /color-mix\([^)]*\btransparent\b/.test(bgValue ?? "") ||
       /\b(?:transparent|alpha-\d+)\b/.test(bgValue ?? "");
@@ -298,10 +255,10 @@ function findContrastViolations(themeMap, themeName) {
   return errors;
 }
 
-// ─── Check 2: geometría OKLCH dual ─────────────────────────────────
+// ─── 2. Los dos tonos de cada color ───
 
+/** Los grados entre dos matices, por el camino corto. */
 function hueDelta(a, b) {
-  // Δ angular más corto en grados.
   const ha = a.h ?? 0;
   const hb = b.h ?? 0;
   let d = Math.abs(ha - hb) % 360;
@@ -315,34 +272,34 @@ function checkPaletteGeometry(lightMap, darkMap) {
     const luxHex = lightMap.get(`ig-${c}-lux`) ?? darkMap.get(`ig-${c}-lux`);
     const noxHex = lightMap.get(`ig-${c}-nox`) ?? darkMap.get(`ig-${c}-nox`);
     if (!luxHex || !noxHex) {
-      errors.push(`Cardinal ${c}: tokens lux/nox no resueltos`);
+      errors.push(`${c}: no se encuentran sus dos tonos`);
       continue;
     }
     const lux = oklch(parse(luxHex));
     const nox = oklch(parse(noxHex));
     if (!lux || !nox) {
-      errors.push(`Cardinal ${c}: parse OKLCH falló`);
+      errors.push(`${c}: uno de sus dos tonos no es un color`);
       continue;
     }
     const dH = hueDelta(lux, nox);
     if (dH > 10) {
-      errors.push(`Cardinal ${c}: ΔH=${dH.toFixed(1)}° > 10° (par no es inversión real)`);
+      errors.push(`${c}: el matiz cambia ${dH.toFixed(1)}° de un tono al otro (máximo, 10°)`);
     }
     if (Math.abs(lux.l - 0.32) > 0.04) {
-      errors.push(`Cardinal ${c}: L_lux=${lux.l.toFixed(3)} fuera de 0.32±0.04`);
+      errors.push(`${c}: la claridad de -lux es ${lux.l.toFixed(3)}, fuera de 0.32±0.04`);
     }
     if (Math.abs(nox.l - 0.84) > 0.04) {
-      errors.push(`Cardinal ${c}: L_nox=${nox.l.toFixed(3)} fuera de 0.84±0.04`);
+      errors.push(`${c}: la claridad de -nox es ${nox.l.toFixed(3)}, fuera de 0.84±0.04`);
     }
     const sum = lux.l + nox.l;
     if (Math.abs(sum - 1.16) > 0.08) {
-      errors.push(`Cardinal ${c}: L_lux+L_nox=${sum.toFixed(3)} fuera de 1.16±0.08`);
+      errors.push(`${c}: las dos claridades suman ${sum.toFixed(3)}, fuera de 1.16±0.08`);
     }
   }
   return errors;
 }
 
-// ─── Check 3: separación perceptual ΔE OKLab + allowlist + drift ──
+// ─── 3. Que un color no se confunda con otro ───
 
 function computeDeltaE(hexA, hexB) {
   const oa = oklab(parse(hexA));
@@ -386,37 +343,19 @@ function checkPerceptualSeparation(lightMap, darkMap) {
           continue;
         }
 
-        if (dE < allowlistData.error_threshold) {
-          if (!allowed) {
-            errors.push(
-              `${theme} ${key}: ΔE=${dE.toFixed(4)} < ${allowlistData.error_threshold} (no allowlisted)`,
-            );
-          } else if (
-            dE < allowed.deltaE_at_decision * allowlistData.drift_tolerance
-          ) {
-            const driftPct = (1 - allowlistData.drift_tolerance) * 100;
-            errors.push(
-              `${theme} ${key}: ΔE=${dE.toFixed(4)} (drift > ${driftPct.toFixed(0)}% desde ${allowed.deltaE_at_decision} en ${allowed.decision_date})`,
-            );
-          } else {
-            warnings.push(
-              `${theme} ${key}: ΔE=${dE.toFixed(4)} (allowlisted, ref=${allowed.deltaE_at_decision})`,
-            );
-          }
-        } else if (dE < allowlistData.warn_threshold) {
-          if (
-            allowed &&
-            dE < allowed.deltaE_at_decision * allowlistData.drift_tolerance
-          ) {
-            const driftPct = (1 - allowlistData.drift_tolerance) * 100;
-            errors.push(
-              `${theme} ${key}: ΔE=${dE.toFixed(4)} (drift > ${driftPct.toFixed(0)}% desde ${allowed.deltaE_at_decision} en ${allowed.decision_date})`,
-            );
-          } else {
-            warnings.push(
-              `${theme} ${key}: ΔE=${dE.toFixed(4)} (bajo warn=${allowlistData.warn_threshold})`,
-            );
-          }
+        if (dE >= allowlistData.warn_threshold) continue;
+        const measured = `${theme} ${key}: ΔE ${dE.toFixed(4)}`;
+        if (allowed && dE < allowed.deltaE_at_decision * allowlistData.drift_tolerance) {
+          const percent = ((1 - allowlistData.drift_tolerance) * 100).toFixed(0);
+          errors.push(
+            `${measured}, más de un ${percent} % por debajo de lo que se aceptó (${allowed.deltaE_at_decision}, el ${allowed.decision_date})`,
+          );
+        } else if (dE < allowlistData.error_threshold && !allowed) {
+          errors.push(
+            `${measured}, por debajo de ${allowlistData.error_threshold}, y no está en perceptual-allowlist.json`,
+          );
+        } else {
+          warnings.push(allowed ? `${measured} (aceptado: ${allowed.deltaE_at_decision})` : measured);
         }
       }
     }
@@ -424,10 +363,10 @@ function checkPerceptualSeparation(lightMap, darkMap) {
   return { errors, warnings, tableRows };
 }
 
-// ─── Check 4: anillos de foco (WCAG 1.4.11) ────────────────────────
+// ─── 4. El anillo de foco (WCAG 1.4.11) ───
 //
 // Un anillo puede caer sobre cualquier color: la página, una tarjeta, un chip
-// o una sección rellena de un cardinal. Con dos tonos opacos y ≥ 9:1 entre
+// o una sección rellena de un color. Con dos tonos opacos y ≥ 9:1 entre
 // ellos, sobre CUALQUIER fondo uno de los dos llega a 3:1 (√9; técnica C40 de
 // WCAG). Se exige a los dos tokens y a los anillos que las reglas `:focus` de
 // los componentes declaran por su cuenta, y se informa de cuánto da en la peor
@@ -467,12 +406,12 @@ function checkFocusRings(themeName, themeMap) {
       return color && (color.alpha ?? 1) === 1 ? color : null;
     });
     if (tones.length === 0 || tones.includes(null)) {
-      errors.push(`${name} [${themeName}]: anillo de foco con un tono no opaco (${value})`);
+      errors.push(`${name} [${themeName}]: un tono del anillo de foco no es opaco (${value})`);
       continue;
     }
     const between = Math.max(...tones.map((tone) => wcagContrast(tones[0], tone)));
     if (between < 9) {
-      errors.push(`${name} [${themeName}]: ${between.toFixed(2)}:1 entre los tonos del anillo de foco (< 9)`);
+      errors.push(`${name} [${themeName}]: ${between.toFixed(2)}:1 entre los dos tonos del anillo de foco (mínimo, 9:1)`);
     }
     for (const surface of RING_SURFACES) {
       const under = parse(themeMap.get(surface));
@@ -483,18 +422,16 @@ function checkFocusRings(themeName, themeMap) {
   return { errors, worst };
 }
 
-// ─── Main ──────────────────────────────────────────────────────────
-
 const lightMap = buildThemeMap("light");
 const darkMap = buildThemeMap("dark");
 
 if (printTable) {
   const { tableRows } = checkPerceptualSeparation(lightMap, darkMap);
   console.log(
-    `# Separación perceptual ΔE OKLab — ${tableRows.length} pares (${UI_CARDINALS.length} cardinales UI × 2 temas)\n`,
+    `# Cuánto se distinguen los colores (ΔE OKLab): ${UI_CARDINALS.length} colores, ${tableRows.length} pares en los dos temas\n`,
   );
   for (const theme of ["light", "dark"]) {
-    console.log(`## ${theme.toUpperCase()}`);
+    console.log(`## ${theme}`);
     console.log("| Par | ΔE | Estado |");
     console.log("|-----|-------|--------|");
     const rows = tableRows.filter((r) => r.theme === theme).sort(
@@ -502,10 +439,10 @@ if (printTable) {
     );
     for (const r of rows) {
       const tag = r.allowed
-        ? `allowlisted (ref=${r.ref})`
+        ? `aceptado (${r.ref})`
         : r.dE < allowlistData.warn_threshold
-          ? `bajo warn=${allowlistData.warn_threshold}`
-          : "ok";
+          ? "se parecen"
+          : "bien";
       console.log(`| ${r.pair} | ${r.dE.toFixed(4)} | ${tag} |`);
     }
     console.log("");
@@ -527,21 +464,21 @@ const errors = [
 ];
 
 if (perceptual.warnings.length) {
-  console.warn("⚠ Separación perceptual baja entre cardinales UI:\n");
+  console.warn("⚠ Colores que se parecen:\n");
   for (const w of perceptual.warnings) console.warn("  - " + w);
   console.warn(
-    `\n  Pares allowlisted o bajo warn (${allowlistData.warn_threshold}). No bloquean CI; revisar al planificar nuevos cardinales.\n`,
+    `\n  Su ΔE no llega a ${allowlistData.warn_threshold}. No es un fallo: que ninguna pantalla los distinga solo por el color.\n`,
   );
 }
 
 if (errors.length) {
-  console.error("✗ Contrast/palette guardrails failed:\n");
+  console.error("✗ Hay colores que no cumplen:\n");
   for (const e of errors) console.error("  - " + e);
   process.exit(1);
 }
 console.log(
-  `✓ WCAG ≥ 4.5 en ambos temas, geometría OKLCH OK (${CARDINALS.length} cardinales) y ΔE OKLab evaluado en ${UI_CARDINALS.length} cardinales UI con allowlist (${allowlistData.allowlist.length} excepciones documentadas).`,
+  `✓ Texto y fondo a 4,5:1 o más en los dos temas, los ${CARDINALS.length} colores con sus dos tonos a juego y los ${UI_CARDINALS.length} de fondo, distintos entre sí (${allowlistData.allowlist.length} parecidos aceptados).`,
 );
 for (const [theme, { worst }] of [["light", lightRings], ["dark", darkRings]]) {
-  console.log(`✓ Anillo de foco en ${theme}: ${worst.ratio.toFixed(2)}:1 en la peor superficie (--${worst.surface}).`);
+  console.log(`✓ Anillo de foco en ${theme}: ${worst.ratio.toFixed(2)}:1 en el peor fondo (--${worst.surface}).`);
 }

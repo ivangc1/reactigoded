@@ -20,6 +20,7 @@ export interface DialogProps {
    * el diálogo sigue abierto, también con Escape: así se pregunta antes de cerrar.
    */
   onOpenChange?: ((open: boolean) => void) | undefined;
+  /** El `DialogTrigger`, si lo hay, y el `DialogContent`. */
   children: ReactNode;
 }
 

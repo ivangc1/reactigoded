@@ -78,6 +78,7 @@ export function Skeleton({
 
 export interface SkeletonContainerProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "role"> {
+  /** Los `Skeleton`, colocados como lo que va a salir en su sitio. */
   children: ReactNode;
   ref?: Ref<HTMLDivElement> | undefined;
 }

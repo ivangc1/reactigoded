@@ -40,6 +40,7 @@ interface CommonProps {
    * siga abierto, `e.preventDefault()`, que en un enlace anula también la navegación.
    */
   onClick?: ((e: MouseEvent<HTMLElement>) => void) | undefined;
+  /** Se llama antes de que el item haga lo suyo con la tecla. */
   onKeyDown?: ((e: KeyboardEvent<HTMLElement>) => void) | undefined;
 }
 
