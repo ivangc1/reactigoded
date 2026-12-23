@@ -34,19 +34,19 @@ describe("Card", () => {
       expect(screen.getByTestId("c")).toHaveClass(`ig-card-${v}`);
     });
 
-    it(`appearance=filled → ig-card-filled-${v}`, () => {
+    it(`appearance=soft → ig-card-soft-${v}`, () => {
       render(
-        <Card variant={v} appearance="filled" data-testid="c">
+        <Card variant={v} appearance="soft" data-testid="c">
           x
         </Card>,
       );
-      expect(screen.getByTestId("c")).toHaveClass(`ig-card-filled-${v}`);
+      expect(screen.getByTestId("c")).toHaveClass(`ig-card-soft-${v}`);
     });
   });
 
   it("appearance se ignora si no hay variant (card plana queda con solo ig-card)", () => {
     render(
-      <Card appearance="filled" data-testid="c">
+      <Card appearance="soft" data-testid="c">
         x
       </Card>,
     );
@@ -185,14 +185,14 @@ describe("Card — AllStates regression", () => {
     "info",
   ] as const;
 
-  it("AllStates renderiza variants outline + filled", async () => {
+  it("AllStates renderiza variants outline + soft", async () => {
     const { composeStory } = await import("@storybook/react");
     const stories = await import("./Card.stories");
     const Story = composeStory(stories.AllStates, stories.default);
     const { container } = render(<Story />);
     for (const v of VARIANTS) {
       expect(container.querySelector(`.ig-card-${v}`)).not.toBeNull();
-      expect(container.querySelector(`.ig-card-filled-${v}`)).not.toBeNull();
+      expect(container.querySelector(`.ig-card-soft-${v}`)).not.toBeNull();
     }
     expect(container.querySelector(".ig-card-glass")).not.toBeNull();
     expect(container.querySelector(".ig-card-interactive")).not.toBeNull();

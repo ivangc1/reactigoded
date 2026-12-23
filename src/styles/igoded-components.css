@@ -1302,59 +1302,59 @@ button:is(button):where(.ig-card) {
   border-inline-start: 4px solid var(--ig-info);
 }
 
-/* Variantes de color con fondo tintado */
-.ig-card-filled-brand {
+/* Variantes de color con fondo suave */
+.ig-card-soft-brand {
   background-color: color-mix(in srgb, var(--ig-brand) 10%, var(--ig-card-bg));
   border: 1px solid var(--ig-brand);
 }
-.ig-card-filled-secondary {
+.ig-card-soft-secondary {
   background-color: color-mix(in srgb, var(--ig-secondary) 10%, var(--ig-card-bg));
   border: 1px solid var(--ig-secondary);
 }
-.ig-card-filled-success {
+.ig-card-soft-success {
   background-color: color-mix(in srgb, var(--ig-success) 10%, var(--ig-card-bg));
   border: 1px solid var(--ig-success);
 }
-.ig-card-filled-warning {
+.ig-card-soft-warning {
   background-color: color-mix(in srgb, var(--ig-warning) 10%, var(--ig-card-bg));
   border: 1px solid var(--ig-warning);
 }
-.ig-card-filled-danger {
+.ig-card-soft-danger {
   background-color: color-mix(in srgb, var(--ig-danger) 10%, var(--ig-card-bg));
   border: 1px solid var(--ig-danger);
 }
-.ig-card-filled-info {
+.ig-card-soft-info {
   background-color: color-mix(in srgb, var(--ig-info) 10%, var(--ig-card-bg));
   border: 1px solid var(--ig-info);
 }
 
 /* Con cristal, el tinte sigue dejando ver lo de detrás. */
-.ig-card-filled-brand:where(.ig-card-glass) {
+.ig-card-soft-brand:where(.ig-card-glass) {
   background-color: color-mix(in srgb, var(--ig-brand) 10%, var(--ig-glass-bg));
 }
-.ig-card-filled-secondary:where(.ig-card-glass) {
+.ig-card-soft-secondary:where(.ig-card-glass) {
   background-color: color-mix(in srgb, var(--ig-secondary) 10%, var(--ig-glass-bg));
 }
-.ig-card-filled-success:where(.ig-card-glass) {
+.ig-card-soft-success:where(.ig-card-glass) {
   background-color: color-mix(in srgb, var(--ig-success) 10%, var(--ig-glass-bg));
 }
-.ig-card-filled-warning:where(.ig-card-glass) {
+.ig-card-soft-warning:where(.ig-card-glass) {
   background-color: color-mix(in srgb, var(--ig-warning) 10%, var(--ig-glass-bg));
 }
-.ig-card-filled-danger:where(.ig-card-glass) {
+.ig-card-soft-danger:where(.ig-card-glass) {
   background-color: color-mix(in srgb, var(--ig-danger) 10%, var(--ig-glass-bg));
 }
-.ig-card-filled-info:where(.ig-card-glass) {
+.ig-card-soft-info:where(.ig-card-glass) {
   background-color: color-mix(in srgb, var(--ig-info) 10%, var(--ig-glass-bg));
 }
 
 /* Sobre un fondo tintado, las líneas de dentro suben un escalón. */
-.ig-card-filled-brand,
-.ig-card-filled-secondary,
-.ig-card-filled-success,
-.ig-card-filled-warning,
-.ig-card-filled-danger,
-.ig-card-filled-info {
+.ig-card-soft-brand,
+.ig-card-soft-secondary,
+.ig-card-soft-success,
+.ig-card-soft-warning,
+.ig-card-soft-danger,
+.ig-card-soft-info {
   --ig-border-subtle: var(--ig-border-strong);
 }
 

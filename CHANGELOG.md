@@ -64,6 +64,7 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Button` e `IconButton` admiten `asChild`**: el aspecto se lo lleva el elemento que pongas
   dentro, por ejemplo un enlace: `<Button asChild><a href="/alta">Crear cuenta</a></Button>`. Con
   `disabled` o `loading`, el enlace se anuncia deshabilitado y no se puede seguir.
+- **El tipo `CardAppearance`**, el de la prop `appearance` de `Card`.
 
 ### Cambiado
 
@@ -300,6 +301,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   habiendo sitio para otros botones: hay un ejemplo en sus stories. Si dentro de una card tienes
   algo con `position: absolute` que se colocaba respecto a un elemento de fuera, ahora se coloca
   respecto a la card.
+- **`Card appearance="filled"` se llama `appearance="soft"`**, y sus clases
+  `ig-card-filled-{color}`, `ig-card-soft-{color}`: es un fondo suave con borde, no un relleno del
+  color.
 
 ### Corregido
 

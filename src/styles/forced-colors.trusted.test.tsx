@@ -153,7 +153,7 @@ it("los separadores se ven, también en una tarjeta de cristal o de color", asyn
     <>
       <Divider />
       <Card glass><Divider /></Card>
-      <Card variant="brand" appearance="filled"><CardDivider /></Card>
+      <Card variant="brand" appearance="soft"><CardDivider /></Card>
     </>,
   );
   // Los dos primeros son un borde; el de la tarjeta, un fondo.

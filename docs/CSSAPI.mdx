@@ -11,8 +11,8 @@ Hugo, templates server-side, otros frameworks).
 ## Convenciones
 
 - Cada clase dice de qué componente es, luego la parte y luego cómo está:
-  `ig-{componente}-{parte}-{modificador}`. `ig-card-filled-brand` es una `Card` rellena del color
-  de marca, e `ig-tabs-trigger-active` la pestaña elegida. El botón es `ig-btn`.
+  `ig-{componente}-{parte}-{modificador}`. `ig-card-soft-brand` es una `Card` con un fondo suave del
+  color de marca, e `ig-tabs-trigger-active` la pestaña elegida. El botón es `ig-btn`.
 - El modificador se suma a la clase que modifica, no la sustituye:
   `<button class="ig-btn ig-btn-brand ig-btn-sm">…</button>`.
 - Colores: `brand`, `secondary`, `success`, `warning`, `danger`, `info`. Sin ninguno, neutro.
@@ -191,7 +191,7 @@ Pesan más, para que no los quites sin querer:
 | Categoría | Clases |
 |---|---|
 | Wrapper | `.ig-card` |
-| Variants | `.ig-card-{variant}` (outline) · `.ig-card-filled-{variant}` |
+| Variants | `.ig-card-{variant}` (una franja al principio) · `.ig-card-soft-{variant}` (un fondo suave, con borde) |
 | Modifiers | `.ig-card-elevated` · `.ig-card-glass` · `.ig-card-interactive` (se suman al color) |
 | Slots | `.ig-card-header` · `.ig-card-body` · `.ig-card-footer` · `.ig-card-image` (`.ig-card-image-top` para top-anchor) · `.ig-card-divider` |
 

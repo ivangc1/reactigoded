@@ -57,7 +57,7 @@ const meta = {
     },
     appearance: {
       control: "select",
-      options: ["outline", "filled"],
+      options: ["outline", "soft"],
       table: { defaultValue: { summary: "outline" } },
     },
     elevated: { control: "boolean" },
@@ -100,8 +100,8 @@ export const Variantes: Story = {
       <Card variant="brand">
         <CardBody>brand (outline)</CardBody>
       </Card>
-      <Card variant="success" appearance="filled">
-        <CardBody>success filled</CardBody>
+      <Card variant="success" appearance="soft">
+        <CardBody>success soft</CardBody>
       </Card>
       <Card variant="danger" elevated>
         <CardBody>danger, elevated</CardBody>
@@ -203,7 +203,7 @@ export const FocusVisibleInteractive: Story = {
   },
   render: () => (
     <div style={{ display: "grid", gap: "1rem", maxWidth: 320 }}>
-      <Card asChild interactive variant="brand" appearance="filled">
+      <Card asChild interactive variant="brand" appearance="soft">
         <button type="button" data-testid="card-focus-target">
           <CardBody>Foco con Tab para ver el ring</CardBody>
         </button>
@@ -247,8 +247,8 @@ export const AllStates: Story = {
           <Card variant={v}>
             <CardBody>{v} default</CardBody>
           </Card>
-          <Card variant={v} appearance="filled">
-            <CardBody>{v} filled</CardBody>
+          <Card variant={v} appearance="soft">
+            <CardBody>{v} soft</CardBody>
           </Card>
           <Card variant={v} elevated>
             <CardBody>{v} elevated</CardBody>
@@ -256,8 +256,8 @@ export const AllStates: Story = {
           <Card variant={v} glass>
             <CardBody>{v} glass</CardBody>
           </Card>
-          <Card variant={v} appearance="filled" glass>
-            <CardBody>{v} filled, glass</CardBody>
+          <Card variant={v} appearance="soft" glass>
+            <CardBody>{v} soft, glass</CardBody>
           </Card>
         </div>
       ))}

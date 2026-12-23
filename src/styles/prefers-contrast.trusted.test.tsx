@@ -64,7 +64,7 @@ it.each(["dark", "light"])("tema %s: los bordes son de 2 px y se distinguen de l
             Contorno
           </Button>
           <Card variant={variant} data-propio="" data-izquierdo="" />
-          <Card variant={variant} appearance="filled" data-propio="" />
+          <Card variant={variant} appearance="soft" data-propio="" />
           <Alert variant={variant} data-propio="" data-izquierdo="" />
           <Toast variant={variant} data-propio="" data-izquierdo="" />
         </div>

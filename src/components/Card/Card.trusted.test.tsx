@@ -33,7 +33,7 @@ it("un enlace puede ocupar toda la card, sin tapar sus botones ni lo de fuera", 
   expect(pulsado(screen.getByText("Fuera"), 4)).toBe(screen.getByText("Fuera"));
 });
 
-it.each(["outline", "filled"] as const)("%s: `elevated` y `glass` se suman al color", (appearance) => {
+it.each(["outline", "soft"] as const)("%s: `elevated` y `glass` se suman al color", (appearance) => {
   for (const variant of ["brand", "secondary", "success", "warning", "danger", "info"] as const) {
     const { container, unmount } = render(
       <>
