@@ -51,16 +51,14 @@ describe("Timeline", () => {
     );
   });
 
-  it("children sustituyen al contenido por defecto", () => {
+  it("los `children` van debajo, y lo que no se pasa no sale", () => {
     render(
-      <Timeline>
-        <TimelineItem date="ignorado" title="ignorado">
-          <span data-testid="custom">Custom</span>
-        </TimelineItem>
-      </Timeline>,
+      <TimelineItem date="3 dic" title="Enviado" description={false}>
+        <button type="button">Seguir el envío</button>
+      </TimelineItem>,
     );
-    expect(screen.getByTestId("custom")).toBeInTheDocument();
-    expect(screen.queryByText("ignorado")).not.toBeInTheDocument();
+    const partes = [...screen.getByText("Enviado").parentElement!.children];
+    expect(partes.map((parte) => parte.textContent)).toEqual(["3 dic", "Enviado", "Seguir el envío"]);
   });
 
   it("dotContent se renderiza dentro del dot", () => {

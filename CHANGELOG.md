@@ -191,6 +191,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   `.ig-skeleton-avatar`.
 - **`Table compact` pasa a ser `size="sm"`,** como en el resto, y la clase `.ig-table-compact`,
   `.ig-table-sm`.
+- **Los `children` de `TimelineItem` van debajo de `date`, `title` y `description`,** y ya no los
+  sustituyen: `<TimelineItem date="3 dic" title="Enviado"><Button>Seguir el
+  envío</Button></TimelineItem>`.
 
 ### Corregido
 

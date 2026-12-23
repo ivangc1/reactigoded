@@ -4176,6 +4176,10 @@ CUÁNDO USAR:
   color: var(--ig-text-body);
 }
 
+.ig-timeline-description:where(:not(:last-child)) {
+  margin-bottom: var(--ig-space-2);
+}
+
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
