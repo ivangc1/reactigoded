@@ -29,7 +29,7 @@ export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
   scrollable?: boolean | undefined;
   /**
    * Cómo llama un lector de pantalla a esa caja. Por defecto, como a la tabla, si
-   * tiene `aria-label` o `aria-labelledby`, o «Tabla con scroll horizontal».
+   * tiene `aria-label` o `aria-labelledby`, o «Tabla con desplazamiento horizontal».
    */
   scrollAreaLabel?: string | undefined;
   ref?: Ref<HTMLTableElement> | undefined;
@@ -76,7 +76,7 @@ export function Table({
     return (
       <div
         role="region"
-        aria-label={scrollAreaLabel ?? rest["aria-label"] ?? "Tabla con scroll horizontal"}
+        aria-label={scrollAreaLabel ?? rest["aria-label"] ?? "Tabla con desplazamiento horizontal"}
         aria-labelledby={scrollAreaLabel ? undefined : rest["aria-labelledby"]}
         // Para desplazarla también con el teclado.
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex

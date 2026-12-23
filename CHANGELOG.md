@@ -407,6 +407,10 @@ versionado [SemVer](https://semver.org/lang/es/).
   `CONTRIBUTING.md`.
 - **Las páginas de colores, contraste, espaciado y variantes de igoded.es, escritas de nuevo.**
   Dicen qué variables son estables, y sus recetas y sus cifras las comprueba un test.
+- **La caja de una `Table` con `scrollable` se llama «Tabla con desplazamiento horizontal»** si la
+  tabla no tiene nombre. Decía «scroll», que una voz en español lee mal.
+- **La página «CSS API pública» de igoded.es, en español claro**, con las variantes de cada clase
+  por su nombre.
 
 ### Corregido
 

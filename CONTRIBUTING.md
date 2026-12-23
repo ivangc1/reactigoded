@@ -52,6 +52,8 @@ historias que enseñan muchos ejemplos juntos.
   un comentario si no. Lo comprueba `npm run test:server-safe-markers`.
 - Los avisos de desarrollo van con `if (!import.meta.env.DEV) return;`, una vez por instancia y con el prefijo
   `[reactigoded]`.
+- Un texto que pone el componente va en español, se puede cambiar (con una prop o con `aria-label`) y tiene su fila en
+  «Textos por defecto» de `docs/CSSAPI.mdx`.
 - El aspecto vive en el CSS. El componente solo pone clases.
 - En `igoded-components.css`, cada regla pesa una clase: el estado y el contexto van dentro de `:where()`. Así la clase de
   quien usa la librería gana siempre. Los nombres siguen `ig-{componente}-{parte}-{modificador}`.

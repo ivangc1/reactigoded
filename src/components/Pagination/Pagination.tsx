@@ -153,7 +153,6 @@ export function Pagination({
   onPageChange,
   getPageHref,
   variant,
-  // i18n: ES default deliberado. Override: prevLabel, nextLabel, getPageLabel, aria-label.
   prevLabel = "Anterior",
   nextLabel = "Siguiente",
   prevIcon,

@@ -77,7 +77,6 @@ export function DialogClose({
       {...rest}
       ref={ref}
       type={type}
-      // i18n: ES default deliberado (D12). Override: aria-label (HTML std).
       aria-label={ariaLabel ?? (hasText(children) ? undefined : "Cerrar")}
       className={cn("ig-dialog-close", className)}
       onClick={handleClose}
