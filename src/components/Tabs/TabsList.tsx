@@ -9,9 +9,8 @@ export interface TabsListProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * TabsList — contenedor `role="tablist"` para `TabsTrigger`s. Hereda la orientación
- * del `Tabs` padre. Pasa `aria-label` para etiquetar el tablist (i18n vía
- * el atributo HTML estándar).
+ * TabsList — la lista de las pestañas (`role="tablist"`). Ponle un `aria-label`
+ * que diga de qué son.
  */
 export function TabsList({
   className,
@@ -20,7 +19,6 @@ export function TabsList({
   ...rest
 }: TabsListProps) {
   const { orientation } = useTabs();
-  // 1.0.0-beta.4: aria-label del rest (HTML std). Antes prop ariaLabel.
   return (
     <div
       {...rest}

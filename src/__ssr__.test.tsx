@@ -415,11 +415,6 @@ const cases: SsrCase[] = [
     ),
     expects: "ig-tabs",
   },
-  // L-09 (gate review) test "TabsContent (wrapper)" eliminado en PR 4:
-  // el wrapper TabsContent (Caso 1, sin lógica) fue eliminado como
-  // ciudadano API. TabsContent ahora es el panel asociado a `value`
-  // (renombrado desde TabPanel). El test "Tabs (compound)" arriba ya
-  // verifica SSR de TabsContent post-rename.
   {
     name: "Textarea",
     jsx: () => <Textarea placeholder="escribe…" />,

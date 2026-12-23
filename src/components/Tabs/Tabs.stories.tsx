@@ -9,7 +9,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Tabs accesibles con `role=\"tablist\"`/`role=\"tab\"`/`role=\"tabpanel\"`, `aria-selected`, roving tabindex y keyboard nav (←→/↑↓ + Home/End). El panel es parada de Tab solo si no empieza por algo que ya se enfoca (un botón, un campo con su `<label>`); `tabIndex` en `TabsContent` lo fija. Con `value` lo controlas tú; con `defaultValue`, ellas. `appearance` y `variant` cambian cómo se ve la elegida; `orientation=\"vertical\"` pone la lista al lado del panel.",
+          "Tabs accesibles con `role=\"tablist\"`/`role=\"tab\"`/`role=\"tabpanel\"`, `aria-selected`, roving tabindex y keyboard nav (←→/↑↓ + Home/End). El panel es parada de Tab solo si no empieza por algo que ya se enfoca (un botón, un campo con su `<label>`); `tabIndex` en `TabsContent` lo fija. Con `value` lo controlas tú; con `defaultValue`, ellas: si quitas la elegida, eligen la de al lado y llaman a `onValueChange`. `appearance` y `variant` cambian cómo se ve la elegida; `orientation=\"vertical\"` pone la lista al lado del panel.",
       },
     },
   },
@@ -212,7 +212,7 @@ export const FocusVisibleActiveTab: Story = {
     docs: {
       description: {
         story:
-          "Foco programático sobre la tab activa para que axe evalúe el ring de focus contra el fondo de la tab seleccionada (que en algunas variantes es brand-filled). Cierra capa 2.2 del debt doc.",
+          "La elegida con el foco puesto, para comprobar el anillo.",
       },
     },
     chromatic: {
@@ -247,7 +247,7 @@ export const HoverInactiveTab: Story = {
     docs: {
       description: {
         story:
-          "Hover programático sobre tab inactiva para que axe evalúe el contraste hover. Estados hover/active sub-perceptibles eran zona ciega de los gates pre-RC1 — `:hover` no se dispara en una snapshot estática. Cierra capa 2.3 del debt doc.",
+          "Con el puntero encima de una que no es la elegida, para comprobar su contraste.",
       },
     },
     chromatic: {

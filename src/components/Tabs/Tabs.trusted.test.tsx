@@ -458,3 +458,78 @@ describe("TabsTrigger deshabilitada: recibe el foco y no se selecciona", () => {
     });
   });
 });
+
+describe("al quitar una pestaña", () => {
+  type Elegir = (quedan: string[], setValue: (value: string) => void) => void;
+
+  /** Se cierran con Supr. Con `elegir`, el valor lo lleva el padre. */
+  function Cerrables({ onValueChange, elegir }: { onValueChange?: (value: string) => void; elegir?: Elegir }) {
+    const [ids, setIds] = useState(["uno", "dos", "tres"]);
+    const [value, setValue] = useState("dos");
+    const cerrar = (id: string) => {
+      const quedan = ids.filter((otro) => otro !== id);
+      setIds(quedan);
+      elegir?.(quedan, setValue);
+    };
+    return (
+      <>
+        <button onClick={() => { cerrar("dos"); }}>Cerrar dos</button>
+        <Tabs {...(elegir ? { value } : { defaultValue: "dos" })} onValueChange={onValueChange}>
+          <TabsList aria-label="Documentos">
+            {ids.map((id) => (
+              <TabsTrigger key={id} value={id} onKeyDown={(e) => { if (e.key === "Delete") cerrar(id); }}>
+                {id}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          {ids.map((id) => (
+            <TabsContent key={id} value={id}>{`Texto de ${id}`}</TabsContent>
+          ))}
+        </Tabs>
+      </>
+    );
+  }
+  const elegida = () => screen.queryByRole("tab", { selected: true })?.textContent;
+
+  it.each([false, true])("el foco pasa a la de al lado, que queda elegida (StrictMode: %s)", async (estricto) => {
+    const onValueChange = vi.fn();
+    render(<Cerrables onValueChange={onValueChange} />, { reactStrictMode: estricto });
+    pestana("dos").focus();
+    await userEvent.keyboard("{Delete}");
+    expect(pestana("tres")).toHaveFocus();
+    expect(elegida()).toBe("tres");
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("Texto de tres");
+    await userEvent.keyboard("{Delete}");
+    expect(pestana("uno")).toHaveFocus();
+    expect(elegida()).toBe("uno");
+    expect(onValueChange.mock.calls).toEqual([["tres"], ["uno"]]);
+  });
+
+  it("si el foco está en otro sitio, no lo mueve", async () => {
+    render(<Cerrables />);
+    await userEvent.click(boton("Cerrar dos"));
+    expect(elegida()).toBe("tres");
+    expect(boton("Cerrar dos")).toHaveFocus();
+  });
+
+  it("si el padre elige otra a la vez, va a esa; si no elige, a la de al lado, sin elegirla", async () => {
+    const onValueChange = vi.fn();
+    const { unmount } = render(
+      <Cerrables onValueChange={onValueChange} elegir={([primera], setValue) => { if (primera) setValue(primera); }} />,
+    );
+    pestana("dos").focus();
+    await userEvent.keyboard("{Delete}");
+    expect(pestana("uno")).toHaveFocus();
+    expect(elegida()).toBe("uno");
+    unmount();
+
+    const avisos = vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(<Cerrables onValueChange={onValueChange} elegir={() => {}} />);
+    pestana("dos").focus();
+    await userEvent.keyboard("{Delete}");
+    expect(pestana("tres")).toHaveFocus();
+    expect(elegida()).toBeUndefined();
+    expect(avisos.mock.calls).toEqual([[expect.stringContaining('<Tabs value="dos">')]]);
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+});

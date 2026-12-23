@@ -47,6 +47,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Pagination getPageHref`: las páginas son enlaces**, que se abren en otra pestaña, se copian y
   los sigue un buscador. Con `onPageChange`, un clic normal solo lo llama: ahí va el `navigate` de
   tu router.
+- **`Tabs` avisa en desarrollo si dos pestañas tienen el mismo `value`**. El aviso de un `value` sin
+  pestaña ya no sale al añadirla y elegirla a la vez.
 
 ### Cambiado
 
@@ -583,6 +585,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   páginas, y una elipsis podía tapar una sola. Ahora siempre se ven los mismos huecos.
 - **`Pagination` con `variant` escribía la página actual con el texto de `secondary`.** Con una
   marca propia podía no leerse; ahora usa `--ig-text-on-{variant}`, como los demás.
+- **Al quitar la pestaña elegida de unas `Tabs`, se elige la de al lado** y no la primera, se llama
+  a `onValueChange` y el foco no se pierde.
+- **`Tabs defaultValue` espera a su pestaña** si llega más tarde. Antes se quedaba en la primera.
 
 ### Eliminado
 

@@ -1,10 +1,11 @@
 "use client";
 
-import type { ButtonHTMLAttributes, KeyboardEvent, Ref } from "react";
+import { useCallback, useRef, type ButtonHTMLAttributes, type KeyboardEvent, type Ref } from "react";
 import { cn } from "@/utils/cn";
 import { arrowKey } from "@/utils/arrowKey";
 import { isShortcut } from "@/utils/isShortcut";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
+import { composeRefs } from "@/components/Slot";
 import { useTabs } from "./TabsContext";
 
 export interface TabsTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -38,40 +39,28 @@ export function TabsTrigger({
   ref,
   ...rest
 }: TabsTriggerProps) {
-  const {
-    selected,
-    setSelected,
-    baseId,
-    orientation,
-    register,
-    unregister,
-    selectedExists,
-    fallback,
-  } = useTabs();
+  const { selected, setSelected, baseId, orientation, register, tabStop } = useTabs();
   const isActive = selected === value;
   const isDisabled = disabled || ariaDisabled === true || ariaDisabled === "true";
   const tabId = `${baseId}-tab-${value}`;
   const panelId = `${baseId}-panel-${value}`;
-  // H-26: si el `selected` del Tabs no matchea ningún TabsTrigger montado
-  // (controlled con value inválido), el primero que no esté deshabilitado entra
-  // en modo fallback con tabIndex=0 para mantener el tablist accesible
-  // por teclado. Sin esto, todos los Tabs tendrían tabIndex=-1 y el
-  // tablist quedaría sin tab stop. NO afecta a aria-selected (sigue
-  // false en todos), solo al tab stop.
-  const isFallback = !selectedExists && value === fallback;
+  const nodeRef = useRef<HTMLButtonElement>(null);
+  const setRefs = useCallback(
+    (node: HTMLButtonElement | null) => composeRefs(nodeRef, ref)?.(node),
+    [ref],
+  );
 
-  // Registra este TabsTrigger al montar: de ahí sale la selección inicial
-  // cuando el consumer omite `value` y `defaultValue`. Usamos
-  // useLayoutEffect (en cliente) para que el register corra ANTES del
-  // primer paint y se evite el flicker "ningún tab activo" en el primer
-  // frame visible. En SSR cae a noop (no hay paint que proteger).
-  // Son dos efectos para que no pierda su puesto al cambiar `isDisabled`.
+  // Son dos efectos para que solo se borre al desmontarse.
   useIsoLayoutEffect(() => {
-    register(value, isDisabled);
+    const node = nodeRef.current;
+    if (node) register(node, { node, value, disabled: isDisabled });
   }, [register, value, isDisabled]);
-  useIsoLayoutEffect(() => () => {
-    unregister(value);
-  }, [unregister, value]);
+  useIsoLayoutEffect(() => {
+    const node = nodeRef.current;
+    return () => {
+      if (node) register(node, null);
+    };
+  }, [register]);
 
   const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
     onKeyDown?.(e);
@@ -80,9 +69,7 @@ export function TabsTrigger({
     const next = orientation === "horizontal" ? "ArrowRight" : "ArrowDown";
     const prev = orientation === "horizontal" ? "ArrowLeft" : "ArrowUp";
 
-    // Buscamos el tablist por role en lugar de parentElement para que
-    // el componente sobreviva a wrappers intermedios (ej. un <span>
-    // decorativo entre TabsList y TabsTrigger que un consumer pueda introducir).
+    // Puede haber algo entre medias: un `<span>` del usuario.
     const tablist = e.currentTarget.closest('[role="tablist"]');
     if (!tablist) return;
     // La lista es una sola parada: desde una deshabilitada, Tab sigue como si
@@ -116,14 +103,14 @@ export function TabsTrigger({
   return (
     <button
       {...rest}
-      ref={ref}
+      ref={setRefs}
       role="tab"
       type="button"
       id={tabId}
       aria-selected={isActive}
       aria-controls={isActive ? panelId : undefined}
       aria-disabled={isDisabled || ariaDisabled}
-      tabIndex={isActive || isFallback ? 0 : -1}
+      tabIndex={value === tabStop ? 0 : -1}
       className={cn("ig-tabs-trigger", isActive && "ig-tabs-trigger-active", className)}
       onClick={(e) => {
         if (isDisabled) return;
