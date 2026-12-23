@@ -2,6 +2,7 @@
 
 import { useMemo, type HTMLAttributes, type Ref } from "react";
 import { cn } from "@/utils/cn";
+import { idPart } from "@/utils/idPart";
 import { AccordionItemContext, useAccordion } from "./AccordionContext";
 
 export interface AccordionItemProps extends HTMLAttributes<HTMLDivElement> {
@@ -33,8 +34,8 @@ export function AccordionItem({
       open,
       disabled,
       toggle: () => { toggle(value); },
-      triggerId: `${baseId}-${value}-trigger`,
-      contentId: `${baseId}-${value}-content`,
+      triggerId: `${baseId}-${idPart(value)}-trigger`,
+      contentId: `${baseId}-${idPart(value)}-content`,
     }),
     [value, open, disabled, toggle, baseId],
   );

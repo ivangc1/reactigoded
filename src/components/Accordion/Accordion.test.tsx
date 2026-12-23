@@ -56,6 +56,20 @@ describe("Accordion", () => {
     expect(panel).toHaveAttribute("aria-labelledby", boton.id);
   });
 
+  it("con espacios en el value, el botón y su panel se siguen encontrando", () => {
+    render(
+      <Accordion defaultValue="gastos de envío">
+        <AccordionItem value="gastos de envío">
+          <AccordionTrigger>Envío</AccordionTrigger>
+          <AccordionContent>Gratis desde 30 €</AccordionContent>
+        </AccordionItem>
+      </Accordion>,
+    );
+    const panel = screen.getByRole("region", { name: "Envío" });
+    expect(panel.id).not.toMatch(/\s/);
+    expect(screen.getByRole("button")).toHaveAttribute("aria-controls", panel.id);
+  });
+
   it("modo single: solo un panel visible", () => {
     render(basicAccordion({ defaultValue: "b" }));
     expect(screen.getByText("Contenido B")).toBeInTheDocument();

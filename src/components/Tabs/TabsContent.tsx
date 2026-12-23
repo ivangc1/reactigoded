@@ -7,6 +7,7 @@ import {
   type Ref,
 } from "react";
 import { cn } from "@/utils/cn";
+import { idPart } from "@/utils/idPart";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { composeRefs } from "@/components/Slot";
 import { useTabs } from "./TabsContext";
@@ -106,8 +107,8 @@ export function TabsContent({
       observer.disconnect();
     };
   }, [isActive, tabIndex]);
-  const tabId = `${baseId}-tab-${value}`;
-  const panelId = `${baseId}-panel-${value}`;
+  const tabId = `${baseId}-tab-${idPart(value)}`;
+  const panelId = `${baseId}-panel-${idPart(value)}`;
 
   if (!isActive && !keepMounted) return null;
 

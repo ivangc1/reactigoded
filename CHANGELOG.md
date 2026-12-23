@@ -588,6 +588,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Al quitar la pestaña elegida de unas `Tabs`, se elige la de al lado** y no la primera, se llama
   a `onValueChange` y el foco no se pierde.
 - **`Tabs defaultValue` espera a su pestaña** si llega más tarde. Antes se quedaba en la primera.
+- **Un `value` con espacios en `Tabs` o `Accordion`** (`"datos personales"`) dejaba el panel sin
+  nombre y su botón sin panel, para el lector de pantalla.
 
 ### Eliminado
 

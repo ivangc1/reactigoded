@@ -46,6 +46,20 @@ describe("Tabs", () => {
     expect(panel).toHaveAttribute("aria-labelledby", tab.id);
   });
 
+  it("con espacios en el value, la pestaña y su panel se siguen encontrando", () => {
+    render(
+      <Tabs defaultValue="datos personales">
+        <TabsList>
+          <TabsTrigger value="datos personales">Tus datos</TabsTrigger>
+        </TabsList>
+        <TabsContent value="datos personales">Nombre y apellidos</TabsContent>
+      </Tabs>,
+    );
+    const panel = screen.getByRole("tabpanel", { name: "Tus datos" });
+    expect(panel.id).not.toMatch(/\s/);
+    expect(screen.getByRole("tab")).toHaveAttribute("aria-controls", panel.id);
+  });
+
   it("aria-controls solo en la seleccionada: las demás apuntaban a un panel que no existe", async () => {
     const user = userEvent.setup();
     render(basicTabs({ defaultValue: "a" }));

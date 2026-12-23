@@ -3,6 +3,7 @@
 import { useCallback, useRef, type ButtonHTMLAttributes, type KeyboardEvent, type Ref } from "react";
 import { cn } from "@/utils/cn";
 import { arrowKey } from "@/utils/arrowKey";
+import { idPart } from "@/utils/idPart";
 import { isShortcut } from "@/utils/isShortcut";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { composeRefs } from "@/components/Slot";
@@ -42,8 +43,8 @@ export function TabsTrigger({
   const { selected, setSelected, baseId, orientation, register, tabStop } = useTabs();
   const isActive = selected === value;
   const isDisabled = disabled || ariaDisabled === true || ariaDisabled === "true";
-  const tabId = `${baseId}-tab-${value}`;
-  const panelId = `${baseId}-panel-${value}`;
+  const tabId = `${baseId}-tab-${idPart(value)}`;
+  const panelId = `${baseId}-panel-${idPart(value)}`;
   const nodeRef = useRef<HTMLButtonElement>(null);
   const setRefs = useCallback(
     (node: HTMLButtonElement | null) => composeRefs(nodeRef, ref)?.(node),
