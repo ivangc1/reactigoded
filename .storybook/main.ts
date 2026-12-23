@@ -18,6 +18,19 @@ const config: StorybookConfig = {
     "@storybook/addon-themes",
     "@storybook/addon-vitest",
   ],
+  // Sin esto salen por carpetas, y `Menu` y `Tooltip`, que están en `floating/`, los últimos.
+  storySorts: [
+    {
+      method: "alphabetical",
+      order: [
+        "Introducción",
+        "Fundamentos",
+        ["Design Tokens", "Paleta", "Contraste", "Espaciado", "Variantes", "CSS API pública"],
+        "Componentes",
+        "Cookbook",
+      ],
+    },
+  ],
   framework: {
     name: "@storybook/react-vite",
     options: {},

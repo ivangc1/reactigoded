@@ -98,6 +98,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **El tipo `NavbarPosition`.**
 - En igoded.es, la página de cada componente enseña también las props de sus partes: en `Dialog`,
   las de `DialogContent` y `DialogClose`; en `Tabs`, las de `TabsTrigger`… Solo pasaba en `Stepper`.
+- En igoded.es, los componentes salen por orden alfabético: `Menu` y `Tooltip` estaban al final. Las
+  páginas de «Fundamentos» van en el orden en el que se leen, de los tokens a las clases.
 
 ### Cambiado
 
