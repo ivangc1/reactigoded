@@ -30,6 +30,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   HTML, `ig-table-cell-center` e `ig-table-cell-end`.
 - **Una fila de `Table` con `aria-selected` se ve elegida:** `<TableRow aria-selected={elegida}>`.
   Que lo diga también una casilla, no solo el color.
+- **El título de un `TimelineItem` puede ser un encabezado:** `title={<h3>Preparado</h3>}` se ve
+  como los demás.
 
 ### Cambiado
 
@@ -194,6 +196,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Los `children` de `TimelineItem` van debajo de `date`, `title` y `description`,** y ya no los
   sustituyen: `<TimelineItem date="3 dic" title="Enviado"><Button>Seguir el
   envío</Button></TimelineItem>`.
+- **`Timeline` es una `<ol>` y `TimelineItem`, un `<li>`.** Solo lo nota quien tipa el `ref`:
+  `useRef<HTMLOListElement>` y `useRef<HTMLLIElement>`.
 
 ### Corregido
 
@@ -464,6 +468,7 @@ versionado [SemVer](https://semver.org/lang/es/).
   el de la cabecera de la tabla.
 - **La caja de `Table scrollable` se llama como su tabla,** por su `aria-label` o `aria-labelledby`:
   dos tablas eran dos zonas con el mismo nombre.
+- **La `<ol class="ig-timeline">` de la documentación ya no pinta los números.**
 
 ### Eliminado
 

@@ -10,7 +10,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Lista vertical de eventos. `Timeline` actúa como `role=\"list\"` y `TimelineItem` como `role=\"listitem\"`. Cada evento lleva `date`, `title` y `description`, y debajo sus `children`. El punto es de color `secondary`, o del que diga `dotVariant`.",
+          "Lista de eventos en orden: `Timeline` es una `<ol>` y `TimelineItem`, un `<li>`. Cada evento lleva `date`, `title` y `description`, y debajo sus `children`. El punto es de color `secondary`, o del que diga `dotVariant`.",
       },
     },
   },

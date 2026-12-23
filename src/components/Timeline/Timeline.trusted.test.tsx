@@ -1,4 +1,4 @@
-/** El punto de Timeline, con y sin contenido, medido en Chromium. */
+/** Timeline con el CSS del navegador: el punto, con y sin contenido, y lo que no hereda del HTML. */
 import { afterEach, expect, it } from "vitest";
 import { cdp } from "vitest/browser";
 import { render } from "@testing-library/react";
@@ -93,4 +93,24 @@ it.each(["dark", "light"])("con colores forzados sobre un fondo %s, también", a
   for (const numero of monta().numeros) {
     expect(contrasteDelTexto(numero), numero.parentElement!.className).toBeGreaterThanOrEqual(4.5);
   }
+});
+
+it.each([
+  ["con", true],
+  ["sin", false],
+] as const)("%s reset.css, no salen los números de la lista, y un encabezado se ve como los demás títulos", (_caso, reset) => {
+  conReset(reset);
+  const { container } = render(
+    <Timeline>
+      <TimelineItem title="Recibido" />
+      <TimelineItem title={<h3>Preparado</h3>} />
+    </Timeline>,
+  );
+  const lista = getComputedStyle(container.firstElementChild!);
+  expect([lista.listStyleType, lista.margin]).toEqual(["none", "0px"]);
+  const [uno, otro] = [...container.querySelectorAll(".ig-timeline-title")].map((titulo) => {
+    const { font, color } = getComputedStyle(titulo.firstElementChild ?? titulo);
+    return { font, color, alto: titulo.getBoundingClientRect().height };
+  });
+  expect(otro).toEqual(uno);
 });

@@ -11,10 +11,10 @@ export type TimelineDotVariant =
   | "info";
 
 export interface TimelineItemProps
-  extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
+  extends Omit<HTMLAttributes<HTMLLIElement>, "title"> {
   /** Fecha o etiqueta temporal del evento. */
   date?: ReactNode | undefined;
-  /** Título del evento. */
+  /** Título del evento. Con un encabezado, `<h3>…</h3>`, se ve igual. */
   title?: ReactNode | undefined;
   /** Descripción del evento. */
   description?: ReactNode | undefined;
@@ -28,7 +28,7 @@ export interface TimelineItemProps
   dotContent?: ReactNode | undefined;
   /** Lo que va debajo de todo eso: un botón, una lista… */
   children?: ReactNode | undefined;
-  ref?: Ref<HTMLDivElement> | undefined;
+  ref?: Ref<HTMLLIElement> | undefined;
 }
 
 /**
@@ -54,12 +54,7 @@ export function TimelineItem({
   ...rest
 }: TimelineItemProps) {
   return (
-    <div
-      {...rest}
-      ref={ref}
-      role="listitem"
-      className={cn("ig-timeline-item", className)}
-    >
+    <li {...rest} ref={ref} className={cn("ig-timeline-item", className)}>
       <span
         className={cn("ig-timeline-dot", dotVariant && `ig-timeline-dot-${dotVariant}`)}
         aria-hidden="true"
@@ -72,6 +67,6 @@ export function TimelineItem({
         {hasContent(description) && <div className="ig-timeline-description">{description}</div>}
         {children}
       </div>
-    </div>
+    </li>
   );
 }

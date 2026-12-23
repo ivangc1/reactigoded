@@ -4063,25 +4063,21 @@ POR QUÉ USARLO: Los timelines dan contexto temporal a eventos.
 Perfectos para historial, logs de actividad, roadmaps.
 
 ESTRUCTURA:
-<div class="ig-timeline">
-  <div class="ig-timeline-item">
-    <div class="ig-timeline-dot"></div>
+<ol class="ig-timeline" role="list">
+  <li class="ig-timeline-item">
+    <span class="ig-timeline-dot" aria-hidden="true"></span>
     <div class="ig-timeline-content">
-      <div class="ig-timeline-date">15 Nov 2024</div>
+      <div class="ig-timeline-date">15 nov 2024</div>
       <div class="ig-timeline-title">Evento importante</div>
-      <div class="ig-timeline-description">Descripción del evento...</div>
+      <div class="ig-timeline-description">Descripción del evento</div>
+      Lo que vaya debajo
     </div>
-  </div>
-  <div class="ig-timeline-item">
-    ...
-  </div>
-</div>
+  </li>
+</ol>
 
-CÓMO USAR:
-1. Contenedor ig-timeline
-2. Items con ig-timeline-item
-3. Punto con ig-timeline-dot, vacío o con un número o un icono dentro
-4. Contenido con date, title, description
+EL PUNTO:
+- Vacío, o con un número o un icono dentro
+- ig-timeline-dot-brand, -secondary, -success, -warning, -danger, -info
 
 CUÁNDO USAR:
 - Historial de actividad
@@ -4093,7 +4089,9 @@ CUÁNDO USAR:
 
 .ig-timeline {
   position: relative;
+  margin: 0;
   padding-inline-start: var(--ig-space-8);
+  list-style: none;
 }
 
 .ig-timeline::before {
@@ -4108,6 +4106,7 @@ CUÁNDO USAR:
 
 .ig-timeline-item {
   position: relative;
+  margin: 0;
   padding-bottom: var(--ig-space-6);
 }
 
@@ -4169,6 +4168,13 @@ CUÁNDO USAR:
   font-weight: var(--ig-fw-semibold);
   color: var(--ig-text-heading);
   margin-bottom: var(--ig-space-1);
+}
+
+/* Un encabezado se ve como los demás títulos. */
+.ig-timeline-title :where(h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+  font: inherit;
+  color: inherit;
 }
 
 .ig-timeline-description {

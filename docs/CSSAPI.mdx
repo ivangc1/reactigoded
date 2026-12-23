@@ -714,13 +714,13 @@ No tiene clases propias: es un **Switch**, y el tema lo pone `data-theme` en
 | Slots | `.ig-timeline-content` · `.ig-timeline-title` · `.ig-timeline-description` · `.ig-timeline-date` |
 
 ```html
-<ol class="ig-timeline">
+<ol class="ig-timeline" role="list">
   <li class="ig-timeline-item">
     <span class="ig-timeline-dot ig-timeline-dot-success" aria-hidden="true"></span>
     <div class="ig-timeline-content">
-      <p class="ig-timeline-title">Pedido confirmado</p>
-      <p class="ig-timeline-description">Procesando pago…</p>
-      <time class="ig-timeline-date">Hoy 10:34</time>
+      <div class="ig-timeline-date"><time datetime="2024-12-03T10:34">Hoy 10:34</time></div>
+      <div class="ig-timeline-title"><h3>Pedido confirmado</h3></div>
+      <div class="ig-timeline-description">Procesando el pago…</div>
     </div>
   </li>
 </ol>

@@ -3,14 +3,16 @@ import { render, screen } from "@testing-library/react";
 import { Timeline, TimelineItem } from "./index";
 
 describe("Timeline", () => {
-  it("renderiza con role=list y aria-label", () => {
+  it("es una lista ordenada con nombre", () => {
     render(
       <Timeline aria-label="Historial">
         <TimelineItem date="X" title="Y" />
       </Timeline>,
     );
-    const list = screen.getByRole("list", { name: "Historial" });
-    expect(list).toHaveClass("ig-timeline");
+    const lista = screen.getByRole("list", { name: "Historial" });
+    expect(lista).toHaveClass("ig-timeline");
+    expect(lista).toHaveAttribute("role", "list");
+    expect([lista.tagName, screen.getByRole("listitem").tagName]).toEqual(["OL", "LI"]);
   });
 
   it("aplica clases ig-timeline a los items y dot al span", () => {

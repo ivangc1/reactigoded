@@ -1,40 +1,28 @@
 import { type HTMLAttributes, type Ref } from "react";
 import { cn } from "@/utils/cn";
 
-export interface TimelineProps extends HTMLAttributes<HTMLDivElement> {
-  ref?: Ref<HTMLDivElement> | undefined;
+export interface TimelineProps extends HTMLAttributes<HTMLOListElement> {
+  ref?: Ref<HTMLOListElement> | undefined;
 }
 
 /**
- * Timeline — lista vertical de eventos cronológicos.
- *
- * Compón con `TimelineItem`. Renderiza un contenedor con `role="list"` para
- * que los lectores de pantalla anuncien la cantidad de elementos. Pasa
- * `aria-label` para etiquetar la lista (i18n vía atributo HTML estándar).
+ * Timeline — lista de eventos en orden, uno debajo de otro. Cada uno es un
+ * `TimelineItem`.
  *
  * @example
  * <Timeline aria-label="Historial">
- *   <TimelineItem date="15 Nov 2024" title="Lanzamiento" />
- *   <TimelineItem date="20 Dic 2024" title="Update" dotVariant="success" />
+ *   <TimelineItem date="15 nov 2024" title="Lanzamiento" />
+ *   <TimelineItem date="20 dic 2024" title="Actualización" dotVariant="success" />
  * </Timeline>
-  *
+ *
  * @server-safe
  */
 export function Timeline({
+  // Sin sus números, Safari solo la da por una lista si lo dice el `role`.
+  role = "list",
   className,
-  children,
   ref,
   ...rest
 }: TimelineProps) {
-  // 1.0.0-beta.4: aria-label del rest (HTML std). Antes prop ariaLabel.
-  return (
-    <div
-      {...rest}
-      ref={ref}
-      role="list"
-      className={cn("ig-timeline", className)}
-    >
-      {children}
-    </div>
-  );
+  return <ol {...rest} ref={ref} role={role} className={cn("ig-timeline", className)} />;
 }
