@@ -11,7 +11,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Un mensaje en la página, con color, título e icono si quieres. `danger` y `warning` se anuncian con `role=\"alert\"`; los demás, con `role=\"status\"`. Con `dismissible` lleva una × que lo cierra y avisa en `onOpenChange`.",
+          "Un mensaje en la página, con color, título e icono si quieres. `danger` y `warning` llevan `role=\"alert\"`; los demás, `role=\"status\"`. Con `dismissible` lleva una × que lo cierra y avisa en `onOpenChange`.",
       },
     },
   },

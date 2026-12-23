@@ -371,12 +371,12 @@ const [tab, setTab] = useState("perfil");
 <Tabs value={tab} onValueChange={setTab}>…</Tabs>
 ```
 
-Convención completa por componente:
-
 | Componente | Controlled | Uncontrolled | Callback |
 |---|---|---|---|
 | Accordion | `value` | `defaultValue` | `onValueChange` |
+| Alert | `open` | `defaultOpen` | `onOpenChange` |
 | Dialog / AlertDialog | `open` | `defaultOpen` | `onOpenChange` |
+| Menu | `open` | `defaultOpen` | `onOpenChange` |
 | Pagination | `page` | `defaultPage` | `onPageChange` |
 | Rating | `value` | `defaultValue` | `onValueChange` |
 | Sidebar | `collapsed` | `defaultCollapsed` | `onCollapsedChange` |
@@ -385,7 +385,7 @@ Convención completa por componente:
 | Tabs | `value` | `defaultValue` | `onValueChange` |
 | ThemeToggle | `theme` | `defaultTheme` | `onThemeChange` |
 
-`Dialog` y `AlertDialog` (D6/D8 beta.24) además aceptan
+`Dialog` y `AlertDialog` además aceptan
 `<DialogTrigger>` / `<AlertDialogTrigger>` para abrir sin necesidad de
 gestionar `open` externamente:
 

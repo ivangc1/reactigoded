@@ -1382,13 +1382,13 @@ button:is(button):where(.ig-card) {
 QUÉ ES: Mensajes destacados para comunicar información, éxito, advertencias o errores.
 
 ESTRUCTURA:
-<div class="ig-alert ig-alert-success">
-  <span class="ig-alert-icon">✓</span>
-  <div>
+<div class="ig-alert ig-alert-success" role="status">
+  <span class="ig-alert-icon" aria-hidden="true">✓</span>
+  <div class="ig-alert-content">
     <div class="ig-alert-title">¡Guardado!</div>
     <div class="ig-alert-description">Los cambios se guardaron correctamente.</div>
   </div>
-  <button class="ig-alert-close">×</button>
+  <button class="ig-alert-close" aria-label="Cerrar">×</button>
 </div>
 
 VARIANTES (6 colores; sin ninguno, gris):
@@ -3049,27 +3049,28 @@ ESTADOS:
 QUÉ ES: Mensajes temporales que aparecen en una esquina de la pantalla.
 
 ESTRUCTURA:
-<div class="ig-toast-container ig-toast-container-top-right">
+<div class="ig-toast-container ig-toast-container-top-right" aria-live="polite">
   <div class="ig-toast ig-toast-success">
-    <span class="ig-toast-icon">✓</span>
+    <span class="ig-toast-icon" aria-hidden="true">✓</span>
     <div class="ig-toast-content">
       <div class="ig-toast-title">Guardado</div>
       <div class="ig-toast-message">Los cambios se guardaron.</div>
     </div>
-    <button class="ig-toast-close">×</button>
+    <button class="ig-toast-close" aria-label="Cerrar">×</button>
   </div>
 </div>
 
-POSICIONES DEL CONTENEDOR:
-- ig-toast-container-top-right (por defecto)
+POSICIONES DEL CONTENEDOR (hay que poner una):
+- ig-toast-container-top-right
 - ig-toast-container-top-left
 - ig-toast-container-bottom-right
 - ig-toast-container-bottom-left
 - ig-toast-container-top-center
 - ig-toast-container-bottom-center
 
-VARIANTES:
+VARIANTES (6 colores; sin ninguno, gris):
 - ig-toast-success, ig-toast-warning, ig-toast-danger, ig-toast-info
+- ig-toast-brand, ig-toast-secondary
 */
 
 .ig-toast-container {

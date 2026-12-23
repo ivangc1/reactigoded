@@ -38,9 +38,12 @@ export interface AlertProps
 /**
  * Alert — un mensaje en la página, con color, título e icono si quieres.
  *
- * Se anuncia al aparecer: `danger` y `warning` con `role="alert"`, que interrumpe;
- * los demás con `role="status"`, que espera a que el lector de pantalla acabe. Uno
- * que está siempre en la página no lo necesita: ponle `role="note"`.
+ * `danger` y `warning` llevan `role="alert"`: si aparecen de pronto, un lector de
+ * pantalla los lee al momento. Los demás llevan `role="status"`, que no interrumpe;
+ * si aparecen de pronto puede que no se lean, porque el lector solo sigue con
+ * seguridad lo que cambia en una región que ya conocía. Para avisar de que algo ha
+ * ido bien, usa `useToast()`. Uno que está siempre en la página no tiene nada que
+ * anunciar: ponle `role="note"`.
  *
  * @example
  * <Alert variant="success" title="Guardado">

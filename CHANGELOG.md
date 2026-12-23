@@ -655,6 +655,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`toast()` no cambia de identidad.** Con `dedupeBy` escrito en línea, cada render de la app
   repetía los efectos que dependían de ella.
 - **`Alert` y `Toast` con solo el título** tenían 4 px de más por debajo.
+- **Qué `Alert` se anuncia.** Su documentación decía que todos. Los que no son `danger` ni
+  `warning`, si aparecen de pronto, puede que un lector de pantalla no los lea: para eso está
+  `useToast()`.
 
 ### Eliminado
 

@@ -87,10 +87,10 @@ Pesan más, para que no los quites sin querer:
 <div class="ig-alert ig-alert-success" role="status">
   <span class="ig-alert-icon" aria-hidden="true">✓</span>
   <div class="ig-alert-content">
-    <strong class="ig-alert-title">Guardado</strong>
-    <p class="ig-alert-description">Cambios persistidos.</p>
+    <div class="ig-alert-title">Guardado</div>
+    <div class="ig-alert-description">Cambios persistidos.</div>
   </div>
-  <button class="ig-alert-close" aria-label="Cerrar">×</button>
+  <button type="button" class="ig-alert-close" aria-label="Cerrar">×</button>
 </div>
 ```
 
@@ -846,7 +846,7 @@ import { Alert, Pagination } from "reactigoded";
 
 function MyAlert() {
   const { t } = useTranslation();
-  return <Alert closeLabel={t("common.close")}>Mensaje</Alert>;
+  return <Alert dismissible closeLabel={t("common.close")}>Mensaje</Alert>;
 }
 
 function MyPager() {
