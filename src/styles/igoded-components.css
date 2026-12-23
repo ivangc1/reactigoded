@@ -730,6 +730,10 @@ CÓMO USAR:
   color: var(--ig-danger);
 }
 
+.ig-error-text:where(:empty) {
+  margin: 0;
+}
+
 /* Input Group. Cada hijo es una pieza: un campo, un botón o un addon. */
 .ig-input-group {
   display: flex;

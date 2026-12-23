@@ -545,6 +545,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - El ejemplo de Rating de la CSS API pintaba dos estrellas por botón.
 - `<Input type="date">`, y los demás de fecha y hora, cuadran con un campo de texto: en Chrome y
   Edge eran 2 px más altos.
+- Un `ErrorText` vacío no deja hueco debajo del campo. Déjalo puesto: así un lector de pantalla
+  anuncia el error cuando aparece.
 
 ### Eliminado
 
