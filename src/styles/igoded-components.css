@@ -1211,14 +1211,14 @@ ESTRUCTURA:
   <div class="ig-card-footer">Acciones</div>
 </div>
 
-VARIANTES DE ESTILO:
+VARIANTES DE ESTILO (se suman al color):
 - ig-card: card básica con borde
 - ig-card-elevated: con sombra en vez de borde
-- ig-card-glass: efecto glassmorphism
+- ig-card-glass: translúcida, con lo de detrás borroso
 - ig-card-interactive: se levanta con el puntero encima. Para una card que es
   un enlace o un botón: <a class="ig-card ig-card-interactive" href="…">
 
-VARIANTES DE COLOR (6 colores) - borde con acento:
+VARIANTES DE COLOR (6 colores) - una franja al principio:
 <div class="ig-card ig-card-brand">...</div>
 - ig-card-brand: borde vitreus
 - ig-card-secondary: borde axis
@@ -1261,7 +1261,28 @@ button:is(button):where(.ig-card) {
   padding: 0;
 }
 
-/* Variantes de color (borde izquierdo acentuado) */
+/* Delante de los colores, que se suman a estos dos. */
+.ig-card-elevated {
+  box-shadow: var(--ig-shadow-md);
+}
+
+/* La sombra ya la separa del fondo. Con colores forzados no hay sombras, y se
+   queda el borde. */
+@media (forced-colors: none) {
+  .ig-card-elevated {
+    border: none;
+  }
+}
+
+.ig-card-glass {
+  background-color: var(--ig-glass-bg);
+  backdrop-filter: blur(var(--ig-glass-blur));
+  -webkit-backdrop-filter: blur(var(--ig-glass-blur));
+  border: 1px solid var(--ig-glass-border);
+  --ig-border-subtle: var(--ig-glass-border);
+}
+
+/* Variantes de color: una franja al principio */
 .ig-card-brand {
   border-inline-start: 4px solid var(--ig-brand);
 }
@@ -1284,27 +1305,47 @@ button:is(button):where(.ig-card) {
 /* Variantes de color con fondo tintado */
 .ig-card-filled-brand {
   background-color: color-mix(in srgb, var(--ig-brand) 10%, var(--ig-card-bg));
-  border-color: var(--ig-brand);
+  border: 1px solid var(--ig-brand);
 }
 .ig-card-filled-secondary {
   background-color: color-mix(in srgb, var(--ig-secondary) 10%, var(--ig-card-bg));
-  border-color: var(--ig-secondary);
+  border: 1px solid var(--ig-secondary);
 }
 .ig-card-filled-success {
   background-color: color-mix(in srgb, var(--ig-success) 10%, var(--ig-card-bg));
-  border-color: var(--ig-success);
+  border: 1px solid var(--ig-success);
 }
 .ig-card-filled-warning {
   background-color: color-mix(in srgb, var(--ig-warning) 10%, var(--ig-card-bg));
-  border-color: var(--ig-warning);
+  border: 1px solid var(--ig-warning);
 }
 .ig-card-filled-danger {
   background-color: color-mix(in srgb, var(--ig-danger) 10%, var(--ig-card-bg));
-  border-color: var(--ig-danger);
+  border: 1px solid var(--ig-danger);
 }
 .ig-card-filled-info {
   background-color: color-mix(in srgb, var(--ig-info) 10%, var(--ig-card-bg));
-  border-color: var(--ig-info);
+  border: 1px solid var(--ig-info);
+}
+
+/* Con cristal, el tinte sigue dejando ver lo de detrás. */
+.ig-card-filled-brand:where(.ig-card-glass) {
+  background-color: color-mix(in srgb, var(--ig-brand) 10%, var(--ig-glass-bg));
+}
+.ig-card-filled-secondary:where(.ig-card-glass) {
+  background-color: color-mix(in srgb, var(--ig-secondary) 10%, var(--ig-glass-bg));
+}
+.ig-card-filled-success:where(.ig-card-glass) {
+  background-color: color-mix(in srgb, var(--ig-success) 10%, var(--ig-glass-bg));
+}
+.ig-card-filled-warning:where(.ig-card-glass) {
+  background-color: color-mix(in srgb, var(--ig-warning) 10%, var(--ig-glass-bg));
+}
+.ig-card-filled-danger:where(.ig-card-glass) {
+  background-color: color-mix(in srgb, var(--ig-danger) 10%, var(--ig-glass-bg));
+}
+.ig-card-filled-info:where(.ig-card-glass) {
+  background-color: color-mix(in srgb, var(--ig-info) 10%, var(--ig-glass-bg));
 }
 
 /* Sobre un fondo tintado, las líneas de dentro suben un escalón. */
@@ -1315,23 +1356,6 @@ button:is(button):where(.ig-card) {
 .ig-card-filled-danger,
 .ig-card-filled-info {
   --ig-border-subtle: var(--ig-border-strong);
-}
-
-.ig-card-bordered {
-  border: 1px solid var(--ig-card-border);
-}
-
-.ig-card-elevated {
-  border: none;
-  box-shadow: var(--ig-shadow-md);
-}
-
-.ig-card-glass {
-  background: var(--ig-glass-bg);
-  backdrop-filter: blur(var(--ig-glass-blur));
-  -webkit-backdrop-filter: blur(var(--ig-glass-blur));
-  border: 1px solid var(--ig-glass-border);
-  --ig-border-subtle: var(--ig-glass-border);
 }
 
 .ig-card-interactive {
@@ -4739,7 +4763,6 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
 
   .ig-avatar,
   .ig-avatar-group .ig-avatar,
-  .ig-card-elevated,
   .ig-slider,
   .ig-table > * > tr > th,
   .ig-table > * > tr > td {

@@ -14,7 +14,7 @@ export type CardVariant =
 /**
  * Aspecto de una card con color:
  *
- * - `"outline"`: una franja del color en el borde.
+ * - `"outline"`: una franja del color al principio.
  * - `"filled"`: un fondo suave del color, con su borde.
  */
 export type CardAppearance = "outline" | "filled";
@@ -34,9 +34,7 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   variant?: CardVariant | undefined;
   /** Aspecto, con un `variant`. Por defecto `"outline"`. */
   appearance?: CardAppearance | undefined;
-  /** Borde más marcado. */
-  bordered?: boolean | undefined;
-  /** Con sombra. */
+  /** Con sombra, en vez de borde. */
   elevated?: boolean | undefined;
   /** Translúcida: deja ver, borroso, lo que tiene detrás. */
   glass?: boolean | undefined;
@@ -81,7 +79,6 @@ export function Card({
   asChild = false,
   variant,
   appearance = "outline",
-  bordered = false,
   elevated = false,
   glass = false,
   interactive = false,
@@ -93,7 +90,6 @@ export function Card({
   const classes = cn(
     "ig-card",
     variant && (appearance === "filled" ? `ig-card-filled-${variant}` : `ig-card-${variant}`),
-    bordered && "ig-card-bordered",
     elevated && "ig-card-elevated",
     glass && "ig-card-glass",
     interactive && "ig-card-interactive",

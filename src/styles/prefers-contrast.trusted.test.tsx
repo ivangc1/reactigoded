@@ -276,7 +276,8 @@ it("con colores forzados a la vez (el alto contraste de Windows) mandan los forz
   await userEvent.tab();
   expect(getComputedStyle(document.activeElement!).outline).toBe(`3px solid ${delSistema("Highlight")}`);
   expect(colores(screen.getByRole("button", { name: "Borrar" }))[0]).toBe(delSistema("GrayText"));
-  expect(borde(screen.getByTestId("elevada"))).toBe("1px");
+  // Sin sombras, la card elevada se separa con su borde.
+  expect(colores(screen.getByTestId("elevada"))).toEqual(Array(4).fill(delSistema("CanvasText")));
   // Las líneas que se dibujan con un fondo se siguen viendo.
   const separador = screen.getByRole("separator");
   expect(contrasteDentro(separador.parentElement!, getComputedStyle(separador).backgroundColor)).toBeGreaterThan(3);

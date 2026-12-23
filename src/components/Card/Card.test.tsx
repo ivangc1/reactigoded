@@ -55,15 +55,14 @@ describe("Card", () => {
     expect(el.className).not.toMatch(/ig-card-(brand|secondary|success|warning|danger|info)/);
   });
 
-  it("acumula modificadores bordered/elevated/glass/interactive", () => {
+  it("acumula elevated, glass e interactive", () => {
     render(
-      <Card bordered elevated glass interactive data-testid="c">
+      <Card elevated glass interactive data-testid="c">
         x
       </Card>,
     );
     const el = screen.getByTestId("c");
     expect(el).toHaveClass(
-      "ig-card-bordered",
       "ig-card-elevated",
       "ig-card-glass",
       "ig-card-interactive",
@@ -162,23 +161,17 @@ describe("Card subcomponentes", () => {
 describe("Card — className merge", () => {
   it("mergea className del consumer sin pisar las clases del componente", () => {
     render(
-      <Card
-        variant="brand"
-        bordered
-        elevated
-        className="my-card extra"
-        data-testid="c"
-      >
+      <Card variant="brand" elevated className="my-card extra" data-testid="c">
         x
       </Card>,
     );
-    const el = screen.getByTestId("c");
-    expect(el).toHaveClass("ig-card");
-    expect(el).toHaveClass("ig-card-brand");
-    expect(el).toHaveClass("ig-card-bordered");
-    expect(el).toHaveClass("ig-card-elevated");
-    expect(el).toHaveClass("my-card");
-    expect(el).toHaveClass("extra");
+    expect(screen.getByTestId("c")).toHaveClass(
+      "ig-card",
+      "ig-card-brand",
+      "ig-card-elevated",
+      "my-card",
+      "extra",
+    );
   });
 });
 

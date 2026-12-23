@@ -685,6 +685,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Los controles dentro de una `Card` que se pulsaba respondían mal al teclado**: un campo no
   admitía espacios, y Enter en un botón o un enlace pulsaba también la card.
 - **Una card que es un `<button disabled>` se veía y se levantaba como las demás.**
+- **`Card elevated` y `Card glass` borraban el color de `variant`.** Ahora se suman: una card
+  `danger` elevada tiene su franja roja y su sombra, y una de cristal, su color y su transparencia.
 
 ### Eliminado
 
@@ -754,6 +756,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   Las clases no cambian.
 - **Los tipos `ToastContextValue` y `ToastEntry`.** Lo que devuelve `useToast()` es
   `UseToastReturn`, y lo que recibe `toast()`, `ToastOptions`.
+- **`Card bordered` y la clase `ig-card-bordered`.** Todas las cards tienen ya ese borde: quita la
+  prop. Con un `variant` se lo quitaba.
 
 ### Interno
 

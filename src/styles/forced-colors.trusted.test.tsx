@@ -105,6 +105,7 @@ it.each(["dark", "light"])("paleta %s: se leen los textos y se distinguen los es
       <AvatarGroup>
         <Avatar initials="LG" />
       </AvatarGroup>
+      <Card elevated />
     </>,
   );
   await userEvent.hover(screen.getByRole("button", { name: "Enviar" }));
@@ -135,9 +136,11 @@ it.each(["dark", "light"])("paleta %s: se leen los textos y se distinguen los es
     expect.soft(contrasteDentro(pista, boton), "interruptor").toBeGreaterThan(3);
   }
 
-  // Lo que solo se separaba del fondo por su color lleva un borde.
-  const conBorde = document.querySelectorAll(".ig-slider, .ig-avatar, .ig-avatar-status-offline");
-  expect(conBorde).toHaveLength(4);
+  // Lo que solo se separaba del fondo por su color o su sombra lleva un borde.
+  const conBorde = document.querySelectorAll(
+    ".ig-slider, .ig-avatar, .ig-avatar-status-offline, .ig-card-elevated",
+  );
+  expect(conBorde).toHaveLength(5);
   for (const el of conBorde) {
     const { borderTopColor, borderTopStyle } = getComputedStyle(el);
     expect.soft([borderTopStyle, borderTopColor], el.className).toEqual(["solid", delSistema("CanvasText")]);

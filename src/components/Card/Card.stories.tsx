@@ -60,7 +60,6 @@ const meta = {
       options: ["outline", "filled"],
       table: { defaultValue: { summary: "outline" } },
     },
-    bordered: { control: "boolean" },
     elevated: { control: "boolean" },
     glass: { control: "boolean" },
     interactive: { control: "boolean" },
@@ -104,11 +103,11 @@ export const Variantes: Story = {
       <Card variant="success" appearance="filled">
         <CardBody>success filled</CardBody>
       </Card>
-      <Card variant="danger" bordered>
-        <CardBody>danger bordered</CardBody>
+      <Card variant="danger" elevated>
+        <CardBody>danger, elevated</CardBody>
       </Card>
-      <Card glass>
-        <CardBody>glass</CardBody>
+      <Card variant="info" glass>
+        <CardBody>info, glass</CardBody>
       </Card>
     </div>
   ),
@@ -251,11 +250,14 @@ export const AllStates: Story = {
           <Card variant={v} appearance="filled">
             <CardBody>{v} filled</CardBody>
           </Card>
-          <Card variant={v} bordered elevated>
-            <CardBody>{v} bordered+elevated</CardBody>
+          <Card variant={v} elevated>
+            <CardBody>{v} elevated</CardBody>
           </Card>
           <Card variant={v} glass>
             <CardBody>{v} glass</CardBody>
+          </Card>
+          <Card variant={v} appearance="filled" glass>
+            <CardBody>{v} filled, glass</CardBody>
           </Card>
         </div>
       ))}
