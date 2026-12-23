@@ -1,6 +1,6 @@
 import { useState, useSyncExternalStore, type ComponentProps, type CSSProperties } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect } from "storybook/test";
 import {
   Sidebar,
   SidebarHeader,
@@ -116,7 +116,7 @@ export const PorDefecto: Story = {
       </Sidebar>
       <main className="ig-story-shell__main">
         <h2>Contenido principal</h2>
-        <p>La sidebar arranca expandida. Pulsa ☰ para colapsar.</p>
+        <p>Empieza desplegada. Pulsa ☰ para plegarla.</p>
       </main>
     </div>
   ),
@@ -130,8 +130,8 @@ export const Colapsada: Story = {
         <Demo />
       </Sidebar>
       <main className="ig-story-shell__main">
-        <h2>Modo "rail"</h2>
-        <p>Solo iconos visibles. Pulsa ☰ para expandir.</p>
+        <h2>Contenido principal</h2>
+        <p>Plegada, solo se ven los iconos. Pulsa ☰ para desplegarla.</p>
       </main>
     </div>
   ),
@@ -157,15 +157,15 @@ export const Controlado: Story = {
           <main className="ig-story-shell__main">
             <h2>Sidebar controlado</h2>
             <p>
-              Estado actual: <strong>{collapsed ? "colapsada" : "expandida"}</strong>
+              Estado actual: <strong>{collapsed ? "plegada" : "desplegada"}</strong>
             </p>
             <div className="ig-story-row ig-story-row--gap-sm">
-              <Button onClick={() => { setCollapsed(false); }}>Expandir</Button>
+              <Button onClick={() => { setCollapsed(false); }}>Desplegar</Button>
               <Button
                 variant="secondary"
                 onClick={() => { setCollapsed(true); }}
               >
-                Colapsar
+                Plegar
               </Button>
             </div>
           </main>
@@ -284,7 +284,7 @@ export const ToggleInteraction: Story = {
     docs: {
       description: {
         story:
-          "Click en `SidebarToggle` colapsa/expande el sidebar y `aria-expanded` se actualiza.",
+          "`SidebarToggle` pliega y despliega la barra. Se llama siempre igual; cómo está lo dice `aria-expanded`.",
       },
     },
   },
@@ -304,14 +304,11 @@ export const ToggleInteraction: Story = {
       <main className="ig-story-shell__main">Contenido</main>
     </div>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const toggle = canvas.getByRole("button", { name: /colapsar/i });
+  play: async ({ canvas, userEvent }) => {
+    const toggle = canvas.getByRole("button", { name: "Barra lateral" });
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await userEvent.click(toggle);
-    // Tras colapsar, el botón cambia su aria-label a "Expandir".
-    const expandToggle = canvas.getByRole("button", { name: /expandir/i });
-    await expect(expandToggle).toHaveAttribute("aria-expanded", "false");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
   },
 };
 

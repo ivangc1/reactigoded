@@ -3989,7 +3989,7 @@ ESTRUCTURA:
     </a>
   </nav>
   <div class="ig-sidebar-footer">
-    <button class="ig-sidebar-toggle">☰</button>
+    <button class="ig-sidebar-toggle" aria-label="Barra lateral" aria-expanded="true">☰</button>
   </div>
 </aside>
 

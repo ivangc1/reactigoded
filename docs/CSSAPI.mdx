@@ -564,7 +564,7 @@ Los botones van vacíos: la estrella la pone el CSS. La marcada es la última ll
 | Donde estás | `.ig-sidebar-item-active`, o solo `aria-current="page"` |
 
 ```html
-<aside class="ig-sidebar" aria-label="Navegación lateral">
+<aside class="ig-sidebar" id="lateral" aria-label="Navegación lateral">
   <div class="ig-sidebar-header">
     <span class="ig-sidebar-text">Mi App</span>
   </div>
@@ -576,7 +576,7 @@ Los botones van vacíos: la estrella la pone el CSS. La marcada es la última ll
   </nav>
   <hr class="ig-sidebar-divider" />
   <footer class="ig-sidebar-footer">
-    <button class="ig-sidebar-toggle" aria-label="Colapsar">‹</button>
+    <button class="ig-sidebar-toggle" aria-label="Barra lateral" aria-expanded="true" aria-controls="lateral">☰</button>
   </footer>
 </aside>
 ```

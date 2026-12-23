@@ -103,6 +103,9 @@ Análisis Bloque 0 D4 articuló:
   un string: con una insignia, un número interpolado o un componente, el item plegado se quedaba sin
   nombre. Ahora el CSS quita el texto de la vista y no del árbol de accesibilidad, así que el nombre es
   siempre lo que lleva dentro. No lee el contexto: es `@server-safe` y puede ir fuera de `<Sidebar>`.
+- **`SidebarToggle` tiene un nombre fijo, «Barra lateral»**, y el estado lo dice solo `aria-expanded`. Con
+  `expandLabel` y `collapseLabel` cambiaban los dos a la vez y se oía «Colapsar sidebar, expandido». Las dos
+  props desaparecen: basta el `aria-label` nativo.
 - **La sección «Persisting Sidebar state» del README** (D4.2) no llegó a escribirse. El JSDoc del hook
   interno ya no la nombra.
 

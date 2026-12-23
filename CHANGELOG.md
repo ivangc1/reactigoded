@@ -394,6 +394,7 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Breadcrumb` es una lista**: dentro del `<nav>` hay un `<ol>`, y cada nivel es un `<li>` con su
   separador. En React se ve igual; si escribes las clases en HTML, copia la estructura nueva de
   Storybook → «CSS API pública».
+- **`SidebarToggle` se llama «Barra lateral»**, plegada o no; cómo está lo dice `aria-expanded`.
 
 ### Corregido
 
@@ -878,6 +879,7 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **La `Sidebar` se queda en la pantalla al bajar por la página**, y no se encoge al lado de un
   contenido ancho. Debajo de una `Navbar` con `position="sticky"`, pon `--ig-sidebar-top:
   var(--ig-navbar-h)`.
+- **El `aria-label` que le dabas a `SidebarToggle` se perdía.**
 
 ### Eliminado
 
@@ -961,6 +963,7 @@ versionado [SemVer](https://semver.org/lang/es/).
   de la raíz de tu app y deja lo de dentro.
 - **El aviso de «más de un `DialogHeader`»**, que saltaba al cambiar de cabecera, y el de un título
   que es un componente cuando no hay botones a su lado.
+- **`expandLabel` y `collapseLabel` de `SidebarToggle`**: usa `aria-label`.
 
 ### Interno
 
