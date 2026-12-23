@@ -3056,11 +3056,19 @@ VARIANTES:
 
 .ig-toast-container {
   position: fixed;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--ig-space-3);
   z-index: var(--ig-z-toast);
+  /* Un toast corto mide 300 px, y ninguno se sale de la ventana. */
+  min-width: min(300px + 2 * var(--ig-space-4), 100%);
+  max-width: 100%;
+  max-height: 100%;
   padding: var(--ig-space-4);
+  /* Sin barra: no se podría arrastrar, porque los clics pasan a la página. */
+  overflow-y: auto;
+  scrollbar-width: none;
   pointer-events: none;
 }
 
@@ -3072,14 +3080,27 @@ VARIANTES:
 .ig-toast-container-top-left { top: 0; left: 0; }
 .ig-toast-container-bottom-right { bottom: 0; right: 0; }
 .ig-toast-container-bottom-left { bottom: 0; left: 0; }
-.ig-toast-container-top-center { top: 0; left: 50%; transform: translateX(-50%); }
-.ig-toast-container-bottom-center { bottom: 0; left: 50%; transform: translateX(-50%); }
+
+.ig-toast-container-top-center,
+.ig-toast-container-bottom-center {
+  inset-inline: 0;
+  width: fit-content;
+  margin-inline: auto;
+}
+
+.ig-toast-container-top-center { top: 0; }
+.ig-toast-container-bottom-center { bottom: 0; }
+
+/* La sombra del último baja más que el relleno, y se cortaría. */
+.ig-toast-container:where([class*="ig-toast-container-top-"]) {
+  padding-bottom: var(--ig-space-7);
+}
 
 .ig-toast {
   display: flex;
   align-items: flex-start;
   gap: var(--ig-space-3);
-  min-width: 300px;
+  min-width: min(300px, 100%);
   max-width: 420px;
   padding: var(--ig-space-4);
   background-color: var(--ig-bg-elevated);
@@ -3112,6 +3133,7 @@ VARIANTES:
 .ig-toast-content {
   flex: 1;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .ig-toast-title {
@@ -4389,6 +4411,7 @@ Con colores forzados no hay sombras: vale el contorno de `igoded-base.css`.
   .ig-dialog-full,
   .ig-sidebar-nav,
   .ig-table-scroll-region,
+  .ig-toast-container,
   :where(.ig-card, .ig-dialog) > :where(.ig-tabs) > .ig-tabs-content,
   :where(.ig-card, .ig-dialog) > :where(.ig-tabs) > :where(.ig-tabs-list) > .ig-tabs-trigger
 ):focus-visible {

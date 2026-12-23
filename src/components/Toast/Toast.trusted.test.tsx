@@ -13,7 +13,7 @@
 import { useRef, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
-import { cdp, userEvent } from "vitest/browser";
+import { cdp, page, userEvent } from "vitest/browser";
 import { contrasteDelTexto } from "@/test/colores";
 import { Toast } from "./Toast";
 import { ToastProvider } from "./ToastProvider";
@@ -250,6 +250,70 @@ describe("ToastProvider: adónde va el foco al cerrar el toast que lo tenía", (
     await esperarToasts(0);
     expect(screen.getByRole("textbox", { name: "Detalle" })).toHaveFocus();
   });
+});
+
+describe("ToastProvider: ningún toast fuera de la ventana", () => {
+  afterEach(() => page.viewport(1280, 800));
+
+  const toasts = () => [...document.querySelectorAll(".ig-toast")];
+  /** Si está entero en la ventana, sin desplazar nada. */
+  const seVe = (el: Element) => {
+    const { left, top, right, bottom } = el.getBoundingClientRect();
+    return left >= 0 && top >= 0 && right <= innerWidth && bottom <= innerHeight;
+  };
+  const lanzar = async (cuantos: number) => {
+    act(() => { boton("Lanzar").click(); }); // Sin mover el puntero ni el foco.
+    await esperarToasts(cuantos);
+  };
+
+  it.each(["top-right", "top-left", "bottom-right", "bottom-left", "top-center", "bottom-center"] as const)(
+    "%s: a 320 px caben, también con una palabra larga; con sitio, uno corto mide 300 px",
+    async (position) => {
+      const largo = "informe_trimestral_definitivo_version_final_corregido_2026.pdf";
+      render(
+        <ToastProvider position={position} defaultDuration={0}>
+          <Lanzador opciones={[{}, { variant: "danger", message: largo }]} />
+        </ToastProvider>,
+      );
+      await page.viewport(320, 640);
+      await lanzar(2);
+      expect(toasts().map(seVe)).toEqual([true, true]);
+      const texto = screen.getByText(largo);
+      expect(texto.scrollWidth).toBe(texto.clientWidth);
+
+      await userEvent.click(cerrares()[1]!);
+      await esperarToasts(1);
+      await page.viewport(1280, 800);
+      expect(toasts()[0]!.getBoundingClientRect().width).toBe(300);
+    },
+  );
+
+  it.each(["top-right", "bottom-right"] as const)(
+    "%s: si no caben todos, se ve el último que entra, y a los demás se llega con el teclado",
+    async (position) => {
+      await page.viewport(1280, 400);
+      render(
+        <ToastProvider position={position} defaultDuration={0}>
+          <Lanzador opciones={Array.from({ length: 10 }, () => ({}))} />
+        </ToastProvider>,
+      );
+      await userEvent.click(boton("Lanzar"));
+      await esperarToasts(10);
+      expect(seVe(toasts().at(-1)!)).toBe(true);
+
+      await userEvent.tab(); // Siguiente
+      await userEvent.tab(); // «Cerrar» del primer toast
+      expect(cerrares()[0]).toHaveFocus();
+      expect(seVe(toasts()[0]!)).toBe(true);
+
+      // Con el foco dentro no se mueve: se está leyendo ese.
+      await lanzar(20);
+      expect(seVe(toasts()[0]!)).toBe(true);
+      await userEvent.tab({ shift: true });
+      await lanzar(30);
+      expect(seVe(toasts().at(-1)!)).toBe(true);
+    },
+  );
 });
 
 /** Las regiones vivas de esta página, tal como las recibe un lector de pantalla. */

@@ -779,6 +779,8 @@ No tiene clases propias: es un **Switch**, y el tema lo pone `data-theme` en
 ```
 
 > El contenedor es la región viva que anuncia los toasts: ponlo en la página desde el principio, aunque esté vacío. Dentro, los `danger` y `warning` llevan `role="alert"` y los demás ningún rol. Fuera, un toast suelto lleva `role="status"` y `aria-live="polite"`, o solo `role="alert"`.
+>
+> Si no caben todos, el contenedor se desplaza. `ToastProvider` deja a la vista el último que entra; sin React, hazlo tú.
 
 ---
 

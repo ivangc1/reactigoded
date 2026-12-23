@@ -149,6 +149,15 @@ function ToastTimer({ id, duration, paused, dismiss }: ToastTimerProps) {
   return null;
 }
 
+// Si no caben todos, enseña el que entra. Salvo si el puntero o el foco están
+// dentro: se está leyendo otro.
+function showOnEnter(toast: HTMLDivElement | null) {
+  const region = toast?.parentElement;
+  if (region && !region.matches(":hover, :focus-within")) {
+    region.scrollTop = region.scrollHeight;
+  }
+}
+
 /**
  * ToastProvider — pone `useToast()` a disposición y renderiza la cola de
  * toasts en un portal fixed con la posición elegida. Cada toast se
@@ -374,6 +383,7 @@ export function ToastProvider({
       {toasts.map((t, index) => (
         <Fragment key={t.id}>
           <Toast
+            ref={showOnEnter}
             {...({ inLiveRegion: true } satisfies ToastInternalProps)}
             {...(t.variant !== undefined ? { variant: t.variant } : {})}
             {...(t.title !== undefined ? { title: t.title } : {})}

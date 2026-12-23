@@ -616,6 +616,11 @@ versionado [SemVer](https://semver.org/lang/es/).
   es un `<span>` con dos botones, `.ig-chip-action` y `.ig-chip-close`. `className` y `style` van al
   `<span>`; la `ref`, el `id`, los `aria-*` y los eventos, al que elige.
 - **La × de `Chip` se pulsa en 24 × 24 px**, el mínimo de la WCAG 2.2. El dibujo no cambia.
+- **Los toasts caben en la pantalla del móvil.** A 320 px se salían por un lado, y con una palabra
+  larga (un fichero, una URL) en cualquier ancho. Ahora el texto se parte.
+- **Con muchos toasts a la vez, se llega a todos.** Los que no cabían quedaban fuera de la ventana,
+  también al llegar con el teclado. Ahora la cola se desplaza y deja a la vista el último que entra,
+  salvo que el puntero o el foco estén en otro.
 
 ### Eliminado
 
