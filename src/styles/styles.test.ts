@@ -109,6 +109,19 @@ describe("igoded-components.css — cada selector pesa una clase", () => {
   });
 });
 
+describe("con `dir=\"rtl\"`", () => {
+  it("se refleja todo: solo la posición de un toast dice izquierda o derecha", () => {
+    const lado = /^((margin|padding|border)-)?(left|right)|^border-(top|bottom)-(left|right)-radius|^text-align: (left|right)/;
+    const fijas: string[] = [];
+    postcss.parse(componentsCss + resetCss).walkRules((regla) => {
+      if (regla.some((nodo) => nodo.type === "decl" && lado.test(`${nodo.prop}: ${nodo.value}`))) fijas.push(regla.selector);
+    });
+    expect(fijas).toEqual(
+      ["top-right", "top-left", "bottom-right", "bottom-left", "top-center", "bottom-center"].map((donde) => `.ig-toast-${donde}`),
+    );
+  });
+});
+
 describe("igoded-reset.css", () => {
   it("no le gana a ninguna clase: sus estados van dentro de `:where()`", () => {
     const deReset = selectores(resetCss);

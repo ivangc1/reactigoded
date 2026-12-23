@@ -399,7 +399,7 @@ CÓMO USAR:
   width: 1em;
   height: 1em;
   border: 2px solid currentColor;
-  border-right-color: transparent;
+  border-inline-end-color: transparent;
   border-radius: 50%;
   animation: var(--ig-anim-spin);
 }
@@ -524,7 +524,7 @@ SOPORTE: Chrome 123+, Edge 123+, Firefox 152+, Safari 26.2+
   display: block;
   width: 100%;
   padding: var(--ig-space-2) var(--ig-space-3);
-  padding-right: var(--ig-space-10);
+  padding-inline-end: var(--ig-space-10);
   font-family: var(--ig-font-base);
   font-size: var(--ig-text-sm);
   line-height: 1.5;
@@ -539,6 +539,10 @@ SOPORTE: Chrome 123+, Edge 123+, Firefox 152+, Safari 26.2+
   appearance: none;
   cursor: pointer;
   transition: var(--ig-transition-fast), visibility 0s;
+}
+
+.ig-native-select:where(:dir(rtl)) {
+  background-position: left var(--ig-space-2) center;
 }
 
 /* Foco, válido, inválido y deshabilitado, en los tres campos. */
@@ -620,7 +624,7 @@ SOPORTE: Chrome 123+, Edge 123+, Firefox 152+, Safari 26.2+
 }
 
 .ig-label-required-mark {
-  margin-left: var(--ig-space-1);
+  margin-inline-start: var(--ig-space-1);
   color: var(--ig-danger);
 }
 
@@ -651,13 +655,13 @@ SOPORTE: Chrome 123+, Edge 123+, Firefox 152+, Safari 26.2+
 }
 
 :where(.ig-input-group) .ig-input:where(:first-child) {
-  border-top-left-radius: var(--ig-rounded-md);
-  border-bottom-left-radius: var(--ig-rounded-md);
+  border-start-start-radius: var(--ig-rounded-md);
+  border-end-start-radius: var(--ig-rounded-md);
 }
 
 :where(.ig-input-group) .ig-input:where(:last-child) {
-  border-top-right-radius: var(--ig-rounded-md);
-  border-bottom-right-radius: var(--ig-rounded-md);
+  border-start-end-radius: var(--ig-rounded-md);
+  border-end-end-radius: var(--ig-rounded-md);
 }
 
 .ig-input-addon {
@@ -671,15 +675,15 @@ SOPORTE: Chrome 123+, Edge 123+, Firefox 152+, Safari 26.2+
 }
 
 .ig-input-addon:where(:first-child) {
-  border-right: 0;
-  border-top-left-radius: var(--ig-rounded-md);
-  border-bottom-left-radius: var(--ig-rounded-md);
+  border-inline-end: 0;
+  border-start-start-radius: var(--ig-rounded-md);
+  border-end-start-radius: var(--ig-rounded-md);
 }
 
 .ig-input-addon:where(:last-child) {
-  border-left: 0;
-  border-top-right-radius: var(--ig-rounded-md);
-  border-bottom-right-radius: var(--ig-rounded-md);
+  border-inline-start: 0;
+  border-start-end-radius: var(--ig-rounded-md);
+  border-end-end-radius: var(--ig-rounded-md);
 }
 
 
@@ -987,7 +991,7 @@ CÓMO FUNCIONA:
   content: '';
   position: absolute;
   top: 50%;
-  left: 2px;
+  inset-inline-start: 2px;
   transform: translateY(-50%);
   width: var(--ig-switch-thumb);
   height: var(--ig-switch-thumb);
@@ -1004,7 +1008,7 @@ CÓMO FUNCIONA:
 /* Encendido, el tirador va del color del fondo: blanco, en el tema oscuro se
    perdería sobre la pista. */
 :where(.ig-switch input:checked) + .ig-switch-track::after {
-  left: calc(100% - var(--ig-switch-thumb) - 2px);
+  inset-inline-start: calc(100% - var(--ig-switch-thumb) - 2px);
   background-color: var(--ig-bg-base);
 }
 
@@ -1118,22 +1122,22 @@ button:is(button):where(.ig-card) {
 
 /* Variantes de color (borde izquierdo acentuado) */
 .ig-card-brand {
-  border-left: 4px solid var(--ig-brand);
+  border-inline-start: 4px solid var(--ig-brand);
 }
 .ig-card-secondary {
-  border-left: 4px solid var(--ig-secondary);
+  border-inline-start: 4px solid var(--ig-secondary);
 }
 .ig-card-success {
-  border-left: 4px solid var(--ig-success);
+  border-inline-start: 4px solid var(--ig-success);
 }
 .ig-card-warning {
-  border-left: 4px solid var(--ig-warning);
+  border-inline-start: 4px solid var(--ig-warning);
 }
 .ig-card-danger {
-  border-left: 4px solid var(--ig-danger);
+  border-inline-start: 4px solid var(--ig-danger);
 }
 .ig-card-info {
-  border-left: 4px solid var(--ig-info);
+  border-inline-start: 4px solid var(--ig-info);
 }
 
 /* Variantes de color con fondo tintado */
@@ -1223,8 +1227,8 @@ button:is(button):where(.ig-card) {
 }
 
 .ig-card-image-top {
-  border-top-left-radius: calc(var(--ig-card-radius) - 1px);
-  border-top-right-radius: calc(var(--ig-card-radius) - 1px);
+  border-start-start-radius: calc(var(--ig-card-radius) - 1px);
+  border-start-end-radius: calc(var(--ig-card-radius) - 1px);
 }
 
 .ig-card-divider {
@@ -1277,30 +1281,30 @@ PARTES:
   gap: var(--ig-alert-gap);
   padding: var(--ig-alert-padding);
   border-radius: var(--ig-alert-radius);
-  border-left: 4px solid;
+  border-inline-start: 4px solid;
 }
 
 .ig-alert-success {
   background-color: var(--ig-alert-success-bg);
-  border-left-color: var(--ig-alert-success-border);
+  border-inline-start-color: var(--ig-alert-success-border);
   color: var(--ig-alert-success-text);
 }
 
 .ig-alert-warning {
   background-color: var(--ig-alert-warning-bg);
-  border-left-color: var(--ig-alert-warning-border);
+  border-inline-start-color: var(--ig-alert-warning-border);
   color: var(--ig-alert-warning-text);
 }
 
 .ig-alert-danger {
   background-color: var(--ig-alert-danger-bg);
-  border-left-color: var(--ig-alert-danger-border);
+  border-inline-start-color: var(--ig-alert-danger-border);
   color: var(--ig-alert-danger-text);
 }
 
 .ig-alert-info {
   background-color: var(--ig-alert-info-bg);
-  border-left-color: var(--ig-alert-info-border);
+  border-inline-start-color: var(--ig-alert-info-border);
   color: var(--ig-alert-info-text);
 }
 
@@ -1326,7 +1330,7 @@ PARTES:
 }
 
 .ig-alert-close {
-  margin-left: auto;
+  margin-inline-start: auto;
   padding: 0;
   background: none;
   border: none;
@@ -1347,19 +1351,19 @@ PARTES:
 /* Variantes adicionales (brand, secondary, neutral) */
 .ig-alert-brand {
   background-color: color-mix(in srgb, var(--ig-brand) 10%, transparent);
-  border-left-color: var(--ig-brand);
+  border-inline-start-color: var(--ig-brand);
   color: var(--ig-text-body);
 }
 
 .ig-alert-secondary {
   background-color: color-mix(in srgb, var(--ig-secondary) 10%, transparent);
-  border-left-color: var(--ig-secondary);
+  border-inline-start-color: var(--ig-secondary);
   color: var(--ig-text-body);
 }
 
 .ig-alert-neutral {
   background-color: var(--ig-bg-muted);
-  border-left-color: var(--ig-neutral-500);
+  border-inline-start-color: var(--ig-neutral-500);
   color: var(--ig-text-body);
 }
 
@@ -1767,7 +1771,7 @@ ESTADOS:
 .ig-avatar-status {
   position: absolute;
   bottom: 0;
-  right: 0;
+  inset-inline-end: 0;
   width: 25%;
   height: 25%;
   min-width: 8px;
@@ -1790,11 +1794,11 @@ ESTADOS:
 
 :where(.ig-avatar-group) .ig-avatar {
   border: 2px solid var(--ig-bg-surface);
-  margin-left: -0.5rem;
+  margin-inline-start: -0.5rem;
 }
 
 :where(.ig-avatar-group) .ig-avatar:where(:last-child) {
-  margin-left: 0;
+  margin-inline-start: 0;
 }
 
 
@@ -1931,6 +1935,11 @@ MODIFICADORES:
 
 .ig-progress-sm { height: 0.25rem; }
 .ig-progress-lg { height: 0.75rem; }
+
+/* El recorrido de la animación va de izquierda a derecha. */
+.ig-progress-indeterminate {
+  direction: ltr;
+}
 
 :where(.ig-progress-indeterminate) .ig-progress-bar {
   width: 30% !important;
@@ -2296,46 +2305,46 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
 :where(.ig-tabs-vertical) .ig-tabs-list {
   flex-direction: column;
   border-bottom: none;
-  border-right: 1px solid var(--ig-border-subtle);
-  padding-right: var(--ig-space-4);
+  border-inline-end: 1px solid var(--ig-border-subtle);
+  padding-inline-end: var(--ig-space-4);
 }
 
 :where(.ig-tabs-vertical) .ig-tabs-trigger {
   border-bottom: none;
-  border-right: 2px solid transparent;
-  margin-right: -1px;
+  border-inline-end: 2px solid transparent;
+  margin-inline-end: -1px;
   margin-bottom: 0;
-  text-align: left;
+  text-align: start;
 }
 
 :where(.ig-tabs-vertical) .ig-tabs-trigger-active {
-  border-right-color: var(--ig-tab-border-active);
+  border-inline-end-color: var(--ig-tab-border-active);
 }
 
 /* Vertical con color */
 :where(.ig-tabs-vertical.ig-tabs-brand) .ig-tabs-trigger-active {
   color: var(--ig-brand);
-  border-right-color: var(--ig-brand);
+  border-inline-end-color: var(--ig-brand);
 }
 :where(.ig-tabs-vertical.ig-tabs-secondary) .ig-tabs-trigger-active {
   color: var(--ig-secondary);
-  border-right-color: var(--ig-secondary);
+  border-inline-end-color: var(--ig-secondary);
 }
 :where(.ig-tabs-vertical.ig-tabs-success) .ig-tabs-trigger-active {
   color: var(--ig-success);
-  border-right-color: var(--ig-success);
+  border-inline-end-color: var(--ig-success);
 }
 :where(.ig-tabs-vertical.ig-tabs-warning) .ig-tabs-trigger-active {
   color: var(--ig-warning);
-  border-right-color: var(--ig-warning);
+  border-inline-end-color: var(--ig-warning);
 }
 :where(.ig-tabs-vertical.ig-tabs-danger) .ig-tabs-trigger-active {
   color: var(--ig-danger);
-  border-right-color: var(--ig-danger);
+  border-inline-end-color: var(--ig-danger);
 }
 :where(.ig-tabs-vertical.ig-tabs-info) .ig-tabs-trigger-active {
   color: var(--ig-info);
-  border-right-color: var(--ig-info);
+  border-inline-end-color: var(--ig-info);
 }
 
 :where(.ig-tabs-vertical) .ig-tabs-content {
@@ -2430,7 +2439,7 @@ NOTA: Necesitas JS para abrir/cerrar items (togglear ig-accordion-item-open).
   background-color: var(--ig-bg-surface);
   border: none;
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
@@ -2846,7 +2855,7 @@ VARIANTES:
 
 .ig-table :where(th, td) {
   padding: var(--ig-space-3) var(--ig-space-4);
-  text-align: left;
+  text-align: start;
   border-bottom: 1px solid var(--ig-border-subtle);
 }
 
@@ -2956,16 +2965,16 @@ VARIANTES:
   background-color: var(--ig-bg-elevated);
   border-radius: var(--ig-rounded-lg);
   box-shadow: var(--ig-shadow-lg);
-  border-left: 4px solid var(--ig-border-default);
+  border-inline-start: 4px solid var(--ig-border-default);
   animation: var(--ig-anim-slide-up);
 }
 
-.ig-toast-success { border-left-color: var(--ig-success); }
-.ig-toast-warning { border-left-color: var(--ig-warning); }
-.ig-toast-danger { border-left-color: var(--ig-danger); }
-.ig-toast-info { border-left-color: var(--ig-info); }
-.ig-toast-brand { border-left-color: var(--ig-brand); }
-.ig-toast-secondary { border-left-color: var(--ig-secondary); }
+.ig-toast-success { border-inline-start-color: var(--ig-success); }
+.ig-toast-warning { border-inline-start-color: var(--ig-warning); }
+.ig-toast-danger { border-inline-start-color: var(--ig-danger); }
+.ig-toast-info { border-inline-start-color: var(--ig-info); }
+.ig-toast-brand { border-inline-start-color: var(--ig-brand); }
+.ig-toast-secondary { border-inline-start-color: var(--ig-secondary); }
 
 .ig-toast-icon {
   flex-shrink: 0;
@@ -3225,8 +3234,8 @@ CUÁNDO USAR:
   content: '';
   position: absolute;
   top: 1rem;
-  left: calc(50% + 1rem);
-  right: calc(-50% + 1rem);
+  inset-inline-start: calc(50% + 1rem);
+  inset-inline-end: calc(-50% + 1rem);
   height: 2px;
   background-color: var(--ig-stepper-line);
 }
@@ -3549,8 +3558,8 @@ CUÁNDO USAR:
   width: 1rem;
   height: 1rem;
   padding: 0;
-  margin-left: var(--ig-space-1);
-  margin-right: calc(var(--ig-space-unit) * -1);
+  margin-inline-start: var(--ig-space-1);
+  margin-inline-end: calc(var(--ig-space-unit) * -1);
   background: none;
   border: none;
   border-radius: var(--ig-rounded-full);
@@ -3734,7 +3743,7 @@ CUÁNDO USAR:
   width: var(--ig-sidebar-w);
   height: 100vh;
   background-color: var(--ig-sidebar-bg);
-  border-right: 1px solid var(--ig-sidebar-border);
+  border-inline-end: 1px solid var(--ig-sidebar-border);
   transition: width var(--ig-duration-300) var(--ig-ease-out);
   overflow: hidden;
 }
@@ -3924,8 +3933,7 @@ CUÁNDO USAR:
 .ig-navbar-fixed {
   position: fixed;
   top: 0;
-  left: 0;
-  right: 0;
+  inset-inline: 0;
   z-index: var(--ig-z-sticky);
 }
 
@@ -4047,13 +4055,13 @@ CUÁNDO USAR:
 
 .ig-timeline {
   position: relative;
-  padding-left: var(--ig-space-8);
+  padding-inline-start: var(--ig-space-8);
 }
 
 .ig-timeline::before {
   content: '';
   position: absolute;
-  left: calc((var(--ig-timeline-dot-size) - var(--ig-timeline-line-w)) / 2);
+  inset-inline-start: calc((var(--ig-timeline-dot-size) - var(--ig-timeline-line-w)) / 2);
   top: 0;
   bottom: 0;
   width: var(--ig-timeline-line-w);
@@ -4071,7 +4079,7 @@ CUÁNDO USAR:
 
 .ig-timeline-dot {
   position: absolute;
-  left: calc(var(--ig-space-unit) * -8);
+  inset-inline-start: calc(var(--ig-space-unit) * -8);
   top: 0;
   display: flex;
   align-items: center;
@@ -4095,7 +4103,7 @@ CUÁNDO USAR:
 }
 
 .ig-timeline:where(:has(.ig-timeline-dot:not(:empty)))::before {
-  left: calc((max(var(--ig-timeline-dot-size), 1.5rem) - var(--ig-timeline-line-w)) / 2);
+  inset-inline-start: calc((max(var(--ig-timeline-dot-size), 1.5rem) - var(--ig-timeline-line-w)) / 2);
 }
 
 :where(.ig-timeline:has(.ig-timeline-dot:not(:empty))) .ig-timeline-dot:where(:empty) {
@@ -4110,7 +4118,7 @@ CUÁNDO USAR:
 .ig-timeline-dot-info { background-color: var(--ig-info); color: var(--ig-text-on-info); }
 
 .ig-timeline-content {
-  padding-left: var(--ig-space-2);
+  padding-inline-start: var(--ig-space-2);
 }
 
 .ig-timeline-date {
@@ -4292,11 +4300,11 @@ contraste de Windows suele activar los dos.
 
   /* El lado que toca al campo, sin él. */
   .ig-input-addon:where(:first-child) {
-    border-right: 0;
+    border-inline-end: 0;
   }
 
   .ig-input-addon:where(:last-child) {
-    border-left: 0;
+    border-inline-start: 0;
   }
 
   /* El lado izquierdo ya medía 4 px, con el color de la variante. */
@@ -4309,7 +4317,8 @@ contraste de Windows suele activar los dos.
   .ig-card-danger,
   .ig-card-info {
     border-style: solid;
-    border-width: 2px 2px 2px 4px;
+    border-width: 2px;
+    border-inline-start-width: 4px;
   }
 
   /* Neutro, y no el de su texto: el de un relleno suele ser el de la página. */
@@ -4504,7 +4513,7 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
   .ig-alert,
   .ig-toast {
     border-top: 2px solid CanvasText;
-    border-right: 2px solid CanvasText;
+    border-inline-end: 2px solid CanvasText;
     border-bottom: 2px solid CanvasText;
   }
 

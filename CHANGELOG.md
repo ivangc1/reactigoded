@@ -325,6 +325,10 @@ versionado [SemVer](https://semver.org/lang/es/).
   `Card` clara dentro de una página oscura no llegaba a leerse (1,3:1). Si cambias un color que
   depende del tema (`--ig-brand`, `--ig-card-bg`…), decláralo en `:root, [data-theme]` para que
   llegue también a esos trozos.
+- **Con `dir="rtl"` los componentes se reflejan enteros.** Antes la barra de color de `Alert` y
+  `Card`, la flecha de `NativeSelect`, las esquinas de `InputGroup`, la línea de `Stepper` y el
+  tirador de `Switch`, entre otros, se quedaban en el lado de siempre. La posición de los toasts no
+  cambia: `top-right` es arriba a la derecha.
 
 ### Eliminado
 

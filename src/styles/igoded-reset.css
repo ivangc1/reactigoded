@@ -174,7 +174,7 @@ img, video {
 }
 
 ul, ol {
-  padding-left: var(--ig-space-6);
+  padding-inline-start: var(--ig-space-6);
   margin-top: 0;
   margin-bottom: var(--ig-space-4);
 }
@@ -208,8 +208,8 @@ pre code {
 
 blockquote {
   margin: 0 0 var(--ig-space-4) 0;
-  padding-left: var(--ig-space-4);
-  border-left: 3px solid var(--ig-secondary);
+  padding-inline-start: var(--ig-space-4);
+  border-inline-start: 3px solid var(--ig-secondary);
   color: var(--ig-text-muted);
   font-style: italic;
 }
@@ -228,7 +228,7 @@ table {
 
 th, td {
   padding: var(--ig-space-3);
-  text-align: left;
+  text-align: start;
   border-bottom: 1px solid var(--ig-border-default);
 }
 
