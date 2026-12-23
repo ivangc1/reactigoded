@@ -218,6 +218,7 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`ErrorText` ya no lleva `role="alert"`**: anuncia el mensaje sin interrumpir, con
   `aria-live="polite"`. Si lo buscabas en un test con `getByRole("alert")`, búscalo por su texto.
   Para varios errores a la vez, mejor un resumen en un solo `Alert`.
+- **`<Textarea auto>` pasa a ser `<Textarea autoSize>`.** La clase sigue siendo `ig-textarea-auto`.
 
 ### Corregido
 
@@ -519,6 +520,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - `Checkbox` con `indeterminate` ya no lleva `aria-checked`, que «ARIA in HTML» no admite en una
   casilla. Un lector de pantalla sigue diciendo que está a medias.
 - `ErrorText` respeta el `role` y el `aria-live` que le pases. Antes los pisaba.
+- **`Textarea` hace caso a `rows` también con 1, 2 y 3 líneas**; antes medían todas 100 px. Si
+  pasabas `rows={3}`, ahora mide 81.
 
 ### Eliminado
 

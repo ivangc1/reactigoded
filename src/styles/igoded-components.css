@@ -550,6 +550,10 @@ CÓMO USAR:
   color: var(--ig-input-placeholder);
 }
 
+.ig-textarea:where([rows]) {
+  min-height: 0;
+}
+
 /* Crece con lo que se escribe: Chrome y Edge 123, Safari 26.2, Firefox 152. */
 .ig-textarea-auto {
   min-height: 2.5em;

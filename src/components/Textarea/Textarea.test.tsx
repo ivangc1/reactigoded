@@ -11,8 +11,8 @@ describe("Textarea", () => {
     expect(el).toHaveClass("ig-textarea");
   });
 
-  it("auto suma `ig-textarea-auto` a la clase base", () => {
-    render(<Textarea auto aria-label="bio" />);
+  it("autoSize suma `ig-textarea-auto` a la clase base", () => {
+    render(<Textarea autoSize aria-label="bio" />);
     const el = screen.getByLabelText("bio");
     expect(el).toHaveClass("ig-textarea", "ig-textarea-auto");
   });
