@@ -1933,9 +1933,9 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 2rem;
+  min-width: 2rem;
   height: 2rem;
-  padding: 0;
+  padding: 0 0.375rem;
   background: none;
   border: none;
   border-radius: var(--ig-rounded-md);
@@ -1946,6 +1946,13 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
   font-weight: var(--ig-fw-semibold);
   line-height: 1;
   transition: var(--ig-transition-fast), visibility 0s;
+}
+
+/* Sin `aria-label` se llama como lo que lleva escrito: no es la ×. */
+.ig-dialog-close:where(:not([aria-label])) {
+  padding: 0 var(--ig-space-4);
+  color: inherit;
+  font-size: var(--ig-text-sm);
 }
 
 .ig-dialog-close:where(:hover) {

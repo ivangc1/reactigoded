@@ -1,13 +1,10 @@
 "use client";
 
-import type { Ref } from "react";
 import { DialogContent, type DialogContentProps } from "@/components/Dialog";
-// Deep import deliberado: ver la nota de AlertDialogClose.tsx.
+// Directo al fichero: el contexto no se exporta en `index.ts`.
 import { useDialogContextRequired } from "@/components/Dialog/DialogContext";
 
-export interface AlertDialogContentProps extends DialogContentProps {
-  ref?: Ref<HTMLDialogElement> | undefined;
-}
+export type AlertDialogContentProps = DialogContentProps;
 
 /**
  * AlertDialogContent — un diálogo que pide una decisión: borrar algo, salir sin
@@ -58,24 +55,16 @@ export interface AlertDialogContentProps extends DialogContentProps {
 export function AlertDialogContent({
   closeOnBackdrop = false,
   role = "alertdialog",
-  ref,
-  "aria-describedby": describedByProp,
+  "aria-describedby": describedBy,
   ...rest
 }: AlertDialogContentProps) {
   const { bodyIds } = useDialogContextRequired();
-  const describedBy =
-    describedByProp ?? (bodyIds.length > 0 ? bodyIds.join(" ") : undefined);
-
-  // `exactOptionalPropertyTypes`: spreadeamos `ref` y `aria-describedby`
-  // solo si están definidos para no pasar `undefined` a props que el target
-  // tipa sin `| undefined`.
   return (
     <DialogContent
       {...rest}
       closeOnBackdrop={closeOnBackdrop}
       role={role}
-      {...(describedBy !== undefined ? { "aria-describedby": describedBy } : {})}
-      {...(ref ? { ref } : {})}
+      aria-describedby={describedBy ?? (bodyIds.join(" ") || undefined)}
     />
   );
 }

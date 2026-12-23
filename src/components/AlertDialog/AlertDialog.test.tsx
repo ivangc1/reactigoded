@@ -11,10 +11,8 @@ import {
   AlertDialogTrigger,
 } from "./index";
 
-// D8 (beta.24): AlertDialog hereda la infraestructura de Dialog (D6).
-// Tests aquí solo cubren las diferencias semánticas: role="alertdialog"
-// + closeOnBackdrop=false default. La cobertura completa del compound
-// está en Dialog.test.tsx (no replicamos para evitar drift).
+// Las partes son las de `Dialog`, y se prueban en `Dialog.test.tsx`. Aquí, lo que tiene
+// de suyo `AlertDialogContent`.
 describe("AlertDialog", () => {
   it("AlertDialogContent expone role=alertdialog (override del role=dialog automático)", () => {
     render(
@@ -79,96 +77,6 @@ describe("AlertDialog", () => {
     await user.click(screen.getByRole("button", { name: "Abrir" }));
     expect(spy).toHaveBeenCalledOnce();
     spy.mockRestore();
-  });
-
-  it("AlertDialogClose default render aplica ig-dialog-close styled X (D14 Bloque B BREAKING)", () => {
-    // D14 Bloque B cambia el default de AlertDialogClose: antes unstyled,
-    // ahora icon-button X styled (coherente con DialogClose). El uso como
-    // CTA del footer ahora va por `asChild` (ver tests siguientes).
-    render(
-      <AlertDialog defaultOpen>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <h2>Confirmar</h2>
-            <AlertDialogClose />
-          </AlertDialogHeader>
-        </AlertDialogContent>
-      </AlertDialog>,
-    );
-    const btn = screen.getByRole("button", { name: "Cerrar" });
-    expect(btn).toHaveClass("ig-dialog-close");
-    expect(btn).toHaveTextContent("×");
-  });
-
-  it("AlertDialogClose asChild cierra via context sin ig-dialog-close (D14 Bloque B)", async () => {
-    // Slot pattern: el child del consumer es el elemento renderizado.
-    // AlertDialogClose solo inyecta el close onClick — no aplica
-    // `ig-dialog-close` (asChild = consumer trae su propio styling).
-    // Reemplaza el viejo uso unstyled de AlertDialogClose (pre-beta.27).
-    const user = userEvent.setup();
-    const closeSpy = vi.spyOn(HTMLDialogElement.prototype, "close");
-    render(
-      <AlertDialog defaultOpen>
-        <AlertDialogContent>
-          <AlertDialogBody>
-            <AlertDialogClose asChild>
-              <button type="button">Aceptar</button>
-            </AlertDialogClose>
-          </AlertDialogBody>
-        </AlertDialogContent>
-      </AlertDialog>,
-    );
-    const btn = screen.getByRole("button", { name: "Aceptar" });
-    expect(btn).not.toHaveClass("ig-dialog-close");
-    await user.click(btn);
-    expect(closeSpy).toHaveBeenCalled();
-    closeSpy.mockRestore();
-  });
-
-  it("AlertDialogClose asChild con className consumer NO se mezcla con ig-dialog-close", () => {
-    render(
-      <AlertDialog defaultOpen>
-        <AlertDialogContent>
-          <AlertDialogBody>
-            <AlertDialogClose asChild>
-              <button type="button" className="ig-btn ig-btn-danger">
-                Sí, borrar
-              </button>
-            </AlertDialogClose>
-          </AlertDialogBody>
-        </AlertDialogContent>
-      </AlertDialog>,
-    );
-    const btn = screen.getByRole("button", { name: "Sí, borrar" });
-    expect(btn).toHaveClass("ig-btn");
-    expect(btn).toHaveClass("ig-btn-danger");
-    expect(btn).not.toHaveClass("ig-dialog-close");
-  });
-
-  it("AlertDialogClose asChild + onClick consumer con preventDefault NO cierra", async () => {
-    const user = userEvent.setup();
-    const closeSpy = vi.spyOn(HTMLDialogElement.prototype, "close");
-    render(
-      <AlertDialog defaultOpen>
-        <AlertDialogContent>
-          <AlertDialogBody>
-            <AlertDialogClose asChild>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                }}
-              >
-                Aceptar
-              </button>
-            </AlertDialogClose>
-          </AlertDialogBody>
-        </AlertDialogContent>
-      </AlertDialog>,
-    );
-    await user.click(screen.getByRole("button", { name: "Aceptar" }));
-    expect(closeSpy).not.toHaveBeenCalled();
-    closeSpy.mockRestore();
   });
 
   it("Composición completa AlertDialog uncontrolled funciona end-to-end con asChild", async () => {

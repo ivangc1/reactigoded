@@ -766,6 +766,10 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`loading` en `DialogContent` para también el teclado**: Enter en un campo volvía a enviar el
   formulario, y Enter o Espacio pulsaban cualquier botón de dentro.
 - **Un `Dialog` abierto desde dentro de otro con `loading` se puede usar con el ratón.**
+- **`<DialogClose>Cancelar</DialogClose>` se llama «Cancelar» y se ve entero**, y lo mismo
+  `AlertDialogClose`. Se llamaba «Cerrar» para un lector de pantalla y salía cortado, en los 32 px
+  de la ×. Para los botones del pie sigue siendo mejor `asChild` con un `Button`.
+- **La × de `DialogClose` no se encoge** al lado de un título que no cabe en una línea.
 
 ### Eliminado
 

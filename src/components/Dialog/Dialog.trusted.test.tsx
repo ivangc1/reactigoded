@@ -793,6 +793,27 @@ describe("caja", () => {
     expect(seToca(screen.getByText("Condiciones"))).toBe(fijo);
   });
 
+  it("la × no se encoge con un título largo, y si lleva texto cabe entero", async () => {
+    await page.viewport(320, 600);
+    render(
+      <Dialog defaultOpen>
+        <DialogContent>
+          <DialogHeader>
+            <h2>Un título que no cabe en una sola línea</h2>
+            <DialogClose />
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose>Volver sin guardar</DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>,
+    );
+    const { width, height } = boton("Cerrar").getBoundingClientRect();
+    expect([width, height]).toEqual([32, 32]);
+    const volver = boton("Volver sin guardar");
+    expect(volver.scrollWidth).toBe(volver.clientWidth);
+  });
+
   it("en un móvil, los botones del pie que no caben pasan a otra línea", async () => {
     await page.viewport(320, 600);
     render(

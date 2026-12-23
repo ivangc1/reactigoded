@@ -360,6 +360,9 @@ Cambian además dos casos de la lista de arriba. Con `null` o `false` (caso 5 de
 `Slot` calla: `{condición && <Button />}` es un uso normal. Y los mensajes hablan de `asChild`, que es
 lo que se escribe, y no de `<Slot>`, que nadie ve.
 
+Y `<DialogClose>Aceptar</DialogClose>`, sin `asChild` (caso 5), se llama «Aceptar» y cabe entero: el
+nombre «Cerrar» y la caja de 32 px son para la ×. `AlertDialogClose` es ahora el mismo componente.
+
 ## Cumplimiento con D7 (floating namespace)
 
 Las 4 familias afectadas en bloque B/C/D viven en:

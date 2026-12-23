@@ -584,6 +584,17 @@ describe("Dialog subcomponents", () => {
     expect(btn).toHaveClass("ig-dialog-close");
   });
 
+  it.each([
+    ["un aspa", "Cerrar", "X"],
+    ["un icono", "Cerrar", <svg key="i" aria-hidden="true" />],
+    ["texto", "Cancelar", "Cancelar"],
+    ["texto a trozos", "Volver a Ada", ["Volver a ", "Ada"]],
+    ["texto dentro de algo", "Cancelar", <b key="t">Cancelar</b>],
+  ])("DialogClose con %s se llama «%s»", (_, nombre, dentro) => {
+    render(<DialogClose>{dentro}</DialogClose>);
+    expect(screen.getByRole("button")).toHaveAccessibleName(nombre);
+  });
+
   it("DialogClose permite override de children y aria-label", () => {
     render(<DialogClose aria-label="Close">X</DialogClose>);
     const btn = screen.getByRole("button", { name: /close/i });
@@ -711,12 +722,6 @@ describe("Dialog subcomponents", () => {
   });
 
   it("DialogClose asChild cierra vía contexto sin aplicar ig-dialog-close (footer CTA)", async () => {
-    // D14 Bloque B: el patrón canónico para CTAs del footer reemplaza
-    // el viejo `<DialogAction>` (eliminado) por
-    // `<DialogClose asChild><Button>...</Button></DialogClose>`. Slot
-    // pattern: el child del consumer es el elemento renderizado,
-    // DialogClose solo inyecta el onClick handler + aria-label default.
-    // No se aplica `ig-dialog-close` (consumer trae su propio styling).
     const user = userEvent.setup();
     const closeSpy = vi.spyOn(HTMLDialogElement.prototype, "close");
     render(
@@ -738,9 +743,6 @@ describe("Dialog subcomponents", () => {
   });
 
   it("DialogClose asChild con className consumer NO añade ig-dialog-close", () => {
-    // D14 Bloque B: el className que el consumer pase a DialogClose se
-    // mergea con el del child via Slot (cn(slot, child)). Pero NO se
-    // añade `ig-dialog-close` porque el path asChild lo skipea.
     render(
       <Dialog defaultOpen>
         <DialogContent>
@@ -787,9 +789,7 @@ describe("Dialog subcomponents", () => {
   });
 
   it("DialogClose asChild forwardea type al child (default 'button' contra submit accidental)", () => {
-    // Codex P2 round 1 sobre #111: el wrapper default `type="button"` debe
-    // viajar al child via Slot para que un native `<button>` sin type en
-    // un <form> no defaultee a submit. Slot merge: child wins on collision.
+    // Un `<button>` sin `type` dentro de un formulario lo enviaría.
     render(
       <Dialog defaultOpen>
         <DialogContent>

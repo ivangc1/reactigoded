@@ -17,8 +17,6 @@
     "dist/components/Alert/Alert.d.ts",
     "dist/components/Alert/Alert.js",
     "dist/components/Alert/index.d.ts",
-    "dist/components/AlertDialog/AlertDialogClose.d.ts",
-    "dist/components/AlertDialog/AlertDialogClose.js",
     "dist/components/AlertDialog/AlertDialogContent.d.ts",
     "dist/components/AlertDialog/AlertDialogContent.js",
     "dist/components/AlertDialog/index.d.ts",
