@@ -67,10 +67,10 @@ Instálalo **siempre** junto a la librería:
 npm install reactigoded@rc react react-dom @floating-ui/react clsx
 ```
 
-**`clsx` (^2.1) también es peer-dep requerido** — lo usa el helper `cn`
-(y el export `reactigoded/cn`). Sin él, `reactigoded/cn` revienta con
-`ERR_MODULE_NOT_FOUND`. Se externaliza como peer (D1-P2, beta.24) para
-no duplicar `clsx` en consumers que ya lo traen vía Tailwind/shadcn.
+**`clsx` (^2.1) también es peer-dep requerido** — lo usa el helper `cn`.
+Sin él, importar la librería falla con `ERR_MODULE_NOT_FOUND`. Se
+externaliza como peer (D1-P2, beta.24) para no duplicar `clsx` en
+consumers que ya lo traen vía Tailwind/shadcn.
 
 Aunque el tree-shaking elimina `Tooltip` + `@floating-ui/react`
 del bundle final si no los importas, el peer-dep no satisfecho
@@ -153,7 +153,7 @@ además una app Next.js App Router (`test:next-consumer`).
 
 **CommonJS con `Node16`.** El paquete es solo ESM. Desde un módulo CommonJS
 (probado con `.cts`) y `moduleResolution: "Node16"`, un `import type` sin
-atributo falla con `TS1541` y `require("reactigoded/cn")` con `TS1471`. Los
+atributo falla con `TS1541` y `require("reactigoded")` con `TS1471`. Los
 tipos se importan así:
 
 ```ts
@@ -537,40 +537,40 @@ en [`docs/decisions/D11-hooks-disposition.md`](docs/decisions/D11-hooks-disposit
 - `Tooltip` inyecta `aria-describedby` en el child y un `<span role="tooltip">`
   sr-only para lectores de pantalla.
 
-### React Server Components: 43 de los 98 exports
+### React Server Components
 
-Si tu app usa **Server Components** (Next.js App Router, Astro server islands, Remix), esto es lo
-primero que necesitas saber, y hasta 1.0.0 no estaba escrito en ninguna parte.
-
-El paquete declara la condición `react-server` en su `exports`. Cuando el bundler resuelve un
-import **desde un Server Component**, no te da el barrel completo: te da el subconjunto
-server-safe. Son **43 exports de los 98**. Los otros 55 —`Dialog`, `Menu`, `Tooltip`, `Toast`,
-`Accordion`, `Tabs`, `Switch`, `ThemeToggle`…— no existen en ese grafo.
+Todo se importa de `reactigoded`, también desde un Server Component (Next.js App Router, por
+ejemplo). No hay una entrada aparte ni que envolver nada:
 
 ```tsx
 // app/page.tsx — Server Component
-import { Button, Card, Badge } from "reactigoded";   // ✅ están en el subset
+import { Button, Dialog, DialogBody, DialogContent, DialogHeader, DialogTrigger } from "reactigoded";
 
-// app/page.tsx — Server Component
-import { Accordion } from "reactigoded";             // ❌ el build falla
+export default function Page() {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Abrir</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>Hola</DialogHeader>
+        <DialogBody>Esta página es un Server Component.</DialogBody>
+      </DialogContent>
+    </Dialog>
+  );
+}
 ```
 
-**La trampa está en que `tsc` no te avisa.** El typecheck resuelve los tipos por
-`dist/index.d.ts`, donde están los 98; el build resuelve el runtime por la condición
-`react-server`, donde hay 44. Verde en tu editor y en `npm run typecheck`, rojo al construir —
-con Webpack y con Turbopack por igual. Lo cubre un job de CI de este repo con control negativo,
-justamente porque una fixture de tipos no puede verlo.
+El paquete trae un fichero por componente, y cada uno dice si necesita el navegador (`"use client"`):
 
-La salida es la de siempre en RSC: marca el componente que necesita interactividad con
-`"use client"`, y ahí tienes los 98.
+- Los que no tienen estado (`Button`, `Badge`, `Table`, `Progress`…) se quedan en el servidor y no
+  añaden JavaScript a la página.
+- Los que sí (`Dialog`, `Tabs`, `Menu`…) se pintan en el servidor y se activan en el navegador, que
+  solo descarga los que usa la página.
 
-```tsx
-"use client";
-import { Accordion } from "reactigoded";             // ✅
-```
-
-Si prefieres ser explícito, `reactigoded/server-safe` importa el subset directamente desde
-cualquier contexto.
+Dos cosas piden un componente tuyo con `"use client"`, como con cualquier librería de React: llamar a
+un hook (`useTheme`, `useToast`, `useControllableState`) y pasar una función (`onClick`,
+`onValueChange`, `formatValue`…).
 
 ### SSR / hydration
 
@@ -613,7 +613,7 @@ Targets oficiales (últimas 2 versiones de Chrome, Firefox, Safari, Edge):
 ```bash
 npm run dev              # playground (http://localhost:5173)
 npm run storybook        # docs/demos (http://localhost:6006)
-npm run build            # dist/ con index.js + .d.ts + styles/ (solo ESM)
+npm run build            # dist/: un .js por módulo, sus .d.ts y styles/ (solo ESM)
 npm run test:unit        # vitest happy-dom (suite completa)
 npm run test:unit:ci     # como test:unit, con isolate=true + pool=forks (CI estricto)
 npm run test:contrast    # CSS estático: pares bg/color + geometría OKLCH + anillo de foco

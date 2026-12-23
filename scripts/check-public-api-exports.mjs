@@ -18,9 +18,8 @@
  * fixture congela lo que usa, no la superficie.
  *
  * ─── Qué congela ────────────────────────────────────────────────────────
- * Por cada entry del `exports` map con superficie TS (`.`, `./server-safe`,
- * `./cn`): el conjunto de nombres exportados, separando **valores** de
- * **tipos**. La separación importa: convertir un valor en type-only rompe a
+ * Por cada entry del `exports` map con superficie TS (hoy solo `.`): el
+ * conjunto de nombres exportados, separando **valores** de **tipos**. La separación importa: convertir un valor en type-only rompe a
  * quien lo importaba como valor aunque el nombre siga ahí, y al revés.
  *
  * ─── Qué es fallo y qué no ──────────────────────────────────────────────
@@ -58,8 +57,6 @@ const SEED = process.argv.includes("--seed");
 /** Entries del `exports` map que tienen superficie TypeScript. */
 const ENTRIES = {
   ".": "dist/index.d.ts",
-  "./server-safe": "dist/server-safe.d.ts",
-  "./cn": "dist/utils/cn.d.ts",
 };
 
 const faltan = Object.entries(ENTRIES).filter(([, rel]) => !existsSync(join(root, rel)));

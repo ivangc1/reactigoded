@@ -3,6 +3,7 @@ import {
   Button,
   FloatingTreeRoot,
   ThemeToggle,
+  Toast,
   Tooltip,
   cn,
   useControllableState,
@@ -10,8 +11,6 @@ import {
   type ButtonProps,
   type TooltipProps,
 } from "reactigoded";
-import { Button as ServerButton, Toast } from "reactigoded/server-safe";
-import { cn as cnSubpath } from "reactigoded/cn";
 
 const buttonProps: ButtonProps = {
   children: "Guardar",
@@ -42,8 +41,7 @@ export function App() {
       <AlertDialogContent {...alertDialogProps} />
       <Tooltip {...tooltipProps} />
       <ThemeToggle aria-label="Cambiar tema" />
-      <ServerButton>SSR</ServerButton>
-      <Toast title={cn("ok", cnSubpath("server"))} />
+      <Toast title={cn("ok", { no: false })} />
     </FloatingTreeRoot>
   );
 }

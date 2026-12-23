@@ -4,7 +4,7 @@
  *
  * Tarball-real-install gate. Hace `npm pack` → instala el tarball en un
  * sandbox temporal → corre `tsc --noEmit` sobre un fixture que importa
- * desde `"reactigoded"` (root + subpaths).
+ * desde `"reactigoded"`.
  *
  * Diferencia vs `test:consumer-types(:nodenext)`:
  *   - Aquellos usan `compilerOptions.paths` para apuntar a `dist/`
@@ -13,8 +13,7 @@
  *   - Este script: pack + install + tsc valida el flow END-TO-END que
  *     un consumer real va a hacer. Caza issues que solo emergen con la
  *     publicación real:
- *       (a) `exports` field map aplicado por node/npm (subpaths
- *           `./server-safe`, `./cn`).
+ *       (a) `exports` field map aplicado por node/npm.
  *       (b) Peer deps resueltos por npm (incluida la cadena
  *           `@floating-ui/react` ^0.27 pre-1.0).
  *       (c) `.d.ts` paths resueltos desde `node_modules/reactigoded/`
@@ -45,17 +44,17 @@
  * `test-next-consumer.mjs`).
  *
  * Una CELDA = un sandbox limpio con UN `typescript` instalado con su nombre
- * real, como lo tendría un consumer, y las tres configs de `CONFIGS`
- * (Bundler, NodeNext y Bundler con la condición `react-server`):
+ * real, como lo tendría un consumer, y las dos configs de `CONFIGS`
+ * (Bundler y NodeNext):
  *   • `ts-<versión>` — una por versión de la lista, con los peers que fija el
  *     lockfile del repo.
  *   • `peers-suelo` — los SUELOS de `peerDependencies` (react/react-dom
  *     19.0.0 = `>=19.0.0`; `@floating-ui/react` 0.27.0; `clsx` 2.1.0) más
  *     `@types/react` / `@types/react-dom` de la línea 19.0. Con la versión de
  *     TS más alta de la lista. Cuesta como otra celda (instalación + un tsc
- *     por config: ~35 s medidos en local con dos configs; la de `react-server`
- *     suma 3-9 s) y es lo único que comprueba que los `.d.ts` publicados no
- *     usan tipos de peers más nuevos que el rango que declaramos.
+ *     por config: ~35 s medidos en local) y es lo único que comprueba que los
+ *     `.d.ts` publicados no usan tipos de peers más nuevos que el rango que
+ *     declaramos.
  *
  * Cada celda imprime el `tsc --version` del propio sandbox y FALLA si no es
  * la versión pedida: el resumen no puede decir «7.1.2» por lo que se pidió,
@@ -134,13 +133,11 @@ const SANDBOX_PREFIX = "reactigoded-consumer-pack-";
 const FIXTURE_FILES = [
   "app.tsx",
   "app-eopt-undefined.tsx",
-  "rsc.tsx",
   // Subpaths CSS sin `declare module "*.css"`: cubre la condición `types`
   // de cada export CSS (punto (d) de la cabecera).
   "styles.ts",
   "tsconfig.bundler.json",
   "tsconfig.nodenext.json",
-  "tsconfig.rsc.json",
 ];
 
 /**
@@ -151,20 +148,10 @@ const FIXTURE_FILES = [
  * NodeNext — emula consumer ESM estricto con `type:module`. Cazas:
  * specifiers relative sin extensión en `.d.ts` publicados (TS2834 — Codex
  * catch del cruce beta.25, 259 errores reproducidos pre-fix).
- *
- * react-server — Bundler + `customConditions: ["react-server"]`, como
- * resuelve un bundler un Server Component; tipa solo `rsc.tsx`. Cazas: la
- * rama `react-server` de `exports["."]` borrada, con `types` al barrel de
- * cliente o a un `.d.ts` que no resuelve, con cada TypeScript de la matriz
- * (la fixture afirma que la raíz ES `reactigoded/server-safe` y que no trae
- * `Dialog` ni `useToast`). `test:rsc-fixture` no lo ve: llega al `.d.ts`
- * por `compilerOptions.paths`, sin pasar por `exports`. Cuesta un `tsc` más
- * por celda; la instalación ya está hecha.
  */
 const CONFIGS = [
   { id: "bundler", tsconfig: "tsconfig.bundler.json" },
   { id: "nodenext", tsconfig: "tsconfig.nodenext.json" },
-  { id: "react-server", tsconfig: "tsconfig.rsc.json" },
 ];
 
 /**

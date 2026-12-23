@@ -60,25 +60,26 @@ El test `double-render idempotence` skip esos componentes vía la passlist `USES
 
 ## Patrón consumer (React Server Components)
 
-Tras D1-P1 + D1-P3 (planned: `react-server` conditional export), el consumer Next.js App Router puede importar directamente:
+Desde rc.5 hay una sola entrada y `dist/` tiene un fichero por módulo. Cada uno conserva la directiva
+`"use client"` de su fuente, así que todo se importa de `reactigoded` también desde un Server
+Component:
 
 ```tsx
 // app/page.tsx (Server Component)
-import { Button } from "reactigoded";  // @server-safe → OK
-
-export default function Page() {
-  return <Button>Click</Button>;  // SSR puro, sin hydration
-}
+import { Button, Dialog, DialogContent, DialogTrigger } from "reactigoded";
 ```
 
-Para componentes interactivos (Dialog, Menu, Toast, etc.), el consumer debe envolverlos en Client Component:
+`Button` se queda en el servidor; `Dialog` se pinta en el servidor y se activa en el navegador.
 
-```tsx
-// app/components/InteractiveDialog.tsx
-"use client";
-import { Dialog, DialogTrigger, DialogContent } from "reactigoded";
-// ...
-```
+**Qué sustituye.** De beta.24 a rc.4, `dist/index.js` era un solo fichero con `"use client"` y la
+condición `react-server` de `exports` llevaba a otro, `dist/server-safe.js`, con 43 de los 98 exports
+(D1-P3). Desde un Server Component, `import { Dialog }` pasaba el typecheck y fallaba al construir, y
+una página que usara cualquier componente de cliente cargaba los de todos: con Next 16.5.3, 173,5 kB
+de JavaScript frente a los 136,5 kB de ahora en una página con un `Dialog`.
+
+Lo vigilan `test:next-consumer` (una app Next con el mismo JSX en una página de servidor y en otra de
+cliente, con Webpack y con Turbopack) y `src/_audit/use-client.test.ts` (cada módulo dice en qué lado
+corre).
 
 ## Out of scope (post-RC1)
 

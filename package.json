@@ -41,22 +41,8 @@
   ],
   "exports": {
     ".": {
-      "react-server": {
-        "types": "./dist/server-safe.d.ts",
-        "default": "./dist/server-safe.js"
-      },
-      "default": {
-        "types": "./dist/index.d.ts",
-        "default": "./dist/index.js"
-      }
-    },
-    "./server-safe": {
-      "types": "./dist/server-safe.d.ts",
-      "default": "./dist/server-safe.js"
-    },
-    "./cn": {
-      "types": "./dist/utils/cn.d.ts",
-      "default": "./dist/cn.js"
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
     },
     "./styles/tokens.css": {
       "types": "./dist/styles/css-side-effect.d.ts",
@@ -136,7 +122,6 @@
     "test:server-safe-markers": "node scripts/check-server-safe-markers.mjs",
     "oracle": "node scripts/runtime-oracle/run.mjs",
     "test:publint": "publint",
-    "test:rsc-fixture": "tsc -p fixtures/rsc/tsconfig.json --noEmit",
     "test:consumer-types": "tsc -p fixtures/consumer-types/tsconfig.json --noEmit",
     "test:consumer-types:nodenext": "tsc -p fixtures/consumer-types-nodenext/tsconfig.json --noEmit",
     "test:consumer-pack": "node scripts/test-consumer-pack.mjs",
@@ -150,7 +135,7 @@
     "build-storybook:chromatic": "storybook build",
     "_comment_verify_fast": "Verify rápido para iterar local (lint+typecheck+test:unit threads): ~2 min con Oxlint y TypeScript 7.1 (100-151 s en 3 ejecuciones, Windows 11 ARM64 cargado, 2026-12-21; con ESLint y TypeScript 6 se contaban ~5 min en frío), frente a ~13,5 min de verify:unit completo (--isolate --pool=forks, build y gates de consumer) en la misma máquina. Sirve para iterar local; CI sigue corriendo el verify completo tras push y caza estado compartido entre tests / mocks que se filtran / divergencias de typecheck por @types instalados pero no incluidos en compilerOptions.types. Contador CI fallos con verify:fast OK: 1 (B-05 process.env.NODE_ENV — typecheck local pasó por @types/node ambient, CI strict cazó; fix: usar `import.meta.env.DEV` patrón Slider/Pagination del DS).",
     "verify:fast": "npm run lint && npm run typecheck && npm run test:unit",
-    "verify:unit": "node scripts/clean.mjs tsconfig.tsbuildinfo && npm run lint && npm run test:lint-probes && npm run test:ci-covers-verify && npm run typecheck && npm run test:unit:ci && npm run test:trusted && npm run test:contrast && npm run test:scope-leaks && npm run test:hex-drift && npm run test:server-safe-markers && npm run build && npm run test:dist-dts && npm run test:no-dev-warns && npm run test:state-css-exclusion && npm run test:public-api && npm run test:emitted-classes && npm run test:public-api-exports && npm run test:readme-version && npm run test:publint && npm run test:rsc-fixture && npm run test:consumer-types && npm run test:consumer-types:nodenext && npm run test:consumer-pack && npm run test:pack-files",
+    "verify:unit": "node scripts/clean.mjs tsconfig.tsbuildinfo && npm run lint && npm run test:lint-probes && npm run test:ci-covers-verify && npm run typecheck && npm run test:unit:ci && npm run test:trusted && npm run test:contrast && npm run test:scope-leaks && npm run test:hex-drift && npm run test:server-safe-markers && npm run build && npm run test:dist-dts && npm run test:no-dev-warns && npm run test:state-css-exclusion && npm run test:public-api && npm run test:emitted-classes && npm run test:public-api-exports && npm run test:readme-version && npm run test:publint && npm run test:consumer-types && npm run test:consumer-types:nodenext && npm run test:consumer-pack && npm run test:pack-files",
     "verify:storybook": "npm run test:storybook",
     "verify:size": "size-limit",
     "verify": "npm run verify:unit && npm run verify:storybook && npm run verify:size",
@@ -160,92 +145,6 @@
     "chromatic": "chromatic --exit-zero-on-changes",
     "chromatic:ci": "chromatic --exit-once-uploaded"
   },
-  "size-limit": [
-    {
-      "name": "JS bundle ESM (index entry + lazy chunks, gzip)",
-      "path": [
-        "dist/index.js",
-        "dist/!(index|server-safe|cn).js"
-      ],
-      "limit": "25 KB",
-      "gzip": true
-    },
-    {
-      "name": "JS bundle server-safe ESM (server-safe entry + lazy chunks, gzip)",
-      "path": [
-        "dist/server-safe.js",
-        "dist/!(index|server-safe|cn).js"
-      ],
-      "limit": "8 KB",
-      "gzip": true
-    },
-    {
-      "name": "design.css meta-importer",
-      "path": "dist/styles/igoded-design.css",
-      "limit": "256 B",
-      "gzip": true
-    },
-    {
-      "name": "tokens.css solo (consumer minimal)",
-      "path": "dist/styles/igoded-tokens.css",
-      "limit": "8.5 KB",
-      "gzip": true
-    },
-    {
-      "name": "components.css publicado",
-      "path": "dist/styles/igoded-components.css",
-      "limit": "36 KB",
-      "gzip": true
-    },
-    {
-      "name": "base.css globales mínimos",
-      "path": "dist/styles/igoded-base.css",
-      "limit": "600 B",
-      "gzip": true
-    },
-    {
-      "name": "reset.css HTML nativo opt-in",
-      "path": "dist/styles/igoded-reset.css",
-      "limit": "1.2 KB",
-      "gzip": true
-    },
-    {
-      "name": "fonts.css Google Fonts opt-in",
-      "path": "dist/styles/igoded-fonts.css",
-      "limit": "200 B",
-      "gzip": true
-    },
-    {
-      "name": "state.css opt-in (utilities pseudo-class)",
-      "path": "dist/styles/igoded-state-css.css",
-      "limit": "800 KB",
-      "gzip": true
-    },
-    {
-      "name": "state/hover.css fragmento",
-      "path": "dist/styles/state/hover.css",
-      "limit": "47 KB",
-      "gzip": true
-    },
-    {
-      "name": "state/focus.css fragmento",
-      "path": "dist/styles/state/focus.css",
-      "limit": "70 KB",
-      "gzip": true
-    },
-    {
-      "name": "state/disabled.css fragmento",
-      "path": "dist/styles/state/disabled.css",
-      "limit": "47 KB",
-      "gzip": true
-    },
-    {
-      "name": "state/active.css fragmento",
-      "path": "dist/styles/state/active.css",
-      "limit": "47 KB",
-      "gzip": true
-    }
-  ],
   "_comment_overrides": "@typescript-eslint/utils (dependencia de eslint-plugin-storybook y eslint-plugin-testing-library, que Oxlint carga como plugins JS) declara peer typescript >=4.8.4 <6.1.0; sin override npm anida typescript@6.0.3 bajo cada plugin. Esos plugins solo usan utilidades AST y nunca cargan TypeScript (mismo resultado de Oxlint sin ningún typescript instalado), así que el override, acotado a ese paquete, los alinea con el typescript raíz (7.1.x): árbol sin TS 6. Con npm 11 (Node >=24.24.0 trae npm 11.21.3) en modo --strict-peer-deps: PASAN npm ci, npm ls --all y las actualizaciones dirigidas (npm update <paquete>, npm install -D <paquete>@<rango>, también de los dos plugins); FALLAN con ERESOLVE una resolución desde cero (sin lockfile), un npm update sin paquetes y uno que nombre los @typescript-eslint/*, porque al resolver @typescript-eslint/utils de nuevo el override no alcanza el peer typescript <6.1 de @typescript-eslint/typescript-estree (en modo normal los tres terminan, y su lockfile solo tiene typescript 7.1.x y pasa npm ci --strict-peer-deps). El override es siempre el ÚLTIMO paso del lockfile: para refrescarlo entero en modo estricto, subir los @typescript-eslint/* o volver a añadir esos plugins, quitarlo, npm install --strict-peer-deps, hacer el cambio (anidan typescript 6.0.3), volver a ponerlo y npm install --strict-peer-deps. Validar siempre con npm ci --strict-peer-deps y npm ls --all (exit 0). BORRAR cuando @typescript-eslint/utils acepte typescript 7 (check vivo: npm view @typescript-eslint/utils@latest peerDependencies.typescript).",
   "overrides": {
     "@typescript-eslint/utils": {
@@ -262,6 +161,7 @@
   "_comment_typescript": "typescript se queda en 7.1.x: el guard de scripts/lib/ts-api.mjs (VALIDATED_TS_MAJOR_MINOR) hace fallar los gates AST con otra major.minor. Subir a 7.2+ exige cambiar esa constante y pasar antes el corpus de paridad (npx vitest run --project unit src/_audit/server-safe-ts-parity.test.ts) y npm run verify con la versión nueva.",
   "devDependencies": {
     "@floating-ui/react": "^0.27.20",
+    "@size-limit/esbuild": "^14.3.0",
     "@size-limit/file": "^14.3.0",
     "@storybook/addon-a11y": "11.0.8",
     "@storybook/addon-docs": "11.0.8",

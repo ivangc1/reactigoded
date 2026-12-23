@@ -2,7 +2,7 @@
 /**
  * Guardrail B-07 (post-RC1 refined, #151 cross-platform).
  *
- * Verifica que el bundle publicado `dist/index.js` NO contiene
+ * Verifica que el JS publicado (`dist/index.js` y lo que importa) NO contiene
  * `console.warn`/`console.error` con prefijo `[reactigoded]` —
  * indicador de un warn/error dev-only que no respeta el guard
  * `import.meta.env.DEV` y por tanto sobrevive al DCE de
@@ -31,8 +31,9 @@
  *   platform genuino. Mismo razonamiento que `clean.mjs` (POSIX `rm`
  *   → Node `fs/promises rm`) que cerró el blocker beta.24.
  *
- * Implementación: lectura del bundle como UTF-8, búsqueda literal del
- * substring `[reactigoded]` con `String.prototype.indexOf` en loop.
+ * Implementación: búsqueda literal de `[reactigoded]` en el JS que recibe una
+ * app (`lib/js-publicado.mjs`: los ficheros de `dist/` juntos y sin comentarios,
+ * porque el JSDoc cita algún aviso).
  * Resultado:
  *   - 0 ocurrencias → exit 0 (gate verde).
  *   - >0 ocurrencias → exit 1 con detalle.
@@ -43,15 +44,11 @@
  *
  * No flags — invariante binario.
  */
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { dirname, resolve } from "node:path";
+import { jsPublicado } from "./lib/js-publicado.mjs";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const BUNDLE_PATH = resolve(__dirname, "..", "dist", "index.js");
 const NEEDLE = "[reactigoded]";
 
-const content = readFileSync(BUNDLE_PATH, "utf8");
+const content = jsPublicado();
 
 let count = 0;
 let pos = -1;
@@ -66,7 +63,7 @@ while ((pos = content.indexOf(NEEDLE, pos + 1)) !== -1) {
 
 if (count === 0) {
   console.log(
-    `✓ Bundle has no dev warns (0 occurrences of "${NEEDLE}" in dist/index.js)`,
+    `✓ Bundle has no dev warns (0 occurrences of "${NEEDLE}")`,
   );
   process.exit(0);
 }

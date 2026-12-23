@@ -1,3 +1,5 @@
+"use client";
+
 import { FloatingTree } from "@floating-ui/react";
 import type { ReactNode } from "react";
 

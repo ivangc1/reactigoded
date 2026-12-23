@@ -63,6 +63,13 @@ versionado [SemVer](https://semver.org/lang/es/).
   controles, y el de las tarjetas de cristal (`--ig-glass-border`) también sube. Si las prefieres
   suaves, vuelve a poner los valores de antes: `#1f2f2f` y `#2a3f3f` en el tema oscuro, `#e8e0f0` y
   `#d0c8e0` en el claro.
+- **Todo se importa de `reactigoded`, también desde un Server Component.** El paquete trae un
+  fichero por componente, cada uno con su `"use client"` si lo necesita. Antes, en Next.js, un
+  `import { Dialog }` desde un Server Component pasaba el typecheck y fallaba al construir, y una
+  página con un solo componente de cliente cargaba los de todos: con un `Dialog` son ahora 37 kB
+  menos de JavaScript comprimido (Next 16.5.3).
+  El código se publica sin minificar: lo minifica tu bundler, y en las DevTools cada componente sale
+  con su nombre.
 
 ### Corregido
 
@@ -262,6 +269,7 @@ versionado [SemVer](https://semver.org/lang/es/).
   desuso desde la beta.24. Usa `onOpenChange`, que avisa al abrir y al cerrar, y los tipos
   `DialogContentSize` y `DialogContentBackdrop`. `onClose` en `DialogContent` es el evento del
   `<dialog>` y sigue igual.
+- **`reactigoded/server-safe` y `reactigoded/cn`.** Importa lo mismo de `reactigoded`.
 
 ### Interno
 

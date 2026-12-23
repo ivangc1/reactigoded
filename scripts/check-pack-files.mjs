@@ -15,17 +15,6 @@
  *   • fichero de la lista que ya no se publica (un `.d.ts` público que deja
  *     de emitirse, un CSS que cambia de nombre: rompe a quien lo importaba).
  *
- * ─── Chunks con hash ────────────────────────────────────────────────────
- * Vite nombra los chunks `[name]-[hash].js` en la raíz de dist/. Hoy hay uno,
- * `Toast-<hash>.js`: el chunk COMPARTIDO que importan index.js y
- * server-safe.js, al que Rolldown pone el nombre de uno de sus módulos. El
- * hash (8 caracteres) cambia con el contenido, así que se congela como
- * `dist/Toast-[hash].js`: que aparezca o desaparezca un chunk es fallo; que
- * cambie su contenido, no. Si un refactor mueve módulos y Rolldown renombra
- * el chunk, el gate verá uno que sobra y otro que falta: comprueba que solo
- * cambió el nombre y vuelve a sembrar. Los ficheros a los que apunta el
- * `exports` map nunca se normalizan.
- *
  * ─── Contrato de invocación ─────────────────────────────────────────────
  * • Invoker: `npm run test:pack-files`, encadenado en `verify:unit` DESPUÉS de
  *   `build` y de los gates que leen dist/, y como step de verify.yml.
@@ -62,22 +51,6 @@ if (!existsSync(join(root, "dist"))) {
       `  \`npm pack\` no construye, y sin build mediría otro paquete.`,
   );
   process.exit(1);
-}
-
-/** Destinos del `exports` map, sin el `./` inicial: nunca se normalizan. */
-function destinos(nodo, out = new Set()) {
-  if (typeof nodo === "string") out.add(nodo.replace(/^\.\//, ""));
-  else if (nodo && typeof nodo === "object") for (const v of Object.values(nodo)) destinos(v, out);
-  return out;
-}
-const ENTRADAS = destinos(pkg.exports);
-
-const CHUNK = /^dist\/([^/]+)-[A-Za-z0-9_-]{8}\.js$/;
-function normalizar(ruta) {
-  const p = ruta.split("\\").join("/");
-  if (ENTRADAS.has(p)) return p;
-  const m = CHUNK.exec(p);
-  return m ? `dist/${m[1]}-[hash].js` : p;
 }
 
 /** Lista de ficheros según `npm pack --dry-run --json`, sin escribir nada. */
@@ -118,12 +91,11 @@ function ficherosPublicados() {
     );
     process.exit(1);
   }
-  return paquete.files.map((f) => normalizar(String(f.path)));
+  return paquete.files.map((f) => String(f.path).split("\\").join("/"));
 }
 
 const porOrden = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const actual = ficherosPublicados().sort(porOrden);
-const nChunks = actual.filter((p) => p.endsWith("-[hash].js")).length;
 
 if (SEED) {
   const previo = existsSync(LISTA) ? JSON.parse(readFileSync(LISTA, "utf8")) : {};
@@ -131,13 +103,11 @@ if (SEED) {
     previo._doc ??
     "Lista congelada de los ficheros que publica `npm pack` (rutas del tarball, orden de bytes). " +
       "La comprueba scripts/check-pack-files.mjs (`npm run test:pack-files`) en los dos sentidos: " +
-      "fichero publicado fuera de la lista o fichero de la lista que falta. Los chunks de Vite con " +
-      "hash de contenido van como `<nombre>-[hash].js`. Regenerarla es un acto deliberado: " +
+      "fichero publicado fuera de la lista o fichero de la lista que falta. Regenerarla es un acto deliberado: " +
       "`npm run build && npm run test:pack-files -- --seed`, y revisar el diff.";
   writeFileSync(LISTA, `${JSON.stringify({ _doc: doc, files: actual }, null, 2)}\n`);
   console.log(
-    `✓ pack-files: lista sembrada — ${String(actual.length)} ficheros ` +
-      `(${String(nChunks)} chunk(s) con hash normalizado) en ${LISTA_REL}.`,
+    `✓ pack-files: lista sembrada — ${String(actual.length)} ficheros en ${LISTA_REL}.`,
   );
   process.exit(0);
 }
@@ -189,6 +159,6 @@ if (inesperados.length > 0 || ausentes.length > 0) {
 
 console.log(
   `✓ pack-files: los ${String(actual.length)} ficheros que publica \`npm pack\` coinciden con ` +
-    `${LISTA_REL} (${String(nChunks)} chunk(s) con hash normalizado).`,
+    `${LISTA_REL}.`,
 );
 process.exit(0);

@@ -8,12 +8,6 @@
  * (alias `@/...` pre-B3.alias: emitidos sin resolver por tsc), este
  * typecheck falla y caza la regresión pre-publish.
  *
- * Diferencias clave con `fixtures/rsc/`:
- *   - `skipLibCheck: false` (vs `true` en RSC): valida CADA `.d.ts` del
- *     dist como lo haría un consumer real.
- *   - SIN `customConditions: ["react-server"]`: emula consumer ESM
- *     normal (browser/server full app), no RSC.
- *
  * Si añades un componente al barrel principal con surface API nueva
  * o re-exports cross-componente, añádelo aquí también — solo cubrimos
  * los `.d.ts` de lo importado. Coverage representativa, no exhaustiva:

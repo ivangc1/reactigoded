@@ -222,14 +222,6 @@ jobs:
         # D1-P4 (ESM-only) los elimina.
         run: npm run test:publint
 
-      - name: RSC fixture typecheck (D1-P3)
-        # Compila un Server Component sintético que importa los 36
-        # exports del subset server-safe (resolución vía
-        # customConditions: ["react-server"] + paths a dist/). Si
-        # una regresión rompe la firma o disponibilidad de cualquier
-        # export, este typecheck falla.
-        run: npm run test:rsc-fixture
-
       - name: Consumer types typecheck (beta.25 B3 + B3.alias-leak)
         # Simula a un consumer enterprise con `skipLibCheck: false`
         # sobre los .d.ts publicados. Caza dos clases de bug:
@@ -241,9 +233,6 @@ jobs:
         #      cual; `tsc-alias`, encadenado en `build` justo después de
         #      tsc, los reescribe a rutas relativas en los .d.ts que se
         #      publican. Este gate caza regresiones del approach.
-        # Diferencia clave con test:rsc-fixture: `skipLibCheck: false`
-        # (vs true), valida CADA .d.ts referenciado como lo haría un
-        # consumer real.
         run: npm run test:consumer-types
 
       - name: Consumer types typecheck (NodeNext ESM)
@@ -264,10 +253,9 @@ jobs:
         # resuelta por npm.
         #
         # Este gate hace `npm pack` → instala el tarball en un sandbox
-        # temporal → corre `tsc --noEmit` (Bundler, NodeNext y Bundler con
-        # la condición `react-server`) sobre un fixture que importa desde
-        # "reactigoded" + subpaths `/server-safe` y `/cn`. Caza el flow
-        # END-TO-END que un consumer real haría tras `npm install reactigoded`.
+        # temporal → corre `tsc --noEmit` (Bundler y NodeNext) sobre un
+        # fixture que importa desde "reactigoded". Caza el flow END-TO-END
+        # que un consumer real haría tras `npm install reactigoded`.
         #
         # Codex propuso este gate en el cruce beta.25 (MEDIUM-1).
         # Justificación retroactiva: el bug NodeNext .d.ts (259× TS2834
@@ -341,14 +329,13 @@ jobs:
   next-consumer:
     name: Consumer Next App Router (RSC boundary)
     # Ubuntu-only y FUERA de la matriz de 4 celdas a propósito: lo que se mide
-    # aquí es la resolución de condiciones de export por el bundler de Next,
-    # que no depende del SO ni de la versión de Node. Meterlo en la matriz
-    # multiplicaría por 4 el coste (~5 min por celda) sin añadir señal.
+    # aquí es qué manda el bundler de Next al servidor y qué al navegador, que
+    # no depende del SO ni de la versión de Node. Meterlo en la matriz
+    # multiplicaría por 4 el coste sin añadir señal.
     #
-    # Cierra A-RSC-01, que ninguna fixture de tipos puede cazar: `tsc` resuelve
-    # por `dist/index.d.ts` (98 exports) mientras el grafo RSC resuelve por la
-    # condición `react-server` → `dist/server-safe.js` (43). Los 55 que faltan
-    # no dan error de tipos, dan error de build.
+    # Una app que importa el paquete desde un Server Component y desde uno de
+    # cliente: tiene que compilar y dar el mismo HTML. Ninguna fixture de tipos
+    # puede verlo.
     #
     # ⚠️ Es check REQUERIDO: el `name:` de arriba está en
     # `required_status_checks` del ruleset 16867823. Renombrar el job, o
@@ -358,8 +345,9 @@ jobs:
     #
     # Por eso las versiones de TypeScript del consumer (`CONSUMER_TS_VERSIONS`,
     # default en `scripts/consumer-gates-common.mjs`) corren EN SERIE dentro
-    # de este job y no como matriz: cinco builds por versión (2 positivos,
-    # 2 negativos, sonda de tipos), reaprovechando la caché del bundler.
+    # de este job y no como matriz: tres builds por versión (Webpack, Turbopack
+    # y la sonda de tipos) y dos más con la primera, reaprovechando la caché del
+    # bundler.
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -381,5 +369,5 @@ jobs:
         # otro artefacto.
         run: npm run build
 
-      - name: Consumer Next App Router (server + client + control negativo + sonda de tipos, por versión de TS)
+      - name: Consumer Next App Router (servidor y cliente dan lo mismo, por versión de TS)
         run: npm run test:next-consumer

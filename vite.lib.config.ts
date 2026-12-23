@@ -128,87 +128,33 @@ export default defineConfig({
     },
   },
   build: {
-    minify: "esbuild",
+    // Sin minificar: lo hace el bundler de quien usa la librería. Así, en sus
+    // DevTools y en sus trazas de error, los componentes salen con su nombre.
+    minify: false,
     lib: {
-      // H-12 (RC1 gate review): multi-entry para permitir tree-shaking
-      // del subpath `reactigoded/cn`. Pre-fix: importar `cn` desde el
-      // barrel root arrastraba el bundle entero (incluyendo createPortal
-      // de Toast vía react-dom) porque el build era monolítico. Con
-      // entry separado, el consumer que solo necesita `cn` recibe un
-      // chunk de ~600 B sin react-dom.
-      entry: {
-        index: resolve(__dirname, "src/index.ts"),
-        cn: resolve(__dirname, "src/utils/cn.ts"),
-        // D1-P3 (beta.24): server-safe subset entry para React Server
-        // Components. Re-exporta solo los componentes marcados
-        // `@server-safe` (36 archivos). El consumer Next.js App Router /
-        // Astro islands / Remix server puede importar de este path sin
-        // necesidad de `"use client"`. Resolución automática via
-        // condición `react-server` en package.json#exports.
-        "server-safe": resolve(__dirname, "src/server-safe.ts"),
-      },
-      name: "Reactigoded",
-      // D1-P4 (beta.24): ESM-only. CJS output removido — consumers en
-      // CJS deben migrar (siguen pudiendo hacer dynamic `await import()`
-      // o usar Node ≥22 que soporta `require()` de ESM nativamente). El
-      // paquete tiene `"type": "module"`, ya era ESM-first; D1-P4
-      // simplifica eliminando la rama CJS de exports + dist.
-      formats: ["es"] as const,
-      // Filename por entry: ESM `<name>.js`.
-      fileName: (_format: string, entryName: string) => `${entryName}.js`,
+      entry: resolve(__dirname, "src/index.ts"),
+      // Solo ESM (D1-P4): desde CommonJS, `require()` de un módulo ES funciona
+      // en el Node mínimo que pide el paquete.
+      formats: ["es"],
+      fileName: (_format, entryName) => `${entryName}.js`,
     },
     rolldownOptions: {
-      // @floating-ui/react: peer-dep externalizada desde post-RC1.
-      // Razones (decisión documentada en POST_RC1_BACKLOG.md):
-      //   • Tamaño: ahorra ~17 KB gz del bundle ESM (de ~31 KB → ~15 KB).
-      //   • Deduplicación: si el consumer ya tiene @floating-ui/react
-      //     en su árbol (Radix, Headless UI, otra DS), bundlearla
-      //     duplica la dep en runtime.
-      // NO externalizamos por "higiene de logs" — externalizar NO
-      // elimina los console del consumer, solo los mueve a su bundle.
-      // El guardrail CI con scope a `[reactigoded]` cubre la higiene
-      // en commit separado (`cade31e`).
+      // Las instala quien usa la librería (`peerDependencies`): si fueran
+      // dentro, una app que ya las usa las cargaría dos veces.
       external: [
         "react",
         "react-dom",
         "react/jsx-runtime",
         "@floating-ui/react",
-        // D1-P2 (beta.24): clsx promovido a peer-dep, externalizado.
-        // El consumer debe instalar `clsx@^2.1.0` además de reactigoded.
-        // Ahorra ~500B gz del bundle ESM principal y permite que
-        // consumers que ya usan clsx (Tailwind, shadcn/ui, etc.)
-        // dedupen la dep — un solo módulo en runtime en lugar de dos.
         "clsx",
       ],
       output: {
-        // B-17: garantiza que la directiva "use client" llegue al bundle
-        // publicado (dist/index.js), como primera línea del chunk.
-        // src/index.ts NO lleva la directiva desde H-09 (RC1): la llevan,
-        // uno a uno, los ficheros de componente que la necesitan. Rolldown
-        // (el bundler de Vite 8) descarta esas directivas por módulo al
-        // juntarlos en un chunk, con minificador o sin él: sin este banner,
-        // dist/index.js sale sin la directiva.
-        //
-        // H-12 follow-up (codex P1 sobre PR #73): el banner se aplica
-        // SOLO al chunk del entry `index`. El subpath `cn` (utility
-        // pura, sin hooks ni browser APIs) es server-safe y NO debe
-        // llevar "use client" — si lo hiciera, RSC (Next.js App Router
-        // server files) lo rechazaría, defeating el propósito del
-        // subpath. clsx ya no es chunk compartido desde beta.24 (es
-        // peer-dep externalizada).
-        banner: (chunk) =>
-          chunk.name === "index" ? '"use client";' : "",
-        globals: {
-          react: "React",
-          "react-dom": "ReactDOM",
-          "react/jsx-runtime": "jsxRuntime",
-        },
-        assetFileNames: (assetInfo: { names: string[] }) => {
-          const isCss = assetInfo.names.some((n) => n.endsWith(".css"));
-          return isCss
-            ? "styles/[name][extname]"
-            : "assets/[name][extname]";
-        },
+        // Un fichero por módulo (D1-P1). Cada uno lleva su propia directiva
+        // `"use client"`, si la tiene en `src`: desde un Server Component se
+        // puede importar todo, y al navegador solo llega lo que la página usa.
+        // Rolldown la conserva; juntar los módulos en un chunk la quitaría.
+        preserveModules: true,
+        preserveModulesRoot: resolve(__dirname, "src"),
       },
     },
     sourcemap: false,

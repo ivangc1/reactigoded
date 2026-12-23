@@ -4,7 +4,7 @@
  *
  * ─── Por qué existe ─────────────────────────────────────────────────────
  * Las fixtures de consumer (`consumer-types`, `consumer-types-nodenext`,
- * `consumer-pack`, `rsc`) typechequean lo que se IMPORTA desde las entries
+ * `consumer-pack`) typechequean lo que se IMPORTA desde las entries
  * públicas. Eso deja fuera, por construcción, cualquier `.d.ts` que viaje en
  * el tarball sin ser alcanzable desde una entry — y ahí es donde se escondió
  * B34-1: `dist/components/Slot/index.d.ts` shippeó con 3×TS2305 (re-exports de
