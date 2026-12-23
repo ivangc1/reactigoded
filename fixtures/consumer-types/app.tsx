@@ -1,18 +1,9 @@
 /**
- * Consumer type-check fixture — gate beta.25 B3.alias-leak + Step.d.ts.
+ * Un proyecto que usa la librería con `skipLibCheck: false`: TypeScript mira también por dentro los `.d.ts` de
+ * `dist/`, y falla si uno se contradice o importa algo que no se puede encontrar.
  *
- * Simula a un consumer enterprise con `skipLibCheck: false` que importa
- * varios componentes del paquete via `paths` mapeados a `dist/`. Si
- * cualquier `.d.ts` publicado es autocontradictorio (Step.d.ts pre-B3:
- * destructuring de `@internal` borradas) o referencia paths irresolubles
- * (alias `@/...` pre-B3.alias: emitidos sin resolver por tsc), este
- * typecheck falla y caza la regresión pre-publish.
- *
- * Si añades un componente al barrel principal con surface API nueva
- * o re-exports cross-componente, añádelo aquí también — solo cubrimos
- * los `.d.ts` de lo importado. Coverage representativa, no exhaustiva:
- * basta con tocar familias compound (Dialog, AlertDialog, Stepper) y
- * primitives que dependen de hooks/componentes vía alias (ThemeToggle).
+ * Solo se miran los que se importan aquí: las familias de varias piezas y los que dependen de hooks o de otros
+ * componentes.
  */
 import {
   type AlertProps,

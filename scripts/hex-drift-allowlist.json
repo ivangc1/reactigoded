@@ -1,20 +1,20 @@
 {
-  "$schema": "Allowlist de hex drift findings considerados intencionales o documentales tras audit. Cada entrada documenta la razón. Revisar al editar el archivo correspondiente.",
+  "_comment": "Colores parecidos a un tono de la paleta que se quedan a propósito. Cada uno, con su razón.",
   "entries": [
     {
       "hex": "#5eded5",
       "file": "docs/DS_AUTOSUFFICIENCY_DEBT.md",
-      "reason": "Ejemplo documental del caso histórico beta.16 (vitreus pre-recalibración H≈194°). El propio doc cita este hex como evidencia del bug que motivó el script — sustituirlo destruye la documentación del problema."
+      "reason": "El documento cuenta con él un caso real: es el vitreus de antes de recalibrar la paleta."
     },
     {
       "hex": "#d4c2f9",
       "file": "docs/DS_AUTOSUFFICIENCY_DEBT.md",
-      "reason": "Ejemplo documental del caso histórico beta.16 (axis pre-recalibración). Mismo patrón que #5eded5."
+      "reason": "El axis de antes de recalibrar la paleta, en el mismo caso."
     },
     {
       "hex": "#c3cbdb",
       "file": "docs/DS_AUTOSUFFICIENCY_DEBT.md",
-      "reason": "Ejemplo documental del caso histórico beta.16 (cinis pre-recalibración). Mismo patrón que #5eded5."
+      "reason": "El cinis de antes de recalibrar la paleta, en el mismo caso."
     }
   ]
 }

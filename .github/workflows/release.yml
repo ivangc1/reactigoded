@@ -1,45 +1,25 @@
 name: Release
 
-# Publica a npm al pushear un tag `v*` (convención del repo: v1.0.0-rc.2).
+# Publica en npm al subir un tag `v*`.
 #
-# AUTENTICACIÓN: Trusted Publishing (OIDC) — SIN token. GitHub emite un token
-# efímero firmado, específico de ESTE workflow, que npm valida contra el Trusted
-# Publisher configurado en el paquete. Elimina de raíz la fricción del publish
-# manual (2FA, OTP caducando mientras corre el `verify` largo, tokens granulares
-# que exigen scope de organización) y firma **provenance** automáticamente.
+# AUTENTICACIÓN: Trusted Publishing (OIDC), sin token. GitHub emite uno efímero para este
+# workflow, npm lo valida contra el Trusted Publisher del paquete y firma la provenance. Se
+# da de alta a mano, una vez: npmjs.com → paquete `reactigoded` → Settings → Trusted
+# Publisher → `ivangc1/reactigoded`, workflow `release.yml`.
 #
-# ⚠️ REQUISITO MANUAL, UNA VEZ: en npmjs.com → paquete `reactigoded` → Settings →
-# Trusted Publisher, dar de alta `ivangc1/reactigoded` con workflow
-# `release.yml`. Sin eso el publish falla con error de autenticación: el
-# workflow NO puede crear esa confianza por sí solo.
-#
-# ─── LA REGLA QUE GOBIERNA ESTE FICHERO (gate 1.0.0, A-REL-01) ───────────
-# npm NO deriva la provenance del `actions/checkout`: la deriva de las
-# variables del EVENTO (`GITHUB_REF`, `GITHUB_SHA`, `GITHUB_WORKFLOW_REF`; ver
-# `libnpmpublish/lib/provenance.js`). Consecuencia medida en rc.1: un publish
-# lanzado por `workflow_dispatch` desde main, aunque haga checkout del tag,
-# produce un tarball CORRECTO con una provenance que firma `refs/heads/main` y
-# el commit de main. La firma es criptográficamente válida y apunta al árbol
-# equivocado — peor que no tener provenance, porque parece correcta.
-#
-# Por eso: **solo un push de tag puede publicar**. El modo manual existe, pero
-# reducido a reconciliar la evidencia de algo ya publicado; nunca publica.
+# SOLO PUBLICA UN PUSH DE TAG. npm no saca la provenance del checkout, sino del evento
+# (`GITHUB_REF`, `GITHUB_SHA`, `GITHUB_WORKFLOW_REF`; ver `libnpmpublish/lib/provenance.js`).
+# Publicar a mano desde `main`, aunque se descargue el código del tag, firma el commit de
+# `main`: una firma válida que apunta a otro código. Así salió la 1.0.0-rc.1.
 
 on:
   push:
     tags: ["v*"]
-  # Re-lanzamiento MANUAL, en modo RECONCILIAR (no publica).
+  # A mano no publica: vuelve a comprobar la provenance de una versión ya publicada y
+  # rehace su registro en la GitHub Release.
   #
-  # Antes este modo publicaba, y era la vía de recuperación cuando el workflow
-  # del commit del tag venía con un bug (Actions ejecuta el workflow TAL COMO
-  # ESTÁ EN EL COMMIT DEL TAG, y el tag no se puede mover: una regla del repo
-  # lo protege contra borrado, correctamente). Publicar así fue exactamente lo
-  # que rompió la evidencia de rc.1. Hoy este modo sirve para: re-verificar la
-  # provenance de una versión ya publicada y regenerar su registro durable.
-  #
-  # Si el workflow del tag está roto y el publish NUNCA ocurrió, la salida NO
-  # es este modo: es un tag nuevo (`v1.0.0-rc.3`) con el workflow arreglado.
-  # Cuesta un número de versión y es el precio de que la evidencia sea cierta.
+  # No arregla un tag que falló antes de publicar: GitHub ejecuta el workflow que hay en el
+  # commit del tag, y los tags `v*` no se pueden mover ni borrar. Hace falta otra versión.
   workflow_dispatch:
     inputs:
       version:
@@ -47,20 +27,16 @@ on:
         required: true
 
 permissions:
-  # `write` (no `read`) porque se crea la GitHub Release y se le sube el
-  # registro durable como ASSET.
+  # Crea la GitHub Release y le sube el registro.
   contents: write
-  # Obligatorio para que Actions pueda emitir el token OIDC. Sin este permiso
-  # npm cae al flujo de token clásico y falla (no hay NPM_TOKEN).
+  # Para el token OIDC. Sin él, npm busca un token clásico, y no hay.
   id-token: write
 
-# Los releases van de uno en uno. Dos tags seguidos del mismo canal (rc.4 y
-# rc.5) corrían a la vez, y si el más viejo publicaba el último devolvía el
-# dist-tag `rc` a su versión. `queue: max` hace que esperen todos: sin él, un
-# tercer tag cancela al que estaba esperando y su número de versión se pierde
-# (el tag no se puede borrar ni mover). Al que ya está en marcha no lo cancela
-# nadie. El turno es el de llegada, y GitHub no garantiza el orden de los tags
-# que llegan en el mismo push: se suben de uno en uno.
+# De uno en uno. Dos tags seguidos del mismo canal correrían a la vez, y si el más viejo
+# publicara el último devolvería el dist-tag a su versión. Con `queue: max` esperan todos:
+# sin él, un tercer tag cancela al que estaba esperando, y su número de versión se pierde.
+# El turno es el de llegada, y GitHub no garantiza el orden de los tags que llegan en el
+# mismo push: se suben de uno en uno.
 concurrency:
   group: release
   queue: max
@@ -69,32 +45,17 @@ jobs:
   publish:
     name: publish to npm
     runs-on: ubuntu-latest
-    # Un release colgado retendría la cola 6 horas. Aquí caben `verify` y las
-    # cuatro esperas del registro aunque se agoten todas: 80 minutos en un
-    # re-run. Lo comprueba `src/_audit/release-workflow.test.ts`.
+    # Caben `verify` y las cuatro esperas del registro aunque se agoten todas: 80 minutos
+    # al relanzarlo. Lo comprueba `src/_audit/release-workflow.test.ts`.
     timeout-minutes: 100
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          # SIEMPRE el ref del evento, también en modo manual.
-          #
-          # Antes el modo manual hacía checkout del ÁRBOL DEL TAG, y eso rompía
-          # el propio modo reconcile (codex P2): reconciliar un tag anterior a
-          # este cambio sustituye el workspace por un árbol donde no existen ni
-          # `scripts/verify-provenance.mjs`, ni el script `test:readme-version`,
-          # ni la devDep `sigstore` — así que el job moría antes de poder
-          # verificar nada. La vía de recuperación no puede depender de que el
-          # artefacto que va a auditar traiga consigo las herramientas que la
-          # auditan.
-          #
-          # Reconcile NO necesita el árbol del tag: sus comprobaciones van
-          # contra el REGISTRO (npm + attestation), y lo poco que necesita del
-          # tag —su commit y su `package.json`— se lee con `git rev-list` y
-          # `git show <tag>:package.json`, sin cambiar de árbol.
-          #
-          # En modo push, `github.ref` YA es el tag, así que la rama de publish
-          # sigue empaquetando exactamente el árbol tageado.
+          # El ref del evento, también a mano: las herramientas que comprueban la evidencia
+          # son las de la rama, y un tag antiguo puede no tenerlas. Del tag hacen falta su
+          # commit y su `package.json`, que se leen con `git`, sin cambiar de árbol. En un
+          # push de tag, `github.ref` ya es el tag.
           ref: ${{ github.ref }}
           fetch-depth: 0
           fetch-tags: true
@@ -102,35 +63,19 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
-          # El SUELO EXACTO de engines.node (24.24.0, que trae npm 11.21.3:
-          # trusted publishing exige npm >= 11.5.1, ver el paso siguiente).
-          # Exacto y no `"24"` a propósito: `"24"` toma lo que haya en la
-          # caché del runner —el rc.3 salió con 24.18.0—, así que dos tags
-          # seguidos podían publicar con Node y npm distintos. Con versión
-          # exacta, la RC4 que ensaya la 1.0.0 y la 1.0.0 se publican con el
-          # mismo Node mientras este fichero no cambie entre las dos. Subir
-          # este Node es un cambio deliberado, junto con engines.node y
-          # `release-rehearsal.yml` (lo comprueba
-          # `src/_audit/ci-workflows.test.ts`).
+          # Exacta, como `engines.node`: con «24» se usaría la que hubiera en la caché del
+          # runner, y dos versiones seguidas podrían salir con Node y npm distintos. Trae
+          # npm 11.21.3.
           node-version: "24.24.0"
           cache: npm
-          # SIN `registry-url` A PROPOSITO — no es un olvido.
-          # setup-node, cuando se le pasa `registry-url`, escribe en .npmrc:
-          #     //registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}
-          # Sin NODE_AUTH_TOKEN (que es justo el caso en trusted publishing), eso
-          # expande a VACIO. npm lee el .npmrc, da por hecho que "hay auth
-          # configurada" y NUNCA inicia el intercambio OIDC -> el registry te
-          # trata como anonimo -> un anonimo no puede PUT -> `E404 Not Found`
-          # enganoso (npm devuelve 404 en vez de 403 para no filtrar existencia).
-          # Bug upstream: actions/setup-node#1551. Reventó el primer intento de
-          # release del rc.1. El registry por defecto ya es registry.npmjs.org,
-          # asi que la linea no aportaba nada.
+          # Sin `registry-url`, a propósito: con él, setup-node escribe en `.npmrc` un
+          # `_authToken=${NODE_AUTH_TOKEN}` que aquí queda vacío. npm lo toma por una
+          # autenticación ya puesta, no pide el token OIDC y, al publicar, el registro
+          # contesta «404 Not Found» (actions/setup-node#1551).
 
       - name: Comprobar npm >= 11.5.1 (mínimo de trusted publishing)
         id: npm-minimo
-        # Fail-loud explícito: si una imagen futura del runner bajara la versión
-        # de npm, el publish fallaría con un error de auth confuso. Mejor morir
-        # aquí diciendo exactamente por qué.
+        # Con uno más viejo, publicar falla con un error de autenticación que no lo dice.
         run: |
           NPM="$(npm -v)"
           echo "npm: $NPM"
@@ -145,12 +90,8 @@ jobs:
 
       - name: Resolver el tag, el commit del tag y el modo
         id: reltag
-        # Guard contra el fallo silencioso más caro: publicar una versión bajo un
-        # tag que promete otra cosa. npm no lo detecta.
-        # Resuelve además el nombre del tag, que en modo manual NO es
-        # `GITHUB_REF_NAME` (ahí seria la rama), y el COMMIT del tag, que es el
-        # valor que se graba en el registro durable (ver A-REL-01: grabar
-        # `$GITHUB_SHA` fue correcto por coincidencia, no por construcción).
+        # npm no mira si el tag y la versión dicen lo mismo. En el registro se guarda el
+        # commit del tag, y no `$GITHUB_SHA`: a mano son distintos.
         env:
           IN_VERSION: ${{ inputs.version }}
         run: |
@@ -160,9 +101,7 @@ jobs:
               echo "::error::El tag $TAG no existe en el repo."
               exit 1
             fi
-            # El manifest del TAG se lee del objeto git, sin cambiar de árbol:
-            # el workspace es el de la revisión del workflow, que es donde viven
-            # las herramientas que este modo necesita (codex P2).
+            # El `package.json` del tag se lee de git, sin cambiar de árbol.
             PKG="$(git show "refs/tags/$TAG:package.json" | node -p "JSON.parse(require('node:fs').readFileSync(0,'utf8')).version")"
             if [ "$IN_VERSION" != "$PKG" ]; then
               echo "::error::La versión indicada ($IN_VERSION) no coincide con el package.json del tag ($PKG)."
@@ -193,10 +132,8 @@ jobs:
 
       - name: Guard de evento — solo un push de tag puede firmar provenance del tag
         id: guard
-        # EL guard de A-REL-01, y es PRE-publish a propósito: la provenance
-        # queda determinada por el evento en el instante del `npm publish`, y
-        # una versión de npm es INMUTABLE. Un check posterior solo puede negarse
-        # a escribir el registro; no puede arreglar una firma ya emitida.
+        # Antes de publicar, porque después no tiene arreglo: la provenance queda fijada al
+        # publicar, y una versión de npm no se puede cambiar.
         if: steps.reltag.outputs.mode == 'publish'
         env:
           REL_TAG: ${{ steps.reltag.outputs.tag }}
@@ -208,9 +145,8 @@ jobs:
             echo "::error::evento=$GITHUB_EVENT_NAME ref=$GITHUB_REF sha=$GITHUB_SHA no puede producir provenance de $REL_TAG@$TAG_COMMIT. npm deriva la SLSA de GITHUB_REF/GITHUB_SHA/GITHUB_WORKFLOW_REF, NO del checkout: publicar aquí firmaría el commit equivocado."
             exit 1
           fi
-          # Y solo se publica lo que ya está en `main`, que es donde se exigen los
-          # checks: un tag puesto en una rama sin fusionar se publicaba igual. Si el
-          # tag se adelantó al merge, basta con fusionar y relanzar este job.
+          # Y solo se publica lo que ya está en `main`, que es donde se exigen los checks.
+          # Si el tag se adelantó al merge, basta con fusionar y relanzar este job.
           if ! git merge-base --is-ancestor "$TAG_COMMIT" refs/remotes/origin/main; then
             echo "::error::$REL_TAG apunta a $TAG_COMMIT, que no está en main: ese commit no ha pasado los checks obligatorios. Fusiónalo con un merge commit y relanza este job."
             exit 1
@@ -219,48 +155,20 @@ jobs:
 
       - name: Comprobar que el README cita la versión que se publica
         id: readme
-        # Solo en modo publish, por la misma regla que el paso de dist-tag: este
-        # guard valida el README del ARTEFACTO, y el workspace ya no es el árbol
-        # del tag. En reconcile no se publica nada —no hay nada que guardar— y
-        # correrlo compararía el README de la rama contra la versión de la rama,
-        # abortando el reconcile por un desajuste que no tiene que ver con el
-        # release que se está reconstruyendo.
+        # Solo al publicar: a mano, el README que hay en el disco es el de la rama, no el de
+        # la versión que se comprueba.
         if: steps.reltag.outputs.mode == 'publish'
-        # Era un `grep -qF "$PKG" README.md`, o sea un substring match sobre el
-        # fichero entero. Con PKG=1.0.0 eso matchea dentro de `1.0.0-rc.1` y
-        # dentro de un rango `^1.0.0`: la ESTABLE podía publicarse con el README
-        # entero hablando de un release candidate y el guard daba verde
-        # (A-DOC-01). Medido: con package.json en 1.0.0 y el README de rc, el
-        # grep pasa y este script falla con las dos causas.
-        #
-        # Ahora compara contra un marcador estructurado y, si la versión no es
-        # prerelease, exige que el README no contenga vocabulario de prerelease.
         run: npm run test:readme-version
 
       - name: Derivar dist-tag desde la versión
         id: disttag
-        # ANTES del install/verify a propósito: si el dist-tag no es derivable,
-        # morir aquí y no tras varios minutos de verify (codex P2).
+        # Antes de instalar y de pasar `verify`: si no se puede derivar, mejor saberlo ya.
         #
-        # Una prerelease NUNCA debe ir a `latest`. El identificador sale de la
-        # propia versión, así que no puede desincronizarse de lo que se publica.
-        # Sin regex frágil: expansión de parámetros (`${PKG#*-}` = todo tras el
-        # primer guion; `${PRE%%.*}` = primer componente).
+        # El canal sale de la propia versión (`1.0.0-rc.2` → `rc`), así que no puede decir
+        # otra cosa. Y la versión es la del tag (`reltag`), no la del `package.json` que hay
+        # en el disco, que a mano es el de la rama.
         #
-        # OJO con el estado del registro: `latest` apunta a `1.0.0-beta.26` y NO
-        # se puede quitar (400). Un `--tag rc` NO lo moverá, así que
-        # `npm install reactigoded` seguirá dando la beta hasta el 1.0.0 final o
-        # hasta moverlo a mano. Ver RC1_DECISIONS.md.
-        #
-        # ⚠️ LA VERSIÓN SALE DE `reltag`, NO DEL WORKSPACE. Desde que el checkout
-        # es siempre la revisión del workflow (y no el árbol del tag), leer
-        # `./package.json` aquí devolvería la versión de la RAMA. En modo
-        # publish coinciden; en reconcile no tienen por qué: reconciliar
-        # `v1.0.0-rc.2` con la rama ya en `1.0.1` derivaría `latest` en vez de
-        # `rc`, y la validación contra el registro abortaría un reconcile
-        # válido. Regresión introducida al arreglar el checkout, cazada por
-        # codex. Regla general del job: lo que responde «qué se publicó» sale
-        # del TAG (`steps.reltag.outputs.*`); el workspace es solo herramienta.
+        # Mientras no haya una estable, `latest` sigue donde estaba: npm no deja quitarlo.
         env:
           PKG: ${{ steps.reltag.outputs.version }}
         run: |
@@ -268,19 +176,14 @@ jobs:
             *-*) PRE="${PKG#*-}"; TAG="${PRE%%.*}" ;;
             *)   TAG="latest" ;;
           esac
-          # npm RECHAZA un dist-tag que sea un semver válido. Una prerelease con
-          # identificador numérico (`1.0.0-0`, `1.0.0-2026.1`) derivaría en un tag
-          # inválido y el publish moriría DESPUÉS del verify. Fail-loud aquí.
+          # npm no admite un dist-tag que parezca una versión: `1.0.0-0` daría `0`, y el
+          # publish fallaría después de todo el `verify`.
           if ! printf '%s' "$TAG" | grep -qE '^[a-zA-Z][a-zA-Z0-9-]*$'; then
             echo "::error::dist-tag derivado inválido: '$TAG' (versión $PKG). Debe empezar por letra y no ser un semver. Usa un identificador alfabético (beta, rc, alpha) o publica a mano."
             exit 1
           fi
-          # Una prerelease NUNCA va a `latest`: con la derivación de arriba,
-          # `1.0.0-latest.1` deriva `latest` —su identificador se llama igual
-          # que el canal estable— y se publicaba como estable, con la GitHub
-          # Release sin `--prerelease`. Qué es prerelease lo dice SemVer: un
-          # `-` ANTES de la metadata de build (`+…`, que no cuenta). Las
-          # derivaciones normales no cambian.
+          # Una prerelease nunca va a `latest`, el canal estable, y `1.0.0-latest.1` daría
+          # `latest`. Es prerelease si lleva un `-` antes de la metadata de build (`+…`).
           SIN_BUILD="${PKG%%+*}"
           if [ "$TAG" = "latest" ] && [ "$SIN_BUILD" != "${SIN_BUILD%%-*}" ]; then
             echo "::error::la versión $PKG es una prerelease y deriva el dist-tag 'latest', que es el canal estable. Una prerelease nunca va a latest: usa otro identificador (rc, beta, alpha)."
@@ -290,57 +193,32 @@ jobs:
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Instalar dependencias
-        # También en modo reconcile: `verify-provenance.mjs` necesita la devDep
-        # `sigstore` para verificar la firma de la attestation SLSA.
+        # También a mano: `verify-provenance.mjs` comprueba la firma con `sigstore`.
         run: npm ci
 
       - name: Instalar Chromium (Playwright)
-        # `npm publish` dispara `prepublishOnly: npm run verify`, y `verify`
-        # incluye `verify:storybook` → vitest-browser → playwright. Sin esto el
-        # guard de publicación falla por entorno, no por defecto real.
-        # En modo reconcile no se publica, así que no hace falta.
+        # `npm publish` pasa antes `npm run verify`, que incluye las pruebas en el navegador.
         if: steps.reltag.outputs.mode == 'publish'
         run: npx playwright install --with-deps chromium
 
       - name: Publicar
-        # SIN `--ignore-scripts` a propósito: `prepublishOnly` (verify completo)
-        # es EL guard de publicación. Saltarlo para ahorrar minutos de CI lo
-        # dejaría bypasseable en silencio; el tiempo de runner es barato
-        # comparado con publicar algo roto de forma irreversible.
-        # Tampoco hace falta `--provenance`: trusted publishing la firma sola.
+        # Sin `--ignore-scripts`: `prepublishOnly` pasa el `verify` completo, y es lo que
+        # impide publicar algo roto. Tampoco lleva `--provenance`: la firma sale sola.
         #
-        # IDEMPOTENTE: una versión publicada es INMUTABLE, así que si el publish
-        # funcionó pero un step posterior falló, un re-run normal de Actions
-        # moriría aquí y el job quedaría rojo para siempre — sin poder crear el
-        # registro duradero que falta. Por eso se pregunta si ya existe, en dos
-        # momentos:
-        #  - Antes de publicar: UNA lectura, sin espera, para no retrasar un
-        #    primer publish.
-        #  - Si `npm publish` falla: aquella lectura pudo decir «no existe» de
-        #    una versión publicada —una copia atrasada, o el análisis de npm
-        #    del step siguiente—, y npm no deja publicar encima; o el cliente
-        #    falló con el publish ya aceptado. No se interpreta el mensaje de
-        #    npm (lo dice de dos formas, y una no lleva código de error): se le
-        #    pregunta al registro, con la espera acotada de
-        #    `registry-snapshot.mjs`. Si la versión está, se sigue; si no, el
-        #    job falla con el código de `npm publish`. El precio: un fallo de
-        #    verdad tarda hasta ESPERA_YA_PUBLICADA segundos más en salir.
+        # SE PUEDE RELANZAR. Una versión publicada no se puede publicar otra vez, así que se
+        # pregunta al registro si ya existe:
+        #  - antes de publicar, una sola lectura, sin espera;
+        #  - si `npm publish` falla. Aquella lectura pudo llegar tarde (una copia atrasada, el
+        #    análisis de npm del paso siguiente), o el fallo ser solo del cliente. El mensaje
+        #    de npm no se interpreta: si la versión está, se sigue; si no, el job falla con
+        #    el código de `npm publish`.
         #
-        # Cuánto se espera ahí depende del intento. En el primero, lo normal es
-        # que el fallo sea de verdad (`verify`, permisos) y conviene verlo
-        # pronto: 180 s. En un re-run, lo normal es que la publicara el intento
-        # anterior y siga en análisis: 1800 s, como en el step siguiente.
+        # La espera tras un fallo es de 180 s en el primer intento, donde lo normal es que el
+        # fallo sea de verdad, y de 1800 s al relanzar, donde lo normal es que la versión siga
+        # en análisis.
         #
-        # «YA EXISTE» NO ES «ES LA DE ESTE TAG». Aquí solo se mira que la versión
-        # esté, no qué contenido tiene. Eso lo comprueba el step siguiente,
-        # «Verificar la provenance publicada», que NO tiene `if:` y por tanto
-        # corre también por este camino: exige que el `gitHead` y el commit
-        # atestado sean los del tag, y que el digest atestado sea el del tarball
-        # que sirve el registro. Una versión publicada desde otro commit, o a
-        # mano (sin attestations), deja el job en rojo ahí, antes de escribir el
-        # registro durable. Lo fija `src/_audit/release-workflow.test.ts`: un
-        # guard que viviera en una sola rama de este step no se ejecutaría en la
-        # otra (A-REL-01).
+        # Que la versión exista no quiere decir que sea la de este tag. Eso lo comprueba el
+        # paso siguiente, que por eso no lleva `if:`.
         if: steps.reltag.outputs.mode == 'publish'
         env:
           APPLIED_TAG: ${{ steps.disttag.outputs.tag }}
@@ -363,25 +241,18 @@ jobs:
           fi
 
       - name: Verificar la provenance publicada
-        # Comprueba que la evidencia dice la verdad: attestation SLSA
-        # seleccionada por `predicateType` (nunca por índice), firma verificada
-        # contra Fulcio, firma de la attestation del registro verificada contra
-        # las claves de npm, digest del subject == tarball servido, y ref/commit
-        # atestados == el tag. Corre en los dos modos: es lo que convierte el
-        # modo reconcile en algo útil.
+        # Que la evidencia dice la verdad: las firmas de la provenance (Fulcio) y del registro
+        # (las claves de npm) son buenas, el contenido es el del paquete que sirve npm, y el
+        # ref y el commit son los del tag.
         #
-        # LA ESPERA LARGA VA AQUÍ porque es la primera lectura tras publicar.
-        # Desde el 2026-07-28 npm analiza cada versión ANTES de mostrarla: suele
-        # tardar unos 5 minutos y en horas punta 15 o más, sin garantía. Hasta
-        # entonces da el mismo 404 que una versión que no existe, y con 180 s el
-        # job quedaría en rojo con la versión ya publicada. 1800 s es el tope, no
-        # un retraso: se pregunta cada 15 s y se sigue en cuanto aparece. En
-        # reconcile lleva tiempo publicada y bastan 180 s.
+        # La espera larga va aquí porque es la primera lectura tras publicar. npm analiza cada
+        # versión antes de enseñarla, y hasta entonces contesta 404, como si no existiera:
+        # suele tardar unos 5 minutos, y en horas punta 15 o más. 1800 s es el tope: se
+        # pregunta cada 15 s y se sigue en cuanto aparece.
         # https://github.blog/changelog/2026-07-28-npm-publish-time-malware-scanning-and-dual-use-metadata/
         #
-        # SI SE AGOTA, NO HACE FALTA OTRA VERSIÓN: sigue en análisis, o npm la ha
-        # retenido para revisarla (avisa por correo). Cuando `npm view` la
-        # muestre, se relanza el job: ve que ya está publicada y hace el resto.
+        # Si se agota, no hace falta otra versión: sigue en análisis, o npm la ha retenido para
+        # revisarla (avisa por correo). Cuando `npm view` la enseñe, se relanza el job.
         env:
           REL_TAG: ${{ steps.reltag.outputs.tag }}
           TAG_COMMIT: ${{ steps.reltag.outputs.tag_commit }}
@@ -397,55 +268,28 @@ jobs:
             --wait-for-publish "$ESPERA_ANALISIS"
 
       - name: Registrar la publicación en la GitHub Release
-        # ÚNICO artefacto duradero donde queda el dist-tag APLICADO.
-        # No vale `npm view dist-tags`: un dist-tag es un puntero MUTABLE
-        # (`npm dist-tag add` lo mueve — este repo incluso lo contempla para
-        # `latest` en el rc.1), así que solo prueba el valor ACTUAL, no el que se
-        # aplicó en este release. El log de Actions tampoco vale: su retención
-        # caduca (máx. 400 días). Ver RC1_DECISIONS.md.
+        # Lo único que queda para siempre con el dist-tag que se aplicó: en npm, un dist-tag se
+        # puede mover, y los logs de Actions caducan.
         #
-        # El registro va como ASSET, no en el body: el body es a la vez notas
-        # para humanos y registro de máquina, así que se pisan en las dos
-        # direcciones. En rc.1 una edición manual del body borró la tabla que
-        # este step había escrito — el registro "duradero" duró horas.
+        # Es un fichero adjunto y no parte del texto de la Release, que es para personas y se
+        # edita a mano.
         env:
           GH_TOKEN: ${{ github.token }}
           APPLIED_TAG: ${{ steps.disttag.outputs.tag }}
           REL_TAG: ${{ steps.reltag.outputs.tag }}
           TAG_COMMIT: ${{ steps.reltag.outputs.tag_commit }}
           VERSION: ${{ steps.reltag.outputs.version }}
-          # Espera acotada a que el registro sea coherente con lo publicado:
-          # 600 s al publicar, 0 en reconcile. Al publicar, el step anterior ya
-          # ha visto la versión: solo queda que conteste otra copia, y la CDN del
-          # registro las guarda hasta 5 minutos (`max-age=300`). En reconcile la
-          # versión lleva tiempo publicada y un dist-tag que ya no apunta a ella
-          # es la RESPUESTA (el canal se movió), no un retraso: esperar solo
-          # aplazaría el mismo error del guard de abajo.
+          # Al publicar, el paso anterior ya ha visto la versión: queda que contesten las
+          # demás copias, que la CDN del registro guarda hasta 5 minutos. A mano no se
+          # espera: si el dist-tag ya no apunta a esa versión, es que el canal ha avanzado.
           ESPERA_REGISTRO: ${{ steps.reltag.outputs.mode == 'publish' && '600' || '0' }}
         run: |
-          # Las dos lecturas del registro —la versión y sus dist-tags— con
-          # espera ACOTADA hasta que `dist-tags[$APPLIED_TAG] == $VERSION`.
-          # Eran dos `npm view` sin espera: la misma clase de lectura que tumbó
-          # rc.2 y rc.3 un paso antes, y aquí un dist-tags leído de una réplica
-          # atrasada es un JSON VÁLIDO que todavía no apunta a la versión nueva,
-          # así que el guard de abajo se negaba a escribir y el job quedaba rojo
-          # DESPUÉS de publicar.
+          # La versión y sus dist-tags, leídos del registro, con espera hasta que el dist-tag
+          # apunte a ella. El script no decide: si se agota la espera, escribe lo que ha
+          # visto y falla el guard de abajo.
           #
-          # El script NO decide: agotada la espera, avisa y escribe lo
-          # observado, y el guard de abajo falla con su mensaje de siempre.
-          #
-          # Los dist-tags que HOY apuntan a esta versión, leídos del registro.
-          # El registro durable no puede AFIRMAR el dist-tag derivado por este
-          # workflow sin comprobarlo (codex P1): en modo reconcile la versión
-          # pudo publicarla una revisión anterior con otro tag, y la provenance
-          # —que prueba paquete, commit y workflow— no dice nada del dist-tag,
-          # que además es un puntero MUTABLE.
-          #
-          # Los dos documentos van a FICHEROS, no concatenados por stdin:
-          # `npm view --json` imprime JSON pretty-printed (326 líneas para este
-          # paquete), así que framing por saltos de línea es imposible — trocear
-          # por "\n" deja el primer fragmento en "{" y el JSON.parse revienta en
-          # CADA release. Medido: así estaba y así fallaba (codex P1).
+          # El dist-tag no se da por bueno sin mirarlo: a mano, la versión pudo publicarse
+          # con otro, y la provenance no dice nada de él.
           node scripts/registry-snapshot.mjs "$VERSION" \
             --dist-tag "$APPLIED_TAG" \
             --wait-for-publish "$ESPERA_REGISTRO" \
@@ -476,9 +320,7 @@ jobs:
                 version: process.env.VERSION,
                 // Verificado contra el registro por el guard de arriba.
                 distTag: process.env.APPLIED_TAG,
-                // Y se graban TODOS los que apuntan, porque un dist-tag es
-                // mutable: esto es lo observado al escribir el registro, no una
-                // afirmación sobre lo que se pasó a `npm publish`.
+                // Todos los que apuntan a ella ahora: un dist-tag se puede mover.
                 distTagsObservados: apuntan,
                 tag: process.env.REL_TAG,
                 tagCommit: process.env.TAG_COMMIT,
@@ -506,10 +348,8 @@ jobs:
             printf '`scripts/verify-provenance.mjs`. El registro de máquina es el asset\n'
             printf '`release-record.json` — editar este texto no lo altera.\n'
           } > /tmp/release-notes.md
-          # IDEMPOTENTE: si la release ya existe (creada a mano, o por un run
-          # anterior que falló después), se actualiza en vez de reventar. Las
-          # notas solo se escriben al CREARLA: si ya existe, se respeta el texto
-          # humano y solo se re-sube el asset.
+          # Si la Release ya existe (a mano, o de un intento anterior), se respeta su texto y
+          # solo se vuelve a subir el registro.
           if gh release view "$REL_TAG" >/dev/null 2>&1; then
             echo "::notice::La release $REL_TAG ya existe — se respeta su cuerpo y se re-sube el registro."
           else
@@ -522,13 +362,8 @@ jobs:
           gh release upload "$REL_TAG" release-record.json --clobber
 
       - name: Verificar el registro durable
-        # Cierra el bucle: el registro deja de ser prosa que alguien pueda
-        # contradecir sin que salte nada.
-        #
-        # `--wait-for-publish 600` también aquí: esta invocación vuelve a leer
-        # del registro la versión y el bundle de attestations, y sin presupuesto
-        # una copia atrasada la tumbaba al instante. Si la versión ya es
-        # visible no espera nada: solo acota el peor caso.
+        # Vuelve a leer de npm la versión y sus attestations y comprueba que el registro dice
+        # lo mismo. Con espera, por si contesta una copia atrasada.
         env:
           GH_TOKEN: ${{ github.token }}
           REL_TAG: ${{ steps.reltag.outputs.tag }}

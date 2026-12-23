@@ -1,16 +1,8 @@
 /**
- * registry-snapshot.test.ts — leer el registro justo después de publicar.
+ * registry-snapshot.test.ts — `scripts/registry-snapshot.mjs`, que lee el registro justo después de publicar.
  *
- * Fija el comportamiento de `scripts/registry-snapshot.mjs`, las dos lecturas
- * del registro del paso «Registrar la publicación en la GitHub Release» de
- * `release.yml` y la de «Publicar» cuando `npm publish` falla. Antes eran
- * `npm view` sin espera; la clase de fallo es la de rc.2/rc.3 (el publish
- * escribe y la lectura tarda en reflejarlo), con una forma más: un `dist-tags`
- * atrasado es un JSON VÁLIDO que todavía no apunta a la versión nueva.
- *
- * npm se INYECTA (`ejecutar`), igual que en `verify-provenance.test.ts`: sin
- * red y sin mock de módulo. Los pasos del workflow, con el script de verdad y
- * un npm de mentira en el PATH, están en `release-workflow.test.ts`.
+ * npm es de mentira (`ejecutar`), sin red. Los pasos de `release.yml` que lo usan, con el script de verdad y un npm de
+ * mentira en el PATH, están en `release-workflow.test.ts`.
  */
 import { afterEach, describe, it, expect, vi } from "vitest";
 import { spawnSync } from "node:child_process";
@@ -67,9 +59,8 @@ describe("leerDistTags — espera a que el dist-tag apunte a la versión", () =>
     expect(dormidas).toEqual([]);
   });
 
-  it("una réplica atrasada se reintenta hasta que el dist-tag apunta a la versión", async () => {
-    // El caso que tumbaba el job después de publicar: el JSON es válido, solo
-    // que todavía dice beta.26.
+  it("con una copia atrasada, repite hasta que el dist-tag apunta a la versión", async () => {
+    // El JSON es bueno, pero todavía dice beta.26.
     const { estado, ejecutar } = registro([ATRASADO, ATRASADO, AL_DIA]);
     const dormidas: number[] = [];
     const avisos: string[] = [];

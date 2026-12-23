@@ -1,4 +1,4 @@
 {
-  "$schema": "Allowlist de scope-leak findings considerados intencionales o seguros tras audit. Cada entrada documenta la razón. Revisar al editar el componente correspondiente.",
+  "_comment": "Clases que salen en dos partes de un componente a propósito. Cada una, con su razón.",
   "entries": []
 }

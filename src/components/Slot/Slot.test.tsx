@@ -247,10 +247,7 @@ describe("Slot — event handler chain", () => {
   });
 
   it("child aria-label=undefined does NOT overwrite slot aria-label default", () => {
-    // Mismo principio aplica a TODAS las props, no solo events. Un
-    // consumer que escribe `<Button aria-label={undefined}>` no debería
-    // borrar el `aria-label="Cerrar"` que el Slot wrapper provee como
-    // default i18n (D12).
+    // `undefined` es como no pasarla: no borra el nombre que trae el botón de fuera.
     const explicitUndefined: string | undefined = undefined;
     render(
       <Slot aria-label="from slot">
@@ -270,10 +267,7 @@ describe("Slot — event handler chain", () => {
   });
 
   it("non-event-shape functions in slotProps do NOT compose", () => {
-    // React avisa "Invalid value for prop `data-format-fn`" al poner una
-    // función como atributo DOM — efecto que este test PROVOCA a propósito
-    // (verifica que Slot NO compone funciones no-evento). Silenciado para la
-    // policy de stderr (#28).
+    // React avisa de una función en un atributo del DOM, y aquí se pone a propósito.
     vi.spyOn(console, "error").mockImplementation(() => {});
     // Functions whose name doesn't match /^on[A-Z]/ should follow the
     // "default: child wins" branch, not the chain logic.

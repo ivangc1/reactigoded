@@ -240,22 +240,10 @@ function buildThemeMap(themeKey) {
   return out;
 }
 
-// ─── Check 1: WCAG en igoded-components.css e igoded-utilities.css ──
+// ─── 1. Texto y fondo de una misma regla ──
 //
-// LIMITACIÓN CONOCIDA: este script audita pares bg+color dentro del
-// MISMO bloque CSS (mismo selector). NO resuelve cascada cruzada — un
-// caso típico es texto cuyo `color` viene de una regla anidada (ej.
-// `.parent.active .child`) sobre un fondo definido en una regla global
-// (ej. `.active`) donde el matching del wrapper es accidental por
-// scope incorrecto.
-//
-// Para esos casos, la cobertura está en storybook + axe corriendo en
-// chromium real, que sí resuelve la cascada del DOM completo.
-//
-// Caso histórico que justifica esta nota: bug Stepper beta.20
-// (.ig-step-active sin scope matcheaba el wrapper .ig-step-item
-// pintándolo con axis-nox; el .ig-step-label heredaba cinis-nox vía
-// regla más específica → contraste 1.02 invisible para este script).
+// Un texto sobre el fondo de otro elemento no se ve desde aquí: lo miden las stories con axe y
+// `src/styles/contrast.trusted.test.tsx`, ya en el navegador.
 
 function extractRoleFromColorVar(value) {
   // Captura el primer var(--ig-XXXX) presente en `value`.

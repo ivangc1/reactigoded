@@ -1,22 +1,9 @@
 /**
- * verify-provenance.test.ts — gate 1.0.0, §6 R1/R2.
+ * verify-provenance.test.ts — `scripts/verify-provenance.mjs` da por buena una provenance solo si dice la verdad.
  *
- * Fija el comportamiento de `scripts/verify-provenance.mjs`, el gate que
- * comprueba que la provenance publicada dice la verdad sobre qué se publicó y
- * desde dónde.
- *
- * El fixture NO es sintético: es el bundle real de `reactigoded@1.0.0-rc.1`
- * descargado del registro (`src/_audit/fixtures/provenance/rc1/`), o sea el
- * artefacto que produjo A-REL-01. Eso da al test dos propiedades que un
- * fixture inventado no tendría: (1) las firmas son firmas de verdad, así que
- * la verificación criptográfica se ejercita completa; (2) el caso negativo es
- * un defecto histórico real, no una hipótesis — si alguien "arregla" el gate
- * hasta que rc.1 pase, el test lo caza.
- *
- * El caso POSITIVO se construye reescribiendo el statement (ref/commit/evento
- * correctos) e inyectando firmas válidas: `buildRows` recibe el resultado de
- * la verificación, no la ejecuta, precisamente para poder testear la lógica de
- * comparación sin depender de la red ni de una clave privada.
+ * El caso malo es de verdad: `fixtures/provenance/rc1/` es lo que el registro dice de `reactigoded@1.0.0-rc.1`, con
+ * sus firmas, que son buenas, y que apuntan a otro sitio que el tag. El caso bueno sale de cambiar ahí la rama, el
+ * commit y el evento, y de dar las firmas por comprobadas.
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";

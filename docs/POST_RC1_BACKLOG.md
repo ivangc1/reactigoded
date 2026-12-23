@@ -26,6 +26,11 @@ emulando los modos de contraste. Falta:
   hay que verlo antes, y mejor antes de `1.0.0`.
 - **Publicar igoded.es sola** al fusionar en `main`. Pide guardar en GitHub las credenciales del
   servidor. Hoy se sube a mano: [DEPLOY.md](./DEPLOY.md).
+- **Cambiar la comprobación de `@server-safe` por una regla corta.** Hoy son 12.000 líneas de script y
+  8.600 de pruebas, porque sigue el código por dentro para saber qué se ejecuta mientras se pinta.
+  Medido: de los 55 módulos sin `"use client"`, ninguno de los marcados nombra un global del
+  navegador, salvo en los tipos. Bastaría con prohibirlo, y dejar lo demás a las pruebas que ya
+  pintan cada componente en el servidor y a la app de Next. No llega a quien instala la librería.
 - **Quitar `--auto-accept-changes=main` de Chromatic** cuando `1.0.0` esté publicada, para que cada
   cambio visual lo acepte una persona.
 

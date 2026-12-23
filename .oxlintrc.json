@@ -1,19 +1,13 @@
-// Oxlint — perfil equivalente al antiguo eslint.config.js (typescript-eslint 8.76
-// strictTypeChecked + react-hooks 7 + jsx-a11y + react-refresh + storybook +
-// testing-library + jest-dom). Generado con `@oxlint/migrate@1.98.0 --type-aware
-// --with-nursery` (plugins JS por defecto) y corregido a mano. fixtures/lint-probes/
-// fija una muestra de lo que caza y de lo que no (`npm run test:lint-probes`).
+// Oxlint, con las reglas de typescript-eslint (strictTypeChecked), react-hooks, jsx-a11y, react-refresh,
+// storybook, testing-library y jest-dom. Solo corren las que se nombran aquí, ninguna por defecto. Que cazan lo que
+// tienen que cazar, y nada más, lo comprueba `npm run test:lint-probes` con `fixtures/lint-probes/`.
 //
-// - `plugins: []` + `categories.correctness: "off"`: solo corren las reglas
-//   listadas abajo, nada por defecto de Oxlint.
-// - `typeAware`: las reglas type-aware las ejecuta `oxlint-tsgolint` con el
-//   typescript-go 7.1.2 que lleva dentro, no con el `typescript` instalado. Sin el
-//   paquete instalado Oxlint aborta; no degrada en silencio.
-// - `jsPlugins` (storybook, testing-library, jest-dom) son plugins ESLint cargados
-//   por Oxlint: soporte alpha, fuera de semver. Necesitan el paquete `eslint` en
-//   node_modules (lo importa @typescript-eslint/utils), aunque ESLint ya no corre.
-// - Sin equivalente: no-dupe-args y no-octal (los ESM ya son strict) y
-//   react-hooks/config + react-hooks/gating (no hay opciones de compilador).
+// - `typeAware`: las que necesitan los tipos las ejecuta `oxlint-tsgolint`, con el TypeScript 7.1 que lleva dentro y
+//   no con el instalado. Si falta ese paquete, Oxlint se para.
+// - `jsPlugins`: storybook, testing-library y jest-dom son plugins de ESLint, y Oxlint los admite en fase alpha.
+//   Necesitan el paquete `eslint` instalado, aunque no se ejecuta.
+// - No hay equivalente de no-dupe-args ni de no-octal, que en un módulo ya son errores de sintaxis, ni de
+//   react-hooks/config y react-hooks/gating, que son para opciones del compilador de React que aquí no hay.
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": [],
@@ -22,29 +16,18 @@
   },
   "options": {
     "typeAware": true,
-    // Más estricto que ESLint (que solo avisaba): una directiva de supresión
-    // que ya no suprime nada rompe el lint.
+    // Un comentario que apaga una regla que ya no salta es un error.
     "reportUnusedDisableDirectives": "error"
   },
-  // `builtin` (los globals de ECMAScript hasta es2026; es el default de Oxlint)
-  // se queda a propósito. El ESLint de RC3 lintaba los JS con ecmaVersion 2024
-  // y reportaba como no-undef Float16Array, Iterator, DisposableStack,
-  // AsyncDisposableStack y SuppressedError. Quitar `builtin` NO
-  // recupera eso: medido con Oxlint 1.98, su no-undef no consulta `env` para los
-  // built-ins de ECMAScript (con `builtin: false`, con env vacío o con
-  // `globals: { X: "off" }` sigue sin reportar ni `Promise`), y el lint del repo
-  // y 168 sondas de lint escritas para comprobarlo dan lo mismo con y sin él. Tampoco hace
-  // falta: los cinco existen en Node 24 (V8 13.6), el suelo de `engines`, y en
-  // los .ts no-undef está apagada (lo resuelve tsc). La sonda [NEG V39] de
-  // fixtures/lint-probes/scripts.mjs congela este comportamiento.
+  // Los globales de JavaScript. Quitarlo no cambia nada: `no-undef` los da siempre por buenos, y lo fija la sonda
+  // [NEG V39] de fixtures/lint-probes/scripts.mjs.
   "env": {
     "builtin": true
   },
-  // fixtures/ tiene sus propios tsconfig; scripts/runtime-oracle/vercel/ es un
-  // proyecto Vercel Edge aislado y efímero (#18). Ninguno se lintea desde aquí.
+  // fixtures/ tiene sus propios tsconfig, y scripts/runtime-oracle/vercel/ es otro proyecto.
   "ignorePatterns": ["dist", "storybook-static", "coverage", "node_modules", "playwright-report", "fixtures", "scripts/runtime-oracle/vercel"],
   "overrides": [
-    // JS (configs y scripts): @eslint/js recommended, globals de Node.
+    // JavaScript, la configuración y los scripts: las recomendadas, con los globales de Node.
     {
       "files": ["**/*.{js,mjs,cjs}"],
       "rules": {
@@ -92,9 +75,7 @@
         "no-sparse-arrays": "error",
         "no-this-before-super": "error",
         "no-unassigned-vars": "error",
-        // no-undef y no-useless-assignment son nursery en Oxlint 1.98: activadas a
-        // propósito porque forman parte del perfil (las vigilan las sondas [J01] y
-        // [J02] de fixtures/lint-probes/scripts.mjs).
+        // no-undef y no-useless-assignment están en pruebas en Oxlint. Las vigilan las sondas [J01] y [J02].
         "no-undef": "error",
         "no-unexpected-multiline": "error",
         "no-unreachable": "error",
@@ -122,8 +103,7 @@
       "files": [".storybook/static/manager-runtime.js"],
       "globals": { "document": "readonly", "MutationObserver": "readonly" }
     },
-    // TypeScript: typescript-eslint strictTypeChecked + react-hooks (React
-    // Compiler) + jsx-a11y recommended + react-refresh, globals de navegador.
+    // TypeScript, con los globales del navegador.
     {
       "files": ["**/*.{ts,tsx}"],
       "env": { "es2024": true, "browser": true },
@@ -190,7 +170,7 @@
         "typescript/no-require-imports": "error",
         "typescript/no-this-alias": "error",
         "typescript/no-unnecessary-boolean-literal-compare": "error",
-        // Nursery en Oxlint 1.98; activada a propósito (forma parte de strictTypeChecked).
+        // En pruebas en Oxlint.
         "typescript/no-unnecessary-condition": "error",
         "typescript/no-unnecessary-template-expression": "error",
         "typescript/no-unnecessary-type-arguments": "error",
@@ -257,8 +237,7 @@
         "jsx-a11y/aria-unsupported-elements": "error",
         "jsx-a11y/autocomplete-valid": "error",
         "jsx-a11y/click-events-have-key-events": "error",
-        // Apagada en jsx-a11y recommended. El migrador copiaba sus opciones y
-        // `includeRoles` no existe en Oxlint: la config entera no cargaba.
+        // Tampoco está en las recomendadas de jsx-a11y.
         "jsx-a11y/control-has-associated-label": "off",
         "jsx-a11y/heading-has-content": "error",
         "jsx-a11y/html-has-lang": "error",
@@ -331,9 +310,7 @@
       },
       "plugins": ["typescript", "react", "jsx-a11y"]
     },
-    // Storybook (preset flat/recommended de eslint-plugin-storybook). Globs con
-    // `{a,b}`: Oxlint no entiende el extglob `@(a|b)` del preset y se saltaba el
-    // override en silencio (sin reglas storybook y con rules-of-hooks activo).
+    // Las historias. Con `{a,b}`: Oxlint no entiende `@(a|b)`, y sin avisar dejaría de aplicarlas.
     {
       "files": ["**/*.stories.{ts,tsx,js,jsx,mjs,cjs}", "**/*.story.{ts,tsx,js,jsx,mjs,cjs}"],
       "rules": {
@@ -358,7 +335,7 @@
       "rules": { "storybook/no-uninstalled-addons": "error" },
       "jsPlugins": ["eslint-plugin-storybook"]
     },
-    // Tests: eslint-plugin-testing-library (preset flat/react).
+    // Las pruebas.
     {
       "files": ["**/*.{test,spec}.{ts,tsx}"],
       "rules": {
@@ -387,9 +364,8 @@
       },
       "jsPlugins": ["eslint-plugin-testing-library"]
     },
-    // jest-dom también en stories (T-105): las play functions usan sus matchers
-    // vía storybook/test. testing-library NO se amplía a stories: sus reglas
-    // chocan con el patrón `within(canvasElement)`.
+    // jest-dom, también en las historias, que usan sus comprobaciones en `play`. testing-library no: choca con
+    // `within(canvasElement)`, que es como se escriben.
     {
       "files": ["**/*.{test,spec}.{ts,tsx}", "**/*.stories.tsx"],
       "rules": {
@@ -407,8 +383,7 @@
       },
       "jsPlugins": ["eslint-plugin-jest-dom"]
     },
-    // Tests: non-null asserts y métodos unbound permitidos; container.querySelector
-    // es legítimo para verificar clases del wrapper sin añadir data-testid.
+    // En una prueba vale mirar una clase con `querySelector`, y dar por hecho que algo no es nulo.
     {
       "files": ["**/*.{test,spec}.{ts,tsx}"],
       "rules": {
@@ -421,11 +396,8 @@
       "plugins": ["typescript"],
       "env": { "browser": true, "node": true }
     },
-    // Subfamilia floating/ (@floating-ui/react): `refs` no distingue leer
-    // `.current` en render (lo que quiere cazar) de pasar `refs.setReference` /
-    // `useMergeRefs(...)` como callback ref, que es el patrón canónico de
-    // Floating UI. Desacuerdo arquitectural, no caso por caso: apagada en todo
-    // floating/ y cualquier componente nuevo de la subfamilia la hereda.
+    // Con Floating UI se pasa `refs.setReference` como `ref`, y la regla no lo distingue de leer `.current` mientras
+    // se pinta, que es lo que caza.
     {
       "files": ["src/components/floating/**/*.{ts,tsx}"],
       "rules": { "react/refs": "off" },

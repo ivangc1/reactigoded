@@ -1,9 +1,6 @@
 #!/usr/bin/env node
-// Reemplazo cross-platform de `rm -f` / `rm -rf` en npm scripts. Borra
-// idempotentemente cada path recibido como argumento (relativo a CWD).
-// Causa raíz que cierra: `rm` no existe en PowerShell/cmd.exe, así que
-// `prepublishOnly` → `verify` → `verify:unit` reventaba en Windows
-// antes de empezar (gate review beta.25 BLOCKER 1).
+// Borra las rutas que recibe, relativas al directorio actual; si una no existe, sigue.
+// Hace de `rm -rf` en los scripts de npm, que en Windows se ejecutan con cmd.exe.
 import { rm } from "node:fs/promises";
 import { resolve } from "node:path";
 

@@ -5,8 +5,7 @@
  *
  * `tsc -p tsconfig.build.json` emite los tipos de todos los módulos, también los
  * de piezas internas. Su `.js` hace falta, porque lo importan los componentes; su
- * `.d.ts`, no: `exports` no deja importarlo, y puede hasta no compilar, como el de
- * `Slot`, que se publicó roto (B34-1).
+ * `.d.ts`, no: `exports` no deja importarlo.
  *
  * Se quedan los que se alcanzan, de import en import, desde los `types` de
  * `exports`. Lo que al final se publica lo congela `npm run test:pack-files`.

@@ -1,12 +1,6 @@
 /**
- * readme-version.test.ts — el README no contradice a la versión (A-DOC-01).
- *
- * Fija `scripts/check-readme-version.mjs`, el gate que corre en `verify:unit`
- * y en `release.yml` antes de publicar. Su vocabulario era solo inglés y el
- * README es español; con `package.json` en `1.0.0` pasaban con exit 0 un README
- * con `> **Estado**: pre-1.0` y otro con «Versión candidata … (pre-lanzamiento)».
- * Los dos casos están abajo, junto al que NO debe saltar: un pre-1.0 dicho de otro
- * paquete.
+ * readme-version.test.ts — el README no contradice a la versión: `scripts/check-readme-version.mjs` falla cuando
+ * tiene que fallar, y no cuando el README habla de la versión de otro paquete.
  */
 import { describe, it, expect } from "vitest";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -24,23 +18,23 @@ import {
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const SCRIPT = join(root, "scripts/check-readme-version.mjs");
 
-/** Sección legítima de una estable: habla de pre-1.0, pero de otro paquete. */
+/** Habla de pre-1.0, pero de otro paquete: no es un fallo. */
 const OTRO_PAQUETE = "### Posición de los menús\n\n`@floating-ui/react` sigue en `0.27.x` (pre-1.0).";
 
-/** README con la estructura del real: Estado, Instalación, marcador, banner. */
+/** Un README con las partes del de verdad: el estado, la instalación, el marcador y el aviso. */
 function readme(p: { estado?: string; marcador?: string; banner?: string; install?: string; resto?: string }): string {
   return [
     "# reactigoded",
     "",
     "Design system de **igoded**.",
     "",
-    p.estado ?? "> **Estado**: estable (`1.x`, SemVer) — la versión publicada vive en\n> [Instalación](#instalación), no aquí (este banner decía `beta.25` con el paquete ya en `beta.26`).",
+    p.estado ?? "> **Estado**: estable (`1.x`, SemVer) — la versión publicada vive en\n> [Instalación](#instalación), no aquí.",
     "",
     "## Instalación",
     "",
     `<!-- readme-version: ${p.marcador ?? "1.0.0"} -->`,
     "",
-    p.banner ?? "> **`1.0.0`** — la API pública está **congelada** (§5.13, protegida por gate).",
+    p.banner ?? "> **`1.0.0`** — la API pública está **congelada**.",
     "",
     "```bash",
     p.install ?? "npm install reactigoded",
@@ -145,7 +139,7 @@ describe("el banner tras el marcador: obligatorio, y se lee entero", () => {
   });
 });
 
-describe("lo que ya hacía el gate sigue igual", () => {
+describe("el marcador y el vocabulario inglés", () => {
   it("una prerelease con README de rc pasa: el vocabulario solo se exige a la estable", () => {
     expect(comprobarReadme({ version: "1.0.0-rc.4", readme: RC })).toEqual([]);
   });

@@ -5,8 +5,7 @@
  *
  * Son la ayuda para quien usa mal un componente, y tienen dos formas de
  * romperse. Una, sin guard: se quedan en la app publicada. Otra, con el guard
- * resuelto al construir la librería: nadie los ve nunca. Así estuvieron de
- * beta.21 a rc.4, con este gate en verde porque solo miraba la primera.
+ * resuelto al construir la librería: nadie los ve nunca.
  *
  * En `src` el guard es `import.meta.env.DEV`; `vite.lib.config.ts` lo publica
  * como `process.env.NODE_ENV !== "production"`. Se junta `dist/` como lo haría

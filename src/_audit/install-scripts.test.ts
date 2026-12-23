@@ -1,13 +1,10 @@
 /**
- * install-scripts.test.ts — `allowScripts` aprueba exactamente los scripts de
- * instalación que hacen falta, cada uno con su versión.
+ * install-scripts.test.ts — `allowScripts` aprueba justo los scripts de instalación que hacen falta, cada uno con su
+ * versión.
  *
- * npm 11.21 (el que trae Node 24.24.0, el suelo y el Node de CI) no ejecuta el
- * script de instalación de una dependencia que `allowScripts` no apruebe, y
- * avisa en cada `npm ci`. La aprobación va por versión exacta
- * (`esbuild@0.28.2`), así que subir esbuild sin volver a aprobarlo deja a CI sin
- * su postinstall y con el aviso de vuelta. Este test lo caza antes, leyendo
- * solo package.json y el lockfile (sin red y sin node_modules).
+ * npm 11.21 no ejecuta el de una dependencia que no esté aprobada. La aprobación es para una versión exacta
+ * (`esbuild@0.28.2`): al subir esbuild sin aprobarlo otra vez, la CI se queda sin su postinstall. Lee solo
+ * `package.json` y el lockfile.
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";

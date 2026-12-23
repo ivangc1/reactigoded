@@ -1,201 +1,28 @@
 #!/usr/bin/env node
 /**
- * check-server-safe-markers.mjs — D1-P1 gate (AST-based)
+ * check-server-safe-markers.mjs — lo marcado `@server-safe` se puede pintar en el servidor, también en
+ * los «edge» que no son Node.
  *
- * Verifica el invariante de los componentes marcados con JSDoc
- * `@server-safe`: el componente puede ser renderizado server-side
- * (incluyendo React Server Components / SSR puro) sin acceder a APIs
- * que solo existen en cliente.
+ * De cada módulo de `src` con `@server-safe` en su JSDoc, y de todo lo que importa de `src`:
  *
- * Reglas que enforza este gate:
+ * 1. No lleva `"use client"`: sería decir lo contrario.
+ * 2. No usa, mientras se pinta, nada que solo exista en el navegador. La lista es la de lo que SÍ se puede
+ *    usar (`SAFE_GLOBALS`): cualquier otro nombre que no esté declarado ni importado es un fallo, se lea
+ *    como se lea (`X`, `X.foo`, `X?.["foo"]`), salvo:
+ *    a. detrás de un `typeof X !== "undefined"`. Solo protege al nombre suelto: `typeof X.foo` ya lee `X`;
+ *    b. dentro de una función que se ejecuta después: el manejador de un elemento HTML
+ *       (`<button onClick>`), un efecto de React (`DEFERRED_HOOKS`) o un temporizador
+ *       (`DEFERRED_LATER_FNS`). No valen `useMemo`, `useCallback`, el valor inicial de `useState`, una
+ *       función auxiliar ni el `on…` de un componente: se pueden llamar mientras se pinta.
+ * 3. No ejecuta texto como código (`eval`, `new Function`…): no se puede saber qué hace.
+ * 4. No importa módulos de Node, que faltan en los «edge», y todos sus imports se pueden seguir. El que no
+ *    se resuelve es un fallo: no se sabe qué trae.
  *
- *   1. **No `"use client"` directive**: si un componente está marcado
- *      `@server-safe`, NO debe declarar `"use client"`. Las dos cosas
- *      son contradictorias por design.
+ * Mira el árbol de sintaxis de TypeScript, no el texto. Los casos, uno a uno, están en
+ * `src/_audit/server-safe-gate.test.ts`.
  *
- *   2. **No accesos a globals no-server-safe en render path** (modelo
- *      FAIL-CLOSED / whitelist, beta.27): acceso bare a CUALQUIER
- *      identificador no resuelto en scope (local/param/import) y AUSENTE de
- *      `SAFE_GLOBALS` (= builtins ES ∪ globals de Node − `INTENTIONAL_DENY`
- *      − overclaims) — en cualquier forma (`X`, `X.foo`, `X?.foo`,
- *      `X["foo"]`, `X?.["foo"]`) — es violation, salvo en uno de estos
- *      contextos:
- *
- *      (a) Bajo guard `typeof X !== "undefined"` ACTIVO según scope
- *          (positive typeof, dentro del then-branch del if).
- *      (b) Dentro del body de una función pasada a un sink de ejecución
- *          diferida reconocido: JSX event handler (`onClick`,
- *          `onChange`, etc), hook de React diferido (`useEffect`,
- *          `useLayoutEffect`, `useInsertionEffect` — ver `DEFERRED_HOOKS`),
- *          o timer que existe en Node (`setTimeout`, `setInterval`,
- *          `setImmediate`, `queueMicrotask` — ver `DEFERRED_LATER_FNS`).
- *
- *          NOT incluido en (b): `useMemo` / `useState` lazy init /
- *          `useRef` lazy init (corren durante render server); helpers
- *          nested (`function readEnv() { return window.x; }` invocada
- *          desde JSX corre durante render); IIFE (`(() => x)()`);
- *          `useCallback` / `useImperativeHandle` (el value returned puede
- *          invocarse durante render — removidos del set); timers
- *          browser-only `requestAnimationFrame` / `requestIdleCallback` y
- *          `startTransition` (corre síncrono) — su call-site mismo lanza en
- *          SSR. El consumer debe inline-ar el acceso en un JSX event
- *          handler reconocido o moverlo a un effect / guard.
- *
- *      Acceso a un client global en el render path top-level (FUERA
- *      de cualquier callback) sin guard activo es la única forma de
- *      violation.
- *
- *      NOTA: `typeof X` solo short-circuita ReferenceError sobre el
- *      identificador BARE. `typeof X.Y` ejecuta la property access
- *      (lanza si X no existe), por tanto NO es exempt. Si appears
- *      `typeof window.foo` en código `@server-safe`, el gate lo
- *      flaggea correctamente — debe quedar bajo guard real o moverse
- *      a callback body.
- *
- * ─── Implementación ────────────────────────────────────────────
- *
- * AST-based (TypeScript Compiler API) en lugar de regex stack. Decidido
- * en codex P1 round 8 sobre PR #90 tras 7 rondas de heurísticas regex
- * que cerraron silent bypasses incrementalmente:
- *
- *   1. globalThis missing en regex.
- *   2. Line comments confunden el typeof check.
- *   3. Block comments single-line igual.
- *   4. Block comments multi-line igual.
- *   5. Brace depth tracking necesario (guards fuera de scope).
- *   6. typeof === "undefined" trataba como guard.
- *   7. Optional chaining + bracket access bypass.
- *   8. multi-line `if (typeof X !==) { }` + callbacks.
- *   9. `typeof window.foo` ancestor check exempt-eaba el property
- *      access — pero `typeof` solo suprime ReferenceError sobre
- *      identificadores bare, NO sobre property accesses descendientes.
- *  10. `functionDepth > 1` exempt-eaba TODOS los nested function bodies,
- *      incluido helper `function readEnv() { return window.x; }` que se
- *      invoca síncronamente desde JSX. Reemplazo: allowlist explícito
- *      de sinks de ejecución diferida.
- *  11. (este round) DOS findings:
- *      (a) `startTransition` NO es timer — React invoca la action
- *          síncronamente. Removido del allowlist diferido.
- *      (b) Bare identifier reads (`const w = window`, `if (document)`,
- *          `f(navigator)`) no se chequeaban — el walker solo veía
- *          PropertyAccess/ElementAccess. Añadido branch para Identifier
- *          con filtro `isNonReferencePosition` que skipea declaration
- *          names, property keys, type positions, JSX tag/attribute names,
- *          binding propertyName de destructure, y operands de typeof.
- *
- *          Además se añadió scope tracking minimal (`localBindings` per
- *          context, acumulada al entrar function-likes) para evitar
- *          falsos positivos cuando un `CLIENT_GLOBALS` name está
- *          shadow-eado por un parameter, var local, o import:
- *
- *            function fn(window) { return window; }   // OK
- *            import { document } from "./local";       // OK
- *            const navigator = ...                     // OK
- *
- *  12. Scope tracking del round 11 era function-scope global. Reemplazo:
- *      scope-stack real. Hoist solo `var` + `function` al function
- *      scope; `let`/`const`/`class` se añaden al ENTRAR cada Block;
- *      `catch` param al entrar el CatchClause; `for-init let/const` al
- *      entrar el ForStatement/ForInStatement/ForOfStatement.
- *  13. DOS findings ortogonales:
- *      (a) En strict ESM, `function` declarations dentro de blocks NO
- *          hoist al function scope — son block-scoped (visible solo en
- *          su block, aunque pre-initialized desde block-entry).
- *          `if (...) { function window() {} } window.location` ahora
- *          se flaggea correctamente: el `function window` no shadow-ea
- *          el global fuera del block.
- *      (b) `let`/`const`/`class` están en TDZ antes de su declaración.
- *          El walker pre-cargaba TODOS los let/const del scope al
- *          entrar, lo que false-shadow-eaba reads anteriores:
- *
- *            window.location;            // ← FLAG (TDZ throws igual)
- *            const window = ...;
- *
- *          Reemplazo: traversal order-aware. `visitOrderedStatements`
- *          itera statements en orden, pre-cargando solo function
- *          declarations (block-hoisted within scope), y añadiendo
- *          let/const/class al scope DESPUÉS de visitar cada statement.
- *          Reads anteriores al const ven el outer scope (global).
- *  14. DOS findings (P2):
- *      (a) for-init `var x` (en `for`/`for-in`/`for-of`) no se hoist-eaba
- *          porque el walker chequeaba solo VariableStatement, no
- *          VariableDeclarationList directo. Fix: chequear
- *          VariableDeclarationList — cubre ambos sites.
- *      (b) Switch/case lexical scope no se procesaba — let/const/class
- *          dentro de cases no se acumulaban. Fix: nuevo branch
- *          CaseBlock que pre-carga function decls cross-clauses +
- *          itera clauses en orden, persistiendo scope cross-case.
- *  15. (este round) DOS findings (P2):
- *      (a) `"use client"` regex (`/^["']use client["'];?\s*$/m`) perdía
- *          casos válidos: `"use client"; // comment`, comillas mixtas,
- *          trailing whitespace, etc. Reemplazo: AST directive prologue
- *          — walk top-level statements mientras sean
- *          ExpressionStatement/StringLiteral.
- *      (b) `useCallback` / `useImperativeHandle` removidos de
- *          DEFERRED_HOOKS — sus callbacks NO se invocan síncronamente
- *          por el hook, pero el VALUE returned puede invocarse durante
- *          render (`const f = useCallback(() => window.foo, []); f();`).
- *          Forzar al consumer a inline arrow en JSX event handler o
- *          mover acceso a effect/guard.
- *  16. DOS findings (P2):
- *      (a) JSX `on[A-Z]` exempt-eaba TODOS los components. Los
- *          intrinsic HTML elements (`<button onClick>`) sí son real
- *          DOM event handlers post-render, pero los custom components
- *          (`<MyComp onFoo>`) tienen `onFoo` como prop normal que el
- *          componente puede invocar síncronamente durante render.
- *          Restringir exemption a JsxOpeningElement/JsxSelfClosingElement
- *          con tagName Identifier lowercase first char (intrinsic).
- *      (b) Deferred sinks (`useEffect`, `setTimeout`, etc.) trustaban
- *          el callee text directamente. Un local `function useEffect(cb)
- *          { cb(); }` shadow-eaba el hook real pero pasaba el check.
- *          Fix: separar `localBindings` (todos los bindings) y
- *          `nonImportBindings` (excluye imports). Si el root identifier
- *          del callee está en nonImportBindings = local shadow → NO
- *          exempt. Imports legítimos (e.g., `useEffect` from "react")
- *          solo están en localBindings, no en nonImportBindings →
- *          siguen exempt.
- *  17. (este round) DOS findings (P1 + P2):
- *      (a) DEFERRED_HOOKS check NO verificaba el source del import. Un
- *          `import { useEffect } from "./fake-helper"` (con synchronous
- *          impl) pasaba como deferred sink. Fix: nuevo `reactImports`
- *          Set en context, populated by `gatherReactImports` que solo
- *          incluye nombres con `moduleSpecifier.text === "react"`.
- *          Check requiere root del callee in reactImports para exempt.
- *      (b) `requestAnimationFrame` / `requestIdleCallback` movidos de
- *          DEFERRED_LATER_FNS → CLIENT_GLOBALS. Estos APIs NO existen
- *          en Node SSR; el call site lanza ReferenceError antes de que
- *          el callback se defiera. Añadidos también
- *          `cancelAnimationFrame` y `cancelIdleCallback` por consistencia.
- *          DEFERRED_LATER_FNS queda solo con timers que sí existen en
- *          Node: setTimeout, setInterval, setImmediate, queueMicrotask.
- *  18. (este round) P1: DEFERRED_LATER_FNS check trustaba el callee
- *      text + non-import shadow check (round 16), pero NO verificaba
- *      que el timer fuera el global real. `import { setTimeout } from
- *      "./fake-helper"` con synchronous impl pasaba como deferred sink.
- *      Fix: requerir que el rootIdent del callee NO esté en
- *      `localBindings` (los timers reales son globals de Node, no se
- *      declaran ni se importan). Mismo razonamiento que round 17 hooks
- *      pero con criterio inverso — timers son globals nativos, hooks
- *      requieren react-import.
- *
- * El regex approach degrada rápido por context-sensitive matching.
- * AST resuelve ambos casos del round 8 directamente.
- *
- * ─── Contrato de invocación ────────────────────────────────────
- * • **Invoker**: `npm run test:server-safe-markers`, encadenado en
- *   `verify:unit`. CI lo invoca como gate.
- * • **Entorno requerido**: `typescript` 7.1 (guards/enums de `typescript/ast`
- *   en proceso; el PARSEO va por `tsc --api` vía `scripts/lib/ts-api.mjs`, una
- *   sola instancia por proceso) + source files en `src/`.
- * • **Fallback / errores**: ERROR (exit 1) si encuentra cualquier
- *   violación. La intención del marker es "audited+enforced", no
- *   "declarative wish".
- *
- * Modo de uso:
- *
- *   node scripts/check-server-safe-markers.mjs
- *
- * No acepta flags — invariante binario.
+ * `npm run test:server-safe-markers`, en `verify:unit` y en `verify.yml`. Sin opciones. Sale con 1 si
+ * algo no cumple.
  */
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -8840,7 +8667,7 @@ function checkFileWithImports(entryAbsPath, options = {}) {
       violations.push({
         file: relPath,
         rule: "no-node-builtin",
-        detail: `import de \`${resolution.specifier}\` — builtin \`node:*\`, Node-only y ausente del baseline Edge (Vercel/Workers) → lanza en render/SSR. El subset disponible-en-Edge (\`node:buffer\`, …) se allowlistará en #190.`,
+        detail: `import de \`${resolution.specifier}\` — es un módulo de Node, y no lo tienen todos los servidores: en Vercel Edge y en Workers falla al cargarse.`,
         ...(fullChain ? { chain: fullChain } : {}),
       });
       continue;
@@ -9067,7 +8894,7 @@ function checkSourceFile(
           file: relPath,
           rule: "no-node-builtin",
           line: line + 1,
-          detail: `import() dinámico de \`${builtinLeaf.text}\` — builtin Node-only, ausente del baseline Edge (Vercel/Workers) → falla al resolver en render/SSR. El subset disponible-en-Edge se allowlistará en #190. ${lineText}`,
+          detail: `import() dinámico de \`${builtinLeaf.text}\` — es un módulo de Node, y no lo tienen todos los servidores: en Vercel Edge y en Workers falla al cargarse. ${lineText}`,
         });
       }
       // FOLLOW del dynamic import RENDER-PATH con specifier LITERAL relativo/alias (codex P1): el specifier

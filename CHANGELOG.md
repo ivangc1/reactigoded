@@ -1026,6 +1026,11 @@ versionado [SemVer](https://semver.org/lang/es/).
 - Los comentarios del código y de las hojas de estilos dicen lo que hay: sin historia, sin códigos
   internos y sin medidas viejas. Una prueba comprueba que solo nombran clases y variables que
   existen, como ya hacía con la documentación.
+- Los comentarios de la CI, los scripts, la configuración y las pruebas dicen qué hace cada cosa y
+  por qué, sin los códigos de las revisiones ni la historia de cada cambio. Los pasos de
+  `verify.yml` tienen nombres que se entienden; los de los jobs no cambian, porque son los checks
+  obligatorios. Pintar dos veces en el servidor se comprueba ya en todos los componentes, también en
+  los que usan `useId`.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

@@ -1,108 +1,27 @@
 #!/usr/bin/env node
 /**
- * test-consumer-pack.mjs — MEDIUM-1 gate beta.26.
+ * test-consumer-pack.mjs — el paquete, instalado en un proyecto limpio.
  *
- * Tarball-real-install gate. Hace `npm pack` → instala el tarball en un
- * sandbox temporal → corre `tsc --noEmit` sobre un fixture que importa
- * desde `"reactigoded"`.
+ * `npm pack`, `npm install` del `.tgz` en una carpeta temporal y `tsc` sobre
+ * `fixtures/consumer-pack/`. Las otras pruebas de tipos leen `dist/` directamente; esta pasa por lo
+ * mismo que quien instala la librería:
+ *   • el `exports` de `package.json`, como lo leen Node y TypeScript;
+ *   • lo que npm trae solo: el proyecto no declara más que React;
+ *   • los `.d.ts` desde `node_modules`, con los imports que llevan dentro;
+ *   • los imports de las hojas de estilo (`styles.ts`) sin un `declare module "*.css"`: desde
+ *     TypeScript 6, dan TS2882 si pierden su `types`.
  *
- * Diferencia vs `test:consumer-types(:nodenext)`:
- *   - Aquellos usan `compilerOptions.paths` para apuntar a `dist/`
- *     directamente. NO ejercitan resolución vía `node_modules` ni la
- *     interpretación del `exports` field por npm/node real.
- *   - Este script: pack + install + tsc valida el flow END-TO-END que
- *     un consumer real va a hacer. Caza issues que solo emergen con la
- *     publicación real:
- *       (a) `exports` field map aplicado por node/npm.
- *       (b) Dependencias que npm trae solas: el sandbox solo declara React.
- *       (c) `.d.ts` paths resueltos desde `node_modules/reactigoded/`
- *           bajo NodeNext (sin trampolín de `paths` que enmascare
- *           extensiones relative ESM).
- *       (d) Condición `types` de los subpaths CSS (`styles.ts`: imports de
- *           efecto de todos, wildcard `state/*.css` incluido, SIN
- *           `declare module "*.css"`). Desde TS 6 `noUncheckedSideEffectImports`
- *           vale `true` por defecto: si un export CSS pierde su `types` o el
- *           build deja de escribir el stub `dist/styles/css-side-effect.d.ts`,
- *           las celdas 6.0/7.1 fallan con TS2882 (5.9 no comprueba esos
- *           imports, así que su celda pasa igual).
+ * Hay una carpeta por cada versión de TypeScript de `consumerTsVersions()`, y otra, `suelo`, con las
+ * versiones más antiguas que admiten `peerDependencies` y `dependencies`: es lo que dice si los tipos
+ * publicados usan algo más nuevo. En todas se compila con las tres formas de resolver imports
+ * (`CONFIGS`) y se carga el paquete con `require()`. Un fallo no corta las demás: el resumen del final
+ * dice cuáles fallan.
  *
- * Patrón histórico que justifica el gate: Codex/Claude del cruce beta.25
- * propusieron `test:consumer-pack` precisamente porque `test:consumer-types`
- * pre-existente NO cazaba el bug NodeNext .d.ts (alias `@/` no resueltos
- * en .d.ts publicados — 259 errores TS2834 reproducidos por Codex en su
- * sandbox real con tarball, invisibles con `paths`). El presente gate
- * cubre esa categoría retroactivamente y previene regresiones similares
- * en el refactor Slot DS-wide upcoming.
+ *   npm run test:consumer-pack                              # después de `npm run build`
+ *   CONSUMER_TS_VERSIONS=7.1.2 npm run test:consumer-pack   # con una sola versión
  *
- * ─── Matriz de TypeScript del consumer (gate 1.0.0) ─────────────────────
- * Hasta RC3 el `typescript` del sandbox salía de `installedVersion()`: el
- * consumer se tipaba SOLO con el TypeScript del repo. Que el DS soporte una
- * versión de TS es una afirmación sobre sus consumers, no sobre su toolchain,
- * así que la lista es explícita: `CONSUMER_TS_VERSIONS` (versiones exactas
- * separadas por comas; default en `consumer-gates-common.mjs`, compartido con
- * `test-next-consumer.mjs`).
- *
- * Una CELDA = un sandbox limpio con UN `typescript` instalado con su nombre
- * real, como lo tendría un consumer, y las dos configs de `CONFIGS`
- * (Bundler, NodeNext y Node16) y un `require()` en marcha:
- *   • `ts-<versión>` — una por versión de la lista, con lo que fija el lockfile
- *     del repo.
- *   • `suelo` — los SUELOS de `peerDependencies` y `dependencies` (react/react-dom
- *     19.0.0 = `>=19.0.0`; `@floating-ui/react` 0.27.0; `clsx` 2.1.0) más
- *     `@types/react` / `@types/react-dom` de la línea 19.0. Con la versión de
- *     TS más alta de la lista. Cuesta como otra celda (instalación + un tsc
- *     por config: ~35 s medidos en local) y es lo único que comprueba que los
- *     `.d.ts` publicados no usan tipos más nuevos que el rango que
- *     declaramos.
- *
- * Cada celda imprime el `tsc --version` del propio sandbox y FALLA si no es
- * la versión pedida: el resumen no puede decir «7.1.2» por lo que se pidió,
- * solo por lo que corrió. Las celdas no se cortan en el primer fallo: se
- * corren todas y el resumen final dice cuáles fallaron (exit 1 si alguna).
- *
- * Invocación:
- *   - `npm run test:consumer-pack` (exige `dist/` construido: si falta
- *     `dist/index.d.ts` o `dist/index.js` muere ANTES de empaquetar).
- *   - `CONSUMER_TS_VERSIONS=7.1.2 npm run test:consumer-pack` para iterar
- *     con una sola versión.
- *   - Encadenado en `verify:unit` después de `test:consumer-types:nodenext`.
- *   - Encadenado en CI como step independiente (verify.yml).
- *
- * Flags y comportamiento:
- *   - `--ignore-scripts` en `npm pack`: best-effort. En npm 10 (el de
- *     Node 22) el flag NO se respeta para `pack` y el script `prepare`
- *     (`patch-package`) corre igual. Lo dejamos por si npm lo arregla,
- *     pero NO dependemos de ello.
- *   - `--pack-destination=<tmpdir>`: en lugar de parsear el stdout de
- *     `npm pack --json` (frágil — `prepare` puede meter output pre-JSON
- *     y romper `JSON.parse`), pedimos a npm que escriba el `.tgz` en un
- *     directorio temporal. Luego un `readdirSync` localiza el archivo
- *     único. Inmune a output de scripts.
- *   - `--ignore-scripts` en `npm install` del sandbox: defensive — el
- *     tarball de reactigoded NO declara postinstall ni similar, pero los
- *     transitive deps de @floating-ui/react o @types/* podrían declarar
- *     scripts arbitrarios. Sandbox = no nos importan.
- *   - Copia del `package-lock.json` del repo al sandbox (sin
- *     `--no-package-lock`): codex P2 round 2 cazó que pin direct
- *     versions no es suficiente — transitivos como `scheduler:^0.27.0`,
- *     `tabbable:^6.0.0`, `csstype:^3.2.2` seguían flotando. Copiar el
- *     lockfile principal (que ya está resuelto a SHAs exactos por el
- *     `npm ci` de CI) garantiza que TODOS los nodos del grafo resuelvan
- *     al mismo bit que el repo. `reactigoded` (file:tarball) queda fuera
- *     del lockfile — el reconcile de `npm install` lo añade fresh sin
- *     tocar el resto.
- *   - `tsc` se invoca por RUTA (`node node_modules/typescript/bin/tsc`), no
- *     con `npx tsc`: si `typescript` faltara, `npx` en CI instalaría sin
- *     preguntar el paquete `tsc` del registro, que no es TypeScript.
- *   - Sandbox y pack-destination ambos en `os.tmpdir()` (ext4 nativo en
- *     Linux/WSL, NTFS aislado en Windows) — mismo principio que
- *     `~/reactigoded` migration: evitar el path NTFS via `/mnt/c` que
- *     corrompe binarios. Y crítico: nunca el tarball en `repoRoot`
- *     (`npm pack` por defecto lo deja en cwd, lo cual obligaba a un
- *     cleanup post-hoc frágil).
- *
- * Cleanup garantizado: cada sandbox se borra al acabar su celda y el
- * pack-destination en `finally`. No quedan artifacts en repoRoot.
+ * En `verify:unit` y en `verify.yml`. Las carpetas temporales se borran al acabar. Sale con 1 si algo
+ * falla.
  */
 import {
   mkdtempSync,
@@ -132,8 +51,6 @@ const SANDBOX_PREFIX = "reactigoded-consumer-pack-";
 const FIXTURE_FILES = [
   "app.tsx",
   "app-eopt-undefined.tsx",
-  // Subpaths CSS sin `declare module "*.css"`: cubre la condición `types`
-  // de cada export CSS (punto (d) de la cabecera).
   "styles.ts",
   // Desde CommonJS: los tipos con NodeNext y con Node16, y el paquete en marcha.
   "commonjs.cts",
@@ -145,16 +62,8 @@ const FIXTURE_FILES = [
 ];
 
 /**
- * Bundler — emula consumer vite/webpack típico. Cazas: `.d.ts`
- * autocontradictorios (e.g., destructuring de props @internal que
- * stripInternal borró — Codex BLOCKER 3 beta.25).
- *
- * NodeNext — emula consumer ESM estricto con `type:module`. Cazas:
- * specifiers relative sin extensión en `.d.ts` publicados (TS2834 — Codex
- * catch del cruce beta.25, 259 errores reproducidos pre-fix).
- *
- * Node16 — como NodeNext, pero sin `require()` de un paquete ESM. Con las tres
- * se cubre la tabla de la sección «TypeScript» del README.
+ * Las tres formas de resolver imports de la tabla «TypeScript» del README: `Bundler` (Vite, webpack),
+ * `NodeNext` y `Node16`, que no deja hacer `require()` de un paquete ESM.
  */
 const CONFIGS = [
   { id: "bundler", tsconfig: "tsconfig.bundler.json" },
@@ -163,10 +72,8 @@ const CONFIGS = [
 ];
 
 /**
- * Suelos de `peerDependencies` y `dependencies` (package.json). `@types/*` no lo son, pero
- * son lo que un consumer con React 19.0 tiene instalado: la última 19.0.x
- * publicada, pineada EXACTA por la misma razón que el resto del sandbox.
- * Si se cambia uno de esos rangos, este objeto va en el mismo PR.
+ * Las versiones más antiguas que admite `package.json`, con los tipos de React 19.0 que tendría quien las
+ * usa. Si allí cambia un rango, aquí también, en el mismo PR.
  */
 const SUELO = Object.freeze({
   "@floating-ui/react": "0.27.0",
@@ -177,22 +84,12 @@ const SUELO = Object.freeze({
   "@types/react-dom": "19.0.6",
 });
 
-// `npm publish --dry-run` exporta `npm_config_dry_run=true` y npm lo PROPAGA a
-// todo comando npm anidado. Este gate corre DENTRO de `prepublishOnly`, así que
-// bajo un dry-run el `npm pack` de abajo ANUNCIABA el tarball sin escribirlo
-// ("npm notice reactigoded-x.y.z.tgz") y el gate moría con "esperaba 1 tarball,
-// encontré 0" — siendo todo correcto. El `npm install` del sandbox habría caído
-// igual. Este gate mide el ARTEFACTO REAL, así que la herencia se neutraliza:
-// sin esto, `npm publish --dry-run` (el ensayo previo a una publicación
-// IRREVERSIBLE) es inusable. Misma familia que #21.
+// Este script corre dentro de `npm publish` (`prepublishOnly`). Con `--dry-run`, npm pasa
+// `npm_config_dry_run=true` a todo lo que lanza, y `npm pack` anunciaría el paquete sin escribirlo.
 const CHILD_ENV = { ...process.env };
 delete CHILD_ENV.npm_config_dry_run;
 
-/**
- * Wrapper para `execSync` que imprime el comando + propaga stdio del
- * proceso hijo. Si el comando falla, `execSync` lanza y el catch del
- * caller convierte el error en exit 1 con mensaje claro.
- */
+/** Ejecuta un comando, a la vista. Si falla, lanza. */
 function run(cmd, opts = {}) {
   console.log(`$ ${cmd}`);
   execSync(cmd, {
@@ -202,17 +99,8 @@ function run(cmd, opts = {}) {
   });
 }
 
-// Versiones EXACTAS instaladas en el node_modules del repo (resueltas
-// por el lockfile principal). Garantiza que el gate use exactamente
-// las mismas versiones de peers que el resto del CI del repo.
-//
-// Codex P2 round 1 sobre #108: usar rangos (`react: ">=19.0.0"` o incluso
-// `^19.2.6`) hacía que el gate resolviera versiones distintas cada
-// ejecución según lo que estuviera publicado en npm — releases futuras
-// (e.g., React 20, FUI 0.28) podrían romper el gate sin que el repo
-// cambiase. El gate debe ser DETERMINISTA respecto al estado del repo;
-// las versiones exactas leídas de node_modules cumplen ese contrato.
-// (`typescript` ya NO sale de aquí: ver «Matriz de TypeScript» arriba.)
+// La versión exacta instalada en el repo, y no un rango: el resultado depende del repo y no de lo que se
+// haya publicado hoy en npm.
 function installedVersion(name) {
   const pkgPath = join(repoRoot, "node_modules", name, "package.json");
   return JSON.parse(readFileSync(pkgPath, "utf8")).version;
@@ -234,9 +122,8 @@ function compararVersiones(a, b) {
 const seg = (ms) => `${(ms / 1000).toFixed(1)}s`;
 
 /**
- * Una celda: sandbox limpio → install → `tsc --version` → un `tsc` por config → `require()`.
- * Nunca lanza: registra filas (también la del fallo de instalación) y borra
- * su sandbox, para que una celda rota no impida medir las demás.
+ * Una carpeta limpia: instala, mira qué `tsc` hay, compila con cada configuración y prueba el `require()`.
+ * No lanza: apunta lo que ha pasado en `filas`, también si falla la instalación.
  */
 function correrCelda(celda, tarballPath, filas) {
   const sandbox = mkdtempSync(join(tmpdir(), SANDBOX_PREFIX));
@@ -265,25 +152,14 @@ function correrCelda(celda, tarballPath, filas) {
     );
     for (const f of FIXTURE_FILES) cpSync(join(fixtureDir, f), join(sandbox, f));
 
-    // Codex P2 round 2: copiar el lockfile del repo al sandbox para que
-    // los TRANSITIVOS también queden pinned (sin esto, `scheduler:^0.27.0`,
-    // `tabbable:^6.0.0`, `csstype:^3.2.2`, etc. resuelven a versiones
-    // futuras que el repo no ha visto). El lockfile principal está
-    // resuelto a SHAs exactos por `npm ci` del CI principal — el sandbox
-    // hereda esa resolución íntegra. `reactigoded` (file:tarball) y lo que
-    // la celda fija distinto del repo (otro `typescript`, los suelos)
-    // no están en el lockfile principal; npm install lo añade fresh sin
-    // tocar el resto del grafo.
+    // Con el lockfile del repo, para que tampoco cambien solas las dependencias de las dependencias. El
+    // paquete, y lo que aquí va en otra versión, lo añade `npm install`.
     cpSync(
       join(repoRoot, "package-lock.json"),
       join(sandbox, "package-lock.json"),
     );
 
-    // npm install PLANO — sin --legacy-peer-deps: el sandbox instala solo
-    // el tarball y React; el conflicto devDep del repo no viaja,
-    // así que replica fielmente lo que hace un consumer real.
-    // NO usamos --no-package-lock: queremos que npm reconcile el lockfile
-    // copiado del repo + el package.json del sandbox.
+    // Sin `--legacy-peer-deps`: si a quien instala la librería le diera un conflicto, tiene que salir aquí.
     run("npm install --ignore-scripts --no-audit --no-fund", { cwd: sandbox });
     const tInstall = Date.now() - t0;
 
@@ -356,22 +232,10 @@ let exitCode = 0;
 const inicio = Date.now();
 
 try {
-  // ─── 0. Precondiciones (antes de gastar un pack) ──────────────────
   const versionesTs = consumerTsVersions();
   assertDistBuilt(repoRoot);
 
-  // ─── 1. npm pack ────────────────────────────────────────────────
-  // `--ignore-scripts` skipea `prepublishOnly` (verify) que llamaría a
-  // este script en bucle infinito. NOTA: en npm 10 (el de Node 22)
-  // el flag NO se respeta para `pack`, y el script `prepare`
-  // (`patch-package`) corre igual. Eso es OK funcionalmente
-  // (patch-package es idempotente) pero rompe `npm pack --json` porque
-  // mete output pre-JSON al stdout.
-  //
-  // Solución: `--pack-destination=<tmpdir>` escribe el `.tgz` a un
-  // directorio temporal. Luego `readdirSync` lo localiza. Sin parsear
-  // stdout. Inmune a output de scripts. Bonus: no dejamos tarball en
-  // repoRoot.
+  // En una carpeta temporal: por defecto, `npm pack` deja el `.tgz` en el repo.
   packDest = mkdtempSync(join(tmpdir(), "reactigoded-pack-dest-"));
   console.log(
     `\n[consumer-pack] npm pack --ignore-scripts --pack-destination ${packDest}`,
@@ -390,7 +254,6 @@ try {
   const tarballPath = join(packDest, tarballs[0]);
   console.log(`Tarball: ${tarballs[0]}`);
 
-  // ─── 2. Celdas ─────────────────────────────────────────────────
   const delRepo = {
     react: installedVersion("react"),
     "react-dom": installedVersion("react-dom"),
@@ -411,7 +274,6 @@ try {
   const filas = [];
   for (const celda of celdas) correrCelda(celda, tarballPath, filas);
 
-  // ─── 3. Resumen ────────────────────────────────────────────────
   console.log("\n[consumer-pack] resumen");
   for (const f of filas) {
     console.log(

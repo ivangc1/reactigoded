@@ -137,68 +137,45 @@ export declare function getTsconfigPaths(): Array<{
 }>;
 
 /**
- * Whitelist fail-closed (beta.27 BLOCKER-1). Acceso bare a cualquier global
- * AUSENTE de este set se flaggea. Derivado de `globals` (builtins ES ∪
- * globals de Node) menos `INTENTIONAL_DENY` y los overclaims de `globals`
- * que Node 22.12, con el que se hizo la lista, no provee. Reemplaza al antiguo
- * `CLIENT_GLOBALS` (denylist).
+ * Los globales que un módulo `@server-safe` puede usar; cualquier otro es un fallo. Son los de ECMAScript
+ * y los de Node que da el paquete `globals`, menos `INTENTIONAL_DENY`, los que faltan en los «edge» y los
+ * que Node no tiene aunque `globals` diga que sí.
  */
 export declare const SAFE_GLOBALS: ReadonlySet<string>;
 /**
- * Globals que Node provee pero el gate deniega igual (portabilidad
- * multi-runtime / anti-bypass): `globalThis`, `global`, `process`, `Buffer`,
- * `navigator`, `localStorage`, `sessionStorage`, `eval`, `Function`.
- * Excluidos de `SAFE_GLOBALS`.
+ * Los tiene Node y no se dejan usar, porque no los tienen todos los servidores o porque llevan a los demás:
+ * `globalThis`, `global`, `process`, `Buffer`, `navigator`, `localStorage`, `sessionStorage`, `eval`,
+ * `Function`.
  */
 export declare const INTENTIONAL_DENY: ReadonlySet<string>;
-/**
- * Globals que `nodeBuiltin` lista (Node los provee) pero el runtime Edge más
- * estricto (Vercel Edge sin nodejs_compat) NO expone — derivados data-driven del
- * globalThis real (@edge-runtime/vm). Excluidos de `SAFE_GLOBALS`. #190.
- */
+/** Los tiene Node y faltan en Vercel Edge, según `@edge-runtime/vm`. */
 export declare const EDGE_MISSING_GLOBALS: ReadonlySet<string>;
-/**
- * Cara OPUESTA de `EDGE_MISSING_GLOBALS`: globals que `@edge-runtime/vm` FILTRA
- * de Node (falso-presente) pero el deploy Vercel Edge REAL no expone (#18, probe
- * typeof-bare, lhr1 2026-07-18). Excluidos de `SAFE_GLOBALS` — un read bare lanza
- * ReferenceError en Edge real.
- */
+/** Los da `@edge-runtime/vm`, pero en Vercel Edge de verdad faltan: se probó desplegando. */
 export declare const EDGE_MISSING_REAL: ReadonlySet<string>;
 /**
- * Globals presentes SOLO en el browser (ausentes en Node Y en Edge). Un
- * `typeof X !== "undefined"` sobre uno de éstos PRUEBA que la rama es
- * client-only → el gate deja de auditarla. Si alguno existiera en Edge real,
- * sería un FAIL-OPEN (la rama corre sin auditar) — medido en #18.
+ * Solo los tiene el navegador. Detrás de un `typeof X !== "undefined"` de uno de estos, el código no corre
+ * en ningún servidor, y no se mira.
  */
 export declare const BROWSER_ONLY_GUARD_GLOBALS: ReadonlySet<string>;
 export declare const DYNAMIC_EVAL_SINKS: ReadonlySet<string>;
 
-/**
- * Bucket-1 allowlist member-level: por root host-populated (`performance`/`crypto`/`console`),
- * los miembros confirmados Edge-present contra `@edge-runtime/vm` (member ∉ set → denegado por
- * complemento). Pin de contenido en `server-safe-catalog-vs-node.test.ts` Test G; #190 lo re-deriva
- * vivo contra el VM. Ver ADR D1-P1 ("Namespaces host-populated").
- */
+/** De `performance` y `console`, lo que existe en todos los servidores: lo demás es un fallo. */
 export declare const SAFE_PARTIAL_MEMBERS: Readonly<
   Record<string, ReadonlySet<string>>
 >;
-/** Bucket-2 denylist member-level: ops prohibidas por root (`WebAssembly` compile-family). */
+/** De un global que sí se puede usar, lo que no: compilar WebAssembly y los `blob:` de `URL`. */
 export declare const PARTIAL_SAFE_GLOBAL_MEMBERS: Readonly<
   Record<string, ReadonlySet<string>>
 >;
-/** Ban-de-construcción (`new <root>.<member>(...)`): `WebAssembly.Module`. */
+/** Lo que no se puede crear con `new`: `WebAssembly.Module`. */
 export declare const CONSTRUCTION_DENIED_MEMBERS: Readonly<
   Record<string, ReadonlySet<string>>
 >;
 
 /**
- * Detección AST del marker `@server-safe`. Recorre el AST completo: cuenta
- * el marker como presente solo si aparece en el JSDoc de un statement
- * top-level. FALLA RUIDOSO (throw) si aparece en posición ANIDADA (función
- * interna, método…) — antes ese caso pasaba inadvertido (fail-open
- * silencioso). beta.27 BLOCKER-1.
+ * ¿Lleva `@server-safe` en el JSDoc de una declaración del módulo?
  *
- * @throws si el marker `@server-safe` está en una posición no soportada.
+ * @throws si la marca está dentro de otra función o de un método, donde no vale.
  */
 export declare function isContentServerSafeMarked(
   content: string,

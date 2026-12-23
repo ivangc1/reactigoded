@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * check-state-css-exclusion.mjs — los componentes no usan utilidades con estado (H-07).
+ * check-state-css-exclusion.mjs — los componentes no usan utilidades con estado.
  *
- * `state.css` es opcional y pesa unos 810 KB con gzip. Un componente que emitiera
+ * `state.css` es opcional y pesa unos 880 KB con gzip. Un componente que emitiera
  * `hover:ig-bg-brand` se vería a medias sin ella, así que los suyos están en
  * `igoded-components.css`.
  *

@@ -1,83 +1,61 @@
 name: Chromatic
 
-# ─── POLÍTICA DE CUOTA (decisión del dueño, 2026-12-21) ─────────────────
-# Plan gratuito: 5.000 snapshots/mes; un build completo son ~560 (build 621)
-# ⇒ ~8 builds completos al mes. TurboSnap (`--only-changed`) se queda siempre.
-#  • Builds completos SOLO donde aportan una línea base: el PR de
-#    dependencias/majors, el cambio a Storybook 11 y el RC4 (el build de RC4,
-#    revisado y aceptado en Chromatic, es la línea base visual de 1.0.0).
-#  • PR sin cambio visual (workflows, scripts, docs, release): etiqueta
-#    `chromatic-skip` y, en el cuerpo del PR, una línea
-#    `chromatic-skip: <qué cambia y por qué no hay cambio visual>`.
-#    El job corre `chromatic --skip`: Chromatic marca el commit como pasado
-#    sin construir ni fotografiar nada, y `UI Tests` y `Run Chromatic` salen
-#    verdes. Sin esa línea el job FALLA. El merge a main de ese PR también se
-#    salta. Lo saltado no se pierde: el siguiente build real compara contra
-#    el último build no saltado y TurboSnap cuenta los cambios desde ahí.
-#    La etiqueta y el motivo se leen al EJECUTAR el job: lo normal es ponerlos
-#    al abrir el PR; si se ponen (o se quitan) después, cuentan en la
-#    siguiente ejecución (ver `on:` abajo).
-#  • Todo lo demás: el camino de siempre (abajo, sin cambios).
-# La decisión la toma scripts/chromatic-skip.mjs (con tests).
+# Fotografía todas las stories y las compara con las últimas que se aceptaron.
+#
+# CUOTA. El plan gratuito da 5.000 capturas al mes y un build completo gasta unas 560: caben
+# ocho. `--only-changed` (TurboSnap) repite solo las stories a las que llega el cambio.
+#  • Un PR en el que nada cambia a la vista lleva la etiqueta `chromatic-skip` y, en su
+#    texto, una línea `chromatic-skip: <qué cambia y por qué no se ve>`. Con las dos,
+#    Chromatic da el commit por bueno sin fotografiarlo, y su merge también. Con la etiqueta
+#    y sin la línea, el job falla. No se pierde nada: el siguiente build compara con el
+#    último que sí se hizo.
+#  • Los demás van por el camino normal. El build de la última candidata es la referencia de
+#    la versión estable.
+# Lo decide `scripts/chromatic-skip.mjs`.
+#
+# ⚠️ Si la cuota se agota, `UI Tests`, que es un check obligatorio, se queda esperando y no
+# se puede fusionar nada hasta el mes siguiente.
+#
+# ⚠️ Sin filtros `paths:`. `Run Chromatic` también es obligatorio, y el check de un job que
+# no se lanza se queda esperando para siempre.
 
 on:
   push:
     branches: [main]
   pull_request:
-    # Los tipos por defecto, escritos a propósito: SIN `labeled` ni
-    # `unlabeled`. Cada evento de etiqueta crearía otra ejecución de
-    # `Run Chromatic` (check REQUERIDO) sobre el mismo commit, y saltarla con
-    # un `if:` no es neutro: GitHub cuenta un job saltado como éxito, así que
-    # poner cualquier etiqueta después de un build fallido podía dejar el
-    # check en verde sin construir nada. La etiqueta `chromatic-skip` y el
-    # motivo se leen de la API al ejecutar (paso «Decidir el camino»):
-    #   • puestos al abrir el PR (`gh pr create --label chromatic-skip` y la
-    #     línea en el cuerpo), el primer build ya se salta;
-    #   • puestos o quitados después, se aplican relanzando el job («Re-run
-    #     jobs» en la pestaña Checks, o `gh run rerun <id>`) o con el
-    #     siguiente push. Un re-run reutiliza el payload del evento, pero la
-    #     decisión no lo lee.
+    # Sin `labeled` ni `unlabeled`: cada etiqueta lanzaría otra vez el job sobre el mismo
+    # commit. La etiqueta y la línea del texto se leen al ejecutarlo: si se ponen o se quitan
+    # después de abrir el PR, cuentan en el siguiente push o al relanzar el job.
     types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
-  # Solo lee la etiqueta y el cuerpo del PR (scripts/chromatic-skip.mjs).
+  # Para leer la etiqueta y el texto del PR.
   pull-requests: read
 
 jobs:
   chromatic:
     name: Run Chromatic
-    # Sin `if:` a nivel de job, a propósito: es un check requerido, y un job
-    # saltado cuenta como éxito (ver `on:` arriba). El camino lo decide un
-    # paso, que siempre deja `Run Chromatic` con el resultado real.
+    # Sin `if:`: GitHub da por bueno un job que se salta, y este check es obligatorio. El
+    # camino lo elige un paso.
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
+          # Todo el historial: Chromatic busca en él el commit del PR (`CHROMATIC_SHA`). Lo
+          # que se fotografía es la mezcla con `main`, que es lo que habrá al fusionar.
           fetch-depth: 0
-          # `fetch-depth: 0` NO es opcional: con él, el commit real del PR queda
-          # en el historial local y Chromatic puede resolverlo cuando se lo
-          # pasamos por `CHROMATIC_SHA` (ver el paso siguiente).
-          #
-          # El checkout se deja en el merge ref, que es lo correcto: lo que se
-          # fotografía debe ser el resultado de mezclar con la base, no la rama
-          # aislada. El commit que se REPORTA se corrige por entorno, no
-          # cambiando lo que se construye.
 
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
-          # El suelo exacto de engines.node, como el resto de jobs fuera de
-          # la matriz de verify.yml.
           node-version: "24.24.0"
           cache: npm
 
       - name: Decidir el camino (build con TurboSnap o --skip)
         id: camino
-        # Lee etiquetas y cuerpo del PR de la API al ejecutar (no del payload:
-        # un re-run reutiliza el payload original). Solo necesita node:*.
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -88,8 +66,7 @@ jobs:
 
       - name: Chromatic --skip (PR sin cambio visual, con motivo escrito)
         if: steps.camino.outputs.skip == 'true'
-        # Mismo entorno que el paso normal: el skip se registra para el MISMO
-        # commit y rama que habría usado el build (ver el paso de abajo).
+        # Con el mismo commit y la misma rama que el paso de abajo.
         env:
           CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
           CHROMATIC_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -102,152 +79,25 @@ jobs:
         if: steps.camino.outputs.skip != 'true'
         env:
           CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
-          # Lo que la propia CLI pide cuando avisa «Please use our official
-          # GitHub Action or forward the pull_request event info to us».
-          #
-          # MECANISMO, leído en `node_modules/chromatic/dist` (18.1.0; igual en 19.0.3) y no
-          # supuesto: en su rama nativa de Actions para `pull_request` hace
-          # `commit = GITHUB_SHA`, `mergeCommit = GITHUB_SHA`,
-          # `branch = GITHUB_HEAD_REF`. Y en un evento `pull_request`,
-          # `GITHUB_SHA` ES el merge commit efímero `refs/pull/N/merge` — un
-          # commit sintético que no está en la rama y que se recicla. De ahí que
-          # cada build quedara atribuido a un commit distinto y desechable.
-          #
-          # La única puerta para corregirlo es el override, cuya condición es
-          # literalmente `M = CHROMATIC_SHA && CHROMATIC_BRANCH`: exige LAS DOS.
-          # Por eso el flag `--branch-name` por sí solo no hizo nada (medido:
-          # build 629 siguió cayendo en el efímero `1c15a10`), y por eso tampoco
-          # servía tocar el checkout — Chromatic no mira el HEAD de git, lee el
-          # entorno.
+          # En un PR, `GITHUB_SHA` es la mezcla con `main` que GitHub hace para la ocasión, y
+          # Chromatic apuntaría cada build a un commit que no está en la rama. Estas dos lo
+          # corrigen, y solo juntas: con una sola no hace caso.
           CHROMATIC_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           CHROMATIC_BRANCH: ${{ github.head_ref || github.ref_name }}
           CHROMATIC_SLUG: ${{ github.repository }}
-          # Se registra como `mergeCommit`, que es exactamente lo que la rama
-          # nativa hace con `GITHUB_SHA`. Vacío fuera de un PR.
           CHROMATIC_PULL_REQUEST_SHA: ${{ github.event_name == 'pull_request' && github.sha || '' }}
-        # ⚠️ ESTE JOB NO BLOQUEA UN DRIFT VISUAL, Y EL COMENTARIO ANTERIOR DECÍA
-        # QUE SÍ (A-CI-01, gate 1.0.0).
+        # Con `--exit-once-uploaded` termina al subir las capturas. Lo que frena un cambio sin
+        # revisar es `UI Tests`, el check que publica Chromatic, que se pone en verde al
+        # aceptarlo allí. Este job no podría: ya terminado, no cambia de color al aceptar, y
+        # relanzarlo gastaría otro build (no está medido si Chromatic reutiliza el del mismo
+        # commit).
         #
-        # Decía: «Removed --exit-zero-on-changes (so a snapshot drift now FAILS
-        # the job) … --exit-once-uploaded stays so the job does not block
-        # waiting for review — the gating is the green/red on the PR». Las dos
-        # mitades no se sostienen a la vez. La semántica medida de la CLI
-        # (18.0.1) es literal: «--exit-once-uploaded [branch]  Exit with 0 once
-        # the built version has been published to Chromatic». Es decir, sale 0
-        # ANTES de que existan resultados de comparación: acredita el UPLOAD, no
-        # la revisión. Quitar `--exit-zero-on-changes` no cambia nada mientras
-        # este flag esté, porque el proceso ya ha salido cuando llegaría el
-        # veredicto.
+        # `UI Tests` es el único check obligatorio sin atar a una aplicación; los demás lo
+        # están a GitHub Actions. Lo firma un usuario, por OAuth, y ahí las reglas solo admiten
+        # aplicaciones. Quien pueda escribir estados en el repo (su dueño y estos workflows; un
+        # PR de un fork, no) podría publicar un verde con ese nombre. El día que lo firme la
+        # aplicación de Chromatic, se ata con su número: `gh api /apps/chromatic-com --jq .id`.
         #
-        # Y el «green/red on the PR» no existía al escribir esto (julio de
-        # 2026): `total_count=0` en los commits HEAD de los 3 PRs más recientes,
-        # y los 6 contextos requeridos del ruleset eran todos de github-actions.
-        # O sea: un drift visual se mergeaba con todo verde.
-        #
-        # ESTADO. `UI Tests` corre de verdad desde el build 621 (2026-07-28,
-        # «Tested 239 stories … captured 560 snapshots») y su contexto está en
-        # `required_status_checks` del ruleset 16867823.
-        #
-        # El gate FUNCIONA: `UI Tests` sale verde y requerido en el PR, aunque
-        # el status cuelgue del merge ref (ver el checkout). Lo que estaba roto
-        # era la atribución de commits, no el gateo — y la primera lectura que
-        # hice de esos mismos datos fue que no gateaba, que era falso.
-        #
-        # Aun así, dos afirmaciones de este fichero SÍ resultaron no medidas: el
-        # pin a `integration_id 47100` que el ruleset nunca tuvo, y el
-        # `--exit-once-uploaded` que decía bloquear drift cuando solo acredita el
-        # upload. De ahí la regla de la casa aquí: cada afirmación lleva al lado
-        # el commit y el número contra los que se comprobó, y «no medido» se
-        # escribe como no medido.
-        #
-        # Historia, porque A-CI-01 lo describia mas suave de lo que era: el
-        # informe decia «el check acredita el upload, no la revision». Lo medido
-        # el 28-jul fue peor — la revision visual NO SE EJECUTABA EN ABSOLUTO
-        # desde el 19-jul: cuota agotada, y el log remataba con «No UI tests or
-        # UI review enabled». No es que el gate midiera mal, es que no media, y
-        # por tanto tampoco habia nada que aprobar en la UI.
-        #
-        # ⚠️ EL MODO DE FALLO A VIGILAR. `UI Tests` es ahora un check REQUERIDO:
-        # si la cuota se agota vuelve a quedarse en `pending` → TODOS los PRs
-        # dejan de poder mergearse hasta el siguiente ciclo.
-        #
-        # ⚠️ `UI Tests` ES EL ÚNICO CONTEXTO REQUERIDO SIN PINEAR, Y HOY NO SE
-        # PUEDE PINEAR. Los otros siete van a github-actions (15368).
-        #
-        # Este comentario llegó a decir que iba pineado a `integration_id:
-        # 47100` (app `chromatic-com` de `chromaui`). Era falso: el ruleset lo
-        # tenía sin pinear. Se intentó, y con el pin puesto el PR quedaba
-        # BLOCKED con todo verde, porque de esa app no llega ningún status.
-        #
-        # La razón que se dio entonces —«el `creator` del status viene `null`,
-        # así que el id se consulta por slug»— venía de mirar el endpoint
-        # equivocado. `/commits/{sha}/status` (combinado) NO incluye ese campo;
-        # `/commits/{sha}/statuses` (lista) sí, y dice:
-        #     context=UI Tests  creator=ivangc1  creator_type=User
-        # O sea que Chromatic firma como USUARIO vía OAuth, no como GitHub App.
-        # `integration_id` solo admite Apps ⇒ ningún id puede casar. No es un id
-        # mal elegido, es imposible mientras la integración sea OAuth.
-        #
-        # CONDICIÓN DE DESBLOQUEO: que el status lo firme la GitHub App. Tenerla
-        # instalada no basta: lo está desde el 2026-07-28, hay un check-suite
-        # suyo en cada push, y `UI Tests` lo sigue firmando el usuario (medido el
-        # 2026-08-02, y el 2026-12-22 en los PRs #150 y #151). Cuando la firma
-        # sea de la App, esto se cierra añadiendo `integration_id: 47100`
-        # al contexto —el id se obtiene con `gh api /apps/chromatic-com --jq .id`—
-        # y verificando que sigue llegando el status.
-        #
-        # ⚠️ PARA AUDITARLO A POSTERIORI, MIRAR EN CHROMATIC, NO EN GITHUB. Desde
-        # el 2026-10-01 GitHub borra también los statuses al pasar la retención
-        # de Actions, 90 días como mucho en un repo público: un 0 en un PR
-        # antiguo no dice que el status no llegara. El historial de builds es
-        # público y sí lo dice, también cuando un build no corrió por la cuota.
-        # Así se vio que los PRs #148 y #149 se mergearon sin comparación visual
-        # (builds 638 y 640).
-        # https://www.chromatic.com/builds?appId=69f629e00d7eb64e53c196e7
-        #
-        # RIESGO REAL MIENTRAS TANTO, dimensionado y no minimizado: sin pinear,
-        # cualquier fuente con `statuses: write` puede publicar un `UI Tests`
-        # verde. Aquí eso es el propio dueño y los workflows de este repo (los
-        # PRs de fork reciben token de solo lectura). Y `bypass_actors` ya da
-        # bypass `always` al rol de admin, así que frente a ese actor el pin no
-        # añadía garantía ninguna. Requerido-sin-pinear es más débil de lo que
-        # parece, pero es estrictamente mejor que no requerirlo.
-        #
-        # ARITMÉTICA DEL PLAN GRATUITO (por qué se agota, medido):
-        #   239 stories → un build completo son 560 snapshots (× modos/viewports;
-        #   MEDIDO en el build 621, no estimado: mi primera cuenta dijo 239 y se
-        #   quedaba corta a la mitad). El plan incluye 5.000/mes ⇒ caben 8
-        #   builds completos (5.000/560 = 8,9), no ~20. Y este workflow dispara en
-        #   DOS eventos: cada push a una rama de PR es un build, y el merge a
-        #   `main` es otro. Un PR con 3 pushes ≈ 4 builds ≈ 1.000 snapshots, o
-        #   sea ~2 PRs al mes. `--only-changed` (TurboSnap) recorta, pero no en
-        #   el primer build de una rama ni cuando el diff toca ficheros que
-        #   afectan a muchas stories.
-        #
-        # ⚠️ NO resolver esto con un filtro `paths:` en este workflow. `Run
-        # Chromatic` es un contexto REQUERIDO del ruleset, y un job que no se
-        # dispara deja el check en "Expected — Waiting" indefinidamente: los PRs
-        # que no toquen `src/` quedarían sin poder mergearse. Misma trampa que
-        # añadir `UI Tests` estando en pending.
-        #
-        # Palancas reales: quitar el trigger de `push: main` (≈ mitad de gasto,
-        # a costa de la línea base con la que se comparan los PRs), agrupar
-        # commits para pushear menos veces, o pagar plan. La que se usa es la
-        # etiqueta `chromatic-skip` con motivo escrito (política al principio
-        # del fichero): cero snapshots en los PRs sin cambio visual y en sus
-        # merges, y builds reales donde sí hay algo que comparar.
-        #
-        # POR QUÉ NO SE QUITA `--exit-once-uploaded` PARA QUE ESTE JOB —que SÍ
-        # está pineado— acredite la comparación en vez del upload. Sería la vía
-        # de tener el gate visual bajo un check pineado hoy mismo, sin depender
-        # de cómo firme Chromatic. Se descarta por la aritmética de arriba: sin
-        # el flag, la CLI espera al veredicto y sale ≠0 si hay cambios sin
-        # revisar; un job de Actions ya terminado NO se repinta al aprobar en
-        # Chromatic, así que cada cambio visual exigiría re-lanzar el job. Si
-        # ese re-lanzamiento genera un build nuevo son ~560 snapshots más sobre
-        # un presupuesto de ~9 builds/mes. NO ESTÁ MEDIDO si Chromatic reutiliza
-        # el build del mismo commit; se deja escrito como incógnita en vez de
-        # asumirlo, porque el riesgo cae del lado caro y comprobarlo cuesta
-        # justamente la cuota que está en juego. El status de la App, en cambio,
-        # se actualiza EN SITIO al aprobar.
+        # Si un PR antiguo se fotografió o no se mira en Chromatic y no en GitHub, que borra los
+        # checks a los 90 días: https://www.chromatic.com/builds?appId=69f629e00d7eb64e53c196e7
         run: npx chromatic --exit-once-uploaded --only-changed

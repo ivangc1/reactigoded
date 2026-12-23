@@ -1,77 +1,25 @@
 #!/usr/bin/env node
 /**
- * check-css-scope-leaks.mjs
+ * check-css-scope-leaks.mjs — una clase de estado o de color no se pone en dos partes del mismo
+ * componente.
  *
- * Guardrail estático que detecta riesgo de "scope-leak" en
- * `igoded-components.css`: una clase global de variant/state
- * (`.ig-X-foo` declarada SIN compound `.ig-X.ig-X-foo` ni descendant
- * `.ig-Y .ig-X-foo`) que se emite en >1 elemento de la jerarquía DOM
- * del mismo componente.
+ * `.ig-step-active` pinta cualquier elemento que la lleve. Si el componente se la da al círculo y
+ * también a lo que lo rodea, lo pensado para uno pinta el otro, y el texto puede quedarse sin
+ * contraste.
  *
- * Patrón histórico documentado:
+ * Saca de `igoded-components.css` las clases que terminan como un estado, un color, un aspecto o un
+ * tamaño (`MODIFIER_SUFFIXES`) y las busca en `src/components/**.tsx`, sin pruebas ni stories. La
+ * que sale en dos líneas de un fichero es un riesgo.
  *
- *   - Divider: `.ig-divider-brand` pintaba el wrapper completo
- *     en variante "with text".
- *   - Stepper: `.ig-step-active` matcheaba `<span class="ig-step ig-step-active">`
- *     Y `<div class="ig-step-item ig-step-active">`, dejando el label
- *     en contraste 1.02. Fix: selector compound `.ig-step.ig-step-active`.
+ * Es una aproximación: no ve lo que un elemento hereda de otro. Eso lo miden las stories con axe y
+ * `src/styles/contrast.trusted.test.tsx`, ya en el navegador. Las que se quedan a propósito están en
+ * `scope-leak-allowlist.json`, con su razón.
  *
- * Heurística:
+ *   node scripts/check-css-scope-leaks.mjs           # avisa
+ *   node scripts/check-css-scope-leaks.mjs --strict  # sale con 1 si hay alguna
+ *   node scripts/check-css-scope-leaks.mjs --json    # en JSON
  *
- *   1. Parsear CSS con PostCSS, listar reglas cuyo selector es solo una
- *      clase (`.ig-X-foo`) sin combinator (descendant, child, sibling)
- *      ni concatenación con otra clase. Esos son los CANDIDATOS a leak.
- *   2. Filtrar a candidatas que sean **modificadores de estado/variant**
- *      (sufijos típicos: `-active`, `-complete`, `-selected`,
- *      `-disabled`, `-danger`, `-error`, `-success`, `-warning`, …).
- *      Clases base de wrapper/slot (`.ig-stepper`, `.ig-accordion-trigger`,
- *      `.ig-pagination-item`) NO son riesgo de scope-leak: son
- *      arquitectura del componente, emitirlas en >1 elemento es
- *      intencional. El bug real ocurre cuando un modificador se aplica
- *      en wrapper Y child (caso Stepper: `.ig-step-active` en
- *      `<span class="ig-step ig-step-active">` Y en
- *      `<div class="ig-step-item ig-step-active">`).
- *   3. Por cada clase candidata filtrada, buscar en
- *      `src/components/<Component>/**.tsx` (excluyendo `.test.` y
- *      `.stories.`) las apariciones literales como token de className.
- *      Si en un mismo archivo aparece en ≥ 2 líneas distintas (proxy
- *      razonable de "≥ 2 elementos JSX que la emiten"), reportar.
- *   4. Salir con código no-cero si hay reports y `--strict`; con `--soft`
- *      (default) solo warn.
- *
- * Limitaciones documentadas:
- *
- *   - No captura "cascade reach" (clase global aplicada a un solo
- *     elemento que pinta también descendientes vía herencia color/bg
- *     o selectores `*`). El caso de Divider NO se captura aquí.
- *     Cobertura adicional: `check-component-contrast.mjs` con DOM real.
- *   - Heurística sobre líneas distintas: una clase emitida en una
- *     iteración (`.map()` rendereando varios items) podría tener N
- *     ocurrencias visuales pero solo 1 línea fuente. NO es leak en
- *     ese caso. Pero el script lo marcaría limpio. OK.
- *   - Si una clase aparece en un comentario JSDoc del .tsx, suma como
- *     ocurrencia (falso positivo). Mitigación: ignoramos líneas que
- *     empiecen por `//`, `*`, ` *`. No es perfecto.
- *
- * Modo de uso:
- *
- *   node scripts/check-css-scope-leaks.mjs           # soft (warn only)
- *   node scripts/check-css-scope-leaks.mjs --strict  # error si hay leaks
- *   node scripts/check-css-scope-leaks.mjs --json    # output JSON
- *
- * ─── Contrato de invocación ─────────────────────────────────────
- * • **Invoker**: `npm run test:scope-leaks` (con `--strict`),
- *   encadenado en `verify:unit` pipeline. CI lo invoca como gate
- *   previo a `Build`.
- * • **Entorno requerido**: PostCSS (devDep);
- *   `src/styles/igoded-components.css`,
- *   `src/components/**.tsx`,
- *   `scripts/scope-leak-allowlist.json` (allowlist opcional —
- *   funciona sin ella). Lectura solo, no modifica nada.
- * • **Fallback / errores**: ERROR (exit 1) en `--strict` si hay
- *   findings nuevos. WARN (exit 0) en modo soft. JSON parse error
- *   de la allowlist NO aborta — el script ignora la allowlist y
- *   trata todo como riesgo.
+ * `npm run test:scope-leaks` (con `--strict`), en `verify:unit` y en `verify.yml`.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -322,13 +270,13 @@ for (const f of findings) {
     `  - .${f.class} emitida en ${String(f.lineCount)} líneas distintas de ${f.file}`,
   );
   console.log(
-    `    Recomendación: cambiar regla CSS de \`.${f.class}\` a selector compound (ej. \`.ig-X.${f.class}\`) que limite la regla al elemento intencionado.`,
+    `    Dale a cada parte su clase, o limita la regla a la que toca: \`.${f.class}:where(.ig-componente-parte)\`.`,
   );
 }
 console.log("");
 console.log(
   STRICT
-    ? "Saliendo con error (--strict). Convertir a selector compound o suprimir falsos positivos editando el script."
+    ? "Saliendo con error (--strict). Si es a propósito, va en scripts/scope-leak-allowlist.json con su razón."
     : "Modo soft: salir limpio. Pasar --strict para error en CI.",
 );
 process.exit(STRICT ? 1 : 0);
