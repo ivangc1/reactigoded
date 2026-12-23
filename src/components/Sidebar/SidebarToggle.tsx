@@ -2,6 +2,7 @@
 
 import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
 import { cn } from "@/utils/cn";
+import { hasText } from "@/utils/hasText";
 import { useSidebar } from "./SidebarContext";
 
 export interface SidebarToggleProps
@@ -15,13 +16,13 @@ export interface SidebarToggleProps
  * SidebarToggle — el botón que pliega y despliega la `Sidebar` en la que está.
  *
  * Se llama «Barra lateral», plegada o no: cómo está lo dice `aria-expanded`. Si
- * cambias el `☰` por un texto, ponlo también en `aria-label`.
+ * cambias el `☰` por un texto, se llama como el texto.
  */
 export function SidebarToggle({
   className,
   children = "☰",
   type = "button",
-  "aria-label": ariaLabel = "Barra lateral",
+  "aria-label": ariaLabel = hasText(children) ? undefined : "Barra lateral",
   onClick,
   ...rest
 }: SidebarToggleProps) {

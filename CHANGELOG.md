@@ -391,11 +391,12 @@ versionado [SemVer](https://semver.org/lang/es/).
   `controlsId`: `<NavbarMenuButton aria-expanded={open} aria-controls="menu" />`. Dentro de un
   `DialogTrigger` o un `MenuTrigger` con `asChild` no hay que poner ninguno.
 - **`NavbarMenuButton` se llama «Menú»**, no «Abrir menú», que con el menú abierto decía lo
-  contrario.
+  contrario. Si le pones texto, se llama como el texto.
 - **`Breadcrumb` es una lista**: dentro del `<nav>` hay un `<ol>`, y cada nivel es un `<li>` con su
   separador. En React se ve igual; si escribes las clases en HTML, copia la estructura nueva de
   Storybook → «CSS API pública».
-- **`SidebarToggle` se llama «Barra lateral»**, plegada o no; cómo está lo dice `aria-expanded`.
+- **`SidebarToggle` se llama «Barra lateral»**, plegada o no; cómo está lo dice `aria-expanded`. Si
+  le pones texto, se llama como el texto.
 - **`SidebarNav` se llama «Menú lateral»**, para no llamarse como el `NavbarNav` de la misma página.
   `NavbarNav` sigue siendo «Principal».
 - **`SidebarSection` es `SidebarLabel`**, `SidebarSectionProps` es `SidebarLabelProps` y la clase

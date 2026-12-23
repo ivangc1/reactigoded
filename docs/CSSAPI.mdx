@@ -889,10 +889,10 @@ El DS expone strings user-facing (a11y labels y texto visible mínimo) con **def
 | `Rating` (por estrella) | "1 estrella" / "N estrellas" | `getStarLabel` |
 | `Breadcrumb` | "Migas de pan" | `aria-label` (HTML estándar) |
 | `NavbarNav` | "Principal" | `aria-label` (HTML estándar) |
-| `NavbarMenuButton` | "Menú" | `aria-label` (HTML estándar) |
+| `NavbarMenuButton` | "Menú", si no lleva texto | `aria-label` (HTML estándar) |
 | `Sidebar` | "Navegación lateral" | `aria-label` (HTML estándar) |
 | `SidebarNav` | "Menú lateral" | `aria-label` (HTML estándar) |
-| `SidebarToggle` | "Barra lateral" | `aria-label` (HTML estándar) |
+| `SidebarToggle` | "Barra lateral", si no lleva texto | `aria-label` (HTML estándar) |
 | `ThemeToggle` (se ve) | "Tema oscuro" | `children`; con solo un icono, `aria-label` (HTML estándar) |
 
 ### Patrón de uso para apps multiidioma

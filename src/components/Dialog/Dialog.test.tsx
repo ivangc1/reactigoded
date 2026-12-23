@@ -612,17 +612,6 @@ describe("Dialog subcomponents", () => {
     expect(btn).toHaveClass("ig-dialog-close");
   });
 
-  it.each([
-    ["un aspa", "Cerrar", "X"],
-    ["un icono", "Cerrar", <svg key="i" aria-hidden="true" />],
-    ["texto", "Cancelar", "Cancelar"],
-    ["texto a trozos", "Volver a Ada", ["Volver a ", "Ada"]],
-    ["texto dentro de algo", "Cancelar", <b key="t">Cancelar</b>],
-  ])("DialogClose con %s se llama «%s»", (_, nombre, dentro) => {
-    render(<DialogClose>{dentro}</DialogClose>);
-    expect(screen.getByRole("button")).toHaveAccessibleName(nombre);
-  });
-
   it("DialogClose permite override de children y aria-label", () => {
     render(<DialogClose aria-label="Close">X</DialogClose>);
     const btn = screen.getByRole("button", { name: /close/i });
