@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reservar una sala</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reactigoded@1/dist/styles/igoded-design.css" />
+    <!-- Un fichero por estado. Si se dan dos a la vez, gana el último. -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reactigoded@1/dist/styles/state/group-hover.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reactigoded@1/dist/styles/state/peer-checked.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reactigoded@1/dist/styles/state/peer-invalid.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reactigoded@1/dist/styles/state/hover.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reactigoded@1/dist/styles/state/disabled.css" />
+  </head>
+  <body class="ig-m-0 ig-p-8 ig-bg-base ig-text-body ig-font-sans">
+    <main class="ig-flex ig-flex-col ig-gap-6 ig-max-w-md">
+      <h1 class="ig-m-0 ig-text-xl ig-font-semibold ig-text-heading">Reservar una sala</h1>
+
+      <!-- `group-hover:` mira al enlace, que lleva `ig-group`. -->
+      <a href="#sala-norte" class="ig-group ig-card ig-flex ig-items-center ig-justify-between ig-p-4 ig-no-underline">
+        <span class="group-hover:ig-underline">Sala norte, para 8 personas</span>
+        <span aria-hidden="true" class="ig-transition-transform group-hover:ig-translate-x-1">→</span>
+      </a>
+
+      <!-- `peer-checked:` y `peer-invalid:` miran al campo de antes, que lleva `ig-peer`. -->
+      <div>
+        <input id="proyector" type="checkbox" class="ig-peer" />
+        <label for="proyector" class="peer-checked:ig-font-semibold peer-checked:ig-text-brand">Con proyector</label>
+      </div>
+      <div>
+        <label for="correo" class="ig-label">Correo</label>
+        <input id="correo" type="email" value="ana@" aria-describedby="correo-error" class="ig-peer ig-input" />
+        <p id="correo-error" class="ig-hidden peer-invalid:ig-block ig-mt-2 ig-text-sm ig-text-danger">
+          Falta lo que va detrás de la arroba.
+        </p>
+      </div>
+
+      <div class="ig-flex ig-gap-3">
+        <button type="button" class="ig-btn ig-btn-brand hover:ig-shadow-lg">Reservar</button>
+        <button type="button" class="ig-btn ig-btn-brand disabled:ig-line-through" disabled>Sala sur</button>
+      </div>
+    </main>
+  </body>
+</html>

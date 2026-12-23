@@ -823,7 +823,7 @@ Para `Progress` con porcentaje dinámico, usa `formatLabel` (recibe el porcentaj
 
 - Los slots compound (`-header`, `-body`, `-footer`, etc.) están pensados para reflejar la jerarquía semántica nativa del HTML; no son obligatorios si construyes un layout custom encima.
 - Los componentes con múltiples sub-clases (Sidebar, Card, Dialog, Menu, Tabs, Navbar, Stepper, Toast, Timeline, Input compound, Table) requieren la composición completa para funcionar visualmente — usar solo la clase wrapper sin los slots produce resultados parciales.
-- Estados del navegador (`:hover`, `:focus-visible`, `:disabled`) los aplica el navegador automáticamente cuando los elementos son interactivos. La librería utility-pseudo (`state.css`, opt-in) permite forzar estados desde HTML estático sin depender del estado real del DOM.
+- Estados del navegador (`:hover`, `:focus-visible`, `:disabled`) los aplica el navegador automáticamente cuando los elementos son interactivos. En HTML sin React, las clases de «Estados» (`hover:ig-underline`, al final de esta página) hacen lo mismo con las utilidades.
 - **Estabilidad del vocabulario utility (1.0):** las clases utility atómicas (`ig-bg-*`, `ig-text-*`, `ig-border-*`, `ig-font-*`, `ig-flex`, `ig-gap-*`, spacing, `ig-gradient-*`, `ig-glow-*`, `ig-ring-*`, `ig-fill-*`, `ig-stroke-*`, `ig-filter-*` …) y sus variantes de estado (`hover:ig-*`, `focus:ig-*`, … de `state.css`) son **opt-in y experimentales**. Su vocabulario **puede evolucionar sin bump major hasta que se declare estable en el CHANGELOG**. El contrato congelado de 1.0 es **exactamente** lo que lista `src/_audit/public-api-names.json` (clases de componente, data-attributes de estado, tokens Tier-2); las utilities quedan fuera de ese freeze **por declaración explícita**, no por omisión. Aplica al nombre de la clase con y sin prefijo de estado.
 
 ---
@@ -873,84 +873,44 @@ intencionalmente — el color del botón viene del padre o de la clase
 
 ---
 
-## State CSS — fragmentos por pseudo-class (post-RC1)
+## Estados: `state.css`
 
-`state.css` (~700 KB gzipped) es el archivo monolítico con TODAS las
-utility-pseudo (`hover`, `focus`, `active`, `disabled`, `focus-within`,
-`first-child`, `nth-child`, etc.). En post-RC1 se fragmentó por
-pseudo-class para que consumers que solo usen un subset puedan
-importar **únicamente lo que necesiten**.
+Cada clase de `utilities.css` tiene una versión por estado, que solo hace efecto en él:
 
-### Cuándo usar `state.css` (H-07 RC1)
+```html
+<a class="ig-group" href="/salas">
+  Ver las salas <span class="group-hover:ig-underline">disponibles</span>
+</a>
+<button class="ig-btn ig-btn-brand hover:ig-shadow-lg">Reservar</button>
+```
 
-**Caso de uso intencionado**:
+Son para HTML sin React ni build. Los componentes ya llevan sus estados, y Tailwind tiene
+los suyos. La story `Cookbook/CSS-Only HTML Prototyping` es una página entera hecha así.
 
-- **HTML estático utility-first sin React**: micro-apps, landing
-  pages, demos one-off, prototipos rápidos, dashboards estáticos.
-  El consumer escribe HTML directamente y aplica clases como
-  `hover:ig-bg-axis`, `focus:ig-outline-2`, `peer-checked:ig-text-laurus`.
-  Sin build pipeline, sin Tailwind, sin React.
-- **Apps React + Tailwind donde Tailwind no cubre algún pseudo-class
-  exótico** (`peer-checked`, `group-hover` con CSS-only). Importar
-  solo el fragmento necesario evita 700 KB.
+| Prefijo | Cuándo |
+|---|---|
+| `hover:`, `focus:`, `focus-visible:`, `focus-within:`, `active:`, `disabled:` | El elemento está en ese estado |
+| `checked:`, `indeterminate:`, `default:`, `required:`, `optional:`, `valid:`, `invalid:`, `in-range:`, `out-of-range:`, `placeholder-shown:`, `autofill:`, `read-only:`, `read-write:` | Es un campo y está en ese estado |
+| `first:`, `last:`, `only:`, `odd:`, `even:`, `first-of-type:`, `last-of-type:`, `only-of-type:` | Ocupa ese lugar entre sus hermanos |
+| `empty:`, `target:`, `open:` | Está vacío, es el destino del `#` de la dirección o lleva el atributo `open` |
+| `group-hover:`, `group-focus:`, `group-focus-within:`, `group-active:` | Un antepasado con `ig-group` está en ese estado |
+| `peer-hover:`, `peer-focus:`, `peer-checked:`, `peer-disabled:`, `peer-required:`, `peer-valid:`, `peer-invalid:` | Un hermano anterior con `ig-peer` está en ese estado |
 
-**Caso de NO uso**:
-
-- Apps React medianas/grandes que ya usan los componentes del DS:
-  los componentes traen sus propios estados de hover/focus/disabled
-  por dentro. No necesitas `state.css`.
-- Apps con Tailwind ya configurado: usa Tailwind utilities
-  directamente. `state.css` y Tailwind utility-pseudo se solapan en
-  funcionalidad.
-
-**Story canónica**: `Cookbook/CSS-Only HTML Prototyping` (Storybook).
-Demuestra `hover:`, `focus:`, `disabled:`, `peer-checked:`, `group-hover:`
-funcionando en HTML estático sin React.
-
-**Patrón de import recomendado** — granular vs bundle:
+Cada prefijo es un fichero con su nombre, de unos 20 KB con gzip. Importa solo los que uses:
 
 ```ts
-// Granular (50 KB gz cada uno):
+import "reactigoded/styles/design.css";
+import "reactigoded/styles/state/group-hover.css";
 import "reactigoded/styles/state/hover.css";
-import "reactigoded/styles/state/focus.css";
-
-// Bundle completo (700 KB gz, solo si usas la mayoría):
-import "reactigoded/styles/state.css";
 ```
 
-Ver `docs/decisions/H-07-state-css-and-future.md` para el plan
-post-RC1 (paquete separado o Tailwind preset según demand real).
+`reactigoded/styles/state.css` los importa todos: unos 810 KB. Todas las reglas pesan lo
+mismo, así que con dos estados a la vez gana la hoja que va después. En `state.css`, primero
+los de `ig-group` e `ig-peer` y al final `hover`, `focus`, `focus-visible`, `active` y
+`disabled`.
 
----
+Las clases que ya cambian con la pantalla o al imprimir (`ig-container`, `ig-print-only`…) no
+tienen versión con estado.
 
-
-```ts
-// Antes (todo o nada):
-import "reactigoded/styles/state.css"; // ~700 KB gzipped
-
-// Ahora (granular):
-import "reactigoded/styles/state/hover.css";    // ~30 KB gzipped
-import "reactigoded/styles/state/focus.css";    // ~50 KB gzipped
-import "reactigoded/styles/state/disabled.css"; // ~32 KB gzipped
-```
-
-`reactigoded/styles/state.css` sigue funcionando como meta (backward
-compat 100%): si lo importas tienes todas las pseudo. Los fragmentos
-son **opcional** para consumers que quieren controlar el bundle.
-
-### Fragmentos disponibles
-
-Generados automáticamente por `scripts/build-state-css-fragments.mjs`
-en cada `npm run build`. Lista actual (28 fragmentos):
-
-`hover`, `focus`, `focus-within`, `active`, `disabled`, `checked`,
-`indeterminate`, `required`, `optional`, `invalid`, `valid`,
-`placeholder-shown`, `read-only`, `read-write`, `empty`, `target`,
-`first-child`, `last-child`, `first-of-type`, `last-of-type`,
-`nth-child`, `only-child`, `in-range`, `out-of-range`, `default`,
-`group-hover` (helper igoded), y `other` (cualquier regla sin
-pseudo conocido).
-
-> **No editar a mano**: cada fragmento se sobreescribe en cada build.
-> Para modificar reglas, editar `igoded-state-css.css` y re-correr
-> `npm run build`.
+> Se generan de `igoded-utilities.css` en cada `npm run build` (`scripts/lib/estados.mjs`). Una
+> clase nueva tiene sus estados sin hacer nada más.

@@ -77,9 +77,9 @@ import "reactigoded/styles/design.css";
 // NO lo importes si ya usas Tailwind preflight, Bootstrap reboot u otro reset.
 import "reactigoded/styles/reset.css";
 
-// Opcional: utilities pseudo-class (`hover:ig-bg-brand`, `focus:…`, etc.).
-// ~6.5 MB sin gzip / ~700 KB gzipped — solo si usas las utilities directamente en HTML.
-import "reactigoded/styles/state.css";
+// Opcional: las clases de `utilities.css` según el estado (`hover:ig-underline`…), para
+// HTML sin React. Un fichero por estado, de unos 20 KB con gzip:
+// import "reactigoded/styles/state/hover.css";
 
 // Tipografías Google Fonts oficiales del DS (Electrolize / Saira /
 // JetBrains Mono). Opt-in desde 1.0.0-beta.3 — antes el `tokens.css` las
@@ -91,9 +91,6 @@ import "reactigoded/styles/state.css";
 // import "reactigoded/styles/base.css";
 // import "reactigoded/styles/components.css";
 // import "reactigoded/styles/utilities.css";
-
-// Atajo: design + reset + state vía @import (sin duplicar bytes).
-// import "reactigoded/styles/all.css";
 ```
 
 ### 2. Usa los componentes

@@ -28,76 +28,34 @@ import react from "@vitejs/plugin-react";
 import { transform as esbuildTransform } from "esbuild";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { hojasDeEstado } from "./scripts/lib/estados.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 /**
- * Copia los CSS del design system a dist/styles/, los minifica, genera
- * index.css que hace `@import` (no concatenación, para no duplicar bytes) y
- * escribe el stub de tipos de los subpaths CSS (css-side-effect.d.ts).
- *
- * Minificación opt-in con esbuild (loader: "css") en `state.css` y los
- * demás artefactos publicados. esbuild ya viene como dep transitiva de
- * Vite, así que no añadimos nada al árbol. La minificación es importante
- * sobre todo para `state.css` (~7 MB → ~700 KB gzipped) y reduce de
- * forma sensible el size-limit de los demás bundles aunque ya estén en
- * el rango bajo.
+ * Escribe en `dist/styles/` el CSS que se publica, minificado: las hojas de
+ * `src/styles`, las de estado (un fichero por prefijo, e `igoded-state.css`, que
+ * los importa todos) y el stub de tipos de los subpaths CSS.
  */
 function copyDesignSystemStyles(): PluginOption {
   return {
     name: "copy-design-system-styles",
     apply: "build",
     async closeBundle() {
-      const srcDir = resolve(__dirname, "src/styles");
       const outDir = resolve(__dirname, "dist/styles");
-      mkdirSync(outDir, { recursive: true });
-      const files = [
-        "igoded-tokens.css",
-        "igoded-base.css",
-        "igoded-components.css",
-        "igoded-utilities.css",
-        "igoded-design.css",
-        "igoded-fonts.css",
-        "igoded-reset.css",
-        "igoded-state-css.css",
-      ];
-      for (const f of files) {
-        const raw = readFileSync(resolve(srcDir, f), "utf8");
-        const result = await esbuildTransform(raw, {
-          loader: "css",
-          minify: true,
-        });
-        writeFileSync(resolve(outDir, f), result.code);
+      mkdirSync(resolve(outDir, "state"), { recursive: true });
+      const escribe = async (fichero: string, css: string) => {
+        const { code } = await esbuildTransform(css, { loader: "css", minify: true });
+        writeFileSync(resolve(outDir, fichero), code);
+      };
+      for (const hoja of ["tokens", "base", "components", "utilities", "design", "fonts", "reset"]) {
+        const fichero = `igoded-${hoja}.css`;
+        await escribe(fichero, readFileSync(resolve(__dirname, "src/styles", fichero), "utf8"));
       }
-      // Fragmentos de state.css emitidos por
-      // scripts/build-state-css-fragments.mjs (post-RC1). Permite
-      // import granular: `reactigoded/styles/state/hover.css` solo.
-      const stateSrcDir = resolve(__dirname, "src/styles/state");
-      const stateOutDir = resolve(__dirname, "dist/styles/state");
-      if (existsSync(stateSrcDir)) {
-        mkdirSync(stateOutDir, { recursive: true });
-        for (const f of readdirSync(stateSrcDir)) {
-          if (!f.endsWith(".css")) continue;
-          const raw = readFileSync(resolve(stateSrcDir, f), "utf8");
-          const result = await esbuildTransform(raw, {
-            loader: "css",
-            minify: true,
-          });
-          writeFileSync(resolve(stateOutDir, f), result.code);
-        }
-      }
-      const allCss =
-        `@import "./igoded-design.css";\n` +
-        `@import "./igoded-reset.css";\n` +
-        `@import "./igoded-state-css.css";\n`;
-      writeFileSync(resolve(outDir, "index.css"), allCss);
+      const estados = hojasDeEstado();
+      for (const [prefijo, css] of estados) await escribe(`state/${prefijo}.css`, css);
+      await escribe("igoded-state.css", [...estados.keys()].map((prefijo) => `@import "./state/${prefijo}.css";`).join("\n"));
       // Tipos de los subpaths CSS: todos los `exports["./styles/…"]` (también el
       // wildcard `state/*.css`) declaran `types` → este ÚNICO stub. Con
       // TS >= 6 (`noUncheckedSideEffectImports` activo por defecto)

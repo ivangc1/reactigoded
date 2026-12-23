@@ -141,7 +141,7 @@ describe("tokens --ig-transition-*", () => {
 });
 
 describe("utilidades .ig-ring-*", () => {
-  it("llevan el color entero, también sus copias en igoded-state-css.css", () => {
+  it("llevan el color entero", () => {
     const mezclados = hojas.split("}").filter((regla) => regla.includes("ig-ring-") && regla.includes("color-mix("));
     expect(mezclados).toEqual([]);
   });

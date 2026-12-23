@@ -18,7 +18,8 @@ Así, `<Button className="ig-rounded-none">` pierde las esquinas redondeadas.
 
 PREFIJO `ig-`: para no chocar con Tailwind, Bootstrap u otros.
 
-ESTADOS: con el puntero encima, con el foco… → `igoded-state-css.css` (`hover:ig-bg-brand`).
+ESTADOS: de cada clase sale una versión por estado (`hover:ig-bg-brand`), que
+`scripts/lib/estados.mjs` genera al construir: `state.css`.
 
 REQUIERE: `igoded-tokens.css`.
 */

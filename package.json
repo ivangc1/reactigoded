@@ -74,15 +74,11 @@
     },
     "./styles/state.css": {
       "types": "./dist/styles/css-side-effect.d.ts",
-      "default": "./dist/styles/igoded-state-css.css"
+      "default": "./dist/styles/igoded-state.css"
     },
     "./styles/state/*.css": {
       "types": "./dist/styles/css-side-effect.d.ts",
       "default": "./dist/styles/state/*.css"
-    },
-    "./styles/all.css": {
-      "types": "./dist/styles/css-side-effect.d.ts",
-      "default": "./dist/styles/index.css"
     },
     "./package.json": "./package.json"
   },
@@ -101,7 +97,7 @@
   ],
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/build-state-css-fragments.mjs && vite build -c vite.lib.config.ts && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json && node scripts/fix-dts-esm-extensions.mjs && node scripts/clean-internal-dist.mjs",
+    "build": "vite build -c vite.lib.config.ts && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json && node scripts/fix-dts-esm-extensions.mjs && node scripts/clean-internal-dist.mjs",
     "preview": "vite preview",
     "lint": "oxlint",
     "test:lint-probes": "node scripts/check-lint-probes.mjs",

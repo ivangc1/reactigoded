@@ -11,4 +11,3 @@ import "reactigoded/styles/fonts.css";
 import "reactigoded/styles/reset.css";
 import "reactigoded/styles/state.css";
 import "reactigoded/styles/state/hover.css";
-import "reactigoded/styles/all.css";

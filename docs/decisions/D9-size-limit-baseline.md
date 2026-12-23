@@ -77,12 +77,15 @@ lo que añade la librería a una app. Los presupuestos viven ahora en `.size-lim
 los paga quien usa `Tooltip` o `Menu`. La entrada `server-safe` desaparece con el fichero que medía.
 
 `components.css` se queda solo con los componentes, y las clases que hacen una sola cosa pasan a
-`utilities.css`, que se puede no cargar. Los demás de CSS no cambian.
+`utilities.css`, que se puede no cargar. Las de estado se generan de estas: salen 229 por prefijo que
+antes faltaban, y `hover.css` ya no lleva dentro las de `peer-hover:`. Los demás de CSS no cambian.
 
 | CSS | Real | Presupuesto |
 |---|---|---|
 | `components.css` | 10,1 KB | 13 KB |
 | `utilities.css` | 19,3 KB | 24 KB |
+| `state/hover.css`, como cualquier otro estado | 19,5 KB | 25 KB |
+| los 41 estados | 814 KB | 900 KB |
 
 ## Budget creep policy
 
@@ -114,13 +117,7 @@ El budget se aprueba en el mismo PR que lo cambia. No requiere comité — pero 
 
 `scripts/check-state-css-exclusion.mjs` + `npm run test:state-css-exclusion` añadido a `verify:unit` pipeline post-build.
 
-Invariante: ninguna utility de `state.css` puede aparecer como string literal en el JavaScript publicado. La lista de prefijos NO está hardcodeada — el script la descubre dinámicamente leyendo cada `dist/styles/state/*.css` y extrayendo el prefijo real usado en las clases (regex sobre el escape `\:` literal). Esto cubre automáticamente cualquier pseudo nueva que `build-state-css-fragments.mjs` empiece a emitir (focus-visible, focus-within, group-hover, peer-*, target, etc.).
-
-Codex P1+P2 sobre PR #83 corrigieron dos bugs del primer commit:
-1. Lista hardcodeada de 9 prefijos era incompleta (faltaban focus-visible, focus-within, group-hover, peer-*, target, etc.).
-2. Names mal mapeados: el fragment file `first-child.css` contiene clases con prefijo `first:ig-` (Tailwind-style shorthand del selector `:first-child`); buscar `first-child:ig-` no matcheaba nada real.
-
-Run típico actual: **38 prefixes checked** (active, checked, default, disabled, empty, even, first, first-of-type, focus, focus-visible, focus-within, group-active, group-focus, group-focus-within, group-hover, hover, in-range, indeterminate, invalid, last, last-of-type, odd, only, optional, out-of-range, peer-checked, peer-disabled, peer-focus, peer-hover, peer-invalid, peer-required, peer-valid, placeholder-shown, read-only, read-write, required, target, valid).
+Invariante: ninguna utility de `state.css` puede aparecer como string literal en el JavaScript publicado. Los prefijos son los de `scripts/lib/estados.mjs`, de donde salen también los ficheros: uno nuevo queda cubierto solo.
 
 Razón del gate: H-07 (RC1) decidió conservar `state.css` standalone como opt-in CSS-only para HTML-utility-first prototyping (story canónica `CSS-Only-Prototyping.stories.tsx`). El módulo standalone pesa 713 KB gzip — si entrara al bundle React por error, el TTI del consumer típico se rompería. El gate cierra ese vector de escape.
 

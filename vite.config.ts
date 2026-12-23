@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
+import { estados } from "./scripts/lib/estados.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -17,7 +18,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 //   npm run storybook      → este archivo (compartido con Storybook builder)
 //   storybook build        → idem
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), estados()],
   resolve: {
     alias: {
       "@": resolve(__dirname, "./src"),

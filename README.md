@@ -105,7 +105,7 @@ does not provide the compiler API required by Next.js» (probado con
 
 ## CSS imports
 
-9 entradas. Lo habitual: importa solo `design.css` (+ opcionalmente `fonts.css` si quieres las tipografías Google del DS).
+8 entradas. Lo habitual: importa solo `design.css` (+ opcionalmente `fonts.css` si quieres las tipografías Google del DS).
 
 ```ts
 // 100% variables --ig-* + keyframes. Cero selectores globales, cero
@@ -141,16 +141,15 @@ import "reactigoded/styles/reset.css";      // ~3.5 KB
 // o @fontsource/* para mejor LCP, privacidad y CSP.
 import "reactigoded/styles/fonts.css";      // ~2 KB (solo @import a Google Fonts)
 
-// Utilities pseudo-class (hover:ig-bg-brand, focus:..., etc.) — solo si
-// usas las utilities directamente en HTML.
-import "reactigoded/styles/state.css";      // ~6.5 MB sin gzip / ~700 KB gzipped
-
-// Atajo final: design + reset + state vía @import (sin duplicar bytes).
-import "reactigoded/styles/all.css";
+// Las mismas clases según el estado (hover:ig-underline, peer-checked:ig-flex…),
+// para HTML sin React: los componentes ya llevan sus estados. Un fichero por
+// estado, de unos 20 KB con gzip. Importa solo los que uses.
+import "reactigoded/styles/state/hover.css";
+import "reactigoded/styles/state.css";      // todos: ~810 KB con gzip
 ```
 
-> **TypeScript: los imports de CSS traen sus tipos.** Cada subpath CSS (las 9
-> entradas de arriba y los fragmentos `state/*.css`) declara en `exports` la
+> **TypeScript: los imports de CSS traen sus tipos.** Cada subpath CSS (las 8
+> entradas de arriba y cada `state/*.css`) declara en `exports` la
 > condición `types`, que apunta a un mismo stub sin bindings
 > (`dist/styles/css-side-effect.d.ts`, solo `export {}`). Así, `import
 > "reactigoded/styles/design.css"` tipa con `tsc` a secas, sin declarar
@@ -178,7 +177,7 @@ import "reactigoded/styles/all.css";
 | Solo los componentes: ya tienes tus utilidades (Tailwind…) | `tokens.css` + `base.css` + `components.css` |
 | DS + tipografías oficiales Google Fonts           | `design.css` + `fonts.css`                 |
 | DS + estilos para HTML nativo                     | `design.css` + `reset.css`                 |
-| DS completo con HTML nativo y utilities pseudo    | `all.css` (+ `fonts.css` aparte si quieres)|
+| HTML sin React, con estados (`hover:`, `peer-*:`…) | `design.css` + los `state/*.css` que uses |
 | Solo tokens, construyo encima                     | `tokens.css`                               |
 | Tokens + a11y baseline, mis componentes           | `tokens.css` + `base.css`                  |
 | Tema custom, mismas clases del DS                 | `design.css` + override `:root`            |
@@ -601,10 +600,9 @@ src/
 ├── components/         # 32 carpetas (1 por componente raíz)
 ├── hooks/              # useTheme
 ├── utils/              # cn (wrapper de clsx)
-├── styles/             # igoded-{tokens,base,components,design,reset,state-css}.css
+├── styles/             # igoded-{tokens,base,components,utilities,design,fonts,reset}.css
 └── index.ts            # entry del paquete
-scripts/
-└── strip-orphan-css.mjs  # limpia utilities de state-css apuntando a tokens eliminados
+scripts/                # guardas del CI y lo que `npm run build` genera (estados, tipos)
 ```
 
 ## Decisiones técnicas

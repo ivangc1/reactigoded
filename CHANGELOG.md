@@ -88,6 +88,16 @@ versionado [SemVer](https://semver.org/lang/es/).
   (Tailwind…) puede importar solo `tokens.css`, `base.css` y `components.css`: 17 KB con gzip en vez
   de 36. **Si importabas `components.css` suelta y usabas estas clases, añade `utilities.css`
   detrás.**
+- **Las clases con estado (`hover:ig-underline`, `peer-checked:ig-flex`…) salen ahora de las clases
+  sueltas, y no falta ninguna.** Se escribían a mano: faltaban 229, 90 tenían mal el nombre
+  (`hover:ig-w-half`; la clase es `ig-w-1/2`) y `hover:ig-space-x-4` movía la caja en vez de separar
+  a sus hijos. Cada estado es un fichero con su nombre, `reactigoded/styles/state/hover.css`, de
+  unos 20 KB con gzip, y `state.css` los importa todos. Si se dan dos estados a la vez, gana la hoja
+  que va después.
+  **Contrato:** `first-child.css`, `last-child.css` y `only-child.css` se llaman `first.css`,
+  `last.css` y `only.css`; `nth-child.css` se divide en `odd.css` y `even.css`, y `other.css`, en
+  `open.css` y los de `ig-group` e `ig-peer`. Salen las versiones con estado de las clases de
+  componentes (`hover:ig-spinner-brand`) y las de `ig-ring-offset-*`, que no tenían clase.
 
 ### Corregido
 
@@ -309,6 +319,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   usarlos. Para juntar clases, `clsx`.
 - **`Switch indeterminate`** (y, con él, `ThemeToggle indeterminate`): un interruptor no puede estar «en
   parte» y con esa prop dejaba de anunciarse como interruptor. Usa `<Checkbox indeterminate>`.
+- **`reactigoded/styles/all.css`**, que juntaba `design.css`, `reset.css` y todos los estados, más
+  de 800 KB con gzip. Importa las hojas que uses.
 
 ### Interno
 

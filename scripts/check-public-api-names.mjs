@@ -61,12 +61,10 @@ const cssClasses = new Set([...css.matchAll(/\.(ig-[a-z0-9-]+)/g)].map((m) => m[
 // apareciendo en el CSS — el gate debe cazar el borrado igual (codex P1).
 //
 // Se barren TODOS los CSS shippeados, no solo `igoded-tokens.css` (E31-F4).
-// Leer un único fichero dejaba 6 tokens invisibles al gate —los declara otro
-// CSS— y por tanto imposibles de congelar: `--ig-gradient-{from,via,to}` y
-// `--ig-snap-strictness` en `igoded-components.css`, `--ig-ring-offset-{width,
-// color}` en `igoded-state-css.css`. Un sembrador que solo mira un fichero
-// hereda su recorte, que es la misma causa raíz que C-1 (la semilla del freeze
-// heredó las omisiones de la prosa de CSSAPI.mdx).
+// Leer un único fichero dejaba invisibles al gate, y por tanto imposibles de congelar, los
+// que declara otro CSS (`--ig-gradient-{from,via,to}`, en `igoded-utilities.css`). Un
+// sembrador que solo mira un fichero hereda su recorte, que es la misma causa raíz que C-1
+// (la semilla del freeze heredó las omisiones de la prosa de CSSAPI.mdx).
 function allCssFiles(dir) {
   const out = [];
   for (const e of readdirSync(dir, { withFileTypes: true })) {

@@ -470,5 +470,4 @@ permanente (Punto 35 del plan beta.19, decisión pendiente).
 - **Capa 4 (Chromatic)**: existe y funciona. Mantener.
 - **Tooltip Floating UI**: cambio arquitectónico mayor, post-1.0.0
   según `reactigoded_post_beta20_deferred.md`.
-- **Fragmentar `state.css`**: breaking estructural, 1.1.0+.
 - **`clsx`**: va en `dependencies` desde rc.5 (D10).
