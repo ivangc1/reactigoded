@@ -21,7 +21,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "`<table class=\"ig-table\">` con `striped`, `hover` y `bordered`, que se suman, `size` (`sm` o `md`) y `layout` (`auto` o `fixed`). `scrollable` envuelve la tabla en un wrapper con overflow horizontal. Subcomponentes pass-through `TableHead`/`TableBody`/`TableFoot`/`TableRow`/`TableHeaderCell`/`TableCell`/`TableCaption`.",
+          "`<table class=\"ig-table\">` con `striped`, `hover` y `bordered`, que se suman, `size` (`sm` o `md`) y `layout` (`auto` o `fixed`). Con `scrollable`, si no cabe se desplaza a lo ancho dentro de su caja, que se llama como la tabla. Subcomponentes pass-through `TableHead`/`TableBody`/`TableFoot`/`TableRow`/`TableHeaderCell`/`TableCell`/`TableCaption`.",
       },
     },
   },
@@ -198,7 +198,7 @@ export const FilasElegidas: Story = {
 };
 
 export const Scrollable: Story = {
-  args: { scrollable: true, hover: true },
+  args: { scrollable: true, hover: true, "aria-label": "Clientes" },
   render: (args) => (
     <div className="ig-story-stack ig-story-stack--md">
       <Table {...args}>

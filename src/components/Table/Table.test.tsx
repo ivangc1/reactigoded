@@ -9,6 +9,7 @@ import {
   TableHeaderCell,
   TableCell,
   TableCaption,
+  type TableProps,
 } from "./index";
 
 describe("Table", () => {
@@ -52,29 +53,27 @@ describe("Table", () => {
     );
   });
 
-  it("scrollable envuelve la tabla en una región focusable con overflow", () => {
+  it("`scrollable` la mete en una caja a la que llega el teclado", () => {
+    render(<Table scrollable />);
+    const caja = screen.getByRole("region");
+    expect(caja).toContainElement(screen.getByRole("table"));
+    expect(caja).toHaveClass("ig-table-scroll-region");
+    expect(caja).toHaveAttribute("tabindex", "0");
+  });
+
+  it.each<[TableProps, string]>([
+    [{}, "Tabla con scroll horizontal"],
+    [{ "aria-label": "Pedidos" }, "Pedidos"],
+    [{ "aria-labelledby": "titulo" }, "Pedidos de mayo"],
+    [{ "aria-labelledby": "titulo", scrollAreaLabel: "Pedidos, a lo ancho" }, "Pedidos, a lo ancho"],
+  ])("con %o, la caja se llama «%s»", (props, nombre) => {
     render(
-      <Table data-testid="t" scrollable>
-        <TableBody>
-          <TableRow>
-            <TableCell>x</TableCell>
-          </TableRow>
-        </TableBody>
-      </Table>,
+      <>
+        <h2 id="titulo">Pedidos de mayo</h2>
+        <Table scrollable {...props} />
+      </>,
     );
-    const table = screen.getByTestId("t");
-    const wrapper = table.parentElement;
-    expect(wrapper?.tagName).toBe("DIV");
-    // M-08: overflow-x ahora vive en la clase `.ig-table-scroll-region`
-    // (extraído del inline style para CSP estricto). El test verifica
-    // la clase; el CSS real se cubre por visual regression / Storybook.
-    expect(wrapper).toHaveClass("ig-table-scroll-region");
-    expect(wrapper).toHaveAttribute("role", "region");
-    expect(wrapper).toHaveAttribute("tabindex", "0");
-    expect(wrapper).toHaveAttribute(
-      "aria-label",
-      "Tabla con scroll horizontal",
-    );
+    expect(screen.getByRole("region")).toHaveAccessibleName(nombre);
   });
 
   it("renderiza thead/tbody/tfoot/caption con etiquetas correctas", () => {

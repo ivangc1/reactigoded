@@ -38,6 +38,7 @@ Si no, defaults ES permanentes. El cambio, si llega, es additive (los overrides 
 | Avatar (status) | `"en línea"` / `"sin conexión"` / `"ocupado"` / `"ausente"` | `statusLabel` | ✅ OK |
 | Spinner | `"Cargando…"` (texto oculto dentro del `role="status"`) | `aria-label` (HTML std) | ✅ OK (2026-12-23) |
 | SkeletonContainer | `"Cargando contenido…"` (texto oculto dentro del `role="status"`) | `aria-label` (HTML std) | ✅ OK (2026-12-23) |
+| Table (caja de `scrollable`) | `"Tabla con scroll horizontal"` | el `aria-label` o `aria-labelledby` de la tabla, o `scrollAreaLabel` | ✅ OK (2026-12-23) |
 | Rating (grupo) | `"Puntuación"` | `aria-label` (HTML std, prop renombrada internamente a `ariaLabelOverride`) | ✅ OK |
 | **Rating (por estrella)** | `"N estrella(s)"` | **`getStarLabel`** (nuevo en este PR) | ✅ Cerrado en D12 |
 | ThemeToggle | `"Tema oscuro"` (se ve, y le da nombre) | `children` (con un icono, `aria-label`) | ✅ OK (2026-12-23) |

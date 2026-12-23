@@ -459,6 +459,8 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Table striped hover` destaca la fila del puntero.** Tomaba el mismo color que las rayas.
 - **La cabecera de una fila de `Table` (`scope="row"`) y la del pie llevan el fondo de su fila,** no
   el de la cabecera de la tabla.
+- **La caja de `Table scrollable` se llama como su tabla,** por su `aria-label` o `aria-labelledby`:
+  dos tablas eran dos zonas con el mismo nombre.
 
 ### Eliminado
 

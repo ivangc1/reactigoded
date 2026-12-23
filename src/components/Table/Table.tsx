@@ -22,26 +22,30 @@ export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
   /** `table-layout`: `auto` (defecto del navegador) o `fixed`. */
   layout?: TableLayout | undefined;
   /**
-   * Si se proporciona, envuelve la tabla en un `<div>` con scroll horizontal.
-   * Útil para tablas anchas en mobile.
+   * Mete la tabla en una caja que se desplaza a lo ancho si no cabe. Déjalo
+   * siempre puesto, sin mirar la pantalla: al ponerlo o quitarlo la tabla se monta
+   * de nuevo y pierde lo escrito en ella. Si cabe, solo añade una parada de tabulador.
    */
   scrollable?: boolean | undefined;
   /**
-   * Etiqueta accesible del wrapper scrollable. Aplica sólo cuando
-   * `scrollable=true`. Por defecto "Tabla con scroll horizontal".
+   * Cómo llama un lector de pantalla a esa caja. Por defecto, como a la tabla, si
+   * tiene `aria-label` o `aria-labelledby`, o «Tabla con scroll horizontal».
    */
   scrollAreaLabel?: string | undefined;
   ref?: Ref<HTMLTableElement> | undefined;
 }
 
 /**
- * Table — tabla con clases del design system.
+ * Table — tabla de datos. Por dentro lleva `TableCaption`, `TableHead`,
+ * `TableBody`, `TableFoot`, `TableRow`, `TableHeaderCell` y `TableCell`, o las
+ * etiquetas de HTML a secas: el aspecto lo pone la clase de `<table>`.
  *
- * Componer con `TableHead`, `TableBody`, `TableFoot`, `TableRow`,
- * `TableHeaderCell` (`<th>`) y `TableCell` (`<td>`), o usar las etiquetas
- * HTML nativas directamente — todas las variantes se aplican vía clases en
- * `<table>`.
-  *
+ * @example
+ * <Table scrollable aria-labelledby="pedidos">
+ *   <TableCaption id="pedidos">Pedidos</TableCaption>
+ *   …
+ * </Table>
+ *
  * @server-safe
  */
 export function Table({
@@ -52,7 +56,7 @@ export function Table({
   size = "md",
   layout,
   scrollable,
-  scrollAreaLabel = "Tabla con scroll horizontal",
+  scrollAreaLabel,
   ref,
   ...rest
 }: TableProps) {
@@ -72,9 +76,9 @@ export function Table({
     return (
       <div
         role="region"
-        aria-label={scrollAreaLabel}
-        // `tabIndex={0}` es REQUERIDO por axe `scrollable-region-focusable`:
-        // cualquier región scrollable debe ser keyboard-accessible.
+        aria-label={scrollAreaLabel ?? rest["aria-label"] ?? "Tabla con scroll horizontal"}
+        aria-labelledby={scrollAreaLabel ? undefined : rest["aria-labelledby"]}
+        // Para desplazarla también con el teclado.
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
         className="ig-table-scroll-region"

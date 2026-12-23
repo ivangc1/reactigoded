@@ -634,7 +634,7 @@ Usa el contrato del `Input` para estados:
 | Rows | la elegida, con `aria-selected="true"` en el `<tr>` |
 | Cells | `.ig-table-cell-center` · `.ig-table-cell-end` (en el `<th>` o el `<td>`, dónde va el texto) |
 | Caption | `.ig-table-caption` · `.ig-table-caption-{top,bottom}` |
-| Scroll | `.ig-table-scroll-region` (contenedor con overflow que el componente añade cuando la tabla desborda) |
+| Scroll | `.ig-table-scroll-region` (la caja que añade `scrollable`, quepa la tabla o no; con `role="region"`, `tabindex="0"` y un nombre) |
 
 ```html
 <table class="ig-table ig-table-bordered ig-table-striped ig-table-hover">
@@ -799,6 +799,7 @@ El DS expone strings user-facing (a11y labels y texto visible mínimo) con **def
 | `Avatar` (status) | "en línea" / "sin conexión" / "ocupado" / "ausente" | `statusLabel` |
 | `Spinner` | "Cargando…" | `aria-label` (HTML estándar) |
 | `SkeletonContainer` | "Cargando contenido…" | `aria-label` (HTML estándar) |
+| `Table` (caja de `scrollable`) | "Tabla con scroll horizontal" | el `aria-label` o `aria-labelledby` de la tabla, o `scrollAreaLabel` |
 | `Rating` (grupo) | "Puntuación" | `aria-label` (HTML estándar) |
 | `Rating` (por estrella) | "1 estrella" / "N estrellas" | `getStarLabel` |
 | `ThemeToggle` (se ve) | "Tema oscuro" | `children`; con solo un icono, `aria-label` (HTML estándar) |
