@@ -112,9 +112,9 @@ export function MiVista() {
 
 ### 3. Cambio de tema
 
-El tema se controla con el atributo `data-theme` (`light` o `dark`) en `<html>`. El componente
-`<ThemeToggle />` lo cambia y lo guarda. Para hacer tu propio botón tienes el
-hook `useTheme`, que no guarda nada; se pueden usar los dos a la vez:
+El tema se controla con el atributo `data-theme` (`light` o `dark`) en `<html>`; mientras no lo
+lleve, manda el del sistema. El componente `<ThemeToggle />` lo cambia y lo guarda. Para hacer tu
+propio botón tienes el hook `useTheme`, que no guarda nada; se pueden usar los dos a la vez:
 
 ```tsx
 import { useTheme } from "reactigoded";

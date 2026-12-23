@@ -397,13 +397,15 @@ gestionar `open` externamente:
 
 ### Tema light/dark
 
-Tres opciones según necesidad:
+La página sigue el tema del sistema mientras `<html>` no lleve `data-theme`. Para
+que el usuario lo elija hay tres opciones:
 
-1. **Toggle UI listo**: `<ThemeToggle />` (persiste en `localStorage`,
-   aplica `data-theme` a `<html>`, SSR-safe).
-2. **Hook programático**: `const { theme, toggleTheme, setTheme } = useTheme()`
-   para integrarlo en menús de ajustes.
-3. **Manual**: `document.documentElement.dataset.theme = "dark"` en cualquier
+1. **El interruptor**: `<ThemeToggle />`. Enseña el tema que se ve; al usarlo pone
+   `data-theme` en `<html>` y lo guarda en `localStorage`. Con
+   `defaultTheme="dark"` la página arranca en oscuro y no en el del sistema.
+2. **El hook**: `const { theme, toggleTheme, setTheme } = useTheme()`, para tu
+   propio botón o un menú de ajustes. No guarda nada.
+3. **A mano**: `document.documentElement.dataset.theme = "dark"` en cualquier
    momento.
 
 Se pueden usar juntas: manda el último cambio. `<ThemeToggle />` sigue los que
@@ -412,37 +414,33 @@ lo guardado solo decide al arrancar la página. Si no hay ningún `<ThemeToggle 
 montado, cambia el tema con `useTheme()`: el que se monte después lo respeta y lo
 guarda, mientras que un cambio manual cede ante el tema guardado.
 
+Para volver al tema del sistema, borra lo guardado y quita el atributo. El
+interruptor y `useTheme()` lo siguen en vivo:
+
+```ts
+localStorage.removeItem("theme");
+document.documentElement.removeAttribute("data-theme");
+```
+
 Si el tema lo lleva otra librería (next-themes, por ejemplo), dale el suyo a
 `<ThemeToggle theme={…} onThemeChange={…} />`: entonces solo avisa, y ni cambia la
 página ni guarda nada.
 
-Para evitar el flash de tema incorrecto en SSR (Next.js, Remix), inyecta un
-script blocking en `<head>` que aplique `data-theme` antes del paint:
+Si la página llega ya pintada del servidor (Next.js, Remix…), quien haya elegido un
+tema vería un instante el otro. Este script en el `<head>` lo pone antes de pintar;
+si no hay nada guardado no hace nada, y manda el sistema:
 
 ```html
 <script>
-  (function () {
-    // Orden de prioridad: storage > preferencia del sistema. Sin esto, hay un
-    // flash de tema incorrecto entre el primer paint server y el primer
-    // paint cliente cuando el usuario tiene tema persistido distinto.
-    //
-    // OJO: si no hay nada guardado y el sistema pide claro, este script
-    // resuelve "light" mientras el DS renderiza en servidor su default
-    // "dark". Eso es correcto y está soportado — `ThemeToggle` converge tras
-    // hidratar sin mismatch y sin sobrescribir lo que este script puso.
-    try {
-      var stored = localStorage.getItem("theme");
-      var systemDark =
-        typeof window.matchMedia === "function" &&
-        window.matchMedia("(prefers-color-scheme: dark)").matches;
-      var t = stored || (systemDark ? "dark" : "light");
-      document.documentElement.dataset.theme = t;
-    } catch (e) {
-      document.documentElement.dataset.theme = "dark";
-    }
-  })();
+  try {
+    var t = localStorage.getItem("theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
 </script>
 ```
+
+Con React, pon además `suppressHydrationWarning` en `<html>`: el script le añade un
+atributo que el servidor no mandó.
 
 ### Hooks públicos del DS
 
@@ -533,19 +531,11 @@ un hook (`useTheme`, `useToast`) y pasar una función (`onClick`,
 - Todos los componentes son SSR-safe: `renderToString` no lanza con
   ningún componente público (verificado en `src/__ssr__.test.tsx`,
   37 casos sobre los 32 componentes raíz).
-- Componentes que necesitan estado del cliente (ej. `ThemeToggle`)
-  renderizan en servidor su valor por defecto (`defaultTheme`, `dark`
-  por omisión) y leen el estado real **después** de la hidratación, vía
-  `useSyncExternalStore` con snapshot de servidor estable. Por eso el
-  primer render de cliente es idéntico al del servidor y no hay
-  hydration mismatch; el valor correcto se aplica en el commit
-  siguiente, y el effect re-resuelve contra `localStorage` y
-  `<html data-theme>` vivos, así que no pisa lo que tu script
-  anti-flash acaba de poner ni la preferencia guardada del usuario.
-  **Consecuencia asumida**: si tu script anti-flash resolvió un tema
-  distinto del default, el control puede mostrar el estado anterior
-  durante un frame — los colores de la página ya son correctos desde el
-  primer paint, porque los gobierna `<html data-theme>`, no el control.
+- El servidor no sabe qué tema ve el usuario: `ThemeToggle` pinta
+  `defaultTheme` (`dark` si no lo pones) y `useTheme()` devuelve `dark`. Los
+  dos toman el de verdad justo después de hidratar, así que el HTML coincide y
+  React no se queja. El interruptor puede salir un instante al revés; los
+  colores de la página no, porque los decide el CSS.
 - `<Dialog>` / `<AlertDialog>` no llaman `showModal()` en server (el
   `<dialog>` queda con `display:none` hasta que el efecto cliente lo
   abre — sin flash).

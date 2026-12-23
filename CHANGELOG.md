@@ -23,6 +23,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   `Pagination`, botones de contorno). Llega a 5:1 sobre los fondos del DS.
 - **Token `--ig-focus-ring-width`**: el grosor del anillo de foco de todos los componentes, 2 px (3
   px con `prefers-contrast: more`). Se cambia en `:root`.
+- **Cómo volver al tema del sistema.** Con `localStorage.removeItem("theme")` y quitando
+  `data-theme` de `<html>`, la página, `ThemeToggle` y `useTheme` lo siguen otra vez, en vivo.
 
 ### Cambiado
 
@@ -161,6 +163,10 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`ThemeToggle` con `theme` solo avisa.** Llama a `onThemeChange` y ya no pone `data-theme` ni
   escribe en `localStorage`: antes le cambiaba a next-themes su «system» guardado. Si contabas con
   que cambiara la página, no le pases `theme`, o pásale el de `useTheme()` con su `setTheme`.
+- **`ThemeToggle` sigue el tema del sistema hasta que alguien elige uno.** Antes arrancaba en
+  oscuro: con el sistema en claro, montarlo volteaba la página y lo dejaba guardado. Para lo de
+  antes, `<ThemeToggle defaultTheme="dark" />`; `defaultTheme` ya no se guarda. Si usas el script
+  del README para el `<head>`, cópialo otra vez: ahora solo pone un tema que esté guardado.
 
 ### Corregido
 

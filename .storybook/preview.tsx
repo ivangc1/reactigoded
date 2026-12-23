@@ -71,8 +71,7 @@ const preview: Preview = {
     },
     withThemeByDataAttribute({
       themes: { light: "light", dark: "dark" },
-      // dark-first: alineado con useTheme y ThemeSwitch desde 1.0.0-beta.3.
-      // El consumer puede alternar desde la toolbar.
+      // Se cambia en la barra de herramientas.
       defaultTheme: "dark",
       attributeName: "data-theme",
       parentSelector: "html",

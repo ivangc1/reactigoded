@@ -22,8 +22,15 @@ export interface UseThemeReturn {
  */
 export const hasUnsavedTheme = { current: false };
 
-const isTheme = (value: string | undefined): value is Theme =>
+/** @internal */
+export const isTheme = (value: string | null | undefined): value is Theme =>
   value === "light" || value === "dark";
+
+/** El tema que se ha puesto en `<html>`, si hay alguno. @internal */
+export const readDomTheme = (): Theme | null => {
+  const theme = document.documentElement.dataset["theme"];
+  return isTheme(theme) ? theme : null;
+};
 
 /** `null` donde no hay `matchMedia`, como en jsdom: entonces vale el oscuro. */
 const matchLightSystem = () =>
@@ -31,23 +38,37 @@ const matchLightSystem = () =>
     ? window.matchMedia("(prefers-color-scheme: light)")
     : null;
 
-const readTheme = (): Theme => {
-  const theme = document.documentElement.dataset["theme"];
-  if (isTheme(theme)) return theme;
-  return matchLightSystem()?.matches ? "light" : "dark";
-};
+/** El tema que se ve. Si `<html>` no lleva ninguno, el del sistema, como en el CSS. @internal */
+export const readTheme = (): Theme =>
+  readDomTheme() ?? (matchLightSystem()?.matches ? "light" : "dark");
 
-const subscribeTheme = (notify: () => void): (() => void) => {
+/** @internal */
+export const subscribeDomTheme = (notify: () => void): (() => void) => {
   const observer = new MutationObserver(notify);
   observer.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["data-theme"],
   });
+  return () => {
+    observer.disconnect();
+  };
+};
+
+/** @internal */
+export const subscribeSystemTheme = (notify: () => void): (() => void) => {
   const system = matchLightSystem();
   system?.addEventListener("change", notify);
   return () => {
-    observer.disconnect();
     system?.removeEventListener("change", notify);
+  };
+};
+
+const subscribeTheme = (notify: () => void): (() => void) => {
+  const stopDom = subscribeDomTheme(notify);
+  const stopSystem = subscribeSystemTheme(notify);
+  return () => {
+    stopDom();
+    stopSystem();
   };
 };
 
