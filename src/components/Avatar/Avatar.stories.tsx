@@ -71,7 +71,7 @@ export const FotoQuePuedeFaltar: Story = {
   ),
 };
 
-export const Sizes: Story = {
+export const Tallas: Story = {
   args: { initials: "X" },
   render: () => (
     <div className="ig-story-row">
@@ -114,10 +114,10 @@ export const Grupo: Story = {
 };
 
 export const AllStates: Story = {
+  tags: ["!autodocs"],
   args: { initials: "X" },
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

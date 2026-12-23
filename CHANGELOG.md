@@ -418,6 +418,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Anillo de foco para un elemento tuyo**: la clase `ig-focus-ring` le pone el de los componentes,
   que sale al llegar con el teclado. Sustituye a `ig-focus:ring` e `ig-focus:outline-none`, que
   había que poner juntas: con la segunda sola, el foco dejaba de verse.
+- En igoded.es, los ejemplos tienen el nombre en español, los que solo sirven de prueba ya no salen
+  en la página del componente, y `InputGroup` tiene página propia. Los enlaces a un ejemplo suelto
+  cambian de dirección.
 
 ### Corregido
 

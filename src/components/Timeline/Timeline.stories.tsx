@@ -100,7 +100,7 @@ export const ConContenidoDebajo: Story = {
   ),
 };
 
-export const TodasLasVariantes: Story = {
+export const Variantes: Story = {
   render: () => (
     <Timeline aria-label="Variantes">
       <TimelineItem date="sin dotVariant" title="Como secondary" />
@@ -115,9 +115,9 @@ export const TodasLasVariantes: Story = {
 };
 
 export const AllStates: Story = {
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

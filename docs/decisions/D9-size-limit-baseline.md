@@ -126,7 +126,7 @@ El budget se aprueba en el mismo PR que lo cambia. No requiere comité — pero 
 
 Invariante: ninguna utility de `state.css` puede aparecer como string literal en el JavaScript publicado. Los prefijos son los de `scripts/lib/estados.mjs`, de donde salen también los ficheros: uno nuevo queda cubierto solo.
 
-Razón del gate: H-07 (RC1) decidió conservar `state.css` standalone como opt-in CSS-only para HTML-utility-first prototyping (story canónica `CSS-Only-Prototyping.stories.tsx`). El módulo standalone pesa 713 KB gzip — si entrara al bundle React por error, el TTI del consumer típico se rompería. El gate cierra ese vector de escape.
+Razón del gate: H-07 (RC1) decidió conservar `state.css` standalone como opt-in CSS-only para HTML-utility-first prototyping (story canónica `SoloCss.stories.tsx`). El módulo standalone pesa 713 KB gzip — si entrara al bundle React por error, el TTI del consumer típico se rompería. El gate cierra ese vector de escape.
 
 Decision doc `H-07-state-css-and-future.md` actualizado para referenciar este gate como su seguro ejecutable.
 

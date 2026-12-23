@@ -64,7 +64,7 @@ export const Variantes: Story = {
   ),
 };
 
-export const Sizes: Story = {
+export const Tallas: Story = {
   args: { children: undefined },
   render: () => (
     <div className="ig-flex ig-items-center ig-gap-2">
@@ -174,9 +174,9 @@ export const ConContador: Story = {
 };
 
 export const AllStates: Story = {
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

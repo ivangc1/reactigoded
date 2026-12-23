@@ -238,15 +238,10 @@ export const ConTuRouter: Story = {
   ),
 };
 
-export const ToggleInteraction: Story = {
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "`SidebarToggle` pliega y despliega la barra. Se llama siempre igual; cómo está lo dice `aria-expanded`.",
-      },
-    },
-  },
+// `SidebarToggle` pliega y despliega la barra. Se llama siempre igual; cómo está lo dice
+// `aria-expanded`.
+export const PruebaPlegar: Story = {
+  tags: ["!autodocs"],
   render: (args) => (
     <div className="ig-story-shell">
       <Sidebar {...args}>
@@ -272,9 +267,9 @@ export const ToggleInteraction: Story = {
 };
 
 export const AllStates: Story = {
+  tags: ["!autodocs"],
   parameters: {
     layout: "fullscreen",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

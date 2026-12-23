@@ -57,16 +57,10 @@ export const Deshabilitado: Story = {
   args: { disabled: true, showValue: true, defaultValue: 50 },
 };
 
-export const RenderEstadoInicial: Story = {
+// Empieza en `defaultValue`. `formatValue` da también el `aria-valuetext`.
+export const PruebaInicio: Story = {
+  tags: ["!autodocs"],
   args: { showValue: true, defaultValue: 42, formatValue: (v) => `${String(v)}%` },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Empieza en `defaultValue`. `formatValue` da también el `aria-valuetext`.",
-      },
-    },
-  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const slider = canvas.getByLabelText<HTMLInputElement>("Volumen");
@@ -75,7 +69,7 @@ export const RenderEstadoInicial: Story = {
   },
 };
 
-export const OnValueChange: Story = {
+export const Controlado: Story = {
   parameters: {
     docs: {
       description: {
@@ -109,9 +103,9 @@ export const OnValueChange: Story = {
 };
 
 export const AllStates: Story = {
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

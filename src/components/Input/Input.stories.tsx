@@ -37,7 +37,7 @@ type Story = StoryObj<typeof meta>;
 
 export const PorDefecto: Story = {};
 
-export const Sizes: Story = {
+export const Tallas: Story = {
   render: () => (
     <div className="ig-story-stack ig-story-stack--md">
       <Input size="sm" placeholder="Small" />
@@ -65,16 +65,10 @@ export const DeColor: Story = {
   args: { type: "color", "aria-label": "Color de fondo", defaultValue: "#ff8800" },
 };
 
-export const TypeInteraction: Story = {
+// Escribir en un campo sin `value` lo cambia y avisa con cada tecla.
+export const PruebaEscribir: Story = {
+  tags: ["!autodocs"],
   args: { placeholder: "Escribe algo" },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Interaction test: tipear en un Input no controlado actualiza su `value` y dispara el evento `input` por cada tecla.",
-      },
-    },
-  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const input = canvas.getByPlaceholderText<HTMLInputElement>("Escribe algo");
@@ -174,9 +168,9 @@ export const ConGrupo: Story = {
 };
 
 export const AllStates: Story = {
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

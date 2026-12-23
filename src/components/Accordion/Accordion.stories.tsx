@@ -110,7 +110,7 @@ export const Multiple: Story = {
   ),
 };
 
-export const ConDisabled: Story = {
+export const Deshabilitada: Story = {
   render: () => (
     <Accordion defaultValue="a">
       <AccordionItem value="a">
@@ -174,16 +174,11 @@ export const Icono: Story = {
   ),
 };
 
-export const Interaction: Story = {
+// Pulsar una cabecera abre su panel y le pone `aria-expanded="true"`. ↓ lleva el foco a la
+// siguiente.
+export const PruebaTeclado: Story = {
+  tags: ["!autodocs"],
   args: { type: "single" },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Pulsar una cabecera abre su panel y le pone `aria-expanded=\"true\"`. ↓ lleva el foco a la siguiente.",
-      },
-    },
-  },
   render: (args) => (
     <Accordion {...args}>
       <AccordionItem value="a">
@@ -215,9 +210,9 @@ export const Interaction: Story = {
 };
 
 export const AllStates: Story = {
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

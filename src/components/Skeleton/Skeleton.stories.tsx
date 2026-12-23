@@ -53,7 +53,7 @@ export const Formas: Story = {
   ),
 };
 
-export const Sizes: Story = {
+export const Tallas: Story = {
   render: () => (
     <div className="ig-story-row">
       <Skeleton shape="avatar" size="xs" />
@@ -70,7 +70,7 @@ export const Card: Story = {
   args: { shape: "card", style: { width: 280, height: 180 } },
 };
 
-export const ConContainer: Story = {
+export const EnGrupo: Story = {
   parameters: {
     docs: {
       description: {
@@ -102,7 +102,7 @@ export const ConContainer: Story = {
   },
 };
 
-export const VariosContainers: Story = {
+export const VariosGrupos: Story = {
   parameters: {
     docs: {
       description: {
@@ -133,9 +133,9 @@ export const VariosContainers: Story = {
 };
 
 export const AllStates: Story = {
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

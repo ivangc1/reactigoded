@@ -68,7 +68,8 @@ export const Controlado: Story = {
   },
 };
 
-export const ToggleInteraction: Story = {
+export const PruebaPulsar: Story = {
+  tags: ["!autodocs"],
   args: { children: "Habilitar" },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -80,9 +81,9 @@ export const ToggleInteraction: Story = {
 };
 
 export const AllStates: Story = {
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

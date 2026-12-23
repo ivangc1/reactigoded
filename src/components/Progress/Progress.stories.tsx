@@ -89,7 +89,7 @@ export const Variantes: Story = {
   },
 };
 
-export const Sizes: Story = {
+export const Tallas: Story = {
   render: () => (
     <div className="ig-story-stack ig-story-stack--md">
       <Progress value={50} size="sm" variant="brand" />
@@ -127,9 +127,9 @@ export const ConFormato: Story = {
 };
 
 export const AllStates: Story = {
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

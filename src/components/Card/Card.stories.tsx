@@ -183,14 +183,10 @@ export const ComoArticulo: Story = {
   ),
 };
 
-export const FocusVisibleInteractive: Story = {
+// El anillo de foco sobre una card con fondo de color.
+export const PruebaFoco: Story = {
+  tags: ["!autodocs"],
   parameters: {
-    docs: {
-      description: {
-        story:
-          "El anillo de foco sobre una card con fondo de color.",
-      },
-    },
     chromatic: {
       modes: {
         light: { theme: "light" },
@@ -219,9 +215,9 @@ export const FocusVisibleInteractive: Story = {
 };
 
 export const AllStates: Story = {
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

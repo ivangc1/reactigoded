@@ -65,7 +65,7 @@ export const ConError: Story = {
   ),
 };
 
-export const MasterSelectAll: Story = {
+export const MarcarTodas: Story = {
   parameters: {
     docs: {
       description: {
@@ -127,9 +127,9 @@ export const MasterSelectAll: Story = {
 };
 
 export const AllStates: Story = {
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

@@ -56,21 +56,15 @@ export const Multiple: Story = {
   args: { multiple: true, defaultValue: ["pro"] },
 };
 
-export const Error: Story = { args: { state: "invalid" } };
+export const ConError: Story = { args: { state: "invalid" } };
 
-export const Success: Story = { args: { state: "valid", defaultValue: "pro" } };
+export const Correcto: Story = { args: { state: "valid", defaultValue: "pro" } };
 
 export const Deshabilitado: Story = { args: { disabled: true } };
 
-export const ChangeInteraction: Story = {
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Interaction test: cambiar la opción dispara `onChange` con el nuevo `value`.",
-      },
-    },
-  },
+// Elegir otra opción llama a `onChange` con su `value`.
+export const PruebaElegir: Story = {
+  tags: ["!autodocs"],
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const select = canvas.getByLabelText<HTMLSelectElement>("Plan");
@@ -81,9 +75,9 @@ export const ChangeInteraction: Story = {
 };
 
 export const AllStates: Story = {
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

@@ -56,7 +56,7 @@ export const Variantes: Story = {
   ),
 };
 
-export const Sizes: Story = {
+export const Tallas: Story = {
   render: () => (
     <div className="ig-flex ig-items-center ig-gap-4">
       <Spinner size="xs" />
@@ -68,14 +68,14 @@ export const Sizes: Story = {
   ),
 };
 
-export const LabelPersonalizado: Story = {
+export const ConTuTexto: Story = {
   args: { "aria-label": "Procesando pago, espera un momento…" },
 };
 
 export const AllStates: Story = {
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

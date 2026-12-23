@@ -26,7 +26,7 @@ const demo = pagina.replaceAll(
 );
 
 const meta = {
-  title: "Cookbook/CSS-Only HTML Prototyping",
+  title: "Cookbook/Solo con HTML y CSS",
   parameters: {
     docs: {
       description: {
@@ -42,7 +42,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const HtmlPrototyping: Story = {
+export const PaginaDeEjemplo: Story = {
   render: () => (
     <iframe
       srcDoc={demo}

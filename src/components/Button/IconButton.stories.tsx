@@ -74,7 +74,7 @@ export const Apariencias: Story = {
 };
 
 /** Cada talla mide lo mismo que el `Button` de al lado. */
-export const Tamaños: Story = {
+export const Tallas: Story = {
   render: () => (
     <div className="ig-story-row">
       {(["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
@@ -93,14 +93,14 @@ export const Loading: Story = {
   args: { loading: true, "aria-label": "Guardando" },
 };
 
-export const Disabled: Story = {
+export const Deshabilitado: Story = {
   args: { disabled: true, "aria-label": "Deshabilitado" },
 };
 
 export const AllStates: Story = {
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

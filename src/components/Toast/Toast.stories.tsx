@@ -58,7 +58,7 @@ export const Info: Story = {
   args: { variant: "info", title: "Info", children: "Hay una nueva versión." },
 };
 
-export const TodasLasVariantes: Story = {
+export const Variantes: Story = {
   render: () => (
     <div className="ig-story-stack ig-story-stack--lg">
       {(
@@ -73,6 +73,14 @@ export const TodasLasVariantes: Story = {
 };
 
 export const ConProvider: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`useToast().toast({ title, message, variant })` lanza uno desde cualquier sitio de la app. En un `<Toast>` suelto, el mensaje son sus `children`.",
+      },
+    },
+  },
   render: () => (
     <ToastProvider position="top-right" defaultDuration={4000}>
       <Demo />
@@ -113,16 +121,10 @@ export const Deshacer: Story = {
   },
 };
 
-export const FireInteraction: Story = {
+// El botón llama a `toast()` con lo que dicen los controles.
+export const PruebaLanzar: Story = {
+  tags: ["!autodocs"],
   args: { variant: "success", title: "Lanzado" },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Click en el botón llama a `toast()` y aparece un Toast con el color, el título y el mensaje de los controles. En `toast()` el mensaje es `message`; en `<Toast>`, `children`.",
-      },
-    },
-  },
   render: (args) => {
     function Trigger() {
       const { toast } = useToast();
@@ -290,9 +292,9 @@ function AllVariantsTrigger() {
 }
 
 export const AllStates: Story = {
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

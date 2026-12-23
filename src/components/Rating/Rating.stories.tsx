@@ -31,7 +31,7 @@ type Story = StoryObj<typeof meta>;
 
 export const PorDefecto: Story = {};
 
-export const Sizes: Story = {
+export const Tallas: Story = {
   render: () => (
     <div className="ig-story-stack ig-story-stack--full">
       <Rating size="sm" value={4} readOnly aria-label="Pequeño" />
@@ -60,6 +60,13 @@ export const ConError: Story = {
 };
 
 export const Controlado: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: "Con `value`, la nota la lleva tu app: guarda lo que da `onValueChange`, o no cambia.",
+      },
+    },
+  },
   render: () => {
     function Demo() {
       const [v, setV] = useState(0);
@@ -76,14 +83,10 @@ export const Controlado: Story = {
   },
 };
 
-export const FocusVisibleStar: Story = {
+// El anillo de foco sobre una estrella llena.
+export const PruebaFoco: Story = {
+  tags: ["!autodocs"],
   parameters: {
-    docs: {
-      description: {
-        story:
-          "El anillo de foco sobre una estrella llena.",
-      },
-    },
     chromatic: {
       modes: {
         light: { theme: "light" },
@@ -100,16 +103,9 @@ export const FocusVisibleStar: Story = {
   },
 };
 
-export const ClickEstrella: Story = {
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Con `defaultValue` la nota la lleva el componente. Con `value` la llevas tú, y solo cambia si guardas lo que da `onValueChange`: es la story `Controlado`.",
-      },
-    },
-  },
-  // Sin el `value` de `args`.
+// Con `defaultValue`, y no con el `value` de los args, para que al pulsar cambie.
+export const PruebaPulsar: Story = {
+  tags: ["!autodocs"],
   render: ({ onValueChange }) => (
     <Rating aria-label="Pulsa para puntuar" onValueChange={onValueChange} />
   ),
@@ -120,7 +116,7 @@ export const ClickEstrella: Story = {
   },
 };
 
-export const GrayscaleSimulation: Story = {
+export const SinColor: Story = {
   parameters: {
     docs: {
       description: {
@@ -144,9 +140,9 @@ export const GrayscaleSimulation: Story = {
 };
 
 export const AllStates: Story = {
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

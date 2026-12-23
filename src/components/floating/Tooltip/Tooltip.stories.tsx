@@ -143,7 +143,7 @@ export const Variantes: Story = {
   ),
 };
 
-export const A11yInteraction: Story = {
+export const EnUnBotonDeIcono: Story = {
   args: { content: "Eliminar elemento", placement: "top" },
   parameters: {
     docs: {
@@ -170,7 +170,7 @@ export const A11yInteraction: Story = {
   },
 };
 
-export const WithCustomContainer: Story = {
+export const EnUnDialogTuyo: Story = {
   parameters: {
     docs: {
       description: {
@@ -229,7 +229,7 @@ export const WithCustomContainer: Story = {
   },
 };
 
-export const TooltipDentroDeModal: Story = {
+export const EnUnDialog: Story = {
   parameters: {
     docs: {
       description: {
@@ -288,7 +288,7 @@ export const TooltipDentroDeModal: Story = {
   },
 };
 
-export const TooltipDentroDeTabs: Story = {
+export const EnUnasTabs: Story = {
   parameters: {
     docs: {
       description: {
@@ -354,9 +354,9 @@ export const TooltipDentroDeTabs: Story = {
 };
 
 export const AllStates: Story = {
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

@@ -100,7 +100,7 @@ export const VerticalPills: Story = {
   ),
 };
 
-export const ConDisabled: Story = {
+export const Deshabilitada: Story = {
   parameters: {
     docs: {
       description: {
@@ -166,16 +166,10 @@ export const KeepMounted: Story = {
   ),
 };
 
-export const KeyboardNavInteraction: Story = {
+// Pulsar una pestaña la elige; la flecha derecha elige la siguiente.
+export const PruebaTeclado: Story = {
+  tags: ["!autodocs"],
   args: { defaultValue: "a" },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Click cambia tab y `aria-selected` se mueve. Flecha derecha activa el siguiente tab.",
-      },
-    },
-  },
   render: (args) => (
     <Tabs {...args}>
       <TabsList aria-label="Demo nav">
@@ -208,14 +202,10 @@ export const KeyboardNavInteraction: Story = {
   },
 };
 
-export const FocusVisibleActiveTab: Story = {
+// La elegida con el foco puesto, para comprobar el anillo.
+export const PruebaFoco: Story = {
+  tags: ["!autodocs"],
   parameters: {
-    docs: {
-      description: {
-        story:
-          "La elegida con el foco puesto, para comprobar el anillo.",
-      },
-    },
     chromatic: {
       modes: {
         light: { theme: "light" },
@@ -243,14 +233,10 @@ export const FocusVisibleActiveTab: Story = {
   },
 };
 
-export const HoverInactiveTab: Story = {
+// Con el puntero encima de una que no es la elegida, para comprobar su contraste.
+export const PruebaPuntero: Story = {
+  tags: ["!autodocs"],
   parameters: {
-    docs: {
-      description: {
-        story:
-          "Con el puntero encima de una que no es la elegida, para comprobar su contraste.",
-      },
-    },
     chromatic: {
       modes: {
         light: { theme: "light" },
@@ -279,9 +265,9 @@ export const HoverInactiveTab: Story = {
 };
 
 export const AllStates: Story = {
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

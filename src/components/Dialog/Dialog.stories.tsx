@@ -66,7 +66,7 @@ export const PorDefecto: Story = {
   ),
 };
 
-export const Sizes: Story = {
+export const Tallas: Story = {
   render: () => {
     const [size, setSize] = useState<
       "sm" | "md" | "lg" | "xl" | "full" | null
@@ -217,7 +217,7 @@ export const Loading: Story = {
   },
 };
 
-export const NoCloseOnBackdrop: Story = {
+export const SoloLoCierraElBoton: Story = {
   parameters: {
     docs: {
       description: {
@@ -251,7 +251,8 @@ export const NoCloseOnBackdrop: Story = {
   ),
 };
 
-export const OpenInteraction: Story = {
+export const PruebaAbrir: Story = {
+  tags: ["!autodocs"],
   render: () => (
     <Dialog defaultOpen={false}>
       <DialogTrigger>Abrir</DialogTrigger>
@@ -274,9 +275,9 @@ export const OpenInteraction: Story = {
 };
 
 export const AllStates: Story = {
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

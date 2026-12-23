@@ -52,11 +52,11 @@ Coste alto pero mantenimiento mucho menor (deja que el motor de Tailwind genere 
 
 ### Trigger hacia eliminación (opción D)
 
-- Si en post-RC1 + 12 meses la story `Cookbook/CSS-Only HTML Prototyping` tiene **<100 views** en Storybook analytics Y nadie reporta uso, evaluar deprecación.
+- Si en post-RC1 + 12 meses la story `Cookbook/Solo con HTML y CSS` tiene **<100 views** en Storybook analytics Y nadie reporta uso, evaluar deprecación.
 
 ## Cambios aplicados en RC1
 
-1. **Story canónica**: `src/stories/Cookbook/CSS-Only-Prototyping.stories.tsx` con iframe srcDoc que demuestra `hover:`/`focus:`/`disabled:`/`peer-checked:`/`group-hover:` + utilities `user-select` funcionando en HTML estático sin React.
+1. **Story canónica**: `src/stories/Cookbook/SoloCss.stories.tsx` con iframe srcDoc que demuestra `hover:`/`focus:`/`disabled:`/`peer-checked:`/`group-hover:` + utilities `user-select` funcionando en HTML estático sin React.
 
 2. **CSSAPI.mdx**: sección nueva "Cuándo usar `state.css`" con:
    - Caso de uso intencionado y caso de NO uso.

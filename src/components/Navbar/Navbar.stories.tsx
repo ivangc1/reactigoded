@@ -138,7 +138,7 @@ export const Glass: Story = {
   ),
 };
 
-export const ConMenuMobile: Story = {
+export const EnUnaPantallaPequena: Story = {
   globals: { viewport: { value: "mobile2" } },
   parameters: {
     docs: {
@@ -178,9 +178,9 @@ export const ConMenuMobile: Story = {
 };
 
 export const AllStates: Story = {
+  tags: ["!autodocs"],
   parameters: {
     layout: "fullscreen",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

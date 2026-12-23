@@ -11,26 +11,26 @@ import { InputGroup } from "./InputGroup";
 import { InputAddon } from "./InputAddon";
 
 const meta = {
-  title: "Componentes/Input/Compound",
-  component: Input,
-  subcomponents: { Label, HelperText, ErrorText, InputGroup, InputAddon },
+  title: "Componentes/InputGroup",
+  component: InputGroup,
+  subcomponents: { InputAddon },
   parameters: {
     docs: {
       description: {
         component:
-          "Composición completa del Input con `Label`, `HelperText`, `ErrorText`, `InputGroup` y `InputAddon`. Cubre formularios reales con validación y addons.",
+          "Un campo con algo pegado, en una sola línea: un texto o un icono en `InputAddon`, un `NativeSelect` o un `Button`.",
       },
     },
   },
-} satisfies Meta<typeof Input>;
+} satisfies Meta<typeof InputGroup>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const AllStates: Story = {
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

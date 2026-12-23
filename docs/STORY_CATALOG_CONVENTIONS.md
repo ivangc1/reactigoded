@@ -27,3 +27,9 @@ solo para mirar, `readOnly`.
 `<input type="range">` ya es un `slider` sin llevar el atributo.
 
 `MatrixGrid`, en `src/stories/_matrix.tsx`, pone cada color en su fila.
+
+# Cómo se llaman
+
+En español, salvo lo que ya es el nombre de una prop o de un valor (`Pill`, `Striped`, `KeepMounted`), que es lo que se busca.
+La que solo sirve de prueba empieza por `Prueba` y lleva `tags: ["!autodocs"]`, como `AllStates`: corre igual, y no sale en la
+página del componente.

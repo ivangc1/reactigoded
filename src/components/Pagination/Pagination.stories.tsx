@@ -44,7 +44,7 @@ type Story = StoryObj<typeof meta>;
 
 export const PorDefecto: Story = {};
 
-export const Small: Story = {
+export const Corta: Story = {
   args: { page: 2, totalPages: 5 },
 };
 
@@ -79,7 +79,14 @@ export const ConEnlaces: Story = {
   },
 };
 
-export const Interactiva: Story = {
+export const Controlada: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: "Con `page`, la página la lleva tu app: guárdala en `onPageChange`, o no se mueve.",
+      },
+    },
+  },
   render: () => {
     function Demo() {
       const [page, setPage] = useState(1);
@@ -96,7 +103,7 @@ export const Interactiva: Story = {
   },
 };
 
-export const Uncontrolled: Story = {
+export const SeLlevaSola: Story = {
   parameters: {
     docs: {
       description: {
@@ -111,49 +118,35 @@ export const Uncontrolled: Story = {
   ),
 };
 
-export const PageClickInteraction: Story = {
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Pulsar una página la elige y llama a `onPageChange`. Con `page` y sin actualizarla en el padre no se movería: ver `Interactiva`.",
-      },
-    },
-  },
-  // Uncontrolled: defaultPage (no page) para que los clicks se queden.
-  // Render explícito para no heredar `page: 3` del meta args. El spread
-  // condicional de onPageChange satisface exactOptionalPropertyTypes
-  // (el tipo inferido de args.onPageChange es `Mock | undefined`).
+// Con `defaultPage`, y no con la `page` de los args, para que al pulsar se mueva.
+export const PruebaPulsar: Story = {
+  tags: ["!autodocs"],
   render: (args) => (
     <Pagination
       defaultPage={3}
       totalPages={10}
       siblingCount={1}
-      {...(args.onPageChange ? { onPageChange: args.onPageChange } : {})}
+      onPageChange={args.onPageChange}
     />
   ),
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    // La página activa inicial lleva aria-current="page".
     const active = canvas.getByRole("button", { current: "page" });
     await expect(active).toHaveAccessibleName(/3/);
-    // Click en página 4 (sibling visible con page=3 y siblingCount=1).
     await userEvent.click(canvas.getByRole("button", { name: /página 4/i }));
     await expect(args.onPageChange).toHaveBeenCalledWith(4);
-    // Tras el click, la página activa pasa a 4 (uncontrolled persiste).
     await expect(
       canvas.getByRole("button", { current: "page" }),
     ).toHaveAccessibleName(/4/);
-    // Click en "Siguiente" (avanza a 5).
     await userEvent.click(canvas.getByRole("button", { name: /siguiente/i }));
     await expect(args.onPageChange).toHaveBeenCalledWith(5);
   },
 };
 
 export const AllStates: Story = {
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

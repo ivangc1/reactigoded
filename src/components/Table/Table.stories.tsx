@@ -100,12 +100,12 @@ export const Bordered: Story = {
   args: { bordered: true },
   render: (args) => <SampleTable {...args} />,
 };
-export const Small: Story = {
+export const Pequena: Story = {
   args: { size: "sm", striped: true },
   render: (args) => <SampleTable {...args} />,
 };
 
-export const ConCaptionYFooter: Story = {
+export const ConTituloYPie: Story = {
   render: () => (
     <Table striped>
       <TableCaption side="top">Usuarios registrados (Q1 2025)</TableCaption>
@@ -242,9 +242,9 @@ export const Scrollable: Story = {
 };
 
 export const AllStates: Story = {
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

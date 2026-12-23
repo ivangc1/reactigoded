@@ -84,16 +84,10 @@ export const Dismissible: Story = {
   args: { dismissible: true, variant: "info" },
 };
 
-export const DismissInteraction: Story = {
+// La × avisa con `onOpenChange(false)` y, sin `open`, el aviso se cierra solo.
+export const PruebaCerrar: Story = {
+  tags: ["!autodocs"],
   args: { dismissible: true, variant: "info" },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Click en la ×: avisa con `onOpenChange(false)` y, sin `open`, se cierra solo.",
-      },
-    },
-  },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText(/vuelve a intentarlo/i)).toBeInTheDocument();
@@ -105,7 +99,7 @@ export const DismissInteraction: Story = {
   },
 };
 
-export const ControlledDismissible: Story = {
+export const Controlado: Story = {
   parameters: {
     docs: {
       description: {
@@ -144,9 +138,9 @@ export const ControlledDismissible: Story = {
 };
 
 export const AllStates: Story = {
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

@@ -54,7 +54,7 @@ export const PorDefecto: Story = {
   ),
 };
 
-export const ConDivisorYDanger: Story = {
+export const ConSeparador: Story = {
   render: (args) => (
     <div style={{ minHeight: 240 }}>
       <Menu {...args}>
@@ -70,7 +70,7 @@ export const ConDivisorYDanger: Story = {
   ),
 };
 
-export const ConHeader: Story = {
+export const ConGrupos: Story = {
   parameters: {
     docs: {
       description: {
@@ -224,7 +224,8 @@ export const VariasOpciones: Story = {
   },
 };
 
-export const Interaction: Story = {
+export const PruebaPulsar: Story = {
+  tags: ["!autodocs"],
   render: (args) => (
     <div style={{ minHeight: 240 }}>
       <Menu {...args}>
@@ -274,7 +275,7 @@ export const Enlaces: Story = {
   ),
 };
 
-export const ItemDisabled: Story = {
+export const Deshabilitado: Story = {
   parameters: {
     docs: {
       description: {
@@ -299,14 +300,11 @@ export const ItemDisabled: Story = {
   ),
 };
 
-export const HoverItemAndDanger: Story = {
+// Con el puntero encima cambia el fondo del item, y el texto se tiene que leer igual, también
+// el de los que van en rojo.
+export const PruebaPuntero: Story = {
+  tags: ["!autodocs"],
   parameters: {
-    docs: {
-      description: {
-        story:
-          "Con el puntero encima cambia el fondo del item, y el texto se tiene que leer igual, también el de los que van en rojo.",
-      },
-    },
     chromatic: {
       modes: {
         light: { theme: "light" },
@@ -339,9 +337,9 @@ export const HoverItemAndDanger: Story = {
 };
 
 export const AllStates: Story = {
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },
