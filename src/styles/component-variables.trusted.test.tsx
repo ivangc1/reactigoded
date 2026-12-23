@@ -2,7 +2,7 @@
 import type { CSSProperties, ReactElement } from "react";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { userEvent } from "vitest/browser";
+import { cdp, userEvent } from "vitest/browser";
 import { Alert } from "@/components/Alert";
 import { Avatar } from "@/components/Avatar";
 import { Button } from "@/components/Button";
@@ -147,9 +147,10 @@ beforeEach(() => {
   quieto.dataset["prueba"] = "";
   quieto.textContent = "* { animation: none !important; transition: none !important }";
 });
-afterEach(() => {
+afterEach(async () => {
   document.querySelector("style[data-prueba]")?.remove();
   raiz.removeAttribute("style");
+  await cdp().send("Emulation.setEmulatedMedia", { media: "", features: [] });
 });
 
 it.each(VARIABLES.filter((variable) => !EN_FOTO.includes(variable)))("%s cambia un componente, un trozo de la página o la página entera", (variable) => {
@@ -283,7 +284,10 @@ it.each(Object.keys(DONDE).filter((variable) => !variable.startsWith("--ig-focus
 
 // Las que no dependen del tema llegan también a los trozos que tienen otro.
 it.each(["--ig-link-color", "--ig-scrollbar-w", "--ig-focus-ring-width", "--ig-focus-ring-offset"])("%s vale en la página entera, también con otro tema dentro", async (variable) => {
-  expect(await seVe(variable, con(variable))).not.toBe(await seVe(variable, {}));
+  for (const value of ["no-preference", "more"]) {
+    await cdp().send("Emulation.setEmulatedMedia", { media: "", features: [{ name: "prefers-contrast", value }] });
+    expect(await seVe(variable, con(variable)), value).not.toBe(await seVe(variable, {}));
+  }
 });
 
 it("el anillo de foco se cambia entero", async () => {

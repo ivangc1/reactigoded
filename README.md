@@ -226,7 +226,8 @@ framework. Están todas, con ejemplos, en [CSS API pública](https://igoded.es/?
 
 ## Tema claro y oscuro
 
-La página sigue el tema del sistema mientras `<html>` no lleve `data-theme`. Para que se pueda elegir:
+La página sigue el tema del sistema mientras `<html>` no lleve `data-theme="light"` o `data-theme="dark"`. Para que se
+pueda elegir:
 
 - **El interruptor**: `<ThemeToggle />`. Al usarlo pone `data-theme` en `<html>` y lo guarda en `localStorage`. Con
   `defaultTheme="dark"` la página arranca en oscuro.

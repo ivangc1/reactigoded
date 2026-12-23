@@ -84,6 +84,7 @@ las secciones que siguen.
 | `ig-focus:ring` con `ig-focus:outline-none` | `ig-focus-ring` |
 | `ig-font-sans`, `--ig-font-sans` | `ig-font-base`, `--ig-font-base` |
 | `ig-forced-colors-auto`, `ig-forced-colors-none` | `ig-forced-color-adjust-auto`, `ig-forced-color-adjust-none` |
+| `--ig-glass-light`, `--ig-glass-dark` | `--ig-glass-bg`, que es la del tema |
 | `ig-helper` | `ig-helper-text` |
 | `ig-inline-size-full`, `ig-min-block-size-0`… | `ig-w-full`, `ig-min-h-0`… |
 | `ig-input-invalid`, `ig-input-valid` en un textarea | `ig-textarea-invalid`, `ig-textarea-valid` |
@@ -96,6 +97,7 @@ las secciones que siguen.
 | `ig-outline-1` | `ig-outline` |
 | `ig-pagination-active` | `ig-pagination-item-active` |
 | `ig-pi-4`, `ig-pblock-4`, `ig-mi-4`, `ig-mblock-4`… | `ig-px-4`, `ig-py-4`, `ig-mx-4`, `ig-my-4`… |
+| `--ig-rounded-none` | `0` |
 | `ig-sidebar-section` | `ig-sidebar-label` |
 | `ig-sidebar-toggle` | `ig-btn ig-btn-outline ig-btn-block` |
 | `ig-skeleton-avatar-lg` | `ig-skeleton-avatar ig-avatar-xl` |
@@ -1101,6 +1103,13 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - **Con otro `--ig-text-base` crecen ya todas las letras.** Se quedaban igual las fluidas
   (`ig-text-fluid-*`), la de `ig-badge-sm`, la × y la flecha de `Accordion`. También se quedaban
   igual `ig-translate-z-*`, al cambiar `--ig-space-unit`.
+- **Un `data-theme` que no es `light` ni `dark` cuenta como si no estuviera.** En una página clara,
+  `Tooltip`, `Spinner`, `Skeleton`, el cristal y la barra de desplazamiento salían ahí con los
+  colores del tema oscuro. Lo mismo pasaba al imprimir una página oscura, que en lo demás ya sale
+  clara.
+- **Con más contraste, el anillo de foco a tu medida llega a toda la página.** En los trozos con
+  otro tema, `--ig-focus-ring-width` volvía a 3 px. Con colores forzados, el anillo pasa también a 3
+  px.
 
 ### Eliminado
 
@@ -1133,9 +1142,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   espaciado (`--ig-space-md` es `--ig-space-4`), las capas con número (`--ig-z-10`), las
   transparencias del blanco y del negro, `--ig-glass-brand` y las de los otros colores (la clase
   `ig-glass-brand` sigue), `--ig-state-*`, `--ig-theme-transition`, `--ig-slider-fill` y las que
-  solo repetían una palabra de CSS (`--ig-ease-linear`, `--ig-shadow-none`…). Escribe su valor en tu
-  CSS. Tampoco están las de los colores de `Alert` (`--ig-alert-info-bg`…): cambia el del papel
-  (`--ig-info`) o el de la clase.
+  solo repetían una palabra de CSS o un cero (`--ig-ease-linear`, `--ig-shadow-none`,
+  `--ig-rounded-none`…). Escribe su valor en tu CSS. Tampoco están las de los colores de `Alert`
+  (`--ig-alert-info-bg`…): cambia el del papel (`--ig-info`) o el de la clase.
 - **`ThemeToggle attribute`.** El CSS solo mira `data-theme`, y con `attribute="class"` se borraban
   las clases de `<html>`. En lugar de `attribute={null}`, lleva tú el tema: `<ThemeToggle
   theme={tema} onThemeChange={setTema} />`.

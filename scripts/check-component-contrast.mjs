@@ -66,6 +66,8 @@ function readTokenLayer(css, layer) {
   const map = new Map();
   const root = postcss.parse(css);
   root.walkRules((rule) => {
+    // Los de quien pide más contraste o fuerza los colores los miden las pruebas del navegador.
+    if (/prefers-contrast|forced-colors/.test(rule.parent?.params ?? "")) return;
     const sel = rule.selector.replace(/\s+/g, " ").trim();
     let match = false;
     if (layer === "root" && (sel === ":root" || sel === ":root, [data-theme]")) match = true;

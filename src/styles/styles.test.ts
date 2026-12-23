@@ -367,7 +367,7 @@ describe("los colores se leen por su papel", () => {
       .map(([, nombre]) => nombre);
     const papeles = ["brand", "secondary", "success", "warning", "danger", "info"];
     expect([...new Set(nombres)].sort()).toEqual(
-      [...papeles.flatMap((p) => [`--ig-${p}`, `--ig-text-on-${p}`]), "--ig-text-body", "--ig-gradient-igoded"].sort(),
+      [...papeles.flatMap((p) => [`--ig-${p}`, `--ig-text-on-${p}`]), "--ig-bg-base", "--ig-text-body", "--ig-gradient-igoded"].sort(),
     );
   });
 });
@@ -478,6 +478,26 @@ describe("igoded-tokens.css — solo variables, sin selectores globales", () => 
         [...valor.matchAll(/var\((--[\w-]+)/g)].some(([, usa = ""]) => conTema.has(usa)),
     );
     expect(sueltos.map((d) => d.token)).toEqual([]);
+  });
+
+  it("cada tema dice solo lo que lo distingue del otro, y lo mismo en sus dos sitios", () => {
+    /** Las variables que declaran las reglas con ese selector, en ese medio. */
+    const declara = (selector: string, medio = "") => {
+      const valores = new Map<string, string>();
+      postcss.parse(tokensCss).walkRules((regla) => {
+        const suMedio = regla.parent instanceof postcss.AtRule ? regla.parent.params : "";
+        if (regla.selectors.join(", ") !== selector || suMedio !== medio) return;
+        regla.walkDecls(/^--/, ({ prop, value }) => void valores.set(prop, value.replace(/\s+/g, " ")));
+      });
+      return valores;
+    };
+    const [claro, oscuro] = [declara('[data-theme="light"]'), declara('[data-theme="dark"]', "not print")];
+    expect(claro.size).toBeGreaterThan(40);
+    expect([...declara(":root", "(prefers-color-scheme: light), print")]).toEqual([...claro]);
+    expect([...declara(":root")].filter(([variable]) => oscuro.has(variable))).toEqual([...oscuro]);
+    expect([...oscuro.keys()]).toEqual([...claro.keys()]);
+    const deLosDos = declara(":root, [data-theme]");
+    expect([...claro].filter(([variable, valor]) => oscuro.get(variable) === valor || deLosDos.has(variable))).toEqual([]);
   });
 
   it("no lleva más clases que las del color de un componente, ni selectores de elemento", () => {
