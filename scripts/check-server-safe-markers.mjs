@@ -2894,7 +2894,7 @@ function timerAliasNamesDeclaredBy(stmt, context) {
     return names;
   }
   // Un único VariableDeclaration (un declarador suelto, p.ej. desde el walk multi-declarator).
-  if (ts.isVariableDeclaration(stmt)) {
+  if (ts.isVariableDeclaration(stmt) || ts.isParameterDeclaration(stmt)) {
     collectStructuralAliases(stmt.name, stmt.initializer, context, exprIsTimerValued, emit);
     // Assignments EMBEBIDAS en el initializer (`const _ = (later = setTimeout)`) (codex P2).
     eachEmbeddedAssignment(stmt.initializer, (a) =>
@@ -3123,7 +3123,7 @@ function partialAliasesDeclaredBy(stmt, context) {
     return out;
   }
   // Un único VariableDeclaration (un declarador suelto, p.ej. desde el walk multi-declarator).
-  if (ts.isVariableDeclaration(stmt)) {
+  if (ts.isVariableDeclaration(stmt) || ts.isParameterDeclaration(stmt)) {
     collectStructuralAliases(stmt.name, stmt.initializer, context, resolvePartialRootSet, emit, true);
     eachEmbeddedAssignment(stmt.initializer, (a) =>
       collectStructuralAliases(a.left, a.right, context, resolvePartialRootSet, emit, true),
@@ -11372,6 +11372,22 @@ function checkSourceFile(
         // reconozca (`const later = setTimeout, id = later("código")`) — codex P2.
         declCtx = addTimerAliases(declCtx, decl);
         declCtx = addPartialAliases(declCtx, decl);
+      }
+      return;
+    }
+
+    // Lo mismo dentro de un patrón: un valor por defecto ve los nombres que tiene a su
+    // izquierda (`const { a = 1, b = a } = props`). Los de su derecha aún no existen, y siguen
+    // contando como globales. Con cada nombre van sus alias, como arriba.
+    if (ts.isObjectBindingPattern(node) || ts.isArrayBindingPattern(node)) {
+      let decl = node.parent;
+      while (ts.isBindingElement(decl)) decl = decl.parent.parent;
+      let elCtx = context;
+      for (const el of node.elements) {
+        visit(el, elCtx);
+        const names = new Set();
+        addBindingNamesFromPattern(el.name, names);
+        elCtx = addPartialAliases(addTimerAliases(addToScope(elCtx, names), decl), decl);
       }
       return;
     }

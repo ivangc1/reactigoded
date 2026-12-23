@@ -4647,6 +4647,11 @@ describe("server-safe gate — FP batch del re-hunt (F1-F5) + soundness", () => 
     ["multi-declarator const a=1, b=a", `/** @server-safe */\nexport function f() { const a = 1, b = a; return b; }`],
     ["multi-declarator const cfg={x:1}, value=cfg.x", `/** @server-safe */\nconst cfg = { x: 1 }, value = cfg.x;\nexport const v = value;`],
     ["multi-declarator const a=1, b=a, c=a+b", `/** @server-safe */\nexport function f() { const a = 1, b = a, c = a + b; return c; }`],
+    // Dentro de un patrón, un valor por defecto ve los nombres de su izquierda.
+    ["patrón {a=1, b=a}", `/** @server-safe */\nexport function f(p: any) { const { a = 1, b = a } = p; return b; }`],
+    ["patrón [a=1, , b=a]", `/** @server-safe */\nexport function f(p: any) { const [a = 1, , b = a] = p; return b; }`],
+    ["patrón anidado {x:{a=1, c=a}={}, b=a}", `/** @server-safe */\nexport function f(p: any) { const { x: { a = 1, c = a } = {}, b = a } = p; return [b, c]; }`],
+    ["patrón con clave calculada {a, [a]:b}", `/** @server-safe */\nexport function f(p: any) { const { a, [a]: b } = p; return b; }`],
     // F5: cast (as/satisfies) entre el callback y su sink diferido.
     ["F5 useEffect callback casteado (as)", `import { useEffect } from "react";\n/** @server-safe */\nexport function R() { useEffect((() => { document.title = String(window.innerWidth); }) as () => void, []); }`],
     ["F5 useEffect callback casteado (satisfies)", `import { useEffect } from "react";\n/** @server-safe */\nexport function R() { useEffect((() => { document.title = "x"; }) satisfies () => void, []); }`],
@@ -4682,6 +4687,11 @@ describe("server-safe gate — FP batch del re-hunt (F1-F5) + soundness", () => 
     ["global directo render-path", `/** @server-safe */\nexport const x = window.location.href;`],
     // multi-declarator soundness: un GLOBAL real en un declarador posterior SIGUE flaggeando.
     ["multi-declarator con global real const a=1, b=window.x", `/** @server-safe */\nexport function f() { const a = 1, b = (window as any).x; return [a, b]; }`],
+    // Los de su derecha no existen aún, y un alias sigue siendo el original.
+    ["patrón {b=window, window=1}", `/** @server-safe */\nexport function f(p: any) { const { b = window, window = 1 } = p; return [b, window]; }`],
+    ["patrón {a=setTimeout, b=a, id=b(str)}", `/** @server-safe */\nexport function f(p: any) { const { a = setTimeout, b = a, id = b("window.x", 0) } = p; return id; }`],
+    ["patrón {x:{WA=WebAssembly}, m=WA.compile()}", `/** @server-safe */\nexport function f(p: any) { const { x: { WA = WebAssembly }, m = WA.compile(new Uint8Array()) } = p; return m; }`],
+    ["parámetro {later=setTimeout, id=later(str)}", `/** @server-safe */\nexport function f({ later = setTimeout, id = later("window.x", 0) }: any) { return id; }`],
     // F5 soundness: eval-sink en un timer casteado SIGUE flaggeando (timer dispara en Edge).
     ["eval-sink en setTimeout casteado", `/** @server-safe */\nexport function B() { setTimeout((() => { Function("return 1")(); }) as () => void, 0); }`],
     // paren-operand soundness: `typeof window.location` (property access) EJECUTA el
