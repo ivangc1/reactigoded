@@ -1,13 +1,14 @@
 import { describe, it, expect, vi } from "vitest";
 import { allowIncidentalConsoleError } from "@/test-utils/allowIncidentalConsoleError";
-import { useRef, useState, type ReactNode } from "react";
+import { StrictMode, useRef, useState, type ReactNode } from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { Menu } from "./Menu";
 import { MenuTrigger } from "./MenuTrigger";
 import { MenuContent } from "./MenuContent";
-import { MenuItem } from "./MenuItem";
+import { MenuItem, type MenuItemProps } from "./MenuItem";
 import { MenuSeparator } from "./MenuSeparator";
 import { MenuLabel } from "./MenuLabel";
+import { MenuGroup, type MenuGroupProps } from "./MenuGroup";
 import { useMenu } from "./MenuContext";
 
 // #28 cat 3 — floating-ui dispara un update de posición async fuera de act;
@@ -327,7 +328,7 @@ describe("Menu — keyboard", () => {
     expect(a).toHaveFocus();
   });
 
-  it("items disabled se saltan en la navegación", () => {
+  it("las flechas pasan por los items deshabilitados (APG: se enfocan, no se activan)", () => {
     render(
       <Menu defaultOpen>
         <MenuTrigger>Abrir</MenuTrigger>
@@ -339,17 +340,12 @@ describe("Menu — keyboard", () => {
       </Menu>,
     );
     const a = screen.getByRole("menuitem", { name: "A" });
-    const c = screen.getByRole("menuitem", { name: "C" });
     a.focus();
     fireEvent.keyDown(a, { key: "ArrowDown" });
-    expect(c).toHaveFocus();
+    expect(screen.getByRole("menuitem", { name: "B" })).toHaveFocus();
   });
 
-  it("ArrowDown desde trigger salta primer item con aria-disabled (anchor)", async () => {
-    // Regresión: trigger usaba selector más laxo que items y enfocaba el
-    // primer <a aria-disabled="true">. C-03 (RC1) delega a FUI
-    // useListNavigation, que respeta aria-disabled via `disabledIndices`
-    // o el aria-disabled del DOM (configurado automáticamente).
+  it("ArrowDown desde trigger enfoca el primer item aunque esté deshabilitado (anchor)", async () => {
     // Verificación vía spy .focus() (T-108).
     render(
       <Menu>
@@ -369,26 +365,17 @@ describe("Menu — keyboard", () => {
     fireEvent.keyDown(trigger, { key: "ArrowDown" });
     await waitFor(
       () => {
-        const focusedActive = focusSpy.mock.contexts.some((el) => {
+        const focusedBlocked = focusSpy.mock.contexts.some((el) => {
           const node = el as HTMLElement;
           return (
             node.getAttribute("role") === "menuitem" &&
-            node.textContent === "Activo"
+            node.textContent === "Bloqueado"
           );
         });
-        expect(focusedActive).toBe(true);
+        expect(focusedBlocked).toBe(true);
       },
       { timeout: 1500 },
     );
-    // Bloqueado NO debe haber recibido .focus() (FUI lo salta).
-    const focusedBlocked = focusSpy.mock.contexts.some((el) => {
-      const node = el as HTMLElement;
-      return (
-        node.getAttribute("role") === "menuitem" &&
-        node.textContent === "Bloqueado"
-      );
-    });
-    expect(focusedBlocked).toBe(false);
     focusSpy.mockRestore();
   });
 });
@@ -424,6 +411,50 @@ describe("MenuItem — variantes y href", () => {
     const item = screen.getByRole("menuitem", { name: /perfil/i });
     expect(item.tagName).toBe("A");
     expect(item).toHaveAttribute("href", "/perfil");
+  });
+});
+
+// Las teclas, el foco y el aspecto se prueban en `Menu.trusted.test.tsx`.
+describe("MenuItem deshabilitado", () => {
+  const conItem = (props: MenuItemProps) => {
+    render(
+      <Menu defaultOpen>
+        <MenuTrigger>x</MenuTrigger>
+        <MenuContent>
+          <MenuItem {...props}>Borrar</MenuItem>
+        </MenuContent>
+      </Menu>,
+    );
+    return screen.getByRole("menuitem", { name: "Borrar" });
+  };
+
+  it.each<[string, MenuItemProps]>([
+    ["disabled", { disabled: true }],
+    ["aria-disabled", { "aria-disabled": "true" }],
+    ["disabled en un enlace", { href: "/borrar", disabled: true }],
+    ["aria-disabled en un enlace", { href: "/borrar", "aria-disabled": true }],
+  ])("%s: aria-disabled, sin `disabled` nativo ni `href`, y el clic no lo activa", (_, props) => {
+    const onClick = vi.fn();
+    const item = conItem({ ...props, onClick });
+    expect(item).toHaveAttribute("aria-disabled", "true");
+    expect(item.getAttributeNames()).not.toContain("disabled");
+    expect(item.getAttributeNames()).not.toContain("href");
+    expect(item.tagName).toBe("href" in props ? "A" : "BUTTON");
+    // `false`: alguien ha llamado a `preventDefault()`.
+    expect(fireEvent.click(item)).toBe(false);
+    expect(onClick).not.toHaveBeenCalled();
+    expect(item).toBeInTheDocument();
+  });
+
+  it("disabled={false} no deja rastro y aria-disabled={false} se respeta: los dos se activan", () => {
+    const onClick = vi.fn();
+    const item = conItem({ disabled: false, onClick });
+    expect(item).not.toHaveAttribute("aria-disabled");
+    fireEvent.click(item);
+    const otro = conItem({ "aria-disabled": false, onClick });
+    expect(otro).toHaveAttribute("aria-disabled", "false");
+    fireEvent.click(otro);
+    expect(onClick).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -463,6 +494,99 @@ describe("MenuSeparator y MenuLabel", () => {
     expect(removedTypes).toContain("keydown");
     addSpy.mockRestore();
     removeSpy.mockRestore();
+  });
+});
+
+describe("MenuGroup", () => {
+  // En StrictMode, que registra cada etiqueta dos veces.
+  const abierto = (contenido: ReactNode) => (
+    <StrictMode>
+      <Menu defaultOpen>
+        <MenuTrigger>Ver</MenuTrigger>
+        <MenuContent>{contenido}</MenuContent>
+      </Menu>
+    </StrictMode>
+  );
+  const grupo = () => screen.getByRole("group");
+
+  it("cada grupo se llama como su MenuLabel, sin escribir ids", () => {
+    render(
+      abierto(
+        <>
+          <MenuGroup>
+            <MenuLabel>Ordenar por</MenuLabel>
+            <MenuItem active>Fecha</MenuItem>
+          </MenuGroup>
+          <MenuGroup>
+            <MenuLabel>Ver como</MenuLabel>
+            <MenuItem active>Lista</MenuItem>
+          </MenuGroup>
+        </>,
+      ),
+    );
+    expect(screen.getByRole("group", { name: "Ordenar por" })).toHaveTextContent("Fecha");
+    expect(screen.getByRole("group", { name: "Ver como" })).toHaveTextContent("Lista");
+  });
+
+  it("si la MenuLabel trae `id`, usa ese", () => {
+    render(abierto(<MenuGroup><MenuLabel id="mio">Ordenar por</MenuLabel></MenuGroup>));
+    expect(grupo()).toHaveAttribute("aria-labelledby", "mio");
+    expect(grupo()).toHaveAccessibleName("Ordenar por");
+  });
+
+  it.each<[string, string, MenuGroupProps]>([
+    ["aria-label", "Orden", { "aria-label": "Orden" }],
+    ["aria-labelledby", "De fuera", { "aria-labelledby": "fuera" }],
+    ["aria-labelledby={undefined}", "Ordenar por", { "aria-labelledby": undefined }],
+  ])("con %s en el grupo, el nombre es «%s»", (_, nombre, props) => {
+    render(
+      <>
+        <span id="fuera">De fuera</span>
+        {abierto(<MenuGroup {...props}><MenuLabel>Ordenar por</MenuLabel></MenuGroup>)}
+      </>,
+    );
+    expect(grupo()).toHaveAccessibleName(nombre);
+  });
+
+  it("la etiqueta puede aparecer e irse, y sin ella no hay aria-labelledby", () => {
+    const con = (etiqueta: ReactNode) =>
+      abierto(<MenuGroup>{etiqueta}<MenuItem>Fecha</MenuItem></MenuGroup>);
+    const { rerender } = render(con(null));
+    expect(grupo()).not.toHaveAttribute("aria-labelledby");
+    rerender(con(<MenuLabel>Ordenar por</MenuLabel>));
+    expect(grupo()).toHaveAccessibleName("Ordenar por");
+    rerender(con(null));
+    expect(grupo()).not.toHaveAttribute("aria-labelledby");
+  });
+
+  it("con dos etiquetas gana la primera; si se va, la otra", () => {
+    const con = (...nombres: string[]) =>
+      abierto(<MenuGroup>{nombres.map((n) => <MenuLabel key={n}>{n}</MenuLabel>)}</MenuGroup>);
+    const { rerender } = render(con("Primera", "Segunda"));
+    expect(grupo()).toHaveAccessibleName("Primera");
+    rerender(con("Segunda"));
+    expect(grupo()).toHaveAccessibleName("Segunda");
+    rerender(con());
+    expect(grupo()).not.toHaveAttribute("aria-labelledby");
+  });
+
+  it("una MenuLabel fuera de un grupo sigue sin id", () => {
+    render(abierto(<MenuLabel>Suelta</MenuLabel>));
+    expect(screen.getByText("Suelta")).not.toHaveAttribute("id");
+  });
+
+  it("la etiqueta suelta de un menú que vive en el grupo no da nombre al grupo", () => {
+    render(abierto(<MenuGroup>{abierto(<MenuLabel>Formatos</MenuLabel>)}</MenuGroup>));
+    expect(screen.getByText("Formatos")).toBeInTheDocument();
+    expect(grupo()).not.toHaveAttribute("aria-labelledby");
+  });
+
+  it("reenvía ref, className y data-* al elemento, y es un grupo aunque le pasen otro rol", () => {
+    const ref = { current: null as HTMLDivElement | null };
+    render(<MenuGroup ref={ref} className="mio" data-testid="g" role="none" />);
+    expect(screen.getByTestId("g")).toBe(ref.current);
+    expect(grupo()).toBe(ref.current);
+    expect(ref.current).toHaveClass("mio", { exact: true });
   });
 });
 
@@ -691,6 +815,26 @@ describe("MenuTrigger — asChild Slot pattern (D14 Bloque D beta.27)", () => {
     expect(btn).toHaveAttribute("aria-expanded", "true");
     expect(btn).toHaveAttribute("aria-controls");
     expect(btn).toHaveAttribute("id");
+  });
+
+  it.each([
+    ["por defecto", <MenuTrigger key="t">Abrir</MenuTrigger>],
+    ["asChild", <MenuTrigger key="t" asChild><button>Abrir</button></MenuTrigger>],
+  ])("%s: aria-controls apunta al menú solo mientras está abierto", (_, trigger) => {
+    render(
+      <Menu>
+        {trigger}
+        <MenuContent>
+          <MenuItem>Uno</MenuItem>
+        </MenuContent>
+      </Menu>,
+    );
+    const btn = screen.getByRole("button", { name: "Abrir" });
+    expect(btn).not.toHaveAttribute("aria-controls");
+    fireEvent.click(btn);
+    expect(btn).toHaveAttribute("aria-controls", screen.getByRole("menu").id);
+    fireEvent.click(btn);
+    expect(btn).not.toHaveAttribute("aria-controls");
   });
 
   it("asChild + click abre el menú (FUI handlers propagados al child)", async () => {

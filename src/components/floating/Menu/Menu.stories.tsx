@@ -6,6 +6,7 @@ import {
   MenuTrigger,
   MenuContent,
   MenuItem,
+  MenuGroup,
   MenuSeparator,
   MenuLabel,
 } from "./index";
@@ -17,7 +18,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Menú desplegable accesible. Compón con `MenuTrigger`, `MenuContent`, `MenuItem`, `MenuSeparator`, `MenuLabel`. Cierra con ESC y al hacer click fuera; navegación con ↑/↓/Home/End/Enter siguiendo el patrón WAI-ARIA menu button. Slot pattern (D14 Bloque D beta.27): `<MenuTrigger asChild>` permite usar cualquier elemento como trigger (e.g., `<Button>` del DS) propagando aria + handlers sin wrapper.",
+          "Menú desplegable accesible. Compón con `MenuTrigger`, `MenuContent`, `MenuItem`, `MenuGroup`, `MenuLabel`, `MenuSeparator`. Cierra con ESC, al hacer click fuera y al salir con Tab o Shift+Tab; navegación con ↑/↓/Home/End/Enter siguiendo el patrón WAI-ARIA menu button. Slot pattern (D14 Bloque D beta.27): `<MenuTrigger asChild>` permite usar cualquier elemento como trigger (e.g., `<Button>` del DS) propagando aria + handlers sin wrapper.",
       },
     },
   },
@@ -68,18 +69,30 @@ export const ConDivisorYDanger: Story = {
 };
 
 export const ConHeader: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`MenuGroup` junta items con `role=\"group\"` y toma el nombre de la `MenuLabel` que lleve dentro, sin escribir ids. El `aria-label` o el `aria-labelledby` que le pases tienen prioridad.",
+      },
+    },
+  },
   render: (args) => (
     <div style={{ minHeight: 280 }}>
       <Menu {...args}>
         <MenuTrigger>Cuenta ▼</MenuTrigger>
         <MenuContent>
-          <MenuLabel>Sesión</MenuLabel>
-          <MenuItem href="#perfil">Perfil</MenuItem>
-          <MenuItem href="#ajustes">Ajustes</MenuItem>
+          <MenuGroup>
+            <MenuLabel>Sesión</MenuLabel>
+            <MenuItem href="#perfil">Perfil</MenuItem>
+            <MenuItem href="#ajustes">Ajustes</MenuItem>
+          </MenuGroup>
           <MenuSeparator />
-          <MenuLabel>Workspace</MenuLabel>
-          <MenuItem>Equipo</MenuItem>
-          <MenuItem>Facturación</MenuItem>
+          <MenuGroup>
+            <MenuLabel>Workspace</MenuLabel>
+            <MenuItem>Equipo</MenuItem>
+            <MenuItem>Facturación</MenuItem>
+          </MenuGroup>
           <MenuSeparator />
           <MenuItem danger>Cerrar sesión</MenuItem>
         </MenuContent>
@@ -125,7 +138,7 @@ export const ItemActivo: Story = {
     docs: {
       description: {
         story:
-          "`active` marca la opción elegida de un grupo excluyente (aquí, el orden). Con `active` definido el item es `role=\"menuitemradio\"` con `aria-checked`, y el lector anuncia cuál está marcada: pásalo a todas las opciones del grupo, `true` a la elegida y `false` al resto. Sin `active`, el item es un `menuitem` de acción.",
+          "`active` marca la opción elegida de un grupo excluyente (aquí, el orden). Con `active` definido el item es `role=\"menuitemradio\"` con `aria-checked`, y el lector anuncia cuál está marcada: pásalo a todas las opciones, `true` a la elegida y `false` al resto, y mételas en un `MenuGroup`. Sin `active`, el item es un `menuitem` de acción.",
       },
     },
   },
@@ -137,17 +150,20 @@ export const ItemActivo: Story = {
         <Menu {...args}>
           <MenuTrigger>Ordenar ▼</MenuTrigger>
           <MenuContent>
-            {opciones.map((opcion) => (
-              <MenuItem
-                key={opcion}
-                active={orden === opcion}
-                onClick={() => {
-                  setOrden(opcion);
-                }}
-              >
-                {opcion}
-              </MenuItem>
-            ))}
+            <MenuGroup>
+              <MenuLabel>Ordenar por</MenuLabel>
+              {opciones.map((opcion) => (
+                <MenuItem
+                  key={opcion}
+                  active={orden === opcion}
+                  onClick={() => {
+                    setOrden(opcion);
+                  }}
+                >
+                  {opcion}
+                </MenuItem>
+              ))}
+            </MenuGroup>
           </MenuContent>
         </Menu>
       );
@@ -211,7 +227,7 @@ export const ItemDisabled: Story = {
     docs: {
       description: {
         story:
-          "`MenuItem` admite el atributo nativo `disabled` (botón) o `aria-disabled` (anchor); el keyboard nav los salta automáticamente.",
+          "Con `disabled` (o `aria-disabled`), en botón y en enlace, el item se ve apagado y no hace nada al elegirlo. Las flechas pasan por él: así quien usa teclado o lector de pantalla sabe que está. Sale como `aria-disabled=\"true\"`, sin el atributo nativo `disabled`.",
       },
     },
   },
@@ -318,10 +334,12 @@ export const AllStates: Story = {
         <Menu defaultOpen>
           <MenuTrigger>Acciones ▼</MenuTrigger>
           <MenuContent>
-            <MenuLabel>Cuenta</MenuLabel>
-            <MenuItem>Perfil</MenuItem>
-            <MenuItem active>Ajustes (active)</MenuItem>
-            <MenuItem disabled>Bloqueado</MenuItem>
+            <MenuGroup>
+              <MenuLabel>Cuenta</MenuLabel>
+              <MenuItem>Perfil</MenuItem>
+              <MenuItem active>Ajustes (active)</MenuItem>
+              <MenuItem disabled>Bloqueado</MenuItem>
+            </MenuGroup>
             <MenuSeparator />
             <MenuItem danger>Cerrar sesión</MenuItem>
           </MenuContent>

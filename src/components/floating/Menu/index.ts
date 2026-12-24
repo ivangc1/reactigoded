@@ -10,6 +10,8 @@ export { MenuContent } from "./MenuContent";
 export type { MenuContentProps } from "./MenuContent";
 export { MenuItem } from "./MenuItem";
 export type { MenuItemProps } from "./MenuItem";
+export { MenuGroup } from "./MenuGroup";
+export type { MenuGroupProps } from "./MenuGroup";
 export { MenuSeparator } from "./MenuSeparator";
 export type { MenuSeparatorProps } from "./MenuSeparator";
 export { MenuLabel } from "./MenuLabel";

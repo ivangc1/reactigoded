@@ -8186,6 +8186,7 @@ POSICIONES (post-D2): atributos en MenuContent expuestos para CSS hooks:
 ESTADOS:
 - ig-menu-item-active: item actualmente seleccionado.
 - ig-menu-item-danger: acciones destructivas (eliminar, etc.).
+- [aria-disabled="true"]: item deshabilitado; recibe el foco, no se activa.
 
 CUÁNDO USAR:
 - Menús de acciones (•••)
@@ -8246,7 +8247,7 @@ CUÁNDO USAR:
   transition: var(--ig-transition-fast);
 }
 
-.ig-menu-item:hover {
+.ig-menu-item:where(:not([aria-disabled="true"])):hover {
   background-color: var(--ig-menu-item-hover);
   color: var(--ig-text-heading);
 }
@@ -8262,8 +8263,47 @@ CUÁNDO USAR:
   color: var(--ig-malum);
 }
 
-.ig-menu-item-danger:hover {
+.ig-menu-item-danger:where(:not([aria-disabled="true"])):hover {
   background-color: color-mix(in srgb, var(--ig-malum) 10%, transparent);
+  color: var(--ig-malum);
+}
+
+/* Deshabilitado: recibe el foco y el puntero, pero no se puede elegir. Fuera el
+   brillo y la pulsación que reset.css da a cualquier botón. Sin transición: con
+   el foco, la opacidad pasa de golpe del item a su contenido. */
+.ig-menu-item[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: none;
+  transform: none;
+  transition: none;
+}
+
+/* La opacidad atenuaría también el anillo: con el foco se apaga el contenido. */
+@media (forced-colors: none) {
+  .ig-menu-item[aria-disabled="true"]:where(:focus-visible) {
+    opacity: 1;
+    -webkit-text-fill-color: color-mix(in srgb, currentcolor 50%, transparent);
+  }
+
+  :where(.ig-menu-item[aria-disabled="true"]:focus-visible) > * {
+    opacity: 0.5;
+    -webkit-text-fill-color: currentcolor;
+  }
+}
+
+/* reset.css da el color de los enlaces a cualquier `a:hover`, también sin `href`. */
+.ig-menu-item[aria-disabled="true"]:where(a:hover) {
+  color: var(--ig-text-body);
+  text-shadow: none;
+}
+
+.ig-menu-item-active[aria-disabled="true"]:where(a:hover),
+.ig-menu-item.active[aria-disabled="true"]:where(a:hover) {
+  color: var(--ig-axis);
+}
+
+.ig-menu-item-danger[aria-disabled="true"]:where(a:hover) {
   color: var(--ig-malum);
 }
 
@@ -9796,6 +9836,18 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
     background-color: Highlight;
     border-color: Highlight;
     color: HighlightText;
+  }
+
+  .ig-menu-item[aria-disabled="true"] {
+    color: GrayText;
+    opacity: 1;
+  }
+
+  /* Elegido y deshabilitado: el gris pasa a ser el relleno. */
+  .ig-menu-item-active[aria-disabled="true"],
+  .ig-menu-item.active[aria-disabled="true"] {
+    background-color: GrayText;
+    color: Canvas;
   }
 
   /* El foco de la ×, sobre ese mismo relleno. */

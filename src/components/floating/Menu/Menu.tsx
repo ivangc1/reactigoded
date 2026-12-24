@@ -28,7 +28,7 @@ import { cn } from "@/utils/cn";
 import { useControllableState } from "@/hooks/useControllableState";
 import { useFloatingNode } from "@/components/floating/primitives/useFloatingNode";
 import { useLayerDismiss } from "@/components/floating/primitives/useLayerDismiss";
-import { MenuContext } from "./MenuContext";
+import { MenuContext, MenuGroupContext } from "./MenuContext";
 
 export type MenuAlign = "left" | "right";
 export type MenuDirection = "down" | "up";
@@ -52,10 +52,11 @@ export interface MenuProps extends HTMLAttributes<HTMLDivElement> {
 /**
  * Menu — menú desplegable accesible.
  *
- * Compón con `MenuTrigger`, `MenuContent`, `MenuItem`,
- * `MenuSeparator`, `MenuLabel`. Cierra con ESC y al hacer click fuera;
- * soporta navegación con ↑/↓/Home/End/Enter/Espacio + typeahead (foco
- * por primera letra) siguiendo el patrón WAI-ARIA APG menu-button.
+ * Compón con `MenuTrigger`, `MenuContent`, `MenuItem`, `MenuGroup`,
+ * `MenuLabel`, `MenuSeparator`. Cierra con ESC, al hacer click fuera y al
+ * salir con Tab o Shift+Tab; soporta navegación con ↑/↓/Home/End/Enter/
+ * Espacio + typeahead (foco por primera letra) siguiendo el patrón WAI-ARIA
+ * APG menu-button.
  *
  * **C-03 (RC1)**: migración a `@floating-ui/react` sobre la capa
  * `floating/primitives/` (compartida con Tooltip + futuros Popover/
@@ -175,12 +176,16 @@ export function Menu({
   // useListNavigation: flechas ↑/↓ entre items, Home/End, wrap.
   // focusItemOnOpen="auto": al abrir por teclado, foca primer/último
   // según la tecla; al abrir por click, NO foca ningún item.
+  // disabledIndices=[]: por defecto FUI se salta los items deshabilitados, y el
+  // APG los quiere enfocables. También se saltaba los huecos de los que se
+  // fueron, pero de esos ya se encarga `alDia`.
   const listNavigation = useListNavigation(context, {
     listRef,
     activeIndex,
     onNavigate: setActiveIndex,
     loop: true,
     focusItemOnOpen: "auto",
+    disabledIndices: [],
   });
 
   // useTypeahead: focus por primera letra (APG menu). Solo aplica
@@ -201,8 +206,9 @@ export function Menu({
   // la primera flecha o letra se saltaba un item o no se movía. FUI solo lo
   // corrige cuando un item RECIBE el foco, así que aquí se ponen al día, antes
   // de que lea la tecla, la lista (en el orden de la página y sin huecos) y el
-  // índice del item enfocado. `flushSync` porque FUI copia `activeIndex` en un
-  // efecto y lo necesita en este mismo evento; solo corre si el puesto cambió.
+  // índice del item enfocado, o `null` si el que lo tenía se fue. `flushSync`
+  // porque FUI copia `activeIndex` en un efecto y lo necesita en este mismo
+  // evento; solo corre si el puesto cambió.
   const alDia = useMemo(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const items = listRef.current
@@ -217,8 +223,9 @@ export function Menu({
         );
       listRef.current = items.map(({ node }) => node);
       labelsRef.current = items.map(({ label }) => label);
-      const puesto = items.findIndex(({ node }) => node === e.target);
-      if (puesto === -1 || puesto === activeIndex) return;
+      const i = items.findIndex(({ node }) => node === e.target);
+      const puesto = i === -1 ? null : i;
+      if (puesto === activeIndex) return;
       flushSync(() => {
         setActiveIndex(puesto);
       });
@@ -298,9 +305,12 @@ export function Menu({
   // base) pero NO maneja content positioning ni visibility.
   return (
     <MenuContext.Provider value={ctxValue}>
-      <div ref={ref} className={cn("ig-menu", className)} {...rest}>
-        {children}
-      </div>
+      {/* Si este menú vive en un grupo de otro, sus etiquetas no son de ese grupo. */}
+      <MenuGroupContext.Provider value={null}>
+        <div ref={ref} className={cn("ig-menu", className)} {...rest}>
+          {children}
+        </div>
+      </MenuGroupContext.Provider>
     </MenuContext.Provider>
   );
 }

@@ -332,7 +332,7 @@ function Page() {
 | **Display** | `Avatar`, `AvatarGroup`, `Badge`, `Card` (+`CardHeader`/`Body`/`Footer`/`Image`/`Divider`), `Divider`, `Skeleton`, `Spinner`, `Timeline`+`TimelineItem` |
 | **Feedback** | `Alert`, `AlertDialog`+`AlertDialogTrigger`+`AlertDialogContent`+`AlertDialogHeader`+`AlertDialogBody`+`AlertDialogFooter`+`AlertDialogClose`, `Dialog`+`DialogTrigger`+`DialogContent`+`DialogHeader`+`DialogBody`+`DialogFooter`+`DialogClose`, `Progress`, `Toast`+`ToastProvider`+`useToast`, `Tooltip`, `FloatingTreeRoot` |
 | **Formularios** | `Checkbox`, `Input` (+`Label`/`Helper`/`ErrorText`/`InputGroup`/`InputAddon`), `Radio`, `Rating`, `NativeSelect`, `Slider`, `Switch`, `Textarea`, `ThemeToggle` |
-| **Navegación** | `Accordion`+`AccordionItem`+`AccordionHeader`+`AccordionContent`, `Breadcrumb`+`BreadcrumbItem`, `Menu`+`MenuTrigger`+`MenuContent`+`MenuItem`+`MenuSeparator`+`MenuLabel`, `Navbar`+`NavbarLogo`+`NavbarNav`+`NavbarLink`+`NavbarActions`+`NavbarMenuButton`, `Sidebar`+`SidebarHeader`+`SidebarNav`+`SidebarItem`+`SidebarFooter`+`SidebarToggle`+`SidebarDivider`+`SidebarSection`, `Stepper`+`Step`, `Table` (+`TableHead`/`Body`/`Foot`/`Row`/`HeaderCell`/`Cell`/`Caption`), `Tabs`+`TabsList`+`TabsTrigger`+`TabsContent` |
+| **Navegación** | `Accordion`+`AccordionItem`+`AccordionHeader`+`AccordionContent`, `Breadcrumb`+`BreadcrumbItem`, `Menu`+`MenuTrigger`+`MenuContent`+`MenuItem`+`MenuGroup`+`MenuSeparator`+`MenuLabel`, `Navbar`+`NavbarLogo`+`NavbarNav`+`NavbarLink`+`NavbarActions`+`NavbarMenuButton`, `Sidebar`+`SidebarHeader`+`SidebarNav`+`SidebarItem`+`SidebarFooter`+`SidebarToggle`+`SidebarDivider`+`SidebarSection`, `Stepper`+`Step`, `Table` (+`TableHead`/`Body`/`Foot`/`Row`/`HeaderCell`/`Cell`/`Caption`), `Tabs`+`TabsList`+`TabsTrigger`+`TabsContent` |
 
 Hooks públicos: `useTheme`, `useToast`, `useControllableState` + el componente helper `FloatingTreeRoot` (anidación de floats). Detalle completo en la sección [Hooks públicos del DS](#hooks-públicos-del-ds) (D11 beta.24).
 
@@ -536,14 +536,14 @@ en [`docs/decisions/D11-hooks-disposition.md`](docs/decisions/D11-hooks-disposit
 - `Tooltip` inyecta `aria-describedby` en el child y un `<span role="tooltip">`
   sr-only para lectores de pantalla.
 
-### React Server Components: 44 de los 97 exports
+### React Server Components: 44 de los 98 exports
 
 Si tu app usa **Server Components** (Next.js App Router, Astro server islands, Remix), esto es lo
 primero que necesitas saber, y hasta 1.0.0 no estaba escrito en ninguna parte.
 
 El paquete declara la condición `react-server` en su `exports`. Cuando el bundler resuelve un
 import **desde un Server Component**, no te da el barrel completo: te da el subconjunto
-server-safe. Son **44 exports de los 97**. Los otros 53 —`Dialog`, `Menu`, `Tooltip`, `Toast`,
+server-safe. Son **44 exports de los 98**. Los otros 54 —`Dialog`, `Menu`, `Tooltip`, `Toast`,
 `Accordion`, `Tabs`, `Switch`, `ThemeToggle`…— no existen en ese grafo.
 
 ```tsx
@@ -555,13 +555,13 @@ import { Accordion } from "reactigoded";             // ❌ el build falla
 ```
 
 **La trampa está en que `tsc` no te avisa.** El typecheck resuelve los tipos por
-`dist/index.d.ts`, donde están los 97; el build resuelve el runtime por la condición
+`dist/index.d.ts`, donde están los 98; el build resuelve el runtime por la condición
 `react-server`, donde hay 44. Verde en tu editor y en `npm run typecheck`, rojo al construir —
 con Webpack y con Turbopack por igual. Lo cubre un job de CI de este repo con control negativo,
 justamente porque una fixture de tipos no puede verlo.
 
 La salida es la de siempre en RSC: marca el componente que necesita interactividad con
-`"use client"`, y ahí tienes los 97.
+`"use client"`, y ahí tienes los 98.
 
 ```tsx
 "use client";

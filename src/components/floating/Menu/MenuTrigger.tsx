@@ -59,8 +59,8 @@ export interface MenuTriggerProps
  * - `aria-haspopup="menu"`
  * - `aria-expanded={open}`
  *
- * `aria-controls={menuId}` se inyecta explícitamente para enlace al
- * MenuContent (no lo cubre useRole por defecto).
+ * `aria-controls` apunta al MenuContent solo mientras está abierto: cerrado,
+ * el menú no está en el DOM.
  *
  * Es client-component (`"use client"`) porque consume `MenuContext` via
  * hook — NO marcado server-safe.
@@ -73,7 +73,8 @@ export function MenuTrigger({
   ref,
   ...rest
 }: MenuTriggerProps) {
-  const { triggerId, menuId, setReference, getReferenceProps } = useMenu();
+  const { open, triggerId, menuId, setReference, getReferenceProps } =
+    useMenu();
 
   // Merge del ref del consumer con setReference de FUI.
   const refMerged = useMergeRefs([setReference, ref ?? null]);
@@ -122,7 +123,7 @@ export function MenuTrigger({
         {...mergedProps}
         ref={refMerged}
         type={type}
-        aria-controls={menuId}
+        aria-controls={open ? menuId : undefined}
         className={className}
       >
         {childWithTriggerId}
@@ -137,7 +138,7 @@ export function MenuTrigger({
       ref={refMerged}
       id={triggerId}
       type={type}
-      aria-controls={menuId}
+      aria-controls={open ? menuId : undefined}
       className={cn("ig-menu-trigger", className)}
     >
       {children}

@@ -28,7 +28,7 @@ NO defectos del `dist`):
 > **Corrección de registro (gate 1.0.0, `PR-4`).** El paréntesis de la fila `node16 (from CJS)`
 > decía que un `require` desde CJS «debe pasar a `import()` dinámico». En runtime es falso, y
 > encima el propio CHANGELOG dice lo contrario en su entrada de D1-P4. Medido sobre el `dist`:
-> `require("reactigoded")` devuelve los **97 exports** tanto en **22.12** (el floor anterior)
+> `require("reactigoded")` devuelve **todos los exports** tanto en **22.12** (el floor anterior)
 > como en 24 — Node soporta `require()` síncrono de ESM desde 22.12, con un warning de feature
 > experimental. Lo que attw dice sigue siendo cierto **para los tipos**: en la resolución
 > `node16 from CJS` los `.d.ts` no se ven como CJS. Son dos cosas distintas y la línea las

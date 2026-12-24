@@ -19,9 +19,19 @@ interface CommonProps {
    * Marca el item como la opción elegida de un grupo de opciones
    * excluyentes (un orden, una vista…). Con `active` definido (`true` o
    * `false`) el item es `role="menuitemradio"` con `aria-checked`: pásalo a
-   * todas las opciones del grupo. Sin `active` es un `menuitem` de acción.
+   * todas las opciones del grupo, y mételas en un `MenuGroup`. Sin `active`
+   * es un `menuitem` de acción.
    */
   active?: boolean | undefined;
+  /**
+   * El item no se puede elegir. Recibe el foco, para que quien usa teclado o
+   * lector de pantalla sepa que está, pero ni el clic ni Enter ni Espacio
+   * hacen nada. Sale como `aria-disabled="true"` y no como el `disabled`
+   * nativo, que no admite foco; un enlace pierde además su `href`.
+   * `aria-disabled` puesto a mano hace lo mismo. De tus manejadores solo se
+   * calla `onClick`: los demás (`onKeyDown`, `onPointerDown`…) se ejecutan.
+   */
+  disabled?: boolean | undefined;
 }
 
 // Callbacks consumer-facing tipados con HTMLElement (no element-specific).
@@ -86,7 +96,8 @@ function extractLabel(children: ReactNode): string {
  * - `role="menuitem"`; con `active` definido, `role="menuitemradio"` +
  *   `aria-checked={active}` (la opción elegida de un grupo excluyente, no
  *   solo un color: el estado llega al lector de pantalla).
- * - `aria-disabled="true"` salta el item en flechas Y bloquea clicks.
+ * - Deshabilitado (`disabled` o `aria-disabled`): recibe el foco y no se
+ *   activa.
  * - Roving tabindex: `tabIndex={-1}` para todos.
  *
  * **H-19**: `<a>` sintetiza click en Space (Enter ya dispara click nativo).
@@ -98,7 +109,7 @@ function extractLabel(children: ReactNode): string {
  * disabled,...}` desde callbacks de MenuItem. Si un consumer hipotético lo
  * necesita: narrowing manual con `instanceof`.
  */
-export function MenuItem({ ref, ...props }: MenuItemProps) {
+export function MenuItem({ ref, disabled, ...props }: MenuItemProps) {
   const { setOpen, closeOnSelect, listRef, labelsRef, getItemProps } =
     useMenu();
   // Discriminator preservado tras destructure: `"href" in props` con
@@ -142,8 +153,8 @@ export function MenuItem({ ref, ...props }: MenuItemProps) {
     setOpen(false);
   };
 
-  const ariaDisabled = props["aria-disabled"];
-  const isAriaDisabled = ariaDisabled === true || ariaDisabled === "true";
+  const ariaDisabled = disabled === true || props["aria-disabled"];
+  const isDisabled = ariaDisabled === true || ariaDisabled === "true";
 
   // `active` definido → opción de un grupo excluyente (menuitemradio);
   // `aria-current` no vale: ARIA lo reserva para «el actual de un conjunto»
@@ -161,8 +172,11 @@ export function MenuItem({ ref, ...props }: MenuItemProps) {
   // Handlers internos con firma genérica Element (alineada con la firma
   // de getItemProps de FUI). Cero casts.
   const handleClick = (e: MouseEvent<HTMLElement>) => {
-    if (isAriaDisabled) {
+    if (isDisabled) {
+      // Como en un botón `disabled` nativo: ni envía su formulario ni le llega
+      // a quien escuche por encima.
       e.preventDefault();
+      e.stopPropagation();
       return;
     }
     props.onClick?.(e);
@@ -176,10 +190,6 @@ export function MenuItem({ ref, ...props }: MenuItemProps) {
   const handleKeyDownAnchor = (e: KeyboardEvent<HTMLElement>) => {
     props.onKeyDown?.(e);
     if (e.defaultPrevented) return;
-    if (isAriaDisabled && (e.key === "Enter" || e.key === " ")) {
-      e.preventDefault();
-      return;
-    }
     // H-19: Space en <a> sintetiza click. e.repeat ignora keydown
     // repetidos. preventDefault siempre evita scroll. instanceof
     // HTMLElement es narrowing real (type guard), no afirmación —
@@ -198,6 +208,7 @@ export function MenuItem({ ref, ...props }: MenuItemProps) {
     const {
       onClick: _omitClick,
       onKeyDown: _omitKey,
+      href,
       children,
       className,
       danger,
@@ -213,8 +224,11 @@ export function MenuItem({ ref, ...props }: MenuItemProps) {
           onKeyDown: handleKeyDownAnchor,
         })}
         ref={refMerged}
+        // Sin `href` no hay enlace que seguir: tampoco con el botón central.
+        href={isDisabled ? undefined : href}
         role={rolDeItem}
         aria-checked={ariaChecked}
+        aria-disabled={ariaDisabled}
         tabIndex={-1}
         className={cn(
           "ig-menu-item",
@@ -251,6 +265,7 @@ export function MenuItem({ ref, ...props }: MenuItemProps) {
       type={type}
       role={rolDeItem}
       aria-checked={ariaChecked}
+      aria-disabled={ariaDisabled}
       tabIndex={-1}
       className={cn(
         "ig-menu-item",

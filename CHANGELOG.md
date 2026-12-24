@@ -11,6 +11,22 @@ versionado [SemVer](https://semver.org/lang/es/).
 
 - **`closeLabel` en `ToastProvider`**: el nombre accesible del botón de cerrar de todos sus toasts,
   para otros idiomas. Sin la prop sigue siendo «Cerrar».
+- **`MenuGroup`**: junta items de un `Menu` con `role="group"` y toma el nombre de la `MenuLabel`
+  que lleve dentro, sin escribir ids; un `aria-label` o `aria-labelledby` tuyo tiene prioridad. Mete
+  en uno cada conjunto de opciones excluyentes (`MenuItem` con `active`), como piden ARIA y el
+  patrón APG. Una `MenuLabel` fuera de un grupo sale como antes.
+
+### Cambiado
+
+- **Los `MenuItem` deshabilitados reciben el foco.** Las flechas, Inicio, Fin y la letra pasan por
+  ellos, como pide el patrón APG, para que quien usa teclado o lector de pantalla sepa que están; el
+  clic, Enter y Espacio no hacen nada. `disabled` vale también con `href`, y `aria-disabled` hace lo
+  mismo. El aspecto apagado ya no depende de `reset.css`, y un `Tooltip` alrededor puede decir por
+  qué.
+  **Contrato DOM:** el item sale con `aria-disabled="true"` en lugar de `disabled`, y un enlace, sin
+  `href`. Afecta a tests con `toBeDisabled()` y a CSS con `:disabled` sobre un item. Tus otros
+  manejadores (`onKeyDown`, `onPointerDown`, `onDoubleClick`…) sí se ejecutan ahora: con el
+  `disabled` nativo no llegaban.
 
 ### Corregido
 
@@ -56,6 +72,16 @@ versionado [SemVer](https://semver.org/lang/es/).
   `role="status"` pierden el rol y el `aria-live`. Los `danger` y `warning` de `Toast` y de `Alert`,
   también sueltos, siguen con `role="alert"` y pierden `aria-live="assertive"`, que VoiceOver de iOS
   podía leer dos veces. Si en tus tests los buscas con `getByRole("status")`, búscalos por su texto.
+- **`Menu`: Shift+Tab dejaba el menú abierto.** Ahora lo cierra y deja el foco en su botón. Un
+  `preventDefault()` en el `onKeyDown` de `MenuItem` o de `MenuContent` lo evita. Tab no cambia.
+- **El `aria-controls` de `MenuTrigger` apuntaba a un menú que no estaba.** Ahora sale solo con el
+  menú abierto, con y sin `asChild`. Afecta a tests que lo busquen con el menú cerrado.
+- **`Menu`: al irse el item que tenía el foco, el teclado dejaba de responder.** El foco caía en la
+  página (por ejemplo, con `closeOnSelect={false}` y un item que se quita al pulsarlo). Ahora lo
+  recoge el menú y las flechas y las letras siguen.
+- **La referencia CSS del `Menu` citaba `.ig-menu-open`, `.ig-menu-right` y `.ig-menu-up`**,
+  retiradas en la beta.24. Para dar estilo según el estado o el sitio, usa `data-state`, `data-side`
+  y `data-align` en `.ig-menu-content`.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

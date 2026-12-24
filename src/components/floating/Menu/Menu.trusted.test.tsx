@@ -1,19 +1,27 @@
 /**
- * Menu con teclado de CONFIANZA en Chromium: los items cambian con el menú
- * abierto.
- *
- * Quien tiene el foco no cambia, pero su puesto en la lista sí, y Floating UI
- * solo recoloca su índice cuando un item RECIBE el foco. La primera flecha (o
- * letra) partía del puesto viejo: se saltaba un item o no se movía.
+ * Menu con teclado y puntero de CONFIANZA en Chromium: el foco, las teclas y los
+ * estilos que happy-dom no tiene.
  */
 import { act, render, screen } from "@testing-library/react";
-import { useEffect, useState } from "react";
-import { describe, expect, it, vi } from "vitest";
-import { userEvent } from "vitest/browser";
-import { Menu, MenuContent, MenuItem, MenuTrigger } from "./index";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cdp, userEvent } from "vitest/browser";
+import { Button } from "@/components/Button";
+import { Dialog, DialogContent } from "@/components/Dialog";
+import { contrasteDelTexto, delSistema } from "@/test/colores";
+import {
+  Menu,
+  MenuContent,
+  MenuGroup,
+  MenuItem,
+  MenuLabel,
+  MenuTrigger,
+  type MenuItemProps,
+  type MenuProps,
+} from "./index";
 
-/** Un item con estado PROPIO: al aparecer o irse no repinta a los demás. */
-function Suelto({ nombre, visible }: { nombre: string; visible: boolean }) {
+/** Con estado PROPIO: lo de dentro aparece o se va sin repintar lo demás. */
+function Suelto({ visible, children }: { visible: boolean; children: ReactNode }) {
   const [esta, setEsta] = useState(visible);
   useEffect(() => {
     const cambia = () => {
@@ -24,7 +32,7 @@ function Suelto({ nombre, visible }: { nombre: string; visible: boolean }) {
       window.removeEventListener("cambia", cambia);
     };
   }, [visible]);
-  return esta ? <MenuItem>{nombre}</MenuItem> : null;
+  return esta ? children : null;
 }
 
 /** `+Nombre` es un `Suelto` que aparece y `-Nombre` uno que se va. */
@@ -35,7 +43,9 @@ function MenuCon({ items }: { items: string }) {
       <MenuContent>
         {items.split(" ").map((n) =>
           /^[+-]/.test(n) ? (
-            <Suelto key={n} nombre={n.slice(1)} visible={n.startsWith("-")} />
+            <Suelto key={n} visible={n.startsWith("-")}>
+              <MenuItem>{n.slice(1)}</MenuItem>
+            </Suelto>
           ) : (
             <MenuItem key={n}>{n}</MenuItem>
           ),
@@ -61,6 +71,15 @@ async function tieneElFoco(nombre: string): Promise<void> {
   });
 }
 
+/** Desde el botón, pulsa cada tecla y comprueba a qué item lleva. */
+async function recorre(pasos: [tecla: string, destino: string][]): Promise<void> {
+  boton().focus();
+  for (const [tecla, destino] of pasos) {
+    await userEvent.keyboard(tecla);
+    await tieneElFoco(destino);
+  }
+}
+
 /** Abre con el teclado y baja con las flechas hasta `foco`. */
 async function abreYBajaHasta(foco: string): Promise<void> {
   boton().focus();
@@ -72,6 +91,9 @@ async function abreYBajaHasta(foco: string): Promise<void> {
   }
 }
 
+// Quien tiene el foco no cambia, pero su puesto en la lista sí, y Floating UI
+// solo recoloca su índice cuando un item RECIBE el foco. La primera flecha (o
+// letra) partía del puesto viejo: se saltaba un item o no se movía.
 describe("Menu: los items cambian con el menú abierto", () => {
   it.each([
     ["aparece uno encima", "+Xilo Ana Bea Cris", "Ana", "{ArrowDown}", "Bea"],
@@ -105,6 +127,29 @@ describe("Menu: los items cambian con el menú abierto", () => {
     await tieneElFoco(destino);
   });
 
+  // Bea ocupa el puesto de Ana: con el índice aún ahí, la tecla no la movía.
+  it.each([
+    ["un item", "{ArrowDown}", <MenuItem key="a">Ana</MenuItem>],
+    ["un grupo", "b", <MenuGroup key="a"><MenuItem>Ana</MenuItem></MenuGroup>],
+  ])("si se va %s con el foco, lo recoge el menú, y %s lleva a Bea", async (_, tecla, seVa) => {
+    render(
+      <Menu>
+        <MenuTrigger>Abrir</MenuTrigger>
+        <MenuContent>
+          <Suelto visible>{seVa}</Suelto>
+          <MenuItem>Bea</MenuItem>
+        </MenuContent>
+      </Menu>,
+    );
+    await recorre([["{ArrowDown}", "Ana"]]);
+    cambianLosSueltos();
+    await vi.waitFor(() => {
+      expect(screen.getByRole("menu")).toHaveFocus();
+    });
+    await userEvent.keyboard(tecla);
+    await tieneElFoco("Bea");
+  });
+
   it("abierto con el ratón, con el foco en el botón, la letra lleva a su item", async () => {
     render(<MenuCon items="+Xilo Ana Bea Cris" />);
     await userEvent.click(boton());
@@ -115,5 +160,393 @@ describe("Menu: los items cambian con el menú abierto", () => {
     expect(boton()).toHaveFocus();
     await userEvent.keyboard("b");
     await tieneElFoco("Bea");
+  });
+});
+
+describe("Menu: items en grupos", () => {
+  const Personas = ({ children }: { children: ReactNode }) => (
+    <Menu>
+      <MenuTrigger>Abrir</MenuTrigger>
+      <MenuContent>
+        <MenuGroup>
+          <MenuLabel>Equipo</MenuLabel>
+          <MenuItem>Ana</MenuItem>
+          <MenuItem>Bea</MenuItem>
+        </MenuGroup>
+        {children}
+        <MenuItem>Dani</MenuItem>
+      </MenuContent>
+    </Menu>
+  );
+  const invitados = (
+    <MenuGroup>
+      <MenuLabel>Invitados</MenuLabel>
+      <MenuItem>Cris</MenuItem>
+    </MenuGroup>
+  );
+
+  it("las flechas, Inicio, Fin y la letra pasan de un grupo a otro", async () => {
+    render(<Personas>{invitados}</Personas>);
+    await recorre([
+      ["{ArrowDown}", "Ana"],
+      ["{ArrowDown}", "Bea"],
+      ["{ArrowDown}", "Cris"],
+      ["{ArrowDown}", "Dani"],
+      ["{ArrowDown}", "Ana"],
+      ["{End}", "Dani"],
+      ["{ArrowUp}", "Cris"],
+      ["{Home}", "Ana"],
+      ["c", "Cris"],
+    ]);
+  });
+
+  it.each([
+    ["aparece", false, "Cris"],
+    ["se va", true, "Dani"],
+  ])("si un grupo %s con el menú abierto, la flecha sigue el orden de la página", async (_, visible, destino) => {
+    render(<Personas><Suelto visible={visible}>{invitados}</Suelto></Personas>);
+    await recorre([["{ArrowDown}", "Ana"], ["b", "Bea"]]);
+    cambianLosSueltos();
+    await userEvent.keyboard("{ArrowDown}");
+    await tieneElFoco(destino);
+  });
+});
+
+// APG: Tab y Shift+Tab sacan el foco del menú y lo cierran.
+describe("Menu: salir con Tab", () => {
+  function Entre(props: Omit<MenuProps, "children">) {
+    return (
+      <>
+        <button>Antes</button>
+        <Menu {...props}>
+          <MenuTrigger>Abrir</MenuTrigger>
+          <MenuContent>
+            <MenuItem>Ana</MenuItem>
+            <MenuItem>Bea</MenuItem>
+          </MenuContent>
+        </Menu>
+        <button>Después</button>
+      </>
+    );
+  }
+
+  const atras = () => userEvent.tab({ shift: true });
+  const seCierra = () =>
+    vi.waitFor(() => {
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    });
+
+  it("Shift+Tab desde un item cierra el menú y deja el foco en el botón", async () => {
+    render(<Entre />);
+    await abreYBajaHasta("Bea");
+    await atras();
+    await seCierra();
+    expect(boton()).toHaveFocus();
+    await atras();
+    expect(screen.getByRole("button", { name: "Antes" })).toHaveFocus();
+  });
+
+  it("también desde el propio menú, que tiene el foco cuando el puntero sale de los items", async () => {
+    render(<Entre />);
+    await userEvent.click(boton());
+    await screen.findByRole("menu");
+    await userEvent.hover(item("Ana"));
+    await userEvent.hover(document.body);
+    await vi.waitFor(() => {
+      expect(screen.getByRole("menu")).toHaveFocus();
+    });
+    await atras();
+    await seCierra();
+    expect(boton()).toHaveFocus();
+  });
+
+  it("dentro de un Dialog y con `asChild`, cierra el menú y no el diálogo", async () => {
+    function EnDialogo() {
+      const ref = useRef<HTMLDialogElement>(null);
+      return (
+        <Dialog defaultOpen>
+          <DialogContent ref={ref} aria-label="Ficha">
+            <Menu>
+              <MenuTrigger asChild>
+                <Button>Abrir</Button>
+              </MenuTrigger>
+              <MenuContent container={ref}>
+                <MenuItem>Ana</MenuItem>
+              </MenuContent>
+            </Menu>
+          </DialogContent>
+        </Dialog>
+      );
+    }
+    render(<EnDialogo />);
+    await abreYBajaHasta("Ana");
+    await atras();
+    await seCierra();
+    expect(boton()).toHaveFocus();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("con un padre que no lo cierra, el foco sale igual al botón", async () => {
+    const onOpenChange = vi.fn();
+    render(<Entre open onOpenChange={onOpenChange} />);
+    await screen.findByRole("menu");
+    await userEvent.click(item("Bea"));
+    onOpenChange.mockClear();
+    await atras();
+    expect(boton()).toHaveFocus();
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+  });
+
+  const evita = { onKeyDown: (e: { preventDefault(): void }) => { e.preventDefault(); } };
+  it.each([
+    ["MenuItem", <MenuContent key="c"><MenuItem {...evita}>Ana</MenuItem></MenuContent>],
+    ["MenuContent", <MenuContent key="c" {...evita}><MenuItem>Ana</MenuItem></MenuContent>],
+  ])("un `preventDefault()` en el onKeyDown de %s manda", async (_, contenido) => {
+    render(<Menu><MenuTrigger>Abrir</MenuTrigger>{contenido}</Menu>);
+    boton().focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await tieneElFoco("Ana");
+    await atras();
+    expect(item("Ana")).toHaveFocus();
+  });
+
+  it("en un diálogo que vive dentro del menú, Shift+Tab es del diálogo", async () => {
+    render(
+      <Menu defaultOpen>
+        <MenuTrigger>Abrir</MenuTrigger>
+        <MenuContent>
+          <MenuItem>Ana</MenuItem>
+          <Dialog defaultOpen>
+            <DialogContent aria-label="Confirmar">
+              <button>No</button>
+              <button>Sí</button>
+            </DialogContent>
+          </Dialog>
+        </MenuContent>
+      </Menu>,
+    );
+    (await screen.findByRole("button", { name: "Sí" })).focus();
+    await atras();
+    expect(screen.getByRole("button", { name: "No" })).toHaveFocus();
+  });
+
+  it("Tab lleva al siguiente control y lo cierra", async () => {
+    render(<Entre />);
+    await abreYBajaHasta("Ana");
+    await userEvent.tab();
+    await seCierra();
+    expect(screen.getByRole("button", { name: "Después" })).toHaveFocus();
+  });
+});
+
+describe("Menu: items deshabilitados", () => {
+  const formas: [string, MenuItemProps][] = [
+    ["disabled", { disabled: true, type: "submit", form: "f" }],
+    ["aria-disabled", { "aria-disabled": true, type: "submit", form: "f" }],
+    ["disabled en un enlace", { href: "#seguido", disabled: true }],
+    ["aria-disabled en un enlace", { href: "#seguido", "aria-disabled": "true" }],
+  ];
+
+  const reset = [...document.styleSheets].find((hoja) =>
+    (hoja.ownerNode as HTMLElement).dataset["viteDevId"]?.endsWith("igoded-reset.css"),
+  )!;
+
+  /** Emula el alto contraste de Windows; con `""` vuelve lo real. */
+  const emular = (forcedColors: string, colorScheme: string) =>
+    cdp().send("Emulation.setEmulatedMedia", {
+      features: [
+        { name: "forced-colors", value: forcedColors },
+        { name: "prefers-color-scheme", value: colorScheme },
+      ],
+    });
+
+  afterEach(async () => {
+    reset.disabled = false;
+    await emular("", "");
+  });
+
+  it("las flechas, Inicio, Fin y la letra pasan por ellos", async () => {
+    render(
+      <Menu>
+        <MenuTrigger>Abrir</MenuTrigger>
+        <MenuContent>
+          <MenuItem disabled>Ana</MenuItem>
+          <MenuItem>Bea</MenuItem>
+          <MenuItem href="#cris" aria-disabled="true">Cris</MenuItem>
+        </MenuContent>
+      </Menu>,
+    );
+    await recorre([
+      ["{ArrowDown}", "Ana"],
+      ["{ArrowDown}", "Bea"],
+      ["{ArrowDown}", "Cris"],
+      ["{ArrowDown}", "Ana"],
+      ["{End}", "Cris"],
+      ["{Home}", "Ana"],
+      ["{ArrowUp}", "Cris"],
+      ["a", "Ana"],
+    ]);
+  });
+
+  it.each(formas)("con %s, ni Enter, ni Espacio, ni el clic hacen nada", async (_, props) => {
+    const nada = vi.fn();
+    render(
+      <>
+        <form id="f" onSubmit={nada} />
+        <Menu>
+          <MenuTrigger>Abrir</MenuTrigger>
+          <MenuContent onClick={nada}>
+            <MenuItem {...props} onClick={nada}>Borrar</MenuItem>
+          </MenuContent>
+        </Menu>
+      </>,
+    );
+    boton().focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await tieneElFoco("Borrar");
+    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard(" ");
+    // `force`: Playwright esperaría a que se habilitara.
+    await userEvent.click(item("Borrar"), { force: true });
+    expect(nada).not.toHaveBeenCalled();
+    expect(location.hash).toBe("");
+    expect(item("Borrar")).toHaveFocus();
+  });
+
+  it("uno que se deshabilita al elegirlo conserva el foco, y las flechas siguen desde él", async () => {
+    function Pasos() {
+      const [hecho, setHecho] = useState(false);
+      return (
+        <Menu closeOnSelect={false}>
+          <MenuTrigger>Abrir</MenuTrigger>
+          <MenuContent>
+            <MenuItem>Ana</MenuItem>
+            <MenuItem disabled={hecho} onClick={() => { setHecho(true); }}>Bea</MenuItem>
+            <MenuItem>Cris</MenuItem>
+          </MenuContent>
+        </Menu>
+      );
+    }
+    render(<Pasos />);
+    await abreYBajaHasta("Bea");
+    await userEvent.keyboard("{Enter}");
+    await vi.waitFor(() => {
+      expect(item("Bea")).toHaveAttribute("aria-disabled", "true");
+    });
+    expect(item("Bea")).toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}");
+    await tieneElFoco("Cris");
+  });
+
+  it("reabierto con menos items, la flecha arriba lleva al último", async () => {
+    const { rerender } = render(<MenuCon items="Ana Bea Cris" />);
+    await abreYBajaHasta("Ana");
+    await userEvent.keyboard("{Escape}");
+    rerender(<MenuCon items="Ana Bea" />);
+    await vi.waitFor(() => {
+      expect(boton()).toHaveFocus();
+    });
+    await userEvent.keyboard("{ArrowUp}");
+    await tieneElFoco("Bea");
+  });
+
+  it.each([
+    ["con", false],
+    ["sin", true],
+  ])("%s reset.css se ven apagados, y el puntero encima no los cambia", async (_, sinReset) => {
+    reset.disabled = sinReset;
+    render(
+      <Menu>
+        <MenuTrigger>Abrir</MenuTrigger>
+        <MenuContent>
+          {formas.flatMap(([forma, props]) => [
+            <MenuItem key={forma} {...props}>{forma}</MenuItem>,
+            <MenuItem key={`${forma} danger`} {...props} danger>{forma}</MenuItem>,
+            <MenuItem key={`${forma} active`} {...props} active>{forma}</MenuItem>,
+          ])}
+        </MenuContent>
+      </Menu>,
+    );
+    const aspecto = (el: Element) => {
+      const { opacity, cursor, color, backgroundColor, filter, textShadow } = getComputedStyle(el);
+      return { opacity, cursor, color, backgroundColor, filter, textShadow };
+    };
+    // Con el ratón: abierto con el teclado, el foco que da el puntero lleva anillo.
+    await userEvent.click(boton());
+    await screen.findByRole("menu");
+    const items = document.querySelectorAll(".ig-menu-item");
+    expect(items).toHaveLength(12);
+    for (const el of items) {
+      const enReposo = aspecto(el);
+      expect.soft(enReposo, el.outerHTML).toMatchObject({ opacity: "0.5", cursor: "not-allowed" });
+      await userEvent.hover(el);
+      expect.soft(aspecto(el), el.outerHTML).toEqual(enReposo);
+    }
+    // Tampoco se encoge mientras se pulsa, como hace el reset con los botones.
+    const [transform] = await Promise.all([
+      vi.waitFor(() => {
+        expect(items[0]!.matches(":active")).toBe(true);
+        return getComputedStyle(items[0]!).transform;
+      }),
+      userEvent.click(items[0]!, { force: true, delay: 200 }),
+    ]);
+    expect(transform).toBe("none");
+  });
+
+  it("con el foco del teclado, el anillo se ve entero y el contenido sigue apagado", async () => {
+    render(
+      <Menu>
+        <MenuTrigger>Abrir</MenuTrigger>
+        <MenuContent>
+          <MenuItem disabled>
+            Borrar <kbd>Supr</kbd>
+          </MenuItem>
+        </MenuContent>
+      </Menu>,
+    );
+    boton().focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await tieneElFoco("Borrar Supr");
+    const { opacity, boxShadow, webkitTextFillColor } = getComputedStyle(item("Borrar Supr"));
+    expect(opacity).toBe("1");
+    expect(boxShadow).toMatch(/^rgb\(.*rgb\(/);
+    expect(webkitTextFillColor).toMatch(/ \/ 0\.5\)$/);
+    // Y una sola vez: el <kbd> no hereda además el texto a medias del item.
+    const kbd = getComputedStyle(screen.getByText("Supr"));
+    expect(kbd.opacity).toBe("0.5");
+    expect(kbd.webkitTextFillColor).toBe(kbd.color);
+  });
+
+  it.each(["dark", "light"])("con colores forzados (paleta %s) van en GrayText y se leen, también con el foco", async (paleta) => {
+    await emular("active", paleta);
+    render(
+      <Menu>
+        <MenuTrigger>Abrir</MenuTrigger>
+        <MenuContent>
+          <MenuItem disabled>
+            Borrar <kbd>Supr</kbd>
+          </MenuItem>
+          <MenuItem disabled danger href="#x">Vaciar</MenuItem>
+          <MenuItem disabled active>
+            Por fecha <kbd>F</kbd>
+          </MenuItem>
+        </MenuContent>
+      </Menu>,
+    );
+    boton().focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await tieneElFoco("Borrar Supr");
+    const items = [...document.querySelectorAll(".ig-menu-item")];
+    // En el elegido, al revés: el gris es el relleno.
+    expect(
+      items.map((el) => getComputedStyle(el)[el.matches(".ig-menu-item-active") ? "backgroundColor" : "color"]),
+    ).toEqual(items.map(() => delSistema("GrayText")));
+    for (const el of document.querySelectorAll(".ig-menu-item, .ig-menu-item *")) {
+      const { opacity, color, webkitTextFillColor } = getComputedStyle(el);
+      expect.soft(opacity, el.outerHTML).toBe("1");
+      expect.soft(webkitTextFillColor, el.outerHTML).toBe(color);
+      expect.soft(contrasteDelTexto(el), el.outerHTML).toBeGreaterThan(4.5);
+    }
   });
 });
