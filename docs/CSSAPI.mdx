@@ -1279,8 +1279,8 @@ En `Checkbox`, `Radio` y `Switch`, `className` va en la etiqueta y no en el camp
 | `before:`, `after:` | A una caja suya, delante o detrás de lo que tiene dentro. El texto va en `data-before` o `data-after`, y un lector de pantalla no lo dice |
 | `placeholder:`, `file:`, `marker:`, `selection:`, `first-letter:`, `first-line:`, `backdrop:`, `details-content:` | A esa parte suya |
 
-Y lo que no tiene nombre se escribe entre corchetes, con `_` donde vaya un espacio. En un selector, `&` es el elemento:
-`[&>svg]:`, `[.menu_&]:`, `[@media(display-mode:standalone)]:`.
+Y lo que no tiene nombre se escribe entre corchetes, con `_` donde vaya un espacio: `[@media(display-mode:standalone)]:`,
+`[.menu_&]:`. En un selector, `&` es el elemento y, si pones varios, va en todos: `[&>svg,&>img]:`.
 
 ### Quién gana
 

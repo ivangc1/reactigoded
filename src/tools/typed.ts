@@ -141,11 +141,14 @@ function takes(name: string, inside: string): boolean {
   const allowed = INSIDES[name];
   // `:part(caja)` lleva dos `:`, y `::not(.a)`, uno.
   if (!allowed) return inside.trim() !== "" && !((name.startsWith("::") ? name.slice(1) : `:${name}`) in INSIDES);
-  // CSS no admite un `:has()` dentro de otro.
-  if (name === ":has" && inside.includes(HAS)) return false;
+  // CSS no admite un `:has()` dentro de otro. Y en un pseudoelemento, `&` no sería la clase.
+  if (name === ":has" ? inside.includes(HAS) : name.startsWith("::") && inside.includes("&")) return false;
   const [, step = inside, of] = (name.endsWith("-child") && OF.exec(inside)) || [];
   return allowed.test(step) && (of === undefined || SELECTORS.test(of));
 }
+
+/** Si en todos hace falta la clase, `&`. En `& > b, p`, no: el segundo es cualquier `<p>` de la página. */
+const needClass = (selectors: string): boolean => selectors.split(",").every((one) => one.includes("&"));
 
 /** Quita, de dentro afuera, lo que va entre corchetes o paréntesis y está bien. Lo que está mal se queda, y así no vale. */
 function reduce(css: string): string {
@@ -157,7 +160,9 @@ function reduce(css: string): string {
       if (colons === "::") return `::${name}${CALLED}`;
       // Detrás de un pseudoelemento importa cuáles son.
       if (/^(?:is|not|where)$/.test(name) && ONLY_STATES.test(inside)) return inside.replace(/[\s,]/g, "");
-      return name === "has" || inside.includes(HAS) ? HAS : DONE;
+      // `:is(&, p)` y `:not(&)` los cumple quien no lleva la clase.
+      const own = name !== "not" && needClass(inside) ? "&" : "";
+      return own + (name === "has" || inside.includes(HAS) ? HAS : DONE);
     });
   }
   return rest;
@@ -181,13 +186,15 @@ const inCss = (text: string): string =>
       return each.length > 1 ? `:is(${each.join(", ")})` : each.join("");
     });
 
-/** El de `[&>svg]:`, con `&` donde va la clase, y el pseudoelemento aparte: va el último. */
+/** El de `[&>svg]:`, con `&` donde va la clase, y el pseudoelemento aparte: va el último, y es de un solo selector. */
 export function readOwnSelector(text: string): { selector: string; part: string } | null {
   const css = inCss(text);
   const [, before = css, part = ""] = /^(.*?)(::.*)$/.exec(css) ?? [];
   // `& ::before` es el de cualquiera de dentro: `& *::before`.
   const selector = part ? before.replace(/(?<=[\s>+~])$/, "*") : before;
-  return SELECTORS.test(reduce(selector)) && (!part || PSEUDO_ELEMENT.test(reduce(part))) ? { selector, part } : null;
+  const own = reduce(selector);
+  if (!SELECTORS.test(own) || !needClass(own)) return null;
+  return !part || (!own.includes(",") && PSEUDO_ELEMENT.test(reduce(part))) ? { selector, part } : null;
 }
 
 /** El de `not-[.activo]:` o `group-[.activo]:`, que no habla de la clase. Ahí no vale un pseudoelemento. */

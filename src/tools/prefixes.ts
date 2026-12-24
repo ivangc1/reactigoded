@@ -7,7 +7,6 @@
  * pesa como una clase, tenga los estados que tenga, y va delante de todo: pierde con lo que dicen ellos.
  */
 import { LETTER, RESERVED } from "./letter.ts";
-import { splitOutside } from "./splitOutside.ts";
 import { readAttribute, readCondition, readOwnSelector, readSelector, readWhich } from "./typed.ts";
 
 /** Lo que un prefijo le hace a la regla de la clase. */
@@ -204,11 +203,8 @@ const negated: FindState = (name) => {
 const typedSelector: Family = {
   names: [],
   find(name) {
-    const { selector = "", part } = readOwnSelector(/^\[([^@].*)\]$/.exec(name)?.[1] ?? "") ?? {};
-    const selectors = splitOutside(selector, ",");
-    // En `[&>b,p]:`, el segundo sería cualquier `<p>` de la página. Y un pseudoelemento es de un solo selector.
-    if (!selectors.every((one) => one.includes("&")) || (part && selectors.length > 1)) return null;
-    return [0, { ...(selector !== "&" && { move: selector }), ...(part && { part }) }];
+    const own = readOwnSelector(/^\[([^@].*)\]$/.exec(name)?.[1] ?? "");
+    return own && [0, { ...(own.selector !== "&" && { move: own.selector }), ...(own.part && { part: own.part }) }];
   },
 };
 

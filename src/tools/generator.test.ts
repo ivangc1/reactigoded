@@ -156,6 +156,13 @@ describe("de una clase, su CSS", () => {
     expect(css("[&[title='[a=b]']]:ig-uno")).toContain(String.raw`ig-uno[title='[a\3d b]']) {`);
   });
 
+  it("el elemento puede ir dentro de otro selector, si ahí hace falta", () => {
+    for (const own of [":is(&,& p)", ".menu:has(&)", ":nth-child(2 of &)", ":is(nav,.menu) &", ":not(&) &"]) {
+      const name = `[${own.replaceAll(" ", "_")}]:ig-uno`;
+      expect(does(name)).toBe(`:is(${own.replaceAll("&", ".X")}) { color: red; }\n`);
+    }
+  });
+
   it("un pseudoelemento escrito a mano va detrás de todo, también con un solo `:`", () => {
     for (const name of ["[&:hover::before]:ig-uno", "[&:hover:before]:ig-uno"]) expect(css(name)).toMatch(/^:is\(\S+:hover\)::before \{/);
     expect(css("[&_::before]:ig-uno")).toMatch(/^:is\(\S+ \*\)::before \{/);
@@ -233,10 +240,16 @@ it.each([
   // Uno de los dos selectores hablaría de cualquier imagen de la página.
   ["[&>svg,img]:"],
   ["[p]:"],
+  ["[:is(&,img)]:"],
+  ["[:-webkit-any(&,img)]:"],
+  ["[&_b,:nth-child(2_of_&,img)]:"],
+  // Y este, de cualquiera que no lleve la clase.
+  ["[:not(&)]:"],
   // El navegador los entiende, pero serían otra clase, `.ig-unop`, y un `:has()` que no se cumple nunca.
   ["[&p]:"],
   ["[&:has(:is(:has(p)))]:"],
-  // Un pseudoelemento no tiene nada dentro, y con dos selectores no se sabe de cuál es.
+  // Un pseudoelemento no tiene nada dentro, y con dos selectores no se sabe de cuál es. Tampoco lleva la clase.
+  ["[&::slotted(&)]:"],
   ["[.barra::before_&]:"],
   ["[&::before_p]:"],
   ["[&::before:hover]:"],

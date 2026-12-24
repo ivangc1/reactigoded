@@ -508,6 +508,23 @@ describe("otros elementos", () => {
     expect(nombres.filter((nombre) => !unknown.has(nombre))).toEqual(nombres.filter((nombre, i) => valen[i] && !noSalen.has(nombre)));
   });
 
+  it("los que no nombran la clase donde hace falta alcanzarían a cualquiera, y no salen", () => {
+    const { container } = render(<div><div><b /></div></div>);
+    const trozos = ["&", "&,div", "div,&", "&_div", "div_&,div", "div:has(&)", ":not(&)", ":is(&,div)", ":where(&,&_div)", ":is(:is(div,&),&)"];
+    const funciones = [":is(…)", ":where(…)", ":not(…)", ":has(…)", ":has(>…)", ":nth-child(n_of_…)", ":nth-last-child(1_of_…)"];
+    const sitios = ["…", "div…", "…_b", "…>&", "&,…", "&…", "…::before"];
+    const todos = funciones.flatMap((una) => trozos.flatMap((uno) => sitios.map((sitio) => sitio.replace("…", una.replace("…", uno)))));
+    const selectores = todos.filter((uno) => !/:has.*:has/.test(uno));
+    /** Si alcanza a alguien donde nadie lleva la clase. */
+    const alcanza = (selector: string) => container.querySelector(selector.replace("::before", "").replaceAll("_", " ").replaceAll("&", ".nadie")) !== null;
+    const { unknown } = generate(new Set(selectores.map((uno) => `[${uno}]:ig-flex`)), { standalone: false });
+    const [salen, noSalen] = [false, true].map((falta) => selectores.filter((uno) => unknown.has(`[${uno}]:ig-flex`) === falta)) as [string[], string[]];
+    expect(salen.length).toBeGreaterThan(100);
+    expect(salen.filter(alcanza)).toEqual([]);
+    // `:not(:not(&))` es `&`, pero no hay por qué escribirlo.
+    expect(noSalen.filter((uno) => !alcanza(uno) && !uno.includes(":not("))).toEqual([]);
+  });
+
   it("detrás de un pseudoelemento, solo admite lo que puede ir", () => {
     const trozos = `::before ::before::marker ::before:hover ::before::after ::after:not(.a) ::marker ::marker:hover ::placeholder:focus ::selection:hover
       ::first-letter::before ::first-letter:state(a) ::highlight(a) ::highlight ::highlight(a_b) ::part(a) ::part(a_b) ::part(a,b) ::part ::part(a):hover ::part(a):not(.a) ::part(a):not(:hover) ::part(a):is(:hover,:focus) ::part(a):checked ::part(a):first-child ::part(a)::before
