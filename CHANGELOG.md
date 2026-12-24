@@ -1087,6 +1087,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   `AlertDialogClose`. Se llamaba «Cerrar» para un lector de pantalla y salía cortado, en los 32 px
   de la ×. Para los botones del pie sigue siendo mejor `asChild` con un `Button`.
 - **La × de `DialogClose` no se encoge** al lado de un título que no cabe en una línea.
+- **Un diálogo con el título en un Fragment se llamaba también como sus botones.** Con `{nuevo ?
+  "Crear" : <>Editar a <b>Ana</b></>}` y una ×, «Editar a Ana Cerrar».
 - **Un `Menu` abierto desde una `Navbar` fija se ve entero, por encima de ella.** Va en la capa
   `--ig-z-popover`; antes, en `--ig-z-dropdown`.
 - **Un `Menu` con más opciones de las que caben en la ventana se desplaza por dentro**, en vez de

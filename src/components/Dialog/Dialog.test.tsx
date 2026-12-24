@@ -1,5 +1,5 @@
 import { describe, it, expect, onTestFinished, vi } from "vitest";
-import { createRef, useLayoutEffect, type ReactNode } from "react";
+import { Fragment, createRef, useLayoutEffect, type ReactNode } from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Dialog } from "./Dialog";
@@ -963,6 +963,21 @@ describe("nombre accesible del Dialog: el título de DialogHeader, sin sus contr
       </Dialog>,
     );
     expect(screen.getByRole("dialog", { name: "Tamaño: lg (beta)" })).toBeInTheDocument();
+  });
+
+  it.each([
+    ["el título", [<Fragment key="1">Editar a <b>Ana</b></Fragment>, <DialogClose key="2" />]],
+    ["el título y el botón", <Fragment key="1">Editar a <b>Ana</b> <DialogClose /></Fragment>],
+    ["un `<h2>` y el botón", <Fragment key="1"><h2>Editar a Ana</h2> con prisa <DialogClose /></Fragment>],
+  ])("con %s en un Fragment: lo mismo", (_, cabecera) => {
+    render(
+      <Dialog defaultOpen>
+        <DialogContent>
+          <DialogHeader>{cabecera}</DialogHeader>
+        </DialogContent>
+      </Dialog>,
+    );
+    expect(screen.getByRole("dialog")).toHaveAccessibleName("Editar a Ana");
   });
 
   it("cabecera sin controles: la cabecera entera nombra el diálogo, sin cambiar su DOM", () => {

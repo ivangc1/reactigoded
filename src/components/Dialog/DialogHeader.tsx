@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  Children,
   cloneElement,
   isValidElement,
   useId,
@@ -11,6 +10,7 @@ import {
   type Ref,
 } from "react";
 import { cn } from "@/utils/cn";
+import { openFragments } from "@/utils/flattenChildren";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { useDialogContextOptional } from "./DialogContext";
 
@@ -59,7 +59,8 @@ interface Titulo {
 }
 
 /**
- * Separa el título de los controles entre los hijos DIRECTOS de la cabecera.
+ * Separa el título de los controles entre los hijos DIRECTOS de la cabecera, también
+ * los que vienen en un Fragment.
  *
  * - Sin controles, o si no se encuentra el título: la cabecera entera es el
  *   título y nada cambia.
@@ -70,7 +71,7 @@ interface Titulo {
  *   elementos HTML no interactivos.
  */
 function separarTitulo(children: ReactNode, baseId: string): Titulo {
-  const hijos = Children.toArray(children);
+  const hijos = openFragments(children);
   if (!hijos.some(esControl)) return { contenido: children, ids: baseId };
 
   const hayEncabezado = hijos.some((h) => esIntrinseco(h) && ENCABEZADOS.has(h.type));
