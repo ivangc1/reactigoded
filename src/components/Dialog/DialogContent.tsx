@@ -5,6 +5,7 @@ import {
   useEffect,
   useReducer,
   useRef,
+  useState,
   type DialogHTMLAttributes,
   type Ref,
 } from "react";
@@ -128,6 +129,15 @@ export function DialogContent({
     useDialogContextRequired();
   const innerRef = useRef<HTMLDialogElement>(null);
 
+  // Al abrirse es cuando el lector de pantalla lee el nombre y la descripción.
+  // Si se monta ya abierto, el título y el mensaje se apuntan en un layout effect
+  // y el `<dialog>` no los lleva hasta el render siguiente: se espera a él.
+  const [named, setNamed] = useState(false);
+  useIsoLayoutEffect(() => {
+    setNamed(true);
+  }, []);
+  const show = open && named;
+
   // H-02 (RC1 gate review): drag-out parity tracking. Sin este ref,
   // un mousedown dentro del contenido + mouseup sobre el backdrop
   // disparaba un `click` event con `target === currentTarget` (el
@@ -142,9 +152,9 @@ export function DialogContent({
   useEffect(() => {
     const dialog = innerRef.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    else if (!open && dialog.open) dialog.close();
-  }, [open]);
+    if (show && !dialog.open) dialog.showModal();
+    else if (!show && dialog.open) dialog.close();
+  }, [show]);
 
   // Si se insiste con Escape, Chromium cierra sin dejar cancelarlo. Si `open`
   // sigue en `true` después de pedir el cierre, el padre no lo ha aceptado: se
@@ -165,12 +175,12 @@ export function DialogContent({
   useEffect(() => {
     const dialog = innerRef.current;
     if (!dialog) return;
-    if (!open) openDialogs.delete(dialog);
+    if (!show) openDialogs.delete(dialog);
     // Si ya estaba, conserva su sitio.
     else if (openDialogs.has(dialog)) openDialogs.set(dialog, closedby);
     else addToTop(dialog, closedby);
     syncClosedBy();
-  }, [open, closedby]);
+  }, [show, closedby]);
   useEffect(() => {
     const dialog = innerRef.current;
     if (!dialog) return;

@@ -38,9 +38,8 @@
  *       párrafos;
  *    d. en una estable, en TODO el README, las dos expresiones que solo pueden
  *       referirse al propio paquete: `versión candidata` y `pre-lanzamiento`.
- *    `pre-1.0` no se busca en todo el fichero a propósito: el README lo usa, con
- *    razón, para `@floating-ui/react` («Riesgo pre-1.0»), y buscarlo ahí sería
- *    un falso positivo permanente en la estable.
+ *    `pre-1.0` no se busca en todo el fichero a propósito: el README puede
+ *    decirlo, con razón, de otro paquete.
  *
  * ─── Por qué la línea visible y no un marcador oculto de estado ─────────
  * Un `<!-- readme-status: estable -->` sería un SEGUNDO dato que mantener a

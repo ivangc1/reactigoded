@@ -134,6 +134,11 @@ subsystem the gate renounces. Never hides anything executable.
   > sobre el artefacto: `import.meta.env` aparece **0 veces** en `dist/index.js`, frente a 21 guards
   > `import.meta.env.DEV` en el source. O sea que dentro del DS sirve para podar código en build, y para
   > leer el entorno del consumer no sirve en absoluto. Se quita del workaround.
+  >
+  > **Desde rc.5** hay una excepción: `vite.lib.config.ts` publica `import.meta.env.DEV` como
+  > `process.env.NODE_ENV !== "production"`, para que los avisos de desarrollo lleguen a quien instala la
+  > librería. En `src` la regla no cambia (`process.env` sigue denegado) y en `dist/` es seguro por lo mismo
+  > que en React: el bundler de la app sustituye esa expresión antes de que corra en ningún runtime.
 - **Systematic Edge-global derivation (#190).** `SAFE_GLOBALS` is derived from Node ∪ ES builtins minus the
   Vercel-Edge-missing set, with `SharedArrayBuffer` additionally removed (Cloudflare disables it — Spectre).
   A fully systematic `{workerd ∩ Deno ∩ Vercel-Edge}` intersection (and the `Atomics` / high-resolution-timer

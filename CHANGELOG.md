@@ -63,6 +63,24 @@ versionado [SemVer](https://semver.org/lang/es/).
   controles, y el de las tarjetas de cristal (`--ig-glass-border`) también sube. Si las prefieres
   suaves, vuelve a poner los valores de antes: `#1f2f2f` y `#2a3f3f` en el tema oscuro, `#e8e0f0` y
   `#d0c8e0` en el claro.
+- **Todo se importa de `reactigoded`, también desde un Server Component.** El paquete trae un
+  fichero por componente, cada uno con su `"use client"` si lo necesita. Antes, en Next.js, un
+  `import { Dialog }` desde un Server Component pasaba el typecheck y fallaba al construir, y una
+  página con un solo componente de cliente cargaba los de todos: con un `Dialog` son ahora 37 kB
+  menos de JavaScript comprimido (Next 16.5.3).
+  El código se publica sin minificar: lo minifica tu bundler, y en las DevTools cada componente sale
+  con su nombre.
+- **`Breadcrumb`, `Navbar`, `NavbarNav` y `SidebarNav` ya no son componentes de cliente**: se
+  pintan en el servidor sin mandar JavaScript al navegador. Lo único que se lo impedía eran dos
+  avisos de desarrollo sobre puntos de referencia repetidos, que además fallaban.
+- **Los mensajes de `asChild` dicen qué has pasado y cómo arreglarlo**, en español y sin nombrar
+  piezas internas. `<DialogTrigger asChild>{condición && <Button />}</DialogTrigger>` ya no avisa.
+- **El aviso de un valor que nadie guarda** dice qué componente y qué prop falta («`<Tabs value>` no
+  ha cambiado: falta `onValueChange`…») y sale al intentar cambiarlo, no al montar: en lo que solo
+  se mira ya no salta.
+- **`npm install reactigoded` lo trae todo.** `clsx` y `@floating-ui/react` ya no se instalan a
+  mano: pasan de `peerDependencies` a `dependencies`. Si los tenías solo por esto, puedes quitarlos
+  de tu `package.json`. React lo sigue poniendo tu app.
 
 ### Corregido
 
@@ -252,11 +270,41 @@ versionado [SemVer](https://semver.org/lang/es/).
   ejemplo de `AlertDialogContent` ponía los botones del pie sin `asChild`, con lo que salían como
   una «×» de 32 px. `field-sizing`, de lo que depende `Textarea auto`, está en Safari desde la 26.2
   y en Firefox desde la 152: el README decía Safari 17.4 y que en Firefox aún no.
+- **`AlertDialogContent` encuentra su `AlertDialogBody` esté donde esté**, también dentro de un
+  componente propio, y lo usa de descripción. Antes solo miraba entre sus hijos directos y el lector
+  de pantalla no leía el mensaje. El nombre y la descripción están ya puestos cuando el diálogo se abre.
+- **Un `id` con comillas ya no rompe la página en desarrollo** en `Input`, `Textarea` y
+  `NativeSelect`: el aviso de los campos sin nombre lo usaba tal cual en un selector. El aviso acierta
+  además con `<label>` alrededor, `title`, campos ocultos y nombres vacíos.
+- **`asChild` con un hijo que viene de un Server Component** ya no desaparece: en Next, según cómo
+  llegaran los datos, `<DialogTrigger asChild>` podía no pintar nada. También junta bien las clases con
+  un enlace que las da como función, como `NavLink` de React Router.
+- **`Switch` se restablece con su formulario**, también para un lector de pantalla: se quedaba
+  anunciando el estado de antes. Ya no escribe `aria-checked`, que en un `<input>` sobra: en un test
+  usa `toBeChecked()`.
+- **Los avisos de desarrollo llegan a tu app.** Los que promete la ayuda (`[reactigoded] …`, por
+  ejemplo un `value` sin `onValueChange` o un campo sin nombre) se perdían al construir la librería.
+  Ahora salen en desarrollo y en los tests; en producción no viajan.
+
+### Eliminado
+
+- **`Dialog` pierde la prop `onClose`** y los tipos `DialogSize` y `DialogBackdrop`, que estaban en
+  desuso desde la beta.24. Usa `onOpenChange`, que avisa al abrir y al cerrar, y los tipos
+  `DialogContentSize` y `DialogContentBackdrop`. `onClose` en `DialogContent` es el evento del
+  `<dialog>` y sigue igual.
+- **`reactigoded/server-safe` y `reactigoded/cn`.** Importa lo mismo de `reactigoded`.
+- **`useControllableState`, sus tres tipos y `cn`**: eran piezas para escribir los componentes, no para
+  usarlos. Para juntar clases, `clsx`.
+- **`Switch indeterminate`** (y, con él, `ThemeToggle indeterminate`): un interruptor no puede estar «en
+  parte» y con esa prop dejaba de anunciarse como interruptor. Usa `<Checkbox indeterminate>`.
 
 ### Interno
 
 - **`check-public-api-exports.mjs --seed` guarda la lista nueva.** Decía «inventario sembrado», pero
   volvía a escribir encima la que ya había.
+- **El paquete ya no lleva seis `.d.ts` internos** (los contextos de `Accordion`, `Dialog`, `Menu`,
+  `Sidebar` y `Tabs`, y `useFloatingNode`), que `exports` no dejaba importar. `npm run build` deja
+  solo los que se alcanzan desde `exports`, sin una lista a mano.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

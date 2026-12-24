@@ -1,12 +1,3 @@
-// H-09 (RC1): `"use client"` granular por archivo en lugar de global en
-// este barrel. Los componentes que dependen de hooks React, browser APIs
-// o context interno llevan `"use client";` en su propio archivo (48 de
-// 92 archivos source — ~52% del DS). Los presentacionales puros (Card
-// subcomponents, Dialog body/footer/close, Sidebar items, Navbar pieces,
-// Skeleton, Spinner, Badge, Progress, Divider, Timeline, etc.) son
-// server-safe y pueden renderizarse desde React Server Components sin
-// forzar boundary client en el árbol consumer.
-
 /**
  * Igoded Design System — entry point del paquete.
  *
@@ -45,12 +36,4 @@ export * from "./components";
 
 // Hooks públicos
 export { useTheme, type Theme, type UseThemeReturn } from "./hooks/useTheme";
-export {
-  useControllableState,
-  type SetValueOptions,
-  type UseControllableStateOptions,
-  type UseControllableStateReturn,
-} from "./hooks/useControllableState";
 
-// Utilidades públicas
-export { cn } from "./utils/cn";

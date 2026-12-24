@@ -13,6 +13,7 @@ import {
   type Ref,
 } from "react";
 import { cn } from "@/utils/cn";
+import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { useDialogContextOptional } from "./DialogContext";
 
 export interface DialogHeaderProps extends HTMLAttributes<HTMLDivElement> {
@@ -167,7 +168,8 @@ export function DialogHeader({
   const setTitleIds = ctx?.setTitleIds;
   const { contenido, ids: titleIds, sinTitulo } = separarTitulo(children, id);
 
-  useEffect(() => {
+  // De layout, para que el diálogo ya tenga nombre cuando se abre.
+  useIsoLayoutEffect(() => {
     if (!setHeaderId) return;
     if (
       import.meta.env.DEV &&
@@ -186,12 +188,11 @@ export function DialogHeader({
     // re-correr el effect en cada cambio de headerId provocaría
     // bucles cuando hay un único header (el setHeaderId de este
     // mismo header lo cambia).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, setHeaderId]);
 
   // El título separado de los controles (ver `separarTitulo`). `null` deja
   // que el dialog use la cabecera entera (`headerId`).
-  useEffect(() => {
+  useIsoLayoutEffect(() => {
     if (!setTitleIds) return;
     setTitleIds(titleIds);
     return () => {

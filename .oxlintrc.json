@@ -40,8 +40,7 @@
   "env": {
     "builtin": true
   },
-  // fixtures/ tiene sus propios tsconfig (p. ej. fixtures/rsc con
-  // customConditions: ["react-server"]); scripts/runtime-oracle/vercel/ es un
+  // fixtures/ tiene sus propios tsconfig; scripts/runtime-oracle/vercel/ es un
   // proyecto Vercel Edge aislado y efímero (#18). Ninguno se lintea desde aquí.
   "ignorePatterns": ["dist", "storybook-static", "coverage", "node_modules", "playwright-report", "fixtures", "scripts/runtime-oracle/vercel"],
   "overrides": [

@@ -271,7 +271,7 @@ describe("ThemeToggle — respects pre-set html[data-theme] on mount (B-08)", ()
  *
  * `useTheme` es API pública y escribe el atributo directamente. Sin
  * suscripción al DOM, ThemeToggle no se enteraba: medido, `<html>` pasaba a
- * `light` y el switch se quedaba con `aria-checked="true"`. Un `role="switch"`
+ * `light` y el switch se quedaba encendido. Un `role="switch"`
  * cuyo estado programático no describe la realidad es fallo WCAG 4.1.2 — la
  * MISMA clase que SSR-01, alcanzable sin SSR y solo con API pública del DS.
  *
@@ -432,7 +432,7 @@ function limpiarTema(): void {
 /** El interruptor, la página y, si se guarda, lo guardado dicen `tema`. */
 function esperarTema(tema: Theme, guardado: Theme | null = tema): void {
   for (const sw of screen.getAllByRole("switch")) {
-    expect(sw).toHaveAttribute("aria-checked", String(tema === "dark"));
+    expect(sw).toHaveProperty("checked", tema === "dark");
   }
   expect(document.documentElement).toHaveAttribute("data-theme", tema);
   expect(window.localStorage.getItem("theme")).toBe(guardado);

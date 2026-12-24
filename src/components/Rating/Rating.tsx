@@ -5,10 +5,7 @@ import { useState } from "react";
 import { cn } from "@/utils/cn";
 import { isShortcut } from "@/utils/isShortcut";
 import { mergeDescribedBy } from "@/utils/mergeDescribedBy";
-import {
-  SUPPRESS_NO_HANDLER_WARN,
-  useControllableState,
-} from "@/hooks/useControllableState";
+import { useControllableState } from "@/hooks/useControllableState";
 
 export type RatingSize = "sm" | "md" | "lg" | "xl";
 
@@ -128,14 +125,11 @@ export function Rating({
   const safeMax = Math.max(1, Math.floor(max));
   const clampedDefault = Math.min(Math.max(defaultValue, 0), safeMax);
   const { value: rawValue, setValue: setInternal } = useControllableState<number>({
+    component: "Rating",
+    prop: "value",
     value: valueProp,
     defaultValue: clampedDefault,
     onChange: onValueChange,
-    // Suprime el warn dev del hook cuando Rating está en modo display-only
-    // legítimo (`readOnly`). El consumer pasa value=N intencionalmente
-    // sin handler — no es UI bloqueada, es una representación visual.
-    // C-07: Symbol-keyed (era `__suppressNoHandlerWarn` string-keyed).
-    [SUPPRESS_NO_HANDLER_WARN]: readOnly,
   });
   // Si el consumer pasa value=10 con max=5, en vez de romper la a11y
   // (focusableStar=10 → ningún radio matchea → tablist sin tab stop) lo

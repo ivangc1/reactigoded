@@ -66,15 +66,11 @@ Click outside es la forma más "casual" de cerrar un modal — el usuario puede 
 
 ESC sigue `true` por defecto: es un atajo de teclado universal que los SR anuncian como cancelación implícita, y NO contradice el carácter del role (es como pulsar Cancel explícitamente con el teclado).
 
-### Razón de no añadir `aria-describedby` automático
+### `aria-describedby` automático
 
-WAI-ARIA APG sugiere `aria-describedby` apuntando al body de un alertdialog para que el SR lea el mensaje completo automáticamente al abrir. Considerado para D8 pero **deferido a una iteración futura**:
+WAI-ARIA APG pide que el `aria-describedby` de un alertdialog apunte a su mensaje, para que el lector lo lea al abrir. Desde la rc.4 lo pone `AlertDialogContent`; desde la rc.5, por contexto: cada `DialogBody` apunta su `id` en el `Dialog` más cercano y `AlertDialogContent` lo usa. Antes buscaba un `AlertDialogBody` entre sus hijos directos, y no lo veía dentro de un componente propio ni desde un Server Component, donde el hijo llega ya convertido en su `<div>`. Un `aria-describedby` propio gana.
 
-- Requeriría extender `DialogContext` con `descriptionId`/`setDescriptionId` (impacto cross-Dialog).
-- O crear un `AlertDialogContext` separado (duplicación de state machinery).
-- El consumer puede pasar `aria-describedby` manualmente al `<AlertDialogContent>` apuntando a un id del body. Documentado en el JSDoc.
-
-Si futuro user testing con SR real (D-04 está completed pero sin trigger aún) muestra que la lectura del body es deficiente sin describedby auto, esto se reabre.
+`DialogContent` no lo hace: el cuerpo de un diálogo general puede ser un formulario entero.
 
 ## Tests
 
@@ -88,6 +84,5 @@ No hay migration — D8 es API nueva pura. Consumers que querían un alert dialo
 
 ## Out of scope
 
-- `aria-describedby` automático (ver arriba).
 - `AlertDialogAction` / `AlertDialogCancel` como sub-componentes específicos al estilo Radix UI. Los `<AlertDialogClose>` con `className="ig-btn ig-btn-danger/secondary"` cubren el caso 80/20 sin añadir API surface. Si hay demanda, se reconsidera 1.1.
 - `<AlertDialogTrigger>` con `aria-haspopup="alertdialog"` específico. WAI-ARIA acepta el valor, pero los SR mainstream lo leen igual que `"dialog"`. Mantenemos `"dialog"` para evitar divergence con Dialog.

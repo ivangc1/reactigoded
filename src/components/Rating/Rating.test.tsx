@@ -1,14 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
-import { allowIncidentalConsoleError } from "@/test-utils/allowIncidentalConsoleError";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Rating } from "./Rating";
-
-// #28 cat 3 — dev-warning de useControllableState (controlled sin onChange) que
-// estos tests disparan como setup; su CONTRATO se testea en
-// useControllableState.test.ts, aquí es incidental → suprimimos SOLO ese
-// patrón; cualquier otro console.error sigue fallando.
-allowIncidentalConsoleError(/^\[useControllableState\]/);
 
 describe("Rating", () => {
   it("renderiza N estrellas como radio buttons", () => {
@@ -130,23 +123,14 @@ describe("Rating", () => {
     expect(screen.getByRole("radio", { name: "2 estrellas" })).not.toBeChecked();
   });
 
-  it("readOnly: <Rating value={N} readOnly /> NO dispara warn dev", () => {
-    // Anti-regresión Option E (beta.21): Rating en modo display-only
-    // (readOnly) suprime el warn del hook vía __suppressNoHandlerWarn.
-    // Sin esto, Rating.SoloLectura/AllStates lanza falsos positivos.
+  it("con `value` y sin `onValueChange` avisa al pulsar una estrella; de solo mirar, no", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    render(<Rating value={3} readOnly />);
+    const { rerender } = render(<Rating value={3} readOnly />);
+    await userEvent.click(screen.getByRole("radio", { name: "1 estrella" }));
     expect(warn).not.toHaveBeenCalled();
-    warn.mockRestore();
-  });
-
-  it("controlled sin readOnly y sin onValueChange SÍ dispara warn dev", () => {
-    // El warn del hook se mantiene para los casos legítimos (consumer
-    // olvidó el handler).
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    render(<Rating value={3} />);
-    expect(warn).toHaveBeenCalledOnce();
-    warn.mockRestore();
+    rerender(<Rating value={3} />);
+    await userEvent.click(screen.getByRole("radio", { name: "1 estrella" }));
+    expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("<Rating value> no ha cambiado"));
   });
 });
 

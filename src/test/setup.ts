@@ -2,8 +2,6 @@ import "@testing-library/jest-dom/vitest";
 import { afterEach, beforeEach } from "vitest";
 import { cleanup } from "@testing-library/react";
 import { hasUnsavedTheme } from "@/hooks/useTheme";
-import { __resetLandmarkRegistryForTests } from "@/utils/useLandmarkRegistry";
-import { __resetTopLevelLandmarkCheckForTests } from "@/utils/useTopLevelLandmarkCheck";
 
 // #28 — política de stderr limpio. La suite unit no debe filtrar
 // console.error/warn a stderr SALVO los dev-warnings de contrato del propio
@@ -64,15 +62,7 @@ afterEach(() => {
   console.error = makeConsoleGuard("error");
   console.warn = makeConsoleGuard("warn");
   cleanup();
-  // M-07 (beta.24): los registries module-level de landmarks acumulan
-  // estado entre tests del mismo módulo si no se resetean. Cada test
-  // antes invocaba el reset manualmente; centralizarlo aquí evita
-  // omisiones silenciosas y resets duplicados en tests futuros.
-  // Los helpers __reset*ForTests están marcados @internal en sus
-  // archivos.
-  __resetLandmarkRegistryForTests();
-  __resetTopLevelLandmarkCheckForTests();
-  // Igual con la marca de `useTheme` que lee `ThemeToggle` al montarse.
+  // La marca de `useTheme` que lee `ThemeToggle` al montarse vive en el módulo.
   hasUnsavedTheme.current = false;
   console.error = REAL_CONSOLE.error;
   console.warn = REAL_CONSOLE.warn;

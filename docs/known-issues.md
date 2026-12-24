@@ -12,7 +12,7 @@ corre completo, sin el `Cannot read properties of undefined (reading
 
 **Resultado actual de attw** (perfil esperado de un paquete ESM-only —
 NO defectos del `dist`):
-- Entrypoints JS (`reactigoded`, `/server-safe`, `/cn`): `node16 (from
+- Entrypoint JS (`reactigoded`): `node16 (from
   ESM)` 🟢 + `bundler` 🟢 → los consumers modernos resuelven bien.
 - `node16 (from CJS)`: ⚠️ ESM dynamic-import-only — inherente a
   `"type":"module"`. **El veredicto de attw es sobre los TIPOS y es correcto**;

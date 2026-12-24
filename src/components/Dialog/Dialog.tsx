@@ -2,18 +2,12 @@
 
 import {
   useCallback,
-  useEffect,
   useId,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from "react";
-import {
-  SUPPRESS_NO_HANDLER_WARN,
-  useControllableState,
-  type SetValueOptions,
-} from "@/hooks/useControllableState";
+import { useControllableState } from "@/hooks/useControllableState";
 import { DialogContext, type DialogContextValue } from "./DialogContext";
 
 export interface DialogProps {
@@ -43,13 +37,6 @@ export interface DialogProps {
    * - Uncontrolled: actúa como observer.
    */
   onOpenChange?: ((open: boolean) => void) | undefined;
-  /**
-   * @deprecated B-02: usa `onOpenChange`. Eliminado en 2.0. Solo dispara
-   * con `open=false` (cierres). Para apertura programática usa el state
-   * del Dialog (`<DialogTrigger>` en uncontrolled, o `open` prop en
-   * controlled).
-   */
-  onClose?: (() => void) | undefined;
   children: ReactNode;
 }
 
@@ -88,7 +75,7 @@ export interface DialogProps {
  * </Dialog>
  *
  * @example
- * // Controlled (backward-compat con la API pre-D6 + DialogContent):
+ * // Controlled:
  * const [open, setOpen] = useState(false);
  * <Dialog open={open} onOpenChange={setOpen}>
  *   <DialogContent>
@@ -101,56 +88,15 @@ export function Dialog({
   open,
   defaultOpen,
   onOpenChange,
-  // eslint-disable-next-line @typescript-eslint/no-deprecated -- Dialog acepta el alias deprecated por backwards compat (warn dev al consumer abajo).
-  onClose,
   children,
 }: DialogProps) {
-  const isControlled = open !== undefined;
-  // En controlled SIN callback el Dialog queda "presentational" para
-  // setOpen (el state no puede cambiar a través de Trigger/Close
-  // porque setValue solo dispararía onOpenChange que no existe → UI
-  // bloqueada). Suprimimos el warn de useControllableState porque
-  // es legítimo: el consumer puede tener un Dialog estático
-  // (siempre abierto, p.ej. demo). Patrón D5 Stepper.
-  const isPresentationalControlled =
-    isControlled && onOpenChange === undefined && onClose === undefined;
-  const { value: openValue, setValue: setOpenValue } =
-    useControllableState<boolean>({
-      value: open,
-      defaultValue: defaultOpen ?? false,
-      onChange: onOpenChange,
-      [SUPPRESS_NO_HANDLER_WARN]: isPresentationalControlled,
-    });
-
-  // B-02 (RC1): dev-warn cuando se usa el alias deprecated `onClose`.
-  // Eliminar en 2.0. Una vez por instancia.
-  const warnedOnCloseRef = useRef(false);
-  useEffect(() => {
-    if (!import.meta.env.DEV) return;
-    if (warnedOnCloseRef.current) return;
-    if (onClose !== undefined && onOpenChange === undefined) {
-      warnedOnCloseRef.current = true;
-      console.warn(
-        "[reactigoded] <Dialog onClose>: prop deprecated. " +
-          "Usa onOpenChange={(open) => ...} para alinear con el resto " +
-          "del DS (B-02). onClose seguirá funcionando en 1.x; eliminado " +
-          "en 2.0.",
-      );
-    }
-  }, [onClose, onOpenChange]);
-
-  // Wrapper que también dispara el callback deprecated `onClose` en
-  // cierres. Backward-compat para consumers que aún no migraron a
-  // onOpenChange. Honra el flag silent del hook para sync prop-driven.
-  const setOpen = useCallback(
-    (next: boolean, options?: SetValueOptions) => {
-      setOpenValue(next, options);
-      if (!options?.silent && !next) {
-        onClose?.();
-      }
-    },
-    [setOpenValue, onClose],
-  );
+  const { value: openValue, setValue: setOpen } = useControllableState<boolean>({
+    component: "Dialog",
+    prop: "open",
+    value: open,
+    defaultValue: defaultOpen ?? false,
+    onChange: onOpenChange,
+  });
 
   const contentId = useId();
   const [headerId, setHeaderId] = useState<string | null>(null);
@@ -160,6 +106,13 @@ export function Dialog({
   const [titleIds, setTitleIds] = useState<string | null>(null);
   const setTitleIdsStable = useCallback((ids: string | null) => {
     setTitleIds(ids);
+  }, []);
+  const [bodyIds, setBodyIds] = useState<readonly string[]>([]);
+  const addBody = useCallback((id: string) => {
+    setBodyIds((ids) => [...ids, id]);
+    return () => {
+      setBodyIds((ids) => ids.filter((other) => other !== id));
+    };
   }, []);
 
   const ctx = useMemo<DialogContextValue>(
@@ -171,6 +124,8 @@ export function Dialog({
       setHeaderId: setHeaderIdStable,
       titleIds,
       setTitleIds: setTitleIdsStable,
+      bodyIds,
+      addBody,
     }),
     [
       openValue,
@@ -180,6 +135,8 @@ export function Dialog({
       setHeaderIdStable,
       titleIds,
       setTitleIdsStable,
+      bodyIds,
+      addBody,
     ],
   );
 

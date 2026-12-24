@@ -23,15 +23,13 @@
     "src/main.tsx",
     "src/App.tsx",
     "src/App.css",
-    "src/vite-env.d.ts",
-    "src/utils/useIsoLayoutEffect.ts",
-    "src/utils/mergeDescribedBy.ts"
+    "src/vite-env.d.ts"
   ],
   "tsc-alias": {
     "fileExtensions": {
       "inputGlob": "d.{ts,mts,cts}"
     }
   },
-  "_doc": "vite-env.d.ts se excluye porque referencia vite/client, cuyos tipos (assets *.css/*.svg…, import.meta) no queremos en las declaraciones del consumer. `import.meta.env.DEV` (B-07) lo tipa src/_internal-env.d.ts, un ambient mínimo (ImportMeta/ImportMetaEnv) sin declaraciones de assets; tsc no lo copia a dist/ porque es un .d.ts de entrada. Ojo: `exclude` solo saca ficheros del conjunto INICIAL; los que importa otro fichero incluido (hoy useIsoLayoutEffect y mergeDescribedBy) tsc los emite igual, y scripts/clean-internal-dist.mjs los borra después.",
-  "_doc_tsc_alias": "tsc-alias reescribe a rutas relativas los `@/…` que tsc deja en los .d.ts (el alias `paths` de tsconfig.json). Se limita a declaraciones (inputGlob) a propósito: su default `{mjs,cjs,js,jsx,d.{mts,cts,ts,tsx}}` recorrería también los chunks JS de dist/, que produce `vite build` con el alias ya resuelto y que deben llegar al tarball tal como Vite los escribe."
+  "_doc": "vite-env.d.ts se excluye porque referencia vite/client, cuyos tipos (assets *.css/*.svg…, import.meta) no queremos en las declaraciones del consumer. `import.meta.env.DEV` (B-07) lo tipa src/_internal-env.d.ts, un ambient mínimo (ImportMeta/ImportMetaEnv) sin declaraciones de assets; tsc no lo copia a dist/ porque es un .d.ts de entrada. tsc emite también los módulos internos: scripts/clean-internal-dist.mjs deja en dist/ solo los .d.ts que se alcanzan desde `exports`.",
+  "_doc_tsc_alias": "tsc-alias reescribe a rutas relativas los `@/…` que tsc deja en los .d.ts (el alias `paths` de tsconfig.json). Se limita a declaraciones (inputGlob) a propósito: su default `{mjs,cjs,js,jsx,d.{mts,cts,ts,tsx}}` recorrería también el JS de dist/, que `vite build` escribe con el alias ya resuelto."
 }

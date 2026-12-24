@@ -59,7 +59,7 @@ Coste alto pero mantenimiento mucho menor (deja que el motor de Tailwind genere 
 
 ## Gate ejecutable (D9 beta.24)
 
-`scripts/check-state-css-exclusion.mjs` + `npm run test:state-css-exclusion`, encadenado en `verify:unit` post-build. Verifica que ningún string literal con prefijo `hover:ig-`, `focus:ig-`, `active:ig-`, `disabled:ig-`, `checked:ig-`, `default:ig-`, `empty:ig-`, `first-child:ig-`, `last-child:ig-` aparezca en `dist/index.js` ni `dist/index.cjs`.
+`scripts/check-state-css-exclusion.mjs` + `npm run test:state-css-exclusion`, encadenado en `verify:unit` post-build. Verifica que ninguna utility con prefijo de `state.css` (`hover:ig-`, `focus:ig-`, `disabled:ig-`…: los lee de los fragmentos) aparezca en el JavaScript publicado.
 
 Razón del gate: si un componente del DS empieza accidentalmente a referenciar utilities de `state.css` (713 KB gz standalone) por error, el bundle React crece silenciosamente y el TTI del consumer típico se rompe. El gate caza esto pre-publish.
 

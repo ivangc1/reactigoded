@@ -1,12 +1,11 @@
 "use client";
 
 import { createContext, useContext } from "react";
-import type { SetValueOptions } from "@/hooks/useControllableState";
 
 /**
  * Valor del Dialog context. Compartido entre `Dialog` (provider) y todos
  * los subcomponentes (`DialogContent`, `DialogTrigger`, `DialogHeader`,
- * `DialogClose`, `AlertDialogClose`).
+ * `DialogBody`, `DialogClose`, `AlertDialogContent`, `AlertDialogClose`).
  *
  * **NO exportado al consumer**: el barrel `Dialog/index.ts` y el root
  * `src/index.ts` lo omiten deliberadamente. El context es detalle de
@@ -29,7 +28,7 @@ export interface DialogContextValue {
    * para sincronizaciones prop-driven que no son interacción del usuario
    * (D5 pattern, ver Stepper.tsx).
    */
-  setOpen: (open: boolean, options?: SetValueOptions) => void;
+  setOpen: (open: boolean, options?: { silent?: boolean | undefined }) => void;
   /**
    * ID del `<dialog>` (DialogContent), usado por `DialogTrigger` como
    * `aria-controls` y por `aria-haspopup="dialog"` para anunciar la
@@ -52,6 +51,10 @@ export interface DialogContextValue {
   titleIds: string | null;
   /** Registra/limpia `titleIds`. Lo invoca DialogHeader. */
   setTitleIds: (ids: string | null) => void;
+  /** IDs de los `DialogBody` montados: el mensaje de un `AlertDialogContent`. */
+  bodyIds: readonly string[];
+  /** Apunta un `DialogBody` y devuelve cómo borrarlo. Lo invoca DialogBody. */
+  addBody: (id: string) => () => void;
 }
 
 /**

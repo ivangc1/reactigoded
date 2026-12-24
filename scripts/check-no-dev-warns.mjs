@@ -1,83 +1,68 @@
 #!/usr/bin/env node
 /**
- * Guardrail B-07 (post-RC1 refined, #151 cross-platform).
+ * check-no-dev-warns.mjs — los avisos `[reactigoded]` salen en desarrollo y no
+ * llegan a producción.
  *
- * Verifica que el bundle publicado `dist/index.js` NO contiene
- * `console.warn`/`console.error` con prefijo `[reactigoded]` —
- * indicador de un warn/error dev-only que no respeta el guard
- * `import.meta.env.DEV` y por tanto sobrevive al DCE de
- * Vite (define + OXC/rolldown) en producción.
+ * Son la ayuda para quien usa mal un componente, y tienen dos formas de
+ * romperse. Una, sin guard: se quedan en la app publicada. Otra, con el guard
+ * resuelto al construir la librería: nadie los ve nunca. Así estuvieron de
+ * beta.21 a rc.4, con este gate en verde porque solo miraba la primera.
  *
- * Historia:
+ * En `src` el guard es `import.meta.env.DEV`; `vite.lib.config.ts` lo publica
+ * como `process.env.NODE_ENV !== "production"`. Se junta `dist/` como lo haría
+ * el bundler de una app (`lib/js-publicado.mjs`) y se mira:
+ *   (a) con `NODE_ENV=production`: ningún `[reactigoded]`;
+ *   (b) con `NODE_ENV=development`: están;
+ *   (c) ningún `import.meta.env`: fuera de Vite no existe, y leerlo rompe la app.
+ * Solo cuenta ese prefijo: los `console.error` de `tabbable` y otras
+ * dependencias son suyos.
  *
- * - B-07 (beta.21): los warns dev del DS migraron de `isDev()` a
- *   `import.meta.env.DEV` para que Vite (define + OXC/rolldown) los podara. Si una
- *   regresión introduce un `console.warn` sin guard, llega al bundle.
- * - Post-RC1 (Tooltip Floating UI): la assertion blanket
- *   `grep -c 'console\.'` mezclaba dos clases:
- *     (1) dev-warns nuestros que deben podarse en producción.
- *     (2) errores runtime legítimos de terceros (ej. tabbable dispara
- *         `console.error` cuando detecta un radio button mal
- *         configurado en runtime — info útil en producción que no
- *         debe podarse aunque pudiéramos).
- *   La intención original del guardrail era detectar (1).
- *   Restringimos el match al prefijo `[reactigoded]` (firma única
- *   de nuestros warns) — cubrimos exactamente el caso de regresión
- *   nuestra y dejamos pasar los logs propios de deps.
- * - #151 (beta.27): el shell construct
- *   `test "$(grep -cF '[reactigoded]' dist/index.js)" = "0"`
- *   funcionaba en bash/POSIX pero requería `shell: bash` en el runner
- *   Windows. Migrado a script Node — cero dependencia de shell, cross-
- *   platform genuino. Mismo razonamiento que `clean.mjs` (POSIX `rm`
- *   → Node `fs/promises rm`) que cerró el blocker beta.24.
- *
- * Implementación: lectura del bundle como UTF-8, búsqueda literal del
- * substring `[reactigoded]` con `String.prototype.indexOf` en loop.
- * Resultado:
- *   - 0 ocurrencias → exit 0 (gate verde).
- *   - >0 ocurrencias → exit 1 con detalle.
- *
- * Invocación:
- *   - `npm run test:no-dev-warns` (encadenado en `verify.yml`).
- *   - CI lo invoca tras `npm run build`, antes de `verify:size`.
- *
- * No flags — invariante binario.
+ * Invoker: `npm run test:no-dev-warns` (`verify:unit` y `verify.yml`), después de
+ * `npm run build`. Sin flags. Fallback: ERROR (exit 1).
  */
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { dirname, resolve } from "node:path";
+import { jsPublicado } from "./lib/js-publicado.mjs";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const BUNDLE_PATH = resolve(__dirname, "..", "dist", "index.js");
-const NEEDLE = "[reactigoded]";
+const PREFIJO = "[reactigoded]";
 
-const content = readFileSync(BUNDLE_PATH, "utf8");
-
-let count = 0;
-let pos = -1;
-const matches = [];
-while ((pos = content.indexOf(NEEDLE, pos + 1)) !== -1) {
-  count += 1;
-  // Captura ~40 chars de contexto alrededor del match (para reporting).
-  const start = Math.max(0, pos - 20);
-  const end = Math.min(content.length, pos + NEEDLE.length + 40);
-  matches.push(content.slice(start, end));
+/**
+ * @param {string} js
+ * @param {string} texto
+ * @returns {string[]} cada aparición, con lo que la rodea.
+ */
+function apariciones(js, texto) {
+  const sitios = [];
+  for (let i = js.indexOf(texto); i !== -1; i = js.indexOf(texto, i + 1)) {
+    sitios.push(js.slice(Math.max(0, i - 20), i + texto.length + 40).replace(/\s+/g, " "));
+  }
+  return sitios;
 }
 
-if (count === 0) {
-  console.log(
-    `✓ Bundle has no dev warns (0 occurrences of "${NEEDLE}" in dist/index.js)`,
+const enProduccion = jsPublicado("production");
+const fallos = [];
+
+const seQuedan = apariciones(enProduccion, PREFIJO);
+if (seQuedan.length > 0) {
+  fallos.push(
+    `${String(seQuedan.length)} aviso(s) llegan a producción. Van detrás de \`import.meta.env.DEV\` ` +
+      `(ver src/components/Slider/Slider.tsx):\n    ${seQuedan.join("\n    ")}`,
   );
-  process.exit(0);
 }
 
-console.error(
-  `\n✗ Bundle has ${String(count)} dev warn(s) leaking to production:\n`,
-);
-for (const m of matches) {
-  console.error(`  ${m.replace(/\s+/g, " ").trim()}`);
+const enDesarrollo = apariciones(jsPublicado("development"), PREFIJO).length;
+if (enDesarrollo === 0) {
+  fallos.push(
+    "en desarrollo no hay ningún aviso: el build de la librería los ha quitado. ¿Falta el " +
+      "`define` de `import.meta.env.DEV` en vite.lib.config.ts?",
+  );
 }
-console.error(
-  `\nFix: cualquier console.warn/error con prefijo "${NEEDLE}" debe vivir bajo guard \`import.meta.env.DEV\` para que Vite (define + OXC/rolldown) lo pode del bundle de producción. Ver patrón en src/components/Slider/Slider.tsx, src/components/Pagination/Pagination.tsx.`,
-);
-process.exit(1);
+
+const deVite = apariciones(enProduccion, "import.meta.env");
+if (deVite.length > 0) {
+  fallos.push(`queda \`import.meta.env\`, que solo existe en Vite:\n    ${deVite.join("\n    ")}`);
+}
+
+if (fallos.length > 0) {
+  for (const f of fallos) console.error(`✗ ${f}`);
+  process.exit(1);
+}
+console.log(`✓ avisos de desarrollo: ${String(enDesarrollo)} en desarrollo, 0 en producción.`);

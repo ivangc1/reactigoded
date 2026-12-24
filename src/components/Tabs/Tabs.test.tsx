@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, it, expect, vi, type MockInstance } from "vitest";
-import { allowIncidentalConsoleError } from "@/test-utils/allowIncidentalConsoleError";
 import { createRef, StrictMode, useState } from "react";
 import { renderToString } from "react-dom/server";
 import { render, screen } from "@testing-library/react";
@@ -22,11 +21,6 @@ function basicTabs(props?: Partial<React.ComponentProps<typeof Tabs>>) {
     </Tabs>
   );
 }
-
-// #28 cat 3 — dev-warning de useControllableState (controlled sin onChange),
-// incidental aquí (contrato en useControllableState.test.ts) → suprimimos SOLO
-// ese patrón; cualquier otro console.error sigue fallando.
-allowIncidentalConsoleError(/^\[useControllableState\]/);
 
 describe("Tabs", () => {
   it("renderiza tablist con role correcto y orientación", () => {

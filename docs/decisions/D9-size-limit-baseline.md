@@ -61,6 +61,21 @@ Con 20 KB quedaban 0,15 KB: cualquier corrección entre la última rc y 1.0.0 ha
 el presupuesto en plena congelación. El resto de entradas no cambia. La de CJS desapareció con el
 build CJS.
 
+### Re-baseline en rc.5 (2026-12-23)
+
+`dist/` pasa a tener un fichero por módulo, sin minificar (D1-P1): el peso de los ficheros ya no dice
+lo que añade la librería a una app. Los presupuestos viven ahora en `.size-limit.js` y miden eso con
+`@size-limit/esbuild`: importar unos nombres, quitar lo que no se usa y minificar.
+
+| Import | Real | Presupuesto |
+|---|---|---|
+| `Button` | 448 B | 800 B |
+| `Dialog` y sus partes | 3 KB | 4 KB |
+| todo | 43,5 KB | 58 KB |
+
+`clsx` y `@floating-ui/react` cuentan desde que van en `dependencies` (D10): son 24 KB de «todo», y solo
+los paga quien usa `Tooltip` o `Menu`. Los de CSS no cambian. La entrada `server-safe` desaparece con el fichero que medía.
+
 ## Budget creep policy
 
 ### Headroom target
@@ -85,13 +100,13 @@ Target permanente: **25-30% headroom** entre tamaño real y budget. CSS budgets 
 
 ### Quien decide
 
-El budget se aprueba en el mismo PR que lo cambia. No requiere comité — pero el PR description debe articular cuál de las dos categorías "cuándo subir" aplica + número antes/después + cálculo de headroom resultante. Auditable en `git log -- package.json` con grep `size-limit`.
+El budget se aprueba en el mismo PR que lo cambia. No requiere comité — pero el PR description debe articular cuál de las dos categorías "cuándo subir" aplica + número antes/después + cálculo de headroom resultante. Auditable en `git log -- .size-limit.js` (hasta rc.4, en `package.json`).
 
 ## H-07 gate ejecutable
 
 `scripts/check-state-css-exclusion.mjs` + `npm run test:state-css-exclusion` añadido a `verify:unit` pipeline post-build.
 
-Invariante: ninguna utility de `state.css` puede aparecer como string literal en `dist/index.js` ni `dist/index.cjs`. La lista de prefijos NO está hardcodeada — el script la descubre dinámicamente leyendo cada `dist/styles/state/*.css` y extrayendo el prefijo real usado en las clases (regex sobre el escape `\:` literal). Esto cubre automáticamente cualquier pseudo nueva que `build-state-css-fragments.mjs` empiece a emitir (focus-visible, focus-within, group-hover, peer-*, target, etc.).
+Invariante: ninguna utility de `state.css` puede aparecer como string literal en el JavaScript publicado. La lista de prefijos NO está hardcodeada — el script la descubre dinámicamente leyendo cada `dist/styles/state/*.css` y extrayendo el prefijo real usado en las clases (regex sobre el escape `\:` literal). Esto cubre automáticamente cualquier pseudo nueva que `build-state-css-fragments.mjs` empiece a emitir (focus-visible, focus-within, group-hover, peer-*, target, etc.).
 
 Codex P1+P2 sobre PR #83 corrigieron dos bugs del primer commit:
 1. Lista hardcodeada de 9 prefijos era incompleta (faltaban focus-visible, focus-within, group-hover, peer-*, target, etc.).

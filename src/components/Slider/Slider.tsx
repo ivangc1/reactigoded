@@ -112,6 +112,8 @@ export function Slider({
         : safeMin;
   const { value: internal, setValue: setInternal, isControlled } =
     useControllableState<number>({
+      component: "Slider",
+      prop: "value",
       value: passControlled,
       defaultValue: initial,
       onChange: onValueChange,

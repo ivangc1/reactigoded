@@ -95,6 +95,8 @@ function AccordionSingle({
   ...rest
 }: Omit<SingleProps, "type"> & BaseProps & { baseId: string }) {
   const { value: open, setValue: setOpen } = useControllableState<string | null>({
+    component: "Accordion",
+    prop: "value",
     value: valueProp,
     defaultValue,
     onChange: onValueChange,
@@ -138,6 +140,8 @@ function AccordionMultiple({
   ...rest
 }: Omit<MultipleProps, "type"> & BaseProps & { baseId: string }) {
   const { value: open, setValue: setOpen } = useControllableState<string[]>({
+    component: "Accordion",
+    prop: "value",
     value: valueProp,
     defaultValue,
     onChange: onValueChange,

@@ -565,12 +565,6 @@ describe("Dialog (Provider compound) — D6", () => {
     expect(spy).toHaveBeenCalledOnce();
     spy.mockRestore();
   });
-
-  // El alias deprecated `onClose` sigue funcionando en 1.x (4 LOC en
-  // `setOpen` wrapper de Dialog.tsx). El dev-warn cubre el migration
-  // path; no añadimos test directo aquí para evitar eslint-disable
-  // del rule `no-deprecated` — el behavior es trivial y la
-  // deprecation visible en runtime.
 });
 
 describe("Dialog subcomponents", () => {

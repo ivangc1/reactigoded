@@ -18,9 +18,7 @@
     "forceConsistentCasingInFileNames": true,
     "esModuleInterop": true,
     "paths": {
-      "reactigoded": ["../../dist/index.d.ts"],
-      "reactigoded/server-safe": ["../../dist/server-safe.d.ts"],
-      "reactigoded/cn": ["../../dist/utils/cn.d.ts"]
+      "reactigoded": ["../../dist/index.d.ts"]
     }
   },
   "include": ["app.tsx"]

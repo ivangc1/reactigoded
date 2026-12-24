@@ -79,40 +79,8 @@ import { cn } from "@/utils/cn";
 import { useFloatingNode } from "../primitives/useFloatingNode";
 import { useLayerDismiss } from "../primitives/useLayerDismiss";
 
-// M-07.2 (RC1 gate review): detección de child que no forwardea ref.
-//
-// Capa 1 — static analysis O(1) del children.type:
-//   - string ('button', 'a', ...): DOM intrinsic → guaranteed_ok.
-//   - $$typeof === REACT_FORWARD_REF_TYPE: explicit forwardRef → guaranteed_ok.
-//   - $$typeof === REACT_MEMO_TYPE: recurse en .type.
-//   - function: React 19 puede aceptar ref como prop → ambiguous.
-//
-// Las ramas guaranteed_ok no entran al safety net ni al sentinel —
-// cero coste runtime para casos comunes (botones nativos, components
-// con forwardRef explícito).
 const REACT_FORWARD_REF_TYPE = Symbol.for("react.forward_ref");
 const REACT_MEMO_TYPE = Symbol.for("react.memo");
-
-type RefForwardingVerdict =
-  | { kind: "guaranteed_ok"; reason: "dom_intrinsic" | "forward_ref" }
-  | { kind: "ambiguous" };
-
-function analyzeChildType(type: unknown): RefForwardingVerdict {
-  if (typeof type === "string") {
-    return { kind: "guaranteed_ok", reason: "dom_intrinsic" };
-  }
-  if (type != null && typeof type === "object") {
-    const $$typeof = (type as { $$typeof?: symbol }).$$typeof;
-    if ($$typeof === REACT_FORWARD_REF_TYPE) {
-      return { kind: "guaranteed_ok", reason: "forward_ref" };
-    }
-    if ($$typeof === REACT_MEMO_TYPE) {
-      const inner = (type as { type?: unknown }).type;
-      return analyzeChildType(inner);
-    }
-  }
-  return { kind: "ambiguous" };
-}
 
 function getChildTypeName(type: unknown): string {
   if (typeof type === "string") return type;
@@ -142,9 +110,7 @@ function getChildTypeName(type: unknown): string {
 }
 
 // `display:contents` hace que un span no tenga caja propia: para el layout,
-// es como si no estuviera. Lo llevan el span del contenido de la burbuja y el
-// sentinel dev-only, que detecta el intent del usuario (hover/focus) sin
-// depender de que el child propague handlers.
+// es como si no estuviera. Lo lleva el span del contenido de la burbuja.
 const DISPLAY_CONTENTS: CSSProperties = { display: "contents" };
 
 // M-04 (RC1): los 12 placements de Floating UI. 4 sides × 3 alignments
@@ -489,28 +455,6 @@ export function Tooltip({
   // en compile-time. Consumer JS sin TS verá un crash inmediato si
   // pasa string/array/fragment al cloneElement, lo cual es señal
   // clara mejor que el warn silencioso anterior.
-  // M-07.2 (RC1 gate review): detección de child que no forwardea ref
-  // con un approach de 4 capas (ver `analyzeChildType` arriba).
-  //
-  // Capa 1: static analysis ya hecha — `verdict` decide si entramos al
-  //         runtime del warn o nos saltamos todo (guaranteed_ok).
-  // Capa 2: probe sticky — la pregunta no es "¿está conectado ahora?"
-  //         sino "¿se ha conectado alguna vez?". Una vez true, no se
-  //         resetea → cero false positives en lazy mounting.
-  // Capa 3: sentinel dev-only con capture-phase handlers — disparar
-  //         `evaluate()` en el momento exacto en que el dev intenta
-  //         usar el tooltip (hover/focus sobre el área del child).
-  // Capa 4: setTimeout 2000ms como safety net solo para el caso edge
-  //         de "dev observa pero no interactúa". Honestamente generoso
-  //         (cubre React.lazy + Suspense + fetch + idleCallback) y
-  //         dev-only — sin coste real en consumers.
-  const verdict = analyzeChildType(children.type);
-
-  // Capa 2a — probe sticky del ref. Codex P2 follow-up: aceptar
-  // solo Element DOM o el virtual element contract de FUI
-  // (`getBoundingClientRect`). Rechaza imperative handles
-  // (`useImperativeHandle` con objeto custom) — FUI no puede medirlos
-  // y el tooltip queda igualmente roto.
   // Ref callbacks explícitos, no `refs.setX` suelto: FUI los TIPA como
   // métodos aunque los IMPLEMENTA como funciones estables sin `this`, así que
   // extraerlos deja un método sin receptor a ojos de TypeScript. Envolverlos
@@ -529,132 +473,43 @@ export function Tooltip({
     [refs],
   );
 
-  const refEverConnectedRef = useRef(false);
+  const refSeenRef = useRef(false);
   const probeRef = useCallback((node: Element | null) => {
-    if (node == null) return;
-    const raw = node as unknown;
-    if (raw instanceof Element) {
-      refEverConnectedRef.current = true;
-      return;
-    }
-    if (
-      typeof raw === "object" &&
-      raw !== null &&
-      "getBoundingClientRect" in raw &&
-      typeof (raw as { getBoundingClientRect?: unknown })
-        .getBoundingClientRect === "function"
-    ) {
-      refEverConnectedRef.current = true;
-    }
+    if (node !== null) refSeenRef.current = true;
   }, []);
-
-  // Capa 2b — handler probe. Codex P2 follow-up: child que forwardea
-  // ref pero hace drop de `...rest` deja FUI sin sus handlers
-  // (`onMouseEnter`/`onFocus`/etc.) — el tooltip nunca abre aunque
-  // el ref esté conectado. El probe es independiente: si el sentinel
-  // detecta intent del usuario pero ninguno de los handlers FUI se
-  // invocó, sabemos que el child los dropeó.
-  const handlersInvokedRef = useRef(false);
 
   const childRef = children.props.ref ?? null;
   const referenceRef = useMergeRefs([setReferenceRef, probeRef, childRef]);
 
-  const warnedNoForwardRefRef = useRef(false);
-  // Source diferenciado: `"intent"` (sentinel disparó tras hover/focus,
-  // los dos probes son significativos) vs `"timeout"` (safety net,
-  // solo el ref probe es significativo porque no hubo events).
-  const evaluateForwardRef = useCallback(
-    (source: "intent" | "timeout") => {
-      if (!import.meta.env.DEV) return;
-      if (warnedNoForwardRefRef.current) return;
-      const refConnected = refEverConnectedRef.current;
-      if (source === "timeout") {
-        // Sin events no podemos diagnosticar el handler-drop.
-        if (refConnected) return;
-        warnedNoForwardRefRef.current = true;
-        console.warn(
-          `[reactigoded] <Tooltip>: el child <${getChildTypeName(children.type)}> no expone su nodo DOM via ref. ` +
-            `El tooltip no puede medir el trigger ni abrirse al hover/focus. ` +
-            `Usa React.forwardRef (React <19) o acepta \`ref\` como prop normal (React 19+) y pásalo al elemento DOM root del componente. ` +
-            `aria-describedby sigue funcionando — el SR anuncia el texto del tooltip pero el portal visual no aparece.`,
-        );
-        return;
-      }
-      // source === "intent": hover/focus capturado por sentinel → los
-      // dos diagnósticos son significativos. Mensajes diferenciados.
-      const handlersInvoked = handlersInvokedRef.current;
-      if (refConnected && handlersInvoked) return;
-      warnedNoForwardRefRef.current = true;
-      const childName = getChildTypeName(children.type);
-      let detail: string;
-      if (!refConnected && !handlersInvoked) {
-        detail =
-          "no expone su nodo DOM via ref NI propaga handlers (`...rest` se ignora)";
-      } else if (!refConnected) {
-        detail =
-          "no expone su nodo DOM via ref (handlers sí llegan al DOM, pero sin anchor el portal no puede posicionar)";
-      } else {
-        detail =
-          "forwardea ref pero NO propaga handlers (drop de `...rest` — onMouseEnter/onFocus no llegan al DOM)";
-      }
-      console.warn(
-        `[reactigoded] <Tooltip>: el child <${childName}> ${detail}. ` +
-          `El tooltip queda inerte al hover/focus. ` +
-          `Usa React.forwardRef (React <19) o acepta \`ref\` como prop normal (React 19+), y propaga \`...rest\` al elemento DOM root. ` +
-          `aria-describedby sigue funcionando — el SR anuncia el texto del tooltip pero el portal visual no aparece.`,
-      );
-    },
-    [children.type],
-  );
-
-  // Safety net 2000ms — solo se monta para casos ambiguous (function
-  // components donde no podemos decidir estáticamente). El sentinel
-  // capture-phase suele disparar evaluate() mucho antes (en el primer
-  // hover/focus); el timer es respaldo para "dev observa pasivamente".
+  // Un componente propio que no pasa `ref` o `...rest` a su elemento deja el
+  // tooltip sin abrirse, y no se nota hasta probarlo. El `aria-describedby`
+  // que ponemos abajo viaja con los handlers: si no está en el DOM, ellos
+  // tampoco. Dos segundos, porque el child puede tardar en pintar algo.
+  const srOnlyRef = useRef<HTMLSpanElement>(null);
+  const componentName =
+    typeof children.type === "string" ? null : getChildTypeName(children.type);
   useEffect(() => {
     if (!import.meta.env.DEV) return;
-    if (verdict.kind === "guaranteed_ok") return;
-    const t = setTimeout(() => {
-      evaluateForwardRef("timeout");
+    if (componentName === null) return;
+    const timer = setTimeout(() => {
+      const root = srOnlyRef.current?.getRootNode() as ParentNode | undefined;
+      const described = root?.querySelector(
+        `[aria-describedby~="${tooltipId}"]`,
+      );
+      const missing = [
+        !refSeenRef.current && "`ref`",
+        !described && "`...rest`",
+      ].filter(Boolean);
+      if (missing.length === 0) return;
+      console.warn(
+        `[reactigoded] <Tooltip>: <${componentName}> no pasa ${missing.join(" ni ")} a su elemento del DOM, así que el tooltip no funciona. ` +
+          "Acepta `ref` como una prop más y reparte `...rest` en el elemento raíz.",
+      );
     }, 2000);
     return () => {
-      clearTimeout(t);
+      clearTimeout(timer);
     };
-  }, [verdict.kind, evaluateForwardRef]);
-
-  const shouldWrapInDevSentinel =
-    import.meta.env.DEV && verdict.kind === "ambiguous";
-
-  // Sentinel ref + listeners nativos con capture-phase real. React no
-  // expone onMouseEnterCapture (mouseenter no bubblea nativamente y el
-  // polyfill sintético no garantiza capture). Pasar por addEventListener
-  // directo da semántica exacta: 1 fire al entrar al sentinel (no N
-  // como onMouseOverCapture sintético) y captura focus también en
-  // phase capture real.
-  //
-  // `queueMicrotask` defer: capture-phase corre ANTES que el bubble
-  // donde React dispara los synthetic handlers. Si evaluáramos al
-  // toque, `handlersInvokedRef` siempre estaría false (los handlers
-  // FUI aún no han firado). El microtask espera al fin del tick del
-  // event handling — para entonces, si el child propagó los handlers,
-  // ya se invocaron y `handlersInvokedRef` es true.
-  const sentinelRef = useRef<HTMLSpanElement | null>(null);
-  useEffect(() => {
-    if (!shouldWrapInDevSentinel) return;
-    const node = sentinelRef.current;
-    if (!node) return;
-    const handler = () => {
-      queueMicrotask(() => {
-        evaluateForwardRef("intent");
-      });
-    };
-    node.addEventListener("mouseenter", handler, { capture: true });
-    node.addEventListener("focus", handler, { capture: true });
-    return () => {
-      node.removeEventListener("mouseenter", handler, { capture: true });
-      node.removeEventListener("focus", handler, { capture: true });
-    };
-  }, [shouldWrapInDevSentinel, evaluateForwardRef]);
+  }, [componentName, tooltipId]);
 
   // Inyectar handlers/refs de Floating UI MERGEADOS con los del child:
   // - `getReferenceProps(children.props)` pasa los props existentes,
@@ -684,35 +539,11 @@ export function Tooltip({
     .join(" ");
   const referenceProps = getReferenceProps(children.props);
 
-  // Capa 2b — wrap dev-only de onMouseEnter/onFocus para detectar si
-  // el child propagó los handlers FUI al DOM. Si el child hace drop
-  // de `...rest` (modo 2 de fallo), estos wraps no se llaman y
-  // `handlersInvokedRef` queda false → warn diferenciado.
-  let cloneProps: Record<string, unknown> = {
+  const child = cloneElement(children, {
     ...referenceProps,
     ref: referenceRef,
     "aria-describedby": combined,
-  };
-  if (import.meta.env.DEV && verdict.kind === "ambiguous") {
-    const origMouseEnter = referenceProps.onMouseEnter as
-      | ((e: unknown) => void)
-      | undefined;
-    const origFocus = referenceProps.onFocus as
-      | ((e: unknown) => void)
-      | undefined;
-    cloneProps = {
-      ...cloneProps,
-      onMouseEnter: (e: unknown) => {
-        handlersInvokedRef.current = true;
-        origMouseEnter?.(e);
-      },
-      onFocus: (e: unknown) => {
-        handlersInvokedRef.current = true;
-        origFocus?.(e);
-      },
-    };
-  }
-  const child = cloneElement(children, cloneProps);
+  });
 
   // D-01 / M-05 (RC1): Slot pattern. Devolvemos un Fragment con:
   //   1. El child clonado (anchor del tooltip).
@@ -796,30 +627,9 @@ export function Tooltip({
     child
   );
 
-  // M-07.2 Capa 3: sentinel dev-only para casos ambiguous. Wrappea el
-  // child con un <span style="display:contents"> que escucha hover y
-  // focus en CAPTURE phase. Capture corre top-down (window → ancestros
-  // → target), por lo que el sentinel recibe el evento ANTES que el
-  // child — funciona incluso si el child no propaga handlers (modo 2
-  // de fallo: ignora ...rest props). `display:contents` hace que el
-  // span no tenga caja propia — cero impacto en layout. Sólo se monta
-  // en dev y solo para function components (children de DOM intrinsic
-  // y forwardRef no entran aquí, cero coste runtime).
-  //
-  // El sentinel siempre vive POR FUERA del Slot (decoración dev, no
-  // afecta props del child final). Slot ya hizo su trabajo mergeando
-  // outerSlotProps con child.props.
-  const childOrSentinel = shouldWrapInDevSentinel ? (
-    <span ref={sentinelRef} style={DISPLAY_CONTENTS}>
-      {slottedChild}
-    </span>
-  ) : (
-    slottedChild
-  );
-
   return (
     <>
-      {childOrSentinel}
+      {slottedChild}
       {/* Codex P1 post-audit sobre PR #52: el sr-only contiene SOLO
           string plano extraído del ReactNode `text`. Esta solución
           resuelve simultáneamente:
@@ -831,7 +641,12 @@ export function Tooltip({
           aria-describedby resuelve a string puro (lo que el SR debe
           anunciar). El portal flotante sí renderiza el ReactNode
           completo y mantiene `inert` por separado (decoración visual). */}
-      <span id={tooltipId} role="tooltip" className="ig-sr-only">
+      <span
+        ref={srOnlyRef}
+        id={tooltipId}
+        role="tooltip"
+        className="ig-sr-only"
+      >
         {extractText(text)}
       </span>
       {nodeId === undefined ? (

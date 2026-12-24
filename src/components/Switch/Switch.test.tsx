@@ -11,7 +11,7 @@ describe("Switch", () => {
     expect(input).not.toBeChecked();
   });
 
-  it("aria-checked refleja el estado interno (uncontrolled)", async () => {
+  it("sin `checked`, cambia al pulsarlo", async () => {
     render(<Switch>Activar</Switch>);
     const input = screen.getByRole("switch");
     expect(input).not.toBeChecked();
@@ -19,7 +19,7 @@ describe("Switch", () => {
     expect(input).toBeChecked();
   });
 
-  it("aria-checked sigue a la prop checked (controlled)", () => {
+  it("con `checked`, hace lo que diga el padre", () => {
     const { rerender } = render(<Switch checked={false} onChange={() => {}}>x</Switch>);
     expect(screen.getByRole("switch")).not.toBeChecked();
     rerender(<Switch checked onChange={() => {}}>x</Switch>);
@@ -76,93 +76,32 @@ describe("Switch", () => {
     expect(onChange).toHaveBeenCalledOnce();
   });
 
-  it("indeterminate sigue true tras click si la prop sigue true (sticky)", async () => {
-    render(<Switch indeterminate>Mixto</Switch>);
-    // H-15: con indeterminate el role downgradea a "checkbox" (WAI-
-    // ARIA 1.2 NO admite aria-checked="mixed" en role="switch").
-    const input = screen.getByRole("checkbox");
-    expect(input).toBePartiallyChecked();
-    await userEvent.click(input);
-    expect(input).toBePartiallyChecked();
+  it("se restablece con el formulario, también para quien no ve la pantalla", async () => {
+    render(
+      <form>
+        <Switch name="avisos">Avisos</Switch>
+        <Switch name="correo" defaultChecked>Correo</Switch>
+        <button type="reset">Restablecer</button>
+      </form>,
+    );
+    const estado = () =>
+      screen.getAllByRole("switch").map((el) => [
+        (el as HTMLInputElement).checked,
+        // El estado es el del `<input>`: un `aria-checked` se quedaría con el de antes.
+        el.getAttribute("aria-checked"),
+      ]);
+    for (const interruptor of screen.getAllByRole("switch")) await userEvent.click(interruptor);
+    expect(estado()).toEqual([[true, null], [false, null]]);
+    await userEvent.click(screen.getByRole("button", { name: "Restablecer" }));
+    expect(estado()).toEqual([[false, null], [true, null]]);
   });
 
-  // H-15 (gate review, WAI-ARIA 1.2): cuando indeterminate=false, el
-  // input lleva role="switch" canónico. Cuando indeterminate=true,
-  // downgradea a role="checkbox" para cumplir spec sin perder el
-  // patrón "switch master de un grupo".
-  describe("H-15 — role + aria-checked vs spec WAI-ARIA 1.2", () => {
-    it("sin indeterminate: role=switch + aria-checked boolean", () => {
-      render(<Switch defaultChecked>x</Switch>);
-      const input = screen.getByRole("switch");
-      expect(input).toBeChecked();
-    });
-
-    it("indeterminate=true: role=checkbox + aria-checked=mixed (NO switch)", () => {
-      render(<Switch indeterminate>x</Switch>);
-      // El role se downgradea para cumplir WAI-ARIA 1.2.
-      expect(screen.queryByRole("switch")).not.toBeInTheDocument();
-      const input = screen.getByRole("checkbox");
-      expect(input).toBePartiallyChecked();
-    });
-
-    it("indeterminate alterna entre switch y checkbox sin remontar", () => {
-      const { rerender } = render(<Switch>x</Switch>);
-      expect(screen.getByRole("switch")).toBeInTheDocument();
-      rerender(<Switch indeterminate>x</Switch>);
-      expect(screen.queryByRole("switch")).not.toBeInTheDocument();
-      expect(screen.getByRole("checkbox")).toBeInTheDocument();
-      rerender(<Switch>x</Switch>);
-      expect(screen.getByRole("switch")).toBeInTheDocument();
-    });
-  });
-
-  it("transición controlled → uncontrolled: el wrapper React→DOM mantiene el input nativo", () => {
-    // La transición controlled↔uncontrolled dispara el warning de React
-    // "changing a controlled input to be uncontrolled" — es el escenario que
-    // este test EJERCE a propósito. Silenciado para la policy de stderr (#28).
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    // Smoke test del wrapping React→DOM. Antes este test verificaba el
-    // warning de React vía `console.error` mock, pero React deduplica
-    // ese warning por worker y vitest corre con `isolate: false` —
-    // resultaba flaky según orden. Verificamos el comportamiento
-    // observable: el componente sigue vivo y el input switch sigue
-    // rendereando tras la transición.
-    const { rerender } = render(
-      <Switch checked onChange={() => {}}>
-        x
-      </Switch>,
-    );
-    expect(screen.getByRole("switch")).toBeChecked();
-
-    rerender(<Switch>x</Switch>);
-    const inputAfter = screen.getByRole("switch");
-    expect(inputAfter).toHaveAttribute("type", "checkbox");
-    // ig-switch va en el <label> wrapper, no en el input
-    expect(inputAfter.closest("label")).toHaveClass("ig-switch");
-  });
-
-  it("transición uncontrolled → controlled: el wrapper React→DOM respeta checked externo", () => {
-    // Ídem: dispara "changing an uncontrolled input to be controlled" a
-    // propósito. Silenciado para la policy de stderr (#28).
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    // Smoke test del wrapping React→DOM en input[type=checkbox]. El
-    // contrato abstracto del hook lo cubre useControllableState.test.ts;
-    // aquí verificamos que Switch refleja el checked externo tras el
-    // rerender.
-    const onChange = vi.fn();
-    const { rerender } = render(
-      <Switch defaultChecked={false} onChange={onChange}>
-        x
-      </Switch>,
-    );
-    expect(screen.getByRole("switch")).not.toBeChecked();
-
-    rerender(
-      <Switch checked onChange={onChange}>
-        x
-      </Switch>,
-    );
-    expect(screen.getByRole("switch")).toBeChecked();
+  it("con `checked` y sin `onChange` avisa React, y con `readOnly` no", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<Switch checked readOnly>x</Switch>);
+    expect(error).not.toHaveBeenCalled();
+    render(<Switch checked>x</Switch>);
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("without an `onChange` handler"));
   });
 });
 

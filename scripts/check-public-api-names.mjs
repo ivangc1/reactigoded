@@ -25,12 +25,13 @@
  * ─── Contrato de invocación ─────────────────────────────────────────────
  * • Invoker: `npm run test:public-api`, encadenado en `verify:unit` tras
  *   `build`.
- * • Entorno: `dist/styles/*.css` + `dist/*.js` (build previo).
+ * • Entorno: `dist/styles/*.css` y el JS de `dist/` (build previo).
  * • Fallback: ERROR (exit 1) si falta cualquier nombre. Sin allowlist.
  */
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
+import { jsPublicado } from "./lib/js-publicado.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const rd = (p) => readFileSync(resolve(root, p), "utf8");
@@ -79,19 +80,8 @@ const tokens = new Set(
     .flatMap((p) => [...readFileSync(p, "utf8").matchAll(/(--ig-[a-z0-9-]+)\s*:/g)])
     .map((m) => m[1]),
 );
-// Escanear TODOS los chunks JS de dist (recursivo), no solo los 2 facades: el
-// build multi-entry emite código compartido a chunks (p.ej. Toast-XXX.js), y un
-// data-attr que caiga solo en un chunk compartido daría falso "missing" (codex P1).
-function allJsChunks(dir) {
-  const out = [];
-  for (const e of readdirSync(dir, { withFileTypes: true })) {
-    const p = join(dir, e.name);
-    if (e.isDirectory()) out.push(...allJsChunks(p));
-    else if (e.name.endsWith(".js")) out.push(p);
-  }
-  return out;
-}
-const bundlesText = allJsChunks(resolve(root, "dist")).map((p) => readFileSync(p, "utf8")).join("\n");
+// El JS sin comentarios: un nombre que solo se cita en un JSDoc no se emite.
+const bundlesText = jsPublicado();
 // Nombres EXACTOS, no substring: `data-state` renombrado a `data-stateful` no
 // debe pasar por ser prefijo del nuevo nombre emitido (codex P2).
 const bundleAttrs = new Set([...bundlesText.matchAll(/data-[a-z0-9-]+/g)].map((m) => m[0]));

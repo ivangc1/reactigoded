@@ -101,7 +101,7 @@ needs a single concrete element (e.g., <Button>, <a>, <button>).
 Replace <>...</> with a single element wrapper.
 ```
 
-En prod, el mensaje no se emite (DCE via `import.meta.env.DEV`). El Fragment se ignora silenciosamente — Slot devuelve `null`. Rationale: error temprano > magia de "auto-unwrap Fragment a su único child" que crea ambigüedad cuando el Fragment tiene 0 ó 2+ children.
+En prod, el mensaje no se emite (lo quita el bundler de la app). El Fragment se ignora silenciosamente — Slot devuelve `null`. Rationale: error temprano > magia de "auto-unwrap Fragment a su único child" que crea ambigüedad cuando el Fragment tiene 0 ó 2+ children.
 
 Mismo patrón que Radix Slot.
 
@@ -331,6 +331,23 @@ Estos se pasan a Slot como props normales y se mergean en el cloneElement.
 - `test:consumer-pack` → EXIT 0 (gate de PR #108 caza regresiones de tipos en la API consumer).
 - `test:server-safe-markers` → EXIT 0 (gate de PR #106 caza si Slot accede a globals).
 - Codex review por bloque, mismo workflow que beta.26.
+
+## Cambios en rc.5
+
+`Slot` sigue siendo interno, con el mismo contrato y tres añadidos que hacían falta para llevar
+`asChild` a más componentes:
+
+- **Hijos que llegan de un Server Component.** Un Server Component puede pasar a uno de cliente un
+  hijo que todavía no se ha abierto (un nodo perezoso). `isValidElement` dice que no a eso y `asChild`
+  no pintaba nada. `Children.toArray` lo abre, y si aún no ha llegado, espera en el `Suspense` de fuera.
+- **Enlaces que admiten funciones.** `NavLink` de React Router acepta funciones en `className`, `style`
+  y `children`: se junta con lo que devuelvan, en vez de perderse.
+- **`wrapChildren`.** Lo que el componente pone dentro además del contenido (el icono de un item, por
+  ejemplo) se mete dentro del elemento. Es el hueco que en el caso 8 se dejó como `Slottable`.
+
+Cambian además dos casos de la lista de arriba. Con `null` o `false` (caso 5 de la tabla de riesgos)
+`Slot` calla: `{condición && <Button />}` es un uso normal. Y los mensajes hablan de `asChild`, que es
+lo que se escribe, y no de `<Slot>`, que nadie ve.
 
 ## Cumplimiento con D7 (floating namespace)
 

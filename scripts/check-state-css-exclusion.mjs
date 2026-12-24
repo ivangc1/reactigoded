@@ -2,10 +2,8 @@
 /**
  * check-state-css-exclusion.mjs — H-07/D9 gate
  *
- * Verifica que `dist/index.js` (el bundle React ESM publicado al
- * consumer) NO contenga referencias a las utilities pseudo-class del
- * `state.css`. Desde D1-P4 (beta.24) el paquete es ESM-only — antes
- * el array incluía también `dist/index.cjs`, que ya no se emite.
+ * Verifica que el JS publicado (`dist/index.js` y lo que importa) NO
+ * contenga referencias a las utilities pseudo-class del `state.css`.
  * Estas utilities son CSS-only
  * opt-in para HTML-utility-first prototyping (story canónica
  * `CSS-Only-Prototyping.stories.tsx`); jamás deberían filtrarse al
@@ -46,7 +44,7 @@
  * En las clases CSS source el `\:` es un escape para que el `:` sea
  * parte del nombre de clase, NO un pseudo-class. En JS strings el
  * literal final es `prefix:ig-…` SIN escape — ese es el patrón que
- * grepamos en `dist/index.js`.
+ * buscamos en el JS publicado (`lib/js-publicado.mjs`).
  *
  * ─── Contrato de invocación ────────────────────────────────────
  * • **Invoker**: `npm run test:state-css-exclusion`, encadenado en
@@ -67,24 +65,13 @@
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
+import { jsPublicado } from "./lib/js-publicado.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, "..");
 
-const BUNDLES = [resolve(repoRoot, "dist/index.js")];
 const STATE_FRAGMENTS_DIR = resolve(repoRoot, "dist/styles/state");
 
-// Pre-flight: bundles + fragments existen.
-for (const bundlePath of BUNDLES) {
-  if (!existsSync(bundlePath)) {
-    console.error(
-      `ERROR: bundle no existe: ${bundlePath}\n` +
-        `→ ejecuta \`npm run build\` antes de este gate, o invoca via ` +
-        `\`npm run verify:unit\` que lo encadena.`,
-    );
-    process.exit(1);
-  }
-}
 if (!existsSync(STATE_FRAGMENTS_DIR)) {
   console.error(
     `ERROR: dir de fragments no existe: ${STATE_FRAGMENTS_DIR}\n` +
@@ -139,43 +126,21 @@ if (STATE_PREFIXES.length === 0) {
 // `${prefix}:ig-` — patrón literal en JS strings (sin escape de `:`).
 const PATTERNS = STATE_PREFIXES.map((prefix) => `${prefix}:ig-`);
 
-let allOk = true;
-const violations = [];
+const js = jsPublicado();
+const violations = PATTERNS.filter((pattern) => js.includes(pattern));
 
-for (const bundlePath of BUNDLES) {
-  const content = readFileSync(bundlePath, "utf8");
-
-  for (const pattern of PATTERNS) {
-    if (content.includes(pattern)) {
-      allOk = false;
-      const idx = content.indexOf(pattern);
-      const start = Math.max(0, idx - 40);
-      const end = Math.min(content.length, idx + pattern.length + 40);
-      const snippet = content.slice(start, end).replace(/\n/g, "\\n");
-      violations.push({
-        bundle: bundlePath.replace(repoRoot + "/", ""),
-        pattern,
-        position: idx,
-        snippet,
-      });
-    }
-  }
-}
-
-if (allOk) {
+if (violations.length === 0) {
   console.log(
-    `✓ state.css excluded from JS bundles (${String(BUNDLES.length)} bundles, ${String(PATTERNS.length)} prefixes checked: ${STATE_PREFIXES.join(", ")})`,
+    `✓ state.css excluded from the published JS (${String(PATTERNS.length)} prefixes checked: ${STATE_PREFIXES.join(", ")})`,
   );
   process.exit(0);
 }
 
-console.error("\nstate.css UTILITIES detected in JS bundle(s):\n");
-for (const v of violations) {
-  console.error(
-    `  ${v.bundle} @ offset ${String(v.position)}\n` +
-      `    pattern: ${v.pattern}\n` +
-      `    context: …${v.snippet}…\n`,
-  );
+console.error("\nstate.css UTILITIES detected in the published JS:\n");
+for (const pattern of violations) {
+  const idx = js.indexOf(pattern);
+  const contexto = js.slice(Math.max(0, idx - 40), idx + pattern.length + 40);
+  console.error(`  ${pattern}\n    context: …${contexto.replaceAll("\n", "\\n")}…\n`);
 }
 console.error(
   `${String(violations.length)} violation(s). state.css utilities deben quedar ` +

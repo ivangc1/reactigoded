@@ -15,6 +15,9 @@ Cada entrada documenta:
 
 ## Externalizar `@floating-ui/react` como peer-dep ✅ aplicado en post-RC1
 
+> Desde rc.5 va en `dependencies`, igual que `clsx`: sigue fuera del paquete y se instala solo
+> ([D10](./decisions/D10-fui-peer-dep-verify.md)).
+
 **De dónde sale**: post-RC1 sesión, tras añadir Tooltip Floating UI
 (commit `74d41b7`). El step CI `Bundle has no dev warns` falló por
 el `console.error` de `tabbable` (dep transitiva de `@floating-ui/react`)

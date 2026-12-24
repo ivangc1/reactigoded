@@ -94,9 +94,8 @@ necesita un `aria-label` (o `placeholder` con texto significativo).
 ## 4. `defaultValue=` (no `value=`) en inputs sueltos sin `onChange`
 
 En galerías visuales rara vez quieres interactividad real. `value=`
-sin `onChange` bloquea la UI (warn dev del hook
-`useControllableState`, capa 1.4 del debt doc) y además React emite
-warning sobre input controlado sin handler.
+sin `onChange` bloquea la UI: React avisa en los campos nativos, y los
+demás componentes, al intentar cambiarlos (capa 1.4 del debt doc).
 
 ```tsx
 // ❌ value= sin onChange

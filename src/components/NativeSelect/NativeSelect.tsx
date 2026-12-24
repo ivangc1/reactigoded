@@ -37,10 +37,8 @@ export interface NativeSelectProps extends SelectHTMLAttributes<HTMLSelectElemen
  * intenta reemplazarlo (un combobox custom requeriría un componente
  * separado, fuera del alcance del DS).
  *
- * **A11y dev warn**: si en desarrollo se monta sin `<Label htmlFor>`,
- * `aria-label` ni `aria-labelledby`, se emite warn
- * `[reactigoded] <NativeSelect> sin label asociado.` (capa 1.1 debt doc).
- * Nota: `<select>` no tiene `placeholder`.
+ * En desarrollo avisa por consola si el campo no tiene nombre para un lector de
+ * pantalla: ponle un `<Label htmlFor>` o `aria-label`.
  *
  * @example
  * <NativeSelect value={country} onChange={(e) => setCountry(e.target.value)}>

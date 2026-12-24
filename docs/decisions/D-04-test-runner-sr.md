@@ -15,7 +15,6 @@ Automatización de tests con lectores de pantalla reales (NVDA, VoiceOver, JAWS)
 **Diferir indefinidamente**. Mantener cobertura actual basada en:
 - `axe-core` integrado en Storybook play tests (cubre violaciones detectables estáticamente).
 - Tests unit con `@testing-library/react` (cubren accessible name, role, aria-* attributes).
-- `useLandmarkRegistry` runtime hook (detecta colisiones aria-label en mount).
 - Decision docs M-09 (tabbable console.error legítimo) + L-03 (Firefox button-disabled caveat).
 
 ## Por qué NO ahora

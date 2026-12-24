@@ -4,12 +4,13 @@
  *
  * ─── Por qué existe ─────────────────────────────────────────────────────
  * Las fixtures de consumer (`consumer-types`, `consumer-types-nodenext`,
- * `consumer-pack`, `rsc`) typechequean lo que se IMPORTA desde las entries
+ * `consumer-pack`) typechequean lo que se IMPORTA desde las entries
  * públicas. Eso deja fuera, por construcción, cualquier `.d.ts` que viaje en
  * el tarball sin ser alcanzable desde una entry — y ahí es donde se escondió
  * B34-1: `dist/components/Slot/index.d.ts` shippeó con 3×TS2305 (re-exports de
  * hermanos que `stripInternal` había vaciado a `export {}`), invisible para
- * todas las fixtures porque ningún consumer puede llegar a ese barrel.
+ * todas las fixtures porque ningún consumer puede llegar a ese barrel. Hoy
+ * `clean-internal-dist.mjs` los quita solos; este gate no se fía.
  *
  * Un `.d.ts` roto en el tarball es un fallo real aunque hoy nadie lo importe:
  * `skipLibCheck: false` es una opción legítima del consumer, y algunos
@@ -150,9 +151,7 @@ if (totalErrors > 0) {
       `recorren el árbol de tipos entero.\n\n` +
       `Causa típica: un doc-block a nivel de fichero terminado en \`@internal\`. TS lo\n` +
       `adhiere SOLO al primer statement, así que \`stripInternal\` vacía unos hermanos y\n` +
-      `deja el barrel re-exportando de ellos. Si el módulo no es API, la salida limpia\n` +
-      `es sacarlo del tarball en \`scripts/clean-internal-dist.mjs\`, no etiquetar\n` +
-      `statement a statement.`,
+      `deja el barrel re-exportando de ellos. Etiqueta cada statement o quita la etiqueta.`,
   );
   process.exit(1);
 }

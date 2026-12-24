@@ -524,9 +524,6 @@ describe("SSR — renderToString por componente del DS", () => {
  *     (portales, "use client" granular, FUI). El consumer NO los
  *     server-renderiza; meterlos en hydrateRoot tests probaría algo
  *     que no es invariante del DS.
- *   - **Switch indeterminate**: su estado indeterminado se aplica en
- *     effect sobre el nodo, no en el HTML del servidor; el ciclo de
- *     hidratación no añade señal sobre lo que ya cubre `renderToString`.
  *
  * **ThemeToggle SÍ está incluido, y antes NO lo estaba (SSR-01).** La
  * exclusión anterior decía: «usan `useSyncExternalStore` con server
@@ -606,7 +603,7 @@ const HYDRATE_CASES: HydrateCase[] = [
     ),
   },
   // ── SSR-01: los escenarios de hidratación de ThemeToggle ────────────
-  // El invariante compartido es el mismo en todos: `aria-checked` del
+  // El invariante compartido es el mismo en todos: el estado del
   // switch debe coincidir con `<html data-theme>` una vez asentado. Es el
   // par que se desincronizaba en silencio en producción, con el agravante
   // de que un `role="switch"` cuyo estado no describe la realidad es un
@@ -618,13 +615,13 @@ const HYDRATE_CASES: HydrateCase[] = [
       resetThemeEnv();
       document.documentElement.setAttribute("data-theme", "light");
     },
-    // La resincronización post-mount cambia aria-checked y el label: mutación
+    // La resincronización post-mount cambia el estado y el label: mutación
     // legítima, comprobada abajo.
     expectDomStable: false,
     afterSettle: (container) => {
       const input = container.querySelector("input");
       expect(document.documentElement).toHaveAttribute("data-theme", "light");
-      expect(input).toHaveAttribute("aria-checked", "false");
+      expect(input).toHaveProperty("checked", false);
     },
   },
   {
@@ -645,7 +642,7 @@ const HYDRATE_CASES: HydrateCase[] = [
       // del usuario: entra con "light" y sale con "dark" persistido.
       expect(window.localStorage.getItem("theme")).toBe("light");
       expect(document.documentElement).toHaveAttribute("data-theme", "light");
-      expect(input).toHaveAttribute("aria-checked", "false");
+      expect(input).toHaveProperty("checked", false);
     },
   },
   {
@@ -658,7 +655,7 @@ const HYDRATE_CASES: HydrateCase[] = [
       // Sin señal externa manda el default dark-first del DS, y el servidor
       // ya había renderizado eso: aquí el DOM no debería cambiar de valor.
       expect(document.documentElement).toHaveAttribute("data-theme", "dark");
-      expect(input).toHaveAttribute("aria-checked", "true");
+      expect(input).toHaveProperty("checked", true);
     },
   },
   {
@@ -676,10 +673,7 @@ const HYDRATE_CASES: HydrateCase[] = [
     afterSettle: (container) => {
       expect(document.documentElement).toHaveAttribute("data-theme", "light");
       expect(window.localStorage.getItem("theme")).toBe("light");
-      expect(container.querySelector("input")).toHaveAttribute(
-        "aria-checked",
-        "false",
-      );
+      expect(container.querySelector("input")).toHaveProperty("checked", false);
     },
   },
 ];

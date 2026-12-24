@@ -5,8 +5,8 @@
  * y en `release.yml` antes de publicar. Su vocabulario era solo inglés y el
  * README es español; con `package.json` en `1.0.0` pasaban con exit 0 un README
  * con `> **Estado**: pre-1.0` y otro con «Versión candidata … (pre-lanzamiento)».
- * Los dos casos están abajo, junto al que NO debe saltar: el «Riesgo pre-1.0» de
- * `@floating-ui/react`.
+ * Los dos casos están abajo, junto al que NO debe saltar: un pre-1.0 dicho de otro
+ * paquete.
  */
 import { describe, it, expect } from "vitest";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -24,13 +24,8 @@ import {
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const SCRIPT = join(root, "scripts/check-readme-version.mjs");
 
-/** Sección legítima de una estable: habla de pre-1.0, pero de una dependencia. */
-const RIESGO_FUI = [
-  "### ⚠ Riesgo pre-1.0 — qué pasa cuando FUI publique 0.28",
-  "",
-  "`@floating-ui/react` está actualmente en `0.27.x` (pre-1.0). En semver",
-  "pre-1.0 el caret `^0.27.0` se comporta distinto.",
-].join("\n");
+/** Sección legítima de una estable: habla de pre-1.0, pero de otro paquete. */
+const OTRO_PAQUETE = "### Posición de los menús\n\n`@floating-ui/react` sigue en `0.27.x` (pre-1.0).";
 
 /** README con la estructura del real: Estado, Instalación, marcador, banner. */
 function readme(p: { estado?: string; marcador?: string; banner?: string; install?: string; resto?: string }): string {
@@ -48,10 +43,10 @@ function readme(p: { estado?: string; marcador?: string; banner?: string; instal
     p.banner ?? "> **`1.0.0`** — la API pública está **congelada** (§5.13, protegida por gate).",
     "",
     "```bash",
-    p.install ?? "npm install reactigoded react react-dom @floating-ui/react clsx",
+    p.install ?? "npm install reactigoded",
     "```",
     "",
-    p.resto ?? RIESGO_FUI,
+    p.resto ?? OTRO_PAQUETE,
     "",
   ].join("\n");
 }
@@ -61,11 +56,11 @@ const RC = readme({
   estado: "> **Estado**: pre-1.0 — la versión publicada vive en\n> [Instalación](#instalación), no aquí.",
   marcador: "1.0.0-rc.4",
   banner: "> **Release candidate `1.0.0-rc.4`** — la API pública está **congelada**",
-  install: "npm install reactigoded@rc react react-dom @floating-ui/react clsx",
+  install: "npm install reactigoded@rc",
 });
 
 describe("una estable bien escrita pasa", () => {
-  it("README estable con «Riesgo pre-1.0» de una dependencia: sin errores", () => {
+  it("README estable que dice pre-1.0 de otro paquete: sin errores", () => {
     expect(comprobarReadme({ version: "1.0.0", readme: ESTABLE })).toEqual([]);
   });
 
@@ -92,7 +87,7 @@ describe("una estable que se presenta como prerelease en español FALLA", () => 
   });
 
   it("«versión candidata» en cualquier parte del README también cuenta", () => {
-    const r = readme({ resto: `${RIESGO_FUI}\n\nEsta es la versión candidata a estable.` });
+    const r = readme({ resto: `${OTRO_PAQUETE}\n\nEsta es la versión candidata a estable.` });
     expect(comprobarReadme({ version: "1.0.0", readme: r }).join("\n")).toMatch(/«versión candidata»/);
   });
 
