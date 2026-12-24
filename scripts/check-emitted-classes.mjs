@@ -17,7 +17,8 @@
  * Una clase compuesta (`` `ig-table-${layout}` ``) se desarrolla con los tipos: si `layout` es una
  * unión de literales, salen todos sus nombres. Si no lo es, falla, porque nadie sabe qué clases
  * salen de ahí. Solo cuenta el hueco que cae dentro del nombre: el de
- * `` `.ig-chip[data-n="${n}"]` `` no cambia ninguna clase.
+ * `` `.ig-chip[data-n="${n}"]` `` no cambia ninguna clase. Escrita con un `+` (`"ig-table-" + layout`),
+ * falla siempre.
  *
  * `npm run test:emitted-classes`, en `verify:unit` y en `verify.yml`. Lee lo que entra en el build
  * (`tsconfig.build.json`); no necesita `dist/`. Sale con 1 si falta un nombre o si no puede
@@ -111,6 +112,9 @@ for (const fileName of program.getSourceFileNames()) {
   const visitar = (node) => {
     if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
       if (node.text.includes("ig-")) cosechar(node.text, sf, node);
+      if (ts.isBinaryExpression(node.parent) && node.parent.operatorToken.kind === ts.SyntaxKind.PlusToken && CORTADO.test(node.text)) {
+        noDerivables.push(`${sitio(sf, node)}  ${node.parent.getText().replace(/\s+/g, " ").slice(0, 80)}`);
+      }
     } else if (ts.isTemplateExpression(node)) {
       let variantes = [node.head.text];
       let previo = node.head.text;

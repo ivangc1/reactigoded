@@ -1,4 +1,15 @@
 {
   "_comment": "Clases que salen en dos partes de un componente a propósito. Cada una, con su razón.",
-  "entries": []
+  "entries": [
+    {
+      "class": "ig-accordion",
+      "file": "src/components/Accordion/Accordion.tsx",
+      "reason": "Es el mismo elemento: uno con `type=\"single\"` y otro con `multiple`, nunca los dos."
+    },
+    {
+      "class": "ig-pagination-item",
+      "file": "src/components/Pagination/Pagination.tsx",
+      "reason": "Las páginas y los dos botones de los lados son la misma parte."
+    }
+  ]
 }

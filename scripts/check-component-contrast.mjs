@@ -3,7 +3,7 @@
  * check-component-contrast.mjs — los colores, mirados en las hojas, sin navegador.
  *
  *   1. Cada regla de `components.css` y de `utilities.css` que pone a la vez texto y fondo llega a 4,5:1 en los
- *      dos temas, sin color y con el de cada `ig-tone-*`.
+ *      dos temas, sin color y con el de cada `ig-tone-*`. Si no sabe leer uno de los dos, falla.
  *   2. Los dos tonos de cada color son el mismo color: el matiz cambia 10° como mucho, la claridad es 0,32 en
  *      `-lux` y 0,84 en `-nox` (±0,04), y entre las dos suman 1,16 (±0,08).
  *   3. Los colores se distinguen entre sí: ΔE (OKLab) de 0,07 o más, y por debajo de 0,10 avisa. Las excepciones
@@ -90,6 +90,10 @@ function buildResolver(...layers) {
   const holds = (name) =>
     merged.has(name) && [...merged.get(name).matchAll(/var\(\s*--([\w-]+)\s*\)/g)].every(([, ref]) => holds(ref));
 
+  /** Un valor, con los de todas las variables a las que lleva. */
+  const behind = (value) =>
+    [value, ...[...value.matchAll(/var\(\s*--([\w-]+)/g)].map(([, ref]) => behind(merged.get(ref) ?? ""))].join(" ");
+
   function resolve(value, depth = 0) {
     if (depth > 10) return null;
     const trimmed = value.trim();
@@ -119,7 +123,7 @@ function buildResolver(...layers) {
     return null;
   }
 
-  return { resolve, merged };
+  return { resolve, behind, merged };
 }
 
 /** Corta por las comas de fuera, y no por las de un `var()` o un `color-mix()` de dentro. */
@@ -218,6 +222,11 @@ for (const rule of postcss.parse(readFileSync(TOKENS_FILE, "utf8")).nodes) {
   TONES.set(rule.selector, new Map(rule.nodes.map(({ prop, value }) => [prop.slice(2), value])));
 }
 
+/** Lo que por sí solo no es un color: deja ver el de detrás, o es el del texto de fuera. Lo mide axe, donde caiga. */
+const DEPENDS = /\b(?:none|transparent|inherit|currentColor)\b/;
+/** Los suyos los ponen `.ig-tabs` y `.ig-tabs-pills`: los mide axe en sus historias. */
+const FROM_ANOTHER_RULE = [".ig-tabs-trigger-active"];
+
 let pairs = 0;
 
 function findContrastViolations(themeName) {
@@ -230,6 +239,8 @@ function findContrastViolations(themeName) {
     if (/:disabled\b|\[disabled\]|\[aria-disabled="true"\]/.test(rule.selector)) {
       return;
     }
+    // Con los colores forzados son los del sistema: los pone cada persona.
+    if (/forced-colors/.test(rule.parent?.params ?? "")) return;
     const own = new Map();
     let text = null;
     let background = null;
@@ -242,11 +253,15 @@ function findContrastViolations(themeName) {
     for (const [name, tone] of TONES) {
       // La misma pareja con cualquier color: con una basta.
       if (name !== "sin color" && !/--ig-(?:text-on-)?tone\b/.test(rule.toString())) break;
-      const { resolve } = buildResolver(...theme, tone, own);
-      // Un fondo que deja ver el de detrás no es un color: el contraste depende de lo que haya debajo, y lo mide axe.
+      const { resolve, behind } = buildResolver(...theme, tone, own);
       const bg = resolve(background);
       const fg = resolve(text);
-      if (!bg || !fg) continue;
+      if (!bg || !fg) {
+        if (!DEPENDS.test(`${behind(text)} ${behind(background)}`) && !FROM_ANOTHER_RULE.includes(rule.selector)) {
+          errors.push(`${rule.selector} [${themeName}, ${name}]: no sé leer ${text} sobre ${background}`);
+        }
+        continue;
+      }
       pairs++;
       const ratio = wcagContrast(parse(bg), parse(fg));
       if (ratio < 4.5) {

@@ -47,10 +47,9 @@ const allowlistSet = new Set(
 
 // ─── Paso 1: extraer tokens vigentes desde igoded-tokens.css ─
 
-const tokensCss = readFileSync(TOKENS_CSS, "utf8");
-// Match `--ig-X-{lux|nox}: #aabbcc;` y `--ig-fundus-{lux|nox}: #aabbcc;`
-const tokenRe =
-  /--ig-([a-z]+)-(lux|nox)\s*:\s*(#[0-9a-fA-F]{6})/g;
+// Sin comentarios: el ejemplo de cómo poner tu marca también lleva dos.
+const tokensCss = readFileSync(TOKENS_CSS, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const tokenRe = /--ig-([a-z]+)-(lux|nox)\s*:\s*([^;]+);/g;
 const tokensByHex = new Map(); // hex (lowercase) → "ig-vitreus-lux"
 const tokensList = []; // [{ hex, name, lab }]
 let match;
@@ -59,8 +58,16 @@ while ((match = tokenRe.exec(tokensCss)) !== null) {
   const lower = hex.toLowerCase();
   const tokenName = `--ig-${cardinal}-${theme}`;
   tokensByHex.set(lower, tokenName);
-  const lab = oklab(parse(hex));
-  if (lab) tokensList.push({ hex: lower, name: tokenName, lab });
+  const lab = /^#[0-9a-f]{6}$/.test(lower) ? oklab(parse(lower)) : undefined;
+  if (!lab) {
+    console.error(`[hex-drift] No sé leer ${tokenName}: ${hex}. Tiene que ser \`#rrggbb\`.`);
+    process.exit(1);
+  }
+  tokensList.push({ hex: lower, name: tokenName, lab });
+}
+if (tokensList.length === 0) {
+  console.error("[hex-drift] No encuentro ningún tono en igoded-tokens.css: no hay con qué comparar.");
+  process.exit(1);
 }
 
 // ─── Paso 2: walk source files buscando hex literales ──────────
@@ -71,7 +78,7 @@ const SOURCE_GLOBS = [
   ".storybook",
   "docs",
 ];
-const ALLOW_EXT = /\.(tsx?|mdx?|html|md)$/;
+const ALLOW_EXT = /\.(tsx?|mdx?|html|css|svg)$/;
 
 function walkSourceFiles(dir) {
   const out = [];

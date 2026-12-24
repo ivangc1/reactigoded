@@ -2,6 +2,16 @@
   "_comment": "Colores parecidos a un tono de la paleta que se quedan a propósito. Cada uno, con su razón.",
   "entries": [
     {
+      "hex": "#c4b5fd",
+      "file": "README.md",
+      "reason": "El ejemplo de cómo poner tu marca: un color de quien lo lee."
+    },
+    {
+      "hex": "#c4b5fd",
+      "file": "docs/DesignTokens.mdx",
+      "reason": "El mismo ejemplo, en su página."
+    },
+    {
       "hex": "#5eded5",
       "file": "docs/DS_AUTOSUFFICIENCY_DEBT.md",
       "reason": "El documento cuenta con él un caso real: es el vitreus de antes de recalibrar la paleta."

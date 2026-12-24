@@ -32,7 +32,7 @@ it.each([
   ["sin", false],
 ])("nada se ve con `hidden`, %s `reset.css`", (_, reset) => {
   conReset(reset);
-  const { container } = render(
+  const { baseElement } = render(
     <>
       <style>{".mia { display: flex }"}</style>
       {historias.map((Historia, i) => (
@@ -44,7 +44,8 @@ it.each([
       <div className="mia ig-card" />
     </>,
   );
-  const partes = [...container.querySelectorAll('[class^="ig-"], [class*=" ig-"], img')];
+  // En todo el documento: un menú abierto sale fuera de su story.
+  const partes = [...baseElement.querySelectorAll('[class^="ig-"], [class*=" ig-"], img')];
   expect(partes.length).toBeGreaterThan(1000);
   const seVen = partes.filter((parte) => {
     parte.setAttribute("hidden", "");

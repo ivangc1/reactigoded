@@ -1223,6 +1223,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   nombran el README, `docs/` y los comentarios del código tienen que existir, y no puede faltar
   ninguna clase publicada ni ningún componente. Los ejemplos se compilan contra los tipos publicados
   (`npm run test:examples`).
+- **Un control que se salta algo, falla.** Varios daban por bueno lo que no miraban o no sabían leer:
+  un color, un ejemplo mal escrito, un menú abierto o un paso de la CI. Ahora hay pruebas que les
+  plantan un fallo de los suyos, y tienen que verlo.
 - Lo marcado para el servidor no puede llamar a un hook de React, y todos los componentes se pintan
   igual dos veces en el servidor, también los que usan `useId`.
 - **Los ejemplos del catálogo solo usan clases que se publican.** Se colocaban con unas propias de

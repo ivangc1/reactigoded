@@ -9,6 +9,8 @@
  * • Un comando y su alias (`size-limit` y `npm run verify:size`) son el mismo.
  * • Lo que no hace falta en la CI está en `EXENCIONES`, con su razón.
  * • Un paso con `run: |` hace fallar la comprobación, que no sabe leerlo.
+ * • Un paso o un job con `if:` se puede saltar, y con `continue-on-error:` falla sin parar nada: no
+ *   cuentan.
  *
  * `npm run test:ci-covers-verify`, en `verify:unit` y en `verify.yml`. Sale con 1 si falta algo.
  */
@@ -48,9 +50,12 @@ function formasEquivalentes(comando) {
 const workflowTexto = readFileSync(resolve(root, WORKFLOW), "utf8");
 const workflow = parseYaml(workflowTexto);
 
+/** Si corre siempre, y al fallar se nota. */
+const obliga = (parte) => parte.if === undefined && parte["continue-on-error"] === undefined;
+
 const stepsRun = [];
-for (const job of Object.values(workflow.jobs ?? {})) {
-  for (const step of job.steps ?? []) {
+for (const job of Object.values(workflow.jobs ?? {}).filter(obliga)) {
+  for (const step of (job.steps ?? []).filter(obliga)) {
     if (typeof step.run !== "string") continue;
     if (step.run.includes("\n")) {
       console.error(

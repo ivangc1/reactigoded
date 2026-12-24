@@ -5,8 +5,9 @@
  * `src/_audit/public-api-names.json` los enumera. Contra lo que se publica (`dist/`):
  *
  *  - todo nombre de la lista existe: renombrar o borrar uno sin querer falla aquí;
- *  - toda clase de la hoja de componentes y de la de tokens, y toda variable que leen con un valor por
- *    defecto la primera o `reset.css`, está en la lista: una nueva entra a propósito;
+ *  - toda clase de la hoja de componentes y de la de tokens, toda variable que leen con un valor por
+ *    defecto la primera o `reset.css`, y todo atributo `data-*` que pone el JS, está en la lista: uno nuevo
+ *    entra a propósito;
  *  - toda clase cumple la norma de `docs/CSSAPI.mdx`: empieza por el nombre de su componente, o es de las
  *    que valen para todos.
  *
@@ -60,6 +61,7 @@ const variables = [...json.tokensTier2, ...json.componentCustomProperties];
 const sobran = [
   ...[...clases].filter((c) => !json.classes.includes(c)).map((c) => `clase .${c}`),
   ...[...abiertas].filter((v) => !variables.includes(v)).map((v) => `variable ${v}`),
+  ...[...atributos].filter((a) => !json.dataAttributes.includes(a)).map((a) => `atributo ${a}`),
 ];
 
 // `Button` es `ig-btn`. El color, la × de cerrar e `ig-sr-only` no son de ninguno: valen para todos.
@@ -72,7 +74,7 @@ const sinComponente = json.classes.filter(
 
 const problemas = [
   ["ya no existe(n) en dist y está(n) en la lista", faltan],
-  ["de las hojas de componentes, de tokens o de `reset.css` que no está(n) en la lista", sobran],
+  ["de las hojas de componentes, de tokens o de `reset.css`, o del JS, que no está(n) en la lista", sobran],
   ["que no empieza(n) por el nombre de un componente", sinComponente.map((c) => `clase .${c}`)],
 ].filter(([, lista]) => lista.length > 0);
 
