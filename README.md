@@ -310,7 +310,8 @@ porque los decide el CSS.
   [W3C](https://www.w3.org/WAI/ARIA/apg/), con elementos nativos siempre que los hay.
 - El texto llega al menos a 4,5:1 sobre su fondo, y los bordes de los controles y el foco, a 3:1. Está
   [medido](https://igoded.es/?path=/docs/fundamentos-contraste--docs) en los dos temas.
-- Respeta menos movimiento, más contraste, el alto contraste de Windows y la escritura de derecha a izquierda.
+- Respeta menos movimiento, más contraste, menos transparencia, el alto contraste de Windows y la escritura de
+  derecha a izquierda.
 - En cada cambio se prueba con [axe](https://github.com/dequelabs/axe-core) y con el teclado y el puntero de un
   Chromium de verdad. Con lectores de pantalla no hay pruebas automáticas.
 

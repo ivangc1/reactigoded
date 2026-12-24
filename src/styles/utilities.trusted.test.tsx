@@ -288,7 +288,8 @@ describe("dos clases de la misma familia", () => {
       "ig-glass-brand ig-glass-heavy",
       {
         backdropFilter: "blur(20px)",
-        backgroundColor: "color-mix(in srgb, var(--ig-brand) 15%, color-mix(in srgb, var(--ig-fundus) 20%, transparent))",
+        backgroundColor:
+          "color-mix(in srgb, var(--ig-brand) 15%, color-mix(in srgb, var(--ig-fundus) 20%, var(--ig-glass-behind)))",
       },
     ],
     ["ig-tabular-nums ig-slashed-zero", { fontVariantNumeric: "tabular-nums slashed-zero" }],

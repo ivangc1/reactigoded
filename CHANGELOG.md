@@ -273,6 +273,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   ahora su nombre es estable y están en la guía, en «Lo que pinta el navegador». También
   `--ig-disabled-opacity`, lo que se ve de un componente deshabilitado. `--ig-link-color` llega
   además a los trozos de la página que tienen otro tema.
+- **El cristal es opaco para quien quita las transparencias de su sistema**
+  (`prefers-reduced-transparency: reduce`; en Windows, «Efectos de transparencia»): `Card glass`,
+  `Navbar glass` y las clases `ig-glass*`. Hoy se lo dicen a la página Chrome y Edge.
 
 ### Cambiado
 

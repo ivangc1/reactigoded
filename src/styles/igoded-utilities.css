@@ -324,9 +324,9 @@ CUÁNDO USAR:
 - Funciona mejor cuando hay algo interesante detrás (imagen, gradiente)
 */
 
-.ig-glass-light { --ig-glass-fill: color-mix(in srgb, var(--ig-bg-base) 60%, transparent); --ig-glass-radius: 4px; }
-.ig-glass-medium { --ig-glass-fill: color-mix(in srgb, var(--ig-bg-base) 40%, transparent); --ig-glass-radius: 12px; }
-.ig-glass-heavy { --ig-glass-fill: color-mix(in srgb, var(--ig-bg-base) 20%, transparent); --ig-glass-radius: 20px; }
+.ig-glass-light { --ig-glass-fill: color-mix(in srgb, var(--ig-bg-base) 60%, var(--ig-glass-behind)); --ig-glass-radius: 4px; }
+.ig-glass-medium { --ig-glass-fill: color-mix(in srgb, var(--ig-bg-base) 40%, var(--ig-glass-behind)); --ig-glass-radius: 12px; }
+.ig-glass-heavy { --ig-glass-fill: color-mix(in srgb, var(--ig-bg-base) 20%, var(--ig-glass-behind)); --ig-glass-radius: 20px; }
 .ig-glass-brand { --ig-glass-tint: var(--ig-brand); }
 .ig-glass-secondary { --ig-glass-tint: var(--ig-secondary); }
 .ig-glass-success { --ig-glass-tint: var(--ig-success); }

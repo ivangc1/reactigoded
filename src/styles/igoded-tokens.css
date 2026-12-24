@@ -1062,27 +1062,29 @@ CUÁNDO USAR:
 
 :root {
   --ig-glass-blur: var(--ig-blur-md);
+  /* Lo que se ve a través. Es un fondo sólido con `prefers-reduced-transparency: reduce`. */
+  --ig-glass-behind: transparent;
 
   /* Modo oscuro por defecto */
-  --ig-glass-bg: color-mix(in srgb, var(--ig-bg-base) 70%, transparent);
+  --ig-glass-bg: color-mix(in srgb, var(--ig-bg-base) 70%, var(--ig-glass-behind));
   --ig-glass-border: color-mix(in srgb, white 40%, transparent);
 }
 
 @media (prefers-color-scheme: light), print {
   :root {
-    --ig-glass-bg: color-mix(in srgb, white 15%, transparent);
+    --ig-glass-bg: color-mix(in srgb, white 15%, var(--ig-glass-behind));
     --ig-glass-border: color-mix(in srgb, black 45%, transparent);
   }
 }
 
 [data-theme="light"] {
-  --ig-glass-bg: color-mix(in srgb, white 15%, transparent);
+  --ig-glass-bg: color-mix(in srgb, white 15%, var(--ig-glass-behind));
   --ig-glass-border: color-mix(in srgb, black 45%, transparent);
 }
 
 @media not print {
   [data-theme="dark"] {
-    --ig-glass-bg: color-mix(in srgb, var(--ig-bg-base) 70%, transparent);
+    --ig-glass-bg: color-mix(in srgb, var(--ig-bg-base) 70%, var(--ig-glass-behind));
     --ig-glass-border: color-mix(in srgb, white 40%, transparent);
   }
 }
@@ -2055,6 +2057,25 @@ Con colores forzados solo se aplican los dos grosores, y los colores son los de 
     --ig-shadow-lg: 0 4px 0 0 currentColor;
     --ig-shadow-xl: 0 5px 0 0 currentColor;
     --ig-shadow-2xl: 0 6px 0 0 currentColor;
+  }
+}
+
+
+/*
+═══════════════════════════════════════════════════════════════════════════════
+MENOS TRANSPARENCIA (prefers-reduced-transparency: reduce)
+═══════════════════════════════════════════════════════════════════════════════
+
+QUÉ ES: El cristal de quien quita las transparencias de su sistema: en Windows, «Efectos
+de transparencia»; en un Mac, «Reducir transparencia». Es opaco, así que no hay nada que
+desenfocar.
+*/
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  [data-theme] {
+    --ig-glass-behind: var(--ig-bg-surface);
+    --ig-glass-border: var(--ig-border-default);
+    --ig-glass-blur: 0px;
   }
 }
 
