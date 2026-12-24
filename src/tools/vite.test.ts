@@ -89,7 +89,7 @@ describe("al construir", () => {
     const cruza = (unos: string, otros: string, junta: (uno: string, otro: string) => string[]) =>
       unos.split(" ").flatMap((uno) => otros.split(" ").flatMap((otro) => junta(uno, otro)));
     const condiciones = cruza(
-      "width min-width inline-size aspect-ratio resolution color grid min-grid hover orientation -webkit-device-pixel-ratio otra",
+      "width min-width inline-size aspect-ratio resolution color grid min-grid hover orientation -webkit-device-pixel-ratio -webkit-min-device-pixel-ratio otra",
       "1px .5rem 0 0e0 -1 1.5 16/9 2x 50% 1quux 12.3.4px dark calc(1px+2px) calc(1/2) calc(2x*2) min(1px,2) clamp(1px,2px) round(1px,2px) otra(1px) var(--a) (1px)",
       (cual, cuanto) => [`${cual}:${cuanto}`, `${cual}>=${cuanto}`, `${cuanto}<${cual}`, `${cuanto}<=${cual}<${cuanto}`],
     ).flatMap((que) => [`[@media(${que})]`, `[@container(${que})]`, `[@container_ficha(${que})]`]);

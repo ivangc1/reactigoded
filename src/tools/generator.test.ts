@@ -311,6 +311,8 @@ it.each([
   // Con esta, además, se cae sin decir nada.
   ["[@media(width>=calc((100vw-2rem)-(1em+2px)))]:"],
   // Y estas, en ninguno.
+  ["[@media(-webkit-min-device-pixel-ratio>=2)]:"],
+  ["[@media(-moz-min-device-pixel-ratio:1)]:"],
   ["[@media(width>=abs())]:"],
   ["[@media(width>=round())]:"],
   ["[@media(width>=abs(1px,2px))]:"],

@@ -310,12 +310,16 @@ const POSITIVE = `(?!-)${NUMBER}`;
 const AMOUNT = `(?:${POSITIVE}|${A_NUMBER})`;
 const RATIO = String.raw`${AMOUNT}(?:\s*/\s*${AMOUNT})?`;
 
+/** Lo que va delante del nombre en `min-width:900px`. WebKit, y hoy nadie más, lo pone detrás del suyo: `-webkit-min-device-pixel-ratio:2`. */
+const LIMIT = "m(?:in|ax)-";
+
 /** Lo que se mide: `width`, `width>=900px`, `900px<=width`, `400px<=width<900px`, `min-width:900px`. */
 function measured(name: string, value: string): string {
   const [one, much] = [String.raw`(?:${name})\s*`, String.raw`\s*(?:${value})\s*`];
   const compared = String.raw`(?:[<>]=?|=)`;
   const between = String.raw`<=?\s*${one}<=?${much}|>=?\s*${one}>=?${much}`;
-  return String.raw`${one}(?:${compared}${much})?|${much}(?:${compared}\s*${one}|${between})|(?:m(?:in|ax)-)?${one}:${much}`;
+  const limited = name.startsWith("-webkit-") ? name.replace("-webkit-", `$&${LIMIT}`) : `${LIMIT}(?:${name})`;
+  return String.raw`${one}(?:(?:${compared}|:)${much})?|${much}(?:${compared}\s*${one}|${between})|${limited}\s*:${much}`;
 }
 
 /** Lo que se pregunta con una palabra: `hover`, `orientation:landscape`. */
@@ -325,7 +329,7 @@ const said = (name: string): string => String.raw`${name}(?:\s*:\s*${NAME})?`;
 function questions(measures: Record<string, string>, others: string): RegExp {
   const names = Object.keys(measures).join("|");
   const each = Object.entries(measures).map(([name, value]) => measured(name, value));
-  return only(`(?:${each.join("|")}|(?!m(?:in|ax)-|(?:${names})(?!${LETTER}))(?:${others}))`);
+  return only(`(?:${each.join("|")}|(?!(?:-[a-z]+-)?${LIMIT}|(?:${names})(?!${LETTER}))(?:${others}))`);
 }
 
 /** `display:grid`, `--color:`. */
@@ -338,7 +342,8 @@ const FEATURES: Record<string, RegExp> = {
     {
       "(?:device-)?(?:height|width)": SIZE,
       "(?:device-)?aspect-ratio": RATIO,
-      "-(?:moz-|webkit-(?:m(?:in|ax)-)?)device-pixel-ratio": AMOUNT,
+      "-moz-device-pixel-ratio": AMOUNT,
+      "-webkit-device-pixel-ratio": AMOUNT,
       "resolution": `${POSITIVE}(?:dpcm|dpi|dppx|x)`,
       "color(?:-index)?|monochrome|(?:horizontal|vertical)-viewport-segments": String.raw`[+-]?\d+`,
     },
