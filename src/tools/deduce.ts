@@ -18,6 +18,9 @@ const COLOR = /^(--ig-gradient-\w+|[\w-]*(?:color|tint)|fill|stroke):\s*(var\(--
 /** Lo que vale un token que es un color. */
 const COLOR_VALUE = /^(?:#|white$|black$|(?:color-mix|light-dark|oklch|rgb)\()/;
 
+/** Lo que se cuenta, y no puede ser 0: `repeat(0, 1fr)`, `span 0`, la línea 0. */
+const NO_ZERO = /(?:repeat\(|span |(?:clamp|columns|end|orphans|start|widows):\s*)0/;
+
 const round = (value: number): string => String(Number(value.toFixed(6)));
 
 /** Todas las duraciones en segundos: la hoja publicada, que va minificada, mezcla `75ms` y `.1s`. */
@@ -80,7 +83,7 @@ export function createDeduction(classes: ReadonlyMap<string, Rule[]>, tokens: Re
     const rules: Rule[] = [];
     for (const [i, rule] of near.entries()) {
       const body = bodyAt(step, [low[0], measures(low[1][i])], [high[0], measures(high[1][i])]);
-      if (body === null) return undefined;
+      if (body === null || (step === 0 && NO_ZERO.test(body))) return undefined;
       rules.push({ ...rule, body });
     }
     // Un cuarto de paso es 1 px. Lo que no se mide en pasos (`ig-z-15`, `ig-grid-cols-9`) va de uno en uno.
