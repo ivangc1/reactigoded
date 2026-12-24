@@ -8,7 +8,7 @@
  */
 import { LETTER } from "./letter.ts";
 import { splitOutside } from "./splitOutside.ts";
-import { readAttribute, readOwnSelector, readSelector, readTyped, readWhich } from "./typed.ts";
+import { readAttribute, readCondition, readOwnSelector, readSelector, readWhich } from "./typed.ts";
 
 /** Lo que un prefijo le hace a la regla de la clase. */
 export interface Variant {
@@ -229,17 +229,14 @@ const parts = list({
   after: box("after"),
 });
 
-/** CSS pide un espacio a cada lado de `and`, y entre corchetes es fácil dejárselo: `(width>=600px)and(width<900px)`. */
-const spaceOut = (condition: string): string =>
-  condition.replace(/\)(?=and|or)/g, ") ").replace(/(?<![\w:-])(and|or|not)\(/g, "$1 (");
-
 /** `supports-backdrop-filter:`, `supports-[display:grid]:`. */
 const supports: Family = {
   names: [],
   find(name) {
     const [, typed, property] = /^supports-(?:\[(.+)\]|([a-z-]+))$/.exec(name) ?? [];
-    const css = typed ? readTyped(typed) : property;
-    return css ? [0, { within: [`@supports (${/[:(]/.test(css) ? spaceOut(css) : `${css}: initial`})`] }] : null;
+    const what = typed ?? property ?? "";
+    const css = readCondition(`@supports (${/[:(]/.test(what) ? what : `${what}: initial`})`);
+    return css ? [0, { within: [css] }] : null;
   },
 };
 
@@ -319,8 +316,8 @@ const surroundings = list({
 const typedCondition: Family = {
   names: [],
   find(name) {
-    const css = readTyped(/^\[(@.+)\]$/.exec(name)?.[1] ?? "") ?? "";
-    return /^@(?:media|supports|container)\b/.test(css) ? [0, { within: [spaceOut(css)] }] : null;
+    const css = readCondition(/^\[(@.+)\]$/.exec(name)?.[1] ?? "");
+    return css ? [0, { within: [css] }] : null;
   },
 };
 

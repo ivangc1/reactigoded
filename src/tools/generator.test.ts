@@ -77,6 +77,16 @@ describe("de una clase, su CSS", () => {
     expect(css("[&[type=button_i]]:ig-uno")).toContain('[type="button" i]) {');
   });
 
+  it("en una condición pone los espacios que pide CSS", () => {
+    expect(css("[@media(hover)and(not(width<900px))]:ig-uno")).toContain("@media(hover) and (not (width<900px)) {");
+    expect(css("[@container_ficha(width>=400px)]:ig-uno")).toContain("@container ficha (width>=400px) {");
+    expect(css("[@container_ficha(not(orientation:portrait))]:ig-uno")).toContain("@container ficha (not (orientation:portrait)) {");
+    expect(css("[@container_style(--tema:var(--otro))]:ig-uno")).toContain("@container style(--tema:var(--otro)) {");
+    expect(css("[@container_scroll-state((stuck:top)or(stuck:bottom))]:ig-uno")).toContain(
+      "@container scroll-state((stuck:top) or (stuck:bottom)) {",
+    );
+  });
+
   it("entre comillas, `&`, `:` y `=` son letras: van por su código, para que nadie las tome por parte del selector", () => {
     expect(css("[&[title='a&b::c']]:ig-uno")).toContain(String.raw`ig-uno[title='a\26 b\3a \3a c']) {`);
     expect(css("[&[title=':hover']::before]:ig-uno")).toContain(String.raw`ig-uno[title='\3a hover'])::before {`);
@@ -165,6 +175,15 @@ it.each([
   ["nth-[2+1]:"],
   ["nth-[2nof_p]:"],
   ["nth-of-type-[2n_of_p]:"],
+  // No se cumplirían nunca, y el navegador no lo dice.
+  ["[@media(width=>900px)]:"],
+  ["[@media(min-width:900)]:"],
+  ["[@media(width>=var(--ancho))]:"],
+  ["[@media_(hover)_screen]:"],
+  ["[@media]:"],
+  ["[@supports(grid)]:"],
+  ["supports-[display:]:"],
+  ["[@container(400px<width>900px)]:"],
   // Rompen la regla o la hoja.
   ["[&>svg}{color:red]:"],
   ["[&>svg/*]:"],

@@ -3,7 +3,8 @@
  * `[@media(width>=900px)]:`.
  *
  * Un selector mal escrito no se nota: va dentro de un `:is()`, y el navegador se salta lo que no entiende sin decir nada.
- * Por eso se mira aquí entero, y el que no vale da un aviso. Lo único que se le pasa es un estado que no existe, `:hovr`.
+ * Una condición mal escrita, tampoco: no se cumple nunca. Por eso se miran aquí enteros, y el que no vale da un aviso. Lo
+ * único que se les pasa es un nombre que no existe, `:hovr` o `(min-anchura:900px)`: cada año hay nuevos.
  */
 const QUOTED = /"[^"\\]*"|'[^'\\]*'/g;
 
@@ -120,4 +121,74 @@ export function readAttribute(text: string): string | null {
 export function readWhich(text: string, isOfType: boolean): string | null {
   const css = quote(readTyped(text) ?? "");
   return !css.includes("&") && isWhich(reduce(css), isOfType) ? css : null;
+}
+
+// ─── Las condiciones ────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** Lo que se le puede preguntar a un contenedor de su tamaño. Delante va su nombre; delante de otra cosa, una función. */
+const SIZE = String.raw`(?:not )?\(|[^()]*(?:[<>]|\b(?:aspect-ratio|block-size|height|inline-size|orientation|width)\b)`;
+const NAMED = new RegExp(String.raw`^(@container (?!(?:anchored|scroll-state|style)\()[^\s()]+)(?=\((?:${SIZE}))`);
+
+/**
+ * CSS pide un espacio a cada lado de `and`, y otro detrás del nombre de un contenedor. Entre corchetes es fácil dejárselo:
+ * `(width>=600px)and(width<900px)`, `ficha(width>400px)`.
+ */
+const spaceOut = (condition: string): string =>
+  condition
+    .replace(/\)(?=and|or)/g, ") ")
+    .replace(/(?<![\w:-])(and|or|not)\(/g, "$1 (")
+    .replace(NAMED, "$1 ");
+
+/** Un paréntesis que no lleva otro dentro, solo o de una función: `(width>=900px)`, `calc(1px+2px)`. */
+const GROUP = new RegExp(String.raw`(${NAME})?\(([^()]*)\)`, "gu");
+const CALLED = "\u0002";
+const WRONG = "\u0003";
+
+const allOf = (one: string): string => String.raw`(?:(?:not\s+)?${one}|${one}(?:\s+and\s+${one})+|${one}(?:\s+or\s+${one})+)`;
+const ANY = allOf(`[${DONE}${CALLED}]`);
+const INSIDE = new RegExp(String.raw`^\s*${ANY}\s*$`, "u");
+const CONDITIONS: Record<string, RegExp> = {
+  container: listOf(String.raw`(?:(?!(?:and|none|not|or)\s)${NAME}(?:\s+${ANY})?|${ANY})`),
+  media: listOf(
+    String.raw`(?:(?:(?:not|only)\s+)?(?:all|print|screen|speech)(?:\s+and\s+(?:not\s+${DONE}|${DONE}(?:\s+and\s+${DONE})*))?|${allOf(DONE)})`,
+  ),
+  supports: INSIDE,
+};
+
+const FEATURE = new RegExp(String.raw`^${NAME}$`, "u");
+const LIMIT = /^m(?:in|ax)-/;
+const MEASURED = /^(?:m(?:in|ax)-)?(?:(?:device-)?(?:width|height)|inline-size|block-size|resolution)$/;
+/** `900px`, `0`, `calc(1px+2px)`. Ni `900` ni `50%`. */
+const MEASURE = new RegExp(String.raw`^(?:[+-]?[\d.]+(?:e\d+)?[a-z]+|0|${CALLED})$`, "i");
+
+/** `hover`, `min-width:900px`, `400px<=width<900px`. En `@supports`, solo `display:grid`. */
+function isFeature(css: string, at: string): boolean {
+  const parts = css.split(/([:=]|[<>]=?)/).map((part) => part.trim());
+  const [one = "", sign = "", two = "", again = ""] = parts;
+  if (parts.includes("") || css.includes(WRONG)) return false;
+  if (at === "supports") return sign === ":" && FEATURE.test(one);
+  // Quitando los signos y las medidas, solo queda el nombre.
+  const others = parts.filter((part, i) => i % 2 === 0 && !MEASURE.test(part));
+  if (parts.some((part) => MEASURED.test(part)) && others.length > 1) return false;
+  if (sign === ":") return FEATURE.test(one) && parts.length === 3;
+  const isRange = (name: string): boolean => FEATURE.test(name) && !LIMIT.test(name);
+  if (parts.length === 5) return isRange(two) && sign !== "=" && sign[0] === again[0];
+  return parts.length < 5 && isRange(one) !== isRange(two);
+}
+
+/** La de `[@media(width>=900px)]:`. */
+export function readCondition(text: string): string | null {
+  const css = spaceOut(readTyped(text) ?? "");
+  const [, at = "", rest = ""] = /^@(container|media|supports)(?![\w-])(.*)$/.exec(css) ?? [];
+  let left = rest.replace(QUOTED, CALLED);
+  for (let before = ""; before !== left; ) {
+    before = left;
+    left = left.replace(GROUP, (_, name: string | undefined, inside: string) => {
+      // Con una variable o un porcentaje no se cumple nunca, salvo en `style()` y en `@supports`.
+      if (at !== "supports" && name !== "style" && (name === "var" || inside.includes("%"))) return "%";
+      if (name) return CALLED;
+      return INSIDE.test(inside) || isFeature(inside, at) ? DONE : WRONG;
+    });
+  }
+  return CONDITIONS[at]?.test(left) ? css : null;
 }

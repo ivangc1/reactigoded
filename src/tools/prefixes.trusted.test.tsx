@@ -498,6 +498,20 @@ describe("otros elementos", () => {
     expect(nombres.filter((nombre) => !unknown.has(nombre))).toEqual(nombres.filter((nombre, i) => valen[i] && !noSalen.has(nombre)));
   });
 
+  it("con una condición que no se cumple nunca, también", () => {
+    const trozos = `(width) (width>=1px) (1px<=width) (1px<width<=9px) (9px>=width>1px) (min-width:0) (max-width:1px) (width>=calc((1px_+_1px)*2)) (aspect-ratio>1/99) (min-resolution:1dppx) (hover) ((width))
+      not_(width) (width)_and_(hover) (width)_or_(hover)_or_(color) (width)_and_(not_(hover)) ((width)_or_(hover))_and_(color)
+      (width=>1px) (width==1px) (width>_=1px) (width>=1) (width:16/9) (min-width:1) (min-width) (min-width>=1px) (1px<width>2px) (1px<2px) (width:) (>1px) () width>=1px width(1px)
+      (width>=var(--ancho)) (width>=calc((var(--ancho)_+_1)*1px)) (min-width:50%) (width>=1_px) (width>=height) (min-resolution:1) (orientation=landscape) (width>=1px_and_hover)
+      (width)_(hover) (width)_and (width)_or_(hover)_and_(color) not_(width)_and_(hover) (width)_no_(hover) (width)_screen`.split(/\s+/);
+    // Se cumple ella o se cumple la contraria. Con una mal escrita, ninguna.
+    const seEntiende = (media: string) => matchMedia(media).matches || matchMedia(`not (${media})`).matches;
+    const nombres = trozos.map((uno) => `[@media_${uno}]:ig-flex`);
+    const valen = trozos.map((uno) => seEntiende(uno.replaceAll("_", " ")));
+    const { unknown } = generate(new Set(nombres), { standalone: false });
+    expect(nombres.filter((nombre) => !unknown.has(nombre))).toEqual(nombres.filter((_, i) => valen[i]));
+  });
+
   it("un pseudoelemento, con uno o dos `:`, suyo o de cualquiera de dentro", () => {
     pon(`<p id="a" class="[&:before]:ig-pl-2 [&::after]:ig-pl-3 [&_::before]:ig-pl-4"><b id="b"></b></p>`);
     expect([estilo("a", "::before"), estilo("a", "::after"), estilo("b", "::before")].map(({ paddingLeft }) => paddingLeft)).toEqual(["8px", "12px", "16px"]);
