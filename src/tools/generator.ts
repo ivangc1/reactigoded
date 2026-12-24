@@ -9,7 +9,7 @@
  * Aquí no se lee ningún fichero: funciona igual en Node y en el navegador.
  */
 import { createDeduction } from "./deduce.ts";
-import { LETTER } from "./letter.ts";
+import { LETTER, RESERVED } from "./letter.ts";
 import type { Options } from "./options.ts";
 import { createPrefixes, isWidth, type Prefix, type Variant } from "./prefixes.ts";
 import { readClasses, readTokens, type Rule } from "./sheet.ts";
@@ -46,7 +46,7 @@ interface Made extends Rule {
 const MARK = new RegExp(`^ig-(?:group|peer)(?:/${LETTER}+)?$`, "u");
 
 /** Un contenedor con tu nombre: `ig-@container/ficha`, para `@md/ficha:`. */
-const CONTAINER = new RegExp(String.raw`^ig-@container/(\p{L}${LETTER}*)$`, "u");
+const CONTAINER = new RegExp(String.raw`^ig-@container/(?!${RESERVED})(\p{L}${LETTER}*)$`, "u");
 
 /** El nombre de una clase, como se escribe en un selector. */
 export const escapeClass = (name: string): string =>

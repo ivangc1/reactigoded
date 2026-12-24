@@ -4,8 +4,10 @@
  *
  * Un selector mal escrito no se nota: va dentro de un `:is()`, y el navegador se salta lo que no entiende sin decir nada.
  * Una condición mal escrita, tampoco: no se cumple nunca. Por eso se miran aquí enteros, y el que no vale da un aviso. Lo
- * único que se les pasa es un nombre que no existe, `:hovr` o `(min-anchura:900px)`: cada año hay nuevos.
+ * único que se les pasa es una palabra que no existe, `:hovr` o `(orientacion:portrait)`: cada año hay nuevas.
  */
+import { RESERVED } from "./letter.ts";
+
 const QUOTED = /"[^"]*"|'[^']*'/g;
 
 /**
@@ -202,68 +204,147 @@ export function readWhich(text: string, isOfType: boolean): string | null {
 
 // ─── Las condiciones ────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** Lo que se le puede preguntar a un contenedor de su tamaño. Delante va su nombre; delante de otra cosa, una función. */
-const SIZE = String.raw`(?:not )?\(|[^()]*(?:[<>]|\b(?:aspect-ratio|block-size|height|inline-size|orientation|width)\b)`;
-const NAMED = new RegExp(String.raw`^(@container (?!(?:anchored|scroll-state|style)\()[^\s()]+)(?=\((?:${SIZE}))`);
+const NUMBER = String.raw`[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?`;
+/** `900px`, `40rem`. */
+const LENGTH = `${NUMBER}(?:r?(?:cap|ch|em|ex|ic|lh)|[dls]?v(?:[bhiw]|max|min)|cq(?:[bhiw]|max|min)|cm|in|mm|p[ctx]|q)`;
+
+/** El nombre de un contenedor, pegado a lo que se le pregunta: `ficha(width>400px)`. Los otros dos son funciones. */
+const NAMED = /^(@container (?!(?:scroll-state|style)\()[^\s()]+)(?=\()/i;
+/** El signo de una suma: el de `40rem+1px`, y no el de `min-width` ni el de `2*-1px`. */
+const PLUS = new RegExp(String.raw`(${NAME})|(${LENGTH}|${NUMBER}|\))\s*([+-])\s*`, "giu");
 
 /**
- * CSS pide un espacio a cada lado de `and`, y otro detrás del nombre de un contenedor. Entre corchetes es fácil dejárselo:
- * `(width>=600px)and(width<900px)`, `ficha(width>400px)`.
+ * CSS pide un espacio a cada lado de `and`, de `+` y de `-`, y otro detrás del nombre de un contenedor. Entre corchetes es
+ * fácil dejárselo: `(width>=600px)and(width<900px)`, `(width<calc(40rem+1px))`, `ficha(width>400px)`.
  */
-const spaceOut = (condition: string): string =>
-  condition
-    .replace(/\)(?=and|or)/g, ") ")
-    .replace(/(?<![\w:-])(and|or|not)\(/g, "$1 (")
+function spaceOut(condition: string): string {
+  const css = condition
+    .replace(/\)(?=and|or)/gi, ") ")
+    .replace(/(?<![\w:-])(and|or|not)\(/gi, "$1 (")
     .replace(NAMED, "$1 ");
+  // En esos dos puede ir cualquier cosa.
+  if (/^@supports|\bstyle\(/i.test(css)) return css;
+  return css.replace(PLUS, (whole, name: string | undefined, before: string, sign: string) => (name ? whole : `${before} ${sign} `));
+}
 
-/** Un paréntesis que no lleva otro dentro, solo o de una función: `(width>=900px)`, `calc(1px+2px)`. */
+/** Un paréntesis que no lleva otro dentro, solo o de una función: `(width>=900px)`, `calc(1px + 2px)`. */
 const GROUP = new RegExp(String.raw`(${NAME})?\(([^()]*)\)`, "gu");
+const TEXT = "\u0006";
+/** Lo que da una función que puede dar una medida o un número. */
+const ANY = "\u0004";
+/** Lo que da un paréntesis que no pregunta nada, como el de una cuenta. Solo vale dentro de un valor. */
+const OPEN = "\u0005";
+/** Lo que se le pregunta a un contenedor de algo que no es su tamaño: `style(--tema:claro)`. */
+const NESTED = [1, 2, 3, 4].reduce((inner) => String.raw`\((?:[^()]|${inner})*\)`, String.raw`\([^()]*\)`);
+const OTHER_QUERY = new RegExp(`(scroll-state|style)(${NESTED})`, "g");
 
 const allOf = (one: string): string => String.raw`(?:(?:not\s+)?${one}|${one}(?:\s+and\s+${one})+|${one}(?:\s+or\s+${one})+)`;
-const ANY = allOf(`[${DONE}${CALLED}]`);
-const INSIDE = new RegExp(String.raw`^\s*${ANY}\s*$`, "u");
+const QUERY = allOf(DONE);
+const QUERIES = only(QUERY);
+const SCREEN = String.raw`(?:(?:not|only)\s+)?(?:all|print|screen|speech)(?:\s+and\s+(?:not\s+${DONE}|${DONE}(?:\s+and\s+${DONE})*))?`;
 const CONDITIONS: Record<string, RegExp> = {
-  container: listOf(String.raw`(?:(?!(?:and|none|not|or)\s)${NAME}(?:\s+${ANY})?|${ANY})`),
-  media: listOf(
-    String.raw`(?:(?:(?:not|only)\s+)?(?:all|print|screen|speech)(?:\s+and\s+(?:not\s+${DONE}|${DONE}(?:\s+and\s+${DONE})*))?|${allOf(DONE)})`,
-  ),
-  supports: INSIDE,
+  container: only(String.raw`(?:(?!${RESERVED})${NAME}(?:\s+${QUERY})?|${QUERY})`),
+  media: listOf(`(?:${SCREEN}|${QUERY})`),
 };
 
-const FEATURE = new RegExp(String.raw`^${NAME}$`, "u");
-const LIMIT = /^m(?:in|ax)-/;
-const MEASURED = /^(?:m(?:in|ax)-)?(?:(?:device-)?(?:width|height)|inline-size|block-size|resolution)$/;
-/** `900px`, `0`, `calc(1px+2px)`. Ni `900` ni `50%`. */
-const MEASURE = new RegExp(String.raw`^(?:[+-]?[\d.]+(?:e\d+)?[a-z]+|0|${CALLED})$`, "i");
+/** Una suma de medidas o de números, multiplicados o divididos por números: `2*3rem + 1px`. */
+function sumOf(one: string): RegExp {
+  const number = `(?:${OPEN}?${NUMBER}|${ANY})`;
+  const product = String.raw`(?:${number}\s*\*\s*)*(?:${OPEN}?${one}|${ANY})(?:\s*[*/]\s*${number})*`;
+  return only(String.raw`${product}(?:\s+[+-]\s+${product})*`);
+}
+const SUM = sumOf(LENGTH);
+const SUM_OF_NUMBERS = sumOf(NUMBER);
 
-/** `hover`, `min-width:900px`, `400px<=width<900px`. En `@supports`, solo `display:grid`. */
-function isFeature(css: string, at: string): boolean {
-  const parts = css.split(/([:=]|[<>]=?)/).map((part) => part.trim());
-  const [one = "", sign = "", two = "", again = ""] = parts;
-  if (parts.includes("") || css.includes(WRONG)) return false;
-  if (at === "supports") return sign === ":" && FEATURE.test(one);
-  // Quitando los signos y las medidas, solo queda el nombre.
-  const others = parts.filter((part, i) => i % 2 === 0 && !MEASURE.test(part));
-  if (parts.some((part) => MEASURED.test(part)) && others.length > 1) return false;
-  if (sign === ":") return FEATURE.test(one) && parts.length === 3;
-  const isRange = (name: string): boolean => FEATURE.test(name) && !LIMIT.test(name);
-  if (parts.length === 5) return isRange(two) && sign !== "=" && sign[0] === again[0];
-  return parts.length < 5 && isRange(one) !== isRange(two);
+/** Lo que da una función, con un ejemplo: `1px` o `1.0`. Con una que no esté aquí, como `var()`, no se cumpliría nunca. */
+function solve(name: string, inside: string): string {
+  if (/^(?:abs|exp|hypot|log|mod|pow|rem|round|sign|sqrt)$/.test(name)) return ANY;
+  const parts = inside.split(",");
+  if (!/^(?:calc|clamp|max|min)$/.test(name) || parts.length !== ({ calc: 1, clamp: 3 }[name] ?? parts.length)) return WRONG;
+  if (parts.every((part) => SUM.test(part))) return "1px";
+  return parts.every((part) => SUM_OF_NUMBERS.test(part)) ? "1.0" : WRONG;
+}
+
+const SIZE = String.raw`${LENGTH}|[+-]?(?:0+(?:\.0+)?|\.0+)|${ANY}`;
+const POSITIVE = `(?!-)${NUMBER}`;
+const RATIO = String.raw`${POSITIVE}(?:\s*/\s*${POSITIVE})?`;
+
+/** Lo que se mide: `width`, `width>=900px`, `900px<=width`, `400px<=width<900px`, `min-width:900px`. */
+function measured(name: string, value: string): string {
+  const [one, much] = [String.raw`(?:${name})\s*`, String.raw`\s*(?:${value})\s*`];
+  const compared = String.raw`(?:[<>]=?|=)`;
+  const between = String.raw`<=?\s*${one}<=?${much}|>=?\s*${one}>=?${much}`;
+  return String.raw`${one}(?:${compared}${much})?|${much}(?:${compared}\s*${one}|${between})|(?:m(?:in|ax)-)?${one}:${much}`;
+}
+
+/** Lo que se pregunta con una palabra: `hover`, `orientation:landscape`. */
+const said = (name: string): string => String.raw`${name}(?:\s*:\s*${NAME})?`;
+
+/** @param measures  Lo que se mide, y con qué. @param others  Lo demás. */
+function questions(measures: Record<string, string>, others: string): RegExp {
+  const names = Object.keys(measures).join("|");
+  const each = Object.entries(measures).map(([name, value]) => measured(name, value));
+  return only(`(?:${each.join("|")}|(?!m(?:in|ax)-|(?:${names})(?!${LETTER}))(?:${others}))`);
+}
+
+/** `display:grid`, `--color:`. */
+const DECLARATION = String.raw`(?:--${LETTER}*\s*:|${NAME}\s*:\s*[^\s!])[^!]*(?:!\s*important\s*)?`;
+
+/** Lo que va entre paréntesis. Las cuentas, solo donde Lightning CSS sabe leerlas: donde no, pararía la compilación. */
+const FEATURES: Record<string, RegExp> = {
+  container: questions({ "(?:block|inline)-size|height|width": SIZE, "aspect-ratio": RATIO }, said("orientation")),
+  media: questions(
+    {
+      "(?:device-)?(?:height|width)": SIZE,
+      "(?:device-)?aspect-ratio": RATIO,
+      "-(?:moz-|webkit-(?:m(?:in|ax)-)?)device-pixel-ratio": POSITIVE,
+      "resolution": `${POSITIVE}(?:dpcm|dpi|dppx|x)`,
+      "color(?:-index)?|monochrome|(?:horizontal|vertical)-viewport-segments": String.raw`[+-]?\d+`,
+    },
+    // De las palabras no se mira cuál es, que cada año hay más. Los de un solo navegador también se preguntan con un 1.
+    String.raw`(?:grid|-${NAME})(?:\s*:\s*[01])?|(?!(?:(?:block|inline)-size|grid)(?!${LETTER}))${said(NAME)}`,
+  ),
+  "scroll-state": only(said(NAME)),
+  "style": only(`(?:${DECLARATION}|${NAME})`),
+  "supports": only(DECLARATION),
+};
+
+/** Una dirección bien escrita: `url(a.png)`, `url('a b.png')`. @param start  Por lo que tiene que empezar. */
+const urls = (start = ""): RegExp =>
+  new RegExp(String.raw`\burl\(\s*(?:${start}[^\s"'()]*|"${start}[^"]*"|'${start}[^']*')\s*\)`, "g");
+const URLS = urls();
+/** Las que no dependen de dónde esté la hoja: `/img/a.png`, `#a`, `https://…`. */
+const ABSOLUTE_URLS = urls(String.raw`(?:[#/]|[a-z][a-z\d+.-]*(?::|\\3a ))`);
+
+/** Lo que da una función donde no se mide nada. `selector(…)` pregunta algo, y las demás solo valen dentro de un valor. */
+function called(name: string, at: string): string {
+  if (name === "url") return WRONG;
+  return at === "supports" ? DONE : OPEN;
+}
+
+/** @param at  De qué es: `media`, `style`. */
+function isCondition(css: string, at: string): boolean {
+  const isMeasured = at === "container" || at === "media";
+  let left = at === "container" ? css.replace(OTHER_QUERY, (_, name: string, inside: string) => (isCondition(inside, name) ? DONE : WRONG)) : css;
+  for (let before = ""; before !== left; ) {
+    before = left;
+    left = left.replace(GROUP, (_, name: string | undefined, inside: string) => {
+      if (inside.includes(WRONG)) return WRONG;
+      if (name) return isMeasured ? solve(name, inside) : called(name, at);
+      if (QUERIES.test(inside) || FEATURES[at]?.test(inside)) return DONE;
+      return isMeasured ? OPEN + solve("calc", inside) : OPEN;
+    });
+  }
+  return (CONDITIONS[at] ?? QUERIES).test(left);
 }
 
 /** La de `[@media(width>=900px)]:`. */
 export function readCondition(text: string): string | null {
   const css = spaceOut(readTyped(text) ?? "");
-  const [, at = "", rest = ""] = /^@(container|media|supports)(?![\w-])(.*)$/.exec(css) ?? [];
-  let left = rest.replace(QUOTED, CALLED);
-  for (let before = ""; before !== left; ) {
-    before = left;
-    left = left.replace(GROUP, (_, name: string | undefined, inside: string) => {
-      // Con una variable o un porcentaje no se cumple nunca, salvo en `style()` y en `@supports`.
-      if (at !== "supports" && name !== "style" && (name === "var" || inside.includes("%"))) return "%";
-      if (name) return CALLED;
-      return INSIDE.test(inside) || isFeature(inside, at) ? DONE : WRONG;
-    });
-  }
-  return CONDITIONS[at]?.test(left) ? css : null;
+  const [, at = "", rest = ""] = /^@(container|media|supports)(?![\w-])(.*)$/i.exec(css) ?? [];
+  // Mayúsculas o minúsculas, aquí da igual: `AND` es `and`.
+  const name = at.toLowerCase();
+  // En `style()`, con una ruta relativa, Vite 8 para la compilación: no sabe desde dónde buscarla.
+  const plain = rest.replace(name === "container" ? ABSOLUTE_URLS : URLS, TEXT).replace(QUOTED, TEXT);
+  return isCondition(plain.toLowerCase(), name) ? css : null;
 }

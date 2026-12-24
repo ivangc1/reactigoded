@@ -526,8 +526,12 @@ describe("otros elementos", () => {
     const trozos = `(width) (width>=1px) (1px<=width) (1px<width<=9px) (9px>=width>1px) (min-width:0) (max-width:1px) (width>=calc((1px_+_1px)*2)) (aspect-ratio>1/99) (min-resolution:1dppx) (hover) ((width))
       not_(width) (width)_and_(hover) (width)_or_(hover)_or_(color) (width)_and_(not_(hover)) ((width)_or_(hover))_and_(color)
       (width=>1px) (width==1px) (width>_=1px) (width>=1) (width:16/9) (min-width:1) (min-width) (min-width>=1px) (1px<width>2px) (1px<2px) (width:) (>1px) () width>=1px width(1px)
-      (width>=var(--ancho)) (width>=calc((var(--ancho)_+_1)*1px)) (min-width:50%) (width>=1_px) (width>=height) (min-resolution:1) (orientation=landscape) (width>=1px_and_hover)
-      (width)_(hover) (width)_and (width)_or_(hover)_and_(color) not_(width)_and_(hover) (width)_no_(hover) (width)_screen`.split(/\s+/);
+      (width>=.5rem) (width>=1e3px) (width<=-1px) (width>=0.0) (height>=100dvh) (width>=10cqi) (WIDTH>=1PX) (1PX<Width) (color>=8) (min-color:8) (resolution>=2x) (max-resolution:96dpi) (aspect-ratio>=1.5)
+      (grid:0) (width>=min(1px,2rem)) (width>=clamp(1px,2px,3px)) (width>=round(1px,2px)) (width>=calc(2*min(1px,2px)_+_1px)) (-webkit-min-device-pixel-ratio:1.5)
+      (width>=12.3.4px) (width>=1quux) (width>=12.px) (width>=50fr) (width>=1s) (width>=1px_2px) (color>=1.5) (color>=1px) (resolution>=2) (resolution>=2px) (aspect-ratio:16/9px) (aspect-ratio:16/)
+      (grid:2) (min-grid:1) (inline-size>=1px) (min-hover:hover) (width>=calc()) (width>=calc(1)) (width>=calc(1px_2px)) (width>=calc(1px_+_2)) (width>=min(1px,2)) (width>=clamp(1px,2px)) (width>=otra(1px))
+      (width>=(1px)) (width>=calc(1px)*2) (width>=-calc(1px)) (width>=var(--ancho)) (width>=calc((var(--ancho)_+_1)*1px)) (min-width:50%) (width>=1_px) (width>=height) (min-resolution:1) (orientation=landscape) (width>=1px_and_hover)
+      (width)_(hover) (width)_and (width)_or_(hover)_and_(color) not_(width)_and_(hover) (width)_no_(hover) (width)_screen (hover:'hover') (width>='1px') 'screen'`.split(/\s+/);
     // Se cumple ella o se cumple la contraria. Con una mal escrita, ninguna.
     const seEntiende = (media: string) => matchMedia(media).matches || matchMedia(`not (${media})`).matches;
     const nombres = trozos.map((uno) => `[@media_${uno}]:ig-flex`);

@@ -102,9 +102,15 @@ describe("de una clase, su CSS", () => {
 
   it("en una condición pone los espacios que pide CSS", () => {
     expect(css("[@media(hover)and(not(width<900px))]:ig-uno")).toContain("@media(hover) and (not (width<900px)) {");
+    expect(css("[@MEDIA(WIDTH>=900PX)AND(HOVER)]:ig-uno")).toContain("@MEDIA(WIDTH>=900PX) AND (HOVER) {");
+    expect(css("[@media(width<calc((40rem+1px)*2-1px))]:ig-uno")).toContain("@media(width<calc((40rem + 1px)*2 - 1px)) {");
+    expect(css("[@media(min-width:calc(2*-1e+3px))]:ig-uno")).toContain("@media(min-width:calc(2*-1e+3px)) {");
+    expect(css("[@supports(width:calc(1px_+_var(--a-1)))]:ig-uno")).toContain("@supports(width:calc(1px + var(--a-1))) {");
     expect(css("[@container_ficha(width>=400px)]:ig-uno")).toContain("@container ficha (width>=400px) {");
+    expect(css("[@container_ficha(calc(1rem+1px)<width)]:ig-uno")).toContain("@container ficha (calc(1rem + 1px)<width) {");
     expect(css("[@container_ficha(not(orientation:portrait))]:ig-uno")).toContain("@container ficha (not (orientation:portrait)) {");
     expect(css("[@container_style(--tema:var(--otro))]:ig-uno")).toContain("@container style(--tema:var(--otro)) {");
+    expect(css("[@container_style((--a:1)and(not(--b:(2))))]:ig-uno")).toContain("@container style((--a:1) and (not (--b:(2)))) {");
     expect(css("[@container_scroll-state((stuck:top)or(stuck:bottom))]:ig-uno")).toContain(
       "@container scroll-state((stuck:top) or (stuck:bottom)) {",
     );
@@ -129,10 +135,28 @@ describe("de una clase, su CSS", () => {
     expect(css("[&::part(uno_dos):hover]:ig-uno")).toContain("::part(uno dos):hover {");
   });
 
-  it("un contenedor puede llevar cualquier nombre", () => {
+  it("una condición puede llevar una dirección", () => {
+    for (const own of ["@supports(background:url(a.png))", "@container_style(--fondo:url(/img/a.png))", "@container_style(--fondo:url(#a))"]) {
+      expect(css(`[${own}]:ig-uno`)).toContain(`${own.replace("_", " ")} {`);
+    }
+    // Entre comillas, los dos puntos van por su código.
+    expect(css("[@container_style(--fondo:url('https://a.b/c.png'))]:ig-uno")).toContain(String.raw`url('https\3a //a.b/c.png')) {`);
+  });
+
+  it("admite las condiciones que solo entiende un navegador", () => {
+    for (const own of ["-webkit-transform-3d:1", "-webkit-min-device-pixel-ratio:1.5", "min--moz-device-pixel-ratio:1.5", "-ms-high-contrast:active"]) {
+      expect(css(`[@media(${own})]:ig-uno`)).toContain(`@media(${own}) {`);
+    }
+  });
+
+  it("un contenedor puede llevar cualquier nombre, menos las palabras que se guarda CSS", () => {
     expect(css("ig-@container/ficha")).toBe(String.raw`.ig-\@container\/ficha { container: ficha / inline-size; }` + "\n");
     expect(css("@md/ficha:ig-uno")).toContain("@container ficha (width >= 28rem) {");
     expect(css("@3xs:ig-uno")).toContain("@container (width >= 16rem) {");
+    // `@container not (width >= 28rem)` es lo contrario, y con `default` no se cumpliría nunca.
+    const reserved = ["ig-@container/none", "@md/not:ig-uno", "@md/Default:ig-uno", "[@container_unset(width>1px)]:ig-uno"];
+    expect([...small.generate(reserved).unknown.keys()]).toEqual(reserved);
+    expect(css("@md/notas:ig-uno")).toContain("@container notas (width >= 28rem) {");
   });
 
   it("junta las que dicen lo mismo", () => {
@@ -226,6 +250,23 @@ it.each([
   ["[@supports(grid)]:"],
   ["supports-[display:]:"],
   ["[@container(400px<width>900px)]:"],
+  ["[@container(color)]:"],
+  ["[@container_ficha(12.3.4px<width)]:"],
+  ["[@container_otra(1)]:"],
+  // Estas valen en Chrome, pero con Vite 8 pararían la compilación.
+  ["[@container_anchored(fallback:flip-block)]:"],
+  ["[@container(width>1px),(height>1px)]:"],
+  ["[@container_style(--ancho>1px)]:"],
+  ["[@container_style(--fondo:url(a.png))]:"],
+  // Y estas, en ninguno.
+  ["[@container_style()]:"],
+  ["[@container_style(--ancho:1px!)]:"],
+  ["[@container_scroll-state(stuck:1)]:"],
+  ["[@supports_url(a)]:"],
+  ["[@supports(background:url(a_b.png))]:"],
+  ["[@supports_selector(url(a_b.png))]:"],
+  ["[@container_'ficha'(width>1px)]:"],
+  ["[@media(hover:'hover')]:"],
   // Rompen la regla o la hoja.
   ["[&>svg}{color:red]:"],
   ["[&>svg/*]:"],

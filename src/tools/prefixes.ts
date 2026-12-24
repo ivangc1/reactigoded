@@ -6,7 +6,7 @@
  * más abajo en estas listas y, con los mismos estados, la condición de más abajo. Lo que un elemento dice de sus hijos
  * pesa como una clase, tenga los estados que tenga, y va delante de todo: pierde con lo que dicen ellos.
  */
-import { LETTER } from "./letter.ts";
+import { LETTER, RESERVED } from "./letter.ts";
 import { splitOutside } from "./splitOutside.ts";
 import { readAttribute, readCondition, readOwnSelector, readSelector, readWhich } from "./typed.ts";
 
@@ -245,7 +245,7 @@ const supports: Family = {
 /** De CSS, en píxeles: solo para ordenar. */
 const inPixels = (width: string): number => Number.parseFloat(width) * (width.endsWith("em") ? 16 : 1);
 export const isWidth = (text: string): boolean => /^(?:\d+|\d*\.\d+)(?:px|r?em)$/.test(text);
-const WIDTH_NAME = new RegExp(String.raw`^(max-|min-)?(?:\[(.+)\]|([\w-]+))(?:/(\p{L}${LETTER}*))?$`, "u");
+const WIDTH_NAME = new RegExp(String.raw`^(max-|min-)?(?:\[(.+)\]|([\w-]+))(?:/(?!${RESERVED})(\p{L}${LETTER}*))?$`, "u");
 
 /**
  * `md:`, `max-md:` y, con otra medida, `min-[900px]:`. Con `@` delante, según el ancho del contenedor: `@md:`, `@md/ficha:`.
