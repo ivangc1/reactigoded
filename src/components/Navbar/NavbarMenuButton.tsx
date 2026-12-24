@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes, Ref } from "react";
 import { cn } from "@/utils/cn";
+import { hasContent } from "@/utils/hasContent";
 import { hasText } from "@/utils/hasText";
 
 export interface NavbarMenuButtonProps
@@ -54,7 +55,7 @@ export function NavbarMenuButton({
         className,
       )}
     >
-      {children ?? <span aria-hidden="true">☰</span>}
+      {hasContent(children) ? children : <span aria-hidden="true">☰</span>}
     </button>
   );
 }

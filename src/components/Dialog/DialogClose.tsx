@@ -2,6 +2,7 @@
 
 import type { ButtonHTMLAttributes, MouseEvent, Ref } from "react";
 import { cn } from "@/utils/cn";
+import { hasContent } from "@/utils/hasContent";
 import { hasText } from "@/utils/hasText";
 import { Slot } from "@/components/Slot";
 import { useDialogContextOptional } from "./DialogContext";
@@ -83,7 +84,7 @@ export function DialogClose({
       className={cn(withText ? "ig-btn ig-btn-ghost ig-btn-sm" : "ig-close ig-close-lg", className)}
       onClick={handleClose}
     >
-      {children ?? "×"}
+      {hasContent(children) ? children : "×"}
     </button>
   );
 }

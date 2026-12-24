@@ -949,8 +949,11 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - **Un `duration` de más de 24 días** cerraba el toast al instante. Ahora no se cierra solo.
 - **`role` y `aria-live` llegan a `Alert` y `Toast`.** Antes se ignoraban. Un aviso que está siempre
   en la página no tiene que anunciarse: `<Alert role="note">`.
-- **`Alert` y `Toast` con partes vacías**: `false`, `null` o `""` en el título, el icono o los hijos
-  no deja un hueco, y un `0` sale con el aspecto de su parte.
+- **Lo que React no pinta no deja un hueco**: `false`, `null`, `""` o una lista en la que no hay otra
+  cosa, como la que llega con `{a && …}{b && …}`. Vale para las partes de `Alert`, `Toast`, `Step` y
+  los demás, y para el texto de `Checkbox`, `Radio` y `Switch`; un `0` sí sale, con el aspecto de su
+  parte. `DialogClose` y `NavbarMenuButton` se quedan entonces con su icono, y un `Tooltip` con el
+  `content` así no sale.
 - **`<Badge dot>{n} avisos</Badge>`** se lee: antes solo se leían los hijos si eran una sola cadena.
   Los tests que lo busquen por `role="img"` tienen que buscar el texto.
 - **`size` cambia el punto de `Badge`**: 6, 8 o 12 px. Antes medía siempre 8.

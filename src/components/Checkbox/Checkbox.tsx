@@ -3,6 +3,7 @@
 import type { ChangeEvent, InputHTMLAttributes, ReactNode, Ref } from "react";
 import { useCallback, useRef } from "react";
 import { cn } from "@/utils/cn";
+import { hasContent } from "@/utils/hasContent";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { composeRefs } from "@/components/Slot";
 
@@ -81,7 +82,7 @@ export function Checkbox({
         onChange={onChange || indeterminate ? handleChange : undefined}
       />
       <span className="ig-checkbox-mark" aria-hidden="true" />
-      {children !== undefined && <span>{children}</span>}
+      {hasContent(children) && <span>{children}</span>}
     </label>
   );
 }

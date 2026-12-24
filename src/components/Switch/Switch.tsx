@@ -1,5 +1,6 @@
 import type { InputHTMLAttributes, ReactNode, Ref } from "react";
 import { cn } from "@/utils/cn";
+import { hasContent } from "@/utils/hasContent";
 
 export type SwitchVariant =
   | "brand"
@@ -57,7 +58,7 @@ export function Switch({
         role="switch"
       />
       <span className="ig-switch-track" aria-hidden="true" />
-      {children !== undefined && <span>{children}</span>}
+      {hasContent(children) && <span>{children}</span>}
     </label>
   );
 }

@@ -31,6 +31,7 @@ import {
   useMergeRefs,
 } from "@floating-ui/react";
 import { cn } from "@/utils/cn";
+import { hasContent } from "@/utils/hasContent";
 import { DialogElementContext } from "@/components/Dialog/DialogContext";
 import {
   placementData,
@@ -87,7 +88,7 @@ export interface TooltipProps {
   /**
    * La ayuda: un texto, o elementos con texto (`<kbd>`, `<strong>`, `<Trans/>`). El
    * lector de pantalla la lee con lo que envuelve. Sin enlaces ni botones: no se
-   * pueden pulsar.
+   * pueden pulsar. Con `null` o `false` no sale.
    */
   content: ReactNode;
   /** Dónde sale, si cabe: el lado y con qué borde se alinea. Por defecto `"top"`. */
@@ -178,6 +179,8 @@ export function Tooltip({
   }, [content]);
 
   const [isOpen, setIsOpen] = useState(false);
+  // Se cierra del todo, y no solo se esconde: si no, saldría sola al volver a haber algo que decir.
+  if (isOpen && !hasContent(content)) setIsOpen(false);
   const dialogElement = useContext(DialogElementContext);
   const root = container ?? dialogElement;
 

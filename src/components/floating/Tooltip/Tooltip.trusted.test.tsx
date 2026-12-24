@@ -83,6 +83,28 @@ describe("Tooltip: contenido al pasar el puntero o al recibir el foco", () => {
     await expect.poll(burbuja).toBeNull();
   });
 
+  it("sin nada que decir no sale, ni después, cuando ya lo hay y el puntero se ha ido", async () => {
+    const { rerender } = render(<Ejemplo content={false} />);
+    const sigueSinSalir = async () => {
+      await pausa(100);
+      expect(burbuja()).toBeNull();
+    };
+    await userEvent.hover(boton("Eliminar"));
+    await sigueSinSalir();
+    await apuntar(FUERA);
+    rerender(<Ejemplo content="Falta el nombre" />);
+    await sigueSinSalir();
+
+    // Y si se queda sin nada mientras se ve, igual.
+    await userEvent.hover(boton("Eliminar"));
+    await burbujaColocada();
+    rerender(<Ejemplo content={null} />);
+    expect(burbuja()).toBeNull();
+    await apuntar(FUERA);
+    rerender(<Ejemplo content="Falta el nombre" />);
+    await sigueSinSalir();
+  });
+
   it("Escape la quita con el puntero encima", async () => {
     render(<Ejemplo content="Borra el archivo sin pasar por la papelera" />);
     await userEvent.hover(boton("Eliminar"));
