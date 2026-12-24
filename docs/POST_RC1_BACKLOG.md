@@ -42,7 +42,10 @@ Los nombres están guardados en [D13](./decisions/D13-name-reservations-pre-rc1.
 
 | Componente | Qué le falta |
 |---|---|
-| Toast | Cambiar uno que ya está en pantalla; saber por qué se cerró; una tecla que lleve a ellos; elegir a qué `ToastProvider` va cada uno ([C-06](./decisions/C-06-toast-multi-instance.md)) |
+| Todos | Otra talla según el ancho de la pantalla: las clases de los componentes no llevan prefijo |
+| Avatar, Breadcrumb, Navbar, Rating, Sidebar, Slider, Stepper, Table | La prop `variant`. Hoy el color va en `className`: `ig-tone-info` |
+| La × de cerrar | Un componente de React. Hoy es una clase, `ig-close` |
+| Toast | Cambiar uno que ya está en pantalla; saber por qué se cerró; una tecla que lleve a ellos; un máximo a la vez sin pedirlo con `maxToasts`; elegir a qué `ToastProvider` va cada uno ([C-06](./decisions/C-06-toast-multi-instance.md)) |
 | Menu | Cerrarse o no según el item; submenús; no usar portal ([D2](./decisions/D2-menu-portal.md)) |
 | Dialog | Elegir a dónde va el foco al cerrar |
 | Tabs | Ir con las flechas sin cambiar de panel hasta pulsar Enter |
@@ -52,14 +55,19 @@ Los nombres están guardados en [D13](./decisions/D13-name-reservations-pre-rc1.
 | Table | Ordenar por columna; cambiar la caja que la desplaza |
 | Avatar | Un icono en vez de iniciales; pasar atributos a la imagen; «y 5 más» en `AvatarGroup` |
 | Rating | Quitar la nota pulsando otra vez |
+| Chip | Recordar por su cuenta si está elegido |
+| Tooltip | Salir sobre un botón con `disabled`, que no recibe ni el puntero ni el foco |
 | Label | Otra marca de obligatorio |
 | `useTheme` | Volver al tema del sistema con `setTheme("system")`: hoy se quita `data-theme` a mano |
 
 ## Estilos
 
 - **El color del texto sobre una marca propia**, calculado por el navegador con `contrast-color()`.
-- **Nombres estables para las escalas** de espacio, sombra y texto, y variables por componente
-  (`--ig-btn-radius`…). Hoy pueden cambiar en una versión menor.
+- **Nombres estables para las escalas** de espacio, sombra y texto. Hoy pueden cambiar en una versión
+  menor.
+- **La barra de desplazamiento del DS en Firefox.** Solo entiende `scrollbar-color`, y ponerla en los
+  demás navegadores les quita la suya. Hay que verlo en un Firefox.
+- **Dónde empieza y acaba cada color de un degradado** (`ig-from-10%`).
 - **Una hoja con `@layer`**. Hoy se consigue importando cada hoja en su capa.
 
 ## Paquete
