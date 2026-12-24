@@ -980,6 +980,25 @@ describe("nombre accesible del Dialog: el título de DialogHeader, sin sus contr
     expect(screen.getByRole("dialog")).toHaveAccessibleName("Editar a Ana");
   });
 
+  // La cabecera es un flex: cada hijo suelto va por su lado.
+  it.each<[string, ReactNode, string[]]>([
+    ["texto y un elemento, con ×", [<Fragment key="1">Editar a <b>Ana</b></Fragment>, <DialogClose key="2" />], ["Editar a Ana", "×"]],
+    ["texto y un elemento, sin ×", <Fragment key="1">Editar a <b>Ana</b> y a <b>Luis</b></Fragment>, ["Editar a Ana y a Luis"]],
+    ["un botón en medio", <Fragment key="1">Editar a <b>Ana</b> <DialogClose /> 1 de <i>3</i></Fragment>, ["Editar a Ana", "×", "1 de 3"]],
+    ["dos elementos, y un espacio que no se ve", <Fragment key="1"><b>Ana</b> <i>Paso 1</i> <DialogClose /></Fragment>, ["Ana", "Paso 1", "×"]],
+    ["un encabezado y texto", <Fragment key="1"><h2>Editar</h2> con <b>prisa</b></Fragment>, ["Editar", "prisa"]],
+  ])("%s: las piezas de la cabecera", (_, titulo, piezas) => {
+    render(
+      <Dialog defaultOpen>
+        <DialogContent>
+          <DialogHeader data-testid="cabecera">{titulo}</DialogHeader>
+        </DialogContent>
+      </Dialog>,
+    );
+    const hay = [...screen.getByTestId("cabecera").children].map((pieza) => pieza.textContent.trim());
+    expect(hay).toEqual(piezas);
+  });
+
   it("cabecera sin controles: la cabecera entera nombra el diálogo, sin cambiar su DOM", () => {
     render(
       <Dialog defaultOpen>

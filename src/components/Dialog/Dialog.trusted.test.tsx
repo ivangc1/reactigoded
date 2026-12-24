@@ -810,6 +810,25 @@ describe("caja", () => {
     expect(seToca(screen.getByText("Condiciones"))).toBe(fijo);
   });
 
+  it.each([
+    ["sola", null],
+    ["con ×", <DialogClose key="x" />],
+  ])("una frase con negrita va seguida en la cabecera, %s", (_, cerrar) => {
+    render(
+      <Dialog defaultOpen>
+        <DialogContent>
+          <DialogHeader>
+            Editar a <b>Ana</b> y a <b>Luis</b>
+            {cerrar}
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>,
+    );
+    const [ana, luis] = ["Ana", "Luis"].map((nombre) => screen.getByText(nombre).getBoundingClientRect());
+    // Entre las dos solo cabe « y a ».
+    expect((luis?.left ?? 0) - (ana?.right ?? 0)).toBeLessThan(40);
+  });
+
   it("la × no se encoge con un título largo, y si lleva texto cabe entero", async () => {
     await page.viewport(320, 600);
     render(

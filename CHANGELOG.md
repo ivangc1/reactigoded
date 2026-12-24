@@ -1089,6 +1089,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - **La × de `DialogClose` no se encoge** al lado de un título que no cabe en una línea.
 - **Un diálogo con el título en un Fragment se llamaba también como sus botones.** Con `{nuevo ?
   "Crear" : <>Editar a <b>Ana</b></>}` y una ×, «Editar a Ana Cerrar».
+- **El título de un diálogo con texto y negrita salía partido** si no iba en un `<h2>`: con
+  `<DialogHeader>Editar a <b>Ana</b></DialogHeader>`, «Ana» se iba a la otra punta.
 - **Un `Menu` abierto desde una `Navbar` fija se ve entero, por encima de ella.** Va en la capa
   `--ig-z-popover`; antes, en `--ig-z-dropdown`.
 - **Un `Menu` con más opciones de las que caben en la ventana se desplaza por dentro**, en vez de

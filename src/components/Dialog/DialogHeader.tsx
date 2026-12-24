@@ -42,6 +42,15 @@ function esIntrinseco(nodo: ReactNode): nodo is Intrinseco {
   return isValidElement(nodo) && typeof nodo.type === "string";
 }
 
+function esEncabezado(nodo: ReactNode): nodo is Intrinseco {
+  return esIntrinseco(nodo) && ENCABEZADOS.has(nodo.type);
+}
+
+/** Texto que se ve: el espacio suelto entre dos elementos de un flex, no. */
+function esTexto(nodo: ReactNode): boolean {
+  return typeof nodo !== "object" && String(nodo).trim() !== "";
+}
+
 /**
  * Hijo directo que NO forma parte del título: un componente (`DialogClose`,
  * `Tooltip`, `Button`, uno tuyo…) o un elemento HTML interactivo.
@@ -62,29 +71,33 @@ interface Titulo {
  * Separa el título de los controles entre los hijos DIRECTOS de la cabecera, también
  * los que vienen en un Fragment.
  *
- * - Sin controles, o si no se encuentra el título: la cabecera entera es el
- *   título y nada cambia.
  * - Con un `h1`–`h6`: el título son los encabezados (con el `id` que traigan
  *   o uno generado).
- * - Si no: el texto suelto (cada tramo seguido, dentro de un `<span>` con id,
- *   que en el flex de la cabecera ocupa el mismo hueco que el texto) y los
- *   elementos HTML no interactivos.
+ * - Si no: los elementos HTML no interactivos y el texto suelto. Cada tramo con
+ *   texto va en un `<span>` con id: en el flex de la cabecera, los trozos de
+ *   `Editar a <b>Ana</b>` irían cada uno por su lado.
+ * - Sin controles ni trozos que juntar, o si no se encuentra el título: la
+ *   cabecera entera es el título y nada cambia.
  */
 function separarTitulo(children: ReactNode, baseId: string): Titulo {
   const hijos = openFragments(children);
-  if (!hijos.some(esControl)) return { contenido: children, ids: baseId };
+  const hayEncabezado = hijos.some(esEncabezado);
+  const hayTrozos = !hayEncabezado && hijos.some(esTexto) && hijos.some(esIntrinseco);
+  if (!hayTrozos && !hijos.some(esControl)) return { contenido: children, ids: baseId };
 
-  const hayEncabezado = hijos.some((h) => esIntrinseco(h) && ENCABEZADOS.has(h.type));
   const ids: string[] = [];
   const contenido: ReactNode[] = [];
-  let tramo: (string | number)[] = [];
   const nuevoId = () => `${baseId}-titulo-${String(ids.length)}`;
+  const conId = (hijo: ReactNode) => {
+    if (!esIntrinseco(hijo)) return hijo;
+    const id = hijo.props.id ?? nuevoId();
+    ids.push(id);
+    return cloneElement(hijo, { id });
+  };
 
+  let tramo: typeof hijos = [];
   const cerrarTramo = () => {
-    if (tramo.length === 0) return;
-    if (tramo.join("").trim() === "") {
-      contenido.push(...tramo);
-    } else {
+    if (tramo.some(esTexto)) {
       const id = nuevoId();
       ids.push(id);
       contenido.push(
@@ -92,28 +105,20 @@ function separarTitulo(children: ReactNode, baseId: string): Titulo {
           {tramo}
         </span>,
       );
+    } else {
+      contenido.push(...tramo.map(conId));
     }
     tramo = [];
   };
 
   for (const hijo of hijos) {
-    if (typeof hijo === "string" || typeof hijo === "number") {
-      if (hayEncabezado) contenido.push(hijo);
-      else tramo.push(hijo);
-      continue;
-    }
-    cerrarTramo();
-    const esTitulo =
-      esIntrinseco(hijo) &&
-      !INTRINSECOS_INTERACTIVOS.has(hijo.type) &&
-      (!hayEncabezado || ENCABEZADOS.has(hijo.type));
-    if (esTitulo) {
-      const propio = hijo.props.id;
-      const id = propio ?? nuevoId();
-      ids.push(id);
-      contenido.push(propio === undefined ? cloneElement(hijo, { id }) : hijo);
-    } else {
+    if (hayEncabezado) {
+      contenido.push(esEncabezado(hijo) ? conId(hijo) : hijo);
+    } else if (esControl(hijo)) {
+      cerrarTramo();
       contenido.push(hijo);
+    } else {
+      tramo.push(hijo);
     }
   }
   cerrarTramo();
