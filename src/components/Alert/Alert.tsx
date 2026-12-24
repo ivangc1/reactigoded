@@ -2,6 +2,7 @@
 
 import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { cn } from "@/utils/cn";
+import { hasContent } from "@/utils/hasContent";
 import { useControllableState } from "@/hooks/useControllableState";
 
 export type AlertVariant =
@@ -15,39 +16,40 @@ export type AlertVariant =
 
 export interface AlertProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
-  /** Color/semántica del alert. */
+  /** Color. `info` por defecto; `neutral`, ninguno. */
   variant?: AlertVariant | undefined;
-  /** Icono opcional al inicio (suele ser un SVG o emoji). */
+  /** Un icono delante. No se lee: lo que diga, dilo también con palabras. */
   icon?: ReactNode | undefined;
-  /** Título destacado. */
+  /** El título. El mensaje va en `children`. */
   title?: ReactNode | undefined;
-  /** Permite cerrar el alert (muestra botón ×). */
+  /** Pinta una × que lo cierra. */
   dismissible?: boolean | undefined;
-  /** Callback al pulsar el botón ×. Disparado tanto en modo controlado como uncontrolled. */
-  onClose?: (() => void) | undefined;
-  /** Texto a11y para el botón de cerrar. */
+  /** El nombre de la ×, que se oye y no se ve. `"Cerrar"` por defecto. */
   closeLabel?: string | undefined;
-  /** Si está abierto (modo controlado). */
+  /** Si está abierto. Con `onOpenChange`, lo llevas tú. */
   open?: boolean | undefined;
-  /** Estado inicial (modo no controlado). Por defecto `true`. */
+  /** Si empieza abierto, cuando no pasas `open`. `true` por defecto. */
   defaultOpen?: boolean | undefined;
-  /** Callback con el siguiente estado. Modo controlado o uncontrolled. */
+  /** Se ha pulsado la ×: recibe `false`. */
   onOpenChange?: ((open: boolean) => void) | undefined;
   ref?: Ref<HTMLDivElement> | undefined;
 }
 
 /**
- * Alert — mensaje de feedback con variants semánticos.
+ * Alert — un mensaje en la página, con color, título e icono si quieres.
  *
- * Variants `danger`/`warning` usan `role="alert"`, que ya es assertive por
- * sí solo; el resto `role="status"` con `aria-live="polite"`. Soporta
- * `dismissible` controlado o no, icono y título.
+ * `danger` y `warning` llevan `role="alert"`: si aparecen de pronto, un lector de
+ * pantalla los lee al momento. Los demás llevan `role="status"`, que no interrumpe;
+ * si aparecen de pronto puede que no se lean, porque el lector solo sigue con
+ * seguridad lo que cambia en una región que ya conocía. Para avisar de que algo ha
+ * ido bien, usa `useToast()`. Uno que está siempre en la página no tiene nada que
+ * anunciar: ponle `role="note"`.
  *
  * @example
  * <Alert variant="success" title="Guardado">
- *   Cambios persistidos correctamente.
+ *   Tu equipo ya ve los cambios.
  * </Alert>
- * <Alert variant="warning" dismissible onOpenChange={setOpen}>
+ * <Alert variant="warning" dismissible open={open} onOpenChange={setOpen}>
  *   Tu plan vence en 3 días.
  * </Alert>
  */
@@ -56,12 +58,14 @@ export function Alert({
   icon,
   title,
   dismissible = false,
-  onClose,
-  // i18n: ES default deliberado (D12). Override: closeLabel.
   closeLabel = "Cerrar",
   open,
   defaultOpen = true,
   onOpenChange,
+  role = variant === "danger" || variant === "warning" ? "alert" : "status",
+  // Un `alert` ya es una región viva. Con `aria-live` además, VoiceOver de iOS lo
+  // lee dos veces.
+  "aria-live": ariaLive = role === "status" ? "polite" : undefined,
   className,
   children,
   ref,
@@ -77,39 +81,30 @@ export function Alert({
 
   if (!visible) return null;
 
-  const isAlertRole = variant === "danger" || variant === "warning";
-
-  const handleClose = () => {
-    setVisible(false);
-    onClose?.();
-  };
-
   return (
     <div
       {...rest}
       ref={ref}
-      role={isAlertRole ? "alert" : "status"}
-      // `role="alert"` ya es assertive: con los dos, VoiceOver de iOS lo lee dos
-      // veces.
-      aria-live={isAlertRole ? undefined : "polite"}
-      className={cn("ig-alert", `ig-alert-${variant}`, className)}
+      role={role}
+      aria-live={ariaLive}
+      className={cn("ig-alert", variant !== "neutral" && `ig-alert-${variant}`, className)}
     >
-      {icon && (
+      {hasContent(icon) && (
         <span className="ig-alert-icon" aria-hidden="true">
           {icon}
         </span>
       )}
       <div className="ig-alert-content">
-        {title && <div className="ig-alert-title">{title}</div>}
-        {children !== undefined && (
-          <div className="ig-alert-description">{children}</div>
-        )}
+        {hasContent(title) && <div className="ig-alert-title">{title}</div>}
+        {hasContent(children) && <div className="ig-alert-description">{children}</div>}
       </div>
       {dismissible && (
         <button
           type="button"
           className="ig-alert-close"
-          onClick={handleClose}
+          onClick={() => {
+            setVisible(false);
+          }}
           aria-label={closeLabel}
         >
           ×

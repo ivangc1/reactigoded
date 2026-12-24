@@ -1,3 +1,4 @@
+import { createRef } from "react";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -9,6 +10,11 @@ describe("Chip", () => {
     const el = screen.getByText("Tag");
     expect(el.tagName).toBe("SPAN");
     expect(el).toHaveClass("ig-chip");
+  });
+
+  it("`neutral`, por defecto, no lleva clase de color", () => {
+    render(<Chip variant="neutral">Tag</Chip>);
+    expect(screen.getByText("Tag")).toHaveClass("ig-chip", { exact: true });
   });
 
   describe.each([
@@ -50,6 +56,71 @@ describe("Chip", () => {
     );
   });
 
+  it.each([undefined, () => {}])("`onSelectedChange` recibe lo contrario de `selected`, salvo con `preventDefault`", async (onRemove) => {
+    const onSelectedChange = vi.fn();
+    const onClick = vi.fn();
+    const chip = (selected: boolean) => (
+      <Chip selectable selected={selected} onSelectedChange={onSelectedChange} onClick={onClick} onRemove={onRemove}>
+        Madrid
+      </Chip>
+    );
+    const { rerender } = render(chip(false));
+    await userEvent.click(screen.getByRole("button", { name: "Madrid" }));
+    rerender(chip(true));
+    await userEvent.click(screen.getByRole("button", { name: "Madrid" }));
+    expect(onSelectedChange.mock.calls).toEqual([[true], [false]]);
+
+    onClick.mockImplementation((e: React.MouseEvent) => {
+      e.preventDefault();
+    });
+    await userEvent.click(screen.getByRole("button", { name: "Madrid" }));
+    expect(onClick).toHaveBeenCalledTimes(3);
+    expect(onSelectedChange).toHaveBeenCalledTimes(2);
+  });
+
+  it("con `selectable` y `onRemove`, el aspecto va al chip entero y lo demás al botón que elige", () => {
+    const ref = createRef<HTMLButtonElement>();
+    const { container } = render(
+      <Chip
+        selectable
+        onRemove={() => {}}
+        ref={ref}
+        id="madrid"
+        aria-describedby="ayuda"
+        className="propia"
+        style={{ marginTop: "4px" }}
+      >
+        Madrid
+      </Chip>,
+    );
+    const chip = container.firstElementChild!;
+    expect(chip).toHaveClass("ig-chip", "ig-chip-selectable", "propia", { exact: true });
+    expect(chip).toHaveStyle({ marginTop: "4px" });
+
+    const elige = screen.getByRole("button", { name: "Madrid" });
+    expect(ref.current).toBe(elige);
+    expect(elige).toHaveClass("ig-chip-action", { exact: true });
+    expect(elige).toHaveAttribute("id", "madrid");
+    expect(elige).toHaveAttribute("aria-describedby", "ayuda");
+    expect(elige).not.toHaveAttribute("style");
+    // La × va al lado, no dentro.
+    expect([...chip.children]).toEqual([elige, screen.getByRole("button", { name: "Eliminar Madrid" })]);
+  });
+
+  it("solo se elige con `selectable`, y siempre es un `type=button`", () => {
+    // @ts-expect-error -- sin `selectable` nadie anunciaría que está elegido
+    render(<Chip selected>Suelto</Chip>);
+    expect(screen.getByText("Suelto")).toHaveClass("ig-chip", { exact: true });
+    // @ts-expect-error -- ni que está deshabilitado
+    render(<Chip disabled>Fijo</Chip>);
+
+    // @ts-expect-error -- ni enviar un formulario ni decir por su cuenta si está pulsado
+    render(<Chip selectable type="submit" aria-pressed="mixed">Elegible</Chip>);
+    const elegible = screen.getByRole("button", { name: "Elegible" });
+    expect(elegible).toHaveAttribute("type", "button");
+    expect(elegible).toHaveAttribute("aria-pressed", "false");
+  });
+
   it("onRemove dispara al click en la X y detiene propagación", async () => {
     const onRemove = vi.fn();
     const onClickParent = vi.fn();
@@ -63,20 +134,25 @@ describe("Chip", () => {
         </Chip>
       </div>,
     );
-    await userEvent.click(screen.getByRole("button", { name: "Eliminar" }));
+    await userEvent.click(screen.getByRole("button", { name: "Eliminar Tag" }));
     expect(onRemove).toHaveBeenCalledOnce();
     expect(onClickParent).not.toHaveBeenCalled();
   });
 
-  it("removeLabel personalizado", () => {
+  it("la × dice qué quita, si el chip es texto y `removeLabel` no dice otra cosa", () => {
     render(
-      <Chip onRemove={() => {}} removeLabel="Quitar tag">
-        x
-      </Chip>,
+      <>
+        <Chip onRemove={() => {}}>Madrid</Chip>
+        <Chip onRemove={() => {}}>
+          <b>Sevilla</b>
+        </Chip>
+        <Chip onRemove={() => {}} removeLabel="Quitar Bilbao">
+          Bilbao
+        </Chip>
+      </>,
     );
-    expect(
-      screen.getByRole("button", { name: "Quitar tag" }),
-    ).toBeInTheDocument();
+    const nombres = screen.getAllByRole("button").map((aspa) => aspa.getAttribute("aria-label"));
+    expect(nombres).toEqual(["Eliminar Madrid", "Eliminar", "Quitar Bilbao"]);
   });
 });
 

@@ -31,7 +31,7 @@ export default [
   css("components.css publicado", "igoded-components.css", "13 KB"),
   css("utilities.css publicado", "igoded-utilities.css", "24 KB"),
   css("base.css globales mínimos", "igoded-base.css", "600 B"),
-  css("reset.css HTML nativo opt-in", "igoded-reset.css", "1.2 KB"),
+  css("reset.css HTML nativo opt-in", "igoded-reset.css", "1.6 KB"),
   css("fonts.css Google Fonts opt-in", "igoded-fonts.css", "200 B"),
   css("state/hover.css, como cualquier otro estado", "state/hover.css", "25 KB"),
   css("state.css: todos los estados", "state/*.css", "900 KB"),

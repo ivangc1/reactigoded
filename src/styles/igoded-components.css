@@ -126,6 +126,7 @@ CÓMO USAR:
 .ig-btn,
 .ig-card,
 .ig-chip,
+.ig-chip-action,
 .ig-chip-close,
 .ig-dialog-close,
 .ig-dialog-trigger,
@@ -1381,16 +1382,16 @@ button:is(button):where(.ig-card) {
 QUÉ ES: Mensajes destacados para comunicar información, éxito, advertencias o errores.
 
 ESTRUCTURA:
-<div class="ig-alert ig-alert-success">
-  <span class="ig-alert-icon">✓</span>
-  <div>
+<div class="ig-alert ig-alert-success" role="status">
+  <span class="ig-alert-icon" aria-hidden="true">✓</span>
+  <div class="ig-alert-content">
     <div class="ig-alert-title">¡Guardado!</div>
     <div class="ig-alert-description">Los cambios se guardaron correctamente.</div>
   </div>
-  <button class="ig-alert-close">×</button>
+  <button class="ig-alert-close" aria-label="Cerrar">×</button>
 </div>
 
-VARIANTES (6 colores):
+VARIANTES (6 colores; sin ninguno, gris):
 Estados semánticos:
 - ig-alert-success: laurus (confirmaciones, éxito)
 - ig-alert-warning: rutilus (advertencias, precaución)
@@ -1400,7 +1401,6 @@ Estados semánticos:
 Colores de marca:
 - ig-alert-brand: vitreus (principal)
 - ig-alert-secondary: axis (secundario)
-- ig-alert-neutral: gris (información sin categoría)
 
 PARTES:
 - ig-alert-icon: icono a la izquierda
@@ -1414,8 +1414,10 @@ PARTES:
   align-items: flex-start;
   gap: var(--ig-alert-gap);
   padding: var(--ig-alert-padding);
+  background-color: var(--ig-bg-muted);
   border-radius: var(--ig-alert-radius);
-  border-inline-start: 4px solid;
+  border-inline-start: 4px solid var(--ig-border-default);
+  color: var(--ig-text-body);
 }
 
 .ig-alert-success {
@@ -1445,6 +1447,7 @@ PARTES:
 .ig-alert-content {
   flex: 1;
   min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .ig-alert-icon {
@@ -1455,6 +1458,9 @@ PARTES:
 
 .ig-alert-title {
   font-weight: var(--ig-fw-semibold);
+}
+
+.ig-alert-title:where(:not(:last-child)) {
   margin-bottom: var(--ig-space-1);
 }
 
@@ -1484,23 +1490,14 @@ PARTES:
   opacity: 1;
 }
 
-/* Variantes adicionales (brand, secondary, neutral) */
 .ig-alert-brand {
   background-color: color-mix(in srgb, var(--ig-brand) 10%, transparent);
   border-inline-start-color: var(--ig-brand);
-  color: var(--ig-text-body);
 }
 
 .ig-alert-secondary {
   background-color: color-mix(in srgb, var(--ig-secondary) 10%, transparent);
   border-inline-start-color: var(--ig-secondary);
-  color: var(--ig-text-body);
-}
-
-.ig-alert-neutral {
-  background-color: var(--ig-bg-muted);
-  border-inline-start-color: var(--ig-neutral-500);
-  color: var(--ig-text-body);
 }
 
 
@@ -1512,23 +1509,27 @@ PARTES:
 QUÉ ES: Etiquetas pequeñas para mostrar estados, contadores o categorías.
 
 ESTRUCTURA:
-<span class="ig-badge">Default</span>
-<span class="ig-badge ig-badge-brand">Primary</span>
+<span class="ig-badge">Borrador</span>
 <span class="ig-badge ig-badge-success">Activo</span>
+<span class="ig-badge ig-badge-outline-danger">Bloqueado</span>
 
 VARIANTES DE COLOR:
 - (sin modificador): neutral
 - ig-badge-brand: vitreus (principal)
 - ig-badge-secondary: axis (secundario)
 - ig-badge-success, ig-badge-warning, ig-badge-danger, ig-badge-info: estados
-- ig-badge-outline: solo borde, sin fondo
+
+SOLO CON BORDE, SIN FONDO:
+- ig-badge-outline: neutral
+- ig-badge-outline-brand, etc.: los mismos colores, sin ig-badge-{color}
 
 TAMAÑOS:
 - ig-badge-sm: más pequeño
 - ig-badge-lg: más grande
 
 MODIFICADORES:
-- ig-badge-dot: solo un puntito (para notificaciones)
+- ig-badge-pill: extremos redondos
+- ig-badge-dot: solo un punto. Lo que indica, dentro, en un ig-sr-only
 */
 
 .ig-badge {
@@ -1539,13 +1540,16 @@ MODIFICADORES:
   font-size: var(--ig-text-xs);
   font-weight: var(--ig-fw-medium);
   line-height: 1.5;
-  /* Default ligeramente redondeado (chip estilo etiqueta). El modifier
-     .ig-badge-pill aplica rounded-full para forma cápsula. Antes ambos
-     usaban rounded-full y eran indistinguibles. */
   border-radius: var(--ig-rounded-md);
-  background-color: var(--ig-neutral-600);
-  color: var(--ig-neutral-100);
-  white-space: nowrap;
+  background-color: var(--ig-text-body);
+  color: var(--ig-bg-base);
+  text-align: center;
+  /* En una línea, como `nowrap`, también junto a un título largo o en una tabla. Solo
+     se parte lo que no cabe en el ancho de su caja. */
+  flex-shrink: 0;
+  width: max-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .ig-badge-brand {
@@ -1620,8 +1624,10 @@ MODIFICADORES:
   color: var(--ig-info);
 }
 
+/* Más de la mitad de su alto. Con uno mayor, las esquinas se comen el texto que ocupa
+   varias líneas. */
 .ig-badge-pill {
-  border-radius: var(--ig-rounded-full);
+  border-radius: min(var(--ig-rounded-full), 1rem);
 }
 
 .ig-badge-sm {
@@ -1634,11 +1640,24 @@ MODIFICADORES:
   font-size: var(--ig-text-sm);
 }
 
+/* `relative`, por el texto que solo se oye: sin ella, el de un punto que está dentro
+   de una lista con scroll alarga la página. */
 .ig-badge-dot {
+  position: relative;
   width: 0.5rem;
   height: 0.5rem;
   padding: 0;
   border-radius: var(--ig-rounded-full);
+}
+
+.ig-badge-dot:where(.ig-badge-sm) {
+  width: 0.375rem;
+  height: 0.375rem;
+}
+
+.ig-badge-dot:where(.ig-badge-lg) {
+  width: 0.75rem;
+  height: 0.75rem;
 }
 
 
@@ -3030,36 +3049,45 @@ ESTADOS:
 QUÉ ES: Mensajes temporales que aparecen en una esquina de la pantalla.
 
 ESTRUCTURA:
-<div class="ig-toast-container ig-toast-container-top-right">
+<div class="ig-toast-container ig-toast-container-top-right" aria-live="polite">
   <div class="ig-toast ig-toast-success">
-    <span class="ig-toast-icon">✓</span>
+    <span class="ig-toast-icon" aria-hidden="true">✓</span>
     <div class="ig-toast-content">
       <div class="ig-toast-title">Guardado</div>
       <div class="ig-toast-message">Los cambios se guardaron.</div>
     </div>
-    <button class="ig-toast-close">×</button>
+    <button class="ig-toast-close" aria-label="Cerrar">×</button>
   </div>
 </div>
 
-POSICIONES DEL CONTENEDOR:
-- ig-toast-container-top-right (por defecto)
+POSICIONES DEL CONTENEDOR (hay que poner una):
+- ig-toast-container-top-right
 - ig-toast-container-top-left
 - ig-toast-container-bottom-right
 - ig-toast-container-bottom-left
 - ig-toast-container-top-center
 - ig-toast-container-bottom-center
 
-VARIANTES:
+VARIANTES (6 colores; sin ninguno, gris):
 - ig-toast-success, ig-toast-warning, ig-toast-danger, ig-toast-info
+- ig-toast-brand, ig-toast-secondary
 */
 
 .ig-toast-container {
   position: fixed;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--ig-space-3);
   z-index: var(--ig-z-toast);
+  /* Un toast corto mide 300 px, y ninguno se sale de la ventana. */
+  min-width: min(300px + 2 * var(--ig-space-4), 100%);
+  max-width: 100%;
+  max-height: 100%;
   padding: var(--ig-space-4);
+  /* Sin barra: no se podría arrastrar, porque los clics pasan a la página. */
+  overflow-y: auto;
+  scrollbar-width: none;
   pointer-events: none;
 }
 
@@ -3071,14 +3099,27 @@ VARIANTES:
 .ig-toast-container-top-left { top: 0; left: 0; }
 .ig-toast-container-bottom-right { bottom: 0; right: 0; }
 .ig-toast-container-bottom-left { bottom: 0; left: 0; }
-.ig-toast-container-top-center { top: 0; left: 50%; transform: translateX(-50%); }
-.ig-toast-container-bottom-center { bottom: 0; left: 50%; transform: translateX(-50%); }
+
+.ig-toast-container-top-center,
+.ig-toast-container-bottom-center {
+  inset-inline: 0;
+  width: fit-content;
+  margin-inline: auto;
+}
+
+.ig-toast-container-top-center { top: 0; }
+.ig-toast-container-bottom-center { bottom: 0; }
+
+/* La sombra del último baja más que el relleno, y se cortaría. */
+.ig-toast-container:where([class*="ig-toast-container-top-"]) {
+  padding-bottom: var(--ig-space-7);
+}
 
 .ig-toast {
   display: flex;
   align-items: flex-start;
   gap: var(--ig-space-3);
-  min-width: 300px;
+  min-width: min(300px, 100%);
   max-width: 420px;
   padding: var(--ig-space-4);
   background-color: var(--ig-bg-elevated);
@@ -3111,11 +3152,15 @@ VARIANTES:
 .ig-toast-content {
   flex: 1;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .ig-toast-title {
   font-weight: var(--ig-fw-semibold);
   color: var(--ig-text-heading);
+}
+
+.ig-toast-title:where(:not(:last-child)) {
   margin-bottom: var(--ig-space-1);
 }
 
@@ -3568,13 +3613,19 @@ ESTRUCTURA:
 <!-- Chip con botón de cerrar -->
 <span class="ig-chip">
   JavaScript
-  <button class="ig-chip-close">×</button>
+  <button class="ig-chip-close" aria-label="Eliminar JavaScript">×</button>
 </span>
 
 <!-- Chip seleccionable -->
-<button class="ig-chip ig-chip-selectable ig-chip-selected">
+<button class="ig-chip ig-chip-selectable ig-chip-selected" aria-pressed="true">
   Frontend
 </button>
+
+<!-- Chip seleccionable con botón de cerrar: un botón no puede ir dentro de otro -->
+<span class="ig-chip ig-chip-selectable">
+  <button class="ig-chip-action" aria-pressed="false">Backend</button>
+  <button class="ig-chip-close" aria-label="Eliminar Backend">×</button>
+</span>
 
 CÓMO USAR:
 1. Span o button con clase ig-chip
@@ -3590,6 +3641,7 @@ CUÁNDO USAR:
 */
 
 .ig-chip {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--ig-space-1);
@@ -3602,11 +3654,47 @@ CUÁNDO USAR:
   background-color: var(--ig-chip-bg);
   border: 1px solid var(--ig-chip-border);
   border-radius: var(--ig-chip-radius);
-  white-space: nowrap;
+  text-align: start;
+  /* En una línea, como `nowrap`, también junto a un título largo o en una tabla. Solo
+     se parte lo que no cabe en el ancho de su caja. */
+  flex-shrink: 0;
+  width: max-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
+/* El botón que elige, cuando el chip también se quita. El aspecto, el anillo de foco
+   y lo deshabilitado son del chip entero: de este solo se ve el texto. */
+.ig-chip-action {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: inherit;
+  box-shadow: none;
+  color: inherit;
+  cursor: inherit;
+  font: inherit;
+  opacity: 1;
+  outline: none;
+  text-align: inherit;
+  transition: none;
+}
+
+/* Se elige desde cualquier punto del chip, borde incluido. */
+.ig-chip-action::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+}
+
 .ig-chip-close {
+  position: relative;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3625,6 +3713,13 @@ CUÁNDO USAR:
   line-height: 1;
   cursor: pointer;
   transition: var(--ig-transition-fast), visibility 0s;
+}
+
+/* 24 × 24 px donde pulsar. */
+.ig-chip-close::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
 }
 
 .ig-chip-close:where(:hover) {
@@ -4231,7 +4326,7 @@ POR QUÉ AQUÍ: vale para partes de muchos componentes y tiene que ganar a su co
 .ig-btn:where(:disabled, [disabled]),
 .ig-accordion-trigger:where(:disabled),
 .ig-alert-close:where(:disabled),
-.ig-chip:where(:disabled),
+.ig-chip:where(:disabled, :has(> .ig-chip-action:disabled)),
 .ig-chip-close:where(:disabled),
 .ig-dialog-close:where(:disabled),
 .ig-dialog-trigger:where(:disabled),
@@ -4251,7 +4346,7 @@ POR QUÉ AQUÍ: vale para partes de muchos componentes y tiene que ganar a su co
 
 /* Lo neutro va en gris y sin atenuar: el texto secundario bajaría de 3:1. */
 .ig-btn-outline:where(:disabled:not(.ig-btn-loading)),
-.ig-chip:where(:disabled:not(
+.ig-chip:where(:disabled, :has(> .ig-chip-action:disabled)):where(:not(
   .ig-chip-brand, .ig-chip-secondary, .ig-chip-success, .ig-chip-warning, .ig-chip-danger, .ig-chip-info,
   .ig-chip-selected
 )),
@@ -4266,6 +4361,12 @@ POR QUÉ AQUÍ: vale para partes de muchos componentes y tiene que ganar a su co
 .ig-toast-close:where(:disabled) {
   border-color: var(--ig-text-disabled);
   color: var(--ig-text-disabled);
+  opacity: 1;
+}
+
+/* La × de un chip deshabilitado se apaga con él, y no dos veces. */
+:where(.ig-chip-action:disabled) + .ig-chip-close {
+  color: inherit;
   opacity: 1;
 }
 
@@ -4299,6 +4400,7 @@ Con colores forzados no hay sombras: vale el contorno de `igoded-base.css`.
 `src/styles/focus-ring.trusted.test.tsx` lo comprueba en Chromium.
 */
 @media (forced-colors: none) {
+  .ig-chip:has(> .ig-chip-action:focus-visible),
   :is(
     .ig-alert-close,
     .ig-breadcrumb-item,
@@ -4339,6 +4441,7 @@ Con colores forzados no hay sombras: vale el contorno de `igoded-base.css`.
   .ig-dialog-full,
   .ig-sidebar-nav,
   .ig-table-scroll-region,
+  .ig-toast-container,
   :where(.ig-card, .ig-dialog) > :where(.ig-tabs) > .ig-tabs-content,
   :where(.ig-card, .ig-dialog) > :where(.ig-tabs) > :where(.ig-tabs-list) > .ig-tabs-trigger
 ):focus-visible {
@@ -4405,7 +4508,8 @@ contraste de Windows suele activar los dos.
     border-color: var(--ig-text-body);
   }
 
-  .ig-badge,
+  /* A un punto se lo comería: es del color de la página. */
+  .ig-badge:where(:not(.ig-badge-dot)),
   .ig-tooltip {
     border: 1px solid currentColor;
   }
@@ -4440,8 +4544,10 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
 `src/styles/forced-colors.trusted.test.tsx` lo comprueba en Chromium.
 */
 @media (forced-colors: active) {
-  /* El anillo de los campos y de las marcas es una sombra. Este outline ocupa lo
-     mismo, 4 px. El del resto lo pone `igoded-base.css`, igual. */
+  /* El anillo de los campos, de las marcas y del chip que además se quita es una
+     sombra. Este outline ocupa lo mismo, 4 px. El del resto lo pone
+     `igoded-base.css`, igual. */
+  .ig-chip:has(> .ig-chip-action:focus-visible),
   .ig-input:focus,
   .ig-textarea:focus,
   .ig-native-select:focus,
@@ -4548,6 +4654,7 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
   }
 
   .ig-chip:where(:not(.ig-chip-selected)):disabled,
+  .ig-chip:where(:not(.ig-chip-selected)):has(> .ig-chip-action:disabled),
   .ig-input:disabled,
   .ig-native-select:disabled,
   .ig-pagination-item:disabled,

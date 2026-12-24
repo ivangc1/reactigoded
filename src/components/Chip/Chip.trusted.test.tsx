@@ -1,15 +1,17 @@
-/**
- * El estado seleccionado depende de la cascada del CSS del DS, que happy-dom no
- * resuelve: con cualquier variante tiene que distinguirse y leerse, también con
- * el puntero encima.
- */
-import { afterEach, expect, it } from "vitest";
+/** Lo que depende del navegador: la cascada del CSS, el teclado, el puntero y el árbol de accesibilidad. */
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "vitest/browser";
+import { arbolDe } from "@/test/accesibilidad";
 import { contraste, contrasteDelTexto, fondo } from "@/test/colores";
 import { Chip } from "./Chip";
 
-const VARIANTES = ["ninguna", "brand", "secondary", "success", "warning", "danger", "info"] as const;
+const VARIANTES = ["neutral", "brand", "secondary", "success", "warning", "danger", "info"] as const;
+
+/** Se mira el estado final, no el camino. */
+const sinTransiciones = <style>{"* { transition: none !important }"}</style>;
+
+const boton = (name: string) => screen.getByRole<HTMLButtonElement>("button", { name });
 
 afterEach(() => {
   delete document.documentElement.dataset["theme"];
@@ -19,21 +21,17 @@ it.each(["dark", "light"])("tema %s: el seleccionado se distingue y se lee", asy
   document.documentElement.dataset["theme"] = tema;
   render(
     <>
-      {/* Se mira el estado final, no el camino. */}
-      <style>{"* { transition: none !important }"}</style>
-      {VARIANTES.map((nombre) => {
-        const variant = nombre === "ninguna" ? undefined : nombre;
-        return (
-          <p key={nombre}>
-            <Chip variant={variant} selectable>
-              {`Libre ${nombre}`}
-            </Chip>
-            <Chip variant={variant} selectable selected onRemove={() => {}} removeLabel={`Quitar ${nombre}`}>
-              {`Elegido ${nombre}`}
-            </Chip>
-          </p>
-        );
-      })}
+      {sinTransiciones}
+      {VARIANTES.map((nombre) => (
+        <p key={nombre}>
+          <Chip variant={nombre} selectable>
+            {`Libre ${nombre}`}
+          </Chip>
+          <Chip variant={nombre} selectable selected onRemove={() => {}} removeLabel={`Quitar ${nombre}`}>
+            {`Elegido ${nombre}`}
+          </Chip>
+        </p>
+      ))}
     </>,
   );
 
@@ -49,4 +47,127 @@ it.each(["dark", "light"])("tema %s: el seleccionado se distingue y se lee", asy
     expect.soft(contrasteDelTexto(elegido), `${nombre}: texto con el puntero encima`).toBeGreaterThan(4.5);
     expect.soft(contrasteDelTexto(aspa), `${nombre}: × con el puntero encima`).toBeGreaterThan(4.5);
   }
+});
+
+it("un texto largo se parte dentro del chip, que no se sale de su caja ni aplasta la ×", () => {
+  render(
+    <div data-testid="caja" style={{ width: 200 }}>
+      <Chip onRemove={() => {}}>Pendiente de que lo revise alguien más</Chip>
+      <Chip selectable onRemove={() => {}}>
+        informe_trimestral_definitivo_2026.pdf
+      </Chip>
+    </div>,
+  );
+  for (const chip of screen.getByTestId("caja").children) {
+    const { left, right, width } = chip.getBoundingClientRect();
+    expect(width).toBe(200);
+    const contenido = document.createRange();
+    contenido.selectNodeContents(chip);
+    for (const trozo of contenido.getClientRects()) {
+      expect(trozo.left).toBeGreaterThan(left);
+      expect(trozo.right).toBeLessThan(right);
+    }
+    expect(chip.querySelector(".ig-chip-close")!.getBoundingClientRect().width).toBe(16);
+  }
+});
+
+describe("un chip que se elige y además se quita", () => {
+  it("son dos botones, y cada uno hace lo suyo donde se pulse", async () => {
+    const elegir = vi.fn();
+    const quitar = vi.fn();
+    render(
+      <Chip selectable selected onClick={elegir} onRemove={quitar} removeLabel="Quitar Madrid">
+        Madrid
+      </Chip>,
+    );
+    expect(await arbolDe(boton("Madrid"))).toEqual(['button "Madrid" focusable pressed=true']);
+    expect(await arbolDe(boton("Quitar Madrid"))).toEqual(['button "Quitar Madrid" focusable']);
+
+    // El borde del chip, y 24 × 24 px para la ×.
+    const chip = boton("Madrid").parentElement!.getBoundingClientRect();
+    const aspa = boton("Quitar Madrid").getBoundingClientRect();
+    const medio = chip.top + chip.height / 2;
+    const quien = (x: number, y: number) => document.elementFromPoint(x, y);
+    for (const x of [chip.left + 0.5, chip.right - 0.5]) expect(quien(x, medio)).toBe(boton("Madrid"));
+    const centro = aspa.left + aspa.width / 2;
+    for (const lejos of [-11.5, 11.5]) {
+      expect(quien(centro + lejos, medio)).toBe(boton("Quitar Madrid"));
+      expect(quien(centro, medio + lejos)).toBe(boton("Quitar Madrid"));
+    }
+
+    await userEvent.click(boton("Madrid"));
+    expect([elegir.mock.calls.length, quitar.mock.calls.length]).toEqual([1, 0]);
+    await userEvent.click(boton("Quitar Madrid"));
+    expect([elegir.mock.calls.length, quitar.mock.calls.length]).toEqual([1, 1]);
+  });
+
+  it.each([
+    ["con `disabled`", (chip: React.ReactElement) => chip, true],
+    ["en un `<fieldset disabled>`", (chip: React.ReactElement) => <fieldset disabled>{chip}</fieldset>, undefined],
+  ])("%s no se elige ni se quita", async (_caso, dentroDe, disabled) => {
+    const quitar = vi.fn();
+    render(
+      <>
+        {dentroDe(
+          <Chip selectable disabled={disabled} onRemove={quitar} removeLabel="Quitar Madrid">
+            Madrid
+          </Chip>,
+        )}
+        <button type="button">Después</button>
+      </>,
+    );
+    expect(await arbolDe(boton("Madrid"))).toEqual(['button "Madrid" disabled']);
+    expect(await arbolDe(boton("Quitar Madrid"))).toEqual(['button "Quitar Madrid" disabled']);
+    await userEvent.tab();
+    expect(boton("Después")).toHaveFocus();
+  });
+
+  it("se ve como el que solo se elige: también con el foco, elegido y deshabilitado", async () => {
+    const estados = [{}, { selected: true }, { disabled: true }, { selected: true, disabled: true }];
+    render(
+      <>
+        {sinTransiciones}
+        {VARIANTES.flatMap((nombre) =>
+          estados.map((estado, i) => (
+            <p key={`${nombre} ${String(i)}`}>
+              <Chip variant={nombre} selectable {...estado}>Uno</Chip>
+              <Chip variant={nombre} selectable {...estado} onRemove={() => {}}>Dos</Chip>
+            </p>
+          )),
+        )}
+      </>,
+    );
+    const aspecto = (el: Element) => {
+      const { backgroundColor, borderColor, boxShadow, color, cursor, height, opacity, outline, paddingLeft } = getComputedStyle(el);
+      return { backgroundColor, borderColor, boxShadow, color, cursor, height, opacity, outline, paddingLeft };
+    };
+    const texto = (el: Element) => ({ ...aspecto(el), contraste: contrasteDelTexto(el) });
+
+    const parejas = [...document.querySelectorAll("p")].map((p) => [...p.children] as [Element, Element]);
+    expect(parejas).toHaveLength(28);
+    for (const [uno, dos] of parejas) {
+      expect.soft(aspecto(dos), dos.className).toEqual(aspecto(uno));
+      const [elige, aspa] = [...dos.children] as [HTMLButtonElement, HTMLButtonElement];
+      const { color, cursor, contraste: leido } = texto(uno);
+      expect.soft(texto(elige), dos.className).toMatchObject({ color, cursor, contraste: leido });
+      if (elige.disabled) expect.soft(texto(aspa), dos.className).toMatchObject({ color, contraste: leido });
+    }
+
+    // El anillo rodea el chip entero, y solo hay uno.
+    const anillo = (el: Element) => {
+      const { boxShadow, outline } = getComputedStyle(el);
+      return [boxShadow, outline];
+    };
+    const [uno, dos] = parejas[0]!;
+    const elige = dos.firstElementChild!;
+    const sinAnillo = anillo(elige);
+    await userEvent.tab();
+    expect(uno).toHaveFocus();
+    const alrededor = anillo(uno);
+    expect(alrededor).not.toEqual(sinAnillo);
+    await userEvent.tab();
+    expect(elige).toHaveFocus();
+    expect(anillo(dos)).toEqual(alrededor);
+    expect(anillo(elige)).toEqual(sinAnillo);
+  });
 });

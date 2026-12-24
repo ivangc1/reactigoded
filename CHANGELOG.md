@@ -52,6 +52,15 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Tabs` y `Accordion` admiten un `value` de tu propio tipo:** con `useState<"perfil" | "pagos">`,
   `onValueChange={setTab}` compila sin un `as`. Con `defaultValue`, `<Tabs<Seccion>
   defaultValue="perfil">`.
+- **`container` de `ToastProvider` admite una `RefObject`**, como `Tooltip` y `MenuContent`: para
+  que se vean con un `Dialog` abierto, pon un `ToastProvider` dentro con la ref de `DialogContent`.
+- **`variant="neutral"` en `Badge`**, para lo que no lleva color, como «Borrador». En CSS son
+  `.ig-badge` y `.ig-badge-outline`, sin más clase.
+- **`Chip onSelectedChange`**, con `selectable`: recibe si hay que elegirlo o dejarlo. `<Chip
+  selectable selected={elegido} onSelectedChange={setElegido}>`.
+- **`variant="neutral"` en `Chip`**, que es lo que ya pintaba sin `variant`.
+- **Story «Deshacer» de `Toast`.** Un botón en `message` que cierra su toast con el id que devuelve
+  `toast()`, y `duration: 0` para que dé tiempo a llegar a él.
 
 ### Cambiado
 
@@ -260,6 +269,21 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Una sola variable para la letra del texto: `--ig-font-base`.** Salen `--ig-font-sans` y la clase
   `ig-font-sans`, que eran lo mismo con otro nombre: al cambiar la primera, lo que llevaba la
   segunda se quedaba en Saira.
+- **`selected` y `disabled` de `Chip` solo existen con `selectable`**, y `type` y `aria-pressed` ya
+  no se pueden pasar: los pone el componente.
+- **`<Toast onClose>` es `<Toast onDismiss>`**, como en `toast()`, y la × sale solo si lo pasas:
+  antes un `<Toast>` suelto la pintaba siempre, aunque no hiciera nada.
+- **`<ToastProvider container={null}>` pinta en `document.body`**, igual que sin la prop. Antes
+  pintaba los toasts donde estuviera el provider; si lo usabas en tus tests, búscalos con `screen` y
+  no dentro de tu `container`.
+- **`.ig-badge` sin color** es del color del texto de la página: el gris que tenía no llegaba al
+  contraste de los demás.
+- **La × de un `Chip` se llama «Eliminar Madrid»**, con el texto del chip, si es una cadena. Los
+  tests que la busquen por «Eliminar» tienen que cambiar el nombre. `removeLabel` sigue mandando.
+- **`Badge` y `Chip` no se estiran** dentro de una columna `flex` o `grid`: miden lo que su texto.
+- **`reset.css` le quita a `<fieldset>` el marco y el relleno del navegador.** Tampoco ensancha ya
+  la página en una pantalla estrecha. Si lo usas para agrupar campos, puedes borrar los `ig-m-0
+  ig-p-0 ig-border-0` que le pusieras.
 
 ### Corregido
 
@@ -608,6 +632,40 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Unas `Tabs`, una `Table` o un `Timeline` dentro de otro igual se ven como si estuvieran solos.**
   Heredaban su aspecto: unas pestañas normales dentro de otras verticales salían en columna, y la
   tabla del detalle de una fila, con las rayas, los bordes y el tamaño de la de fuera.
+- **Un `Chip` que se elige y además se quita son dos botones**, uno para cada cosa: antes la × iba
+  dentro del botón, y con lector de pantalla no se podía saber qué hacía cada uno. `disabled` apaga
+  los dos; antes la × seguía quitándolo. **Contrato DOM:** con `selectable` y `onRemove`, `.ig-chip`
+  es un `<span>` con dos botones, `.ig-chip-action` y `.ig-chip-close`. `className` y `style` van al
+  `<span>`; la `ref`, el `id`, los `aria-*` y los eventos, al que elige.
+- **La × de `Chip` se pulsa en 24 × 24 px**, el mínimo de la WCAG 2.2. El dibujo no cambia.
+- **Los toasts caben en la pantalla del móvil.** A 320 px se salían por un lado, y con una palabra
+  larga (un fichero, una URL) en cualquier ancho. Ahora el texto se parte.
+- **Con muchos toasts a la vez, se llega a todos.** Los que no cabían quedaban fuera de la ventana,
+  también al llegar con el teclado. Ahora la cola se desplaza y deja a la vista el último que entra,
+  salvo que el puntero o el foco estén en otro.
+- **`toast()` con un objeto que ya trae `id`** devolvía un id con el que `dismiss()` no cerraba
+  nada.
+- **Un `duration` de más de 24 días** cerraba el toast al instante. Ahora no se cierra solo.
+- **`role` y `aria-live` llegan a `Alert` y `Toast`.** Antes se ignoraban. Un aviso que está siempre
+  en la página no tiene que anunciarse: `<Alert role="note">`.
+- **`Alert` y `Toast` con partes vacías**: `false`, `null` o `""` en el título, el icono o los hijos
+  no deja un hueco, y un `0` sale con el aspecto de su parte.
+- **`<Badge dot>{n} avisos</Badge>`** se lee: antes solo se leían los hijos si eran una sola cadena.
+  Los tests que lo busquen por `role="img"` tienen que buscar el texto.
+- **`size` cambia el punto de `Badge`**: 6, 8 o 12 px. Antes medía siempre 8.
+- **Los textos largos en `Badge`, `Chip` y `Alert`** se parten en vez de salirse de su caja y de la
+  pantalla.
+- **`toast()` no cambia de identidad.** Con `dedupeBy` escrito en línea, cada render de la app
+  repetía los efectos que dependían de ella.
+- **`Alert` y `Toast` con solo el título** tenían 4 px de más por debajo.
+- **Qué `Alert` se anuncia.** Su documentación decía que todos. Los que no son `danger` ni
+  `warning`, si aparecen de pronto, puede que un lector de pantalla no los lea: para eso está
+  `useToast()`.
+- **Al tocar un `Rating` con el dedo, se quedaban llenas las estrellas hasta la última tocada**,
+  aunque la nota fuera otra: un padre que no la acepta, o que la cambia después.
+- **`hidden` esconde también los componentes y las clases del DS.** `<Button hidden>` o `<div hidden
+  className="ig-flex">` se seguían viendo: una clase con `display` le gana al `hidden` del
+  navegador. Con `reset.css`, tampoco se escondía un `<img hidden>`.
 
 ### Eliminado
 
@@ -667,6 +725,16 @@ versionado [SemVer](https://semver.org/lang/es/).
   `TabsTrigger`; `id`, `role` y `hidden` de `TabsContent`; `role` de `TabsList`; `id` y `type` de
   `AccordionTrigger`, e `id` de `AccordionContent`. También el `onChange` nativo de `Tabs`: el suyo
   es `onValueChange`. Para encontrarlos en un test, usa el rol y el nombre o un `data-testid`.
+- **La prop `message` de `<Toast>`.** El mensaje va dentro: `<Toast title="Guardado">Todo
+  listo</Toast>`. En `toast({ title, message })` sigue igual.
+- **`Alert onClose`.** Usa `onOpenChange`, que recibe `false` al pulsar la ×: `<Alert dismissible
+  onOpenChange={() => { recordar(); }}>`.
+- **La clase `ig-alert-neutral`.** El aviso sin color es `ig-alert` sola, como en `Toast` y
+  `Divider`. En React, `variant="neutral"` no cambia.
+- **`Badge outline`.** Usa `appearance="outline"`: `<Badge variant="danger" appearance="outline">`.
+  Las clases no cambian.
+- **Los tipos `ToastContextValue` y `ToastEntry`.** Lo que devuelve `useToast()` es
+  `UseToastReturn`, y lo que recibe `toast()`, `ToastOptions`.
 
 ### Interno
 
@@ -679,6 +747,11 @@ versionado [SemVer](https://semver.org/lang/es/).
   instalado también con `Node16` y desde CommonJS (`import type`, `import … = require()` y el
   atributo `resolution-mode`), y después lo carga con `require()` en Node. Antes esas filas se
   habían mirado una vez, a mano.
+- La web de documentación dice su nombre también a los buscadores (en el HTML ponía «storybook -
+  Storybook»), el botón de fondo ofrece los del sistema, y una página abierta con el tema claro en
+  la dirección sale en claro.
+- La página «Paleta» enseña los valores medidos de cada color (decía mal el tono de la marca), y la
+  prueba de los colores más parecidos ya no sale en la web.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

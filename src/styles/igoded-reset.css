@@ -175,9 +175,25 @@ input:where(:disabled), textarea:where(:disabled), select:where(:disabled) {
   opacity: 1;
 }
 
+/* Un grupo de campos, sin el marco ni el relleno del navegador. Con su
+   `min-width: min-content`, en una pantalla estrecha ensancha la página. */
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+legend {
+  padding: 0;
+}
+
 img, video {
   max-width: 100%;
   height: auto;
+}
+
+img:where(:not([hidden])), video:where(:not([hidden])) {
   display: block;
 }
 

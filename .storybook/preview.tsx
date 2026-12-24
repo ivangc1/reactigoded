@@ -1,25 +1,21 @@
 import type { Preview } from "@storybook/react-vite";
 import { withThemeByDataAttribute } from "@storybook/addon-themes";
 
-// Orden de imports CSS:
-//   1. design.css → @import interno de tokens (--ig-*) + base (a11y/scrollbar/
-//                   selection/box-sizing) + components (.ig-btn…) + utilities
-//                   (ig-flex…).
-//   2. reset.css  → estilos por defecto para HTML nativo (h1-h6, p, a, table…).
-//                   Lo importamos aquí para que las demos del catálogo se vean
-//                   "como un consumer con reset opt-in". Documentado en README.
-//   3. state/*.css → no se cargan: ningún componente las usa. La única demo que las
-//                   necesita (Cookbook/CSS-Only HTML Prototyping) importa las suyas.
+// Como lo monta quien usa la librería, con las dos hojas opcionales: el estilo del HTML nativo
+// y las fuentes.
 import "../src/styles/igoded-design.css";
 import "../src/styles/igoded-reset.css";
-// fonts.css carga Google Fonts (Electrolize/Saira/JetBrains Mono). Es opt-in
-// para los consumers del paquete, pero en Storybook lo queremos para que la
-// demo vea la tipografía oficial. Si no se importa aquí, los componentes
-// caen al fallback system-ui declarado en tokens.css.
 import "../src/styles/igoded-fonts.css";
-// CSS interno de Storybook (clases ig-story-* para layouts de stories).
-// No se publica al paquete.
+// Las clases `ig-story-*` y `ig-foundation-*`, que no se publican.
 import "./storybook.css";
+
+/** Los fondos que se eligen en la barra de herramientas. */
+const backgrounds = Object.fromEntries(
+  ["base", "surface", "elevated", "muted", "sunken"].map((name) => [
+    name,
+    { name, value: `var(--ig-bg-${name})` },
+  ]),
+);
 
 const preview: Preview = {
   parameters: {
@@ -29,19 +25,10 @@ const preview: Preview = {
         date: /Date$/i,
       },
     },
-    backgrounds: {
-      default: "base",
-      values: [
-        { name: "base", value: "var(--ig-bg-base)" },
-        { name: "surface", value: "var(--ig-bg-surface)" },
-        { name: "muted", value: "var(--ig-bg-muted)" },
-        { name: "sunken", value: "var(--ig-bg-sunken)" },
-      ],
-    },
+    backgrounds: { options: backgrounds },
     layout: "padded",
     a11y: {
-      // 'todo' = panel rojo no falla el test, solo avisa.
-      // 'error' = falla los tests de Vitest si hay violación.
+      // Un fallo de accesibilidad hace fallar la prueba de su story.
       test: "error",
     },
     docs: {
@@ -55,16 +42,13 @@ const preview: Preview = {
   },
   tags: ["autodocs"],
   decorators: [
-    // Wrapper visual: canvas con --ig-bg-base + padding para que la story
-    // se distinga del chrome de Storybook en LIGHT (donde bg-base #faf9fc
-    // es casi indistinguible del blanco #fff del manager). En DARK ya
-    // contrasta solo. Skipea el wrapper cuando la story usa
-    // `parameters.layout = "fullscreen"` (Sidebar/Navbar) para no romper
-    // sus layouts a 100vh.
-    (Story, ctx) => {
-      if (ctx.parameters.layout === "fullscreen") return <Story />;
+    // Cada ejemplo, sobre el fondo de la página o el elegido. Los que ocupan toda la
+    // ventana (`layout: "fullscreen"`) no llevan caja.
+    (Story, { globals, parameters }) => {
+      if (parameters["layout"] === "fullscreen") return <Story />;
+      const { value = "base" } = globals["backgrounds"] as { value?: string };
       return (
-        <div className="ig-story-canvas">
+        <div className="ig-story-canvas" style={{ background: backgrounds[value]?.value }}>
           <Story />
         </div>
       );

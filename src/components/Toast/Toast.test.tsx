@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, afterEach, onTestFinished } from "vitest";
-import { useRef } from "react";
+import { createRef, StrictMode, useEffect, useRef } from "react";
 import { renderToString } from "react-dom/server";
 import { render, screen, fireEvent, act, within } from "@testing-library/react";
 import { Toast, type ToastVariant } from "./Toast";
-import { ToastProvider } from "./ToastProvider";
+import { ToastProvider, type ToastProviderProps } from "./ToastProvider";
 import { useToast } from "./ToastContext";
 
 describe("Toast — primitivo", () => {
@@ -38,6 +38,15 @@ describe("Toast — primitivo", () => {
     expect(screen.getByTestId("t")).toHaveAttribute("aria-live", "polite");
   });
 
+  it("tu `role` y tu `aria-live` ganan: con otro rol ya no es una región viva", () => {
+    const { rerender } = render(<Toast variant="danger" role="note" title="x" />);
+    expect(screen.getByRole("note")).not.toHaveAttribute("aria-live");
+    rerender(<Toast role="note" title="x" />);
+    expect(screen.getByRole("note")).not.toHaveAttribute("aria-live");
+    rerender(<Toast aria-live="off" title="x" />);
+    expect(screen.getByRole("status")).toHaveAttribute("aria-live", "off");
+  });
+
   it("muestra icono por defecto del variant y permite override / ocultar", () => {
     const { rerender, container } = render(
       <Toast variant="success" title="ok" />,
@@ -51,10 +60,6 @@ describe("Toast — primitivo", () => {
     expect(container.querySelector(".ig-toast-icon")).toBeNull();
   });
 
-  // L-06: defaults consistentes — pre-fix warning/info eran ASCII plain
-  // ("!" y "i") mientras los demás eran Unicode. Este test cubre los 6
-  // variants no-neutral y verifica que ninguno cae a un char [0-9A-Za-z!]
-  // (regression guard contra reintroducir defaults estilo letra).
   it.each([
     ["success", "✓"],
     ["warning", "⚠︎"],
@@ -63,15 +68,10 @@ describe("Toast — primitivo", () => {
     ["brand", "★"],
     ["secondary", "•"],
   ] as const)(
-    "default icon variant=%s es '%s' (Unicode no-ASCII) [L-06]",
+    "el icono de %s es %s",
     (variant, expected) => {
       const { container } = render(<Toast variant={variant} title="x" />);
-      const iconEl = container.querySelector(".ig-toast-icon");
-      expect(iconEl?.textContent).toBe(expected);
-      // Regression guard: ningún default cae a ASCII basic (letras/símbolos
-      // del flow text). Sin esto, alguien podría re-introducir 'i'/'!' por
-      // simplicidad y romper la consistencia visual sin que un test lo cace.
-      expect(iconEl?.textContent).not.toMatch(/^[ -~]+$/);
+      expect(container.querySelector(".ig-toast-icon")?.textContent).toBe(expected);
     },
   );
 
@@ -82,24 +82,35 @@ describe("Toast — primitivo", () => {
     expect(container.querySelector(".ig-toast-icon")?.textContent).toBe("ℹ");
   });
 
-  it("renderiza title y message", () => {
-    render(<Toast title="Guardado" message="Cambios persistidos" />);
+  it("pinta el título y, en `children`, el mensaje", () => {
+    render(<Toast title="Guardado">Cambios persistidos</Toast>);
     expect(screen.getByText("Guardado")).toHaveClass("ig-toast-title");
     expect(screen.getByText("Cambios persistidos")).toHaveClass(
       "ig-toast-message",
     );
   });
 
-  it("dispara onClose al click en ×", () => {
-    const onClose = vi.fn();
-    render(<Toast title="x" onClose={onClose} />);
-    fireEvent.click(screen.getByRole("button", { name: /cerrar/i }));
-    expect(onClose).toHaveBeenCalledOnce();
+  it("un `0` se pinta; de lo que React no pinta no queda ni el hueco", () => {
+    const { container, rerender } = render(<Toast icon={0} title={0}>{0}</Toast>);
+    const partes = () =>
+      [...container.querySelectorAll(".ig-toast-icon, .ig-toast-title, .ig-toast-message")].map(
+        (parte) => parte.textContent,
+      );
+    expect(partes()).toEqual(["0", "0", "0"]);
+    rerender(<Toast variant="success" icon="" title={false}>{null}</Toast>);
+    expect(partes()).toEqual([]);
   });
 
-  it("dismissible=false oculta el botón cerrar", () => {
-    render(<Toast title="x" dismissible={false} />);
-    expect(screen.queryByRole("button", { name: /cerrar/i })).not.toBeInTheDocument();
+  it("la × sale si hay `onDismiss` que la atienda, salvo con `dismissible={false}`", () => {
+    const onDismiss = vi.fn();
+    const { rerender } = render(<Toast title="x" onDismiss={onDismiss} />);
+    fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+    expect(onDismiss).toHaveBeenCalledExactlyOnceWith();
+
+    rerender(<Toast title="x" />);
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    rerender(<Toast title="x" onDismiss={onDismiss} dismissible={false} />);
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 });
 
@@ -121,7 +132,7 @@ describe("ToastProvider — cola y portal", () => {
 
   it("toast() añade un toast al container", () => {
     render(
-      <ToastProvider container={null}>
+      <ToastProvider>
         <ToastTrigger options={{ title: "Hola", variant: "success" }} />
       </ToastProvider>,
     );
@@ -133,12 +144,8 @@ describe("ToastProvider — cola y portal", () => {
   });
 
   it("aplica clase de posición al container", () => {
-    const { container } = render(
-      <ToastProvider position="bottom-center" container={null}>
-        <span />
-      </ToastProvider>,
-    );
-    expect(container.querySelector(".ig-toast-container")).toHaveClass(
+    render(<ToastProvider position="bottom-center" />);
+    expect(document.querySelector(".ig-toast-container")).toHaveClass(
       "ig-toast-container-bottom-center",
     );
   });
@@ -146,7 +153,7 @@ describe("ToastProvider — cola y portal", () => {
   it("auto-dismiss tras duration ms", () => {
     vi.useFakeTimers();
     render(
-      <ToastProvider container={null} defaultDuration={1000}>
+      <ToastProvider defaultDuration={1000}>
         <ToastTrigger options={{ title: "Tic" }} />
       </ToastProvider>,
     );
@@ -158,11 +165,11 @@ describe("ToastProvider — cola y portal", () => {
     expect(screen.queryByText("Tic")).not.toBeInTheDocument();
   });
 
-  it("duration=0 desactiva el auto-dismiss", () => {
+  it.each([0, Infinity, 30 * 24 * 3600 * 1000])("con `duration: %s` no se cierra solo", (duration) => {
     vi.useFakeTimers();
     render(
-      <ToastProvider container={null} defaultDuration={1000}>
-        <ToastTrigger options={{ title: "Persistente", duration: 0 }} />
+      <ToastProvider defaultDuration={1000}>
+        <ToastTrigger options={{ title: "Persistente", duration }} />
       </ToastProvider>,
     );
     fireEvent.click(screen.getByRole("button", { name: /lanzar/i }));
@@ -170,10 +177,36 @@ describe("ToastProvider — cola y portal", () => {
     expect(screen.getByText("Persistente")).toBeInTheDocument();
   });
 
+  it("devuelve el id del toast, aunque el objeto traiga el suyo", () => {
+    const pedido = { id: "7", title: "Listo", duration: 0 };
+    function Pedidos() {
+      const { toast, dismiss } = useToast();
+      const ids = useRef<string[]>([]);
+      return (
+        <>
+          <button onClick={() => { ids.current.push(toast(pedido)); }}>lanzar</button>
+          <button onClick={() => { dismiss(ids.current.shift()!); }}>cerrar el primero</button>
+        </>
+      );
+    }
+    render(
+      <ToastProvider>
+        <Pedidos />
+      </ToastProvider>,
+    );
+    const pulsar = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+    pulsar("lanzar");
+    pulsar("lanzar");
+    pulsar("cerrar el primero");
+    expect(screen.getAllByText("Listo")).toHaveLength(1);
+    pulsar("cerrar el primero");
+    expect(screen.queryByText("Listo")).not.toBeInTheDocument();
+  });
+
   it("click en × cierra y dispara onDismiss", () => {
     const onDismiss = vi.fn();
     render(
-      <ToastProvider container={null} defaultDuration={0}>
+      <ToastProvider defaultDuration={0}>
         <ToastTrigger options={{ title: "Hola", onDismiss }} />
       </ToastProvider>,
     );
@@ -199,7 +232,7 @@ describe("ToastProvider — cola y portal", () => {
       );
     }
     render(
-      <ToastProvider container={null}>
+      <ToastProvider>
         <Harness />
       </ToastProvider>,
     );
@@ -212,22 +245,31 @@ describe("ToastProvider — cola y portal", () => {
     expect(screen.queryByText("Toast-B")).not.toBeInTheDocument();
   });
 
-  it("renderiza en portal a document.body por defecto", () => {
-    render(
-      <ToastProvider>
-        <ToastTrigger options={{ title: "Portal", duration: 0 }} />
-      </ToastProvider>,
+  it("se pinta en `document.body` o donde diga `container`: un nodo o una ref que se monta a la vez", () => {
+    const ref = createRef<HTMLDivElement>();
+    const app = (container?: ToastProviderProps["container"]) => (
+      <StrictMode>
+        <div ref={ref}>
+          <ToastProvider container={container}>
+            <ToastTrigger options={{ title: "Portal", duration: 0 }} />
+          </ToastProvider>
+        </div>
+      </StrictMode>
     );
-    fireEvent.click(screen.getByRole("button", { name: /lanzar/i }));
-    const toastNode = screen.getByText("Portal").closest(".ig-toast");
-    // El container del portal cuelga directamente del body (no del wrapper de RTL).
-    expect(toastNode?.closest(".ig-toast-container")?.parentElement).toBe(
-      document.body,
-    );
+    const { rerender } = render(app(ref));
+    fireEvent.click(screen.getByRole("button", { name: "lanzar" }));
+    const donde = () => screen.getByText("Portal").closest(".ig-toast-container")?.parentElement;
+    expect(donde()).toBe(ref.current);
+    rerender(app(null));
+    expect(donde()).toBe(document.body);
+    rerender(app(ref.current));
+    expect(donde()).toBe(ref.current);
+    rerender(app());
+    expect(donde()).toBe(document.body);
   });
 });
 
-describe("ToastProvider — closeLabel (D12 i18n)", () => {
+describe("ToastProvider — closeLabel", () => {
   function Lanzar() {
     const { toast } = useToast();
     return <button onClick={() => toast({ title: "Aviso" })}>lanzar</button>;
@@ -324,8 +366,7 @@ describe("ToastProvider — quién anuncia los toasts", () => {
   );
 });
 
-// M-11 (gate review): maxToasts FIFO eviction + dedupeBy.
-describe("ToastProvider — M-11 maxToasts + dedupeBy", () => {
+describe("ToastProvider — maxToasts y dedupeBy", () => {
   // Buttons con prefijo 'btn-' para no colisionar con title del toast.
   function MultiTrigger() {
     const { toast } = useToast();
@@ -340,7 +381,7 @@ describe("ToastProvider — M-11 maxToasts + dedupeBy", () => {
 
   it("maxToasts={2}: tras 3 toast() solo 2 visibles, FIFO drop", () => {
     render(
-      <ToastProvider container={null} maxToasts={2}>
+      <ToastProvider maxToasts={2}>
         <MultiTrigger />
       </ToastProvider>,
     );
@@ -373,7 +414,7 @@ describe("ToastProvider — M-11 maxToasts + dedupeBy", () => {
       );
     }
     render(
-      <ToastProvider container={null} maxToasts={1}>
+      <ToastProvider maxToasts={1}>
         <CustomTrigger />
       </ToastProvider>,
     );
@@ -412,7 +453,6 @@ describe("ToastProvider — M-11 maxToasts + dedupeBy", () => {
     }
     render(
       <ToastProvider
-        container={null}
         dedupeBy={(t) =>
           // En los tests usamos title:string. ReactNode genérico no es
           // safe para template-stringificar, así que type-narrow.
@@ -431,10 +471,7 @@ describe("ToastProvider — M-11 maxToasts + dedupeBy", () => {
     expect(firstId).toBeTruthy();
   });
 
-  // Codex P1 sobre PR #38: si el consumer hace `dismiss(id) +
-  // toast(sameKey)` en el mismo tick, el toast nuevo DEBE insertarse
-  // (no dedupe-skip contra una entry recién removida).
-  it("dedupeBy: insert tras dismiss(sameKey) en mismo tick (codex P1)", () => {
+  it("dedupeBy: si el de antes se cierra en el mismo clic, el nuevo entra", () => {
     let firstId = "";
     let secondId = "";
     function ReplaceTrigger() {
@@ -461,7 +498,6 @@ describe("ToastProvider — M-11 maxToasts + dedupeBy", () => {
     }
     render(
       <ToastProvider
-        container={null}
         dedupeBy={(t) => (typeof t.title === "string" ? t.title : "")}
       >
         <ReplaceTrigger />
@@ -476,6 +512,31 @@ describe("ToastProvider — M-11 maxToasts + dedupeBy", () => {
     expect(secondId).toBeTruthy();
   });
 
+  it("con otro `dedupeBy`, `toast()` es la misma función y usa el nuevo", () => {
+    const efecto = vi.fn();
+    function Aviso() {
+      const { toast } = useToast();
+      useEffect(() => {
+        efecto();
+        toast({ title: "Del efecto", duration: 0 });
+      }, [toast]);
+      return <button onClick={() => toast({ title: "Del botón" })}>lanzar</button>;
+    }
+    const { rerender } = render(
+      <ToastProvider dedupeBy={() => "todos iguales"}>
+        <Aviso />
+      </ToastProvider>,
+    );
+    rerender(
+      <ToastProvider dedupeBy={(t) => (typeof t.title === "string" ? t.title : "")}>
+        <Aviso />
+      </ToastProvider>,
+    );
+    expect(efecto).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole("button", { name: "lanzar" }));
+    expect(screen.getByText("Del botón")).toBeInTheDocument();
+  });
+
   it("dedupeBy: claves distintas no se fusionan", () => {
     function VariedTrigger() {
       const { toast } = useToast();
@@ -488,7 +549,6 @@ describe("ToastProvider — M-11 maxToasts + dedupeBy", () => {
     }
     render(
       <ToastProvider
-        container={null}
         dedupeBy={(t) => (typeof t.title === "string" ? t.title : "")}
       >
         <VariedTrigger />
@@ -501,9 +561,6 @@ describe("ToastProvider — M-11 maxToasts + dedupeBy", () => {
   });
 });
 
-// WCAG 2.2.1: el usuario tiene que poder leer el toast. El temporizador se
-// pausa mientras el puntero está sobre los toasts o el foco dentro, y al
-// reanudar corre solo lo que quedaba.
 describe("ToastProvider — toast() dentro de onDismiss", () => {
   function Cola() {
     const { toast, dismissAll } = useToast();
@@ -535,7 +592,7 @@ describe("ToastProvider — toast() dentro de onDismiss", () => {
 
   it.each(["Cerrar", "vaciar"])("se ve al cerrar con «%s»", (boton) => {
     render(
-      <ToastProvider container={null}>
+      <ToastProvider>
         <Cola />
       </ToastProvider>,
     );
@@ -546,7 +603,7 @@ describe("ToastProvider — toast() dentro de onDismiss", () => {
 
   it("si lo quita maxToasts, entra uno solo y no se repite", () => {
     render(
-      <ToastProvider container={null} maxToasts={2}>
+      <ToastProvider maxToasts={2}>
         <Cola />
       </ToastProvider>,
     );
@@ -557,6 +614,9 @@ describe("ToastProvider — toast() dentro de onDismiss", () => {
   });
 });
 
+// WCAG 2.2.1: el usuario tiene que poder leer el toast. El temporizador se
+// pausa mientras el puntero está sobre los toasts o el foco dentro, y al
+// reanudar corre solo lo que quedaba.
 describe("ToastProvider — pausa del temporizador", () => {
   afterEach(() => {
     vi.useRealTimers();
@@ -570,7 +630,7 @@ describe("ToastProvider — pausa del temporizador", () => {
   it("puntero encima: no se cierra; al salir, se cierra cuando se agota lo que quedaba", () => {
     vi.useFakeTimers();
     render(
-      <ToastProvider container={null} defaultDuration={1000}>
+      <ToastProvider defaultDuration={1000}>
         <Lanzar />
       </ToastProvider>,
     );
@@ -589,7 +649,7 @@ describe("ToastProvider — pausa del temporizador", () => {
   it("foco dentro: no se cierra; al salir el foco, corre lo que quedaba", () => {
     vi.useFakeTimers();
     render(
-      <ToastProvider container={null} defaultDuration={1000}>
+      <ToastProvider defaultDuration={1000}>
         <Lanzar />
       </ToastProvider>,
     );
@@ -610,7 +670,7 @@ describe("ToastProvider — pausa del temporizador", () => {
   it("un toast lanzado durante la pausa espera a que acabe para empezar a contar", () => {
     vi.useFakeTimers();
     render(
-      <ToastProvider container={null} defaultDuration={1000}>
+      <ToastProvider defaultDuration={1000}>
         <Lanzar />
       </ToastProvider>,
     );
@@ -646,7 +706,7 @@ describe("ToastProvider — pausa del temporizador", () => {
       );
     }
     render(
-      <ToastProvider container={null} defaultDuration={1000}>
+      <ToastProvider defaultDuration={1000}>
         <LanzarDos />
       </ToastProvider>,
     );
@@ -663,7 +723,7 @@ describe("ToastProvider — pausa del temporizador", () => {
   it("si la ventana pierde el foco con un toast enfocado, la pausa sigue", () => {
     vi.useFakeTimers();
     render(
-      <ToastProvider container={null} defaultDuration={1000}>
+      <ToastProvider defaultDuration={1000}>
         <Lanzar />
       </ToastProvider>,
     );
@@ -698,7 +758,7 @@ describe("ToastProvider — foco al cerrar", () => {
         screen.getByText(title).closest<HTMLElement>(".ig-toast")!,
       ).getByRole("button", { name: "Cerrar" });
     render(
-      <ToastProvider container={null} defaultDuration={0} maxToasts={4}>
+      <ToastProvider defaultDuration={0} maxToasts={4}>
         <LanzarPorTitulo />
       </ToastProvider>,
     );
@@ -731,7 +791,7 @@ describe("ToastProvider — cleanup", () => {
     }
 
     const { unmount } = render(
-      <ToastProvider container={null}>
+      <ToastProvider>
         <Trigger />
       </ToastProvider>,
     );

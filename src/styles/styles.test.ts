@@ -41,6 +41,15 @@ const selectores = (css: string): string[] =>
     .map(([, selector = ""]) => selector.trim())
     .filter((selector) => !selector.startsWith("@"));
 
+/** Lo que suma: `:where()` y lo que lleva dentro no pesan. */
+const sinWhere = (selector: string): string => {
+  const inicio = selector.indexOf(":where(");
+  if (inicio < 0) return selector;
+  let fin = inicio + ":where(".length;
+  for (let abiertos = 1; abiertos > 0; fin++) abiertos += { "(": 1, ")": -1 }[selector[fin]!] ?? 0;
+  return sinWhere(selector.slice(0, inicio) + selector.slice(fin));
+};
+
 /** Todas las hojas seguidas, sin comentarios. */
 const hojas = readdirSync(__dirname)
   .filter((nombre) => nombre.endsWith(".css"))
@@ -78,13 +87,6 @@ describe("igoded-utilities.css", () => {
 
 describe("igoded-components.css — cada selector pesa una clase", () => {
   // Así una tuya, en una hoja que vaya detrás, le gana siempre.
-  const sinWhere = (selector: string): string => {
-    const inicio = selector.indexOf(":where(");
-    if (inicio < 0) return selector;
-    let fin = inicio + ":where(".length;
-    for (let abiertos = 1; abiertos > 0; fin++) abiertos += { "(": 1, ")": -1 }[selector[fin]!] ?? 0;
-    return sinWhere(selector.slice(0, inicio) + selector.slice(fin));
-  };
   const pesaMas = (selector: string): boolean => {
     const suelto = sinWhere(selector).replace(/::[\w-]+(:[\w-]+)?/g, "");
     const clases = suelto.match(/[.#][\w-]+|\[|:(?!is|not|has)[\w-]+/g) ?? [];
@@ -117,7 +119,7 @@ describe("con `dir=\"rtl\"`", () => {
       if (regla.some((nodo) => nodo.type === "decl" && lado.test(`${nodo.prop}: ${nodo.value}`))) fijas.push(regla.selector);
     });
     expect(fijas).toEqual(
-      ["top-right", "top-left", "bottom-right", "bottom-left", "top-center", "bottom-center"].map((donde) => `.ig-toast-container-${donde}`),
+      ["top-right", "top-left", "bottom-right", "bottom-left"].map((donde) => `.ig-toast-container-${donde}`),
     );
   });
 });
@@ -126,9 +128,7 @@ describe("igoded-reset.css", () => {
   it("no le gana a ninguna clase: sus estados van dentro de `:where()`", () => {
     const deReset = selectores(resetCss);
     expect(deReset.length).toBeGreaterThan(30);
-    const suman = deReset.filter((selector) =>
-      /[.#[]|(?<!:):(?!:)/.test(selector.replace(/:where\([^()]*\)/g, "")),
-    );
+    const suman = deReset.filter((selector) => /[.#[]|(?<!:):(?!:)/.test(sinWhere(selector)));
     expect(suman).toEqual([]);
   });
 });

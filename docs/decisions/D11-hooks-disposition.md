@@ -24,7 +24,7 @@ D11 cierra la disposición canónica.
 |---|---|---|---|
 | `useTheme` + `Theme` + `UseThemeReturn` | `src/hooks/useTheme.ts` | `src/index.ts` explícito + `reactigoded` root | `@public` |
 | `useControllableState` + opciones + `UseControllableStateReturn` | `src/hooks/useControllableState.ts` | `src/index.ts` explícito + `reactigoded` root | `@public` |
-| `useToast` + `UseToastReturn` (alias de `ToastContextValue`) | `src/components/Toast/ToastContext.ts` | `src/components/Toast/index.ts` → `components` wildcard → `reactigoded` root | `@public` |
+| `useToast` + `UseToastReturn` | `src/components/Toast/ToastContext.ts` | `src/components/Toast/index.ts` → `components` wildcard → `reactigoded` root | `@public` |
 | `FloatingTreeRoot` + `FloatingTreeRootProps` | `src/components/floating/primitives/FloatingTreeRoot.tsx` | `src/components/floating/primitives/index.ts` → `floating` wildcard → `components` wildcard → `reactigoded` root | `@public` |
 
 ### Símbolos internal (no parte de API pública)
@@ -40,21 +40,10 @@ D11 cierra la disposición canónica.
 
 Razón de la asimetría: la barrel chain de cada componente reúne todos sus símbolos públicos (component + types + hook si lo tiene). Hookear el hook al barrel del componente preserva la cohesión semántica. Forzar export explícito desde root para todos los hooks duplicaría declaraciones sin ganancia.
 
-### Alias `UseToastReturn`
+### `UseToastReturn`
 
-Convención DS-wide: el tipo de retorno de un hook se llama `Use{Name}Return`. Antes de D11, `useToast` rompía la convención exponiendo `ToastContextValue` directamente. Ahora:
-
-```ts
-export interface ToastContextValue { /* shape canónico */ }
-
-/** @public */
-export type UseToastReturn = ToastContextValue;
-
-/** @public */
-export function useToast(): UseToastReturn { /* ... */ }
-```
-
-`ToastContextValue` queda exportado para consumers que tipan el shape del Provider en mocks o adapters. Pero el nombre canónico que un consumer tipa al destructurar el hook es `UseToastReturn`.
+El tipo de lo que devuelve un hook se llama `Use{Name}Return`. El de `useToast` nació como alias de
+`ToastContextValue`, que se exportaba también; desde rc.5 solo hay uno (ver el final).
 
 ## JSDoc tags
 
@@ -88,3 +77,9 @@ actualización y un símbolo interno para callar su aviso, y a que `cn` aceptara
 exportarlos más adelante no rompe a nadie; retirarlos después de la 1.0.0, sí.
 
 Quedan públicos `useTheme`, `useToast`, `FloatingTreeRoot` y sus tipos.
+
+## rc.5: `UseToastReturn` es el tipo, no un alias
+
+`ToastContextValue` se exportaba para tipar el Provider en mocks, pero `ToastContext` no es público:
+no hay Provider que tipar. Eran dos nombres para lo mismo, y queda `UseToastReturn`. `ToastEntry`, un
+toast de la cola, no salía en ninguna firma pública y tampoco se exporta.

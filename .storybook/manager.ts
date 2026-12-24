@@ -1,20 +1,9 @@
 import { addons } from "storybook/manager-api";
 import { create } from "storybook/theming/create";
 
-// Tema del chrome (sidebar, toolbar, panel) para que el catálogo se sienta
-// igoded desde el primer pixel — no Storybook genérico.
-//
-// Tokens (snapshot de igoded-tokens.css en beta.18):
-//   --ig-vitreus-nox (#3ae2f7)  → primary  (selección, links activos)
-//   --ig-axis-nox    (#d2bff7)  → secondary
-//   --ig-fundus-nox  (#0c1515)  → app background dark
-//   --ig-cinis-nox   (#c4cada)  → text color
-//
-// IMPORTANT: estos hex son hardcoded por la API de Storybook (no acepta
-// CSS vars). Si la paleta cambia, sincronizar manualmente con tokens.css.
-//
-// Mantenemos `base: "dark"` porque la identidad de igoded es dark-first;
-// el preview del centro sí permite alternar light/dark con `addon-themes`.
+// El marco de la web (menú, barra y panel), con los colores del tema oscuro. Van copiados de
+// igoded-tokens.css porque aquí no valen las variables de CSS; `npm run test:hex-drift` avisa
+// si dejan de coincidir. El tema de los ejemplos se cambia en la barra de herramientas.
 const igodedTheme = create({
   base: "dark",
 

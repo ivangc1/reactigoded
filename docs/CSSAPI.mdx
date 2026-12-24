@@ -80,17 +80,17 @@ Pesan más, para que no los quites sin querer:
 | Categoría | Clases |
 |---|---|
 | Wrapper | `.ig-alert` |
-| Variants | `.ig-alert-{brand,secondary,success,warning,danger,info,neutral}` |
+| Variants | `.ig-alert-{brand,secondary,success,warning,danger,info}`; sin ninguna, neutro |
 | Slots | `.ig-alert-icon` · `.ig-alert-content` · `.ig-alert-title` · `.ig-alert-description` · `.ig-alert-close` |
 
 ```html
 <div class="ig-alert ig-alert-success" role="status">
   <span class="ig-alert-icon" aria-hidden="true">✓</span>
   <div class="ig-alert-content">
-    <strong class="ig-alert-title">Guardado</strong>
-    <p class="ig-alert-description">Cambios persistidos.</p>
+    <div class="ig-alert-title">Guardado</div>
+    <div class="ig-alert-description">Cambios persistidos.</div>
   </div>
-  <button class="ig-alert-close" aria-label="Cerrar">×</button>
+  <button type="button" class="ig-alert-close" aria-label="Cerrar">×</button>
 </div>
 ```
 
@@ -124,8 +124,8 @@ Pesan más, para que no los quites sin querer:
 | Categoría | Clases |
 |---|---|
 | Wrapper | `.ig-badge` |
-| Filled | `.ig-badge-{brand,secondary,success,warning,danger,info}` |
-| Outline | `.ig-badge-outline-{variant}` (combinado con la variant) |
+| Con fondo | `.ig-badge-{brand,secondary,success,warning,danger,info}`; sin ninguna, neutro |
+| Solo con borde | `.ig-badge-outline-{brand,secondary,success,warning,danger,info}`, sin la de arriba; `.ig-badge-outline`, neutro |
 | Sizes | `.ig-badge-{sm,lg}` |
 | Modifiers | `.ig-badge-pill` · `.ig-badge-dot` |
 
@@ -133,7 +133,7 @@ Pesan más, para que no los quites sin querer:
 <span class="ig-badge ig-badge-brand">Nuevo</span>
 <span class="ig-badge ig-badge-outline-danger ig-badge-sm">Bloqueado</span>
 <span class="ig-badge ig-badge-success ig-badge-pill">Activo</span>
-<span class="ig-badge ig-badge-success ig-badge-dot">Conectado</span>
+<span class="ig-badge ig-badge-success ig-badge-dot"><span class="ig-sr-only">Conectado</span></span>
 ```
 
 ---
@@ -236,16 +236,23 @@ Los estados son los del `<input>`: `checked`, `disabled`, `.indeterminate` y, co
 | Categoría | Clases |
 |---|---|
 | Wrapper | `.ig-chip` |
-| Variants | `.ig-chip-{brand,secondary,success,warning,danger,info}` |
+| Variants | `.ig-chip-{brand,secondary,success,warning,danger,info}`; sin ninguna, neutro |
 | Sizes | `.ig-chip-{sm,lg}` |
-| Modifiers | `.ig-chip-selectable` · `.ig-chip-selected` · `.ig-chip-close` |
+| Modifiers | `.ig-chip-selectable` · `.ig-chip-selected` |
+| Slots | `.ig-chip-close` (la ×) · `.ig-chip-action` (el botón que elige, si el chip además se quita) |
 
 ```html
 <span class="ig-chip ig-chip-brand">Etiqueta</span>
 <span class="ig-chip ig-chip-success ig-chip-sm">
-  Removible <button class="ig-chip-close" aria-label="Quitar">×</button>
+  Novela <button type="button" class="ig-chip-close" aria-label="Eliminar Novela">×</button>
 </span>
-<button class="ig-chip ig-chip-secondary ig-chip-selectable ig-chip-selected">Selección</button>
+<button type="button" class="ig-chip ig-chip-secondary ig-chip-selectable ig-chip-selected" aria-pressed="true">Selección</button>
+
+<!-- Se elige y se quita: dos botones, uno al lado del otro -->
+<span class="ig-chip ig-chip-selectable">
+  <button type="button" class="ig-chip-action" aria-pressed="false">Novela</button>
+  <button type="button" class="ig-chip-close" aria-label="Eliminar Novela">×</button>
+</span>
 ```
 
 ---
@@ -772,6 +779,8 @@ No tiene clases propias: es un **Switch**, y el tema lo pone `data-theme` en
 ```
 
 > El contenedor es la región viva que anuncia los toasts: ponlo en la página desde el principio, aunque esté vacío. Dentro, los `danger` y `warning` llevan `role="alert"` y los demás ningún rol. Fuera, un toast suelto lleva `role="status"` y `aria-live="polite"`, o solo `role="alert"`.
+>
+> Si no caben todos, el contenedor se desplaza. `ToastProvider` deja a la vista el último que entra; sin React, hazlo tú.
 
 ---
 
@@ -808,7 +817,7 @@ El DS expone strings user-facing (a11y labels y texto visible mínimo) con **def
 | Componente | Default ES | Prop override |
 |---|---|---|
 | `Alert` | "Cerrar" | `closeLabel` |
-| `Chip` | "Eliminar" | `removeLabel` |
+| `Chip` | "Eliminar" y el texto del chip | `removeLabel` |
 | `DialogClose` | "Cerrar" | `aria-label` (HTML estándar) |
 | `Pagination` (el `<nav>`) | "Paginación" | `aria-label` (HTML estándar) |
 | `Pagination` | "Anterior" / "Siguiente" | `prevLabel`, `nextLabel` (se oyen también con `prevIcon` y `nextIcon`) |
@@ -837,7 +846,7 @@ import { Alert, Pagination } from "reactigoded";
 
 function MyAlert() {
   const { t } = useTranslation();
-  return <Alert closeLabel={t("common.close")}>Mensaje</Alert>;
+  return <Alert dismissible closeLabel={t("common.close")}>Mensaje</Alert>;
 }
 
 function MyPager() {

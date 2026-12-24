@@ -4,7 +4,7 @@
  */
 import { afterEach, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { page, userEvent } from "vitest/browser";
+import { cdp, page, userEvent } from "vitest/browser";
 import { Rating } from "./Rating";
 
 const VALORES = [1, 2, 3, 4, 5];
@@ -73,11 +73,11 @@ it("si el padre no acepta el valor, pide y mueve el foco igual que ellos", async
 /** Las estrellas que se ven llenas. */
 const llenas = () => document.querySelectorAll(".ig-rating-star-filled").length;
 
-it("con el puntero quieto encima se ve lo que elige el teclado, y al salir avisa a tu `onMouseLeave`", async () => {
-  const onMouseLeave = vi.fn();
+it("con el puntero quieto encima se ve lo que elige el teclado, y al salir avisa a tu `onPointerLeave`", async () => {
+  const onPointerLeave = vi.fn();
   render(
     <>
-      <Rating onMouseLeave={onMouseLeave} />
+      <Rating onPointerLeave={onPointerLeave} />
       <button>Fuera</button>
     </>,
   );
@@ -86,10 +86,23 @@ it("con el puntero quieto encima se ve lo que elige el teclado, y al salir avisa
   expect(llenas()).toBe(5);
   await userEvent.keyboard("{ArrowRight}");
   expect(llenas()).toBe(3);
-  expect(onMouseLeave).not.toHaveBeenCalled();
+  expect(onPointerLeave).not.toHaveBeenCalled();
   await userEvent.hover(screen.getByRole("button"));
-  expect(onMouseLeave).toHaveBeenCalledOnce();
+  expect(onPointerLeave).toHaveBeenCalledOnce();
   expect(llenas()).toBe(3);
+});
+
+it("al tocar con el dedo se ve la nota que hay, no la última que se tocó", async () => {
+  const pedidas: number[] = [];
+  render(<Rating value={2} onValueChange={(nota) => pedidas.push(nota)} />);
+  const { x, y, width, height } = screen.getByRole("radio", { name: "5 estrellas" }).getBoundingClientRect();
+  const marco = window.frameElement?.getBoundingClientRect() ?? { x: 0, y: 0 };
+  const dedo = { x: marco.x + x + width / 2, y: marco.y + y + height / 2 };
+  await cdp().send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [dedo] });
+  await expect.poll(llenas).toBe(5);
+  await cdp().send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await expect.poll(() => pedidas).toEqual([5]);
+  expect(llenas()).toBe(2);
 });
 
 afterEach(() => page.viewport(1280, 800));

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { useState } from "react";
+import { expect, fn, screen, userEvent, within } from "storybook/test";
 import { Toast } from "./Toast";
 import { ToastProvider } from "./ToastProvider";
 import { useToast } from "./ToastContext";
@@ -13,7 +14,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Notificación efímera. Usa `Toast` como primitivo presentational, o monta `ToastProvider` y dispara con `useToast().toast({...})`. Variants `danger`/`warning` se anuncian con `role=\"alert\"`. Con `ToastProvider`, los demás los anuncia el contenedor, que es una región viva y está en la página desde el principio; la cuenta atrás se pausa mientras el puntero está sobre un toast o el foco está dentro, y al cerrar un toast el foco no se pierde: con teclado pasa al «Cerrar» del vecino; sin vecinos, o con el puntero, vuelve a donde estaba.",
+          "Un aviso breve. Pon `ToastProvider` en la raíz de tu app y lánzalos con `useToast().toast({...})`, o pinta tú un `Toast` suelto. `danger` y `warning` llevan `role=\"alert\"`; en `ToastProvider`, los demás los anuncia el contenedor, que es una región viva y está en la página desde el principio. La cuenta atrás se pausa mientras el puntero está sobre un toast o el foco está dentro. Al cerrar uno, el foco no se pierde: con teclado pasa al «Cerrar» del vecino; sin vecinos, o con el puntero, vuelve a donde estaba.",
       },
     },
   },
@@ -35,8 +36,8 @@ const meta = {
   args: {
     variant: "neutral",
     title: "Guardado",
-    message: "Los cambios se guardaron correctamente.",
-    dismissible: true,
+    children: "Los cambios se guardaron correctamente.",
+    onDismiss: fn(),
   },
 } satisfies Meta<typeof Toast>;
 
@@ -47,13 +48,13 @@ export const PorDefecto: Story = {};
 
 export const Success: Story = { args: { variant: "success" } };
 export const Warning: Story = {
-  args: { variant: "warning", title: "Atención", message: "Comprueba la red." },
+  args: { variant: "warning", title: "Atención", children: "Comprueba la red." },
 };
 export const Danger: Story = {
-  args: { variant: "danger", title: "Error", message: "Algo ha fallado." },
+  args: { variant: "danger", title: "Error", children: "Algo ha fallado." },
 };
 export const Info: Story = {
-  args: { variant: "info", title: "Info", message: "Hay una nueva versión." },
+  args: { variant: "info", title: "Info", children: "Hay una nueva versión." },
 };
 
 export const TodasLasVariantes: Story = {
@@ -62,12 +63,9 @@ export const TodasLasVariantes: Story = {
       {(
         ["neutral", "success", "warning", "danger", "info", "brand", "secondary"] as const
       ).map((v) => (
-        <Toast
-          key={v}
-          variant={v}
-          title={v}
-          message={`Toast con variant ${v}.`}
-        />
+        <Toast key={v} variant={v} title={v}>
+          Toast con variant {v}.
+        </Toast>
       ))}
     </div>
   ),
@@ -82,11 +80,36 @@ export const ConProvider: Story = {
 };
 
 export const Posiciones: Story = {
+  render: () => <PositionsDemo />,
+};
+
+export const Deshacer: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Un botón va en `message`, y cierra su toast con el id que devuelve `toast()`. Lleva `duration: 0`, que no se cierra solo: con teclado o lector de pantalla se tarda en llegar hasta él.",
+      },
+    },
+  },
   render: () => (
-    <ToastProvider position="bottom-center" defaultDuration={3000}>
-      <PositionsDemo />
+    <ToastProvider>
+      <UndoDemo />
     </ToastProvider>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const borrar = canvas.getByRole("button", { name: "Borrar una factura" });
+    await userEvent.click(borrar);
+    await expect(canvas.getByText("Quedan 2")).toBeInTheDocument();
+
+    await userEvent.tab();
+    await expect(screen.getByRole("button", { name: "Deshacer" })).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.getByText("Quedan 3")).toBeInTheDocument();
+    await expect(screen.queryByText("Factura borrada")).not.toBeInTheDocument();
+    await expect(borrar).toHaveFocus();
+  },
 };
 
 export const FireInteraction: Story = {
@@ -95,7 +118,7 @@ export const FireInteraction: Story = {
     docs: {
       description: {
         story:
-          "Click en el botón llama a `toast()` y aparece un Toast con la variant aplicada. El payload (variant/title/message) se lee de los Controls.",
+          "Click en el botón llama a `toast()` y aparece un Toast con el color, el título y el mensaje de los controles. En `toast()` el mensaje es `message`; en `<Toast>`, `children`.",
       },
     },
   },
@@ -106,10 +129,10 @@ export const FireInteraction: Story = {
         <Button
           onClick={() => {
             toast({
+              variant: args.variant,
+              title: args.title,
+              message: args.children,
               duration: 0,
-              ...(args.title !== undefined && { title: args.title }),
-              ...(args.message !== undefined && { message: args.message }),
-              ...(args.variant !== undefined && { variant: args.variant }),
             });
           }}
         >
@@ -118,7 +141,7 @@ export const FireInteraction: Story = {
       );
     }
     return (
-      <ToastProvider container={null}>
+      <ToastProvider>
         <Trigger />
       </ToastProvider>
     );
@@ -126,7 +149,7 @@ export const FireInteraction: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /lanzar toast/i }));
-    const toastNode = await canvas.findByText("Lanzado");
+    const toastNode = await screen.findByText("Lanzado");
     await expect(toastNode.closest(".ig-toast")).toHaveClass("ig-toast-success");
   },
 };
@@ -169,27 +192,73 @@ function Demo() {
   );
 }
 
-function PositionsDemo() {
-  const { toast } = useToast();
-  const positions: ToastPosition[] = [
-    "top-right",
-    "top-left",
-    "bottom-right",
-    "bottom-left",
-    "top-center",
-    "bottom-center",
-  ];
+function UndoDemo() {
+  const { toast, dismiss } = useToast();
+  const [facturas, setFacturas] = useState(3);
   return (
     <div className="ig-story-row ig-story-row--gap-sm">
-      {positions.map((p) => (
+      <Button
+        disabled={facturas === 0}
+        onClick={() => {
+          setFacturas((n) => n - 1);
+          const id = toast({
+            title: "Factura borrada",
+            duration: 0,
+            message: (
+              <Button
+                size="sm"
+                appearance="outline"
+                onClick={() => {
+                  setFacturas((n) => n + 1);
+                  dismiss(id);
+                }}
+              >
+                Deshacer
+              </Button>
+            ),
+          });
+        }}
+      >
+        Borrar una factura
+      </Button>
+      <span>Quedan {facturas}</span>
+    </div>
+  );
+}
+
+const POSITIONS: ToastPosition[] = [
+  "top-left",
+  "top-center",
+  "top-right",
+  "bottom-left",
+  "bottom-center",
+  "bottom-right",
+];
+
+function PositionsDemo() {
+  const [position, setPosition] = useState<ToastPosition>("top-right");
+  return (
+    <ToastProvider position={position}>
+      <PositionButtons onPick={setPosition} />
+    </ToastProvider>
+  );
+}
+
+function PositionButtons({ onPick }: { onPick: (position: ToastPosition) => void }) {
+  const { toast, dismissAll } = useToast();
+  return (
+    <div className="ig-story-row ig-story-row--gap-sm">
+      {POSITIONS.map((position) => (
         <Button
-          key={p}
+          key={position}
           variant="secondary"
-          onClick={() =>
-            toast({ title: p, message: `Toast en ${p}`, variant: "info" })
-          }
+          onClick={() => {
+            dismissAll();
+            onPick(position);
+            toast({ title: position, variant: "info" });
+          }}
         >
-          {p}
+          {position}
         </Button>
       ))}
     </div>

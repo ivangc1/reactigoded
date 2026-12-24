@@ -10,6 +10,7 @@ QUÉ CONTIENE:
   configuración del sistema, no opinión visual sobre el contenido HTML.
 - Scrollbar tematizada (`::-webkit-scrollbar*`) — solo Chromium/WebKit.
 - `::selection` — color de selección coherente con tema.
+- `hidden` esconde también lo que lleva una clase del DS.
 - `@media (prefers-reduced-motion: reduce)` — animation/transition a 0.01ms
   como **garantía a11y, no opcional**. Dialog `<dialog>` tiene su propio
   override en `igoded-components.css`.
@@ -67,6 +68,12 @@ html {
 ::selection {
   background: var(--ig-selection-bg);
   color: var(--ig-selection-text);
+}
+
+/* Una clase con `display` le gana al `hidden` del navegador. Pesa más que una sola
+   clase, para que tampoco lo enseñe una tuya. `until-found` lo lleva el navegador. */
+:is([class^="ig-"], [class*=" ig-"])[hidden]:not([hidden="until-found"]) {
+  display: none;
 }
 
 /* Respeto a prefers-reduced-motion (accesibilidad) */

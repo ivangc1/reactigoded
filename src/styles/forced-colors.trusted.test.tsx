@@ -29,7 +29,7 @@ import { Switch } from "@/components/Switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/Tabs";
 import { Timeline, TimelineItem } from "@/components/Timeline";
 import { Toast } from "@/components/Toast";
-import { contraste, contrasteDelTexto, contrasteDentro, delSistema, fondo } from "@/test/colores";
+import { apilar, contraste, contrasteDelTexto, contrasteDentro, delSistema, fondo } from "@/test/colores";
 
 /** Emula las preferencias del sistema; con `""` vuelven a ser las reales. */
 const emular = (forcedColors: string, colorScheme: string) =>
@@ -121,7 +121,7 @@ it.each(["dark", "light"])("paleta %s: se leen los textos y se distinguen los es
   );
   expect(elegidos).toHaveLength(7);
   for (const el of elegidos) {
-    expect.soft(getComputedStyle(el).backgroundColor, el.className).toBe(delSistema("Highlight"));
+    expect.soft(fondo(el), el.className).toEqual(apilar([delSistema("Highlight")]));
   }
 
   // Lo que se dibuja con un fondo se distingue del que tiene debajo.
@@ -178,13 +178,14 @@ it("el gris del sistema queda para lo deshabilitado y los textos de ejemplo", as
       <Timeline>
         <TimelineItem date="15 nov" title="Alta" />
       </Timeline>
-      <Toast title="Guardado" onClose={() => {}}>
+      <Toast title="Guardado" onDismiss={() => {}}>
         Ya está
       </Toast>
       <Input aria-label="Nombre" placeholder="Ana" />
       <Input aria-label="Apellido" defaultValue="Ruiz" disabled />
       <div className="deshabilitados">
         <Chip selectable disabled>Filtro</Chip>
+        <Chip selectable disabled onRemove={() => {}}>Etiqueta</Chip>
         <button className="ig-pagination-item" disabled>2</button>
         <button className="ig-sidebar-toggle" disabled>☰</button>
         <Checkbox aria-label="Acepto" disabled />
@@ -206,9 +207,9 @@ it("el gris del sistema queda para lo deshabilitado y los textos de ejemplo", as
   expect(getComputedStyle(deshabilitado).borderTopColor).toBe(gris);
 
   const controles = document.querySelectorAll(
-    ".deshabilitados :is(button, .ig-checkbox-mark, .ig-radio-mark, .ig-switch-track, .ig-slider)",
+    ".deshabilitados :is(button, .ig-chip, .ig-checkbox-mark, .ig-radio-mark, .ig-switch-track, .ig-slider)",
   );
-  expect([...controles].map((el) => getComputedStyle(el).borderTopColor)).toEqual(Array(7).fill(gris));
+  expect([...controles].map((el) => getComputedStyle(el).borderTopColor)).toEqual(Array(10).fill(gris));
   for (const el of document.querySelectorAll(".deshabilitados button")) {
     expect.soft(getComputedStyle(el).color, el.className).toBe(gris);
   }

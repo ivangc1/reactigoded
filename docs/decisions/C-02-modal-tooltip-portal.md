@@ -8,6 +8,8 @@
 
 Mantener patrón manual: el consumer pasa `container={modalRef}` explícitamente cuando un Tooltip vive dentro de un Dialog.
 
+`container` es la misma prop en `Tooltip`, `MenuContent` y `ToastProvider`: un nodo, una `RefObject` o `null`, que quiere decir «todavía no hay nodo» y vale lo mismo que no ponerla, `document.body`.
+
 ## Por qué no resolver automáticamente ahora
 
 **No es por preferencia ideológica de "cero magic".** Es por preservar la opción de migrar a context interno post-rc.1 sin breaking change.

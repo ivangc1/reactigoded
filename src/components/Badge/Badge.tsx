@@ -2,6 +2,7 @@ import type { HTMLAttributes, Ref } from "react";
 import { cn } from "@/utils/cn";
 
 export type BadgeVariant =
+  | "neutral"
   | "brand"
   | "secondary"
   | "success"
@@ -9,76 +10,69 @@ export type BadgeVariant =
   | "danger"
   | "info";
 
+export type BadgeAppearance = "solid" | "outline";
+
 export type BadgeSize = "sm" | "md" | "lg";
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
-  /** Variante de color. Por defecto `"brand"`. */
+  /** Color. `brand` por defecto; `neutral`, ninguno. */
   variant?: BadgeVariant | undefined;
-  /** Tamaño. `"md"` (default) no añade clase modificadora. */
+  /** Con fondo (`solid`, por defecto) o solo con borde (`outline`). */
+  appearance?: BadgeAppearance | undefined;
+  /** Talla. `md` por defecto. */
   size?: BadgeSize | undefined;
-  /** Pill/píldora con esquinas totalmente redondeadas. */
+  /** Con los extremos redondos. */
   pill?: boolean | undefined;
-  /** Outline en vez de relleno sólido. */
-  outline?: boolean | undefined;
-  /**
-   * Modo "punto": un círculo sin texto. Cuando `dot=true`, los `children`
-   * se ignoran visualmente y se mueven a `aria-label` para SR. Útil como
-   * indicador de estado (online, notificación, etc.).
-   */
+  /** Un punto de color. Los hijos no se ven, pero se leen: di con ellos qué indica. */
   dot?: boolean | undefined;
   ref?: Ref<HTMLSpanElement> | undefined;
 }
 
 /**
- * Badge — etiqueta breve de estado o categoría. Inline, no clickeable
- * (si necesitas algo clickeable usa Chip o Button).
+ * Badge — un estado, una categoría o un contador. No se pulsa: para eso están
+ * `Chip` y `Button`.
  *
  * @example
  * <Badge>Nuevo</Badge>
  * <Badge variant="success" pill>Activo</Badge>
- * <Badge variant="danger" outline>Bloqueado</Badge>
+ * <Badge variant="danger" appearance="outline">Bloqueado</Badge>
+ * <Badge variant="neutral">Borrador</Badge>
  * <Badge variant="success" dot>Conectado</Badge>
  *
  * @server-safe
  */
 export function Badge({
   variant = "brand",
+  appearance = "solid",
   size = "md",
   pill = false,
-  outline = false,
   dot = false,
   className,
   children,
   ref,
-  role: roleProp,
-  "aria-label": ariaLabelProp,
   ...rest
 }: BadgeProps) {
-  const ariaLabel =
-    dot && !ariaLabelProp && typeof children === "string"
-      ? children
-      : ariaLabelProp;
-  // En modo dot el span es un indicador visual sin texto: aria-label sobre
-  // un span requiere role para no violar `aria-prohibited-attr`. Aplicamos
-  // role="img" si el consumer no especifica otro, salvo que tampoco haya
-  // aria-label (entonces el dot es 100% decorativo y no necesita role).
-  const role = roleProp ?? (dot && ariaLabel ? "img" : undefined);
+  const outline = appearance === "outline";
   return (
     <span
+      // Un `<span>` sin rol no admite `aria-label`.
+      role={dot && rest["aria-label"] ? "img" : undefined}
       {...rest}
       ref={ref}
-      role={role}
       className={cn(
         "ig-badge",
-        outline ? `ig-badge-outline-${variant}` : `ig-badge-${variant}`,
+        variant === "neutral"
+          ? outline && "ig-badge-outline"
+          : outline
+            ? `ig-badge-outline-${variant}`
+            : `ig-badge-${variant}`,
         size !== "md" && `ig-badge-${size}`,
         pill && "ig-badge-pill",
         dot && "ig-badge-dot",
         className,
       )}
-      aria-label={ariaLabel}
     >
-      {dot ? null : children}
+      {dot ? <span className="ig-sr-only">{children}</span> : children}
     </span>
   );
 }

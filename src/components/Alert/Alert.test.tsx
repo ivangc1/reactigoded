@@ -24,23 +24,35 @@ describe("Alert", () => {
     expect(screen.getByRole("alert")).toHaveClass("ig-alert-warning");
   });
 
+  it("`neutral` no lleva clase de color: es `ig-alert` sola", () => {
+    render(<Alert variant="neutral">Aviso</Alert>);
+    expect(screen.getByRole("status")).toHaveClass("ig-alert", { exact: true });
+  });
+
+  it("tu `role` y tu `aria-live` ganan: con otro rol ya no es una región viva", () => {
+    const { rerender } = render(<Alert variant="danger" role="note">Fijo</Alert>);
+    expect(screen.getByRole("note")).not.toHaveAttribute("aria-live");
+    rerender(<Alert role="note">Fijo</Alert>);
+    expect(screen.getByRole("note")).not.toHaveAttribute("aria-live");
+    rerender(<Alert aria-live="off">Fijo</Alert>);
+    expect(screen.getByRole("status")).toHaveAttribute("aria-live", "off");
+  });
+
   it("renderiza title y description", () => {
     render(<Alert title="Cabecera">Detalle</Alert>);
     expect(screen.getByText("Cabecera")).toHaveClass("ig-alert-title");
     expect(screen.getByText("Detalle")).toHaveClass("ig-alert-description");
   });
 
-  it("dismissible cierra al pulsar el botón (no controlado)", async () => {
-    const user = userEvent.setup();
-    const onClose = vi.fn();
-    render(
-      <Alert dismissible onClose={onClose}>
-        Adiós
-      </Alert>,
-    );
-    await user.click(screen.getByRole("button", { name: "Cerrar" }));
-    expect(onClose).toHaveBeenCalledOnce();
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  it("un `0` se pinta; de lo que React no pinta no queda ni el hueco", () => {
+    const { container, rerender } = render(<Alert icon={0} title={0}>{0}</Alert>);
+    const partes = () =>
+      [...container.querySelectorAll(".ig-alert-icon, .ig-alert-title, .ig-alert-description")].map(
+        (parte) => parte.textContent,
+      );
+    expect(partes()).toEqual(["0", "0", "0"]);
+    rerender(<Alert icon={false} title="">{null}</Alert>);
+    expect(partes()).toEqual([]);
   });
 
   it("modo controlado: open=false oculta", () => {
@@ -50,19 +62,6 @@ describe("Alert", () => {
       </Alert>,
     );
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
-  });
-
-  it("modo controlado: no oculta solo aunque pulses cerrar (delegado al consumidor)", async () => {
-    const user = userEvent.setup();
-    const onClose = vi.fn();
-    render(
-      <Alert open dismissible onClose={onClose}>
-        x
-      </Alert>,
-    );
-    await user.click(screen.getByRole("button", { name: "Cerrar" }));
-    expect(onClose).toHaveBeenCalledOnce();
-    expect(screen.getByRole("status")).toBeInTheDocument();
   });
 
   it("forwarda ref", () => {

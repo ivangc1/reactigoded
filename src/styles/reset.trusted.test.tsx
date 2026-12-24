@@ -56,6 +56,20 @@ describe("con reset.css", () => {
     expect(getComputedStyle(slider).boxShadow).toBe("none");
     expect(slider.getBoundingClientRect().height).toBe(6);
   });
+
+  it("un `<fieldset>` no lleva marco, y lo ancho que tenga dentro no ensancha la página", () => {
+    render(
+      <fieldset data-testid="grupo">
+        <legend>Tallas</legend>
+        <div style={{ overflowX: "auto" }}>
+          <div style={{ width: 3000 }} />
+        </div>
+      </fieldset>,
+    );
+    const { borderTopWidth, marginLeft, paddingLeft } = getComputedStyle(screen.getByTestId("grupo"));
+    expect([borderTopWidth, marginLeft, paddingLeft]).toEqual(["0px", "0px", "0px"]);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+  });
 });
 
 it("con `--ig-text-base` más grande, la letra crece eso una vez, y el relleno no cambia", () => {
@@ -152,7 +166,10 @@ describe("sin reset.css", () => {
       const aspecto = () =>
         elementos.map((el) => {
           const estilo = getComputedStyle(el);
-          return ASPECTO.map((propiedad) => estilo[propiedad]);
+          return ASPECTO.map((propiedad) =>
+            // Un borde que mide 0 no se ve, diga lo que diga su estilo.
+            propiedad === "borderTopStyle" && estilo.borderTopWidth === "0px" ? "none" : estilo[propiedad],
+          );
         });
       const con = aspecto();
       conReset(false);

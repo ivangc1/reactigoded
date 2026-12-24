@@ -316,7 +316,7 @@ tablas detalladas y ejemplos HTML por los 32 componentes](https://igoded.es/?pat
 | `Accordion`             | `.ig-accordion`           | `-item`, `-item-open`, `-heading`, `-trigger`, `-content`, `-icon`                     |
 | `Alert`                 | `.ig-alert`               | variants `-brand`/`-secondary`/`-success`/`-warning`/`-danger`/`-info`/`-neutral`, `-title`, `-description`, `-icon`, `-close` |
 | `Avatar` / `AvatarGroup`| `.ig-avatar`              | sizes `-xs`…`-xl`, `-square`, `-group`, `-status-online`/`-busy`/`-away`/`-offline`     |
-| `Badge`                 | `.ig-badge`               | variants color, sizes, `-pill`, `-dot`                                                  |
+| `Badge`                 | `.ig-badge`               | variants color, `-outline`, `-outline-<color>`, sizes, `-pill`, `-dot`                  |
 | `Breadcrumb`            | `.ig-breadcrumb`          | `-item`, `-current`, `-separator`                                                       |
 | `Button`                | `.ig-btn`                 | variants `-brand`/`-secondary`/`-success`/`-warning`/`-danger`/`-info`, `-outline-*`, `-ghost-*`, `-link`, sizes `-xs`…`-xl`, `-block`, `-icon`, `-loading` |
 | `Card`                  | `.ig-card`                | `-header`, `-body`, `-footer`, `-image`, `-divider`, `-bordered`                        |
@@ -371,12 +371,12 @@ const [tab, setTab] = useState("perfil");
 <Tabs value={tab} onValueChange={setTab}>…</Tabs>
 ```
 
-Convención completa por componente:
-
 | Componente | Controlled | Uncontrolled | Callback |
 |---|---|---|---|
 | Accordion | `value` | `defaultValue` | `onValueChange` |
+| Alert | `open` | `defaultOpen` | `onOpenChange` |
 | Dialog / AlertDialog | `open` | `defaultOpen` | `onOpenChange` |
+| Menu | `open` | `defaultOpen` | `onOpenChange` |
 | Pagination | `page` | `defaultPage` | `onPageChange` |
 | Rating | `value` | `defaultValue` | `onValueChange` |
 | Sidebar | `collapsed` | `defaultCollapsed` | `onCollapsedChange` |
@@ -385,7 +385,7 @@ Convención completa por componente:
 | Tabs | `value` | `defaultValue` | `onValueChange` |
 | ThemeToggle | `theme` | `defaultTheme` | `onThemeChange` |
 
-`Dialog` y `AlertDialog` (D6/D8 beta.24) además aceptan
+`Dialog` y `AlertDialog` además aceptan
 `<DialogTrigger>` / `<AlertDialogTrigger>` para abrir sin necesidad de
 gestionar `open` externamente:
 
@@ -543,8 +543,9 @@ un hook (`useTheme`, `useToast`) y pasar una función (`onClick`,
 - `<Dialog>` / `<AlertDialog>` no llaman `showModal()` en server (el
   `<dialog>` queda con `display:none` hasta que el efecto cliente lo
   abre — sin flash).
-- `<Toast>` se renderiza inline en SSR (no portal) hasta que
-  `document.body` está disponible.
+- `<ToastProvider>` pinta en el servidor su contenedor, vacío, en el
+  sitio donde lo pones; al hidratar pasa a `document.body` o a su
+  `container`.
 - Los effects (`useEffect`, `useLayoutEffect`) corren solo en
   cliente — comportamiento React estándar.
 

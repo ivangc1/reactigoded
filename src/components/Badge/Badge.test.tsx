@@ -20,14 +20,25 @@ describe("Badge", () => {
       expect(screen.getByText("x")).toHaveClass(`ig-badge-${v}`);
     });
 
-    it(`outline=true reemplaza por ig-badge-outline-${v}`, () => {
+    it(`con appearance=outline, en su lugar, ig-badge-outline-${v}`, () => {
       render(
-        <Badge outline variant={v}>
+        <Badge appearance="outline" variant={v}>
           x
         </Badge>,
       );
-      expect(screen.getByText("x")).toHaveClass(`ig-badge-outline-${v}`);
+      expect(screen.getByText("x")).toHaveClass("ig-badge", `ig-badge-outline-${v}`, { exact: true });
     });
+  });
+
+  it("`neutral` no lleva clase de color", () => {
+    render(
+      <>
+        <Badge variant="neutral">con fondo</Badge>
+        <Badge variant="neutral" appearance="outline">con borde</Badge>
+      </>,
+    );
+    expect(screen.getByText("con fondo")).toHaveClass("ig-badge", { exact: true });
+    expect(screen.getByText("con borde")).toHaveClass("ig-badge", "ig-badge-outline", { exact: true });
   });
 
   describe.each(SIZES)("size=%s", (s) => {
@@ -40,6 +51,14 @@ describe("Badge", () => {
   it("pill añade ig-badge-pill", () => {
     render(<Badge pill>P</Badge>);
     expect(screen.getByText("P")).toHaveClass("ig-badge-pill");
+  });
+
+  it("con `dot` se lee lo que haya dentro, aunque no sea una cadena, o tu `aria-label`", () => {
+    const { rerender } = render(<Badge dot data-testid="punto">{3} avisos</Badge>);
+    expect(screen.getByText("3 avisos")).toHaveClass("ig-sr-only");
+    expect(screen.getByTestId("punto")).not.toHaveAttribute("role");
+    rerender(<Badge dot aria-label="4 avisos" />);
+    expect(screen.getByRole("img", { name: "4 avisos" })).toHaveClass("ig-badge-dot");
   });
 
   it("className del consumer se mergea sin pisar las del componente", () => {
@@ -76,8 +95,6 @@ describe("Badge — AllStates regression", () => {
     const { container } = render(<Story />);
     for (const v of VARIANTS) {
       expect(container.querySelector(`.ig-badge-${v}`)).not.toBeNull();
-      // Badge emite `ig-badge-outline-{variant}` directamente, no
-      // `ig-badge-outline` suelta — la clase combina variant + estilo.
       expect(
         container.querySelector(`.ig-badge-outline-${v}`),
       ).not.toBeNull();
