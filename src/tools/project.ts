@@ -38,14 +38,20 @@ const sheet = (name: string): string => readFileSync(join(import.meta.dirname, `
 
 const cache = new Map<string, { stamp: string; classes: Set<string> }>();
 
-/** Las clases de un fichero. Solo se vuelve a leer si ha cambiado. */
-function classesOf(file: string): Set<string> {
+/** Las clases de un fichero. Solo se vuelve a leer si ha cambiado. `null` si no puede: lo tiene cogido otro programa, o es enorme. */
+function classesOf(file: string): Set<string> | null {
   const stats = statSync(file, { throwIfNoEntry: false });
   if (!stats) return new Set();
   const stamp = `${String(stats.mtimeMs)} ${String(stats.size)}`;
   const last = cache.get(file);
   if (last?.stamp === stamp) return last.classes;
-  const classes = findClasses(readFileSync(file, "utf8"));
+  let text: string;
+  try {
+    text = readFileSync(file, "utf8");
+  } catch {
+    return null;
+  }
+  const classes = findClasses(text);
   cache.set(file, { stamp, classes });
   return classes;
 }
@@ -120,8 +126,11 @@ export function createProject({ content = ".", screens = {}, colors = [] }: Opti
     generator ??= createGenerator({ utilities: sheet("utilities"), tokens: sheet("tokens") }, { screens, colors });
     const { files, folders } = look();
     const where = new Map<string, string>();
+    const unread: string[] = [];
     for (const file of files) {
-      for (const name of classesOf(file)) {
+      const names = classesOf(file);
+      if (!names) unread.push(`${relative(base, file)}: no se puede leer, así que no se ha buscado en él.`);
+      for (const name of names ?? []) {
         if (!where.has(name)) where.set(name, file);
       }
     }
@@ -130,7 +139,7 @@ export function createProject({ content = ".", screens = {}, colors = [] }: Opti
     const warnings = [...unknown]
       .filter(([name]) => name.includes(":"))
       .map(([name, wrong]) => `${relative(base, where.get(name) ?? "")}: \`${name}\`. ${explain(name, wrong)}`);
-    return { css, files, folders, warnings };
+    return { css, files, folders, warnings: [...unread, ...warnings] };
   }
 
   return { build };

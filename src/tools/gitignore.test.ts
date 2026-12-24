@@ -32,14 +32,24 @@ sub/raiz2.ts
 *.min.*
 lib[0-9]/
 no[!a]e.ts
+no[^b]f.ts
+no[!a]g/
+c[]x]d.ts
+e[[^]f.ts
 a+b(1).ts
+Icon[
+]
+[n-m]a.ts
+h[!]
+h\
 `;
 
 const FICHEROS = `index.html dist/a.js app/dist/a.js build/a.ts app/build/page.tsx app/build.ts x.log salida/a.ts app/salida/a.ts
 coverage/a.html app/coverage/b.html coverage.ts doc/a.html doc/b/a.html app/doc/a.html tmp1/a.ts tmp/a.ts tmp12/a.ts generado/a.ts
 b/c/generado/a.ts b/generado.ts a/z.ts a/b/z.ts a/b/c/z.ts a/b/y.ts z.ts todo/no.ts todo/si.ts todo/b/si.ts f.gen.ts importa.gen.ts
 b/importa.gen.ts borra.ts orra.ts con·espacio.ts #raro.ts final.ts x/y/a.ts raiz.ts b/raiz.ts sub/raiz2.ts b/sub/raiz2.ts j.min.js
-min.js lib3/a.ts libx/a.ts node.ts nove.ts noae.ts a+b(1).ts aab1.ts apps/web/out/a.ts apps/web/b/out/a.ts apps/web/local.ts
+min.js lib3/a.ts libx/a.ts node.ts nove.ts noae.ts nobf.ts nocf.ts no/g/a.ts a+b(1).ts aab1.ts c]d.ts cxd.ts cyd.ts e[f.ts e^f.ts ef.ts
+Icon[ Icon h h! ma.ts apps/web/out/a.ts apps/web/b/out/a.ts apps/web/local.ts
 apps/web/b/local.ts apps/web/index.ts apps/web/dist/a.ts apps/web/guarda.log local.ts`
   .split(/\s+/)
   .map((fichero) => fichero.replace("·", " "));
@@ -56,7 +66,8 @@ beforeAll(() => {
   };
   for (const fichero of FICHEROS) pon(fichero);
   pon(".gitignore", REGLAS);
-  pon("apps/web/.gitignore", "/out\r\nlocal.ts\r\n!guarda.log\r\n");
+  // Como los guarda PowerShell: con una marca invisible al principio.
+  pon("apps/web/.gitignore", "\uFEFF/out\r\nlocal.ts\r\n!guarda.log\r\n");
 });
 afterAll(() => {
   rmSync(repo, { recursive: true });

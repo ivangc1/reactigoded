@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import postcss from "postcss";
@@ -85,6 +85,13 @@ describe("dónde se buscan", () => {
 
   it("si una carpeta no existe, lo dice", () => {
     expect(() => clases("src/**/*.vue")).toThrow(/No existe .*carpetas o ficheros, no patrones/);
+  });
+
+  // En Windows, `chmod` no impide leer.
+  it.skipIf(process.platform === "win32")("si un fichero no se deja leer, avisa y sigue con los demás", () => {
+    chmodSync(join(base, "index.html"), 0);
+    expect(clases()).toEqual([2]);
+    expect(createProject().build("prefixes").warnings).toEqual(["index.html: no se puede leer, así que no se ha buscado en él."]);
   });
 });
 
