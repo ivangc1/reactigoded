@@ -160,6 +160,23 @@ it.each(CASOS)("tema %s, fondo %s: con `aria-invalid` se ve el error", (tema, de
   }
 });
 
+it.each([
+  ["Input", Input],
+  ["Textarea", Textarea],
+  ["NativeSelect", NativeSelect],
+] as const)("un %s con `aria-invalid={false}` no se ve en rojo, aunque lleve `state=\"invalid\"`", (_, Campo) => {
+  render(
+    <>
+      <Campo aria-label="Sin nada" />
+      <Campo aria-label="Con false" state="invalid" aria-invalid={false} />
+      <Campo aria-label="Con «false»" state="invalid" aria-invalid="false" />
+      <Campo aria-label="Con error" state="invalid" />
+    </>,
+  );
+  const [normal, ...bordes] = screen.getAllByLabelText(/./).map((campo) => getComputedStyle(campo).borderTopColor);
+  expect(bordes.map((borde) => borde === normal)).toEqual([true, true, false]);
+});
+
 it.each(CASOS)("tema %s, fondo %s: lo deshabilitado se lee y se ve", (tema, detras) => {
   document.documentElement.dataset["theme"] = tema;
   render(

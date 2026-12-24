@@ -872,7 +872,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - Marcar un `Checkbox` o un `Radio` ya no mueve lo que tiene alrededor. Los dos, y `Switch`, van
   centrados con el texto de su línea.
 - **`aria-invalid` llega a `Input`, `Textarea` y `NativeSelect`, y pinta el borde de error.** Antes
-  se perdía sin avisar. Si pasas también `state`, manda el atributo.
+  se perdía sin avisar. Si pasas también `state`, manda el atributo: con `false`, el campo no se ve
+  en rojo aunque `state` sea `"invalid"`.
 - `Checkbox` con `checked` y sin `onChange`: avisa React, como en cualquier campo, y con `readOnly`
   ya no avisa nadie.
 - `Checkbox` con `indeterminate` ya no lleva `aria-checked`, que «ARIA in HTML» no admite en una
