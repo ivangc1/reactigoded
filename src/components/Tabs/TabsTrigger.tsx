@@ -2,28 +2,37 @@
 
 import type { ButtonHTMLAttributes, KeyboardEvent, Ref } from "react";
 import { cn } from "@/utils/cn";
+import { isShortcut } from "@/utils/isShortcut";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { useTabs } from "./TabsContext";
 
 export interface TabsTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** Identificador único del tab. Debe coincidir con el `value` del `TabsContent` correspondiente. */
   value: string;
+  /**
+   * No se puede seleccionar. Lleva `aria-disabled` y no el `disabled` nativo:
+   * recibe el foco con las flechas, para que se sepa que existe.
+   */
+  disabled?: boolean | undefined;
   ref?: Ref<HTMLButtonElement> | undefined;
 }
 
 /**
  * TabsTrigger — botón `role="tab"` dentro de `TabsList`. Incluye `aria-selected`,
- * `aria-controls` y roving tabindex (sólo el activo es focuseable directamente).
+ * `aria-controls` (sólo el activo: es el único cuyo panel existe siempre) y
+ * roving tabindex (sólo el activo es focuseable directamente).
  *
  * Keyboard:
  *   - ←/→ (horizontal) o ↑/↓ (vertical): mueve foco al sibling y lo activa.
- *   - Home/End: salta al primero/último activable.
+ *   - Home/End: lo mismo con el primero y el último.
+ *   - Si es una deshabilitada, solo mueven el foco.
  */
 export function TabsTrigger({
   value,
   className,
   children,
   disabled,
+  "aria-disabled": ariaDisabled,
   onKeyDown,
   ref,
   ...rest
@@ -34,30 +43,38 @@ export function TabsTrigger({
     baseId,
     orientation,
     register,
+    unregister,
     selectedExists,
-    firstRegistered,
+    fallback,
   } = useTabs();
   const isActive = selected === value;
+  const isDisabled = disabled || ariaDisabled === true || ariaDisabled === "true";
   const tabId = `${baseId}-tab-${value}`;
   const panelId = `${baseId}-panel-${value}`;
   // H-26: si el `selected` del Tabs no matchea ningún TabsTrigger montado
-  // (controlled con value inválido), el PRIMER TabsTrigger registrado entra
+  // (controlled con value inválido), el primero que no esté deshabilitado entra
   // en modo fallback con tabIndex=0 para mantener el tablist accesible
   // por teclado. Sin esto, todos los Tabs tendrían tabIndex=-1 y el
   // tablist quedaría sin tab stop. NO afecta a aria-selected (sigue
   // false en todos), solo al tab stop.
-  const isFirstFallback = !selectedExists && value === firstRegistered;
+  const isFallback = !selectedExists && value === fallback;
 
-  // Registra este TabsTrigger al montar; el primer TabsTrigger montado es la selección
-  // inicial cuando el consumer omite `value` y `defaultValue`. Usamos
+  // Registra este TabsTrigger al montar: de ahí sale la selección inicial
+  // cuando el consumer omite `value` y `defaultValue`. Usamos
   // useLayoutEffect (en cliente) para que el register corra ANTES del
   // primer paint y se evite el flicker "ningún tab activo" en el primer
   // frame visible. En SSR cae a noop (no hay paint que proteger).
-  useIsoLayoutEffect(() => register(value), [register, value]);
+  // Son dos efectos para que no pierda su puesto al cambiar `isDisabled`.
+  useIsoLayoutEffect(() => {
+    register(value, isDisabled);
+  }, [register, value, isDisabled]);
+  useIsoLayoutEffect(() => () => {
+    unregister(value);
+  }, [unregister, value]);
 
   const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
     onKeyDown?.(e);
-    if (e.defaultPrevented) return;
+    if (e.defaultPrevented || isShortcut(e)) return;
 
     const next = orientation === "horizontal" ? "ArrowRight" : "ArrowDown";
     const prev = orientation === "horizontal" ? "ArrowLeft" : "ArrowUp";
@@ -67,10 +84,14 @@ export function TabsTrigger({
     // decorativo entre TabsList y TabsTrigger que un consumer pueda introducir).
     const tablist = e.currentTarget.closest('[role="tablist"]');
     if (!tablist) return;
+    // La lista es una sola parada: desde una deshabilitada, Tab sigue como si
+    // el foco estuviera en la seleccionada.
+    if (e.key === "Tab") {
+      tablist.querySelector<HTMLButtonElement>('[role="tab"][tabindex="0"]')?.focus();
+      return;
+    }
     const tabs = Array.from(
-      tablist.querySelectorAll<HTMLButtonElement>(
-        '[role="tab"]:not([disabled])',
-      ),
+      tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
     );
     const idx = tabs.indexOf(e.currentTarget);
     if (idx === -1) return;
@@ -85,7 +106,9 @@ export function TabsTrigger({
 
     e.preventDefault();
     target?.focus();
-    target?.click();
+    // También si ya es la seleccionada: con un padre que tarda en cambiar
+    // `value`, es la forma de volver a ella.
+    if (target?.matches(':not([aria-disabled="true"])')) target.click();
   };
 
   return (
@@ -96,13 +119,14 @@ export function TabsTrigger({
       type="button"
       id={tabId}
       aria-selected={isActive}
-      aria-controls={panelId}
-      tabIndex={isActive || isFirstFallback ? 0 : -1}
-      disabled={disabled}
+      aria-controls={isActive ? panelId : undefined}
+      aria-disabled={isDisabled || ariaDisabled}
+      tabIndex={isActive || isFallback ? 0 : -1}
       className={cn("ig-tabs-trigger", isActive && "ig-tabs-trigger-active", className)}
       onClick={(e) => {
+        if (isDisabled) return;
         rest.onClick?.(e);
-        if (!e.defaultPrevented && !disabled) setSelected(value);
+        if (!e.defaultPrevented) setSelected(value);
       }}
       onKeyDown={handleKeyDown}
     >

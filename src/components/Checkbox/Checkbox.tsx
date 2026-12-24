@@ -11,6 +11,7 @@ import {
 import { cn } from "@/utils/cn";
 import { mergeDescribedBy } from "@/utils/mergeDescribedBy";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
+import { composeRefs } from "@/components/Slot";
 
 export type CheckboxVariant =
   | "brand"
@@ -90,11 +91,7 @@ export function Checkbox({
   // commit. Con `useCallback` solo se invoca en mount/unmount o si
   // el `ref` consumer cambia.
   const setRefs = useCallback(
-    (el: HTMLInputElement | null) => {
-      internalRef.current = el;
-      if (typeof ref === "function") ref(el);
-      else if (ref) ref.current = el;
-    },
+    (el: HTMLInputElement | null) => composeRefs(internalRef, ref)?.(el),
     [ref],
   );
 

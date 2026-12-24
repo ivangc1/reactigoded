@@ -1,6 +1,7 @@
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, beforeEach, describe, it, expect, vi, type MockInstance } from "vitest";
 import { allowIncidentalConsoleError } from "@/test-utils/allowIncidentalConsoleError";
-import { useState } from "react";
+import { createRef, StrictMode, useState } from "react";
+import { renderToString } from "react-dom/server";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "./index";
@@ -50,6 +51,16 @@ describe("Tabs", () => {
     const panel = screen.getByRole("tabpanel");
     expect(tab).toHaveAttribute("aria-controls", panel.id);
     expect(panel).toHaveAttribute("aria-labelledby", tab.id);
+  });
+
+  it("aria-controls solo en la seleccionada: las demás apuntaban a un panel que no existe", async () => {
+    const user = userEvent.setup();
+    render(basicTabs({ defaultValue: "a" }));
+    const tabs = screen.getAllByRole("tab");
+    const controlan = () => tabs.map((t) => t.getAttribute("aria-controls"));
+    expect(controlan()).toEqual([screen.getByRole("tabpanel").id, null, null]);
+    await user.click(screen.getByRole("tab", { name: "Gamma" }));
+    expect(controlan()).toEqual([null, null, screen.getByRole("tabpanel").id]);
   });
 
   it("muestra solo el panel del tab activo", () => {
@@ -324,6 +335,60 @@ describe("Tabs — controlled inválido fallback tabIndex (H-26)", () => {
   });
 });
 
+describe("Tabs — sin selección válida, la primera que no esté deshabilitada", () => {
+  type Pestana = [value: string, props?: { disabled?: boolean; "aria-disabled"?: boolean }];
+  const conPestanas = (pestanas: Pestana[], props?: Partial<React.ComponentProps<typeof Tabs>>) => (
+    <Tabs {...props}>
+      <TabsList>
+        {pestanas.map(([value, estado]) => (
+          <TabsTrigger key={value} value={value} {...estado}>
+            {value}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
+  );
+  const elegida = () => screen.getByRole("tab", { selected: true }).textContent;
+  let warn: MockInstance<typeof console.warn>;
+  beforeEach(() => {
+    warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  });
+  afterEach(() => {
+    warn.mockRestore();
+  });
+
+  it("sin value ni defaultValue", () => {
+    render(conPestanas([["a", { disabled: true }], ["b", { "aria-disabled": true }], ["c"], ["d"]]));
+    expect(elegida()).toBe("c");
+  });
+
+  it("si lo están todas, la primera", () => {
+    render(conPestanas([["a", { disabled: true }], ["b", { disabled: true }]]));
+    expect(elegida()).toBe("a");
+  });
+
+  it("con un defaultValue que no existe", () => {
+    render(conPestanas([["a", { disabled: true }], ["b"]], { defaultValue: "x" }));
+    expect(elegida()).toBe("b");
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('Cayendo a "b"'));
+  });
+
+  it("con un value que no existe, es la parada de Tab", () => {
+    render(conPestanas([["a", { disabled: true }], ["b"]], { value: "x", onValueChange: () => {} }));
+    expect(screen.getAllByRole("tab").map((tab) => tab.tabIndex)).toEqual([-1, 0]);
+  });
+
+  it("al quitar la seleccionada, según cómo estén las demás en ese momento", () => {
+    const { rerender } = render(
+      conPestanas([["a"], ["b", { disabled: true }], ["c"], ["d"]], { defaultValue: "d" }),
+    );
+    rerender(conPestanas([["a", { disabled: true }], ["b"], ["c"], ["d"]]));
+    expect(elegida()).toBe("d");
+    rerender(conPestanas([["a", { disabled: true }], ["b"], ["c"]]));
+    expect(elegida()).toBe("b");
+  });
+});
+
 describe("useTabs fuera de provider", () => {
   it("lanza error útil", () => {
     function Boom() {
@@ -333,6 +398,64 @@ describe("useTabs fuera de provider", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(() => render(<Boom />)).toThrow(/Tabs/);
     spy.mockRestore();
+  });
+});
+
+// Con Tab de verdad y todos los casos, en `Tabs.trusted.test.tsx`.
+describe("TabsContent — parada de Tab", () => {
+  const ficha = (
+    <StrictMode>
+      <Tabs defaultValue="a">
+        <TabsList>
+          <TabsTrigger value="a">Alpha</TabsTrigger>
+        </TabsList>
+        <TabsContent value="a">
+          <button>Guardar</button>
+        </TabsContent>
+      </Tabs>
+    </StrictMode>
+  );
+
+  it("en el servidor es parada, y se ajusta al hidratar", () => {
+    const container = document.body.appendChild(document.createElement("div"));
+    container.innerHTML = renderToString(ficha);
+    expect(screen.getByRole("tabpanel")).toHaveAttribute("tabindex", "0");
+    render(ficha, { container, hydrate: true });
+    expect(screen.getByRole("tabpanel")).toHaveAttribute("tabindex", "-1");
+  });
+
+  it("se ajusta a lo que cambia dentro sin repintar: no pide act()", async () => {
+    render(ficha);
+    const panel = screen.getByRole("tabpanel");
+    expect(panel).toHaveAttribute("tabindex", "-1");
+    panel.prepend("Hola");
+    await vi.waitFor(() => {
+      expect(panel).toHaveAttribute("tabindex", "0");
+    });
+  });
+
+  it("el ref del consumer sigue recibiendo el panel, y se respeta su cleanup", () => {
+    const limpiar = vi.fn();
+    const alMontar = vi.fn(() => limpiar);
+    const objeto = createRef<HTMLDivElement>();
+    const { rerender, unmount } = render(
+      <Tabs value="a" onValueChange={() => {}}>
+        <TabsContent value="a" ref={alMontar}>A</TabsContent>
+        <TabsContent value="b" ref={objeto} keepMounted>B</TabsContent>
+      </Tabs>,
+    );
+    expect(alMontar.mock.calls).toEqual([[screen.getByText("A")]]);
+    expect(objeto.current).toBe(screen.getByText("B"));
+    rerender(
+      <Tabs value="b" onValueChange={() => {}}>
+        <TabsContent value="a" ref={alMontar}>A</TabsContent>
+        <TabsContent value="b" ref={objeto} keepMounted>B</TabsContent>
+      </Tabs>,
+    );
+    expect(alMontar).toHaveBeenCalledTimes(1);
+    expect(limpiar).toHaveBeenCalledTimes(1);
+    unmount();
+    expect(objeto.current).toBeNull();
   });
 });
 

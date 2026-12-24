@@ -178,24 +178,24 @@ does not provide the compiler API required by Next.js» (probado con
 // 100% variables --ig-* + keyframes. Cero selectores globales, cero
 // requests remotos. Útil si construyes tus propios componentes sobre los
 // tokens del DS sin cargar nada más.
-import "reactigoded/styles/tokens.css";     // ~98 KB
+import "reactigoded/styles/tokens.css";     // ~41 KB
 
 // Globales mínimos: box-sizing + html scroll + scrollbars + ::selection +
 // prefers-reduced-motion / contrast / forced-colors. Garantías a11y +
 // scrollbar tematizada. Requiere tokens.css.
-import "reactigoded/styles/base.css";       // ~4 KB
+import "reactigoded/styles/base.css";       // ~1 KB
 
 // Solo clases .ig-* (utilities + componentes). Cero globales. Requiere
 // tokens.css + base.css.
-import "reactigoded/styles/components.css"; // ~363 KB
+import "reactigoded/styles/components.css"; // ~188 KB
 
 // Atajo: tokens + base + components vía @import. Lo habitual.
-import "reactigoded/styles/design.css";     // ~370 KB total
+import "reactigoded/styles/design.css";     // ~230 KB en total, 35 KB con gzip
 
 // Estilos por defecto para HTML nativo (h1-h6, p, a, button, input, table,
 // code, blockquote…). NO lo importes si ya usas Tailwind preflight,
 // Bootstrap reboot u otro reset.
-import "reactigoded/styles/reset.css";      // ~5.5 KB
+import "reactigoded/styles/reset.css";      // ~3.5 KB
 
 // Tipografías Google Fonts oficiales del DS (Electrolize / Saira / JetBrains
 // Mono). Opt-in desde 1.0.0-beta.3: el paquete ya NO impone request remoto
@@ -358,7 +358,7 @@ tablas detalladas y ejemplos HTML por los 32 componentes](https://igoded.es/?pat
 
 | Componente              | Clase base                | Modifiers principales                                                                  |
 |-------------------------|---------------------------|----------------------------------------------------------------------------------------|
-| `Accordion`             | `.ig-accordion`           | `-item`, `-item-open`, `-header`, `-content`, `-icon`                                  |
+| `Accordion`             | `.ig-accordion`           | `-item`, `-item-open`, `-heading`, `-header`, `-content`, `-icon`                      |
 | `Alert`                 | `.ig-alert`               | variants `-brand`/`-secondary`/`-success`/`-warning`/`-danger`/`-info`/`-neutral`, `-title`, `-description`, `-icon`, `-close` |
 | `Avatar` / `AvatarGroup`| `.ig-avatar`              | sizes `-xs`…`-xl`, `-square`, `-group`, `-status-online`/`-busy`/`-away`/`-offline`     |
 | `Badge`                 | `.ig-badge`               | variants color, sizes, `-pill`, `-dot`                                                  |
@@ -383,7 +383,7 @@ tablas detalladas y ejemplos HTML por los 32 componentes](https://igoded.es/?pat
 | `Stepper`               | `.ig-stepper`             | `-labeled`                                                                              |
 | `Switch` / `ThemeToggle`| `.ig-switch`              | variants color, sizes                                                                   |
 | `Table`                 | `.ig-table`               | `-bordered`, `-auto`, `-row`, `-header-cell`, `-cell`, `-caption`                       |
-| `Tabs`                  | `.ig-tabs`                | variants color, `-content`, `-list`, `-tab`, `-panel`                                   |
+| `Tabs`                  | `.ig-tabs`                | variants color, `-list`, `-trigger`, `-content`, `-pills`, `-vertical`                  |
 | `Timeline`              | `.ig-timeline`            | `-item`, `-content`, `-date`                                                            |
 | `Toast`                 | `.ig-toast`               | placement `-top-left`/`-top-right`/`-bottom-left`/`-bottom-right`/`-bottom-center` …    |
 | `Tooltip`               | `.ig-tooltip`             | placement `-place-top`/`-place-bottom`/`-place-left`/`-place-right`, variants `-brand`/`-secondary`/… |

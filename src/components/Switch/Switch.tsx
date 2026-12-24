@@ -11,6 +11,7 @@ import {
 import { cn } from "@/utils/cn";
 import { mergeDescribedBy } from "@/utils/mergeDescribedBy";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
+import { composeRefs } from "@/components/Slot";
 import {
   SUPPRESS_NO_HANDLER_WARN,
   useControllableState,
@@ -133,11 +134,7 @@ export function Switch({
   // la identidad cambia por render y React invocaría cleanup+rewrite
   // del ref en cada commit.
   const setRefs = useCallback(
-    (el: HTMLInputElement | null) => {
-      internalRef.current = el;
-      if (typeof ref === "function") ref(el);
-      else if (ref) ref.current = el;
-    },
+    (el: HTMLInputElement | null) => composeRefs(internalRef, ref)?.(el),
     [ref],
   );
 

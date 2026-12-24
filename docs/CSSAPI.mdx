@@ -27,15 +27,17 @@ Hugo, templates server-side, otros frameworks).
 |---|---|
 | Wrapper | `.ig-accordion` |
 | Item | `.ig-accordion-item` (contenedor por sección) · `.ig-accordion-item-open` (estado abierto) |
-| Header | `.ig-accordion-header` · `.ig-accordion-icon` (chevron) |
+| Header | `.ig-accordion-heading` (encabezado que envuelve al botón) · `.ig-accordion-header` (botón) · `.ig-accordion-icon` (chevron) |
 | Content | `.ig-accordion-content` |
 
 ```html
 <div class="ig-accordion">
   <div class="ig-accordion-item ig-accordion-item-open">
-    <button class="ig-accordion-header" aria-expanded="true">
-      Pregunta 1 <span class="ig-accordion-icon" aria-hidden="true">▾</span>
-    </button>
+    <h3 class="ig-accordion-heading">
+      <button class="ig-accordion-header" aria-expanded="true">
+        Pregunta 1 <span class="ig-accordion-icon" aria-hidden="true">▾</span>
+      </button>
+    </h3>
     <div class="ig-accordion-content">Respuesta 1</div>
   </div>
 </div>
@@ -549,11 +551,11 @@ Usa el contrato del `Input` para estados:
 | Slots | `.ig-step-item` · `.ig-step-label` |
 | Connector | `.ig-step-line` · `.ig-step-line-complete` |
 
-> **Modo interactive**: cuando el componente recibe `onValueChange`,
+> **Modo interactive**: cuando el componente recibe `onActiveChange`,
 > cada `.ig-step` añade `.ig-step-interactive` y se vuelve focuseable
 > (`role="button"` + roving tabIndex). `.ig-step-interactive` es un **hook**:
 > el DS lo emite pero no lo estiliza — existe para que lo apuntes desde tu CSS. Soporta ArrowLeft/Right/Up/Down
-> + Home/End + Enter/Space. Sin `onValueChange` el Stepper es
+> + Home/End + Enter/Space. Sin `onActiveChange` el Stepper es
 > presentational (no focus, no keyboard).
 
 ```html
@@ -626,7 +628,7 @@ Usa el contrato del `Input` para estados:
 | Variants | `.ig-tabs-{brand,secondary,success,warning,danger,info}` |
 | Modifiers | `.ig-tabs-pills` · `.ig-tabs-vertical` |
 | List | `.ig-tabs-list` (`role="tablist"`) |
-| Trigger | `.ig-tabs-trigger` · `.ig-tabs-trigger-active` |
+| Trigger | `.ig-tabs-trigger` · `.ig-tabs-trigger-active` · deshabilitada, con `aria-disabled="true"` |
 | Content (panel) | `.ig-tabs-content` · `.ig-tabs-content-active` |
 
 ```html

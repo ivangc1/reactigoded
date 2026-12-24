@@ -1,0 +1,420 @@
+/**
+ * Tabs con teclado y puntero reales, su CSS y el árbol de accesibilidad de
+ * Chromium.
+ */
+import { useEffect, useState, type ReactNode } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { cdp, userEvent } from "vitest/browser";
+import { Accordion, AccordionContent, AccordionHeader, AccordionItem } from "@/components/Accordion";
+import { Checkbox } from "@/components/Checkbox";
+import { Input, Label } from "@/components/Input";
+import { Rating } from "@/components/Rating";
+import { arbolDe } from "@/test/accesibilidad";
+import { contrasteDelTexto, delSistema } from "@/test/colores";
+import { conReset } from "@/test/reset";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  type TabsContentProps,
+  type TabsProps,
+  type TabsTriggerProps,
+} from "./index";
+
+const pestana = (name: string) => screen.getByRole("tab", { name });
+const boton = (name: string) => screen.getByRole("button", { name });
+const panel = () => screen.getByTestId("panel");
+
+/** Un botón que se deshabilita al pulsarlo. */
+function Enviar() {
+  const [enviado, setEnviado] = useState(false);
+  return (
+    <button
+      disabled={enviado}
+      onClick={() => {
+        setEnviado(true);
+      }}
+    >
+      Enviar
+    </button>
+  );
+}
+
+function Ficha({ children, ...props }: Omit<TabsContentProps, "value">) {
+  return (
+    <Tabs defaultValue="datos">
+      <TabsList aria-label="Ficha">
+        <TabsTrigger value="datos">Datos</TabsTrigger>
+        <TabsTrigger value="notas">Notas</TabsTrigger>
+      </TabsList>
+      <TabsContent data-testid="panel" {...props} value="datos">
+        {children}
+      </TabsContent>
+      <TabsContent {...props} value="notas">
+        <Enviar />
+      </TabsContent>
+    </Tabs>
+  );
+}
+
+/** Pulsa Tab en la pestaña y dice dónde cae el foco. */
+async function tabDesdeLaPestana(): Promise<"panel" | "dentro" | "fuera"> {
+  pestana("Datos").focus();
+  await userEvent.tab();
+  if (document.activeElement === panel()) return "panel";
+  return panel().contains(document.activeElement) ? "dentro" : "fuera";
+}
+
+describe("TabsContent: el panel es parada de Tab solo si hace falta", () => {
+  it.each([
+    ["un botón", "<button>Guardar</button>"],
+    ["un enlace", "<p><a href='#mas'>Ver más</a> en la web</p>"],
+    ["un campo con su etiqueta", "<label for='n'>Nombre</label><input id='n'>"],
+    ["un campo dentro de su etiqueta", "<label><b>Nombre</b> <input></label>"],
+    ["un desplegable", "<details><summary>Más</summary>Texto</details>"],
+    ["un texto editable", "<div contenteditable>Escribe</div>"],
+    ["un audio con controles", "<audio controls></audio>"],
+    ["una región enfocable", "<div role='region' aria-label='Log' tabindex='0'>Texto</div>"],
+    [
+      "un botón, tras lo que no se ve ni se lee",
+      `<style>.fuera { display: none } .oculto { visibility: hidden }</style>
+       <h2 hidden>Datos</h2><p class="fuera">Texto</p><p class="oculto">Texto</p><p inert>Texto</p>
+       <span aria-hidden="true">★</span><img alt="" src="data:,"><input type="hidden"><hr>
+       <button>Guardar</button>`,
+    ],
+  ])("si empieza por %s, Tab va derecho a él", async (_, __html) => {
+    render(
+      <Ficha>
+        <div dangerouslySetInnerHTML={{ __html }} />
+      </Ficha>,
+    );
+    expect(await tabDesdeLaPestana()).toBe("dentro");
+  });
+
+  it.each([
+    ["nada", ""],
+    ["texto", "<p>Hola</p>"],
+    ["un encabezado", "<h2>Datos</h2><button>Guardar</button>"],
+    ["un encabezado enfocable solo por código", "<h2 tabindex='-1'>Datos</h2><button>Guardar</button>"],
+    ["una imagen", "<img alt='Plano' src='data:,'><button>Guardar</button>"],
+    ["un gráfico", "<svg><path /></svg><button>Guardar</button>"],
+    ["un botón deshabilitado", "<button disabled>Guardar</button><a href='#mas'>Ver más</a>"],
+    ["un botón al que Tab no llega", "<button tabindex='-1'>Copiar</button><p>Hola</p>"],
+    ["un campo deshabilitado", "<label>Nombre <input disabled></label><button>Editar</button>"],
+    ["un <a> sin href", "<a>Ver más</a><button>Guardar</button>"],
+    ["una etiqueta sin campo", "<label>Nombre</label><button>Guardar</button>"],
+    ["una barra de progreso", "<progress value='1' max='3'></progress><button>Cancelar</button>"],
+    ["algo vacío con nombre", "<span role='status' aria-label='Al día'></span><button>Editar</button>"],
+  ])("si empieza por %s, Tab para en el panel", async (_, __html) => {
+    render(
+      <Ficha>
+        <div dangerouslySetInnerHTML={{ __html }} />
+      </Ficha>,
+    );
+    expect(await tabDesdeLaPestana()).toBe("panel");
+  });
+
+  it.each<[string, ReactNode]>([
+    [
+      "Label e Input",
+      <div key="1">
+        <Label htmlFor="n">Nombre</Label>
+        <Input id="n" />
+      </div>,
+    ],
+    ["Checkbox", <Checkbox key="1">Acepto</Checkbox>],
+    [
+      "Accordion",
+      <Accordion key="1">
+        <AccordionItem value="a">
+          <AccordionHeader>Envío</AccordionHeader>
+          <AccordionContent>En dos días</AccordionContent>
+        </AccordionItem>
+      </Accordion>,
+    ],
+    ["Rating, con la tercera estrella", <Rating key="1" defaultValue={3} aria-label="Nota" />],
+    [
+      "otras Tabs, con la segunda",
+      <Tabs key="1" defaultValue="y">
+        <TabsList aria-label="Dentro">
+          <TabsTrigger value="x">X</TabsTrigger>
+          <TabsTrigger value="y">Y</TabsTrigger>
+        </TabsList>
+      </Tabs>,
+    ],
+  ])("si empieza por %s, Tab va derecho a él", async (_, contenido) => {
+    render(<Ficha>{contenido}</Ficha>);
+    expect(await tabDesdeLaPestana()).toBe("dentro");
+  });
+
+  it("se ajusta si el contenido llega de la red, sin que el panel pierda el foco", async () => {
+    let llega!: (nombre: string) => void;
+    const datos = new Promise<string>((resolve) => {
+      llega = resolve;
+    });
+    function Perfil() {
+      const [nombre, setNombre] = useState<string>();
+      useEffect(() => {
+        void datos.then(setNombre);
+      }, []);
+      if (nombre === undefined) return "Cargando…";
+      return <Input aria-label="Nombre" defaultValue={nombre} />;
+    }
+    render(
+      <Ficha>
+        <Perfil />
+      </Ficha>,
+    );
+    expect(await tabDesdeLaPestana()).toBe("panel");
+    llega("Ana");
+    const nombre = await screen.findByDisplayValue("Ana");
+    expect(panel()).toHaveFocus();
+    await userEvent.tab();
+    expect(nombre).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    expect(pestana("Datos")).toHaveFocus();
+  });
+
+  it("y si lo que cambia es un texto", async () => {
+    const con = (aviso: string) => (
+      <Ficha>
+        <p>{aviso}</p>
+        <button>Guardar</button>
+      </Ficha>
+    );
+    const { rerender } = render(con(" "));
+    expect(await tabDesdeLaPestana()).toBe("dentro");
+    rerender(con("Sin guardar"));
+    expect(await tabDesdeLaPestana()).toBe("panel");
+  });
+
+  it.each([false, true])(
+    "y si lo primero se deshabilita, en un panel que se abre después (keepMounted: %s)",
+    async (keepMounted) => {
+      render(<Ficha keepMounted={keepMounted}>Hola</Ficha>);
+      await userEvent.click(pestana("Notas"));
+      await userEvent.tab();
+      expect(boton("Enviar")).toHaveFocus();
+      await userEvent.keyboard("{Enter}");
+      expect(boton("Enviar")).toBeDisabled();
+      await userEvent.click(pestana("Notas"));
+      await userEvent.tab();
+      expect(screen.getByRole("tabpanel")).toHaveFocus();
+    },
+  );
+
+  it("si el consumer pasa tabIndex, gana el suyo", async () => {
+    const { rerender } = render(<Ficha tabIndex={-1}>Hola</Ficha>);
+    expect(await tabDesdeLaPestana()).toBe("fuera");
+    rerender(
+      <Ficha tabIndex={0}>
+        <button>Guardar</button>
+      </Ficha>,
+    );
+    expect(await tabDesdeLaPestana()).toBe("panel");
+  });
+
+  it("vale también si se monta dentro de algo que aún no se ve", async () => {
+    const container = document.body.appendChild(document.createElement("div"));
+    container.hidden = true;
+    render(
+      <Ficha>
+        <button>Guardar</button>
+      </Ficha>,
+      { container },
+    );
+    container.hidden = false;
+    expect(await tabDesdeLaPestana()).toBe("dentro");
+  });
+});
+
+/** Pestañas y paneles, con «Extras» apagada y «Envío» seleccionada. */
+function Pedido({
+  orden = ["Envío", "Extras", "Pago"],
+  apagada = { disabled: true },
+  ...props
+}: TabsProps & { orden?: string[]; apagada?: Partial<TabsTriggerProps> }) {
+  return (
+    <>
+      {/* Se mira el estado final, no el camino. */}
+      <style>{"* { transition: none !important }"}</style>
+      <a href="#antes">Antes</a>
+      <Tabs defaultValue="Envío" {...props}>
+        <TabsList aria-label="Pedido">
+          {orden.map((nombre) => (
+            <TabsTrigger key={nombre} value={nombre} {...(nombre === "Extras" ? apagada : {})}>
+              {nombre}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {orden.map((nombre) => (
+          <TabsContent key={nombre} value={nombre}>{`Texto de ${nombre}`}</TabsContent>
+        ))}
+      </Tabs>
+    </>
+  );
+}
+
+describe("TabsTrigger deshabilitada: recibe el foco y no se selecciona", () => {
+  const elegida = () => screen.getByRole("tab", { selected: true });
+
+  it.each<[string, Partial<TabsTriggerProps>]>([
+    ["disabled", { disabled: true }],
+    ["aria-disabled", { "aria-disabled": true }],
+    ["aria-disabled='true'", { "aria-disabled": "true" }],
+  ])("con %s, ni el ratón ni Enter ni Espacio la seleccionan", async (_, apagada) => {
+    const onClick = vi.fn();
+    const onValueChange = vi.fn();
+    render(<Pedido apagada={{ ...apagada, onClick }} onValueChange={onValueChange} />);
+    // Sin `force`, Playwright espera a que deje de estar deshabilitada.
+    await userEvent.click(pestana("Extras"), { force: true });
+    expect(pestana("Extras")).toHaveFocus();
+    await userEvent.keyboard("{Enter} ");
+    expect(elegida()).toBe(pestana("Envío"));
+    expect(onClick).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(await arbolDe(pestana("Extras"))).toEqual(['tab "Extras" disabled focusable focused']);
+  });
+
+  it.each([
+    ["horizontal", "{ArrowRight}", "{ArrowLeft}"],
+    ["vertical", "{ArrowDown}", "{ArrowUp}"],
+  ] as const)("en %s, las flechas pasan por ella y solo mueven el foco", async (orientation, siguiente, anterior) => {
+    const onValueChange = vi.fn();
+    const alPulsar = vi.fn();
+    render(<Pedido orientation={orientation} onValueChange={onValueChange} />);
+    pestana("Extras").addEventListener("click", alPulsar);
+    pestana("Envío").focus();
+    await userEvent.keyboard(siguiente);
+    expect(pestana("Extras")).toHaveFocus();
+    expect(elegida()).toBe(pestana("Envío"));
+    expect(alPulsar).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
+    await userEvent.keyboard(siguiente);
+    expect(pestana("Pago")).toHaveFocus();
+    expect(elegida()).toBe(pestana("Pago"));
+    await userEvent.keyboard(anterior + anterior);
+    expect(pestana("Envío")).toHaveFocus();
+    expect(elegida()).toBe(pestana("Envío"));
+    expect(onValueChange.mock.calls).toEqual([["Pago"], ["Envío"]]);
+  });
+
+  it("si el padre aún no ha cambiado el valor, la flecha de vuelta pide la que estaba", async () => {
+    const onValueChange = vi.fn();
+    render(<Pedido orden={["Envío", "Pago"]} value="Envío" onValueChange={onValueChange} />);
+    pestana("Envío").focus();
+    await userEvent.keyboard("{ArrowRight}{ArrowLeft}");
+    expect(pestana("Envío")).toHaveFocus();
+    expect(onValueChange.mock.calls).toEqual([["Pago"], ["Envío"]]);
+  });
+
+  it.each([
+    ["Home", ["Extras", "Envío", "Pago"]],
+    ["End", ["Envío", "Pago", "Extras"]],
+  ])("%s también llega a ella", async (tecla, orden) => {
+    render(<Pedido orden={orden} />);
+    pestana("Envío").focus();
+    await userEvent.keyboard(`{${tecla}}`);
+    expect(pestana("Extras")).toHaveFocus();
+    expect(elegida()).toBe(pestana("Envío"));
+  });
+
+  it.each([
+    ["delante", ["Extras", "Envío"], "{ArrowLeft}"],
+    ["detrás", ["Envío", "Extras"], "{ArrowRight}"],
+  ])("con ella %s, la lista sigue siendo una sola parada de Tab", async (_, orden, flecha) => {
+    render(<Pedido orden={orden} />);
+    pestana("Envío").focus();
+    await userEvent.keyboard(flecha);
+    expect(pestana("Extras")).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByRole("tabpanel")).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    expect(pestana("Envío")).toHaveFocus();
+    await userEvent.keyboard(flecha);
+    await userEvent.tab({ shift: true });
+    expect(screen.getByRole("link", { name: "Antes" })).toHaveFocus();
+  });
+
+  it("si se deshabilita con el foco puesto, no lo pierde", async () => {
+    const { rerender } = render(<Pedido apagada={{}} />);
+    await userEvent.click(pestana("Extras"));
+    rerender(<Pedido />);
+    expect(elegida()).toBe(pestana("Extras"));
+    // Al `disabled` nativo se lo quita el navegador en el siguiente fotograma.
+    await new Promise(requestAnimationFrame);
+    await userEvent.keyboard("{ArrowRight}");
+    expect(pestana("Pago")).toHaveFocus();
+  });
+
+  describe("su aspecto", () => {
+    const VARIANTES = [undefined, "brand", "secondary", "success", "warning", "danger", "info"] as const;
+    const forzarColores = (value: "active" | "none") =>
+      cdp().send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
+    afterEach(async () => {
+      conReset(true);
+      await forzarColores("none");
+    });
+
+    it.each([true, false])("es el mismo con y sin reset (%s), con el ratón y con el foco", async (reset) => {
+      conReset(reset);
+      render(<Pedido />);
+      const extras = pestana("Extras");
+      const aspecto = () => {
+        const { color, cursor, filter, opacity, transform } = getComputedStyle(extras);
+        return { color, cursor, filter, opacity, transform };
+      };
+      const vistos = [aspecto()];
+      await userEvent.hover(extras, { force: true });
+      expect(extras.matches(":hover")).toBe(true);
+      vistos.push(aspecto());
+      extras.addEventListener("mousedown", () => vistos.push(aspecto()));
+      await userEvent.click(extras, { force: true });
+      await userEvent.keyboard("{ArrowLeft}{ArrowRight}");
+      expect(extras.matches(":focus-visible")).toBe(true);
+      vistos.push(aspecto());
+      // Sin opacidad: atenuaría también el anillo de foco.
+      expect(vistos).toEqual(
+        Array(4).fill({
+          color: delSistema("var(--ig-text-disabled)"),
+          cursor: "not-allowed",
+          filter: "none",
+          opacity: "1",
+          transform: "none",
+        }),
+      );
+    });
+
+    it.each([false, true])("también si es la seleccionada, en todas las variantes (pills: %s)", (pills) => {
+      render(
+        VARIANTES.map((variant) => (
+          <Pedido key={variant ?? "sin"} value="Extras" onValueChange={() => {}} variant={variant} pills={pills} />
+        )),
+      );
+      for (const extras of screen.getAllByRole("tab", { selected: true })) {
+        expect(getComputedStyle(extras).color).toBe(delSistema("var(--ig-text-disabled)"));
+        // El texto apagado se lee poco, pero tanto como en las que no lo son.
+        expect(contrasteDelTexto(extras)).toBeGreaterThan(1.9);
+      }
+    });
+
+    it.each([
+      { pills: false, value: "Envío" },
+      { pills: true, value: "Envío" },
+      { pills: false, value: "Extras" },
+      { pills: true, value: "Extras" },
+    ])("con colores forzados, solo ella va en GrayText (pills: $pills, elegida: $value)", async ({ pills, value }) => {
+      await forzarColores("active");
+      render(<Pedido pills={pills} value={value} onValueChange={() => {}} />);
+      const grises = screen
+        .getAllByRole("tab")
+        .filter((tab) => getComputedStyle(tab).color === delSistema("GrayText"));
+      expect(grises).toEqual([pestana("Extras")]);
+      for (const tab of screen.getAllByRole("tab")) {
+        expect(contrasteDelTexto(tab), tab.textContent).toBeGreaterThan(4.5);
+      }
+    });
+  });
+});

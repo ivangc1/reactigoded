@@ -1,12 +1,13 @@
 import { describe, it, expect, vi } from "vitest";
-import { useState } from "react";
-import { render, screen } from "@testing-library/react";
+import { createRef, useState } from "react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   Accordion,
   AccordionItem,
   AccordionHeader,
   AccordionContent,
+  type AccordionProps,
 } from "./index";
 // B-04 (RC1): useAccordion + useAccordionItem retirados del barrel.
 // Tests acceden vía path interno directo.
@@ -240,6 +241,177 @@ describe("Accordion", () => {
     expect(items[0]).not.toHaveClass("ig-accordion-item-open");
     expect(items[1]).toHaveClass("ig-accordion-item-open");
   });
+});
+
+describe("AccordionHeader: onOpenChange", () => {
+  const boton = (name: string) => screen.getByRole("button", { name });
+
+  function conAvisos(
+    props: AccordionProps,
+    onOpenChange: (item: string, open: boolean) => void,
+  ) {
+    return (
+      <Accordion {...props}>
+        {["A", "B"].map((v) => (
+          <AccordionItem key={v} value={v}>
+            <AccordionHeader
+              onOpenChange={(open) => {
+                onOpenChange(v, open);
+              }}
+            >
+              {v}
+            </AccordionHeader>
+            <AccordionContent>{`Contenido ${v}`}</AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
+    );
+  }
+
+  it("single sin collapsible: pulsar la cabecera abierta no avisa, porque no cambia nada", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(conAvisos({ defaultValue: "A" }, onOpenChange));
+    await user.click(boton("A"));
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    await user.click(boton("B"));
+    await user.click(boton("B"));
+    expect(onOpenChange.mock.calls).toEqual([["B", true]]);
+  });
+
+  it("controlado: avisa del cambio que se pide, aunque el padre lo rechace", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    const onValueChange = vi.fn();
+    render(conAvisos({ value: "A", onValueChange }, onOpenChange));
+    await user.click(boton("A"));
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    await user.click(boton("B"));
+    expect(onValueChange.mock.calls).toEqual([["B"]]);
+    expect(onOpenChange.mock.calls).toEqual([["B", true]]);
+    expect(boton("B")).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it.each<[string, AccordionProps]>([
+    ["single con collapsible", { collapsible: true, defaultValue: "A" }],
+    ["multiple", { type: "multiple", defaultValue: ["A"] }],
+  ])("%s: al cerrar avisa con false", async (_, props) => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(conAvisos(props, onOpenChange));
+    await user.click(boton("A"));
+    expect(onOpenChange.mock.calls).toEqual([["A", false]]);
+    expect(boton("A")).toHaveAttribute("aria-expanded", "false");
+  });
+});
+
+describe("AccordionHeader: aria-disabled", () => {
+  const boton = (name: string) => screen.getByRole("button", { name });
+  const conAriaDisabled = () =>
+    screen
+      .getAllByRole("button")
+      .filter((b) => b.getAttribute("aria-disabled") === "true")
+      .map((b) => b.textContent);
+
+  it("single sin collapsible: solo en la cabecera abierta, y pasa a la que se abre", async () => {
+    const user = userEvent.setup();
+    render(basicAccordion({ defaultValue: "a" }));
+    expect(conAriaDisabled()).toEqual(["Alpha▼"]);
+    // No es `disabled`: sigue recibiendo el foco.
+    expect(boton("Alpha")).toBeEnabled();
+    await user.click(boton("Beta"));
+    expect(conAriaDisabled()).toEqual(["Beta▼"]);
+  });
+
+  it.each<[string, AccordionProps]>([
+    ["single con collapsible", { collapsible: true, defaultValue: "A" }],
+    ["multiple", { type: "multiple", defaultValue: ["A"] }],
+    ["single sin ninguno abierto", {}],
+  ])("%s: en ninguna", (_, props) => {
+    render(
+      <Accordion {...props}>
+        <AccordionItem value="A">
+          <AccordionHeader>A</AccordionHeader>
+          <AccordionContent>Contenido A</AccordionContent>
+        </AccordionItem>
+      </Accordion>,
+    );
+    expect(boton("A")).not.toHaveAttribute("aria-disabled");
+  });
+
+  it("el del consumer se conserva, salvo en la que no se puede cerrar", () => {
+    render(
+      <Accordion defaultValue="A">
+        <AccordionItem value="A">
+          <AccordionHeader aria-disabled={false}>A</AccordionHeader>
+        </AccordionItem>
+        <AccordionItem value="B">
+          <AccordionHeader aria-disabled>B</AccordionHeader>
+        </AccordionItem>
+      </Accordion>,
+    );
+    expect(boton("A")).toHaveAttribute("aria-disabled", "true");
+    expect(boton("B")).toHaveAttribute("aria-disabled", "true");
+  });
+});
+
+describe("Accordion: headingLevel", () => {
+  const encabezados = () => screen.queryAllByRole("heading").map((h) => h.tagName);
+
+  it("por defecto, cada cabecera es un <h3> con el botón como único contenido", () => {
+    render(basicAccordion({ testId: "acc" }));
+    expect(encabezados()).toEqual(["H3", "H3", "H3"]);
+    for (const h of screen.getAllByRole("heading")) {
+      expect(h).toHaveClass("ig-accordion-heading", { exact: true });
+      expect(h.childNodes).toHaveLength(1);
+      expect(h.firstChild).toBe(within(h).getByRole("button"));
+    }
+  });
+
+  it("vale para todo el acordeón, y null deja el botón suelto", () => {
+    const acordeon = (props: AccordionProps) => (
+      <Accordion {...props}>
+        <AccordionItem value="a">
+          <AccordionHeader>A</AccordionHeader>
+        </AccordionItem>
+        <AccordionItem value="b">
+          <AccordionHeader>B</AccordionHeader>
+        </AccordionItem>
+      </Accordion>
+    );
+    const { rerender } = render(acordeon({ headingLevel: 2 }));
+    expect(encabezados()).toEqual(["H2", "H2"]);
+    rerender(acordeon({ headingLevel: 6, type: "multiple" }));
+    expect(encabezados()).toEqual(["H6", "H6"]);
+    rerender(acordeon({ headingLevel: null }));
+    expect(encabezados()).toEqual([]);
+    expect(screen.getByRole("button", { name: "A" }).parentElement).toHaveClass(
+      "ig-accordion-item",
+    );
+  });
+
+  it.each([3, null] as const)(
+    "con headingLevel=%s, ref, className y el resto de props van al botón",
+    (headingLevel) => {
+      const ref = createRef<HTMLButtonElement>();
+      render(
+        <Accordion headingLevel={headingLevel}>
+          <AccordionItem value="a">
+            <AccordionHeader ref={ref} className="mia" data-testid="cabecera">
+              A
+            </AccordionHeader>
+          </AccordionItem>
+        </Accordion>,
+      );
+      const boton = screen.getByRole("button", { name: "A" });
+      expect(ref.current).toBe(boton);
+      expect(boton).toHaveClass("ig-accordion-header", "mia");
+      expect(screen.getByTestId("cabecera")).toBe(boton);
+    },
+  );
 });
 
 describe("useAccordion fuera de provider", () => {

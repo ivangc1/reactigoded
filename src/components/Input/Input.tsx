@@ -9,6 +9,7 @@ import {
 import { cn } from "@/utils/cn";
 import { mergeDescribedBy } from "@/utils/mergeDescribedBy";
 import { useA11yWarnInput } from "@/utils/useA11yWarnInput";
+import { composeRefs } from "@/components/Slot";
 
 export type InputSize = "sm" | "md" | "lg";
 export type InputState = "default" | "invalid" | "valid";
@@ -71,11 +72,7 @@ export function Input({
   // (Stepper, Checkbox, Switch). Permite mantener un ref interno
   // (para el hook a11y) sin perder el ref del consumer.
   const setRefs = useCallback(
-    (el: HTMLInputElement | null) => {
-      internalRef.current = el;
-      if (typeof ref === "function") ref(el);
-      else if (ref) ref.current = el;
-    },
+    (el: HTMLInputElement | null) => composeRefs(internalRef, ref)?.(el),
     [ref],
   );
 

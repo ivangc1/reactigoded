@@ -8,6 +8,7 @@ import {
 } from "react";
 import { cn } from "@/utils/cn";
 import { useTopLevelLandmarkCheck } from "@/utils/useTopLevelLandmarkCheck";
+import { composeRefs } from "@/components/Slot";
 
 export type NavbarPosition = "sticky" | "fixed";
 
@@ -65,11 +66,7 @@ export function Navbar({
   const internalRef = useRef<HTMLElement>(null);
   useTopLevelLandmarkCheck(internalRef, "banner");
   const setRefs = useCallback(
-    (el: HTMLElement | null) => {
-      internalRef.current = el;
-      if (typeof ref === "function") ref(el);
-      else if (ref) ref.current = el;
-    },
+    (el: HTMLElement | null) => composeRefs(internalRef, ref)?.(el),
     [ref],
   );
 

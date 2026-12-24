@@ -15,6 +15,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   que lleve dentro, sin escribir ids; un `aria-label` o `aria-labelledby` tuyo tiene prioridad. Mete
   en uno cada conjunto de opciones excluyentes (`MenuItem` con `active`), como piden ARIA y el
   patrón APG. Una `MenuLabel` fuera de un grupo sale como antes.
+- **`headingLevel` en `Accordion`**: el nivel del encabezado que envuelve cada cabecera, de 1 a 6 (3
+  por defecto). Con `null` no hay encabezado: dentro de una navegación, o si ya lo pones tú.
 
 ### Cambiado
 
@@ -27,6 +29,26 @@ versionado [SemVer](https://semver.org/lang/es/).
   `href`. Afecta a tests con `toBeDisabled()` y a CSS con `:disabled` sobre un item. Tus otros
   manejadores (`onKeyDown`, `onPointerDown`, `onDoubleClick`…) sí se ejecutan ahora: con el
   `disabled` nativo no llegaban.
+- **Las cabeceras de `Accordion` son encabezados.** El botón de cada una va dentro de un `<h3>`,
+  como pide el APG, para que el acordeón salga al recorrer la página por encabezados con un lector
+  de pantalla. El aspecto no cambia. **Si ya envolvías `AccordionHeader` en tu propio encabezado,
+  quítalo o pasa `headingLevel={null}`**: uno dentro de otro es HTML no válido y, si la página viene
+  del servidor, React falla al hidratarla.
+  **Contrato DOM/ARIA:** `<h3 class="ig-accordion-heading">` entre `.ig-accordion-item` y
+  `.ig-accordion-header`; `ref`, `className` y las demás props siguen yendo al botón. El selector
+  `.ig-accordion-item > .ig-accordion-header` deja de casar.
+- **El panel de `Tabs` solo es parada de Tab si hace falta.** Si empieza por algo que ya se enfoca
+  (un botón, un enlace, un campo con su `<label>`), Tab va derecho a ello; si empieza por texto o
+  por una imagen, sigue parando en el panel. El `tabIndex` que pases a `TabsContent` gana; antes se
+  perdía. **Contrato DOM/ARIA:** en el primer caso el panel lleva `tabindex="-1"` y no `0`;
+  `panel.focus()` sigue funcionando.
+- **Las pestañas deshabilitadas de `Tabs` reciben el foco.** Las flechas, `Home` y `End` se las
+  saltaban, y con teclado o lector de pantalla no se sabía que existían. Ahora pasan por ellas sin
+  seleccionarlas; un `aria-disabled` puesto a mano vale lo mismo que `disabled`. Con `reset.css` ya
+  no se suma su opacidad y el texto se lee algo mejor, y en alto contraste solo ellas van en gris.
+  **Contrato DOM/ARIA:** `TabsTrigger disabled` lleva `aria-disabled="true"` en lugar del atributo
+  `disabled`. Si las buscabas con `:disabled`, `[disabled]`, una utilidad `disabled:` o
+  `toBeDisabled()`, usa `[aria-disabled="true"]`.
 
 ### Corregido
 
@@ -82,6 +104,27 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **La referencia CSS del `Menu` citaba `.ig-menu-open`, `.ig-menu-right` y `.ig-menu-up`**,
   retiradas en la beta.24. Para dar estilo según el estado o el sitio, usa `data-state`, `data-side`
   y `data-align` en `.ig-menu-content`.
+- **`onOpenChange` de `AccordionHeader` avisaba de un cierre que no ocurría.** En `single` sin
+  `collapsible`, pulsar la cabecera abierta llamaba a `onOpenChange(false)` con el panel abierto.
+  Ahora solo se llama cuando el item cambia o, en modo controlado, cuando se pide el cambio.
+- **La cabecera de `Accordion` que no se puede cerrar no lo decía.** Es la abierta en `single` sin
+  `collapsible`. **Contrato DOM/ARIA:** lleva `aria-disabled="true"`, como pide el APG, y el cursor
+  normal; sigue recibiendo el foco.
+- **Las flechas de un `Accordion` entraban en el que hubiera dentro de uno de sus paneles.** Ahora
+  cada uno recorre solo sus cabeceras.
+- **El `aria-controls` de las pestañas sin seleccionar apuntaba a paneles que no existen.**
+  **Contrato DOM/ARIA:** ahora lo lleva solo la seleccionada, también con `keepMounted`.
+- **`Tabs` podía empezar en una pestaña deshabilitada.** Sin `value` ni `defaultValue`, o con un
+  `defaultValue` que no existe, se selecciona la primera que no lo esté; si lo están todas, la
+  primera.
+- **`Rating`, `Tabs`, `Accordion` y `Stepper` se quedaban con atajos del navegador.** Con el foco en
+  uno de ellos, Alt+← no volvía a la página anterior ni Ctrl+Fin iba al final. Ahora dejan pasar las
+  flechas, Inicio y Fin que lleven Alt, Ctrl o Meta.
+- **Se ejecuta la limpieza que devuelve tu `ref` (React 19).** En `Checkbox`, `Switch`, `Input`,
+  `Textarea`, `NativeSelect`, `Navbar`, `Stepper`, `AccordionHeader` y `DialogContent`, si tu `ref`
+  era una función que devolvía otra para limpiar, esa no se llamaba nunca, y a la tuya le llegaba un
+  `null` que React ya no manda en ese caso. Además, `AccordionHeader` y `DialogContent` llamaban a
+  tu `ref` en cada render; ahora, solo al montar y al desmontar.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

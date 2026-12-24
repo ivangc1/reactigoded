@@ -9,6 +9,7 @@ import {
 import { cn } from "@/utils/cn";
 import { mergeDescribedBy } from "@/utils/mergeDescribedBy";
 import { useA11yWarnInput } from "@/utils/useA11yWarnInput";
+import { composeRefs } from "@/components/Slot";
 
 export type NativeSelectState = "default" | "invalid" | "valid";
 
@@ -65,11 +66,7 @@ export function NativeSelect({
   const internalRef = useRef<HTMLSelectElement>(null);
   useA11yWarnInput(internalRef, "NativeSelect");
   const setRefs = useCallback(
-    (el: HTMLSelectElement | null) => {
-      internalRef.current = el;
-      if (typeof ref === "function") ref(el);
-      else if (ref) ref.current = el;
-    },
+    (el: HTMLSelectElement | null) => composeRefs(internalRef, ref)?.(el),
     [ref],
   );
 
