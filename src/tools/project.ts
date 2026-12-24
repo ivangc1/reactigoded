@@ -121,6 +121,10 @@ export function createProject({ content = ".", screens = {}, colors = [] }: Opti
   /** Por qué no se ha podido hacer una clase con prefijo. `wrong` es la parte del nombre que falla. */
   function explain(name: string, wrong: string): string {
     if (wrong === name) return "Esos prefijos no van juntos.";
+    if (wrong.startsWith("[")) {
+      return `\`${wrong}\` no vale. Va un selector, con \`&\` donde esté el elemento, como \`[&>svg]:\`, o una condición, como \`[@media(width>=900px)]:\`.`;
+    }
+    if (wrong.endsWith("]:")) return `No hay ningún prefijo \`${wrong}\`, o no vale lo que lleva entre corchetes.`;
     if (wrong.endsWith(":")) return `No hay ningún prefijo \`${wrong}\`.`;
     if (new RegExp(String.raw`\.${wrong}(?![\w-])`).test(sheet("components"))) {
       return `\`${wrong}\` es de un componente, y esas no llevan prefijo.`;

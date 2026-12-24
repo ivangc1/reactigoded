@@ -459,13 +459,43 @@ describe("otros elementos", () => {
     expect(subrayados()).toEqual(["a", "b", "e", "f", "h", "i"]);
   });
 
-  it("los que llevan un `&` o un `:` entre comillas", () => {
+  it("los que llevan entre comillas algo del idioma de los selectores", () => {
     pon(`
       <b id="a" data-ruta="a&b" class="[&[data-ruta='a&b']]:ig-underline"></b><b id="b" data-ruta="a" class="[&[data-ruta='a&b']]:ig-underline"></b>
       <b id="c" data-ruta="a::b" class="[&[data-ruta='a::b']]:ig-underline"></b><b id="d" data-ruta="a&b" class="data-[ruta=a&b]:ig-underline"></b>
       <a id="e" href="https://ejemplo.es/?a=1&b=2" class="[&[href^='https:'][href*='&b=']]:ig-underline ig-no-underline"></a>
-      <div data-ruta="a&b"><b id="f" class="in-data-[ruta='a&b']:ig-underline"></b></div>`);
-    expect(subrayados()).toEqual(["a", "c", "d", "e", "f"]);
+      <div data-ruta="a&b"><b id="f" class="in-data-[ruta='a&b']:ig-underline"></b></div>
+      <b id="g" data-ruta="[a=b]:not(p)" class="[&[data-ruta='[a=b]:not(p)']]:ig-underline"></b>`);
+    expect(subrayados()).toEqual(["a", "c", "d", "e", "f", "g"]);
+  });
+
+  it("con un selector que el navegador no entiende, avisa: dentro de un `:is()`, no se notaría", () => {
+    const trozos = `.a #id p * mi-caja .-a .menú .🎉 .a.b p.a:hover [data-x] [data-x='3'] [data-x|="a"] [type='a'_i] .a_p .a>p .a_+_p
+      :nth-child(2n+1) :nth-child(-n_+_3) :nth-child(2n_of_.a,p) :nth-child(2n_of.a) :nth-of-type(odd) :not(.a,p) :is(p:hover) :where(:not(.a)) :has(p) :has(>p,+p) :is(:has(p)) :lang(es) :dir(rtl)
+      .1a .-1 #1 3 10% .a/b ! $ = ? < | . # : :: - >> >>p p>> , p, ,p () [] [=a] [data-x=] [data-x='a'b] [data-x=='a'] [data-x='a'_s] [1x] [a_b] [data-x]p
+      :not() :not(>p) :not(p,) :not(p::before) :nth-child() :nth-child(x) :nth-child(2+1) :nth-child(2nof_p) :nth-of-type(2n_of_p) :has() :has(p>) :has(:has(p)) :not(p)p :lang() :lang(!) :lang("es")`.split(/\s+/);
+    const sitios: [prefijo: (trozo: string) => string, selector: (trozo: string) => string][] = [
+      [(uno) => `[${uno}&]`, (uno) => `${uno}.x`],
+      [(uno) => `[&_${uno}]`, (uno) => `.x ${uno}`],
+      [(uno) => `[&:not(${uno})]`, (uno) => `.x:not(${uno})`],
+      [(uno) => `not-[${uno}]`, (uno) => `:not(${uno})`],
+      [(uno) => `group-[${uno}]`, (uno) => `:not(${uno})`],
+      [(uno) => `has-[${uno}]`, (uno) => `:has(${uno})`],
+    ];
+    const seEntiende = (selector: string) => {
+      try {
+        document.createDocumentFragment().querySelector(selector);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    const nombres = sitios.flatMap(([prefijo]) => trozos.map((uno) => `${prefijo(uno)}:ig-flex`));
+    // Se entienden, pero hablarían de cualquier `<p>` de la página o, un `:has()` dentro de otro, de ninguno.
+    const noSalen = new Set(["[p,&]:ig-flex", "[&_,p]:ig-flex", "has-[:is(:has(p))]:ig-flex"]);
+    const valen = sitios.flatMap(([, selector]) => trozos.map((uno) => seEntiende(selector(uno.replaceAll("_", " ")))));
+    const { unknown } = generate(new Set(nombres), { standalone: false });
+    expect(nombres.filter((nombre) => !unknown.has(nombre))).toEqual(nombres.filter((nombre, i) => valen[i] && !noSalen.has(nombre)));
   });
 
   it("un pseudoelemento, con uno o dos `:`, suyo o de cualquiera de dentro", () => {

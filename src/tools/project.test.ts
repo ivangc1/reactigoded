@@ -178,11 +178,13 @@ describe("el plugin de PostCSS", () => {
   });
 
   it("avisa de lo que no puede hacer, y dónde está", async () => {
-    pon({ "web/a.html": "md:ig-flexx hovr:ig-flex before:*:ig-flex md:ig-btn-lg ig-lo-que-sea md:ig-p-${n}" });
+    pon({ "web/a.html": "md:ig-flexx hovr:ig-flex [&_.a/b]:ig-flex grup-[.a]:ig-flex before:*:ig-flex md:ig-btn-lg ig-lo-que-sea md:ig-p-${n}" });
     const avisos = (await procesa("@reactigoded prefixes;")).warnings().map(({ text }) => text.replaceAll("\\", "/"));
     expect(avisos).toEqual([
       "web/a.html: `md:ig-flexx`. No existe `ig-flexx`. Si el nombre se junta al ejecutar, como en `ig-p-${n}`, escríbelo entero.",
       "web/a.html: `hovr:ig-flex`. No hay ningún prefijo `hovr:`.",
+      "web/a.html: `[&_.a/b]:ig-flex`. `[&_.a/b]:` no vale. Va un selector, con `&` donde esté el elemento, como `[&>svg]:`, o una condición, como `[@media(width>=900px)]:`.",
+      "web/a.html: `grup-[.a]:ig-flex`. No hay ningún prefijo `grup-[.a]:`, o no vale lo que lleva entre corchetes.",
       "web/a.html: `before:*:ig-flex`. Esos prefijos no van juntos.",
       "web/a.html: `md:ig-btn-lg`. `ig-btn-lg` es de un componente, y esas no llevan prefijo.",
       "web/a.html: `md:ig-p`. No existe `ig-p`. Si el nombre se junta al ejecutar, como en `ig-p-${n}`, escríbelo entero.",

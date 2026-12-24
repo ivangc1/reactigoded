@@ -256,6 +256,7 @@
     "dist/tools/project.js",
     "dist/tools/sheet.js",
     "dist/tools/splitOutside.js",
+    "dist/tools/typed.js",
     "dist/tools/vite.d.ts",
     "dist/tools/vite.js",
     "dist/utils/arrowKey.js",

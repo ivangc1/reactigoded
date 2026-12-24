@@ -70,19 +70,24 @@ describe("de una clase, su CSS", () => {
   it("entre corchetes, `_` es un espacio, `\\_` un guion bajo, y las comillas sobran o no", () => {
     expect(css(String.raw`[.barra\_abierta_&]:ig-uno`)).toMatch(/^:is\(\.barra_abierta \S+\) \{/);
     expect(css("[&[title='a,_b']]:ig-uno")).toContain("[title='a, b']) {");
-    for (const name of ["data-[estado=abierto]:ig-uno", "data-[estado='abierto']:ig-uno"]) {
-      expect(css(name)).toContain('[data-estado="abierto"] {');
+    for (const name of ["data-[n=3]:ig-uno", "data-[n='3']:ig-uno", "[&[data-n=3]]:ig-uno", "not-[[data-n=3]]:ig-uno", "[&:not([data-n=3])]:ig-uno"]) {
+      expect(css(name)).toMatch(/\[data-n=(["'])3\1\]\)* \{/);
     }
+    expect(css("[&[data-n=a_b]]:ig-uno")).toContain('[data-n="a b"]) {');
+    expect(css("[&[type=button_i]]:ig-uno")).toContain('[type="button" i]) {');
   });
 
-  it("entre comillas, `&` y `:` son letras: van por su código, para que nadie las tome por parte del selector", () => {
+  it("entre comillas, `&`, `:` y `=` son letras: van por su código, para que nadie las tome por parte del selector", () => {
     expect(css("[&[title='a&b::c']]:ig-uno")).toContain(String.raw`ig-uno[title='a\26 b\3a \3a c']) {`);
     expect(css("[&[title=':hover']::before]:ig-uno")).toContain(String.raw`ig-uno[title='\3a hover'])::before {`);
     for (const name of ["data-[estado=a&b:hover]:ig-uno", "data-[estado='a&b:hover']:ig-uno"]) {
-      expect(css(name)).toMatch(/^\.\S+\[data-estado="a\\26 b\\3a hover"\] \{/);
+      expect(css(name)).toMatch(/^\.\S+\[data-estado=(["'])a\\26 b\\3a hover\1\] \{/);
     }
+    expect(css("[&[href=https://a.es/?b&c]]:ig-uno")).toContain(String.raw`ig-uno[href="https\3a //a.es/?b\26 c"]) {`);
     expect(css("data-[estado=a:before]:ig-uno")).toContain(String.raw`[data-estado="a\3a before"] {`);
     expect(css("group-[[title='a&b']]:ig-uno")).toContain(String.raw`:is([title='a\26 b'])`);
+    // Lo de dentro no es un atributo al que le falten las suyas.
+    expect(css("[&[title='[a=b]']]:ig-uno")).toContain(String.raw`ig-uno[title='[a\3d b]']) {`);
   });
 
   it("un pseudoelemento escrito a mano va detrás de todo, también con un solo `:`", () => {
@@ -144,9 +149,13 @@ it.each([
   // Uno de los dos selectores hablaría de cualquier imagen de la página.
   ["[&>svg,img]:"],
   ["[p]:"],
+  // El navegador los entiende, pero serían otra clase, `.ig-unop`, y un `:has()` que no se cumple nunca.
+  ["[&p]:"],
+  ["[&:has(:is(:has(p)))]:"],
   // Un pseudoelemento no tiene nada dentro, y con dos selectores no se sabe de cuál es.
   ["[.barra::before_&]:"],
   ["[&::before_p]:"],
+  ["[&::before:hover]:"],
   ["[&:is(p::before)]:"],
   ["[&::before,&::after]:"],
   ["[&,p&::before]:"],
