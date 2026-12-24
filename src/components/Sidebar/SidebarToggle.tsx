@@ -2,6 +2,7 @@
 
 import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
 import { cn } from "@/utils/cn";
+import { hasContent } from "@/utils/hasContent";
 import { hasText } from "@/utils/hasText";
 import { useSidebar } from "./SidebarContext";
 
@@ -20,7 +21,7 @@ export interface SidebarToggleProps
  */
 export function SidebarToggle({
   className,
-  children = "☰",
+  children,
   type = "button",
   "aria-label": ariaLabel = hasText(children) ? undefined : "Barra lateral",
   onClick,
@@ -40,7 +41,7 @@ export function SidebarToggle({
         if (!e.defaultPrevented) setCollapsed(!collapsed);
       }}
     >
-      {children}
+      {hasContent(children) ? children : "☰"}
     </button>
   );
 }

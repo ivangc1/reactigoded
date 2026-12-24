@@ -98,7 +98,7 @@ describe("Tooltip: contenido al pasar el puntero o al recibir el foco", () => {
     // Y si se queda sin nada mientras se ve, igual.
     await userEvent.hover(boton("Eliminar"));
     await burbujaColocada();
-    rerender(<Ejemplo content={null} />);
+    rerender(<Ejemplo content={<></>} />);
     expect(burbuja()).toBeNull();
     await apuntar(FUERA);
     rerender(<Ejemplo content="Falta el nombre" />);
