@@ -2,6 +2,7 @@
 import { expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { Avatar } from "@/components/Avatar";
+import { Button } from "@/components/Button";
 import { Skeleton } from "./index";
 
 const caja = (el: Element) => {
@@ -22,3 +23,15 @@ it.each(["xs", "sm", "md", "lg", "xl", "2xl"] as const)(
     expect(caja(screen.getByTestId("hueco"))).toEqual(caja(screen.getByTestId("avatar")));
   },
 );
+
+it("`shape=\"button\"` mide de alto lo que un `Button`, y en una fila tampoco se encoge", () => {
+  render(
+    <div className="ig-flex ig-items-start" style={{ width: 120 }}>
+      <Button>Guardar</Button>
+      <Skeleton shape="button" data-testid="hueco" />
+      <Skeleton />
+    </div>,
+  );
+  const hueco = screen.getByTestId("hueco");
+  expect([hueco.offsetWidth, hueco.offsetHeight]).toEqual([96, screen.getByRole("button").offsetHeight]);
+});

@@ -584,6 +584,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   y `--ig-screen-*` cambian en los mismos anchos de antes, y con una ventana más ancha para quien ha
   agrandado la letra de su navegador, al que le cabe menos. En tu CSS, lo mismo que `md:` es `@media
   (width >= 48rem)`.
+- **El hueco de un botón mide de alto lo que un `Button`.** `<Skeleton shape="button" />` se quedaba en
+  36 px, 3 menos, y la página daba un salto al cargar. Tampoco se encoge ya en una fila. **Cambio
+  visual.**
 
 ### Corregido
 

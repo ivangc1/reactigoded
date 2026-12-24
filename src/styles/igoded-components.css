@@ -1910,9 +1910,11 @@ GRUPO:
   border-radius: var(--ig-rounded-lg);
 }
 
+/* De alto, lo que un `.ig-btn`; y en una fila tampoco se encoge. */
 .ig-skeleton-button {
+  flex-shrink: 0;
   width: 6rem;
-  height: 2.25rem;
+  height: calc(1.5 * var(--ig-text-sm) + 2 * (var(--ig-space-2) + var(--ig-border-width)));
   border-radius: var(--ig-rounded-md);
 }
 
