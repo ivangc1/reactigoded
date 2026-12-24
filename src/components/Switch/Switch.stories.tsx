@@ -29,7 +29,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const PorDefecto: Story = {};
+export const PorDefecto: Story = { name: "Por defecto" };
 
 export const Variantes: Story = {
   render: () => (
@@ -68,7 +68,9 @@ export const Controlado: Story = {
   },
 };
 
-export const ToggleInteraction: Story = {
+export const PruebaPulsar: Story = {
+  name: "Prueba: pulsar",
+  tags: ["!autodocs"],
   args: { children: "Habilitar" },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -80,9 +82,10 @@ export const ToggleInteraction: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

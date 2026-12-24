@@ -1,0 +1,153 @@
+/**
+ * La documentación y los comentarios del código nombran solo lo que existe, y la documentación no se
+ * deja ninguna clase ni ningún componente.
+ */
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { toId } from "storybook/internal/csf";
+import { describe, expect, it } from "vitest";
+import { hojasDeEstado } from "../../scripts/lib/estados.mjs";
+
+const root = resolve(import.meta.dirname, "../..");
+const lee = (ruta: string): string => readFileSync(join(root, ruta), "utf8");
+const enDocs = (extension: string): string[] =>
+  readdirSync(join(root, "docs")).filter((f) => f.endsWith(extension)).map((f) => `docs/${f}`);
+
+const enSrc = readdirSync(join(root, "src"), { recursive: true, encoding: "utf8" }).map((f) => `src/${f.replaceAll("\\", "/")}`);
+
+const paginas = ["README.md", ...enDocs(".mdx")];
+const hojas = enSrc.filter((f) => f.startsWith("src/styles/") && f.endsWith(".css"));
+/** Lo que se publica, sin las pruebas ni las historias. */
+const codigo = enSrc.filter((f) => /^src\/(?:components|hooks|utils)\/.*\.tsx?$/.test(f) && !/\.(?:test|stories)\./.test(f));
+
+const css = hojas
+  .map(lee)
+  .concat([...hojasDeEstado().values()])
+  .join("\n")
+  .replace(/\/\*[\s\S]*?\*\//g, "");
+
+const congelados = JSON.parse(lee("src/_audit/public-api-names.json")) as {
+  classes: string[];
+  componentCustomProperties: string[];
+  exports: Record<".", { values: string[] }>;
+};
+/** Con las animaciones, que también empiezan por `ig-`. */
+const clases = new Set(
+  [...css.matchAll(/(?:\.|@keyframes )((?:\\.|[\w-])+)/g)].map(([, c = ""]) => c.replaceAll("\\", "")),
+);
+const variables = new Set([
+  ...[...css.matchAll(/(--ig-[\w-]+)(?=\s*[:{])/g)].map(([, v = ""]) => v),
+  ...congelados.componentCustomProperties,
+]);
+
+/**
+ * Lo que nombra un texto, con cada `{a,b}` o `{a|b}` abierto en uno por valor. Un hueco sin valores
+ * (`{color}`, `{1…12}`, un `*` o un guion al final) pasa a ser un comodín.
+ */
+function nombra(texto: string, patron: RegExp): string[] {
+  const abre = (nombre: string): string[] => {
+    const hueco = /\{([^}]*)\}/.exec(nombre);
+    if (!hueco) return [nombre];
+    const [todo, dentro = ""] = hueco;
+    const valores = /[,|]/.test(dentro) && !dentro.includes("…") ? dentro.split(/\\?[,|]/).map((v) => v.trim()) : ["*"];
+    return valores.flatMap((valor) => abre(nombre.replace(todo, valor)));
+  };
+  return [...new Set([...texto.matchAll(patron)].flatMap(([nombre]) => abre(nombre)))];
+}
+
+const existe = (nombre: string, nombres: Set<string>): boolean => {
+  const limpio = nombre.replace(/[.:]+$/, "").replace(/-$/, "-*");
+  if (!limpio.includes("*")) return nombres.has(limpio);
+  const comodin = new RegExp(`^${limpio.split("*").map((t) => t.replace(/[.\\/+]/g, "\\$&")).join(".+")}$`);
+  return [...nombres].some((otro) => comodin.test(otro));
+};
+
+const comentarios = (texto: string): string => [...texto.matchAll(/\/\*[\s\S]*?\*\/|(?<=^|\s)\/\/ .*/g)].join("\n");
+
+describe.each([...paginas, ...hojas, ...codigo])("%s", (fichero) => {
+  const texto = paginas.includes(fichero) ? lee(fichero) : comentarios(lee(fichero));
+
+  it("solo nombra clases que existen", () => {
+    const nombradas = nombra(texto, /(?<![\w-])ig-(?:[\w./*-]|\{[^}\n]*\})*/g).filter((c) => !/^ig-(?:foundation|story)/.test(c));
+    expect(nombradas.filter((c) => c !== "ig-*" && c !== "ig-" && !existe(c, clases))).toEqual([]);
+  });
+
+  it("solo nombra variables que existen", () => {
+    const nombradas = nombra(texto, /--ig-(?:[\w*-]|\{[^}\n]*\})*/g);
+    expect(nombradas.filter((v) => v !== "--ig-*" && v !== "--ig-" && !existe(v, variables))).toEqual([]);
+  });
+});
+
+it("CSSAPI.mdx nombra todas las clases de los componentes", () => {
+  // Las que explican el convenio (`ig-{componente}-{parte}`) valen para cualquiera: no cuentan.
+  const nombradas = nombra(lee("docs/CSSAPI.mdx"), /(?<![\w-])ig-(?:[\w./*-]|\{[^}\n]*\})*/g).filter((c) => /^ig-[a-z]/.test(c));
+  const comodines = nombradas.filter((c) => c.includes("*") || c.endsWith("-"));
+  const dicha = (clase: string): boolean => nombradas.includes(clase) || comodines.some((c) => existe(c, new Set([clase])));
+  expect(congelados.classes.filter((clase) => !dicha(clase))).toEqual([]);
+});
+
+/** El título de cada página del catálogo, y su dirección en igoded.es. */
+const titulos = [
+  ...enDocs(".mdx").map((f) => /<Meta title="([^"]+)"/.exec(lee(f))?.[1]),
+  ...enSrc.filter((f) => f.endsWith(".stories.tsx")).map((f) => /^ {2}title: "([^"]+)"/m.exec(lee(f))?.[1]),
+].filter((titulo) => titulo !== undefined);
+const direccion = (titulo: string): string => `https://igoded.es/?path=/docs/${toId(titulo, "Docs")}`;
+
+const decisiones = readdirSync(join(root, "docs/decisions")).map((f) => `docs/decisions/${f}`);
+
+describe.each(["README.md", "CONTRIBUTING.md", ...enDocs(".mdx"), ...enDocs(".md"), ...decisiones])("los enlaces de %s", (pagina) => {
+  const sinCodigo = lee(pagina).replace(/```[\s\S]*?```|``.*?``|`[^`\n]*`/g, "");
+  const destinos = [...sinCodigo.matchAll(/\]\(([^)\s]+)\)/g)].map(([, destino = ""]) => destino);
+
+  it("llevan a páginas del catálogo que existen", () => {
+    const direcciones = new Set(titulos.map(direccion));
+    const enlazadas = destinos.map((d) => d.replace(/^\?path=/, "https://igoded.es/$&")).filter((d) => d.includes("?path="));
+    expect(enlazadas.filter((d) => !direcciones.has(d))).toEqual([]);
+  });
+
+  it("llevan a ficheros del repo que existen", () => {
+    const rutas = destinos
+      .map((d) => d.replace("https://github.com/ivangc1/reactigoded/blob/main/", "/").replace(/#.*$/, ""))
+      .filter((d) => d !== "" && !/^(?:[a-z]+:|\?path=)/.test(d));
+    // En la web, un enlace relativo no lleva al repo.
+    if (pagina.endsWith(".mdx")) expect(rutas.filter((ruta) => !ruta.startsWith("/"))).toEqual([]);
+    const enDisco = (ruta: string): string => (ruta.startsWith("/") ? join(root, ruta) : join(root, dirname(pagina), ruta));
+    expect(rutas.filter((ruta) => !existsSync(enDisco(ruta)))).toEqual([]);
+  });
+});
+
+it("el README enlaza la página de cada componente, con su nombre", () => {
+  const readme = lee("README.md");
+  const componentes = titulos.map((t) => /^Componentes\/(\w+)$/.exec(t)?.[1]).filter((nombre) => nombre !== undefined);
+  const falta = componentes.filter((nombre) => !readme.includes(`[${nombre}](${direccion(`Componentes/${nombre}`)})`));
+  expect(falta).toEqual([]);
+  expect(componentes.length).toBeGreaterThan(30);
+});
+
+it("la página de cada componente enseña sus props y las de sus partes", () => {
+  const metas = enSrc
+    .filter((f) => f.endsWith(".stories.tsx"))
+    .map((f) => /^const meta = \{[\s\S]*?^\}/m.exec(lee(f))?.[0] ?? "")
+    .join("\n");
+  const enseñados = [...metas.matchAll(/^ {2}(?:component: (\w+)|subcomponents: \{([^}]*)\})/gm)].flatMap(([, uno, partes]) =>
+    uno === undefined ? (partes ?? "").split(",").map((p) => p.trim()) : [uno],
+  );
+  const componentes = congelados.exports["."].values.filter((nombre) => /^[A-Z]/.test(nombre));
+  expect(componentes.length).toBeGreaterThan(80);
+  expect(componentes.filter((nombre) => !enseñados.includes(nombre))).toEqual([]);
+});
+
+it("una historia con varias palabras dice cómo se llama", () => {
+  // Sin `name`, Storybook separa las del código: «Solo Lo Cierra El Boton».
+  const historias = enSrc
+    .filter((f) => f.endsWith(".stories.tsx"))
+    .flatMap((f) => [...lee(f).matchAll(/^export const ([A-Z]\w+): Story(?:Obj)? = \{\s*(name: ")?/gm)]);
+  expect(historias.length).toBeGreaterThan(200);
+  expect(historias.filter(([, nombre, name]) => /[a-z][A-Z]/.test(nombre ?? "") && !name).map(([, nombre]) => nombre)).toEqual([]);
+});
+
+it("Spacing.mdx enseña todos los pasos, y ninguno más", () => {
+  const pasos = [...lee("src/styles/igoded-tokens.css").matchAll(/^\s+--ig-space-(\d[\d-]*):/gm)].map(([, paso]) => paso);
+  const [, lista = ""] = /\{\[([\s\S]*?)\]\.map\(\(paso\)/.exec(lee("docs/Spacing.mdx")) ?? [];
+  expect([...lista.matchAll(/"([\d-]+)"/g)].map(([, paso]) => paso)).toEqual(pasos);
+});

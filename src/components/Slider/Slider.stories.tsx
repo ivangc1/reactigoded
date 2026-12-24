@@ -35,9 +35,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const PorDefecto: Story = {};
+export const PorDefecto: Story = { name: "Por defecto" };
 
 export const ConValor: Story = {
+  name: "Con valor",
   args: { showValue: true },
 };
 
@@ -57,16 +58,11 @@ export const Deshabilitado: Story = {
   args: { disabled: true, showValue: true, defaultValue: 50 },
 };
 
-export const RenderEstadoInicial: Story = {
+// Empieza en `defaultValue`. `formatValue` da también el `aria-valuetext`.
+export const PruebaInicio: Story = {
+  name: "Prueba: inicio",
+  tags: ["!autodocs"],
   args: { showValue: true, defaultValue: 42, formatValue: (v) => `${String(v)}%` },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Empieza en `defaultValue`. `formatValue` da también el `aria-valuetext`.",
-      },
-    },
-  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const slider = canvas.getByLabelText<HTMLInputElement>("Volumen");
@@ -75,7 +71,7 @@ export const RenderEstadoInicial: Story = {
   },
 };
 
-export const OnValueChange: Story = {
+export const Controlado: Story = {
   parameters: {
     docs: {
       description: {
@@ -109,9 +105,10 @@ export const OnValueChange: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

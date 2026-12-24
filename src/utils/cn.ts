@@ -1,13 +1,13 @@
 import clsx, { type ClassValue } from "clsx";
 
 /**
- * Combina clases CSS condicionalmente.
- *
- * Acepta strings, objetos, arrays anidados y valores condicionales
- * (false/null/undefined se ignoran).
+ * Junta clases: textos, listas y `{ clase: condición }`. Lo que valga `false`, `null` o
+ * `undefined` no cuenta.
  *
  * @example
- * cn("ig-btn", isActive && "ig-btn-active", { "ig-disabled": !canClick })
+ * cn("ig-btn", size !== "md" && `ig-btn-${size}`, { "ig-btn-block": block }, className)
+ *
+ * @server-safe
  */
 export function cn(...inputs: ClassValue[]): string {
   return clsx(inputs);

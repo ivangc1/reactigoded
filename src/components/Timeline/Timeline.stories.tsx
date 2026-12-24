@@ -6,6 +6,7 @@ import { Timeline, TimelineItem } from "./index";
 const meta = {
   title: "Componentes/Timeline",
   component: Timeline,
+  subcomponents: { TimelineItem },
   parameters: {
     docs: {
       description: {
@@ -20,6 +21,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const PorDefecto: Story = {
+  name: "Por defecto",
   args: { "aria-label": "Historial de proyecto" },
   render: (args) => (
     <Timeline {...args}>
@@ -51,6 +53,7 @@ export const PorDefecto: Story = {
 };
 
 export const ConIconosEnElPunto: Story = {
+  name: "Con iconos en el punto",
   render: () => (
     <Timeline aria-label="Pasos">
       <TimelineItem
@@ -79,6 +82,7 @@ export const ConIconosEnElPunto: Story = {
 };
 
 export const ConContenidoDebajo: Story = {
+  name: "Con contenido debajo",
   render: () => (
     <Timeline aria-label="Versiones">
       <TimelineItem date="v1.2.0 — 20 Ene 2025" title="Soporte multi-idioma" dotVariant="brand">
@@ -99,7 +103,7 @@ export const ConContenidoDebajo: Story = {
   ),
 };
 
-export const TodasLasVariantes: Story = {
+export const Variantes: Story = {
   render: () => (
     <Timeline aria-label="Variantes">
       <TimelineItem date="sin dotVariant" title="Como secondary" />
@@ -114,9 +118,10 @@ export const TodasLasVariantes: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

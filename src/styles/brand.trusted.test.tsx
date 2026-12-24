@@ -11,9 +11,9 @@ import { apilar, contraste, delSistema } from "@/test/colores";
 import doc from "../../docs/DesignTokens.mdx?raw";
 import utilidades from "./igoded-utilities.css?inline";
 
-const seccion = doc.slice(doc.indexOf("## Tu marca"), doc.indexOf("## Colores semánticos"));
+const seccion = doc.slice(doc.indexOf("## Tu marca"), doc.indexOf("## Fondos y textos"));
 const [dosTonos = "", unColor = "", unPapel = "", letraYEsquinas = ""] = [...seccion.matchAll(/```css\n([^`]+)```/g)].map(([, css]) => css);
-const [, trozo = ""] = /<section data-theme="light" style="([^"]+)"/.exec(seccion) ?? [];
+const [, trozo = ""] = /<section\s+data-theme="light"\s+style="([^"]+)"/.exec(seccion) ?? [];
 
 const COLORES = ["color", "backgroundColor", "backgroundImage", "borderLeftColor", "boxShadow"] as const;
 const colores = (el: Element) => COLORES.map((nombre) => getComputedStyle(el)[nombre]).join(" · ");

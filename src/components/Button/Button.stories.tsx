@@ -57,7 +57,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const PorDefecto: Story = {};
+export const PorDefecto: Story = { name: "Por defecto" };
 
 export const Variantes: Story = {
   args: { children: undefined },
@@ -94,7 +94,7 @@ export const Neutral: Story = {
   ),
 };
 
-export const Sizes: Story = {
+export const Tallas: Story = {
   args: { children: undefined },
   render: () => (
     <div className="ig-flex ig-flex-wrap ig-items-center ig-gap-3">
@@ -112,14 +112,15 @@ export const Estados: Story = {
   render: () => (
     <div className="ig-flex ig-flex-wrap ig-gap-3">
       <Button>Normal</Button>
-      <Button disabled>Disabled</Button>
-      <Button loading>Loading</Button>
+      <Button disabled>Deshabilitado</Button>
+      <Button loading>Guardando…</Button>
     </div>
   ),
 };
 
 /** Un enlace que parece un botón: vale también el `Link` de tu router. */
 export const ComoEnlace: Story = {
+  name: "Como enlace",
   args: { children: undefined },
   render: () => (
     <div className="ig-flex ig-flex-wrap ig-gap-3">
@@ -137,10 +138,11 @@ export const ComoEnlace: Story = {
 };
 
 export const BloqueCompleto: Story = {
+  name: "A todo el ancho",
   args: { block: true, children: "Botón a ancho completo" },
 };
 
-export const AppearanceOutline: Story = {
+export const Outline: Story = {
   args: { children: undefined },
   parameters: {
     docs: {
@@ -162,7 +164,7 @@ export const AppearanceOutline: Story = {
   ),
 };
 
-export const AppearanceGhost: Story = {
+export const Ghost: Story = {
   args: { children: undefined },
   parameters: {
     docs: {
@@ -184,7 +186,7 @@ export const AppearanceGhost: Story = {
   ),
 };
 
-export const AppearanceLink: Story = {
+export const Link: Story = {
   args: { children: undefined },
   parameters: {
     docs: {
@@ -211,7 +213,9 @@ export const AppearanceLink: Story = {
 };
 
 /** Mientras carga conserva el foco y no se puede pulsar. */
-export const LoadingBloqueaClick: Story = {
+export const PruebaCargando: Story = {
+  name: "Prueba: cargando",
+  tags: ["!autodocs"],
   args: { loading: true, children: "Guardando…" },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -224,7 +228,9 @@ export const LoadingBloqueaClick: Story = {
   },
 };
 
-export const ClickDispara: Story = {
+export const PruebaPulsar: Story = {
+  name: "Prueba: pulsar",
+  tags: ["!autodocs"],
   args: { children: "Pulsa" },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -234,9 +240,10 @@ export const ClickDispara: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

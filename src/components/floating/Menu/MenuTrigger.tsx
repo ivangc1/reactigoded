@@ -53,7 +53,7 @@ export function MenuTrigger({
   useEffect(() => {
     if (!import.meta.env.DEV) return;
     const boton = context.refs.domReference.current;
-    if (warnedRef.current || !boton || !lacksName(boton, true)) return;
+    if (warnedRef.current || !boton || !lacksName(boton, [boton])) return;
     warnedRef.current = true;
     console.warn(
       "[reactigoded] <MenuTrigger> no tiene nombre, y el menú se llama como él: ponle texto o `aria-label`.",

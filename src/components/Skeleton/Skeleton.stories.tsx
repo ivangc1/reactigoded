@@ -5,6 +5,7 @@ import { Skeleton, SkeletonContainer } from "./Skeleton";
 const meta = {
   title: "Componentes/Skeleton",
   component: Skeleton,
+  subcomponents: { SkeletonContainer },
   parameters: {
     docs: {
       description: {
@@ -30,7 +31,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const PorDefecto: Story = {};
+export const PorDefecto: Story = { name: "Por defecto" };
 
 export const Formas: Story = {
   render: () => (
@@ -52,7 +53,7 @@ export const Formas: Story = {
   ),
 };
 
-export const Sizes: Story = {
+export const Tallas: Story = {
   render: () => (
     <div className="ig-story-row">
       <Skeleton shape="avatar" size="xs" />
@@ -69,7 +70,8 @@ export const Card: Story = {
   args: { shape: "card", style: { width: 280, height: 180 } },
 };
 
-export const ConContainer: Story = {
+export const EnGrupo: Story = {
+  name: "En grupo",
   parameters: {
     docs: {
       description: {
@@ -101,7 +103,8 @@ export const ConContainer: Story = {
   },
 };
 
-export const VariosContainers: Story = {
+export const VariosGrupos: Story = {
+  name: "Varios grupos",
   parameters: {
     docs: {
       description: {
@@ -132,9 +135,10 @@ export const VariosContainers: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

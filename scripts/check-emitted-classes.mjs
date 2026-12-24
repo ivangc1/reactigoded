@@ -1,54 +1,23 @@
 #!/usr/bin/env node
 /**
- * check-emitted-classes.mjs — gate INVERSO del freeze (gate 1.0.0, F3).
+ * check-emitted-classes.mjs — toda clase y toda variable que pintan los componentes está en la
+ * lista de nombres públicos.
  *
- * `check-public-api-names.mjs` comprueba `freeze ⊆ dist`: que ningún nombre
- * congelado haya desaparecido. Eso caza el rename accidental, pero NO caza lo
- * contrario — un nombre nuevo que el DS empieza a emitir y que nadie congela.
- * Ese hueco es exactamente C-1: `ig-table-caption-bottom`, `ig-table-auto`,
- * `ig-skeleton-container` e `ig-table-scroll-region` llevaban emitidas desde
- * siempre y fuera del contrato, y las encontró una auditoría, no un gate.
+ * `check-public-api-names.mjs` mira que de esa lista no desaparezca nada. Este mira lo contrario:
+ * un nombre que sale en el DOM se acaba usando, y si no está en la lista nadie ha decidido
+ * mantenerlo.
  *
- * Este gate cierra la otra dirección: **emitido ⊆ freeze ∪ exclusiones con
- * razón escrita**.
+ * Se miran las cadenas del JS, no las clases de las hojas: casi todas esas son utilidades, que
+ * las escribe quien usa la librería.
  *
- * ─── Por qué sobre la EMISIÓN JS y no sobre el CSS ──────────────────────
- * La tentación es comprobar las clases del CSS shippeado. No se puede, y no
- * es opinión — está medido:
- *   • `dist/styles/**` declara ~2.600 clases `ig-*`; congeladas hay ~340.
- *   • La exclusión de la capa utility que documenta `CSSAPI.mdx` es una lista
- *     ABIERTA (acaba en «…»), no un predicado: aplicándola al literal quedan
- *     ~1.800 clases sin cubrir, con familias enteras sin enumerar
- *     (`ig-w-*`, `ig-p-*`, `ig-rounded-*`, `ig-grid-*`…).
- *   • Y no hay discriminador estructural: **0** `@layer` en el CSS emitido, y
- *     1.696 de esas ~1.800 conviven con las congeladas en el mismo fichero.
- *     «Tener variante de estado» tampoco separa: 62 de las congeladas la
- *     tienen.
- * Formularlo sobre el CSS obligaría a curar ~1.800 nombres para nada. El
- * espacio DECIDIBLE es el de emisión: lo que el JS del DS pone en un
- * `className`. Ahí hay ~350 nombres, cada uno con su sitio, y el contrato
- * público vive justo ahí — una clase que el DS no emite no es su contrato,
- * es vocabulario de la capa utility que el consumer escribe a mano.
+ * Una clase compuesta (`` `ig-table-${layout}` ``) se desarrolla con los tipos: si `layout` es una
+ * unión de literales, salen todos sus nombres. Si no lo es, falla, porque nadie sabe qué clases
+ * salen de ahí. Solo cuenta el hueco que cae dentro del nombre: el de
+ * `` `.ig-chip[data-n="${n}"]` `` no cambia ninguna clase.
  *
- * ─── Fail-closed por construcción, no por enumeración ───────────────────
- * Las clases ensambladas (`` `ig-table-${layout}` ``) se expanden con el
- * CHECKER de TypeScript: si el tipo de la expresión es una unión finita de
- * literales, se enumeran sus miembros. Si NO lo es, el gate **falla** en vez
- * de saltarse el sitio. Un ensamblaje que no se puede derivar es un agujero
- * en el contrato, no una excepción.
- *
- * Matiz medido: solo se exige derivar la expresión cuando cae DENTRO de un
- * token de clase. `` `.ig-chip[data-n="${String(n)}"]` `` no lo está —el
- * literal previo acaba en `="`— así que `ig-chip` se deriva entero y el valor
- * del atributo no afecta a ningún nombre de clase.
- *
- * ─── Contrato de invocación ─────────────────────────────────────────────
- * • Invoker: `npm run test:emitted-classes`, encadenado en `verify:unit`.
- *   Corre sobre `src` con el `tsconfig.build.json` real (los ficheros que
- *   entran al build, sin tests ni stories), así que NO necesita `dist/`.
- * • Fallback: ERROR (exit 1) ante un nombre emitido sin cubrir o un
- *   ensamblaje no derivable. Sin allowlist implícita: las exclusiones se
- *   declaran abajo, con nombre y razón.
+ * `npm run test:emitted-classes`, en `verify:unit` y en `verify.yml`. Lee lo que entra en el build
+ * (`tsconfig.build.json`); no necesita `dist/`. Sale con 1 si falta un nombre o si no puede
+ * desarrollar alguno.
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -60,27 +29,14 @@ import { getTsApi } from "./lib/ts-api.mjs";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 /**
- * Ruta relativa al repo en forma POSIX. El compilador da `fileName` con `/`
- * también en Windows (`C:/…/src/X.tsx`) mientras `root` lleva `\`: comparar
- * prefijos crudos no casaba NINGÚN fichero y el gate pasaba en vacío en el leg
- * windows-latest («0 clases + 0 custom-props»). `relative` normaliza separadores
- * (y mayúsculas de unidad en win32) antes de comparar.
+ * Ruta relativa al repo, con `/`. El compilador da `C:/…/src/X.tsx` también en Windows, donde
+ * `root` lleva `\`: sin convertirlas no casaría ningún fichero.
  */
 const rutaRepo = (fileName) => relative(root, fileName).split(sep).join("/");
 
-/**
- * Nombres que el JS emite y que NO son contrato público. Cada uno con su
- * razón: una exclusión sin razón escrita es el silencio que este gate existe
- * para eliminar (es literalmente el defecto E31-F6).
- */
-const EXCLUSIONES = new Map([
-  // (vacío hoy: todo lo que el DS emite está congelado. Si añades una entrada
-  // aquí, escribe POR QUÉ ese nombre no es contrato — no basta con que
-  // moleste.)
-]);
+/** Lo que pinta el JS y no es público, con su razón. Hoy, nada. */
+const EXCLUSIONES = new Map([]);
 
-// TypeScript 7.1: el tsconfig se abre como PROYECTO CONFIGURADO en `tsc --api` (lectura, `extends`,
-// include/exclude y opciones los resuelve el compilador, igual que `tsc -p`).
 const cfgPath = join(root, "tsconfig.build.json");
 const snapshot = getTsApi().createSnapshot({ openProjects: [cfgPath] });
 const project = snapshot.getConfiguredProject(cfgPath);
@@ -120,7 +76,6 @@ function cosechar(texto, sf, node) {
 function expandir(expr) {
   const salida = [];
   const visitar = (ty) => {
-    // TS 7.1: `isUnionType()`/`getTypes()`/`isStringLiteralType()` (antes `isUnion()`/`types`/`isStringLiteral()`).
     if (ty.isUnionType()) {
       ty.getTypes().forEach(visitar);
       return;
@@ -129,10 +84,7 @@ function expandir(expr) {
       salida.push(ty.value);
       return;
     }
-    // `undefined`/`null` dentro de un template renderizan su nombre, pero en
-    // la práctica el DS los usa como "sin sufijo"; contarlos como cadena
-    // vacía es lo conservador: genera el nombre BASE, que sí debe estar
-    // congelado.
+    // Sin valor no hay sufijo: queda el nombre base, que también tiene que estar en la lista.
     if (ty.flags & (TypeFlags.Undefined | TypeFlags.Null)) {
       salida.push("");
       return;
@@ -145,7 +97,7 @@ function expandir(expr) {
 
 let ficherosEscaneados = 0;
 
-// Se filtra por NOMBRE antes de pedir el AST: los lib.*.d.ts y @types no se transfieren desde `tsc --api`.
+// Por el nombre, antes de pedir el árbol: así no se traen los de `lib.*.d.ts` y `@types`.
 for (const fileName of program.getSourceFileNames()) {
   if (!rutaRepo(fileName).startsWith("src/")) continue;
   const sf = program.getSourceFile(fileName);
@@ -162,7 +114,6 @@ for (const fileName of program.getSourceFileNames()) {
       for (const span of node.templateSpans) {
         const valores = expandir(span.expression);
         if (valores === null) {
-          // Solo es un agujero si el hueco cae DENTRO de un token de clase.
           if (CORTADO.test(previo)) {
             noDerivables.push(
               `${sitio(sf, node)}  ${node.getText().replace(/\s+/g, " ").slice(0, 80)}`,
@@ -170,8 +121,7 @@ for (const fileName of program.getSourceFileNames()) {
             ok = false;
             break;
           }
-          // Fuera de un token: se corta la cadena y se sigue con lo que venga
-          // después, que vuelve a ser derivable por sí solo.
+          // Fuera de un nombre: se cuenta lo que va hasta aquí y se sigue con lo de después.
           cosechar(variantes.join("\n"), sf, node);
           variantes = [span.literal.text];
           previo = span.literal.text;
@@ -189,18 +139,13 @@ for (const fileName of program.getSourceFileNames()) {
   visitar(sf);
 }
 
-// Fail-closed contra el vacío: un gate que no escanea nada no acredita nada.
-// Es exactamente cómo pasó en verde el leg Windows con «0 clases».
 if (ficherosEscaneados === 0 || clases.size === 0) {
   console.error(
-    `✖ emitted-classes: ${String(ficherosEscaneados)} fichero(s) de src/ escaneado(s) y ` +
-      `${String(clases.size)} clase(s) encontrada(s). Un gate que no ve nada no está pasando: ` +
-      `está midiendo el vacío (¿cambió la forma de las rutas del compilador o tsconfig.build.json?).`,
+    `✖ emitted-classes: ${String(ficherosEscaneados)} fichero(s) de src/ y ${String(clases.size)} ` +
+      `clase(s): no ha encontrado nada que mirar. ¿Ha cambiado tsconfig.build.json?`,
   );
   process.exit(1);
 }
-
-// ─── Comparación contra el freeze ───────────────────────────────────────
 
 const freeze = JSON.parse(readFileSync(join(root, "src/_audit/public-api-names.json"), "utf8"));
 const congeladas = new Set(freeze.classes);
@@ -240,16 +185,11 @@ if (noDerivables.length > 0) {
 }
 
 console.error(
-  `Un nombre que el DS emite y el contrato no nombra es contrato de facto: el consumer\n` +
-    `lo ve en el DOM y lo usa. Este gate existe porque las 4 clases de C-1 llevaban años\n` +
-    `así, y las encontró una auditoría en vez de CI.\n\n` +
-    `Salidas válidas, ninguna silenciosa:\n` +
-    `  (a) congelarlo en src/_audit/public-api-names.json — es contrato, asúmelo;\n` +
-    `  (b) declararlo en EXCLUSIONES de este fichero CON su razón escrita;\n` +
-    `  (c) dejar de emitirlo.\n\n` +
-    `Si lo que falla es un ensamblaje no derivable: el tipo de la expresión no es una\n` +
-    `unión finita de literales, así que nadie puede saber qué nombres salen de ahí. Acota\n` +
-    `el tipo, o mueve el nombre a un literal. No se puede congelar lo que no se puede\n` +
-    `enumerar.`,
+  `Un nombre que sale en el DOM se acaba usando. Tres salidas:\n` +
+    `  (a) es público: añádelo a src/_audit/public-api-names.json;\n` +
+    `  (b) no lo es: ponlo en EXCLUSIONES de este fichero, con su razón;\n` +
+    `  (c) deja de pintarlo.\n\n` +
+    `Si lo que falla es una clase compuesta, acota el tipo de la expresión a una unión de\n` +
+    `literales, o escribe el nombre entero.`,
 );
 process.exit(1);

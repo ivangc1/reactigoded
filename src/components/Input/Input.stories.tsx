@@ -11,11 +11,12 @@ import { InputAddon } from "./InputAddon";
 const meta = {
   title: "Componentes/Input",
   component: Input,
+  subcomponents: { Label, HelperText, ErrorText, InputGroup, InputAddon },
   parameters: {
     docs: {
       description: {
         component:
-          "`<input>` estilizado con tamaños y estados de validación. Combina con `Label`, `HelperText`, `ErrorText`, `InputGroup` e `InputAddon` para formularios completos.",
+          "Un campo de una línea: el `<input>` del navegador, en tres tallas y, con `state`, con aspecto de correcto o de error. Lleva su `Label` y, si hacen falta, `HelperText` y `ErrorText`; con algo pegado, va en un `InputGroup`.",
       },
     },
   },
@@ -34,9 +35,9 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const PorDefecto: Story = {};
+export const PorDefecto: Story = { name: "Por defecto" };
 
-export const Sizes: Story = {
+export const Tallas: Story = {
   render: () => (
     <div className="ig-story-stack ig-story-stack--md">
       <Input size="sm" placeholder="Small" />
@@ -61,19 +62,15 @@ export const Deshabilitado: Story = {
 };
 
 export const DeColor: Story = {
+  name: "De color",
   args: { type: "color", "aria-label": "Color de fondo", defaultValue: "#ff8800" },
 };
 
-export const TypeInteraction: Story = {
+// Escribir en un campo sin `value` lo cambia y avisa con cada tecla.
+export const PruebaEscribir: Story = {
+  name: "Prueba: escribir",
+  tags: ["!autodocs"],
   args: { placeholder: "Escribe algo" },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Interaction test: tipear en un Input no controlado actualiza su `value` y dispara el evento `input` por cada tecla.",
-      },
-    },
-  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const input = canvas.getByPlaceholderText<HTMLInputElement>("Escribe algo");
@@ -83,6 +80,7 @@ export const TypeInteraction: Story = {
 };
 
 export const FormularioCompleto: Story = {
+  name: "Formulario completo",
   render: () => (
     <div className="ig-story-form">
       <div>
@@ -118,6 +116,7 @@ export const FormularioCompleto: Story = {
 };
 
 export const ConAyudaYError: Story = {
+  name: "Con ayuda y error",
   parameters: {
     docs: {
       description: {
@@ -157,6 +156,7 @@ export const ConAyudaYError: Story = {
 };
 
 export const ConGrupo: Story = {
+  name: "Con grupo",
   render: () => (
     <div className="ig-story-stack ig-story-stack--md">
       <InputGroup>
@@ -173,9 +173,10 @@ export const ConGrupo: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

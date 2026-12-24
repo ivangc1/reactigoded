@@ -1,22 +1,14 @@
 /**
- * ci-workflows.test.ts — el suelo de Node y los checks requeridos.
+ * ci-workflows.test.ts — lo que los workflows y el repo tienen que decir igual.
  *
- * Decisión del dueño (2026-12-21): `engines.node` pasa a `>=24.24.0` y Node 22
- * sale de CI. Tres cosas que ningún gate comprobaba y que se rompen en
- * silencio:
- *  1. El suelo declarado y el Node de CI pueden divergir: nada ataba
- *     `engines.node` a la celda «suelo» de la matriz.
- *  2. Un job fuera de la matriz con un Node flotante (`"24"`) toma lo que haya
- *     en la caché del runner: rc.3 se publicó con 24.18.0 (log del run
- *     30770387607, «Found in cache @ …/24.18.0»). El ensayo del release, la
- *     RC4 y la 1.0.0 tienen que ejecutar el MISMO Node.
- *  3. El `name` de un job es un check REQUERIDO del ruleset 16867823. Renombrar
- *     el job, o cambiar los valores de su matriz, deja el contexto requerido
- *     sin reportar y bloquea todos los PRs. El ruleset no vive en el repo: la
- *     lista de abajo es la que debe contener, y se comprueba con
- *     `gh api repos/ivangc1/reactigoded/rulesets/16867823 --jq '.rules[] |
- *     select(.type=="required_status_checks") | .parameters.required_status_checks[].context'`.
- *     Y al revés: un job requerido que se salta con `if:` cuenta como éxito.
+ * 1. El Node más antiguo que admite `engines.node` es el que usan los workflows, con su versión exacta. Con un
+ *    `"24"` a secas, el job toma el que haya en la caché del runner: la rc.3 se publicó con otro.
+ * 2. El `name` de un job es un check obligatorio de `main`. Al cambiarlo, o al cambiar los valores de su matriz, el
+ *    check de antes no llega nunca y ningún PR se puede fusionar. Las reglas viven en GitHub, no aquí: `REQUERIDOS`
+ *    es la lista que deben tener, y se compara con
+ *    `gh api repos/ivangc1/reactigoded/rulesets/16867823 --jq '.rules[] | select(.type=="required_status_checks") |
+ *    .parameters.required_status_checks[].context'`.
+ * 3. Un job obligatorio que se salta con `if:` cuenta como bueno: no puede llevarlo.
  */
 import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
@@ -69,9 +61,8 @@ const setupNode = workflows.flatMap(([fichero, wf]) =>
 );
 
 /**
- * Combinaciones de una matriz con la semántica de GitHub para `include`: un
- * objeto se AÑADE a cada combinación cuyos valores originales no pisa; si no
- * encaja en ninguna, crea una nueva. (`exclude` no se usa en este repo.)
+ * Las celdas de una matriz, como las calcula GitHub: un objeto de `include` se añade a las combinaciones cuyos
+ * valores no cambia, y si no encaja en ninguna es una celda nueva. (`exclude` no se usa en este repo.)
  */
 function combinaciones(matrix: Record<string, unknown>): Record<string, unknown>[] {
   const { include, exclude, ...ejes } = matrix;
@@ -138,7 +129,7 @@ describe("el suelo de Node: engines.node manda", () => {
     for (const s of fuera) expect(s.version, `${s.fichero} › ${s.id}`).toBe(SUELO);
   });
 
-  it("release.yml publica con el suelo exacto (lo que ensaya RC4 es lo que corre 1.0.0)", () => {
+  it("release.yml publica con el suelo exacto", () => {
     const release = setupNode.filter((s) => s.fichero === "release.yml");
     expect(release.map((s) => s.version)).toEqual([SUELO]);
   });
@@ -183,23 +174,13 @@ describe("checks requeridos (ruleset 16867823)", () => {
     expect(REQUERIDOS.filter((c) => !checksDePR.has(c))).toEqual([]);
   });
 
-  it("los dos contextos de Node 22.22.2 ya no se publican: hay que quitarlos del ruleset", () => {
-    // Si siguieran requeridos, ningún PR podría mergearse sin bypass. El
-    // ruleset se edita a mano (acción del dueño) justo antes de fusionar el
-    // cambio de suelo: fuera estos dos contextos, dentro los de Node 26.
-    expect(checksDePR.has("unit (ubuntu-latest, Node 22.22.2)")).toBe(false);
-    expect(checksDePR.has("unit (windows-latest, Node 22.22.2)")).toBe(false);
-  });
-
   it("ningún job de PR publica un check que no esté en la lista (la lista no se queda corta)", () => {
     expect([...checksDePR].filter((c) => !REQUERIDOS.includes(c)).sort()).toEqual([]);
   });
 
   it("ningún job que publica un check requerido se puede saltar con `if:`", () => {
-    // GitHub cuenta un job saltado por `if:` como ÉXITO del check: una
-    // ejecución saltada sobre el mismo commit podía dejar en verde un check
-    // requerido que antes había fallado. Si un job requerido tiene que
-    // elegir camino, que lo haga en un paso (como chromatic.yml).
+    // GitHub cuenta un job saltado como bueno. Si tiene que elegir camino, que lo haga en un paso, como
+    // `chromatic.yml`.
     const saltables = workflows
       .filter(([, wf]) => disparaEnPR(wf))
       .flatMap(([fichero, wf]) =>

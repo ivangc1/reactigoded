@@ -33,7 +33,7 @@ export interface MenuGroupProps
  */
 export function MenuGroup({ multiple = false, ref, ...rest }: MenuGroupProps) {
   const [labelIds, setLabelIds] = useState<string[]>([]);
-  // `aria-labelledby` le ganaría al `aria-label` del consumer.
+  // `aria-labelledby` le ganaría al `aria-label` que le des.
   const labelId = rest["aria-label"] ? undefined : labelIds[0];
   const group = useMemo(() => ({ multiple, setLabelIds }), [multiple]);
 

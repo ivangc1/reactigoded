@@ -1,59 +1,25 @@
 #!/usr/bin/env node
 /**
- * check-readme-version.mjs — el README dice la versión que se publica, y una
- * estable no se presenta como prerelease (A-DOC-01).
+ * check-readme-version.mjs — el README dice la versión que se publica, y el de una estable no se
+ * presenta como una versión de prueba.
  *
- * ─── Por qué existe ─────────────────────────────────────────────────────
- * El guard anterior vivía inline en `release.yml` y era
- * `grep -qF "$PKG" README.md`: un substring match sobre el fichero entero.
- * Con `PKG=1.0.0` eso matchea dentro de `1.0.0-rc.1`, y también dentro de un
- * rango como `^1.0.0`. O sea que la **estable podría publicarse con el README
- * entero hablando de un release candidate** y el guard daría verde. Y ni
- * siquiera hacía falta que el número apareciera: bastaba con que apareciese
- * como trozo de otro.
+ * Mira sitios fijos y no el número suelto, porque `1.0.0` también está dentro de `1.0.0-rc.1` y de
+ * `^1.0.0`:
  *
- * ─── Qué comprueba ──────────────────────────────────────────────────────
- * 1. **Ubicación estructurada**: la versión vive en un marcador
- *    `<!-- readme-version: X -->`, no en cualquier sitio del texto. Comparar
- *    contra un marcador es comparar contra un dato; buscar un número suelto
- *    en 400 líneas de prosa es adivinar.
- * 2. **Coherencia de prerelease**: si `package.json` NO es prerelease, el
- *    README no puede contener vocabulario de prerelease (`release candidate`,
- *    `@rc`, `prerelease`, `@beta`). Es la mitad que el guard viejo no tenía y
- *    la que de verdad protege el día del 1.0.0.
- * 3. **Estado declarado, en español**. La lista de (2) es inglesa y el README es
- *    español. Medido con `package.json` en `1.0.0`: un README con
- *    `> **Estado**: pre-1.0`, u otro con «**Versión candidata `1.0.0`**
- *    (pre-lanzamiento)» tras el marcador, pasaban con exit 0. Ahora:
- *    a. las dos anclas tienen que existir, sea cual sea la versión: la cita
- *       `> **Estado**: …` y el banner, que es lo primero que hay tras el
- *       marcador de versión y es otra cita (`> …`). Son lo que leen (b) y (c):
- *       sin ellas no habría nada que mirar y el gate pasaría en vacío, y si
- *       pudieran desaparecer durante las rc faltarían justo el día de la
- *       estable;
- *    b. en una estable, la primera palabra del Estado es `estable`;
- *    c. en una estable, ni el Estado ni el banner dicen `pre-1.0`,
- *       `candidata/o`, `pre-lanzamiento`, `preliminar`, `prerelease` o
- *       `release candidate`. Las dos citas se leen enteras, con todos sus
- *       párrafos;
- *    d. en una estable, en TODO el README, las dos expresiones que solo pueden
- *       referirse al propio paquete: `versión candidata` y `pre-lanzamiento`.
- *    `pre-1.0` no se busca en todo el fichero a propósito: el README puede
- *    decirlo, con razón, de otro paquete.
+ * 1. El marcador `<!-- readme-version: X -->` lleva la versión de `package.json`.
+ * 2. Están las dos citas en las que el README habla de sí mismo: la del estado
+ *    (`> **Estado**: …`) y la que va justo después del marcador. Se piden en cualquier versión,
+ *    para que no falten el día de la estable.
+ * 3. En una estable:
+ *    a. el estado empieza por «estable»;
+ *    b. ninguna de las dos citas dice `pre-1.0`, `candidata`, `pre-lanzamiento`, `preliminar`,
+ *       `prerelease` ni `release candidate`;
+ *    c. en todo el README no sale `release candidate`, `rc.N`, `@rc`, `prerelease`, `@beta`,
+ *       `versión candidata` ni `pre-lanzamiento`. `pre-1.0` sí puede: lo dirá de otro paquete.
  *
- * ─── Por qué la línea visible y no un marcador oculto de estado ─────────
- * Un `<!-- readme-status: estable -->` sería un SEGUNDO dato que mantener a
- * mano junto a la prosa, y lo que se queda atrás es justo la prosa: el gate
- * obligaría a tocar el marcador y la línea que lee el consumer podría seguir
- * diciendo pre-1.0. Aquí el marcador ES la línea visible, y el vocabulario se
- * mira donde el README habla de sí mismo.
- *
- * ─── Contrato de invocación ─────────────────────────────────────────────
- * • Invoker: `npm run test:readme-version`, encadenado en `verify:unit`, y
- *   como step de `release.yml` antes de publicar.
- * • `--root <dir>` cambia el directorio con `package.json` y `README.md` (por
- *   defecto, la raíz del repo): para ensayos sobre otro árbol.
- * • Fallback: ERROR (exit 1). No necesita `dist/`.
+ * `npm run test:readme-version`, en `verify:unit`, en `verify.yml` y en `release.yml` antes de
+ * publicar. Con `--root <dir>` mira el `package.json` y el `README.md` de otra carpeta. Sale con
+ * 1 si algo no cuadra.
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -133,8 +99,7 @@ export function comprobarReadme({ version, readme }) {
   if (!marcador) {
     errores.push(
       `falta el marcador \`<!-- readme-version: ${version} -->\` en README.md.\n` +
-        `    Es el ancla del gate: sin él solo se puede buscar el número suelto por el texto,\n` +
-        `    que es justo lo que fallaba (A-DOC-01).`,
+        `    La versión se mira ahí: el número suelto no vale, porque también está dentro de otros.`,
     );
   } else if (marcador[1] !== version) {
     errores.push(

@@ -2,7 +2,7 @@
 
 **Fecha decisión original**: 2026-05-04 (beta.20, Bloque C i18n)
 **Fecha de este doc**: 2026-05-25 (formalización tras 2 gate reviews que marcaron la decisión como falso hallazgo)
-**Estado**: ✅ **DECIDIDO y VIGENTE**. Reevaluación condicionada a 1.1.0.
+**Estado**: ✅ **DECIDIDO y VIGENTE**. Reevaluación condicionada a 1.1.0. Desde rc.5, el código no lleva marcas y la lista al día está en `docs/CSSAPI.mdx`: ver el final.
 **Origen**: acuerdo Iván + Claude Code en beta.20. Registrado entonces en CHANGELOG + `docs/CSSAPI.mdx` sección "i18n y a11y strings". Este doc lo eleva a decision doc dedicado porque dos auditorías independientes (GPT Codex 2026-05-25, Claude Opus 4.7 v2 2026-05-20) lo reportaron como hallazgo HIGH/pendiente al no encontrarlo desde el flujo de auditoría.
 
 ## Decisión
@@ -38,7 +38,7 @@ Si no, defaults ES permanentes. El cambio, si llega, es additive (los overrides 
 | Avatar (status) | `"en línea"` / `"sin conexión"` / `"ocupado"` / `"ausente"` | `statusLabel` | ✅ OK |
 | Spinner | `"Cargando…"` (texto oculto dentro del `role="status"`) | `aria-label` (HTML std) | ✅ OK (2026-12-23) |
 | SkeletonContainer | `"Cargando contenido…"` (texto oculto dentro del `role="status"`) | `aria-label` (HTML std) | ✅ OK (2026-12-23) |
-| Table (caja de `scrollable`) | `"Tabla con scroll horizontal"` | el `aria-label` o `aria-labelledby` de la tabla, o `scrollAreaLabel` | ✅ OK (2026-12-23) |
+| Table (caja de `scrollable`) | `"Tabla con desplazamiento horizontal"` | el `aria-label` o `aria-labelledby` de la tabla, o `scrollAreaLabel` | ✅ OK (2026-12-23) |
 | Rating (grupo) | `"Puntuación"` | `aria-label` (HTML std, prop renombrada internamente a `ariaLabelOverride`) | ✅ OK |
 | **Rating (por estrella)** | `"N estrella(s)"` | **`getStarLabel`** (nuevo en este PR) | ✅ Cerrado en D12 |
 | Breadcrumb | `"Migas de pan"` | `aria-label` (HTML std) | ✅ OK (2026-12-23) |
@@ -66,3 +66,11 @@ Si no, defaults ES permanentes. El cambio, si llega, es additive (los overrides 
 - Corrige **Codex BLOCKER 4 → HIGH 5 i18n** (gate review v3 beta.25): la decisión defaults ES ya estaba tomada en beta.20, no era pendiente.
 - Corrige **Claude Opus 4.7 v2 MISS-3**: idéntico falso positivo.
 - Cierra el único accionable real que ambos reviewers señalaron correctamente: el aria-label por estrella sin override en Rating.
+
+## Desde rc.5: una sola lista, y el código sin marcas
+
+- La lista de textos, con lo que cambia cada uno, está en `docs/CSSAPI.mdx`, sección «Textos por defecto», que es lo que
+  lee quien usa la librería. La tabla de arriba se queda como estaba en esta versión.
+- Las marcas `// i18n: ES default deliberado (D12)…` salen del código. Repetían la lista en diez sitios, y quien lea el
+  código no necesita el número de una decisión para entender un texto en español.
+- Un texto nuevo va en español, se puede cambiar (con una prop o con `aria-label`) y tiene su fila en esa lista.

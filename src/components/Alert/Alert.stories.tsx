@@ -41,13 +41,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const PorDefecto: Story = {};
+export const PorDefecto: Story = { name: "Por defecto" };
 
 export const Variantes: Story = {
   render: () => (
     <div className="ig-story-stack ig-story-stack--xl">
       <Alert variant="success" title="Guardado">
-        Cambios persistidos correctamente.
+        Los cambios ya están guardados.
       </Alert>
       <Alert variant="warning" title="Advertencia">
         Tu plan vence en 3 días.
@@ -65,13 +65,14 @@ export const Variantes: Story = {
         Variante secundaria.
       </Alert>
       <Alert variant="neutral" title="Neutral">
-        Aviso neutral sin color semántico.
+        Sin color, para lo que no es bueno ni malo.
       </Alert>
     </div>
   ),
 };
 
 export const ConIcono: Story = {
+  name: "Con icono",
   args: {
     variant: "warning",
     icon: <span aria-hidden="true">⚠️</span>,
@@ -84,16 +85,11 @@ export const Dismissible: Story = {
   args: { dismissible: true, variant: "info" },
 };
 
-export const DismissInteraction: Story = {
+// La × avisa con `onOpenChange(false)` y, sin `open`, el aviso se cierra solo.
+export const PruebaCerrar: Story = {
+  name: "Prueba: cerrar",
+  tags: ["!autodocs"],
   args: { dismissible: true, variant: "info" },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Click en la ×: avisa con `onOpenChange(false)` y, sin `open`, se cierra solo.",
-      },
-    },
-  },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText(/vuelve a intentarlo/i)).toBeInTheDocument();
@@ -105,12 +101,12 @@ export const DismissInteraction: Story = {
   },
 };
 
-export const ControlledDismissible: Story = {
+export const Controlado: Story = {
   parameters: {
     docs: {
       description: {
         story:
-          "Modo controlado: la app gestiona el `open` y reacciona a `onOpenChange`. Re-mostrar requiere setear `open=true`.",
+          "Con `open`, si se ve lo decide tu app: guárdalo en `onOpenChange`, y ponlo en `true` para que vuelva.",
       },
     },
   },
@@ -144,9 +140,10 @@ export const ControlledDismissible: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },
@@ -173,10 +170,10 @@ export const AllStates: Story = {
         Información adicional para el usuario.
       </Alert>
       <Alert variant="neutral" title="Neutral">
-        Comentario neutro sin variant semántica.
+        Sin color.
       </Alert>
       <Alert variant="success" title="Con icono" icon="✓">
-        Variante con icono custom.
+        Con tu icono.
       </Alert>
       <Alert variant="warning" title="Dismissible" dismissible>
         Se puede cerrar.

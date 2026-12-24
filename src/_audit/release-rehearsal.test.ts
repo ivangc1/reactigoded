@@ -1,12 +1,9 @@
 /**
- * release-rehearsal.test.ts — el ensayo del release no puede divergir de
- * release.yml, ni dejar un tag `v*` en el repo.
+ * release-rehearsal.test.ts — el ensayo del release hace lo mismo que `release.yml`, y no deja rastro.
  *
- * `release-rehearsal.yml` ejecuta los pasos previos al publish de release.yml
- * leyendo su `run:` y su `env:` por `id` (scripts/rehearse-release.mjs), así que
- * no hay copia de esos pasos. Lo que SÍ se repite en los dos ficheros (Node,
- * instalación, Playwright, la línea de publish) se compara aquí, y el ensayo
- * tiene que ser inocuo: sin id-token, sin secretos, solo lectura.
+ * Los pasos anteriores a publicar los lee del propio `release.yml` (`scripts/rehearse-release.mjs`): no hay copia. Lo
+ * que sí está escrito dos veces (Node, la instalación, Playwright y la línea que publica) se compara aquí. Y el
+ * ensayo no puede hacer daño: sin `id-token`, sin secretos y solo con lectura.
  */
 import { afterEach, describe, it, expect } from "vitest";
 import {

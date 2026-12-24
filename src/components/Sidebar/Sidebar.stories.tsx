@@ -16,6 +16,15 @@ import { Button } from "@/components/Button";
 const meta = {
   title: "Componentes/Sidebar",
   component: Sidebar,
+  subcomponents: {
+    SidebarHeader,
+    SidebarNav,
+    SidebarLabel,
+    SidebarItem,
+    SidebarDivider,
+    SidebarFooter,
+    SidebarToggle,
+  },
   parameters: {
     layout: "fullscreen",
     docs: {
@@ -108,6 +117,7 @@ const Demo = ({ navLabel }: { navLabel?: string }) => (
 );
 
 export const PorDefecto: Story = {
+  name: "Por defecto",
   render: (args) => (
     <div className="ig-story-shell">
       <Sidebar {...args}>
@@ -141,7 +151,7 @@ export const Controlado: Story = {
     docs: {
       description: {
         story:
-          "Modo controlado: la app gestiona `collapsed` y reacciona a `onCollapsedChange`. Permite forzar el estado desde fuera (p.ej. al cambiar de página).",
+          "Con `collapsed`, si está plegada lo decide tu app: guárdalo en `onCollapsedChange`.",
       },
     },
   },
@@ -176,6 +186,7 @@ export const Controlado: Story = {
 };
 
 export const ConBotones: Story = {
+  name: "Con botones",
   render: () => (
     <div className="ig-story-shell">
       <Sidebar>
@@ -190,8 +201,8 @@ export const ConBotones: Story = {
         </SidebarFooter>
       </Sidebar>
       <main className="ig-story-shell__main">
-        <h2>Items como botones</h2>
-        <p>Los items sin <code>href</code> renderizan un <code>&lt;button&gt;</code>.</p>
+        <h2>Sin enlaces</h2>
+        <p>Sin <code>href</code>, cada uno es un botón.</p>
       </main>
     </div>
   ),
@@ -201,6 +212,7 @@ export const ConBotones: Story = {
 const Link = ({ children, ...props }: ComponentProps<"a">) => <a {...props}>{children}</a>;
 
 export const ConTuRouter: Story = {
+  name: "Con tu router",
   parameters: {
     docs: {
       description: {
@@ -229,15 +241,11 @@ export const ConTuRouter: Story = {
   ),
 };
 
-export const ToggleInteraction: Story = {
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "`SidebarToggle` pliega y despliega la barra. Se llama siempre igual; cómo está lo dice `aria-expanded`.",
-      },
-    },
-  },
+// `SidebarToggle` pliega y despliega la barra. Se llama siempre igual; cómo está lo dice
+// `aria-expanded`.
+export const PruebaPlegar: Story = {
+  name: "Prueba: plegar",
+  tags: ["!autodocs"],
   render: (args) => (
     <div className="ig-story-shell">
       <Sidebar {...args}>
@@ -263,9 +271,10 @@ export const ToggleInteraction: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
+  tags: ["!autodocs"],
   parameters: {
     layout: "fullscreen",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

@@ -8,45 +8,27 @@ on:
 permissions:
   contents: read
 
+# Los pasos de `unit` son los de `npm run verify:unit`, uno a uno, para que el log diga
+# cuál falla. `test:ci-covers-verify` comprueba que no se queda ninguno fuera.
+#
+# ⚠️ El `name` de cada job es un check obligatorio de las reglas del repo (ruleset
+# 16867823). Renombrar un job, o convertirlo en matriz, deja ese check sin publicar y
+# bloquea todos los PRs hasta que se cambie allí también.
+
 jobs:
   unit:
-    # Matriz CI (#151 beta.27): OS × Node {suelo, LTS actual}.
-    # Razón: los blockers de beta.24 (POSIX `rm` en clean script; attw
-    # crash en Windows) eran specific-to-platform, invisibles desde
-    # Linux y solo cazados manualmente por Codex en su sandbox real.
-    # Esta matriz es la red de seguridad que los habría cazado
-    # automáticamente.
-    #   - Node 24 = el SUELO EXACTO de `engines.node` (24.24.0), sin
-    #     check-latest: lo que se afirma es «funciona en 24.24.0», y eso
-    #     solo lo prueba 24.24.0. Subirlo es un cambio deliberado de
-    #     package.json y de este fichero a la vez (lo comprueba
-    #     `src/_audit/ci-workflows.test.ts`).
-    #   - Node 26 = la LTS actual (Lithium), FLOTANTE con check-latest:
-    #     es la celda que avisa antes que los consumers de que un 26.x
-    #     nuevo rompe algo, y recibe sola los parches de seguridad. La
-    #     versión exacta queda en el log de setup-node.
-    #   - ubuntu y windows en las dos: paridad de plataforma del paquete
-    #     publicado. Caza POSIX-only commands, path separator leaks,
-    #     line-ending sensitivity, shell-specific scripts.
-    # Node 22 salió de la matriz al subir el suelo a 24.24.0 (y con él
-    # npm 10: todas las celdas usan npm 11).
-    #
-    # ⚠️ El `name` de cada celda es un check REQUERIDO del ruleset
-    # 16867823, por eso la etiqueta es la línea (`24`, `26`) y no la
-    # versión exacta: `unit (…, Node 24)` sigue llamándose igual que
-    # antes y no cambia en cada bump de suelo. Los dos contextos
-    # `unit (…, Node 22.22.2)` desaparecen y los sustituyen
-    # `unit (…, Node 26)`: el ruleset hay que editarlo a la vez (quitar
-    # los dos de 22.22.2 y requerir los dos de 26) justo antes de fusionar.
-    # `fail-fast: false` para que un fallo en Windows-Node26 no aborte
-    # los runs de ubuntu (queremos ver todas las matrices fallar/pasar
-    # independientemente para diagnosticar root-cause sin overlap).
+    # Dos sistemas y dos versiones de Node:
+    #   - 24 es el mínimo exacto de `engines.node`: que funciona ahí solo lo prueba esa
+    #     versión. Se sube a la vez aquí y en `package.json`.
+    #   - 26 es la LTS actual y toma siempre la última: avisa de que un 26.x nuevo rompe
+    #     algo antes de que le pase a quien usa la librería.
+    # Windows, por las rutas, los finales de línea y los comandos que solo hay en Linux.
     name: "unit (${{ matrix.os }}, Node ${{ matrix.node }})"
     runs-on: ${{ matrix.os }}
-    # Sin tope, GitHub deja correr un job colgado 6 horas, y su check requerido
-    # bloquea el PR mientras tanto. El más lento tarda menos de 5 minutos.
+    # El más lento tarda menos de 5 minutos. Sin tope serían 6 horas.
     timeout-minutes: 20
     strategy:
+      # Que falle en un sistema no impide saber qué pasa en los demás.
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
@@ -58,8 +40,6 @@ jobs:
           - node: "26"
             node-version: "26"
             check-latest: true
-    # Sin override de shell: todos los steps invocan `npm run ...` o
-    # `npx ...`, que funcionan igual en Linux y en Windows.
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -72,212 +52,102 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        # Sin --legacy-peer-deps. El único `overrides` reconduce a TS 7.1 el
-        # peer typescript (<6.1) de @typescript-eslint/utils, que traen los
-        # plugins JS de Oxlint → ningún TypeScript 6 en el árbol. Todas las
-        # celdas traen npm 11 (Node ≥ 24.24.0), que instala ese árbol sin
-        # avisos; npm 10 (Node 22) ya no corre en ningún job.
         run: npm ci
 
       - name: Lint
-        # Oxlint type-aware (oxlint-tsgolint) + plugins JS storybook,
-        # testing-library y jest-dom; config en .oxlintrc.json.
         run: npm run lint
 
       - name: Sondas de lint (lo que el perfil de Oxlint caza, y lo que no)
-        # `npm run lint` con 0 hallazgos no distingue "código limpio" de "regla
-        # que ya no corre". Este step lintea fixtures/lint-probes/ (sondas
-        # positivas y negativas) con la config del repo y compara con su salida
-        # congelada: caza una regla apagada por error, un plugin JS que pierde
-        # las suyas y cualquier cambio de semántica tras un bump de oxlint,
-        # oxlint-tsgolint o un plugin JS. Ver scripts/check-lint-probes.mjs.
+        # Con cero avisos no se distingue un código limpio de una regla que ha dejado de
+        # funcionar. Pasa el linter por ejemplos buenos y malos y compara el resultado.
         run: npm run test:lint-probes
 
-      - name: CI cubre la cadena de verify (anti-drift, A-CI-02)
-        # Este fichero reimplementa a mano la cadena de `npm run verify` para
-        # que el log muestre qué gate falló y para poder documentar cada step.
-        # El precio es que las dos listas pueden divergir en silencio, y ya han
-        # divergido dos veces (`test:state-css-exclusion` pre-beta.25,
-        # `test:public-api` en el gate 1.0.0). Este gate compara ambas: cerrar
-        # el caso concreto no cierra la clase.
-        #
-        # Va pronto a propósito: es barato y falla antes de gastar 20 minutos
-        # de matriz para descubrir que un gate no estaba corriendo.
+      - name: La CI cubre toda la cadena de verify
         run: npm run test:ci-covers-verify
 
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Unit tests (CI mode — pool=forks, isolate=true)
-        # Usamos test:unit:ci en CI: aislamiento estricto + forks
-        # detecta side-effects entre tests que test:unit deja pasar
-        # por el workaround WSL.
+      - name: Unit tests (cada fichero en su proceso)
         run: npm run test:unit:ci
 
-      - name: Install Playwright Chromium (tests de entrada de confianza)
-        # El proyecto Vitest `trusted` corre en Chromium real, en las cuatro
-        # celdas: el foco, el teclado y el `<dialog>` nativo son de la
-        # plataforma, y por eso se prueban en ubuntu y en windows. Las
-        # dependencias del sistema (`--with-deps`) solo hacen falta en Linux;
-        # en Windows `--with-deps` lanzaría el instalador del Media Feature
-        # Pack, que Chromium headless no necesita.
+      - name: Install Playwright Chromium
+        # En Windows, `--with-deps` lanza un instalador del sistema que Chromium sin
+        # ventana no necesita.
         run: npx playwright install ${{ runner.os == 'Linux' && '--with-deps' || '' }} chromium
 
-      - name: Tests de entrada de confianza (teclado y puntero reales, Chromium)
-        # `*.trusted.test.tsx`: teclas y puntero por CDP (`isTrusted`), que
-        # disparan el comportamiento nativo que ni happy-dom ni los `play()`
-        # de las stories pueden ver (p. ej. la petición de cierre de un
-        # `<dialog>` modal con Escape). Canario en
-        # src/__tests__/trusted-input.trusted.test.tsx.
+      - name: Teclado y puntero reales (Chromium)
+        # `*.trusted.test.tsx`: lo que solo hace un navegador con una pulsación de verdad,
+        # como cerrar un `<dialog>` con Escape. En los dos sistemas, porque el foco y el
+        # teclado cambian de uno a otro.
         run: npm run test:trusted
 
-      - name: Contrast guard (WCAG + OKLCH + ΔE)
+      - name: Contraste de los colores y distancia entre ellos
         run: npm run test:contrast
 
-      - name: CSS scope-leak guard (--strict)
-        # Bloquea si una clase modificadora (-active, -danger, -open, etc.)
-        # se emite en >1 elemento de un mismo componente sin compound CSS
-        # selector. Patrón histórico: bug Stepper beta.20 con
-        # `.ig-step-active`. Allowlist en scripts/scope-leak-allowlist.json.
+      - name: Clases de estado que se cuelan en otra parte del componente
+        # Falla si una clase como `-active` sale en dos partes de un componente y su regla
+        # no dice en cuál: el estilo de una acabaría en la otra.
         run: npm run test:scope-leaks
 
-      - name: Hex drift guard (--strict)
-        # B-02 (gate review beta.24): detecta hex literales hardcoded
-        # que han quedado stale tras recalibración de tokens cardinales.
-        # Patrón histórico: beta.16 recalibró vitreus/axis/cinis, ~10-15
-        # hex stale quedaron silenciosamente en stories/docs hasta
-        # detección manual en beta.18. Sin este gate, ningún test los
-        # caza. Allowlist en scripts/hex-drift-allowlist.json para hex
-        # intencionalmente cercanos a tokens (Storybook chrome, ejemplos
-        # docs históricos).
+      - name: Colores escritos a mano que se han quedado viejos
+        # Un hexadecimal casi igual a un tono de la paleta suele ser el tono anterior.
         run: npm run test:hex-drift
 
-      - name: Server-safe markers gate (D1-P1)
-        # AST gate sobre componentes marcados `@server-safe`. Verifica
-        # que no acceden client globals en render path, no usan hooks
-        # deferred-only sin guard, no tienen "use client" directive.
-        # Test runner: scripts/check-server-safe-markers.mjs.
+      - name: Lo marcado `@server-safe` funciona en el servidor
         run: npm run test:server-safe-markers
 
       - name: Build (lib + dts + styles)
         run: npm run build
 
-      - name: dist .d.ts compilan como programa (B34-1)
-        # Compila los `.d.ts` del tarball con `skipLibCheck:false` y `types:[]`
-        # en Bundler Y NodeNext. Las fixtures de consumer solo ven lo que se
-        # importa desde una entry: `dist/components/Slot/index.d.ts` shippeó
-        # con 3×TS2305 porque ningún consumer puede alcanzar ese barrel.
+      - name: Los .d.ts publicados compilan
+        # Todos, también los que ninguna entrada exporta y un proyecto de prueba no ve.
         run: npm run test:dist-dts
 
-      - name: state.css exclusion gate (H-07/D9)
-        # `state.css` es opcional: un componente que emitiera `hover:ig-…` se
-        # vería a medias sin ella.
+      - name: Los componentes no usan clases con estado
+        # `hover:ig-…` está en hojas opcionales: sin ellas, el componente saldría a medias.
         run: npm run test:state-css-exclusion
 
-      - name: Public API freeze gate (§5.13)
-        # A-CI-02: este gate estaba encadenado en `verify:unit` pero NO aquí,
-        # así que una mutación de `src/_audit/public-api-names.json` pasaba los
-        # checks requeridos y solo habría muerto en `prepublishOnly` — es decir,
-        # con el tag protegido ya creado e irreversible.
-        #
-        # Es la SEGUNDA vez que este repo sufre esta misma clase de drift (la
-        # primera, con `test:state-css-exclusion`, está documentada en el step
-        # de arriba). Por eso, además del step, hay un gate que compara la
-        # cadena de `verify` con los steps de este fichero: cerrar el caso
-        # concreto sin cerrar el espacio es lo que permitió la reincidencia.
+      - name: Nombres públicos (clases, variables y atributos)
         run: npm run test:public-api
 
-      - name: Gate inverso — emitido ⊆ freeze (F3)
-        # La otra dirección del freeze. El step de arriba caza el nombre
-        # congelado que DESAPARECE de dist (rename accidental); este caza el
-        # nombre que el DS EMITE y que nadie congeló. Es el hueco por el que
-        # pasaron las 4 clases de C-1, que llevaban años emitidas fuera del
-        # contrato y las encontró una auditoría en vez de CI.
-        #
-        # Deriva los nombres del AST de src con el checker de TS, no del CSS:
-        # el espacio CSS no es decidible (~1.800 clases de la capa utility sin
-        # predicado que las separe), el de emisión sí.
+      - name: Toda clase que pintan los componentes es un nombre público
         run: npm run test:emitted-classes
 
-      - name: Inventario nominal de exports (F2)
-        # Congela los NOMBRES de export por entry, separando valores de tipos.
-        # Las fixtures de consumer no sirven de ancla: congelan lo que usan, no
-        # la superficie. Medido — quitar `export type { NavbarLogoProps }` deja
-        # las dos fixtures en verde mientras un consumer real rompe con TS2724.
+      - name: Exports de cada entrada
         run: npm run test:public-api-exports
 
-      - name: README declara la version publicada (A-DOC-01)
+      - name: Firmas publicadas (props y tipos)
+        # Quitar una prop o cambiar un tipo deja los nombres en su sitio y rompe igual.
+        run: npm run test:public-api-signatures
+
+      - name: El README dice la versión publicada
         run: npm run test:readme-version
 
-      - name: Publint gate (D1-P3)
-        # Valida package.json exports + types resolution. Aceptamos
-        # warnings actualmente (1 sobre types ESM en condición require);
-        # D1-P4 (ESM-only) los elimina.
+      - name: Publint
         run: npm run test:publint
 
-      - name: Consumer types typecheck (beta.25 B3 + B3.alias-leak)
-        # Simula a un consumer enterprise con `skipLibCheck: false`
-        # sobre los .d.ts publicados. Caza dos clases de bug:
-        #   1. .d.ts autocontradictorios (Step.d.ts pre-B3:
-        #      destructuring de props @internal que stripInternal había
-        #      borrado). Codex BLOCKER 3 del gate review beta.25.
-        #   2. Alias `@/...` no resueltos en .d.ts (AlertDialog/
-        #      ThemeToggle pre-B3.alias-leak). tsc emite los `@/…` tal
-        #      cual; `tsc-alias`, encadenado en `build` justo después de
-        #      tsc, los reescribe a rutas relativas en los .d.ts que se
-        #      publican. Este gate caza regresiones del approach.
+      - name: Tipos en un proyecto con Bundler
         run: npm run test:consumer-types
 
-      - name: Consumer types typecheck (NodeNext ESM)
-        # Gate v4/beta.26: el fixture Bundler anterior no detectaba
-        # specifiers relativos sin extensión en `.d.ts` publicados.
-        # Consumers ESM con `moduleResolution: NodeNext` sí los rechazan
-        # (TS2834). Este gate fuerza `skipLibCheck:false` + NodeNext para
-        # cubrir el modo ESM estricto que ATTW habría auditado si no
-        # crasheara en este entorno.
+      - name: Tipos en un proyecto con NodeNext
         run: npm run test:consumer-types:nodenext
 
-      - name: Consumer pack tarball gate (MEDIUM-1 beta.26)
-        # Tarball-real-install gate. Diferencia clave vs los dos
-        # `test:consumer-types(:nodenext)` anteriores: aquellos usan
-        # `compilerOptions.paths` para apuntar a `dist/` directamente —
-        # NO ejercitan resolución vía `node_modules`, interpretación del
-        # `exports` field por npm/node real, ni cadena de peer deps
-        # resuelta por npm.
-        #
-        # Este gate hace `npm pack` → instala el tarball en un sandbox
-        # temporal → corre `tsc --noEmit` (Bundler y NodeNext) sobre un
-        # fixture que importa desde "reactigoded". Caza el flow END-TO-END
-        # que un consumer real haría tras `npm install reactigoded`.
-        #
-        # Codex propuso este gate en el cruce beta.25 (MEDIUM-1).
-        # Justificación retroactiva: el bug NodeNext .d.ts (259× TS2834
-        # cazado por Codex en sandbox tarball, invisible con `paths`) es
-        # exactamente la clase de regresión que solo emerge con pack
-        # real. Este gate previene regresiones similares durante el
-        # refactor Slot DS-wide upcoming en beta.27.
-        #
-        # Gate 1.0.0: el TypeScript del consumer ya NO es el del repo (hasta
-        # RC3 solo se tipaba con él, así que «TS 7.1 soportado» no lo
-        # protegía nada). Cada versión de `CONSUMER_TS_VERSIONS` es una celda
-        # con su sandbox, y otra celda repite con los peers en su suelo
-        # (React 19.0). Sin `env:` aquí a propósito: el default vive en
-        # `scripts/consumer-gates-common.mjs` y es la lista que declara la
-        # sección «TypeScript» del README (lo comprueba un test unitario);
-        # fijarla también aquí abriría una tercera copia que puede divergir.
+      - name: Los ejemplos de la documentación compilan
+        run: npm run test:examples
+
+      - name: El paquete, instalado en un proyecto limpio
+        # Con cada versión de TypeScript que declara el README. La lista está en
+        # `scripts/consumer-gates-common.mjs`, y un test comprueba que coinciden.
         run: npm run test:consumer-pack
 
-      - name: Lista congelada de ficheros publicados (pack-files)
-        # Compara `npm pack --dry-run --json` con scripts/pack-files.json y
-        # falla en los dos sentidos: fichero publicado fuera de la lista, o
-        # fichero de la lista que ya no se publica. Ningún otro gate mira
-        # entero lo que viaja en el paquete.
+      - name: Ficheros que viajan en el paquete
         run: npm run test:pack-files
 
       - name: Avisos de desarrollo (en desarrollo salen, en producción no)
         run: npm run test:no-dev-warns
 
-      - name: Size budgets
+      - name: Tamaños
         run: npm run verify:size
 
   storybook:
@@ -291,9 +161,6 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
-          # El suelo exacto, igual que release.yml: `npm publish` corre este
-          # mismo `verify:storybook` en `prepublishOnly` con el Node del
-          # release, así que CI y release lo ejecutan con el mismo Node.
           node-version: "24.24.0"
           cache: npm
 
@@ -301,8 +168,6 @@ jobs:
         run: npm ci
 
       - name: Install Playwright Chromium
-        # vitest-browser usa playwright internamente; sin esto los
-        # browser tests de Storybook no arrancan.
         run: npx playwright install --with-deps chromium
 
       - name: Storybook tests (vitest browser + axe-core)
@@ -310,26 +175,10 @@ jobs:
 
   next-consumer:
     name: Consumer Next App Router (RSC boundary)
-    # Ubuntu-only y FUERA de la matriz de 4 celdas a propósito: lo que se mide
-    # aquí es qué manda el bundler de Next al servidor y qué al navegador, que
-    # no depende del SO ni de la versión de Node. Meterlo en la matriz
-    # multiplicaría por 4 el coste sin añadir señal.
-    #
-    # Una app que importa el paquete desde un Server Component y desde uno de
-    # cliente: tiene que compilar y dar el mismo HTML. Ninguna fixture de tipos
-    # puede verlo.
-    #
-    # ⚠️ Es check REQUERIDO: el `name:` de arriba está en
-    # `required_status_checks` del ruleset 16867823. Renombrar el job, o
-    # convertirlo en matriz (GitHub añade los valores de la matriz al nombre),
-    # deja el check requerido sin reportar y bloquea todos los PRs hasta que
-    # se edite el ruleset.
-    #
-    # Por eso las versiones de TypeScript del consumer (`CONSUMER_TS_VERSIONS`,
-    # default en `scripts/consumer-gates-common.mjs`) corren EN SERIE dentro
-    # de este job y no como matriz: tres builds por versión (Webpack, Turbopack
-    # y la sonda de tipos) y dos más con la primera, reaprovechando la caché del
-    # bundler.
+    # Una app de Next que usa el paquete desde un Server Component y desde uno de cliente:
+    # tiene que compilar y dar el mismo HTML. En un solo sistema, porque qué manda Next a
+    # cada lado no depende de él. Las versiones de TypeScript van una detrás de otra y no
+    # en matriz, para no cambiar el nombre del check.
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -346,9 +195,6 @@ jobs:
         run: npm ci
 
       - name: Build (lib + dts + styles)
-        # Imprescindible: el gate hace `npm pack`, y `npm pack` NO construye.
-        # Sin esto empaquetaría el `dist/` que hubiera (o ninguno) y mediría
-        # otro artefacto.
         run: npm run build
 
       - name: Consumer Next App Router (servidor y cliente dan lo mismo, por versión de TS)

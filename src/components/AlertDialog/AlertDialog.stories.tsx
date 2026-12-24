@@ -14,6 +14,14 @@ import { Button } from "@/components/Button";
 const meta = {
   title: "Componentes/AlertDialog",
   component: AlertDialog,
+  subcomponents: {
+    AlertDialogTrigger,
+    AlertDialogContent,
+    AlertDialogHeader,
+    AlertDialogBody,
+    AlertDialogFooter,
+    AlertDialogClose,
+  },
   parameters: {
     docs: {
       description: {
@@ -29,6 +37,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const PorDefecto: Story = {
+  name: "Por defecto",
   parameters: {
     docs: {
       description: {
@@ -72,9 +81,10 @@ export const PorDefecto: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

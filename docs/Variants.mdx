@@ -4,76 +4,43 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 # Variantes
 
-Los 6 colores de `variant`, los mismos en todos los componentes que la tienen: `Alert`,
-`Badge`, `Button`, `Card`, `Checkbox`, `Chip`, `Divider`, `IconButton`, `Pagination`,
-`Progress`, `Radio`, `Spinner`, `Switch`, `Tabs`, `ThemeToggle`, `Toast` y `Tooltip`. En
-`TimelineItem` es el color del punto, `dotVariant`.
-
-Cada uno sale de un color cardinal distinto.
-
-## Mapeo `variant` → cardinal
+`variant` es el color de un componente. Son los mismos seis en todos los que la tienen, y dicen qué es, no cómo se ve:
 
 <div className="ig-foundation-grid ig-foundation-grid--lg">
   {[
-    { variant: "brand", cardinal: "vitreus", description: "Marca, identidad" },
-    { variant: "secondary", cardinal: "axis", description: "Acción secundaria, indigo" },
-    { variant: "success", cardinal: "laurus", description: "Éxito, confirmación" },
-    { variant: "warning", cardinal: "rutilus", description: "Aviso, atención" },
-    { variant: "danger", cardinal: "malum", description: "Error, destructivo" },
-    { variant: "info", cardinal: "kobalium", description: "Información, azul cobalto" },
-  ].map((v) => (
-    <div key={v.variant} className="ig-foundation-swatch">
-      <div
-        className="ig-foundation-swatch__color"
-        style={{ background: `var(--ig-${v.cardinal})` }}
-      />
+    { variant: "brand", uso: "Tu marca. La acción principal." },
+    { variant: "secondary", uso: "Lo que acompaña a la principal." },
+    { variant: "success", uso: "Ha ido bien." },
+    { variant: "warning", uso: "Hay que tener cuidado." },
+    { variant: "danger", uso: "Ha fallado, o borra algo." },
+    { variant: "info", uso: "Para saber más." },
+  ].map(({ variant, uso }) => (
+    <div key={variant} className="ig-foundation-swatch">
+      <div className="ig-foundation-swatch__color" style={{ background: `var(--ig-${variant})` }} />
       <div className="ig-foundation-swatch__meta">
-        <strong>{v.variant}</strong>
+        <strong>{variant}</strong>
         <br />
-        <code>{`var(--ig-${v.cardinal})`}</code>
-        <br />
-        <span style={{ opacity: 0.7 }}>{v.description}</span>
+        <span>{uso}</span>
       </div>
     </div>
   ))}
 </div>
 
-## Sin color: `neutral`
+El color solo no basta: hay quien no distingue el verde del rojo. Di también con palabras o con un icono qué ha pasado.
 
-Lo que puede ir sin color (`Alert`, `Badge`, `Toast`…) acepta también
-`variant="neutral"`. En CSS no lleva clase: es la del componente, sola
-(`ig-alert`).
+## Sin color
 
-## Color cardinal completo (Fundus + 7)
+`variant="neutral"` es para lo que no tiene que destacar: un botón «Cancelar», una insignia que solo informa. No la tienen los
+que siempre necesitan un color para verse, como `Checkbox` o `Progress`.
 
-El sistema completo:
+En CSS es la clase base sola: `ig-btn` es el botón neutro e `ig-btn ig-btn-brand`, el de la marca.
 
-| Cardinal | Latín     | Uso primario              | Variantes asociadas   |
-|----------|-----------|---------------------------|-----------------------|
-| FUNDUS   | Fondo     | Fondo base del documento  | (no es variant)       |
-| VITREUS  | Vidrio    | Marca, títulos            | `brand`               |
-| AXIS     | Eje       | Indigo, secondary         | `secondary`           |
-| CINIS    | Ceniza    | Texto body                | (no es variant)       |
-| LAURUS   | Laurel    | Verde éxito               | `success`             |
-| RUTILUS  | Resplandor| Naranja aviso             | `warning`             |
-| MALUM    | Manzana   | Rojo error                | `danger`              |
-| KOBALIUM | Cobalto   | Azul cobalto información  | `info`                |
+## Aspecto
 
-Cada cardinal tiene `lux` (modo light) y `nox` (modo dark). El alias
-adaptativo `var(--ig-<cardinal>)` cambia automáticamente según el
-`data-theme` más cercano.
+`appearance` cambia cuánto pesa, con el mismo color: un `Button` va relleno, con borde (`"outline"`), sin nada (`"ghost"`) o como
+un enlace (`"link"`). En cada pantalla, mejor un solo botón relleno: el de la acción principal.
 
 ## Cambiar un color
 
-Cada color son dos tonos, uno por tema. Cambiarlos en `:root` cambia la variante en todos los
-componentes; el de la marca es `vitreus`:
-
-```css
-:root {
-  --ig-vitreus-lux: #1a4d2e;
-  --ig-vitreus-nox: #6cd9a8;
-}
-```
-
-La receta entera (un solo color, un trozo de la página, letra y esquinas) está en
-**Fundamentos/Design Tokens**.
+Cada uno sale de dos tonos de la [paleta](?path=/docs/fundamentos-paleta--docs), uno por tema. Cámbialos y cambia en todos los
+componentes: está en [Design Tokens](?path=/docs/fundamentos-design-tokens--docs).

@@ -1,26 +1,16 @@
 name: Release rehearsal
 
-# Ensayo del camino de publicación SIN publicar.
+# Ensaya la publicación sin publicar, sobre el commit que se va a etiquetar. Un tag `v*` no
+# se puede borrar ni mover: si el workflow falla ya con el tag puesto, ese número de versión
+# se pierde.
 #
-# Un tag `v*` no se puede borrar ni mover (ruleset 16867949): un fallo
-# determinista en el run del tag QUEMA el número de versión (rc.1 murió en el
-# paso de publicar). Este workflow ejecuta, sobre el commit que se va a
-# taguear y antes de crear el tag, lo mismo que haría release.yml hasta el
-# publish:
-#   1. los pasos `npm-minimo`, `reltag`, `guard`, `readme` y `disttag` de
-#      release.yml, con su `run:` y su `env:` leídos de release.yml en este
-#      mismo commit (scripts/rehearse-release.mjs): no hay copia que pueda
-#      divergir;
-#   2. `npm ci` y Playwright, como release.yml;
-#   3. `npm publish --dry-run --tag <dist-tag derivado>`, que dispara
-#      `prepublishOnly` (verify completo) en ubuntu con el Node del release.
+#  1. Los pasos de `release.yml` anteriores a publicar (`npm-minimo`, `reltag`, `guard`,
+#     `readme` y `disttag`), leídos de él: no hay copia que se quede atrás. Los ejecuta
+#     `scripts/rehearse-release.mjs`.
+#  2. `npm publish --dry-run`, que pasa el `verify` completo con el Node de la publicación.
 #
-# Lo que NO ensaya, por construcción: el intercambio OIDC, la provenance y los
-# pasos posteriores al publish (registro y Release). Esos los cubren los tests
-# unitarios y, de verdad, RC4.
-#
-# Sin `id-token`, sin secretos y con `contents: read`: no puede publicar ni
-# crear tags en el repo (el tag que simula el ensayo vive en un clon temporal).
+# No ensaya la autenticación con npm, la provenance ni lo que viene después de publicar. No
+# puede publicar ni crear tags: no tiene token OIDC ni secretos, y solo lee el repo.
 
 on:
   workflow_dispatch:
@@ -41,22 +31,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          # Como release.yml: los tags hacen falta para que `reltag` y el guard
-          # vean si `v<versión>` ya existe.
+          # Con los tags, para ver si el de esta versión ya existe.
           fetch-depth: 0
           fetch-tags: true
 
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
-          # El mismo Node que release.yml (lo comprueba
-          # src/_audit/ci-workflows.test.ts): ensayar con otro no probaría nada.
+          # El de `release.yml`: con otro, el ensayo no probaría nada.
           node-version: "24.24.0"
           cache: npm
 
       - name: Instalar dependencias
-        # Antes del ensayo (al revés que release.yml) porque el ensayo lee
-        # release.yml con el parser `yaml` de las devDependencies.
+        # Antes del ensayo, que lee `release.yml` con el paquete `yaml`.
         run: npm ci
 
       - name: Ensayar los pasos de release.yml previos al publish

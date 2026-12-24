@@ -1,0 +1,1254 @@
+// dist/components/Accordion/Accordion.d.ts
+import { type HTMLAttributes, type Ref } from "react";
+type SingleProps<T extends string = string> = {
+type?: "single" | undefined;
+value?: T | null | undefined;
+defaultValue?: NoInfer<T> | null | undefined;
+onValueChange?: ((value: T | null) => void) | undefined;
+collapsible?: boolean | undefined;
+};
+type MultipleProps<T extends string = string> = {
+type: "multiple";
+value?: T[] | undefined;
+defaultValue?: NoInfer<T>[] | undefined;
+onValueChange?: ((value: T[]) => void) | undefined;
+collapsible?: never;
+};
+type BaseProps = Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange"> & {
+headingLevel?: 1 | 2 | 3 | 4 | 5 | 6 | null | undefined;
+ref?: Ref<HTMLDivElement> | undefined;
+};
+export type AccordionProps<T extends string = string> = (SingleProps<T> | MultipleProps<T>) & BaseProps;
+export declare function Accordion<T extends string = string, TMultiple extends string = T>(props: (SingleProps<T> | MultipleProps<TMultiple>) & BaseProps): import("react").JSX.Element;
+export {};
+
+// dist/components/Accordion/AccordionContent.d.ts
+import { type HTMLAttributes, type Ref } from "react";
+export interface AccordionContentProps extends Omit<HTMLAttributes<HTMLDivElement>, "id" | "aria-labelledby"> {
+keepMounted?: boolean | undefined;
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export declare function AccordionContent({…}: AccordionContentProps): import("react").JSX.Element | null;
+
+// dist/components/Accordion/AccordionItem.d.ts
+import { type HTMLAttributes, type Ref } from "react";
+export interface AccordionItemProps extends HTMLAttributes<HTMLDivElement> {
+value: string;
+disabled?: boolean | undefined;
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export declare function AccordionItem({…}: AccordionItemProps): import("react").JSX.Element;
+
+// dist/components/Accordion/AccordionTrigger.d.ts
+import { type ButtonHTMLAttributes, type ReactNode, type Ref } from "react";
+export interface AccordionTriggerProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "id" | "type" | "aria-expanded" | "aria-controls"> {
+children: ReactNode;
+icon?: ReactNode | false | undefined;
+ref?: Ref<HTMLButtonElement> | undefined;
+}
+export declare function AccordionTrigger({…}: AccordionTriggerProps): import("react").JSX.Element;
+
+// dist/components/Accordion/index.d.ts
+export { Accordion } from "./Accordion.js";
+export type { AccordionProps } from "./Accordion.js";
+export { AccordionItem } from "./AccordionItem.js";
+export type { AccordionItemProps } from "./AccordionItem.js";
+export { AccordionTrigger } from "./AccordionTrigger.js";
+export type { AccordionTriggerProps } from "./AccordionTrigger.js";
+export { AccordionContent } from "./AccordionContent.js";
+export type { AccordionContentProps } from "./AccordionContent.js";
+
+// dist/components/Alert/Alert.d.ts
+import type { HTMLAttributes, ReactNode, Ref } from "react";
+export type AlertVariant = "neutral" | "brand" | "secondary" | "success" | "warning" | "danger" | "info";
+export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
+variant?: AlertVariant | undefined;
+icon?: ReactNode | undefined;
+title?: ReactNode | undefined;
+dismissible?: boolean | undefined;
+closeLabel?: string | undefined;
+open?: boolean | undefined;
+defaultOpen?: boolean | undefined;
+onOpenChange?: ((open: boolean) => void) | undefined;
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export declare function Alert({…}: AlertProps): import("react").JSX.Element | null;
+
+// dist/components/Alert/index.d.ts
+export { Alert } from "./Alert.js";
+export type { AlertProps, AlertVariant } from "./Alert.js";
+
+// dist/components/AlertDialog/AlertDialogContent.d.ts
+import { type DialogContentProps } from "../Dialog/index.js";
+export type AlertDialogContentProps = DialogContentProps;
+export declare function AlertDialogContent({…}: AlertDialogContentProps): import("react").JSX.Element;
+
+// dist/components/AlertDialog/index.d.ts
+export { Dialog as AlertDialog } from "../Dialog/index.js";
+export type { DialogProps as AlertDialogProps } from "../Dialog/index.js";
+export { AlertDialogContent } from "./AlertDialogContent.js";
+export type { AlertDialogContentProps } from "./AlertDialogContent.js";
+export { DialogTrigger as AlertDialogTrigger } from "../Dialog/index.js";
+export type { DialogTriggerProps as AlertDialogTriggerProps } from "../Dialog/index.js";
+export { DialogHeader as AlertDialogHeader } from "../Dialog/index.js";
+export type { DialogHeaderProps as AlertDialogHeaderProps } from "../Dialog/index.js";
+export { DialogBody as AlertDialogBody } from "../Dialog/index.js";
+export type { DialogBodyProps as AlertDialogBodyProps } from "../Dialog/index.js";
+export { DialogFooter as AlertDialogFooter } from "../Dialog/index.js";
+export type { DialogFooterProps as AlertDialogFooterProps } from "../Dialog/index.js";
+export { DialogClose as AlertDialogClose } from "../Dialog/index.js";
+export type { DialogCloseProps as AlertDialogCloseProps } from "../Dialog/index.js";
+
+// dist/components/Avatar/Avatar.d.ts
+import type { HTMLAttributes, Ref } from "react";
+export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
+export type AvatarShape = "circle" | "square";
+export type AvatarStatus = "online" | "offline" | "busy" | "away";
+interface AvatarBase extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+size?: AvatarSize | undefined;
+shape?: AvatarShape | undefined;
+status?: AvatarStatus | undefined;
+statusLabel?: string | undefined;
+loading?: "lazy" | "eager" | undefined;
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export type AvatarProps = AvatarBase & ({
+src: string;
+alt: string;
+initials?: string | undefined;
+} | {
+src?: null | undefined;
+alt?: string | undefined;
+initials: string;
+});
+export declare function Avatar({…}: AvatarProps): import("react").JSX.Element;
+export {};
+
+// dist/components/Avatar/AvatarGroup.d.ts
+import type { HTMLAttributes, Ref } from "react";
+export interface AvatarGroupProps extends HTMLAttributes<HTMLDivElement> {
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export declare function AvatarGroup({…}: AvatarGroupProps): import("react").JSX.Element;
+
+// dist/components/Avatar/index.d.ts
+export { Avatar } from "./Avatar.js";
+export type { AvatarProps, AvatarShape, AvatarSize, AvatarStatus } from "./Avatar.js";
+export { AvatarGroup } from "./AvatarGroup.js";
+export type { AvatarGroupProps } from "./AvatarGroup.js";
+
+// dist/components/Badge/Badge.d.ts
+import type { HTMLAttributes, Ref } from "react";
+export type BadgeVariant = "neutral" | "brand" | "secondary" | "success" | "warning" | "danger" | "info";
+export type BadgeAppearance = "solid" | "outline";
+export type BadgeSize = "sm" | "md" | "lg";
+export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
+variant?: BadgeVariant | undefined;
+appearance?: BadgeAppearance | undefined;
+size?: BadgeSize | undefined;
+pill?: boolean | undefined;
+dot?: boolean | undefined;
+ref?: Ref<HTMLSpanElement> | undefined;
+}
+export declare function Badge({…}: BadgeProps): import("react").JSX.Element;
+
+// dist/components/Badge/index.d.ts
+export { Badge } from "./Badge.js";
+export type { BadgeAppearance, BadgeProps, BadgeSize, BadgeVariant } from "./Badge.js";
+
+// dist/components/Breadcrumb/Breadcrumb.d.ts
+import type { HTMLAttributes, ReactNode, Ref } from "react";
+export interface BreadcrumbProps extends HTMLAttributes<HTMLElement> {
+separator?: ReactNode | undefined;
+ref?: Ref<HTMLElement> | undefined;
+}
+export declare function Breadcrumb({…}: BreadcrumbProps): import("react").JSX.Element;
+
+// dist/components/Breadcrumb/BreadcrumbItem.d.ts
+import type { AnchorHTMLAttributes, HTMLAttributes, Ref } from "react";
+interface CommonProps {
+active?: boolean | undefined;
+}
+type AsAnchor = CommonProps & AnchorHTMLAttributes<HTMLAnchorElement> & {
+href: string;
+asChild?: false | undefined;
+ref?: Ref<HTMLAnchorElement> | undefined;
+};
+type AsSpan = CommonProps & HTMLAttributes<HTMLSpanElement> & {
+href?: undefined;
+asChild?: boolean | undefined;
+ref?: Ref<HTMLSpanElement> | undefined;
+};
+export type BreadcrumbItemProps = AsAnchor | AsSpan;
+export declare function BreadcrumbItem({…}: BreadcrumbItemProps): import("react").JSX.Element;
+export {};
+
+// dist/components/Breadcrumb/index.d.ts
+export { Breadcrumb } from "./Breadcrumb.js";
+export type { BreadcrumbProps } from "./Breadcrumb.js";
+export { BreadcrumbItem } from "./BreadcrumbItem.js";
+export type { BreadcrumbItemProps } from "./BreadcrumbItem.js";
+
+// dist/components/Button/Button.d.ts
+import * as React from "react";
+import type { ButtonHTMLAttributes, Ref } from "react";
+export type ButtonVariant = "neutral" | "brand" | "secondary" | "success" | "warning" | "danger" | "info";
+export type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl";
+export type ButtonAppearance = "solid" | "outline" | "ghost" | "link";
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+asChild?: boolean | undefined;
+variant?: ButtonVariant | undefined;
+appearance?: ButtonAppearance | undefined;
+size?: ButtonSize | undefined;
+loading?: boolean | undefined;
+block?: boolean | undefined;
+type?: ButtonHTMLAttributes<HTMLButtonElement>["type"];
+ref?: Ref<HTMLButtonElement> | undefined;
+}
+export declare function Button({…}: ButtonProps): React.JSX.Element;
+
+// dist/components/Button/IconButton.d.ts
+import type { ReactNode, Ref } from "react";
+import { type ButtonProps } from "./Button.js";
+export interface IconButtonProps extends Omit<ButtonProps, "block" | "aria-label"> {
+"aria-label": string;
+children: ReactNode;
+ref?: Ref<HTMLButtonElement> | undefined;
+}
+export declare function IconButton({…}: IconButtonProps): import("react").JSX.Element;
+
+// dist/components/Button/index.d.ts
+export { Button } from "./Button.js";
+export type { ButtonProps, ButtonVariant, ButtonSize, ButtonAppearance, } from "./Button.js";
+export { IconButton } from "./IconButton.js";
+export type { IconButtonProps } from "./IconButton.js";
+
+// dist/components/Card/Card.d.ts
+import type { HTMLAttributes, Ref } from "react";
+export type CardVariant = "neutral" | "brand" | "secondary" | "success" | "warning" | "danger" | "info";
+export type CardAppearance = "outline" | "soft";
+export interface CardProps extends HTMLAttributes<HTMLDivElement> {
+asChild?: boolean | undefined;
+variant?: CardVariant | undefined;
+appearance?: CardAppearance | undefined;
+elevated?: boolean | undefined;
+glass?: boolean | undefined;
+interactive?: boolean | undefined;
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export declare function Card({…}: CardProps): import("react").JSX.Element;
+
+// dist/components/Card/CardBody.d.ts
+import type { HTMLAttributes, Ref } from "react";
+export interface CardBodyProps extends HTMLAttributes<HTMLDivElement> {
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export declare function CardBody({…}: CardBodyProps): import("react").JSX.Element;
+
+// dist/components/Card/CardDivider.d.ts
+import type { HTMLAttributes, Ref } from "react";
+export interface CardDividerProps extends HTMLAttributes<HTMLHRElement> {
+ref?: Ref<HTMLHRElement> | undefined;
+}
+export declare function CardDivider({…}: CardDividerProps): import("react").JSX.Element;
+
+// dist/components/Card/CardFooter.d.ts
+import type { HTMLAttributes, Ref } from "react";
+export interface CardFooterProps extends HTMLAttributes<HTMLDivElement> {
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export declare function CardFooter({…}: CardFooterProps): import("react").JSX.Element;
+
+// dist/components/Card/CardHeader.d.ts
+import type { HTMLAttributes, Ref } from "react";
+export interface CardHeaderProps extends HTMLAttributes<HTMLDivElement> {
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export declare function CardHeader({…}: CardHeaderProps): import("react").JSX.Element;
+
+// dist/components/Card/CardImage.d.ts
+import type { ImgHTMLAttributes, Ref } from "react";
+export interface CardImageProps extends ImgHTMLAttributes<HTMLImageElement> {
+alt: string;
+ref?: Ref<HTMLImageElement> | undefined;
+}
+export declare function CardImage({…}: CardImageProps): import("react").JSX.Element;
+
+// dist/components/Card/index.d.ts
+export { Card } from "./Card.js";
+export type { CardAppearance, CardProps, CardVariant } from "./Card.js";
+export { CardHeader } from "./CardHeader.js";
+export type { CardHeaderProps } from "./CardHeader.js";
+export { CardBody } from "./CardBody.js";
+export type { CardBodyProps } from "./CardBody.js";
+export { CardFooter } from "./CardFooter.js";
+export type { CardFooterProps } from "./CardFooter.js";
+export { CardImage } from "./CardImage.js";
+export type { CardImageProps } from "./CardImage.js";
+export { CardDivider } from "./CardDivider.js";
+export type { CardDividerProps } from "./CardDivider.js";
+
+// dist/components/Checkbox/Checkbox.d.ts
+import type { InputHTMLAttributes, ReactNode, Ref } from "react";
+export type CheckboxVariant = "brand" | "secondary" | "success" | "warning" | "danger" | "info";
+export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "size"> {
+variant?: CheckboxVariant | undefined;
+children?: ReactNode | undefined;
+indeterminate?: boolean | undefined;
+ref?: Ref<HTMLInputElement> | undefined;
+}
+export declare function Checkbox({…}: CheckboxProps): import("react").JSX.Element;
+
+// dist/components/Checkbox/index.d.ts
+export { Checkbox } from "./Checkbox.js";
+export type { CheckboxProps, CheckboxVariant } from "./Checkbox.js";
+
+// dist/components/Chip/Chip.d.ts
+import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode, Ref } from "react";
+export type ChipVariant = "neutral" | "brand" | "secondary" | "success" | "warning" | "danger" | "info";
+export type ChipSize = "sm" | "md" | "lg";
+interface ChipBase {
+variant?: ChipVariant | undefined;
+size?: ChipSize | undefined;
+onRemove?: (() => void) | undefined;
+removeLabel?: string | undefined;
+children?: ReactNode | undefined;
+}
+export type ChipProps = (ChipBase & {
+selectable: true;
+selected?: boolean | undefined;
+onSelectedChange?: ((selected: boolean) => void) | undefined;
+ref?: Ref<HTMLButtonElement> | undefined;
+} & Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof ChipBase | "type" | "aria-pressed" | "onChange">) | (ChipBase & {
+selectable?: false | undefined;
+disabled?: undefined;
+selected?: undefined;
+onSelectedChange?: undefined;
+ref?: Ref<HTMLSpanElement> | undefined;
+} & Omit<HTMLAttributes<HTMLSpanElement>, keyof ChipBase>);
+export declare function Chip(props: ChipProps): import("react").JSX.Element;
+export {};
+
+// dist/components/Chip/index.d.ts
+export { Chip } from "./Chip.js";
+export type { ChipProps, ChipVariant, ChipSize } from "./Chip.js";
+
+// dist/components/Dialog/Dialog.d.ts
+import { type ReactNode } from "react";
+export interface DialogProps {
+open?: boolean | undefined;
+defaultOpen?: boolean | undefined;
+onOpenChange?: ((open: boolean) => void) | undefined;
+children: ReactNode;
+}
+export declare function Dialog({…}: DialogProps): import("react").JSX.Element;
+
+// dist/components/Dialog/DialogBody.d.ts
+import { type HTMLAttributes, type Ref } from "react";
+export interface DialogBodyProps extends HTMLAttributes<HTMLDivElement> {
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export declare function DialogBody({…}: DialogBodyProps): import("react").JSX.Element;
+
+// dist/components/Dialog/DialogClose.d.ts
+import type { ButtonHTMLAttributes, Ref } from "react";
+export interface DialogCloseProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+ref?: Ref<HTMLButtonElement> | undefined;
+asChild?: boolean | undefined;
+}
+export declare function DialogClose({…}: DialogCloseProps): import("react").JSX.Element;
+
+// dist/components/Dialog/DialogContent.d.ts
+import { type DialogHTMLAttributes, type Ref, type RefObject } from "react";
+export type DialogContentSize = "sm" | "md" | "lg" | "xl" | "full";
+export type DialogContentBackdrop = "default" | "blur" | "dark" | "light" | "none";
+export interface DialogContentProps extends Omit<DialogHTMLAttributes<HTMLDialogElement>, "open" | "id"> {
+size?: DialogContentSize | undefined;
+backdrop?: DialogContentBackdrop | undefined;
+closeOnBackdrop?: boolean | undefined;
+closeOnEsc?: boolean | undefined;
+loading?: boolean | undefined;
+keepMounted?: boolean | undefined;
+initialFocus?: RefObject<HTMLElement | null> | undefined;
+ref?: Ref<HTMLDialogElement> | undefined;
+}
+export declare function DialogContent({…}: DialogContentProps): import("react").JSX.Element;
+
+// dist/components/Dialog/DialogFooter.d.ts
+import type { HTMLAttributes, Ref } from "react";
+export interface DialogFooterProps extends HTMLAttributes<HTMLDivElement> {
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export declare function DialogFooter({…}: DialogFooterProps): import("react").JSX.Element;
+
+// dist/components/Dialog/DialogHeader.d.ts
+import { type HTMLAttributes, type Ref } from "react";
+export interface DialogHeaderProps extends HTMLAttributes<HTMLDivElement> {
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export declare function DialogHeader({…}: DialogHeaderProps): import("react").JSX.Element;
+
+// dist/components/Dialog/DialogTrigger.d.ts
+import type { ButtonHTMLAttributes, Ref } from "react";
+export interface DialogTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+asChild?: boolean | undefined;
+ref?: Ref<HTMLButtonElement> | undefined;
+}
+export declare function DialogTrigger({…}: DialogTriggerProps): import("react").JSX.Element;
+
+// dist/components/Dialog/index.d.ts
+export { Dialog } from "./Dialog.js";
+export type { DialogProps } from "./Dialog.js";
+export { DialogContent } from "./DialogContent.js";
+export type { DialogContentProps, DialogContentSize, DialogContentBackdrop, } from "./DialogContent.js";
+export { DialogTrigger } from "./DialogTrigger.js";
+export type { DialogTriggerProps } from "./DialogTrigger.js";
+export { DialogHeader } from "./DialogHeader.js";
+export type { DialogHeaderProps } from "./DialogHeader.js";
+export { DialogBody } from "./DialogBody.js";
+export type { DialogBodyProps } from "./DialogBody.js";
+export { DialogFooter } from "./DialogFooter.js";
+export type { DialogFooterProps } from "./DialogFooter.js";
+export { DialogClose } from "./DialogClose.js";
+export type { DialogCloseProps } from "./DialogClose.js";
+
+// dist/components/Divider/Divider.d.ts
+import type { HTMLAttributes, ReactNode, Ref } from "react";
+export type DividerVariant = "neutral" | "brand" | "secondary" | "success" | "warning" | "danger" | "info";
+interface DividerBaseProps extends Omit<HTMLAttributes<HTMLElement>, "children"> {
+dashed?: boolean | undefined;
+variant?: DividerVariant | undefined;
+ref?: Ref<HTMLElement> | undefined;
+}
+export type DividerProps = DividerBaseProps & ({
+orientation?: "horizontal" | undefined;
+children?: ReactNode | undefined;
+} | {
+orientation: "vertical";
+children?: never;
+});
+export declare function Divider({…}: DividerProps): import("react").JSX.Element;
+export {};
+
+// dist/components/Divider/index.d.ts
+export { Divider } from "./Divider.js";
+export type { DividerProps, DividerVariant } from "./Divider.js";
+
+// dist/components/Input/ErrorText.d.ts
+import type { HTMLAttributes, Ref } from "react";
+export interface ErrorTextProps extends HTMLAttributes<HTMLParagraphElement> {
+ref?: Ref<HTMLParagraphElement> | undefined;
+}
+export declare function ErrorText({…}: ErrorTextProps): import("react").JSX.Element;
+
+// dist/components/Input/HelperText.d.ts
+import type { HTMLAttributes, Ref } from "react";
+export interface HelperTextProps extends HTMLAttributes<HTMLParagraphElement> {
+ref?: Ref<HTMLParagraphElement> | undefined;
+}
+export declare function HelperText({…}: HelperTextProps): import("react").JSX.Element;
+
+// dist/components/Input/Input.d.ts
+import { type InputHTMLAttributes, type Ref } from "react";
+export type InputSize = "sm" | "md" | "lg";
+export type InputState = "default" | "invalid" | "valid";
+export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "size"> {
+size?: InputSize | undefined;
+state?: InputState | undefined;
+ref?: Ref<HTMLInputElement> | undefined;
+}
+export declare function Input({…}: InputProps): import("react").JSX.Element;
+
+// dist/components/Input/InputAddon.d.ts
+import type { HTMLAttributes, Ref } from "react";
+export interface InputAddonProps extends HTMLAttributes<HTMLSpanElement> {
+ref?: Ref<HTMLSpanElement> | undefined;
+}
+export declare function InputAddon({…}: InputAddonProps): import("react").JSX.Element;
+
+// dist/components/Input/InputGroup.d.ts
+import type { HTMLAttributes, Ref } from "react";
+export interface InputGroupProps extends HTMLAttributes<HTMLDivElement> {
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export declare function InputGroup({…}: InputGroupProps): import("react").JSX.Element;
+
+// dist/components/Input/Label.d.ts
+import type { LabelHTMLAttributes, Ref } from "react";
+export interface LabelProps extends LabelHTMLAttributes<HTMLLabelElement> {
+required?: boolean | undefined;
+ref?: Ref<HTMLLabelElement> | undefined;
+}
+export declare function Label({…}: LabelProps): import("react").JSX.Element;
+
+// dist/components/Input/index.d.ts
+export { Input } from "./Input.js";
+export type { InputProps, InputSize, InputState } from "./Input.js";
+export { Label } from "./Label.js";
+export type { LabelProps } from "./Label.js";
+export { HelperText } from "./HelperText.js";
+export type { HelperTextProps } from "./HelperText.js";
+export { ErrorText } from "./ErrorText.js";
+export type { ErrorTextProps } from "./ErrorText.js";
+export { InputGroup } from "./InputGroup.js";
+export type { InputGroupProps } from "./InputGroup.js";
+export { InputAddon } from "./InputAddon.js";
+export type { InputAddonProps } from "./InputAddon.js";
+
+// dist/components/NativeSelect/NativeSelect.d.ts
+import { type Ref, type SelectHTMLAttributes } from "react";
+export type NativeSelectSize = "sm" | "md" | "lg";
+export type NativeSelectState = "default" | "invalid" | "valid";
+export interface NativeSelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, "size"> {
+size?: NativeSelectSize | undefined;
+state?: NativeSelectState | undefined;
+ref?: Ref<HTMLSelectElement> | undefined;
+}
+export declare function NativeSelect({…}: NativeSelectProps): import("react").JSX.Element;
+
+// dist/components/NativeSelect/index.d.ts
+export { NativeSelect } from "./NativeSelect.js";
+export type { NativeSelectProps, NativeSelectSize, NativeSelectState } from "./NativeSelect.js";
+
+// dist/components/Navbar/Navbar.d.ts
+import type { HTMLAttributes, Ref } from "react";
+export type NavbarPosition = "sticky" | "fixed";
+export interface NavbarProps extends HTMLAttributes<HTMLElement> {
+position?: NavbarPosition | undefined;
+glass?: boolean | undefined;
+ref?: Ref<HTMLElement> | undefined;
+}
+export declare function Navbar({…}: NavbarProps): import("react").JSX.Element;
+
+// dist/components/Navbar/NavbarActions.d.ts
+import type { HTMLAttributes, Ref } from "react";
+export interface NavbarActionsProps extends HTMLAttributes<HTMLDivElement> {
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export declare function NavbarActions({…}: NavbarActionsProps): import("react").JSX.Element;
+
+// dist/components/Navbar/NavbarLink.d.ts
+import type { AnchorHTMLAttributes, Ref } from "react";
+export interface NavbarLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
+active?: boolean | undefined;
+asChild?: boolean | undefined;
+ref?: Ref<HTMLAnchorElement> | undefined;
+}
+export declare function NavbarLink({…}: NavbarLinkProps): import("react").JSX.Element;
+
+// dist/components/Navbar/NavbarLogo.d.ts
+import type { AnchorHTMLAttributes, HTMLAttributes, Ref } from "react";
+type AsAnchor = AnchorHTMLAttributes<HTMLAnchorElement> & {
+href: string;
+asChild?: false | undefined;
+ref?: Ref<HTMLAnchorElement> | undefined;
+};
+type AsDiv = HTMLAttributes<HTMLDivElement> & {
+href?: undefined;
+asChild?: boolean | undefined;
+ref?: Ref<HTMLDivElement> | undefined;
+};
+export type NavbarLogoProps = AsAnchor | AsDiv;
+export declare function NavbarLogo({…}: NavbarLogoProps): import("react").JSX.Element;
+export {};
+
+// dist/components/Navbar/NavbarMenuButton.d.ts
+import type { ButtonHTMLAttributes, Ref } from "react";
+export interface NavbarMenuButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+ref?: Ref<HTMLButtonElement> | undefined;
+}
+export declare function NavbarMenuButton({…}: NavbarMenuButtonProps): import("react").JSX.Element;
+
+// dist/components/Navbar/NavbarNav.d.ts
+import type { HTMLAttributes, Ref } from "react";
+export interface NavbarNavProps extends HTMLAttributes<HTMLElement> {
+ref?: Ref<HTMLElement> | undefined;
+}
+export declare function NavbarNav({…}: NavbarNavProps): import("react").JSX.Element;
+
+// dist/components/Navbar/index.d.ts
+export { Navbar } from "./Navbar.js";
+export type { NavbarPosition, NavbarProps } from "./Navbar.js";
+export { NavbarLogo } from "./NavbarLogo.js";
+export type { NavbarLogoProps } from "./NavbarLogo.js";
+export { NavbarNav } from "./NavbarNav.js";
+export type { NavbarNavProps } from "./NavbarNav.js";
+export { NavbarLink } from "./NavbarLink.js";
+export type { NavbarLinkProps } from "./NavbarLink.js";
+export { NavbarActions } from "./NavbarActions.js";
+export type { NavbarActionsProps } from "./NavbarActions.js";
+export { NavbarMenuButton } from "./NavbarMenuButton.js";
+export type { NavbarMenuButtonProps } from "./NavbarMenuButton.js";
+
+// dist/components/Pagination/Pagination.d.ts
+import { type HTMLAttributes, type ReactNode, type Ref } from "react";
+export type PaginationVariant = "brand" | "secondary" | "success" | "warning" | "danger" | "info";
+export interface PaginationProps extends Omit<HTMLAttributes<HTMLElement>, "children" | "onChange"> {
+page?: number | undefined;
+defaultPage?: number | undefined;
+totalPages: number;
+siblingCount?: number | undefined;
+onPageChange?: ((page: number) => void) | undefined;
+getPageHref?: ((page: number) => string) | undefined;
+variant?: PaginationVariant | undefined;
+prevLabel?: string | undefined;
+nextLabel?: string | undefined;
+prevIcon?: ReactNode | undefined;
+nextIcon?: ReactNode | undefined;
+getPageLabel?: ((page: number) => string) | undefined;
+ref?: Ref<HTMLElement> | undefined;
+}
+export declare function Pagination({…}: PaginationProps): import("react").JSX.Element;
+
+// dist/components/Pagination/index.d.ts
+export { Pagination } from "./Pagination.js";
+export type { PaginationProps, PaginationVariant } from "./Pagination.js";
+
+// dist/components/Progress/Progress.d.ts
+import type { HTMLAttributes, Ref } from "react";
+export type ProgressVariant = "brand" | "secondary" | "success" | "warning" | "danger" | "info";
+export type ProgressSize = "sm" | "md" | "lg";
+export interface ProgressProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "role" | "aria-valuenow" | "aria-valuemin" | "aria-valuemax"> {
+value?: number | undefined;
+max?: number | undefined;
+variant?: ProgressVariant | undefined;
+size?: ProgressSize | undefined;
+indeterminate?: boolean | undefined;
+formatValue?: ((value: number, max: number) => string) | undefined;
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export declare function Progress({…}: ProgressProps): import("react").JSX.Element;
+
+// dist/components/Progress/index.d.ts
+export { Progress } from "./Progress.js";
+export type { ProgressProps, ProgressVariant, ProgressSize } from "./Progress.js";
+
+// dist/components/Radio/Radio.d.ts
+import type { InputHTMLAttributes, ReactNode, Ref } from "react";
+export type RadioVariant = "brand" | "secondary" | "success" | "warning" | "danger" | "info";
+export interface RadioProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "size"> {
+variant?: RadioVariant | undefined;
+children?: ReactNode | undefined;
+ref?: Ref<HTMLInputElement> | undefined;
+}
+export declare function Radio({…}: RadioProps): import("react").JSX.Element;
+
+// dist/components/Radio/index.d.ts
+export { Radio } from "./Radio.js";
+export type { RadioProps, RadioVariant } from "./Radio.js";
+
+// dist/components/Rating/Rating.d.ts
+import type { HTMLAttributes, Ref } from "react";
+export type RatingSize = "sm" | "md" | "lg" | "xl";
+export interface RatingProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "role"> {
+value?: number | undefined;
+defaultValue?: number | undefined;
+max?: number | undefined;
+readOnly?: boolean | undefined;
+disabled?: boolean | undefined;
+name?: string | undefined;
+form?: string | undefined;
+size?: RatingSize | undefined;
+onValueChange?: ((value: number) => void) | undefined;
+onChange?: never;
+getStarLabel?: ((value: number) => string) | undefined;
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export declare function Rating({…}: RatingProps): import("react").JSX.Element;
+
+// dist/components/Rating/index.d.ts
+export { Rating } from "./Rating.js";
+export type { RatingProps, RatingSize } from "./Rating.js";
+
+// dist/components/Sidebar/Sidebar.d.ts
+import { type HTMLAttributes, type Ref } from "react";
+export interface SidebarProps extends HTMLAttributes<HTMLElement> {
+collapsed?: boolean | undefined;
+defaultCollapsed?: boolean | undefined;
+onCollapsedChange?: ((collapsed: boolean) => void) | undefined;
+ref?: Ref<HTMLElement> | undefined;
+}
+export declare function Sidebar({…}: SidebarProps): import("react").JSX.Element;
+
+// dist/components/Sidebar/SidebarDivider.d.ts
+import type { HTMLAttributes, Ref } from "react";
+export interface SidebarDividerProps extends HTMLAttributes<HTMLDivElement> {
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export declare function SidebarDivider({…}: SidebarDividerProps): import("react").JSX.Element;
+
+// dist/components/Sidebar/SidebarFooter.d.ts
+import type { HTMLAttributes, Ref } from "react";
+export interface SidebarFooterProps extends HTMLAttributes<HTMLDivElement> {
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export declare function SidebarFooter({…}: SidebarFooterProps): import("react").JSX.Element;
+
+// dist/components/Sidebar/SidebarHeader.d.ts
+import type { HTMLAttributes, ReactNode, Ref } from "react";
+export interface SidebarHeaderProps extends HTMLAttributes<HTMLDivElement> {
+icon?: ReactNode | undefined;
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export declare function SidebarHeader({…}: SidebarHeaderProps): import("react").JSX.Element;
+
+// dist/components/Sidebar/SidebarItem.d.ts
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode, Ref } from "react";
+interface CommonProps {
+icon?: ReactNode | undefined;
+active?: boolean | undefined;
+}
+type AsAnchor = CommonProps & AnchorHTMLAttributes<HTMLAnchorElement> & {
+href: string;
+asChild?: false | undefined;
+ref?: Ref<HTMLAnchorElement> | undefined;
+};
+type AsButton = CommonProps & ButtonHTMLAttributes<HTMLButtonElement> & {
+href?: undefined;
+asChild?: boolean | undefined;
+ref?: Ref<HTMLButtonElement> | undefined;
+};
+export type SidebarItemProps = AsAnchor | AsButton;
+export declare function SidebarItem({…}: SidebarItemProps): import("react").JSX.Element;
+export {};
+
+// dist/components/Sidebar/SidebarLabel.d.ts
+import type { HTMLAttributes, Ref } from "react";
+export interface SidebarLabelProps extends HTMLAttributes<HTMLDivElement> {
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export declare function SidebarLabel({…}: SidebarLabelProps): import("react").JSX.Element;
+
+// dist/components/Sidebar/SidebarNav.d.ts
+import type { HTMLAttributes, Ref } from "react";
+export interface SidebarNavProps extends HTMLAttributes<HTMLElement> {
+ref?: Ref<HTMLElement> | undefined;
+}
+export declare function SidebarNav({…}: SidebarNavProps): import("react").JSX.Element;
+
+// dist/components/Sidebar/SidebarToggle.d.ts
+import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
+export interface SidebarToggleProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "aria-expanded" | "aria-controls"> {
+children?: ReactNode | undefined;
+ref?: Ref<HTMLButtonElement> | undefined;
+}
+export declare function SidebarToggle({…}: SidebarToggleProps): import("react").JSX.Element;
+
+// dist/components/Sidebar/index.d.ts
+export { Sidebar } from "./Sidebar.js";
+export type { SidebarProps } from "./Sidebar.js";
+export { SidebarHeader } from "./SidebarHeader.js";
+export type { SidebarHeaderProps } from "./SidebarHeader.js";
+export { SidebarNav } from "./SidebarNav.js";
+export type { SidebarNavProps } from "./SidebarNav.js";
+export { SidebarItem } from "./SidebarItem.js";
+export type { SidebarItemProps } from "./SidebarItem.js";
+export { SidebarFooter } from "./SidebarFooter.js";
+export type { SidebarFooterProps } from "./SidebarFooter.js";
+export { SidebarToggle } from "./SidebarToggle.js";
+export type { SidebarToggleProps } from "./SidebarToggle.js";
+export { SidebarDivider } from "./SidebarDivider.js";
+export type { SidebarDividerProps } from "./SidebarDivider.js";
+export { SidebarLabel } from "./SidebarLabel.js";
+export type { SidebarLabelProps } from "./SidebarLabel.js";
+
+// dist/components/Skeleton/Skeleton.d.ts
+import type { HTMLAttributes, ReactNode, Ref } from "react";
+import type { AvatarSize } from "../Avatar/index.js";
+export type SkeletonShape = "text" | "title" | "avatar" | "card" | "image" | "button";
+interface SkeletonBase extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "role"> {
+ref?: Ref<HTMLDivElement> | undefined;
+}
+interface SkeletonAvatar extends SkeletonBase {
+shape: "avatar";
+size?: AvatarSize | undefined;
+}
+interface SkeletonBlock extends SkeletonBase {
+shape?: Exclude<SkeletonShape, "avatar"> | undefined;
+size?: undefined;
+}
+export type SkeletonProps = SkeletonAvatar | SkeletonBlock;
+export declare function Skeleton({…}: SkeletonProps): import("react").JSX.Element;
+export interface SkeletonContainerProps extends Omit<HTMLAttributes<HTMLDivElement>, "role"> {
+children: ReactNode;
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export declare function SkeletonContainer({…}: SkeletonContainerProps): import("react").JSX.Element;
+export {};
+
+// dist/components/Skeleton/index.d.ts
+export { Skeleton, SkeletonContainer } from "./Skeleton.js";
+export type { SkeletonProps, SkeletonContainerProps, SkeletonShape, } from "./Skeleton.js";
+
+// dist/components/Slider/Slider.d.ts
+import type { HTMLAttributes, InputHTMLAttributes, Ref } from "react";
+export interface SliderProps extends Omit<HTMLAttributes<HTMLInputElement>, "defaultChecked">, Pick<InputHTMLAttributes<HTMLInputElement>, "autoComplete" | "disabled" | "form" | "list" | "name"> {
+value?: number | undefined;
+defaultValue?: number | undefined;
+min?: number | undefined;
+max?: number | undefined;
+step?: number | "any" | undefined;
+showValue?: boolean | undefined;
+formatValue?: ((value: number) => string) | undefined;
+onValueChange?: ((value: number) => void) | undefined;
+onChange?: never;
+ref?: Ref<HTMLInputElement> | undefined;
+}
+export declare function Slider({…}: SliderProps): import("react").JSX.Element;
+
+// dist/components/Slider/index.d.ts
+export { Slider } from "./Slider.js";
+export type { SliderProps } from "./Slider.js";
+
+// dist/components/Spinner/Spinner.d.ts
+import type { HTMLAttributes, Ref } from "react";
+export type SpinnerVariant = "brand" | "secondary" | "success" | "warning" | "danger" | "info";
+export type SpinnerSize = "xs" | "sm" | "md" | "lg" | "xl";
+export interface SpinnerProps extends Omit<HTMLAttributes<HTMLSpanElement>, "children" | "role"> {
+variant?: SpinnerVariant | undefined;
+size?: SpinnerSize | undefined;
+ref?: Ref<HTMLSpanElement> | undefined;
+}
+export declare function Spinner({…}: SpinnerProps): import("react").JSX.Element;
+
+// dist/components/Spinner/index.d.ts
+export { Spinner } from "./Spinner.js";
+export type { SpinnerProps, SpinnerVariant, SpinnerSize } from "./Spinner.js";
+
+// dist/components/Stepper/Step.d.ts
+import type { HTMLAttributes, ReactNode, Ref } from "react";
+export interface StepProps extends HTMLAttributes<HTMLLIElement> {
+children?: ReactNode | undefined;
+ref?: Ref<HTMLLIElement> | undefined;
+}
+export declare function Step({…}: StepProps): import("react").JSX.Element;
+
+// dist/components/Stepper/Stepper.d.ts
+import { type HTMLAttributes, type ReactNode, type Ref } from "react";
+export interface StepperProps extends Omit<HTMLAttributes<HTMLOListElement>, "onChange"> {
+active?: number | undefined;
+defaultActive?: number | undefined;
+onActiveChange?: ((active: number) => void) | undefined;
+getStepLabel?: ((step: number, info: {
+completed: boolean;
+current: boolean;
+}) => string) | undefined;
+children: ReactNode;
+ref?: Ref<HTMLOListElement> | undefined;
+}
+export declare function Stepper({…}: StepperProps): import("react").JSX.Element;
+
+// dist/components/Stepper/index.d.ts
+export { Stepper } from "./Stepper.js";
+export type { StepperProps } from "./Stepper.js";
+export { Step } from "./Step.js";
+export type { StepProps } from "./Step.js";
+
+// dist/components/Switch/Switch.d.ts
+import type { InputHTMLAttributes, ReactNode, Ref } from "react";
+export type SwitchVariant = "brand" | "secondary" | "success" | "warning" | "danger" | "info";
+export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "size"> {
+variant?: SwitchVariant | undefined;
+children?: ReactNode | undefined;
+ref?: Ref<HTMLInputElement> | undefined;
+}
+export declare function Switch({…}: SwitchProps): import("react").JSX.Element;
+
+// dist/components/Switch/index.d.ts
+export { Switch } from "./Switch.js";
+export type { SwitchProps, SwitchVariant } from "./Switch.js";
+
+// dist/components/Table/Table.d.ts
+import { type HTMLAttributes, type Ref, type TableHTMLAttributes, type TdHTMLAttributes, type ThHTMLAttributes } from "react";
+export type TableSize = "sm" | "md";
+export type TableLayout = "auto" | "fixed";
+export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
+striped?: boolean | undefined;
+hover?: boolean | undefined;
+bordered?: boolean | undefined;
+size?: TableSize | undefined;
+layout?: TableLayout | undefined;
+scrollable?: boolean | undefined;
+scrollAreaLabel?: string | undefined;
+ref?: Ref<HTMLTableElement> | undefined;
+}
+export declare function Table({…}: TableProps): import("react").JSX.Element;
+export interface TableHeadProps extends HTMLAttributes<HTMLTableSectionElement> {
+ref?: Ref<HTMLTableSectionElement> | undefined;
+}
+export declare function TableHead({…}: TableHeadProps): import("react").JSX.Element;
+export interface TableBodyProps extends HTMLAttributes<HTMLTableSectionElement> {
+ref?: Ref<HTMLTableSectionElement> | undefined;
+}
+export declare function TableBody({…}: TableBodyProps): import("react").JSX.Element;
+export interface TableFootProps extends HTMLAttributes<HTMLTableSectionElement> {
+ref?: Ref<HTMLTableSectionElement> | undefined;
+}
+export declare function TableFoot({…}: TableFootProps): import("react").JSX.Element;
+export interface TableRowProps extends HTMLAttributes<HTMLTableRowElement> {
+ref?: Ref<HTMLTableRowElement> | undefined;
+}
+export declare function TableRow({…}: TableRowProps): import("react").JSX.Element;
+export type TableCellAlign = "start" | "center" | "end";
+export interface TableHeaderCellProps extends Omit<ThHTMLAttributes<HTMLTableCellElement>, "align"> {
+align?: TableCellAlign | undefined;
+ref?: Ref<HTMLTableCellElement> | undefined;
+}
+export declare function TableHeaderCell({…}: TableHeaderCellProps): import("react").JSX.Element;
+export interface TableCellProps extends Omit<TdHTMLAttributes<HTMLTableCellElement>, "align"> {
+align?: TableCellAlign | undefined;
+ref?: Ref<HTMLTableCellElement> | undefined;
+}
+export declare function TableCell({…}: TableCellProps): import("react").JSX.Element;
+export type TableCaptionSide = "top" | "bottom";
+export interface TableCaptionProps extends HTMLAttributes<HTMLTableCaptionElement> {
+side?: TableCaptionSide | undefined;
+ref?: Ref<HTMLTableCaptionElement> | undefined;
+}
+export declare function TableCaption({…}: TableCaptionProps): import("react").JSX.Element;
+
+// dist/components/Table/index.d.ts
+export { Table, TableHead, TableBody, TableFoot, TableRow, TableHeaderCell, TableCell, TableCaption, } from "./Table.js";
+export type { TableProps, TableHeadProps, TableBodyProps, TableFootProps, TableRowProps, TableHeaderCellProps, TableCellProps, TableCaptionProps, TableCellAlign, TableLayout, TableSize, TableCaptionSide, } from "./Table.js";
+
+// dist/components/Tabs/Tabs.d.ts
+import { type HTMLAttributes, type Ref } from "react";
+export type TabsVariant = "brand" | "secondary" | "success" | "warning" | "danger" | "info";
+export type TabsAppearance = "underline" | "pills";
+export type TabsOrientation = "horizontal" | "vertical";
+export interface TabsProps<T extends string = string> extends Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange"> {
+value?: T | undefined;
+defaultValue?: NoInfer<T> | undefined;
+onValueChange?: ((value: T) => void) | undefined;
+variant?: TabsVariant | undefined;
+appearance?: TabsAppearance | undefined;
+orientation?: TabsOrientation | undefined;
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export declare function Tabs<T extends string = string>({…}: TabsProps<T>): import("react").JSX.Element;
+
+// dist/components/Tabs/TabsContent.d.ts
+import { type HTMLAttributes, type Ref } from "react";
+export interface TabsContentProps extends Omit<HTMLAttributes<HTMLDivElement>, "id" | "role" | "hidden" | "aria-labelledby"> {
+value: string;
+keepMounted?: boolean | undefined;
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export declare function TabsContent({…}: TabsContentProps): import("react").JSX.Element | null;
+
+// dist/components/Tabs/TabsList.d.ts
+import type { HTMLAttributes, Ref } from "react";
+export interface TabsListProps extends Omit<HTMLAttributes<HTMLDivElement>, "role" | "aria-orientation"> {
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export declare function TabsList({…}: TabsListProps): import("react").JSX.Element;
+
+// dist/components/Tabs/TabsTrigger.d.ts
+import { type ButtonHTMLAttributes, type Ref } from "react";
+export interface TabsTriggerProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "id" | "role" | "type" | "tabIndex" | "aria-selected" | "aria-controls"> {
+value: string;
+disabled?: boolean | undefined;
+ref?: Ref<HTMLButtonElement> | undefined;
+}
+export declare function TabsTrigger({…}: TabsTriggerProps): import("react").JSX.Element;
+
+// dist/components/Tabs/index.d.ts
+export { Tabs } from "./Tabs.js";
+export type { TabsAppearance, TabsOrientation, TabsProps, TabsVariant, } from "./Tabs.js";
+export { TabsList } from "./TabsList.js";
+export type { TabsListProps } from "./TabsList.js";
+export { TabsTrigger } from "./TabsTrigger.js";
+export type { TabsTriggerProps } from "./TabsTrigger.js";
+export { TabsContent } from "./TabsContent.js";
+export type { TabsContentProps } from "./TabsContent.js";
+
+// dist/components/Textarea/Textarea.d.ts
+import { type Ref, type TextareaHTMLAttributes } from "react";
+export type TextareaSize = "sm" | "md" | "lg";
+export type TextareaState = "default" | "invalid" | "valid";
+export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+size?: TextareaSize | undefined;
+autoSize?: boolean | undefined;
+state?: TextareaState | undefined;
+ref?: Ref<HTMLTextAreaElement> | undefined;
+}
+export declare function Textarea({…}: TextareaProps): import("react").JSX.Element;
+
+// dist/components/Textarea/index.d.ts
+export { Textarea } from "./Textarea.js";
+export type { TextareaProps, TextareaSize, TextareaState } from "./Textarea.js";
+
+// dist/components/ThemeToggle/ThemeToggle.d.ts
+import { type ReactNode } from "react";
+import { type SwitchProps } from "../Switch/index.js";
+import { type Theme } from "../../hooks/useTheme.js";
+export interface ThemeToggleProps extends Omit<SwitchProps, "checked" | "defaultChecked" | "onChange" | "name" | "value" | "defaultValue" | "form" | "required" | "readOnly"> {
+theme?: Theme | undefined;
+defaultTheme?: Theme | undefined;
+onThemeChange?: ((theme: Theme) => void) | undefined;
+storageKey?: string | null | undefined;
+children?: ReactNode | undefined;
+}
+export declare function ThemeToggle({…}: ThemeToggleProps): import("react").JSX.Element;
+
+// dist/components/ThemeToggle/index.d.ts
+export { ThemeToggle } from "./ThemeToggle.js";
+export type { ThemeToggleProps } from "./ThemeToggle.js";
+
+// dist/components/Timeline/Timeline.d.ts
+import { type HTMLAttributes, type Ref } from "react";
+export interface TimelineProps extends HTMLAttributes<HTMLOListElement> {
+ref?: Ref<HTMLOListElement> | undefined;
+}
+export declare function Timeline({…}: TimelineProps): import("react").JSX.Element;
+
+// dist/components/Timeline/TimelineItem.d.ts
+import { type HTMLAttributes, type ReactNode, type Ref } from "react";
+export type TimelineDotVariant = "brand" | "secondary" | "success" | "warning" | "danger" | "info";
+export interface TimelineItemProps extends Omit<HTMLAttributes<HTMLLIElement>, "title"> {
+date?: ReactNode | undefined;
+title?: ReactNode | undefined;
+description?: ReactNode | undefined;
+dotVariant?: TimelineDotVariant | undefined;
+dotContent?: ReactNode | undefined;
+children?: ReactNode | undefined;
+ref?: Ref<HTMLLIElement> | undefined;
+}
+export declare function TimelineItem({…}: TimelineItemProps): import("react").JSX.Element;
+
+// dist/components/Timeline/index.d.ts
+export { Timeline } from "./Timeline.js";
+export type { TimelineProps } from "./Timeline.js";
+export { TimelineItem } from "./TimelineItem.js";
+export type { TimelineItemProps, TimelineDotVariant } from "./TimelineItem.js";
+
+// dist/components/Toast/Toast.d.ts
+import type { HTMLAttributes, ReactNode, Ref } from "react";
+export type ToastVariant = "neutral" | "brand" | "secondary" | "success" | "warning" | "danger" | "info";
+export interface ToastProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
+variant?: ToastVariant | undefined;
+title?: ReactNode | undefined;
+icon?: ReactNode | undefined;
+dismissible?: boolean | undefined;
+onDismiss?: (() => void) | undefined;
+closeLabel?: string | undefined;
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export declare function Toast({…}: ToastProps): import("react").JSX.Element;
+
+// dist/components/Toast/ToastContext.d.ts
+import { type ReactNode } from "react";
+import type { ToastVariant } from "./Toast.js";
+export interface ToastOptions {
+title?: ReactNode | undefined;
+message?: ReactNode | undefined;
+variant?: ToastVariant | undefined;
+duration?: number | undefined;
+icon?: ReactNode | undefined;
+dismissible?: boolean | undefined;
+onDismiss?: (() => void) | undefined;
+}
+export interface UseToastReturn {
+toast: (options: ToastOptions) => string;
+dismiss: (id: string) => void;
+dismissAll: () => void;
+}
+export declare const ToastContext: import("react").Context<UseToastReturn | null>;
+export declare function useToast(): UseToastReturn;
+
+// dist/components/Toast/ToastProvider.d.ts
+import { type ReactNode, type RefObject } from "react";
+import { type ToastOptions } from "./ToastContext.js";
+export type ToastPosition = "top-right" | "top-left" | "bottom-right" | "bottom-left" | "top-center" | "bottom-center";
+export interface ToastProviderProps {
+position?: ToastPosition | undefined;
+defaultDuration?: number | undefined;
+container?: HTMLElement | RefObject<HTMLElement | null> | null | undefined;
+maxToasts?: number | undefined;
+dedupeBy?: ((toast: ToastOptions) => string) | undefined;
+closeLabel?: string | undefined;
+children?: ReactNode | undefined;
+}
+export declare function ToastProvider({…}: ToastProviderProps): import("react").JSX.Element;
+
+// dist/components/Toast/index.d.ts
+export { Toast } from "./Toast.js";
+export type { ToastProps, ToastVariant } from "./Toast.js";
+export { ToastProvider } from "./ToastProvider.js";
+export type { ToastProviderProps, ToastPosition } from "./ToastProvider.js";
+export { useToast } from "./ToastContext.js";
+export type { ToastOptions, UseToastReturn } from "./ToastContext.js";
+
+// dist/components/floating/Menu/Menu.d.ts
+import { type HTMLAttributes, type Ref } from "react";
+import type { FloatingPlacement } from "../primitives/placement.js";
+export type MenuPlacement = FloatingPlacement;
+export interface MenuProps extends HTMLAttributes<HTMLDivElement> {
+open?: boolean | undefined;
+defaultOpen?: boolean | undefined;
+onOpenChange?: ((open: boolean) => void) | undefined;
+placement?: MenuPlacement | undefined;
+closeOnSelect?: boolean | undefined;
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export declare function Menu({…}: MenuProps): import("react").JSX.Element;
+
+// dist/components/floating/Menu/MenuContent.d.ts
+import { type HTMLAttributes, type Ref, type RefObject } from "react";
+export interface MenuContentProps extends Omit<HTMLAttributes<HTMLDivElement>, "role"> {
+ref?: Ref<HTMLDivElement> | undefined;
+container?: HTMLElement | RefObject<HTMLElement | null> | null | undefined;
+}
+export declare function MenuContent({…}: MenuContentProps): import("react").JSX.Element | null;
+
+// dist/components/floating/Menu/MenuGroup.d.ts
+import { type HTMLAttributes, type Ref } from "react";
+export interface MenuGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, "role"> {
+multiple?: boolean | undefined;
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export declare function MenuGroup({…}: MenuGroupProps): import("react").JSX.Element;
+
+// dist/components/floating/Menu/MenuItem.d.ts
+import { type AnchorHTMLAttributes, type ButtonHTMLAttributes, type KeyboardEvent, type MouseEvent, type Ref } from "react";
+export type MenuItemVariant = "neutral" | "danger";
+interface CommonProps {
+variant?: MenuItemVariant | undefined;
+checked?: boolean | undefined;
+disabled?: boolean | undefined;
+onClick?: ((e: MouseEvent<HTMLElement>) => void) | undefined;
+onKeyDown?: ((e: KeyboardEvent<HTMLElement>) => void) | undefined;
+}
+type Propias = keyof CommonProps | "role" | "tabIndex" | "onSelect";
+interface ButtonItemProps extends CommonProps, Omit<ButtonHTMLAttributes<HTMLButtonElement>, Propias> {
+asChild?: boolean | undefined;
+href?: undefined;
+ref?: Ref<HTMLButtonElement> | undefined;
+}
+interface AnchorItemProps extends CommonProps, Omit<AnchorHTMLAttributes<HTMLAnchorElement>, Propias> {
+href: string;
+asChild?: false | undefined;
+ref?: Ref<HTMLAnchorElement> | undefined;
+}
+export type MenuItemProps = ButtonItemProps | AnchorItemProps;
+export declare function MenuItem({…}: MenuItemProps): import("react").JSX.Element;
+export {};
+
+// dist/components/floating/Menu/MenuLabel.d.ts
+import { type HTMLAttributes, type Ref } from "react";
+export interface MenuLabelProps extends HTMLAttributes<HTMLDivElement> {
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export declare function MenuLabel({…}: MenuLabelProps): import("react").JSX.Element;
+
+// dist/components/floating/Menu/MenuSeparator.d.ts
+import type { HTMLAttributes, Ref } from "react";
+export interface MenuSeparatorProps extends Omit<HTMLAttributes<HTMLDivElement>, "role"> {
+ref?: Ref<HTMLDivElement> | undefined;
+}
+export declare function MenuSeparator({…}: MenuSeparatorProps): import("react").JSX.Element;
+
+// dist/components/floating/Menu/MenuTrigger.d.ts
+import { type ButtonHTMLAttributes, type Ref } from "react";
+export interface MenuTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+asChild?: boolean | undefined;
+ref?: Ref<HTMLButtonElement> | undefined;
+}
+export declare function MenuTrigger({…}: MenuTriggerProps): import("react").JSX.Element;
+
+// dist/components/floating/Menu/index.d.ts
+export { Menu } from "./Menu.js";
+export type { MenuProps, MenuPlacement } from "./Menu.js";
+export { MenuTrigger } from "./MenuTrigger.js";
+export type { MenuTriggerProps } from "./MenuTrigger.js";
+export { MenuContent } from "./MenuContent.js";
+export type { MenuContentProps } from "./MenuContent.js";
+export { MenuItem } from "./MenuItem.js";
+export type { MenuItemProps, MenuItemVariant } from "./MenuItem.js";
+export { MenuGroup } from "./MenuGroup.js";
+export type { MenuGroupProps } from "./MenuGroup.js";
+export { MenuSeparator } from "./MenuSeparator.js";
+export type { MenuSeparatorProps } from "./MenuSeparator.js";
+export { MenuLabel } from "./MenuLabel.js";
+export type { MenuLabelProps } from "./MenuLabel.js";
+
+// dist/components/floating/Tooltip/Tooltip.d.ts
+import { type ReactElement, type ReactNode, type RefObject } from "react";
+import { type FloatingPlacement } from "../primitives/placement.js";
+export type TooltipPlacement = FloatingPlacement;
+export type TooltipVariant = "neutral" | "brand" | "secondary" | "success" | "warning" | "danger" | "info";
+export interface TooltipProps {
+content: ReactNode;
+placement?: TooltipPlacement | undefined;
+variant?: TooltipVariant | undefined;
+children: ReactElement;
+openDelay?: number | undefined;
+closeDelay?: number | undefined;
+container?: HTMLElement | RefObject<HTMLElement | null> | null | undefined;
+}
+export declare function Tooltip({…}: TooltipProps): import("react").JSX.Element;
+
+// dist/components/floating/Tooltip/index.d.ts
+export { Tooltip } from "./Tooltip.js";
+export type { TooltipProps, TooltipPlacement, TooltipVariant, } from "./Tooltip.js";
+
+// dist/components/floating/index.d.ts
+export * from "./Tooltip/index.js";
+export * from "./Menu/index.js";
+
+// dist/components/floating/primitives/placement.d.ts
+export type FloatingPlacement = "top" | "top-start" | "top-end" | "right" | "right-start" | "right-end" | "bottom" | "bottom-start" | "bottom-end" | "left" | "left-start" | "left-end";
+export declare function placementData(placement: FloatingPlacement): {
+"data-side": string | undefined;
+"data-align": string;
+};
+
+// dist/components/index.d.ts
+export * from "./Accordion/index.js";
+export * from "./Alert/index.js";
+export * from "./AlertDialog/index.js";
+export * from "./Avatar/index.js";
+export * from "./Badge/index.js";
+export * from "./Breadcrumb/index.js";
+export * from "./Button/index.js";
+export * from "./Card/index.js";
+export * from "./Checkbox/index.js";
+export * from "./Chip/index.js";
+export * from "./Divider/index.js";
+export * from "./Input/index.js";
+export * from "./Dialog/index.js";
+export * from "./Navbar/index.js";
+export * from "./Pagination/index.js";
+export * from "./Progress/index.js";
+export * from "./Radio/index.js";
+export * from "./Rating/index.js";
+export * from "./NativeSelect/index.js";
+export * from "./Sidebar/index.js";
+export * from "./Skeleton/index.js";
+export * from "./Slider/index.js";
+export * from "./Spinner/index.js";
+export * from "./Stepper/index.js";
+export * from "./Switch/index.js";
+export * from "./Table/index.js";
+export * from "./Tabs/index.js";
+export * from "./Textarea/index.js";
+export * from "./ThemeToggle/index.js";
+export * from "./Timeline/index.js";
+export * from "./Toast/index.js";
+export * from "./floating/index.js";
+
+// dist/hooks/useTheme.d.ts
+export type Theme = "light" | "dark";
+export interface UseThemeReturn {
+theme: Theme;
+setTheme: (theme: Theme) => void;
+toggleTheme: () => void;
+}
+export declare function useTheme(): UseThemeReturn;
+
+// dist/index.d.ts
+export * from "./components/index.js";
+export { useTheme, type Theme, type UseThemeReturn } from "./hooks/useTheme.js";
+
+// dist/styles/css-side-effect.d.ts
+export {};

@@ -1,25 +1,8 @@
 /**
- * SSR strict — `renderToString` por componente del DS.
+ * Todo componente se pinta en el servidor: `renderToString` no falla, y el HTML lleva su clase. Los
+ * efectos no corren en el servidor, así que leer `document` o `window` mientras se pinta falla aquí.
  *
- * Garantiza que CADA componente público:
- *
- *   1. Es importable desde `react-dom/server`.
- *   2. `renderToString` no lanza con sus props mínimos válidos.
- *   3. Emite la clase base `ig-*` esperada en el HTML estático.
- *   4. NO requiere `document` / `window` durante render (los effects
- *      no corren en server; cualquier acceso síncrono a DOM en render
- *      crashea aquí).
- *
- * Un componente que pase `renderToString` puede usarse en Next.js,
- * Astro, Remix server-rendering, Solid/Qwik con React islands, etc.
- *
- * Test estilo `it.each` con composiciones mínimas. Para componentes
- * compound (Card, Menu, Tabs, Accordion, Dialog, Stepper, Toast,
- * Sidebar, Navbar, Input compound, Table, Timeline) se usa la
- * estructura mínima documentada en su JSDoc/storybook.
- *
- * Si un componente nuevo se añade al DS, añadirlo aquí garantiza
- * SSR-safety en CI antes del merge.
+ * Un componente nuevo se añade a `cases`.
  */
 import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import { renderToString } from "react-dom/server";
@@ -393,9 +376,7 @@ const cases: SsrCase[] = [
     ),
     expects: "ig-table",
   },
-  // L-09 (gate review): casos SSR específicos para subcomponentes
-  // del compound que no quedaban verificados por el caso "Table
-  // (compound)" base.
+  // Las partes que no salen en el caso de arriba.
   {
     name: "TableCaption (top)",
     jsx: () => (
@@ -492,75 +473,40 @@ describe("SSR — renderToString por componente del DS", () => {
       } else {
         expect(typeof html).toBe("string");
       }
-      // Cualquier render en server NO debe contener side-effects de
-      // DOM mutation (data-theme se aplica solo en useEffect del cliente).
+      // El tema lo pone el navegador.
       expect(html).not.toContain("data-theme=");
     });
   }
 });
 
 /**
- * H-08 (beta.24 gate review): además del `renderToString` por
- * componente, validamos el ciclo COMPLETO de SSR — server → hidratación
- * cliente — sobre componentes representativos del DS. Esto cubre la
- * categoría de bug que `renderToString` solo no caza:
+ * El ciclo entero, en unos cuantos componentes: el HTML del servidor, y encima React en el navegador. Con
+ * `renderToString` solo no se ve si los dos pintan cosas distintas (React avisa, tira ese trozo y lo pinta
+ * de nuevo, y se pierde lo que tuviera), ni si un efecto cambia el HTML nada más llegar.
  *
- *   1. **Hydration mismatch**: el HTML server difiere del primer paint
- *      cliente. React emite warning + reconstruye el subtree, perdiendo
- *      estado y eventos handler. `onRecoverableError` lo expone como
- *      error capturable en tests.
- *   2. **useId mismatch**: si el componente usa `useId()` pero el
- *      orden de tree es no-determinístico entre server y cliente, los
- *      IDs divergen. React 19 garantiza determinismo si el tree es
- *      idéntico — este test confirma que NUESTROS componentes lo son.
- *   3. **DOM mutation post-hydrate**: el server escribió un HTML, pero
- *      el primer render cliente lo sobreescribe (effect síncrono mal
- *      diseñado). Catch: comparar `innerHTML` antes y después de
- *      hidratar.
- *
- * Una selección, no toda la suite: los casos de `renderToString` ya cubren
- * server-safety y la hidratación es un spot check del ciclo completo:
- *
- *   - **Button**: golden path simple, sin context ni useId. Si esto
- *     falla, algo está roto a nivel infraestructura.
- *   - **Card (compound)**: contenedor con children compound (Header,
- *     Body, Footer). Caso típico de layout server-rendered.
- *   - **Accordion (controlled state)**: tiene estado interno
- *     (`open`/`closed`) + `useId()` para aria-controls. Stress test del
- *     server snapshot ↔ client hydrate sync.
- *   - **Tabs (compound + useId)**: usa `useId()` extensivamente para
- *     trigger/panel pairing. Caso histórico de mismatch en DSs que
- *     no aíslan el ID counter correctamente.
- *
- *   - **Dialog, Menu y Tooltip**: el servidor los pinta cerrados, y es el
- *     navegador el que abre el diálogo y pone el menú y la ayuda en su sitio.
- *
- * **ThemeToggle** enseña el tema de la página, que el servidor no conoce. Sus
- * casos llevan `beforeHydrate` (lo guardado y `<html data-theme>`, que el
- * navegador ya tiene al hidratar) y `afterSettle` en vez de la aserción
- * genérica de DOM intacto, porque el interruptor sí puede cambiar.
+ * Hay casos con estado, con `useId`, y con lo que el servidor pinta cerrado y abre el navegador (Dialog, Menu
+ * y Tooltip). ThemeToggle enseña el tema de la página, que el servidor no conoce: sus casos llevan
+ * `beforeHydrate`, con lo que el navegador ya tiene, y `afterSettle`, porque el interruptor sí puede cambiar.
  */
 type HydrateCase = {
   name: string;
   jsx: () => ReactElement;
-  /** Corre entre `renderToString` y `hydrateRoot`: simula lo que el navegador
-   *  ya tiene puesto (script anti-flash, storage de una visita anterior). */
+  /** Lo que el navegador ya tiene antes de hidratar: el tema que ha puesto el script del README, lo guardado
+   *  en otra visita… */
   beforeHydrate?: () => void;
-  /** `false` cuando la resincronización post-hidratación muta el DOM a
-   *  propósito. Nunca se pone `false` "porque falla": solo cuando la mutación
-   *  ES el comportamiento correcto y `afterSettle` la comprueba. */
+  /** `false` si lo correcto es que el HTML cambie al hidratar. Entonces `afterSettle` dice en qué. */
   expectDomStable?: boolean;
-  /** Aserciones específicas tras asentarse la hidratación. */
+  /** Lo que tiene que cumplir después de hidratar. */
   afterSettle?: (container: HTMLElement) => void;
 };
 
-/** Deja el entorno como una pestaña recién abierta, sin restos del caso previo. */
+/** Como una pestaña recién abierta. */
 function resetThemeEnv(): void {
   document.documentElement.removeAttribute("data-theme");
   try {
     window.localStorage.removeItem("theme");
   } catch {
-    /* sin storage — nada que limpiar. */
+    /* Sin almacenamiento no hay nada que limpiar. */
   }
 }
 
@@ -699,12 +645,9 @@ const HYDRATE_CASES: HydrateCase[] = [
   },
 ];
 
-describe("SSR — hydrateRoot ciclo server→cliente (H-08)", () => {
-  // `act` de "react" (crudo, no el wrapper de RTL) exige
-  // IS_REACT_ACT_ENVIRONMENT=true para no avisar "not configured to support
-  // act". Lo activamos para este bloque de hidratación y lo restauramos en
-  // afterAll (evita leak a otros ficheros con isolate:false). Cierra los
-  // act() que veía la policy de stderr #28.
+describe("SSR — React sigue con el HTML del servidor", () => {
+  // El `act` de `react`, a diferencia del de Testing Library, pide esta variable. Se devuelve al acabar: los
+  // ficheros comparten el entorno.
   let prevActEnv: boolean | undefined;
   beforeAll(() => {
     const g = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
@@ -717,11 +660,9 @@ describe("SSR — hydrateRoot ciclo server→cliente (H-08)", () => {
     ).IS_REACT_ACT_ENVIRONMENT = prevActEnv;
   });
   for (const c of HYDRATE_CASES) {
-    it(`${c.name}: hidrata sin mismatch ni DOM mutation`, async () => {
-      // 1. Server render → HTML estático.
-      //    Con `document` STUBEADO A undefined: si el componente lee el DOM
-      //    durante el render, el pase "servidor" leería el mismo DOM que luego
-      //    prepara `beforeHydrate` y no se vería el mismatch.
+    it(c.name, async () => {
+      // Sin `document`: si el componente lo leyera mientras se pinta, este «servidor» vería el del navegador, y
+      // la diferencia no saldría.
       vi.stubGlobal("document", undefined);
       let serverHtml: string;
       try {
@@ -730,40 +671,18 @@ describe("SSR — hydrateRoot ciclo server→cliente (H-08)", () => {
         vi.unstubAllGlobals();
       }
 
-      // 2. Estado que el navegador ya tiene ANTES de hidratar: script
-      //    anti-flash, storage de una visita anterior. Va aquí y no antes
-      //    porque el servidor, por definición, no lo ve.
+      // Después de pintar en el servidor, que no lo ve.
       c.beforeHydrate?.();
 
-      // 3. Montar el HTML en un container DOM real (happy-dom). Esto
-      //    simula lo que el browser recibe del server antes de bootstrap.
       const container = document.createElement("div");
       container.innerHTML = serverHtml;
       document.body.appendChild(container);
 
-      // 4. Snapshot pre-hydrate para detectar mutaciones post-hidratación.
       const htmlBeforeHydrate = container.innerHTML;
 
-      // 4. Hidratar dentro de `act()`. `hydrateRoot` inicia hidratación
-      //    sincrónicamente pero React 19 puede yieldear a microtasks/
-      //    macrotasks durante el matching pass (concurrent mode). El
-      //    `onRecoverableError` para mismatches puede dispararse DESPUÉS
-      //    del `hydrateRoot` initial commit, durante el work
-      //    asíncrono — codex P1 sobre el primer commit caught esto.
-      //
-      //    Truco de typings: el overload `act((() => void)): void` de
-      //    React kicks in cuando el callback retorna void, lo que rompe
-      //    `await`. Retornar el `Root` desde el callback fuerza el
-      //    overload `act<T>(() => T): Promise<T>` que sí es awaitable.
-      //    El asentamiento va DENTRO del mismo `act`, no en uno posterior:
-      //    un componente que se resincroniza con una fuente externa (el
-      //    `MutationObserver` de `<html data-theme>` en ThemeToggle) recibe su
-      //    notificación milisegundos después del commit, y happy-dom la
-      //    entrega por su propia cola. Con dos `act` separados esa
-      //    notificación cae en el hueco entre el cierre del primero y la
-      //    apertura del segundo — React avisa de "update not wrapped in act" y
-      //    la política de stderr del repo (#28) lo convierte en fallo. Medido:
-      //    con `act` separados falla; con uno solo, no.
+      // React puede seguir hidratando después de `hydrateRoot`, y `ThemeToggle` se entera del tema por un
+      // `MutationObserver`, unos milisegundos más tarde: se espera dentro del mismo `act`. Con dos, el aviso
+      // caería entre uno y otro, y React se quejaría.
       const recoverableErrors: unknown[] = [];
       const root: Root = await act(async () => {
         const r = hydrateRoot(container, c.jsx(), {
@@ -771,34 +690,20 @@ describe("SSR — hydrateRoot ciclo server→cliente (H-08)", () => {
             recoverableErrors.push(err);
           },
         });
-        // Varios puntos de control en vez de un `await` largo: hay que ceder el
-        // turno REPETIDAMENTE para que la cola de happy-dom avance.
+        // Varias esperas cortas y no una larga: la cola de happy-dom avanza un poco en cada una.
         for (let i = 0; i < 5; i += 1) {
           await new Promise((resolve) => setTimeout(resolve, 5));
         }
         return r;
       });
 
-      // 5. Assertions tras hydration settled:
-      //    - No errores recoverables (no mismatch). Invariante de TODOS los
-      //      casos, sin excepción.
-      //    - DOM intacto post-hidratación (React reuse del HTML server, no
-      //      re-mount) SALVO donde la resincronización con una fuente externa
-      //      es el comportamiento correcto; esos casos lo comprueban en
-      //      `afterSettle`, que es más específico, no más laxo.
       expect(recoverableErrors).toEqual([]);
       if (c.expectDomStable !== false) {
         expect(container.innerHTML).toBe(htmlBeforeHydrate);
       }
       c.afterSettle?.(container);
 
-      // 6. Cleanup: unmount + remove container del documento. Sin esto,
-      //    el React state queda colgado entre tests y los counters de
-      //    useId acumulan ruido entre casos.
-      //
-      //    Mismo truco que arriba: `return null` para forzar overload
-      //    no-void (callback que retorna void cae al overload `act`
-      //    no awaitable).
+      // El `return null` hace que `act` devuelva una promesa.
       await act(() => {
         root.unmount();
         return null;
@@ -808,45 +713,11 @@ describe("SSR — hydrateRoot ciclo server→cliente (H-08)", () => {
   }
 });
 
-/**
- * D1-P1 (beta.24 gate review): double-render idempotence sobre los
- * casos `renderToString`. `renderToString(jsx)` invocado dos veces
- * con el MISMO jsx debe producir el mismo HTML byte a byte. Si no, el
- * componente tiene side-effects en render path (module-level
- * counters, mutación de estado externo, etc.) que rompen el invariante
- * "render server = función pura".
- *
- * useId es el caso típico: en React 19 `useId()` no es determinístico
- * entre invocaciones independientes de `renderToString`. Para
- * componentes con useId esperamos el mismo ID en la MISMA invocación
- * de render server pero NO entre invocaciones distintas — esto es OK
- * porque el ID se persiste vía DOM y se hidrata correctamente. Para
- * detectar este caso, usamos una passlist de componentes con useId.
- *
- * Componentes con useId (skip double-render strict check porque sus
- * IDs varían legítimamente entre llamadas distintas a renderToString):
- *   Accordion, Dialog, Menu, Sidebar, Tabs, Tooltip, Toast.
- */
-const USES_USE_ID = new Set([
-  "Accordion",
-  "AlertDialog (compound)",
-  "Dialog (compound)",
-  "Menu (compound)",
-  "Sidebar (compound)",
-  "Tabs (compound)",
-  "Tooltip",
-  "Toast (compound)",
-]);
-
-describe("SSR — double-render idempotence (D1-P1)", () => {
+/** Pintar no deja rastro: dos veces lo mismo da el mismo HTML, también los `id` de `useId`. */
+describe("SSR — pintar dos veces da lo mismo", () => {
   for (const c of cases) {
-    if (USES_USE_ID.has(c.name)) continue;
-    it(`${c.name}: dos invocaciones de renderToString producen mismo HTML`, () => {
-      // eslint-disable-next-line testing-library/render-result-naming-convention -- renderToString del server, no del testing-library.
-      const html1 = renderToString(c.jsx());
-      // eslint-disable-next-line testing-library/render-result-naming-convention -- renderToString del server, no del testing-library.
-      const html2 = renderToString(c.jsx());
-      expect(html1).toBe(html2);
+    it(c.name, () => {
+      expect(renderToString(c.jsx())).toBe(renderToString(c.jsx()));
     });
   }
 });

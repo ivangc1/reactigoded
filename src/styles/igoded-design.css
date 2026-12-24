@@ -1,56 +1,25 @@
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-IGODED DESIGN CSS — punto de entrada único: tokens + base + components + utilities
+IGODED DESIGN — todo el DS en una hoja
 ═══════════════════════════════════════════════════════════════════════════════
 
-Autor:    Iván Goded
-Licencia: MIT
-Browsers: ver `browserslist` en package.json (last 2 versions de
-Chrome / Firefox / Safari / Edge, sin IE).
+Autor: Iván Goded · Licencia: MIT
 
-ARQUITECTURA (estable desde `1.0.0-beta.3`):
+Trae, en este orden:
+- `igoded-tokens.css`: las variables `--ig-*` y las animaciones
+- `igoded-base.css`: lo mínimo para toda la página, como `box-sizing` o la barra de
+  desplazamiento
+- `igoded-components.css`: los componentes
+- `igoded-utilities.css`: las clases que hacen una sola cosa. La última, para que ganen
+  cuando las pones en un componente
 
-```
-tokens.css       → variables --ig-* + keyframes + @font-face
-                   (cero selectores globales)
-base.css         → globales mínimos: box-sizing + html scroll + scrollbars
-                   + ::selection + prefers-reduced-motion / contrast /
-                   forced-colors. Garantías a11y + scrollbar tematizada.
-components.css   → componentes (`.ig-btn`, `.ig-card`…).
-utilities.css    → clases que hacen una sola cosa (`ig-flex`, `ig-p-4`…). Va la
-                   última: en un componente, gana la utilidad.
-↓
-design.css       → este archivo. Solo @import de los 4.
-```
+Si ya tienes otras utilidades (Tailwind…), importa las tres primeras, cada una por su nombre.
 
-Otros archivos del paquete (opt-in independiente):
+APARTE, y opcionales: `reset.css`, para el HTML sin clases; `fonts.css`, los tipos de letra; y
+`state/hover.css` y las demás, las utilidades según el estado.
 
-```
-reset.css        → estilos por defecto para HTML nativo (h1-h6, p, a,
-                   button, input, table…). No lo importes si usas Tailwind
-                   preflight, Bootstrap reboot u otro reset.
-state/hover.css  → las clases de `utilities.css` según el estado
-                   (`hover:ig-underline`). Un fichero por estado; `state.css`
-                   los trae todos.
-```
-
-CONSUMER POR ESCENARIO:
-
-| Escenario                                    | Imports                              |
-|----------------------------------------------|--------------------------------------|
-| Uso normal del DS                            | `design.css`                         |
-| Solo los componentes, con otras utilidades   | `tokens.css` + `base.css` + `components.css` |
-| DS + estilos para HTML nativo                | `design.css` + `reset.css`           |
-| Solo tokens (CSS vars), construyo encima     | `tokens.css`                         |
-| Tokens + a11y baseline, mis propios componentes | `tokens.css` + `base.css`         |
-
-TEMA: `data-theme="light|dark"` en `<html>` (también respeta
-`prefers-color-scheme` automáticamente si no se fuerza).
-
-VARIANTES SEMÁNTICAS (7 cardinales OKLCH):
-  brand → vitreus · secondary → axis · info → kobalium ·
-  success → laurus · warning → rutilus · danger → malum
-  (cinis es el cardinal especial para text-body, sin alias semántico)
+TEMA: el del sistema. Para fijarlo, `data-theme="light"` o `"dark"` en `<html>` o en cualquier
+otro elemento.
 */
 
 @import "./igoded-tokens.css";

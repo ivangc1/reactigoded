@@ -1,11 +1,8 @@
 /**
- * chromatic-skip.test.ts — el camino `chromatic --skip` por etiqueta (política
- * de cuota del plan gratuito, decisión del dueño de 2026-12-21).
+ * chromatic-skip.test.ts — un PR que no cambia nada que se vea puede no gastar capturas de Chromatic.
  *
- * Fija `scripts/chromatic-skip.mjs` y su cableado en `chromatic.yml`: con la
- * etiqueta `chromatic-skip` y el motivo escrito en el PR, el job se salta sin
- * gastar snapshots y deja `Run Chromatic`/`UI Tests` en verde; sin motivo,
- * falla; sin etiqueta, el camino de siempre, intacto (TurboSnap incluido).
+ * Con la etiqueta `chromatic-skip` y el motivo escrito en el PR, `scripts/chromatic-skip.mjs` se las salta y los
+ * checks quedan en verde; sin motivo, falla; sin etiqueta, se hacen como siempre.
  */
 import { describe, it, expect } from "vitest";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";

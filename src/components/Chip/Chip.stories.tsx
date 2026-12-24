@@ -11,7 +11,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Etiqueta compacta. Con `selectable` es un botón que se elige, y con `onRemove` lleva una × que la quita. Con las dos son dos botones: `className` y `style` van al chip entero; lo demás, al botón que elige.",
+          "Una etiqueta pequeña. Con `selectable` es un botón que se elige, y con `onRemove` lleva una × que la quita. Con las dos son dos botones: `className` y `style` van al chip entero; lo demás, al botón que elige.",
       },
     },
   },
@@ -35,7 +35,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const PorDefecto: Story = {};
+export const PorDefecto: Story = { name: "Por defecto" };
 
 export const Variantes: Story = {
   args: { children: undefined },
@@ -52,7 +52,7 @@ export const Variantes: Story = {
   ),
 };
 
-export const Sizes: Story = {
+export const Tallas: Story = {
   args: { children: undefined },
   render: () => (
     <div className="ig-story-row ig-story-row--gap-sm">
@@ -63,7 +63,8 @@ export const Sizes: Story = {
   ),
 };
 
-export const ConRemove: Story = {
+export const SePuedeQuitar: Story = {
+  name: "Se puede quitar",
   args: { onRemove: fn() },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -106,7 +107,8 @@ export const Seleccionable: Story = {
   },
 };
 
-export const SeleccionableConRemove: Story = {
+export const SeleccionableYSePuedeQuitar: Story = {
+  name: "Seleccionable y se puede quitar",
   args: { children: undefined },
   render: () => {
     function Demo() {
@@ -152,9 +154,10 @@ export const SeleccionableConRemove: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

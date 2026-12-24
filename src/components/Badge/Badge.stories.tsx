@@ -47,7 +47,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const PorDefecto: Story = {};
+export const PorDefecto: Story = { name: "Por defecto" };
 
 export const Variantes: Story = {
   args: { children: undefined },
@@ -64,7 +64,7 @@ export const Variantes: Story = {
   ),
 };
 
-export const Sizes: Story = {
+export const Tallas: Story = {
   args: { children: undefined },
   render: () => (
     <div className="ig-flex ig-items-center ig-gap-2">
@@ -132,16 +132,16 @@ export const Dot: Story = {
   render: () => (
     <div className="ig-flex ig-items-center ig-gap-3">
       <span>
-        Online <Badge dot variant="success">Conectado</Badge>
+        Ana Gil <Badge dot variant="success">Conectada</Badge>
       </span>
       <span>
-        Ausente <Badge dot variant="warning">Inactivo</Badge>
+        Luis Paz <Badge dot variant="warning">Ausente</Badge>
       </span>
       <span>
-        Offline <Badge dot variant="secondary">Desconectado</Badge>
+        Eva Ruiz <Badge dot variant="secondary">Desconectada</Badge>
       </span>
       <span>
-        Notificación{" "}
+        Buzón{" "}
         <Badge dot size="lg" variant="danger">
           {3} mensajes nuevos
         </Badge>
@@ -151,6 +151,7 @@ export const Dot: Story = {
 };
 
 export const ConContador: Story = {
+  name: "Con contador",
   args: { children: undefined },
   render: () => (
     <div className="ig-flex ig-items-center ig-gap-3">
@@ -174,9 +175,10 @@ export const ConContador: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

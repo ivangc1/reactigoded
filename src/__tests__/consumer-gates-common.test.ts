@@ -34,7 +34,7 @@ describe("consumerTsVersions (CONSUMER_TS_VERSIONS)", () => {
     // que CI ya no mide (p. ej. se quita 5.9.3 del default para ahorrar
     // minutos), la promesa y el gate divergen en silencio.
     const readme = readFileSync(join(raiz, "README.md"), "utf8");
-    const seccion = /^### TypeScript\r?\n([\s\S]*?)^## /m.exec(readme)?.[1] ?? "";
+    const seccion = /^## TypeScript\r?\n([\s\S]*?)^## /m.exec(readme)?.[1] ?? "";
     const frase = /\*\*Versiones soportadas: TypeScript ([^*]+)\.\*\*/.exec(seccion)?.[1] ?? "";
     expect(frase).not.toBe("");
     const declaradas = [...frase.matchAll(/\d+\.\d+/g)].map((m) => m[0]).sort();

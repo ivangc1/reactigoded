@@ -1,16 +1,7 @@
 /**
- * EOPT widening — runtime safety net (#155 paso 5).
- *
- * Demuestra que pasar `undefined` a una prop controlled tras el
- * widening `?: T | undefined` enruta a uncontrolled mode para los 11
- * componentes con CLASE 2. La invariante depende de
- * `useControllableState.ts:221`: `isControlled = controlledValue !==
- * undefined`. Si el patrón degradara a `"prop" in props`, EOPT con
- * `cond ? val : undefined` rompería silenciosamente el modo. Esta
- * suite es el guardrail explícito contra esa regresión.
- *
- * No reemplaza los tests de cada componente; cubre solo la rama
- * "consumer pasa explicit `undefined`" que el codemod habilita.
+ * `value={undefined}` es lo mismo que no pasar `value`: el componente lleva su propio estado. Los tipos dejan
+ * escribir `value={cond ? x : undefined}` también con `exactOptionalPropertyTypes`, y aquí se comprueba que
+ * hace lo que parece.
  */
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -47,13 +38,8 @@ import {
 } from "@/components/Tabs";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
-// EOPT consumer-shape: cond ? val : undefined. En todos los tests
-// abajo, la condición es `false`, por lo que la prop CLASE 2 recibe
-// `undefined`. Esperamos: el componente cambia internamente al
-// interactuar (uncontrolled mode).
-
-describe("EOPT widening runtime invariant — undefined routes to uncontrolled", () => {
-  it("Accordion (single): value={undefined} → uncontrolled", async () => {
+describe("con `undefined`, el componente lleva su propio estado", () => {
+  it("Accordion (single): value={undefined}", async () => {
     const user = userEvent.setup();
     render(
       <Accordion type="single" value={undefined}>
@@ -69,7 +55,7 @@ describe("EOPT widening runtime invariant — undefined routes to uncontrolled",
     expect(header).toHaveAttribute("aria-expanded", "true");
   });
 
-  it("Accordion (multiple): value={undefined} → uncontrolled", async () => {
+  it("Accordion (multiple): value={undefined}", async () => {
     const user = userEvent.setup();
     render(
       <Accordion type="multiple" value={undefined}>

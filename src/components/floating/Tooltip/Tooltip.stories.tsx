@@ -19,6 +19,8 @@ import {
   TabsTrigger,
 } from "@/components/Tabs";
 
+const VARIANTES = ["neutral", "brand", "secondary", "success", "warning", "danger", "info"] as const;
+
 const meta = {
   title: "Componentes/Tooltip",
   component: Tooltip,
@@ -51,22 +53,14 @@ const meta = {
     },
     variant: {
       control: "select",
-      options: [
-        "neutral",
-        "brand",
-        "secondary",
-        "success",
-        "warning",
-        "danger",
-        "info",
-      ],
+      options: VARIANTES,
     },
   },
   args: {
     content: "Texto del tooltip",
     placement: "top",
     variant: "neutral",
-    children: <Button>Hover me</Button>,
+    children: <Button>Pasa por encima</Button>,
   },
   // Con sitio alrededor, para que salga por el lado que se pide.
   decorators: [
@@ -82,9 +76,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const PorDefecto: Story = {
+  name: "Por defecto",
   render: (args) => (
     <Tooltip {...args}>
-      <Button>Hover me</Button>
+      <Button>Pasa por encima</Button>
     </Tooltip>
   ),
 };
@@ -140,23 +135,17 @@ export const Placements: Story = {
 export const Variantes: Story = {
   render: () => (
     <div className="ig-story-row">
-      <Tooltip content="Neutral">
-        <Button variant="secondary">neutral</Button>
-      </Tooltip>
-      <Tooltip content="Brand" variant="brand">
-        <Button>brand</Button>
-      </Tooltip>
-      <Tooltip content="Success" variant="success">
-        <Button variant="success">success</Button>
-      </Tooltip>
-      <Tooltip content="Danger" variant="danger">
-        <Button variant="danger">danger</Button>
-      </Tooltip>
+      {VARIANTES.map((variant) => (
+        <Tooltip key={variant} content="Se borra para siempre" variant={variant}>
+          <Button variant={variant}>{variant}</Button>
+        </Tooltip>
+      ))}
     </div>
   ),
 };
 
-export const A11yInteraction: Story = {
+export const EnUnBotonDeIcono: Story = {
+  name: "En un botón de icono",
   args: { content: "Eliminar elemento", placement: "top" },
   parameters: {
     docs: {
@@ -183,7 +172,8 @@ export const A11yInteraction: Story = {
   },
 };
 
-export const WithCustomContainer: Story = {
+export const EnUnDialogTuyo: Story = {
+  name: "En un diálogo tuyo",
   parameters: {
     docs: {
       description: {
@@ -225,7 +215,7 @@ export const WithCustomContainer: Story = {
                 content="Se ve por encima del dialog"
                 container={dialogRef}
               >
-                <Button>Hover me</Button>
+                <Button>Pasa por encima</Button>
               </Tooltip>
               <Button
                 variant="secondary"
@@ -242,7 +232,8 @@ export const WithCustomContainer: Story = {
   },
 };
 
-export const TooltipDentroDeModal: Story = {
+export const EnUnDialog: Story = {
+  name: "En un Dialog",
   parameters: {
     docs: {
       description: {
@@ -301,7 +292,8 @@ export const TooltipDentroDeModal: Story = {
   },
 };
 
-export const TooltipDentroDeTabs: Story = {
+export const EnUnasTabs: Story = {
+  name: "En unas Tabs",
   parameters: {
     docs: {
       description: {
@@ -367,9 +359,10 @@ export const TooltipDentroDeTabs: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },
@@ -401,21 +394,29 @@ export const AllStates: Story = {
         </Tooltip>
       </div>
       <div className="ig-story-row ig-story-row--gap-lg">
-        {(
-          ["brand", "secondary", "success", "warning", "danger", "info"] as const
-        ).map((v) => (
+        {VARIANTES.map((v) => (
           <Tooltip key={v} content={v} variant={v} placement="top">
             <Button variant={v}>{v}</Button>
           </Tooltip>
         ))}
       </div>
+      {/* Las burbujas, sueltas: de las de arriba no se ve ninguna hasta que se señala su botón. */}
+      <div className="ig-story-row ig-story-row--gap-lg">
+        {VARIANTES.map((v) => (
+          <span key={v} className={v === "neutral" ? "ig-tooltip" : `ig-tooltip ig-tooltip-${v}`}>
+            Se borra para siempre
+          </span>
+        ))}
+      </div>
     </div>
   ),
   play: async ({ canvasElement }) => {
+    // Por su papel: las sueltas no lo llevan.
+    const pagina = within(document.body);
     const topBtn = within(canvasElement).getByRole("button", { name: "top" });
     await userEvent.hover(topBtn);
-    await expect(document.querySelector(".ig-tooltip")).toHaveTextContent("Top");
+    await expect(pagina.getByRole("tooltip")).toHaveTextContent("Top");
     await userEvent.unhover(topBtn);
-    await expect(document.querySelector(".ig-tooltip")).toBeNull();
+    await expect(pagina.queryByRole("tooltip")).not.toBeInTheDocument();
   },
 };

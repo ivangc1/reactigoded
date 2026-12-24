@@ -36,7 +36,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const PorDefecto: Story = {};
+export const PorDefecto: Story = { name: "Por defecto" };
 
 export const Grupo: Story = {
   render: () => {
@@ -66,6 +66,7 @@ export const Grupo: Story = {
 };
 
 export const ConError: Story = {
+  name: "Con error",
   render: () => (
     <fieldset
       role="radiogroup"
@@ -106,9 +107,10 @@ export const Deshabilitado: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

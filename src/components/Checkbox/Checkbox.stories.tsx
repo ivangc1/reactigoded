@@ -30,7 +30,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const PorDefecto: Story = {};
+export const PorDefecto: Story = { name: "Por defecto" };
 
 export const Marcado: Story = {
   args: { defaultChecked: true },
@@ -55,6 +55,7 @@ export const Deshabilitado: Story = {
 };
 
 export const ConError: Story = {
+  name: "Con error",
   render: () => (
     <div>
       <Checkbox required aria-invalid aria-describedby="terminos-error">
@@ -65,7 +66,8 @@ export const ConError: Story = {
   ),
 };
 
-export const MasterSelectAll: Story = {
+export const MarcarTodas: Story = {
+  name: "Marcar todas",
   parameters: {
     docs: {
       description: {
@@ -75,49 +77,33 @@ export const MasterSelectAll: Story = {
     },
   },
   render: () => {
-    type Items = { docs: boolean; tests: boolean; coverage: boolean };
+    const opciones = ["Comentarios", "Menciones", "Novedades"];
     const Demo = () => {
-      const [items, setItems] = useState<Items>({
-        docs: true,
-        tests: false,
-        coverage: false,
-      });
-      const values = Object.values(items);
-      const all = values.every(Boolean);
-      const some = values.some(Boolean);
-      const indeterminate = some && !all;
-
-      const toggleAll = () => {
-        const next = !all;
-        setItems({ docs: next, tests: next, coverage: next });
-      };
-
-      const toggleOne = (k: keyof Items) => (e: React.ChangeEvent<HTMLInputElement>) => {
-        setItems((prev) => ({ ...prev, [k]: e.target.checked }));
-      };
-
+      const [marcadas, setMarcadas] = useState(["Comentarios"]);
+      const todas = marcadas.length === opciones.length;
       return (
         <div className="ig-story-stack ig-story-stack--md">
           <Checkbox
-            checked={all}
-            indeterminate={indeterminate}
-            onChange={toggleAll}
+            checked={todas}
+            indeterminate={!todas && marcadas.length > 0}
+            onChange={() => {
+              setMarcadas(todas ? [] : opciones);
+            }}
           >
-            <strong>Todos los checks</strong>
+            Avisarme de todo
           </Checkbox>
-          <div
-            className="ig-story-stack ig-story-stack--sm"
-            style={{ paddingInlineStart: "1.5rem" }}
-          >
-            <Checkbox checked={items.docs} onChange={toggleOne("docs")}>
-              Docs
-            </Checkbox>
-            <Checkbox checked={items.tests} onChange={toggleOne("tests")}>
-              Tests
-            </Checkbox>
-            <Checkbox checked={items.coverage} onChange={toggleOne("coverage")}>
-              Coverage
-            </Checkbox>
+          <div className="ig-story-stack ig-story-stack--sm" style={{ paddingInlineStart: "1.5rem" }}>
+            {opciones.map((opcion) => (
+              <Checkbox
+                key={opcion}
+                checked={marcadas.includes(opcion)}
+                onChange={(e) => {
+                  setMarcadas(e.target.checked ? [...marcadas, opcion] : marcadas.filter((o) => o !== opcion));
+                }}
+              >
+                {opcion}
+              </Checkbox>
+            ))}
           </div>
         </div>
       );
@@ -127,9 +113,10 @@ export const MasterSelectAll: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

@@ -1,18 +1,8 @@
 /**
  * release-workflow.test.ts — el camino de publicación de `release.yml`.
  *
- * `release.yml` solo se ejecuta de verdad al pushear un tag `v*`, que en este
- * repo es irreversible (ruleset 16867949: los tags `v*` no se pueden borrar ni
- * mover). Lo que se pueda comprobar ANTES de ese momento se comprueba aquí:
- *  - que las lecturas del registro posteriores al publish tienen espera;
- *  - que «Publicar» no deja el job en rojo por una versión que ya estaba, ni
- *    da por buena una que no lo está, y que quien compara su contenido con el
- *    tag —el paso siguiente— corre también por ese camino;
- *  - que la derivación del dist-tag rechaza una prerelease que derivaría
- *    `latest`, sin cambiar ninguna derivación normal;
- *  - que dos releases no corren a la vez.
- * Los pasos se ejecutan con el `run:` REAL del workflow, no con una copia: una
- * copia del script probaría la copia.
+ * Solo corre de verdad al subir un tag `v*`, y esos tags no se pueden borrar ni mover: lo que se pueda comprobar
+ * antes se comprueba aquí. Los pasos se ejecutan con el `run:` del propio workflow, no con una copia.
  */
 import { afterEach, beforeAll, describe, it, expect } from "vitest";
 import {

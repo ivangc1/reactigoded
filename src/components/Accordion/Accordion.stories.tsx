@@ -11,11 +11,12 @@ import {
 const meta = {
   title: "Componentes/Accordion",
   component: Accordion,
+  subcomponents: { AccordionItem, AccordionTrigger, AccordionContent },
   parameters: {
     docs: {
       description: {
         component:
-          "Secciones colapsables compuestas: `Accordion` + `AccordionItem` + `AccordionTrigger` + `AccordionContent`. Modo `single` (uno abierto, que se cierra al volver a pulsarlo; con `collapsible={false}` no, y su botón lleva `aria-disabled`) o `multiple`. Cada cabecera es un encabezado (`<h3>`; `headingLevel` cambia el nivel o, con `null`, lo quita) con un botón dentro. El botón lleva `aria-expanded` y `aria-controls`; el panel, `role=\"region\"`. ↑ y ↓ pasan de un botón a otro, e Inicio y Fin, a los extremos; los que tienen `disabled` se saltan.",
+          "Secciones que se abren y se cierran. Con `type=\"single\"`, una como mucho: al pulsarla otra vez se cierra, salvo con `collapsible={false}`. Con `type=\"multiple\"`, las que quieras. Cada cabecera es un encabezado (`<h3>`, o el que diga `headingLevel`; con `null`, ninguno) con un botón dentro. ↑ y ↓ pasan de un botón a otro, e Inicio y Fin van a los extremos; los que tienen `disabled` se saltan.",
       },
     },
   },
@@ -74,6 +75,7 @@ export const Single: Story = {
 };
 
 export const SiempreUnoAbierto: Story = {
+  name: "Siempre uno abierto",
   args: { type: "single", defaultValue: "envio", collapsible: false },
   render: (args) => (
     <Accordion {...args}>
@@ -109,7 +111,7 @@ export const Multiple: Story = {
   ),
 };
 
-export const ConDisabled: Story = {
+export const Deshabilitada: Story = {
   render: () => (
     <Accordion defaultValue="a">
       <AccordionItem value="a">
@@ -173,16 +175,12 @@ export const Icono: Story = {
   ),
 };
 
-export const Interaction: Story = {
+// Pulsar una cabecera abre su panel y le pone `aria-expanded="true"`. ↓ lleva el foco a la
+// siguiente.
+export const PruebaTeclado: Story = {
+  name: "Prueba: teclado",
+  tags: ["!autodocs"],
   args: { type: "single" },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Pulsar una cabecera abre su panel y le pone `aria-expanded=\"true\"`. ↓ lleva el foco a la siguiente.",
-      },
-    },
-  },
   render: (args) => (
     <Accordion {...args}>
       <AccordionItem value="a">
@@ -214,9 +212,10 @@ export const Interaction: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

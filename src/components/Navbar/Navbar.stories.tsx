@@ -14,6 +14,7 @@ import { Button } from "@/components/Button";
 const meta = {
   title: "Componentes/Navbar",
   component: Navbar,
+  subcomponents: { NavbarLogo, NavbarMenuButton, NavbarNav, NavbarLink, NavbarActions },
   parameters: {
     layout: "fullscreen",
     docs: {
@@ -36,6 +37,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const PorDefecto: Story = {
+  name: "Por defecto",
   render: (args) => (
     <Navbar {...args}>
       <NavbarLogo href="#">
@@ -46,11 +48,11 @@ export const PorDefecto: Story = {
           Inicio
         </NavbarLink>
         <NavbarLink href="#">Componentes</NavbarLink>
-        <NavbarLink href="#">Docs</NavbarLink>
+        <NavbarLink href="#">Guías</NavbarLink>
       </NavbarNav>
       <NavbarActions>
-        <Button appearance="ghost">Login</Button>
-        <Button variant="brand">Sign Up</Button>
+        <Button appearance="ghost">Entrar</Button>
+        <Button variant="brand">Crear cuenta</Button>
       </NavbarActions>
     </Navbar>
   ),
@@ -60,6 +62,7 @@ export const PorDefecto: Story = {
 const Link = ({ children, ...props }: ComponentProps<"a">) => <a {...props}>{children}</a>;
 
 export const ConTuRouter: Story = {
+  name: "Con tu router",
   parameters: {
     docs: {
       description: {
@@ -137,7 +140,8 @@ export const Glass: Story = {
   ),
 };
 
-export const ConMenuMobile: Story = {
+export const EnUnaPantallaPequena: Story = {
+  name: "En una pantalla pequeña",
   globals: { viewport: { value: "mobile2" } },
   parameters: {
     docs: {
@@ -177,9 +181,10 @@ export const ConMenuMobile: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
+  tags: ["!autodocs"],
   parameters: {
     layout: "fullscreen",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

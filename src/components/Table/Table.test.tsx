@@ -62,7 +62,7 @@ describe("Table", () => {
   });
 
   it.each<[TableProps, string]>([
-    [{}, "Tabla con scroll horizontal"],
+    [{}, "Tabla con desplazamiento horizontal"],
     [{ "aria-label": "Pedidos" }, "Pedidos"],
     [{ "aria-labelledby": "titulo" }, "Pedidos de mayo"],
     [{ "aria-labelledby": "titulo", scrollAreaLabel: "Pedidos, a lo ancho" }, "Pedidos, a lo ancho"],

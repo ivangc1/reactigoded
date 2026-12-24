@@ -14,6 +14,7 @@ import { Textarea } from "@/components/Textarea";
 const meta = {
   title: "Componentes/Dialog",
   component: Dialog,
+  subcomponents: { DialogTrigger, DialogContent, DialogHeader, DialogBody, DialogFooter, DialogClose },
   parameters: {
     docs: {
       description: {
@@ -29,6 +30,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const PorDefecto: Story = {
+  name: "Por defecto",
   parameters: {
     docs: {
       description: {
@@ -65,7 +67,7 @@ export const PorDefecto: Story = {
   ),
 };
 
-export const Sizes: Story = {
+export const Tallas: Story = {
   render: () => {
     const [size, setSize] = useState<
       "sm" | "md" | "lg" | "xl" | "full" | null
@@ -101,6 +103,7 @@ export const Sizes: Story = {
 };
 
 export const BackdropBlur: Story = {
+  name: "Fondo desenfocado",
   parameters: {
     docs: {
       description: {
@@ -112,15 +115,15 @@ export const BackdropBlur: Story = {
   render: () => (
     <Dialog defaultOpen={false}>
       <DialogTrigger asChild>
-        <Button>Dialog con backdrop blur</Button>
+        <Button>Abrir</Button>
       </DialogTrigger>
       <DialogContent backdrop="blur">
         <DialogHeader>
-          <h2>Backdrop con blur</h2>
+          <h2>Fondo desenfocado</h2>
           <DialogClose />
         </DialogHeader>
         <DialogBody>
-          <p>Detrás del modal hay un blur de 8px.</p>
+          <p>La página se ve borrosa detrás.</p>
         </DialogBody>
       </DialogContent>
     </Dialog>
@@ -128,6 +131,7 @@ export const BackdropBlur: Story = {
 };
 
 export const ConservaLoEscrito: Story = {
+  name: "Conserva lo escrito",
   parameters: {
     docs: {
       description: {
@@ -182,18 +186,15 @@ export const Loading: Story = {
               setLoading(false);
             }}
           >
-            <Button>Abrir modal con loading</Button>
+            <Button>Enviar la factura</Button>
           </DialogTrigger>
           <DialogContent loading={loading}>
             <DialogHeader>
-              <h2>Procesando…</h2>
+              <h2>¿Enviar la factura?</h2>
               <DialogClose />
             </DialogHeader>
             <DialogBody>
-              <p>
-                Pulsa el botón para simular un envío de 2 segundos. El modal
-                queda en estado <code>loading</code>.
-              </p>
+              <p>Tarda dos segundos, y mientras no se puede tocar nada de aquí dentro.</p>
             </DialogBody>
             <DialogFooter>
               <Button
@@ -205,7 +206,7 @@ export const Loading: Story = {
                   }, 2000);
                 }}
               >
-                Confirmar
+                Enviar
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -216,7 +217,8 @@ export const Loading: Story = {
   },
 };
 
-export const NoCloseOnBackdrop: Story = {
+export const SoloLoCierraElBoton: Story = {
+  name: "Solo lo cierra el botón",
   parameters: {
     docs: {
       description: {
@@ -228,17 +230,14 @@ export const NoCloseOnBackdrop: Story = {
   render: () => (
     <Dialog defaultOpen={false}>
       <DialogTrigger asChild>
-        <Button>Dialog "obligatorio"</Button>
+        <Button>Abrir</Button>
       </DialogTrigger>
       <DialogContent closeOnBackdrop={false} closeOnEsc={false}>
         <DialogHeader>
-          <h2>Confirmación obligatoria</h2>
+          <h2>Antes de seguir</h2>
         </DialogHeader>
         <DialogBody>
-          <p>
-            Este modal no se cierra con ESC ni clicando fuera. Solo con el
-            botón.
-          </p>
+          <p>Ni Escape ni pulsar fuera lo cierran.</p>
         </DialogBody>
         <DialogFooter>
           <DialogClose asChild>
@@ -250,7 +249,9 @@ export const NoCloseOnBackdrop: Story = {
   ),
 };
 
-export const OpenInteraction: Story = {
+export const PruebaAbrir: Story = {
+  name: "Prueba: abrir",
+  tags: ["!autodocs"],
   render: () => (
     <Dialog defaultOpen={false}>
       <DialogTrigger>Abrir</DialogTrigger>
@@ -273,9 +274,10 @@ export const OpenInteraction: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

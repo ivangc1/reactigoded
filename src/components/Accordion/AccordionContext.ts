@@ -21,7 +21,7 @@ export const AccordionContext = createContext<AccordionContextValue | null>(
 
 /**
  * Hook interno que expone el contexto de un `<Accordion>` a sus piezas. No se
- * exporta: lo que un consumer necesita saber le llega por `onValueChange`.
+ * exporta: lo que quien lo usa necesita saber le llega por `onValueChange`.
  *
  * @throws Error si se usa fuera de `<Accordion>`.
  */

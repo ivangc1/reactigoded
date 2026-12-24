@@ -50,12 +50,13 @@ export interface ToastProviderProps {
    * el nuevo no sale y `toast()` devuelve el id del que ya estaba.
    *
    * ```tsx
-   * <ToastProvider dedupeBy={(t) => `${t.variant}:${t.title}`}>
+   * <ToastProvider dedupeBy={(t) => `${t.variant}:${t.title}`}>…</ToastProvider>
    * ```
    */
   dedupeBy?: ((toast: ToastOptions) => string) | undefined;
   /** El nombre de la × de sus toasts, que se oye y no se ve. `"Cerrar"` por defecto. */
   closeLabel?: string | undefined;
+  /** Tu app: `useToast` funciona en lo que haya dentro. */
   children?: ReactNode | undefined;
 }
 

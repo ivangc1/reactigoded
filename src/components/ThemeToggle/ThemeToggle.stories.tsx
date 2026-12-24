@@ -41,7 +41,7 @@ function ConIconos() {
   );
 }
 
-export const PorDefecto: Story = { args: {} };
+export const PorDefecto: Story = { name: "Por defecto", args: {} };
 
 export const Controlado: Story = {
   parameters: {
@@ -64,11 +64,12 @@ export const Controlado: Story = {
 };
 
 export const SoloIcono: Story = {
+  name: "Solo icono",
   parameters: {
     docs: {
       description: {
         story:
-          "Con solo un icono, el nombre va en `aria-label` y no cambia. El icono sí puede cambiar: aquí el tema lo lleva la story; en tu app, léelo con `useTheme()`.",
+          "Con solo un icono, el nombre va en `aria-label` y no cambia. El icono sí puede cambiar: aquí el tema lo lleva el ejemplo; en tu app, léelo con `useTheme()`.",
       },
     },
   },
@@ -87,9 +88,10 @@ export const Variantes: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

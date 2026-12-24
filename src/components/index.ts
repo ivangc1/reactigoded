@@ -1,9 +1,4 @@
-/**
- * Barrel de componentes del design system.
- *
- * Cada componente exporta su tipo de props y el componente en sí desde
- * `./<Componente>/index.ts`.
- */
+/** Los componentes. Cada uno exporta desde su carpeta sus partes y sus tipos. */
 
 export * from "./Accordion";
 export * from "./Alert";
@@ -36,6 +31,5 @@ export * from "./Textarea";
 export * from "./ThemeToggle";
 export * from "./Timeline";
 export * from "./Toast";
-// D7.5: namespace floating/ agrupado en un solo wildcard.
-// Members: primitives + Tooltip + Menu (post-D7.1 file move).
+// `Menu` y `Tooltip`.
 export * from "./floating";

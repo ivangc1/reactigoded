@@ -1,7 +1,18 @@
 # Problemas conocidos — reactigoded
 
 Lo que falla fuera de este repo o se ha dejado para después, con el motivo y con lo que haría
-cambiar la decisión. Ahora no hay nada abierto.
+cambiar la decisión.
+
+## Abierto
+
+### En un iframe, una raya a la derecha de la página
+
+`base.css` le pone `scrollbar-gutter: stable` a `<html>`: guarda el sitio de la barra de
+desplazamiento, para que la página no se mueva cuando aparece o cuando un `Dialog` la quita. En una
+página normal ese hueco se pinta con su fondo. Dentro de un iframe (StackBlitz, un widget),
+Chromium no lo pinta, y mientras no hay barra se ve lo que haya detrás: 8 px del color de fuera
+(Chromium 161, 2026-12-23). Si se nota, `html { scrollbar-gutter: auto }` en esa página, como hace
+nuestro Storybook. No se cambia para todos: fuera de un iframe, es lo que evita el salto.
 
 ## Cerrado
 

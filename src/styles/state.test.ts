@@ -16,7 +16,7 @@ describe("hojasDeEstado", () => {
     :where(.ig-suave) { margin: 0; }
     .ig-ancho { width: 100%; }
     @media print { .ig-ancho { width: auto; } }
-    .ig-focus\\:ring:focus-visible { outline: none; }
+    .ig-foco:focus-visible { outline: none; }
     @keyframes ig-giro { to { rotate: 1turn; } }
   `);
 
@@ -29,7 +29,7 @@ describe("hojasDeEstado", () => {
   });
 
   it("deja fuera las que ya dependen de la pantalla o de un estado", () => {
-    for (const hoja of hojas.values()) expect(hoja).not.toMatch(/ig-ancho|ring|giro/);
+    for (const hoja of hojas.values()) expect(hoja).not.toMatch(/ig-ancho|foco|giro/);
   });
 
   it("`group-` mira a un antepasado, `peer-` a un hermano anterior y `open` al atributo", () => {

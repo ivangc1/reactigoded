@@ -14,6 +14,7 @@ import {
 const meta = {
   title: "Componentes/Menu",
   component: Menu,
+  subcomponents: { MenuTrigger, MenuContent, MenuItem, MenuGroup, MenuLabel, MenuSeparator },
   parameters: {
     docs: {
       description: {
@@ -25,7 +26,7 @@ const meta = {
   argTypes: {
     placement: {
       control: "select",
-      options: ["bottom-start", "bottom", "bottom-end", "top-start", "top", "top-end"],
+      options: ["bottom", "top", "right", "left"].flatMap((lado) => [`${lado}-start`, lado, `${lado}-end`]),
     },
     closeOnSelect: { control: "boolean" },
   },
@@ -39,6 +40,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const PorDefecto: Story = {
+  name: "Por defecto",
   render: (args) => (
     <div style={{ minHeight: 240 }}>
       <Menu {...args}>
@@ -53,7 +55,8 @@ export const PorDefecto: Story = {
   ),
 };
 
-export const ConDivisorYDanger: Story = {
+export const ConSeparador: Story = {
+  name: "Con separador",
   render: (args) => (
     <div style={{ minHeight: 240 }}>
       <Menu {...args}>
@@ -69,7 +72,8 @@ export const ConDivisorYDanger: Story = {
   ),
 };
 
-export const ConHeader: Story = {
+export const ConGrupos: Story = {
+  name: "Con grupos",
   parameters: {
     docs: {
       description: {
@@ -103,6 +107,7 @@ export const ConHeader: Story = {
 };
 
 export const AlineadoDerecha: Story = {
+  name: "Alineado a la derecha",
   args: { placement: "bottom-end" },
   render: (args) => (
     <div style={{ minHeight: 240, display: "flex", justifyContent: "flex-end" }}>
@@ -119,6 +124,7 @@ export const AlineadoDerecha: Story = {
 };
 
 export const AbreHaciaArriba: Story = {
+  name: "Abre hacia arriba",
   args: { placement: "top-start" },
   render: (args) => (
     <div style={{ minHeight: 280, display: "flex", alignItems: "flex-end" }}>
@@ -135,6 +141,7 @@ export const AbreHaciaArriba: Story = {
 };
 
 export const OpcionElegida: Story = {
+  name: "Opción elegida",
   parameters: {
     docs: {
       description: {
@@ -178,6 +185,7 @@ export const OpcionElegida: Story = {
 };
 
 export const VariasOpciones: Story = {
+  name: "Varias opciones",
   args: { closeOnSelect: false },
   parameters: {
     docs: {
@@ -223,15 +231,9 @@ export const VariasOpciones: Story = {
   },
 };
 
-export const Interaction: Story = {
-  parameters: {
-    a11y: {
-      // Los guardas de foco de Floating UI: axe los toma por controles escondidos.
-      config: {
-        rules: [{ id: "aria-hidden-focus", enabled: false }],
-      },
-    },
-  },
+export const PruebaPulsar: Story = {
+  name: "Prueba: pulsar",
+  tags: ["!autodocs"],
   render: (args) => (
     <div style={{ minHeight: 240 }}>
       <Menu {...args}>
@@ -281,7 +283,7 @@ export const Enlaces: Story = {
   ),
 };
 
-export const ItemDisabled: Story = {
+export const Deshabilitado: Story = {
   parameters: {
     docs: {
       description: {
@@ -306,24 +308,16 @@ export const ItemDisabled: Story = {
   ),
 };
 
-export const HoverItemAndDanger: Story = {
+// Con el puntero encima cambia el fondo del item, y el texto se tiene que leer igual, también
+// el de los que van en rojo.
+export const PruebaPuntero: Story = {
+  name: "Prueba: puntero",
+  tags: ["!autodocs"],
   parameters: {
-    docs: {
-      description: {
-        story:
-          "Con el puntero encima cambia el fondo del item, y el texto se tiene que leer igual, también el de los que van en rojo.",
-      },
-    },
     chromatic: {
       modes: {
         light: { theme: "light" },
         dark: { theme: "dark" },
-      },
-    },
-    a11y: {
-      // Los guardas de foco de Floating UI: axe los toma por controles escondidos.
-      config: {
-        rules: [{ id: "aria-hidden-focus", enabled: false }],
       },
     },
   },
@@ -352,19 +346,14 @@ export const HoverItemAndDanger: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },
         dark: { theme: "dark" },
-      },
-    },
-    a11y: {
-      // Los guardas de foco de Floating UI: axe los toma por controles escondidos.
-      config: {
-        rules: [{ id: "aria-hidden-focus", enabled: false }],
       },
     },
   },

@@ -7,14 +7,96 @@ versionado [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Nombres que cambian
+
+Lo que hay que buscar y cambiar al venir de la rc.4. Lo que además cambia de comportamiento está en
+las secciones que siguen.
+
+| Componentes, tipos e imports | Ahora |
+| --- | --- |
+| `AccordionHeader`, `AccordionHeaderProps` | `AccordionTrigger`, `AccordionTriggerProps` |
+| `Helper`, `HelperProps` | `HelperText`, `HelperTextProps` |
+| `SidebarSection`, `SidebarSectionProps` | `SidebarLabel`, `SidebarLabelProps` |
+| `DialogSize`, `DialogBackdrop` | `DialogContentSize`, `DialogContentBackdrop` |
+| `MenuAlign`, `MenuDirection` | `MenuPlacement` |
+| `SkeletonVariant` | `SkeletonShape` |
+| `ToastContextValue`, `ToastEntry` | `UseToastReturn`, `ToastOptions` |
+| `cn` | [`clsx`](https://github.com/lukeed/clsx) |
+| `reactigoded/server-safe` | `reactigoded` |
+
+| Componente | Prop | Ahora |
+| --- | --- | --- |
+| `AccordionTrigger` | `hideIcon` | `icon={false}` |
+| `AccordionContent` | `forceMount` | `keepMounted` |
+| `Alert` | `onClose` | `onOpenChange` |
+| `Avatar` | `rounded` | `shape="square"` |
+| `Badge` | `outline` | `appearance="outline"` |
+| `BreadcrumbItem` | `current` | `active` |
+| `Button` | `icon` | es un `IconButton` |
+| `Card` | `as="a"` | `asChild`, con el `<a>` dentro |
+| `Card` | `appearance="filled"` | `appearance="soft"` |
+| `Dialog` | `onClose` | `onOpenChange` (el de `DialogContent` sigue) |
+| `Divider` | `vertical` | `orientation="vertical"` |
+| `Divider` | `variant="default"` | `variant="neutral"` |
+| `Menu` | `placement="left"`, `placement="right"` | `"bottom-start"`, `"bottom-end"` |
+| `Menu` | `direction="up"` | `placement="top-start"`; si llevaba `placement="right"`, `"top-end"` |
+| `MenuItem` | `active` | `checked` |
+| `MenuItem` | `danger` | `variant="danger"` |
+| `NavbarMenuButton` | `expanded`, `controlsId` | `aria-expanded`, `aria-controls` |
+| `Pagination` | `prevLabel={<Flecha />}` y `prevAriaLabel` | `prevIcon={<Flecha />}` |
+| `Pagination` | `nextLabel={<Flecha />}` y `nextAriaLabel` | `nextIcon={<Flecha />}` |
+| `Progress` | `formatLabel` | `formatValue` |
+| `Progress` | `loadingLabel` | `aria-label` |
+| `SidebarToggle` | `expandLabel`, `collapseLabel` | `aria-label` |
+| `Skeleton` | `variant` | `shape` |
+| `SkeletonContainer`, `Spinner` | `label` | `aria-label` |
+| `Step` | `label` | sus hijos: `<Step>Datos</Step>` |
+| `Stepper` | `labeled` | nada: la etiqueta se ve siempre |
+| `Table` | `compact` | `size="sm"` |
+| `Tabs` | `pills` | `appearance="pills"` |
+| `Textarea` | `auto` | `autoSize` |
+| `ThemeToggle` | `label` | sus hijos |
+| `TimelineItem` | `dotVariant="default"` | nada |
+| `Toast` | `message` | sus hijos (en `toast()` sigue igual) |
+| `Toast` | `onClose` | `onDismiss` |
+| `Tooltip` | `text` | `content` |
+| Todos los campos | `describedBy={[ayuda, error]}` | `` aria-describedby={`${ayuda} ${error}`} `` |
+
+| Clase o variable, en HTML o en tu CSS | Ahora |
+| --- | --- |
+| `ig-accordion-header` | `ig-accordion-trigger` |
+| `ig-avatar-rounded` | `ig-avatar-square` |
+| `ig-breadcrumb-current` | `ig-breadcrumb-item ig-breadcrumb-item-active` |
+| `ig-btn-link` | `ig-btn-link-brand` (sola es del color del texto) |
+| `ig-caption-top`, `ig-caption-bottom` | `ig-table-caption ig-table-caption-top`, `…-bottom` |
+| `ig-card-{color}-filled` | `ig-card-soft-{color}` |
+| `ig-dialog-no-backdrop` | `ig-dialog-backdrop-none` |
+| `ig-error` | `ig-error-text` |
+| `ig-focus:ring` con `ig-focus:outline-none` | `ig-focus-ring` |
+| `ig-font-sans`, `--ig-font-sans` | `ig-font-base`, `--ig-font-base` |
+| `ig-helper` | `ig-helper-text` |
+| `ig-input-invalid`, `ig-input-valid` en un textarea | `ig-textarea-invalid`, `ig-textarea-valid` |
+| `ig-input-invalid`, `ig-input-valid` en un select | `ig-native-select-invalid`, `ig-native-select-valid` |
+| `ig-menu-item-active` | `ig-menu-item-checked` |
+| `ig-navbar-menu-btn` | `ig-navbar-menu-button` |
+| `ig-pagination-active` | `ig-pagination-item-active` |
+| `ig-sidebar-section` | `ig-sidebar-label` |
+| `ig-star`, `ig-star-filled` | `ig-rating-star`, `ig-rating-star-filled` |
+| `ig-table-compact` | `ig-table-sm` |
+| `ig-toast-top-right` y las otras cinco | `ig-toast-container-top-right`… |
+| `ig-alert-neutral`, `ig-avatar-md`, `ig-dialog-md` | nada: es lo que sale sin ellas |
+| `ig-filter-vitreus`, `--ig-glow-vitreus`… | `ig-filter-brand`, `--ig-glow-brand`… |
+| `--ig-vitreus-alpha-20`… | `color-mix(in srgb, var(--ig-brand) 20%, transparent)`… |
+
 ### Añadido
 
 - **`closeLabel` en `ToastProvider`**: el nombre accesible del botón de cerrar de todos sus toasts,
   para otros idiomas. Sin la prop sigue siendo «Cerrar».
 - **`MenuGroup`**: junta items de un `Menu` con `role="group"` y toma el nombre de la `MenuLabel`
   que lleve dentro, sin escribir ids; un `aria-label` o `aria-labelledby` tuyo tiene prioridad. Mete
-  en uno cada conjunto de opciones excluyentes (`MenuItem` con `active`), como piden ARIA y el
-  patrón APG. Una `MenuLabel` fuera de un grupo sale como antes.
+  en uno cada conjunto de opciones (`MenuItem` con `checked`), como piden ARIA y el patrón APG. Con
+  `multiple` puede haber varias elegidas a la vez (`role="menuitemcheckbox"`) y, con
+  `closeOnSelect={false}` en `Menu`, el menú sigue abierto mientras se marcan.
 - **`headingLevel` en `Accordion`**: el nivel del encabezado que envuelve cada cabecera, de 1 a 6 (3
   por defecto). Con `null` no hay encabezado: dentro de una navegación, o si ya lo pones tú.
 - **Clase `ig-dialog-trigger`** en `DialogTrigger` y `AlertDialogTrigger` sin `asChild`: les da el
@@ -43,59 +125,39 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`AccordionContent` respeta tu `role`**: con más de unos seis paneles que puedan estar abiertos a
   la vez, pasa `role="group"` para no llenar la página de regiones.
 - **`AccordionItem disabled`**: la sección no se puede abrir ni cerrar, y las flechas la saltan.
-- Los tipos `TabsAppearance` y `TabsOrientation`.
+- **Más tipos con nombre**, para tus props: `AvatarShape`, `BadgeAppearance`, `CardAppearance`,
+  `MenuItemVariant`, `MenuPlacement`, `NativeSelectSize`, `NavbarPosition`, `SkeletonShape`,
+  `TableCellAlign`, `TableSize`, `TabsAppearance`, `TabsOrientation` y `TextareaSize`.
 - **`Pagination getPageHref`: las páginas son enlaces**, que se abren en otra pestaña, se copian y
   los sigue un buscador. Con `onPageChange`, un clic normal solo lo llama: ahí va el `navigate` de
   tu router.
-- **`Tabs` avisa en desarrollo si dos pestañas tienen el mismo `value`**. El aviso de un `value` sin
-  pestaña ya no sale al añadirla y elegirla a la vez.
 - **`Tabs` y `Accordion` admiten un `value` de tu propio tipo:** con `useState<"perfil" | "pagos">`,
   `onValueChange={setTab}` compila sin un `as`. Con `defaultValue`, `<Tabs<Seccion>
   defaultValue="perfil">`.
 - **`container` de `ToastProvider` admite una `RefObject`**, como `Tooltip` y `MenuContent`.
-- **`variant="neutral"` en `Badge`**, para lo que no lleva color, como «Borrador». En CSS son
-  `.ig-badge` y `.ig-badge-outline`, sin más clase.
 - **`Chip onSelectedChange`**, con `selectable`: recibe si hay que elegirlo o dejarlo. `<Chip
   selectable selected={elegido} onSelectedChange={setElegido}>`.
-- **`variant="neutral"` en `Chip`**, que es lo que ya pintaba sin `variant`.
-- **Story «Deshacer» de `Toast`.** Un botón en `message` que cierra su toast con el id que devuelve
-  `toast()`, y `duration: 0` para que dé tiempo a llegar a él.
-- **`Button` e `IconButton` admiten `asChild`**: el aspecto se lo lleva el elemento que pongas
-  dentro, por ejemplo un enlace: `<Button asChild><a href="/alta">Crear cuenta</a></Button>`. Con
-  `disabled` o `loading`, el enlace se anuncia deshabilitado y no se puede seguir.
-- **El tipo `CardAppearance`**, el de la prop `appearance` de `Card`.
-- **`variant="neutral"` en `Button`, `IconButton` y `Card`.** Un botón sin color, con un relleno
-  suave y borde, para lo que no tiene que destacar («Cancelar»); también con `appearance="outline"`
-  y `"ghost"`. En `Card` es el valor por defecto.
+- **`asChild` en todo lo que puede ser un enlace**: `Button`, `IconButton`, `MenuItem`,
+  `NavbarLink`, `NavbarLogo`, `SidebarItem` y `BreadcrumbItem`, además de `Card`. El aspecto se lo
+  lleva el elemento que pongas dentro, por ejemplo el de tu router: `<SidebarItem asChild
+  icon={…}><Link href="/clientes">Clientes</Link></SidebarItem>`. Con `disabled`, el enlace se
+  anuncia deshabilitado y no se puede seguir. Con `NavLink` de React Router sobra `active`: ya sabe
+  si es la página en la que estás. Qué se puede poner dentro, y cuál de los dos `onClick` va
+  primero, está en el README.
+- **`variant="neutral"` en todo lo que tiene color**: en `Badge`, `Card`, `Chip`, `MenuItem` y
+  `Tooltip` es lo que ya pintaban sin `variant`, ahora con nombre. En `Button` e `IconButton` es
+  nuevo: un botón sin color, con un relleno suave y borde, para lo que no tiene que destacar
+  («Cancelar»), también con `appearance="outline"` y `"ghost"`.
 - **`appearance="link"` de `Button` admite `variant`.** «Eliminar» puede ser un enlace rojo:
   `<Button variant="danger" appearance="link">`. En CSS, `ig-btn-link-{color}`.
 - **`Avatar` admite una foto que puede faltar.** `<Avatar src={usuario.foto} alt={usuario.nombre}
   initials="AG" />` vale con `null` y `undefined`: salen las iniciales, y se lee el nombre.
-- **El tipo `AvatarShape`.**
 - **`keepMounted` en `DialogContent` y `AlertDialogContent`** deja montado lo de dentro con el
   diálogo cerrado.
 - **`initialFocus` en `DialogContent` y `AlertDialogContent`**: la ref de lo que recibe el foco al
   abrirse, en vez del primer control. `autoFocus` no vale para eso, porque React enfoca con el
   diálogo aún cerrado.
 - **`--ig-menu-max-height`** en `.ig-menu-content`: el alto que queda libre en la ventana.
-- **`multiple` en `MenuGroup`**: varias de sus opciones pueden tener `checked` a la vez
-  (`role="menuitemcheckbox"`). Con `closeOnSelect={false}` en `Menu`, el menú sigue abierto mientras
-  se marcan.
-- **`asChild` en `MenuItem`**: `<MenuItem asChild><Link to="/ajustes">Ajustes</Link></MenuItem>`.
-  Navega tu router, y el menú se cierra. También deshabilitado: no navega.
-- **`variant="neutral"` en `Tooltip`**: el color por defecto, ya con nombre, como en los demás
-  componentes.
-- **Avisos de desarrollo**: un diálogo sin nombre, o que se llama también como sus botones, y un
-  `MenuTrigger` con solo un icono.
-- **El README explica `asChild`**: para qué sirve, qué se puede poner dentro y cuál de los dos
-  `onClick` va primero.
-- **`asChild` en `NavbarLink`, `NavbarLogo`, `SidebarItem` y `BreadcrumbItem`**, para poner el
-  enlace de tu router: `<SidebarItem asChild icon={…}><Link
-  href="/clientes">Clientes</Link></SidebarItem>`. Con `NavLink` de React Router sobra `active`: ya
-  sabe si es la página en la que estás.
-- **Una página de ejemplo con `Navbar` y `Sidebar`**, en igoded.es («Cookbook»): cómo conviven, y
-  cómo empieza plegada la barra en una pantalla pequeña.
-- **El tipo `NavbarPosition`.**
 
 ### Cambiado
 
@@ -108,14 +170,13 @@ versionado [SemVer](https://semver.org/lang/es/).
   `href`. Afecta a tests con `toBeDisabled()` y a CSS con `:disabled` sobre un item. Tus otros
   manejadores (`onKeyDown`, `onPointerDown`, `onDoubleClick`…) sí se ejecutan ahora: con el
   `disabled` nativo no llegaban.
-- **Las cabeceras de `Accordion` son encabezados.** El botón de cada una va dentro de un `<h3>`,
-  como pide el APG, para que el acordeón salga al recorrer la página por encabezados con un lector
-  de pantalla. El aspecto no cambia. **Si ya envolvías `AccordionHeader` en tu propio encabezado,
-  quítalo o pasa `headingLevel={null}`**: uno dentro de otro es HTML no válido y, si la página viene
-  del servidor, React falla al hidratarla.
+- **Las cabeceras de `Accordion` son encabezados.** El botón de cada una, que ahora se llama
+  `AccordionTrigger`, va dentro de un `<h3>`, como pide el APG, para que el acordeón salga al
+  recorrer la página por encabezados con un lector de pantalla. El aspecto no cambia. **Si ya
+  envolvías cada cabecera en tu propio encabezado, quítalo o pasa `headingLevel={null}`**: uno
+  dentro de otro es HTML no válido y, si la página viene del servidor, React falla al hidratarla.
   **Contrato DOM/ARIA:** `<h3 class="ig-accordion-heading">` entre `.ig-accordion-item` y
-  `.ig-accordion-header`; `ref`, `className` y las demás props siguen yendo al botón. El selector
-  `.ig-accordion-item > .ig-accordion-header` deja de casar.
+  `.ig-accordion-trigger`; `ref`, `className` y las demás props van al botón.
 - **El panel de `Tabs` solo es parada de Tab si hace falta.** Si empieza por algo que ya se enfoca
   (un botón, un enlace, un campo con su `<label>`), Tab va derecho a ello; si empieza por texto o
   por una imagen, sigue parando en el panel. El `tabIndex` que pases a `TabsContent` gana; antes se
@@ -128,7 +189,6 @@ versionado [SemVer](https://semver.org/lang/es/).
   **Contrato DOM/ARIA:** `TabsTrigger disabled` lleva `aria-disabled="true"` en lugar del atributo
   `disabled`. Si las buscabas con `:disabled`, `[disabled]`, una utilidad `disabled:` o
   `toBeDisabled()`, usa `[aria-disabled="true"]`.
-
 - **Las líneas que separan llegan a 3:1.** Las de tarjetas, tablas, acordeones, menús, diálogos,
   pestañas, `Divider`, `Stepper` y `Timeline` daban entre 1:1 y 1,7:1, y en el tema oscuro una
   tarjeta se confundía con el fondo. **Cambio visual:** `--ig-border-subtle` y `--ig-border-default`
@@ -143,14 +203,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   menos de JavaScript comprimido (Next 16.5.3).
   El código se publica sin minificar: lo minifica tu bundler, y en las DevTools cada componente sale
   con su nombre.
-- **`Breadcrumb`, `Navbar`, `NavbarNav` y `SidebarNav` ya no son componentes de cliente**: se
-  pintan en el servidor sin mandar JavaScript al navegador. Lo único que se lo impedía eran dos
-  avisos de desarrollo sobre puntos de referencia repetidos, que además fallaban.
-- **Los mensajes de `asChild` dicen qué has pasado y cómo arreglarlo**, en español y sin nombrar
-  piezas internas. `<DialogTrigger asChild>{condición && <Button />}</DialogTrigger>` ya no avisa.
-- **El aviso de un valor que nadie guarda** dice qué componente y qué prop falta («`<Tabs value>` no
-  ha cambiado: falta `onValueChange`…») y sale al intentar cambiarlo, no al montar: en lo que solo
-  se mira ya no salta.
+- **`Breadcrumb`, `Card`, `Navbar`, `NavbarNav`, `SidebarItem`, `SidebarNav` y `Switch` ya no son
+  componentes de cliente**: se pintan en el servidor sin mandar JavaScript al navegador.
+  `SidebarItem`, además, ya no exige estar dentro de `Sidebar`.
 - **`npm install reactigoded` lo trae todo.** `clsx` y `@floating-ui/react` ya no se instalan a
   mano: pasan de `peerDependencies` a `dependencies`. Si los tenías solo por esto, puedes quitarlos
   de tu `package.json`. React lo sigue poniendo tu app.
@@ -158,19 +213,18 @@ versionado [SemVer](https://semver.org/lang/es/).
   hacen efecto en un componente.** `reactigoded/styles/utilities.css` va en `design.css` detrás de
   los componentes: `<Button className="ig-p-8 ig-rounded-none">` cambia el relleno y las esquinas, y
   antes no hacía nada. El anillo del foco se mantiene. Quien ya tiene sus propias utilidades
-  (Tailwind…) puede importar solo `tokens.css`, `base.css` y `components.css`: 17 KB con gzip en vez
-  de 36. **Si importabas `components.css` suelta y usabas estas clases, añade `utilities.css`
+  (Tailwind…) puede importar solo `tokens.css`, `base.css` y `components.css`: 18 KB con gzip en vez
+  de 39. **Si importabas `components.css` suelta y usabas estas clases, añade `utilities.css`
   detrás.**
 - **Las clases con estado (`hover:ig-underline`, `peer-checked:ig-flex`…) salen ahora de las clases
   sueltas, y no falta ninguna.** Se escribían a mano: faltaban 229, 90 tenían mal el nombre
   (`hover:ig-w-half`; la clase es `ig-w-1/2`) y `hover:ig-space-x-4` movía la caja en vez de separar
   a sus hijos. Cada estado es un fichero con su nombre, `reactigoded/styles/state/hover.css`, de
-  unos 20 KB con gzip, y `state.css` los importa todos. Si se dan dos estados a la vez, gana la hoja
-  que va después.
-  **Contrato:** `first-child.css`, `last-child.css` y `only-child.css` se llaman `first.css`,
-  `last.css` y `only.css`; `nth-child.css` se divide en `odd.css` y `even.css`, y `other.css`, en
-  `open.css` y los de `ig-group` e `ig-peer`. Salen las versiones con estado de las clases de
-  componentes (`hover:ig-spinner-brand`) y las de `ig-ring-offset-*`, que no tenían clase.
+  unos 21 KB con gzip, y `state.css` los importa todos. Si se dan dos estados a la vez, gana la hoja
+  que va después. **Contrato:** `first-child.css`, `last-child.css` y `only-child.css` se llaman
+  `first.css`, `last.css` y `only.css`; `nth-child.css` se divide en `odd.css` y `even.css`, y
+  `other.css`, en `open.css` y los de `ig-group` e `ig-peer`. Salen las versiones con estado de las
+  clases de componentes (`hover:ig-spinner-brand`) y las de `ig-ring-offset-*`, que no tenían clase.
 - **Cambiar el color de marca cambia todo lo que lo lleva.** Cambiar `--ig-brand` no hacía nada:
   los componentes leían el color de la paleta. Ahora ellos, las clases sueltas y sus estados leen
   los seis colores por su papel. Tu marca son dos tonos, uno para cada tema (`--ig-vitreus-lux` y
@@ -195,7 +249,7 @@ versionado [SemVer](https://semver.org/lang/es/).
   otras hojas: con `* { margin: 0 }`, un diálogo sigue en el centro. `reset.css` queda para el resto
   de la página. **Cambio visual:** las estrellas de `Rating` van más juntas (32 px cada una, no 56);
   la raya de la pestaña elegida y las cabeceras de `Accordion` tienen las esquinas rectas; un `Chip`
-  que se elige mide de alto lo mismo que los demás; `Helper`, `ErrorText`, `Table` y `Slider` no
+  que se elige mide de alto lo mismo que los demás; `HelperText`, `ErrorText`, `Table` y `Slider` no
   dejan margen alrededor: el hueco lo pone quien los coloca. `DialogTrigger` y `MenuTrigger` sin
   `asChild` dejan de ser el botón gris del navegador, y solo `Button` se encoge un poco al pulsarlo.
 - **`design.css` ya no cambia tu página, solo sus componentes.** Al imprimir ponía todo en negro y
@@ -207,30 +261,20 @@ versionado [SemVer](https://semver.org/lang/es/).
   página oscura, y conservan su fondo los que no se entienden sin él: `Avatar`, `Badge`, `Checkbox`,
   `Chip`, `Divider`, `Progress`, `Radio`, `Slider`, `Stepper`, `Switch`, `Timeline` y la pestaña
   elegida. Tampoco salen ya los botones de cerrar ni los `Tooltip`.
-- **Cada clase CSS lleva el nombre de su componente.** Si solo usas React no cambia nada; en HTML
-  escrito a mano o en tu CSS, cambia estas: `ig-card-{color}-filled` → `ig-card-filled-{color}` ·
-  `ig-star` → `ig-rating-star` · `ig-caption-{top,bottom}` → `ig-table-caption-{top,bottom}` ·
-  `ig-error` → `ig-error-text` · `ig-helper` → `ig-helper-text` · `ig-pagination-active` →
-  `ig-pagination-item-active` · `ig-breadcrumb-current` → `ig-breadcrumb-item-active` ·
-  `ig-navbar-menu-btn` → `ig-navbar-menu-button` · `ig-dialog-no-backdrop` →
-  `ig-dialog-backdrop-none` · `ig-toast-{top,bottom}-…` → `ig-toast-container-{top,bottom}-…` ·
-  `ig-input-{invalid,valid}` en un textarea o un select → `ig-textarea-…`, `ig-native-select-…`.
-  `ig-avatar-md` e `ig-dialog-md` desaparecen: la talla normal no lleva clase. `ig-textarea-auto` e
-  `ig-breadcrumb-item-active` se suman a su clase base en vez de sustituirla. Las de `Stepper`, más
-  abajo.
-- **`Divider`: `orientation="vertical"` en vez de `vertical`**, como en `Tabs`, y
-  `variant="neutral"` en vez de `"default"`, como en `Alert` y `Toast`. En HTML, las clases se
-  suman: `ig-divider ig-divider-vertical`, `ig-divider ig-divider-with-text`.
+- **Cada clase CSS lleva el nombre de su componente**, y la que cambia algo se suma a la suya en vez
+  de sustituirla: `ig-card ig-card-soft-brand`, `ig-divider ig-divider-vertical`,
+  `ig-breadcrumb-item ig-breadcrumb-item-active`. La talla normal no lleva clase. Si solo usas React
+  no cambia nada; en HTML escrito a mano o en tu CSS, los nombres nuevos están en la tabla.
 - **`Stepper` es una lista, y cada paso que se puede pulsar, un `<button>`.** La etiqueta va dentro
-  del paso y se ve siempre: `<Step label="Datos" />` → `<Step>Datos</Step>`, y `labeled` desaparece.
-  A cada paso se llega con Tab y se elige con Intro, con Espacio o con un clic, también en la
-  etiqueta; un `<fieldset disabled>` los bloquea. Las flechas ya no hacen nada: cada pulsación
-  cambiaba de paso y nada avisaba de que existían. Con `active` igual al número de pasos salen todos
-  completados. `getStepLabel` ya no recibe `label`: la etiqueta se lee aparte. **Contrato
-  DOM/ARIA:** es un `<ol>` con sus `<li>`, y eso reciben los `ref`; también cuando solo informa se
-  oye qué pasos están completados. En HTML, `ig-step` es ahora el paso entero, con su
-  `ig-step-active` o `ig-step-complete`, e `ig-step-dot`, su círculo; el paso pinta su línea y
-  desaparecen `ig-step-item*`, `ig-step-line*`, `ig-stepper-labeled` e `ig-step-interactive`.
+  del paso y se ve siempre: `<Step>Datos</Step>`. A cada paso se llega con Tab y se elige con Intro,
+  con Espacio o con un clic, también en la etiqueta; un `<fieldset disabled>` los bloquea. Las
+  flechas ya no hacen nada: cada pulsación cambiaba de paso y nada avisaba de que existían. Con
+  `active` igual al número de pasos salen todos completados. `getStepLabel` ya no recibe `label`: la
+  etiqueta se lee aparte. **Contrato DOM/ARIA:** es un `<ol>` con sus `<li>`, y eso reciben los
+  `ref`; también cuando solo informa se oye qué pasos están completados. En HTML, `ig-step` es ahora
+  el paso entero, con su `ig-step-active` o `ig-step-complete`, e `ig-step-dot`, su círculo; el paso
+  pinta su línea y desaparecen `ig-step-item*`, `ig-step-line*`, `ig-stepper-labeled` e
+  `ig-step-interactive`.
 - **`ThemeToggle` con `theme` solo avisa.** Llama a `onThemeChange` y ya no pone `data-theme` ni
   escribe en `localStorage`: antes le cambiaba a next-themes su «system» guardado. Si contabas con
   que cambiara la página, no le pases `theme`, o pásale el de `useTheme()` con su `setTheme`.
@@ -238,76 +282,63 @@ versionado [SemVer](https://semver.org/lang/es/).
   oscuro: con el sistema en claro, montarlo volteaba la página y lo dejaba guardado. Para lo de
   antes, `<ThemeToggle defaultTheme="dark" />`; `defaultTheme` ya no se guarda. Si usas el script
   del README para el `<head>`, cópialo otra vez: ahora solo pone un tema que esté guardado.
-- **`ThemeToggle label` pasa a ser `children`,** como en `Switch`: `<ThemeToggle>Modo
-  noche</ThemeToggle>`. Por defecto dice «Tema oscuro», y no «Dark» o «Light» según el tema; el
-  nombre para un lector de pantalla es ese mismo texto. Con solo un icono: `<ThemeToggle
-  aria-label="Tema oscuro"><Luna /></ThemeToggle>`. Ya no admite una función: si el icono cambia,
-  lee el tema con `useTheme()`.
-- **`Progress formatLabel` pasa a ser `formatValue`,** como en `Slider`: recibe el valor y el
-  máximo, y va a `aria-valuetext`, no al nombre. `<Progress value={7} max={12} aria-label="Enviados"
-  formatValue={(v, max) => `${v} de ${max}`} />`.
-- **`Progress` se llama «Progreso» por defecto,** y ya no «40 por ciento completado»: di qué mide
-  con `aria-label`. El porcentaje lo sigue diciendo el lector de pantalla.
-- **`Skeleton variant` pasa a ser `shape`,** y el tipo `SkeletonVariant`, `SkeletonShape`:
-  `<Skeleton shape="title" />`. `variant` queda para el color, como en los demás. Salen de sus props
-  `children` y `role`, que no hacían nada útil.
+- **`ThemeToggle` dice «Tema oscuro»**, y no «Dark» o «Light» según el tema. Otro texto va dentro,
+  como en `Switch`: `<ThemeToggle>Modo noche</ThemeToggle>`, y es también su nombre para un lector
+  de pantalla. Con solo un icono: `<ThemeToggle aria-label="Tema oscuro"><Luna /></ThemeToggle>`. Ya
+  no admite una función: si el icono cambia, lee el tema con `useTheme()`.
+- **`Progress` se llama «Progreso» por defecto**, y ya no «40 por ciento completado»: di qué mide
+  con `aria-label`. El porcentaje lo dice el lector de pantalla. Si lo que se lee no es un
+  porcentaje, `formatValue` recibe el valor y el máximo: `` formatValue={(v, max) => `${v} de
+  ${max}`} ``.
 - **El avatar de `Skeleton` tiene los tamaños de `Avatar`:** `<Skeleton shape="avatar" size="lg"
-  />`. `variant="avatar-lg"` medía 64 px y salía cuadrado; lo que mide eso es `size="xl"`. La clase
-  `.ig-skeleton-avatar-lg` mide ahora 48 px, como `.ig-avatar-lg`, y se usa junto a
+  />`. El `"avatar-lg"` de antes medía 64 px y salía cuadrado; lo que mide eso es `size="xl"`. La
+  clase `.ig-skeleton-avatar-lg` mide ahora 48 px, como `.ig-avatar-lg`, y se usa junto a
   `.ig-skeleton-avatar`.
-- **`Table compact` pasa a ser `size="sm"`,** como en el resto, y la clase `.ig-table-compact`,
-  `.ig-table-sm`.
 - **Los `children` de `TimelineItem` van debajo de `date`, `title` y `description`,** y ya no los
   sustituyen: `<TimelineItem date="3 dic" title="Enviado"><Button>Seguir el
   envío</Button></TimelineItem>`.
 - **`Timeline` es una `<ol>` y `TimelineItem`, un `<li>`.** Solo lo nota quien tipa el `ref`:
   `useRef<HTMLOListElement>` y `useRef<HTMLLIElement>`.
 - **`Slider` solo admite números** en `value`, `defaultValue`, `min` y `max`; `step` admite además
-  `"any"`. Salen de su tipo los atributos de `<input>` que un rango no tiene (`required`,
-  `readOnly`, `size`, `placeholder`…) y `onChange`, que no se llamaba nunca: el aviso es
-  `onValueChange`. Si tienes el valor en texto, pásalo por `Number()`.
+  `"any"`. Si tienes el valor en texto, pásalo por `Number()`.
 - **`className` y `style` de `Slider` van a la caja cuando lleva `showValue`**; antes iban al
   `<input>` de dentro.
 - **Un `Rating` sin nota no envía nada**; antes enviaba `"0"`. Donde leías `datos.get("nota") ===
   "0"`, ahora es `null`, igual que con un grupo de radios sin marcar.
-- El tipo de `Rating` ya no admite `role` ni `children`, que no hacían nada, y el `onChange` que
-  reparte una librería de formularios da error en vez de ignorarse: el aviso es `onValueChange`.
+- **Los tipos ya no admiten lo que no hacía nada**, y TypeScript te lo dice. Se perdían, o las pisaba
+  el componente:
+  - `Accordion`: `id` y `type` del botón, e `id` del panel.
+  - `Avatar`, `Pagination`, `Progress`, `Rating`, `Skeleton` y `Spinner`: `children`.
+  - `Chip` con `selectable`: `type`, `aria-pressed` y `onChange`.
+  - `Menu`: `role` en todas sus partes, y `tabIndex` y `onSelect` en `MenuItem`.
+  - `Progress`, `Rating`, `Skeleton`, `SkeletonContainer` y `Spinner`: `role`. En `Progress`, también
+    `aria-valuenow`, `aria-valuemin` y `aria-valuemax`.
+  - `Rating`, `Slider`, `Stepper` y `Tabs`: `onChange`. El suyo es `onValueChange` u
+    `onActiveChange`.
+  - `Slider`: lo que un rango no tiene, como `required`, `readOnly` o `placeholder`.
+  - `Tabs`: `id`, `role`, `type` y `tabIndex` de `TabsTrigger`; `id`, `role` y `hidden` de
+    `TabsContent`, y `role` de `TabsList`. Para encontrarlos en un test, el rol y el nombre, o un
+    `data-testid`.
+  - `ThemeToggle`: `name`, `value`, `defaultValue`, `form`, `required` y `readOnly`.
+  - `Tooltip`: lo que no es suyo, también lo mal escrito. `ref`, `onClick` y `className` van en su
+    hijo; `data-*` y `aria-*` siguen valiendo.
 - **En `Checkbox`, `Radio` y `Switch`, `style` va a la etiqueta, con `className`.** Antes caía en el
   `<input>`, que no se ve. Lo demás sigue yendo al `<input>`.
-- **`Helper` pasa a llamarse `HelperText`**, y `HelperProps`, `HelperTextProps`. La clase sigue
-  siendo `ig-helper-text`.
 - **`ErrorText` ya no lleva `role="alert"`**: anuncia el mensaje sin interrumpir, con
   `aria-live="polite"`. Si lo buscabas en un test con `getByRole("alert")`, búscalo por su texto.
   Para varios errores a la vez, mejor un resumen en un solo `Alert`.
-- **`<Textarea auto>` pasa a ser `<Textarea autoSize>`.** La clase sigue siendo `ig-textarea-auto`.
 - En `NativeSelect`, `size` es la talla y ya no el número de filas de HTML, que no se veía bien.
   Para una lista abierta, `multiple`, o un `<select size={4}>` tuyo.
 - Las piezas de un `InputGroup` son sus hijos directos. Un `Input` dentro de un `<div>` tuyo se ve
   como uno suelto.
-- **`AccordionHeader` se llama `AccordionTrigger`**, y su clase, `ig-accordion-trigger`: es el
-  botón, como `TabsTrigger`, `MenuTrigger` y `DialogTrigger`. El tipo es `AccordionTriggerProps`. El
-  encabezado que lo envuelve sigue siendo `ig-accordion-heading`.
 - **En `Accordion`, volver a pulsar la sección abierta la cierra**: `collapsible` es `true` por
   defecto. Si quieres que solo se cierre al abrir otra, `collapsible={false}`.
 - **`AccordionTrigger` recibe el `onClick` nativo**, que se llama antes de abrir o cerrar; con
-  `preventDefault()` no cambia nada. `onOpenChange` desaparece: no avisaba si la sección la cerraba
-  otra. Para saber qué está abierto, `onValueChange` en `Accordion`.
-- **`AccordionContent forceMount` se llama `keepMounted`**, como en `TabsContent`.
-- **`AccordionTrigger hideIcon` pasa a `icon={false}`**, como en `Toast`.
-- **`Tabs pills` pasa a `appearance="pills"`**, como en `Button` y `Card`. La clase sigue siendo
-  `ig-tabs-pills`.
-- **En `Pagination`, `prevLabel` y `nextLabel` son solo texto**, y es lo que se ve y lo que se oye.
-  Para una flecha, `prevIcon` y `nextIcon`. `prevAriaLabel` y `nextAriaLabel` desaparecen:
-  `<Pagination prevLabel={<Flecha />} prevAriaLabel="Anterior" />` pasa a `<Pagination
-  prevIcon={<Flecha />} />`.
-- `PaginationProps` no admite `children`, que se perdían sin aviso.
-- **Una sola variable para la letra del texto: `--ig-font-base`.** Salen `--ig-font-sans` y la clase
-  `ig-font-sans`, que eran lo mismo con otro nombre: al cambiar la primera, lo que llevaba la
-  segunda se quedaba en Saira.
-- **`selected` y `disabled` de `Chip` solo existen con `selectable`**, y `type` y `aria-pressed` ya
-  no se pueden pasar: los pone el componente.
-- **`<Toast onClose>` es `<Toast onDismiss>`**, como en `toast()`, y la × sale solo si lo pasas:
-  antes un `<Toast>` suelto la pintaba siempre, aunque no hiciera nada.
+  `preventDefault()` no cambia nada. Su `onOpenChange` desaparece: no avisaba si la sección la
+  cerraba otra. Para saber qué está abierto, `onValueChange` en `Accordion`.
+- **`selected` y `disabled` de `Chip` solo existen con `selectable`**.
+- **La × de un `<Toast>` suelto sale solo si le pasas `onDismiss`**: antes salía siempre, aunque no
+  hiciera nada.
 - **`<ToastProvider container={null}>` pinta en `document.body`**, igual que sin la prop. Antes
   pintaba los toasts donde estuviera el provider; si lo usabas en tus tests, búscalos con `screen` y
   no dentro de tu `container`.
@@ -327,25 +358,17 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Card interactive` es solo aspecto.** Una card que se pulsa es un `<button>` o un enlace: `<Card
   asChild interactive><button type="button" onClick={abrir}>…</button></Card>`. Con `role="button"`
   y `onClick` en el `<div>` ya no entra en el tabulador ni responde a Enter y Espacio.
-- **`Card` ya no añade JavaScript a la página** en un Server Component.
 - **`Card` lleva `position: relative`**, para que un enlace de dentro la ocupe entera y siga
-  habiendo sitio para otros botones: hay un ejemplo en sus stories. Si dentro de una card tienes
+  habiendo sitio para otros botones: hay un ejemplo en su página. Si dentro de una card tienes
   algo con `position: absolute` que se colocaba respecto a un elemento de fuera, ahora se coloca
   respecto a la card.
-- **`Card appearance="filled"` se llama `appearance="soft"`**, y sus clases
-  `ig-card-filled-{color}`, `ig-card-soft-{color}`: es un fondo suave con borde, no un relleno del
-  color.
 - **`ig-btn` sola es el botón neutro.** Antes no tenía fondo, borde ni color propios. Si la usabas
   de base para un botón tuyo, da esos tres valores en tu clase.
 - **`ig-btn-outline` e `ig-btn-ghost`, sin color detrás, se rellenan más al pasar por encima**, para
   que se note en el tema oscuro.
-- **La clase `ig-btn-link` sola es del color del texto.** Para el color de los enlaces, el de antes,
-  `ig-btn-link-brand`. Con `<Button appearance="link">` no cambia nada.
 - **`alt` da nombre al `Avatar` también cuando solo se ven las iniciales**, y con él ya no hace
   falta `aria-label`. El nombre va en la foto o en las iniciales, y no en el `<div>`: si lo buscas
   en un test, `getByRole("img", { name })` vale para los dos.
-- **`<Avatar rounded>` es `<Avatar shape="square">`**, y la clase `ig-avatar-rounded`,
-  `ig-avatar-square`. Se ven igual que antes.
 - **Un `Button` no se encoge en una fila.** Si le dabas `width: 100%` al lado de otro elemento,
   ahora se sale: usa `block`, y se reparten el ancho.
 - **El `Dialog` aparece con un fundido**, sin crecer ni bajar, para no recortar mientras tanto lo
@@ -356,40 +379,19 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Lo de dentro de un `Dialog` o un `AlertDialog` se monta al abrirlo y se quita al cerrarlo**:
   cada vez se empieza de cero. Antes estaba siempre montado, y al volver a abrir seguía lo escrito.
   Para que siga, `keepMounted`; si reiniciabas el formulario a mano al cerrar, ya no hace falta.
-- **`placement` de `Menu` dice por dónde se abre y con qué borde del botón se alinea**, con los
-  mismos doce valores que en `Tooltip`; por defecto, `"bottom-start"`. Migra: `placement="left"` →
-  quítalo; `placement="right"` → `"bottom-end"`; `direction="up"` → `placement="top-start"`;
-  `direction="up"` y `placement="right"` → `"top-end"`. **Cuidado**: `"left"` y `"right"` siguen
+- **`placement` de `Menu` admite los doce valores de `Tooltip`** y dice por dónde se abre y con qué
+  borde del botón se alinea; por defecto, `"bottom-start"`. **Cuidado**: `"left"` y `"right"` siguen
   compilando, y ahora abren al lado del botón.
-- **`active` de `MenuItem` se llama `checked`**, con el mismo comportamiento: `<MenuItem
-  active={orden === "fecha"}>` → `<MenuItem checked={orden === "fecha"}>`. Su clase,
-  `ig-menu-item-active`, es `ig-menu-item-checked`.
-- **`<MenuItem danger>` es `<MenuItem variant="danger">`**. Por defecto, `"neutral"`. El tipo es
-  `MenuItemVariant`.
-- **Los tipos de `Menu` ya no aceptan lo que no hacía nada**: `role` en `MenuContent`, `MenuGroup`,
-  `MenuSeparator` y `MenuItem`, y en este también `tabIndex` y `onSelect`. Para saber cuándo se
-  elige una opción, `onClick`.
-- **`text` de `Tooltip` se llama `content`**: `<Tooltip text="Eliminar">` → `<Tooltip
-  content="Eliminar">`.
 - **`role="tooltip"` va en la burbuja, que solo está mientras se ve.** Si en tus pruebas buscabas
   con `getByRole("tooltip")` una ayuda cerrada, mira la descripción del botón:
   `toHaveAccessibleDescription("…")`.
 - **`children` de `Tooltip` admite cualquier `ReactElement`**: ya compila pasarle el que recibe un
   componente tuyo.
-- **`Tooltip` solo acepta sus props.** Antes compilaba cualquiera, también las mal escritas. Si le
-  ponías `ref`, `onClick` o `className`, ponlos en su hijo. `data-*` y `aria-*` siguen valiendo, y
-  `<DialogClose asChild><Tooltip>…` también.
-- **La ayuda del editor de `Dialog`, `Menu`, `Tooltip` y sus partes** es corta y dice lo que hacen
-  hoy, con ejemplos que se pueden copiar. En `Tooltip` ya no sale el consejo de envolver un botón
-  deshabilitado: sobre un `Button` con `disabled` la ayuda no sale en ningún navegador.
-- **`BreadcrumbItem current` se llama `active`**, como en `NavbarLink` y `SidebarItem`, y admite
-  `href`: con él, la página en la que estás es un enlace con `aria-current="page"`; sin él, un
-  texto, como hasta ahora. Cambia `current` por `active`.
-- **Un `BreadcrumbItem` sin `href` es un `<span>`** y no un `<a>` que no lleva a ningún sitio.
-- **`SidebarItem` se puede pintar en un Server Component** y ya no exige estar dentro de `Sidebar`.
-- **`NavbarMenuButton` usa `aria-expanded` y `aria-controls`** en lugar de `expanded` y
-  `controlsId`: `<NavbarMenuButton aria-expanded={open} aria-controls="menu" />`. Dentro de un
-  `DialogTrigger` o un `MenuTrigger` con `asChild` no hay que poner ninguno.
+- **La ayuda que sale en el editor**, revisada en todos los componentes: corta, con lo que hacen hoy
+  y con ejemplos que se pueden copiar.
+- **La página en la que estás puede ser un enlace en `Breadcrumb`**: un `BreadcrumbItem` con
+  `active` admite `href` y lleva `aria-current="page"`. Sin `href`, un `BreadcrumbItem` es un
+  `<span>`, y no un `<a>` que no lleva a ningún sitio.
 - **`NavbarMenuButton` se llama «Menú»**, no «Abrir menú», que con el menú abierto decía lo
   contrario. Si le pones texto, se llama como el texto.
 - **`Breadcrumb` es una lista**: dentro del `<nav>` hay un `<ol>`, y cada nivel es un `<li>` con su
@@ -399,9 +401,21 @@ versionado [SemVer](https://semver.org/lang/es/).
   le pones texto, se llama como el texto.
 - **`SidebarNav` se llama «Menú lateral»**, para no llamarse como el `NavbarNav` de la misma página.
   `NavbarNav` sigue siendo «Principal».
-- **`SidebarSection` es `SidebarLabel`**, `SidebarSectionProps` es `SidebarLabelProps` y la clase
-  `ig-sidebar-section`, `ig-sidebar-label`. Es solo el rótulo: los `SidebarItem` van después, no
-  dentro.
+- **El README, escrito de nuevo**: solo lo que hace falta para usar la librería. Es también la
+  portada de igoded.es, y la página de npm lleva allí. Cómo cambiar la librería está en
+  `CONTRIBUTING.md`.
+- **La web de documentación, igoded.es, revisada entera.** Las páginas salen en el tema elegido, con
+  las letras y los colores del sistema (eran siempre blancas), y sus tablas se ven como tablas. La
+  de cada componente enseña también las props de sus partes, con ejemplos que tienen el nombre y los
+  textos en español. Los colores, el contraste, el espaciado, las variantes y la «CSS API pública»
+  están escritos de nuevo: dicen qué nombres son estables, y sus recetas y sus cifras las comprueba
+  un test. El catálogo va por orden alfabético, y hay una página entera de ejemplo con `Navbar` y
+  `Sidebar`. Los enlaces a un ejemplo suelto cambian de dirección.
+- **La caja de una `Table` con `scrollable` se llama «Tabla con desplazamiento horizontal»** si la
+  tabla no tiene nombre. Decía «scroll», que una voz en español lee mal.
+- **Anillo de foco para un elemento tuyo**: la clase `ig-focus-ring` le pone el de los componentes,
+  que sale al llegar con el teclado. Sustituye a `ig-focus:ring` e `ig-focus:outline-none`, que
+  había que poner juntas: con la segunda sola, el foco dejaba de verse.
 
 ### Corregido
 
@@ -454,15 +468,9 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Menu`: al irse el item que tenía el foco, el teclado dejaba de responder.** El foco caía en la
   página (por ejemplo, con `closeOnSelect={false}` y un item que se quita al pulsarlo). Ahora lo
   recoge el menú y las flechas y las letras siguen.
-- **La referencia CSS del `Menu` citaba `.ig-menu-open`, `.ig-menu-right` y `.ig-menu-up`**,
-  retiradas en la beta.24. Para dar estilo según el estado o el sitio, usa `data-state`, `data-side`
-  y `data-align` en `.ig-menu-content`.
-- **`onOpenChange` de `AccordionHeader` avisaba de un cierre que no ocurría.** En `single` sin
-  `collapsible`, pulsar la cabecera abierta llamaba a `onOpenChange(false)` con el panel abierto.
-  Ahora solo se llama cuando el item cambia o, en modo controlado, cuando se pide el cambio.
-- **La cabecera de `Accordion` que no se puede cerrar no lo decía.** Es la abierta en `single` sin
-  `collapsible`. **Contrato DOM/ARIA:** lleva `aria-disabled="true"`, como pide el APG, y el cursor
-  normal; sigue recibiendo el foco.
+- **La cabecera de `Accordion` que no se puede cerrar no lo decía.** Es la abierta con
+  `collapsible={false}`. **Contrato DOM/ARIA:** lleva `aria-disabled="true"`, como pide el APG, y el
+  cursor normal; sigue recibiendo el foco.
 - **Las flechas de un `Accordion` entraban en el que hubiera dentro de uno de sus paneles.** Ahora
   cada uno recorre solo sus cabeceras.
 - **El `aria-controls` de las pestañas sin seleccionar apuntaba a paneles que no existen.**
@@ -474,9 +482,9 @@ versionado [SemVer](https://semver.org/lang/es/).
   uno de ellos, Alt+← no volvía a la página anterior ni Ctrl+Fin iba al final. Ahora dejan pasar las
   flechas, Inicio y Fin que lleven Alt, Ctrl o Meta.
 - **Se ejecuta la limpieza que devuelve tu `ref` (React 19).** En `Checkbox`, `Switch`, `Input`,
-  `Textarea`, `NativeSelect`, `Navbar`, `Stepper`, `AccordionHeader` y `DialogContent`, si tu `ref`
+  `Textarea`, `NativeSelect`, `Navbar`, `Stepper`, `AccordionTrigger` y `DialogContent`, si tu `ref`
   era una función que devolvía otra para limpiar, esa no se llamaba nunca, y a la tuya le llegaba un
-  `null` que React ya no manda en ese caso. Además, `AccordionHeader` y `DialogContent` llamaban a
+  `null` que React ya no manda en ese caso. Además, `AccordionTrigger` y `DialogContent` llamaban a
   tu `ref` en cada render; ahora, solo al montar y al desmontar.
 - **Un `Input` inválido o válido perdía el color de su borde con el foco.** Pasaba a violeta, con el
   anillo rojo o verde alrededor. Ahora lo conserva, como `Textarea` y `NativeSelect`. Sin cambios de
@@ -496,10 +504,10 @@ versionado [SemVer](https://semver.org/lang/es/).
   `Table`, el menú abierto, un `Dialog` sin nada que enfocar y las zonas con scroll de `Dialog` y
   `Sidebar`. Sin `reset.css`, también los enlaces y casi todos los botones que no son `Button`.
   Ahora lo llevan todas, con o sin `reset.css`, y por dentro donde su contenedor lo recortaría. Si
-  les pones tu propia sombra, el foco se sigue viendo. Además, con `reset.css`, una `Card as="a"`,
-  un `NavbarLink` o un `SidebarItem` ya no encogen sus esquinas al recibir el foco. **Cambio visual,
-  sin cambios de API:** con el foco, el anillo sustituye a la sombra de la tarjeta elevada, del
-  menú, del diálogo y del paso activo.
+  les pones tu propia sombra, el foco se sigue viendo. Además, con `reset.css`, una `Card` que es un
+  enlace, un `NavbarLink` o un `SidebarItem` ya no encogen sus esquinas al recibir el foco. **Cambio
+  visual, sin cambios de API:** con el foco, el anillo sustituye a la sombra de la tarjeta elevada,
+  del menú, del diálogo y del paso activo.
 - **Las utilidades `.ig-ring-*` mezclaban su color al 50 %.** En el tema claro, `brand`, `success`,
   `warning` e `info` no llegaban a 3:1 con la página (WCAG 1.4.11). Ahora llevan el color entero,
   con el mismo grosor, y todas pasan de 10:1. Se ven más intensas.
@@ -531,16 +539,14 @@ versionado [SemVer](https://semver.org/lang/es/).
   **Cambio visual, con y sin `reset.css`:** una opción de
   `Menu` o de `Sidebar` se ve igual si es un enlace que si es un botón. Los botones ocupan ahora
   todo el ancho, no solo el de su texto, y dejan la negrita; los de `Sidebar` pasan de 14 a 16 px.
-- **Una `Card` que es un enlace o un botón se ve como una card.** Con `as="a"` no tenía caja: el
+- **Una `Card` que es un enlace o un botón se ve como una card.** Como enlace no tenía caja: el
   fondo y el borde se quedaban en dos rayas sueltas, salvo dentro de un `flex` o un `grid`, y su
-  texto era del color de los enlaces y, sin `reset.css`, subrayado. Con `as="button"` se encogía a
-  su contenido, lo centraba y sumaba un relleno de más.
-- **`CardImage` con `top` ocupa el ancho de la card.** Una imagen más pequeña se quedaba a la
-  izquierda con el resto vacío y, sin `reset.css`, una más grande se salía y se veía cortada. Lleva
-  ahora las dos clases, `ig-card-image` y `ig-card-image-top`, como ya decía la documentación del
-  CSS.
+  texto era del color de los enlaces y, sin `reset.css`, subrayado. Como botón se encogía a su
+  contenido, lo centraba y sumaba un relleno de más.
+- **`CardImage` ocupa el ancho de la card.** Una imagen más pequeña se quedaba a la izquierda con el
+  resto vacío y, sin `reset.css`, una más grande se salía y se veía cortada.
 - **Un `Accordion` dentro de otro.** Con el de fuera abierto, las cabeceras cerradas del de dentro
-  tenían la flecha de las abiertas y, con `forceMount`, se veía su contenido.
+  tenían la flecha de las abiertas y, con `keepMounted`, se veía su contenido.
 - **El número o el icono del punto de `TimelineItem` (`dotContent`) se ve.** Salía fuera del punto,
   que mide 8 px, y casi de su mismo color. Con contenido, el punto crece ahora hasta 24 px, lo
   centra y le da el color que se lee encima. **Cambio visual en todas las `Timeline`:** los puntos
@@ -548,8 +554,7 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **La «×» de `Toast` se ve en reposo.** Iba atenuada al 60 % y no llegaba a 3:1 de contraste en
   ningún tema.
 - **El punto de estado de `Avatar` sale entero.** El círculo del avatar lo recortaba y solo asomaba
-  una esquina; en los tamaños pequeños casi no se veía. La documentación de `rounded` decía lo
-  contrario de lo que hace: da un cuadrado con las esquinas redondeadas, y sin él es un círculo.
+  una esquina; en los tamaños pequeños casi no se veía.
 - **Se ven los bordes de los controles y las pistas de `Slider` y `Switch`.** Son lo que deja
   reconocer un campo o una casilla vacíos, un interruptor apagado y un deslizador, y daban entre 1:1
   y 2,7:1 según el fondo. Ahora las pistas pasan de 3:1 (WCAG 1.4.11) y los bordes, de 5:1, sobre
@@ -582,32 +587,27 @@ versionado [SemVer](https://semver.org/lang/es/).
   reserva para lo deshabilitado; ahora van en el color del texto, y ese gris queda para lo que lo
   está y para los textos de ejemplo de los campos. También se ven la barra de `Slider`, el contorno
   de `Avatar` y su punto de «sin conexión», que se perdían en el fondo.
-- **`info` es azul cobalto en todas partes.** Su color es `kobalium` desde la beta.3, pero
-  `ig-glow-info` y sus tamaños, `ig-caret-info`, `ig-accent-info` y los tokens `--ig-glass-info` y
-  `--ig-gradient-info` seguían en `axis`, el violeta de `secondary`, y `ig-glow-pulse-info` iba de
-  uno a otro en cada latido.
-- **Ejemplos que no funcionaban y navegadores que no eran.** La cabecera de `igoded-state-css.css` y
-  la de los anillos usaban clases que no existen (`focus:ig-ring`, `focus:ig-ring-secondary`), y el
-  ejemplo de `AlertDialogContent` ponía los botones del pie sin `asChild`, con lo que salían como
-  una «×» de 32 px. `field-sizing`, de lo que depende `Textarea auto`, está en Safari desde la 26.2
-  y en Firefox desde la 152: el README decía Safari 17.4 y que en Firefox aún no.
+- **`info` es azul cobalto en todas partes.** Su color es `kobalium` desde la beta.3, pero su halo,
+  su cristal, su degradado, `ig-caret-info` e `ig-accent-info` seguían en `axis`, el violeta de
+  `secondary`, y `ig-glow-pulse-info` iba de uno a otro en cada latido.
 - **`AlertDialogContent` encuentra su `AlertDialogBody` esté donde esté**, también dentro de un
   componente propio, y lo usa de descripción. Antes solo miraba entre sus hijos directos y el lector
   de pantalla no leía el mensaje. El nombre y la descripción están ya puestos cuando el diálogo se abre.
-- **Un `id` con comillas ya no rompe la página en desarrollo** en `Input`, `Textarea` y
-  `NativeSelect`: el aviso de los campos sin nombre lo usaba tal cual en un selector. El aviso acierta
-  además con `<label>` alrededor, `title`, campos ocultos y nombres vacíos.
 - **`asChild` con un hijo que viene de un Server Component** ya no desaparece: en Next, según cómo
   llegaran los datos, `<DialogTrigger asChild>` podía no pintar nada. También junta bien las clases con
   un enlace que las da como función, como `NavLink` de React Router.
 - **`Switch` se restablece con su formulario**, también para un lector de pantalla: se quedaba
   anunciando el estado de antes. Ya no escribe `aria-checked`, que en un `<input>` sobra: en un test
   usa `toBeChecked()`.
-- **Los avisos de desarrollo llegan a tu app.** Los que promete la ayuda (`[reactigoded] …`, por
-  ejemplo un `value` sin `onValueChange` o un campo sin nombre) se perdían al construir la librería.
-  Ahora salen en desarrollo y en los tests; en producción no viajan.
-- `data-theme` vale en cualquier elemento, no solo en `<html>`: un trozo de la página con otro tema
-  se ve entero con ese tema. Antes 166 tokens se quedaban con los colores de fuera y el texto de una
+- **Los avisos de desarrollo llegan a tu app.** Se perdían al construir la librería. Ahora salen en
+  desarrollo y en los tests, y en producción no viajan. Avisan de un valor que se intenta cambiar y
+  nadie guarda («`<Tabs value>` no ha cambiado: falta `onValueChange`…»), de un campo, un diálogo o
+  un `MenuTrigger` sin nombre, de un diálogo que se llama como sus botones, de dos pestañas con el
+  mismo `value` o un `value` sin pestaña, de una página que no existe en `Pagination`, de un
+  `Tooltip` que no puede funcionar y de un `asChild` que no ha recibido un solo elemento: dicen qué
+  ha llegado y cómo se arregla.
+- **`data-theme` vale en cualquier elemento, no solo en `<html>`**: un trozo de la página con otro
+  tema se ve entero con ese tema. Antes 166 tokens se quedaban con los colores de fuera y el texto de una
   `Card` clara dentro de una página oscura no llegaba a leerse (1,3:1). Si cambias un color que
   depende del tema (`--ig-brand`, `--ig-card-bg`…), decláralo en `:root, [data-theme]` para que
   llegue también a esos trozos.
@@ -656,9 +656,7 @@ versionado [SemVer](https://semver.org/lang/es/).
   el sistema, y el hook no lo miraba: un botón de tema enseñaba el icono equivocado y su primer clic
   no hacía nada. Ahora dice el tema que se ve y sigue al sistema en vivo. Además, dos
   `toggleTheme()` seguidos ya no cuentan como uno.
-- **`ThemeToggle` dentro de un formulario** ya no se mueve al vaciarlo, ni se envía con él. Dejan de
-  estar en sus props `name`, `value`, `defaultValue`, `form`, `required` y `readOnly`, que no hacían
-  nada útil.
+- **`ThemeToggle` dentro de un formulario** ya no se mueve al vaciarlo, ni se envía con él.
 - **`Progress` ya no se llena antes de tiempo.** Con un 99,6 % la barra se veía completa; ahora se
   queda en el 99 % hasta llegar a `max`.
 - **`<Progress indeterminate>` con movimiento reducido** se veía como un 30 % parado. Ahora, si la
@@ -672,7 +670,7 @@ versionado [SemVer](https://semver.org/lang/es/).
   el de la cabecera de la tabla.
 - **La caja de `Table scrollable` se llama como su tabla,** por su `aria-label` o `aria-labelledby`:
   dos tablas eran dos zonas con el mismo nombre.
-- **La `<ol class="ig-timeline">` de la documentación ya no pinta los números.**
+- **Una `<ol class="ig-timeline">` escrita en HTML** ya no pinta los números.
 - **Una palabra larga se parte si no cabe en `Timeline` ni en `Table layout="fixed"`.** Se salía de
   la caja o pisaba la celda de al lado.
 - **`Slider` vuelve a su valor inicial con el formulario, y el número con él**, también tras cada
@@ -691,9 +689,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   y enviaba «NaN».
 - **Al llegar con el teclado a un `Checkbox`, un `Radio` o un `Switch` que está fuera de la vista,
   la página se desplaza hasta él.** Su `<input>` medía 0×0; ahora está encima de la marca,
-  transparente.
-- Por lo mismo, Testing Library en el navegador y Playwright ya pueden pulsarlos por su rol, y un
-  `Tooltip` sale al pasar el puntero por la marca.
+  transparente. Por lo mismo, Playwright y Testing Library en el navegador ya pueden pulsarlos por
+  su rol, y un `Tooltip` sale al pasar el puntero por la marca.
 - Marcar un `Checkbox` o un `Radio` ya no mueve lo que tiene alrededor. Los dos, y `Switch`, van
   centrados con el texto de su línea.
 - **`aria-invalid` llega a `Input`, `Textarea` y `NativeSelect`, y pinta el borde de error.** Antes
@@ -714,9 +711,6 @@ versionado [SemVer](https://semver.org/lang/es/).
   lleve un `Tooltip`.
 - Un `<legend className="ig-label">` queda alineado con lo que titula. En un `<fieldset>`, es la
   forma de poner título a un grupo de `Radio` o de `Checkbox`.
-- El README ya no promete `onCheckedChange` en `Switch`, ni tallas en `Checkbox`, `Radio` y
-  `Switch`: no existían. Los que son un campo de HTML llevan `onChange`, con el evento.
-- El ejemplo de Rating de la CSS API pintaba dos estrellas por botón.
 - `<Input type="date">`, y los demás de fecha y hora, cuadran con un campo de texto: en Chrome y
   Edge eran 2 px más altos.
 - Un `ErrorText` vacío no deja hueco debajo del campo. Déjalo puesto: así un lector de pantalla
@@ -741,8 +735,6 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Tabs`, `Pagination` y `Accordion` se salían de una pantalla de 320 px.** Ahora las pestañas y
   las páginas siguen en otra línea, y una palabra larga no saca la flecha del acordeón. También con
   el texto al 200 %.
-- **`Pagination` avisaba en desarrollo con `totalPages={0}`**, que es lo que tiene una lista vacía o
-  sin cargar. Ahora solo avisa si `page` o `totalPages` no pueden ser.
 - **Al agrandar la letra con `--ig-text-base`, la altura de línea de `ig-text-xs`… `ig-text-4xl`
   crece con ella.** Era fija: con la letra a 20 px, las líneas de `ig-text-3xl` se pisaban. Con la
   de siempre se ven igual, y ahora lo de dentro con otra talla lleva una altura de línea a su
@@ -776,9 +768,6 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`toast()` no cambia de identidad.** Con `dedupeBy` escrito en línea, cada render de la app
   repetía los efectos que dependían de ella.
 - **`Alert` y `Toast` con solo el título** tenían 4 px de más por debajo.
-- **Qué `Alert` se anuncia.** Su documentación decía que todos. Los que no son `danger` ni
-  `warning`, si aparecen de pronto, puede que un lector de pantalla no los lea: para eso está
-  `useToast()`.
 - **Al tocar un `Rating` con el dedo, se quedaban llenas las estrellas hasta la última tocada**,
   aunque la nota fuera otra: un padre que no la acepta, o que la cambia después.
 - **`hidden` esconde también los componentes y las clases del DS.** `<Button hidden>` o `<div hidden
@@ -858,9 +847,6 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Dialog` y `AlertDialog` se pueden probar en jsdom**, el entorno habitual de Jest y Vitest:
   abrirlos lanzaba `showModal is not a function`. Si rellenabas `showModal` a mano, ya no hace
   falta.
-- **Las clases de `Dialog`, `Menu` y `Tooltip` en la documentación** son las que hay: la tabla del
-  README citaba algunas que ya no existen, y los ejemplos de HTML usaban etiquetas que los
-  componentes no pintan.
 - **Los toasts se ven y se pueden pulsar con un `Dialog` abierto.** Quedaban detrás del diálogo, y
   un lector de pantalla no los anunciaba. Los que ya había pasan al diálogo y vuelven a la página al
   cerrarlo, sin perder el foco ni empezar de nuevo su cuenta atrás. Si le das un `container`, se
@@ -891,22 +877,23 @@ versionado [SemVer](https://semver.org/lang/es/).
   sin `reset.css` salía con el borde del navegador.
 - **`--ig-sidebar-item-active` no hacía nada.** Ahora es el color del `SidebarItem` en el que estás.
 - **Una `Navbar` con `position="fixed"` podía quedar debajo de algo pegado con `--ig-z-sticky`.**
-  Usa `--ig-z-fixed`.
+  Ahora va en la capa `--ig-z-fixed`.
 - **`<DialogContent aria-busy>` llega al diálogo.** Sin `loading`, se perdía.
+- **axe ya no da `aria-hidden-focus` con un `Menu` abierto** y los estilos puestos. Eran los topes
+  con los que Floating UI lleva el foco, no un fallo de tu página.
+- **`Tooltip` en el tema oscuro**: la burbuja sin color se distingue de la página. Era casi del
+  mismo color (1,03:1) y solo se veía el texto; ahora lleva una línea alrededor, como los menús y
+  los avisos.
 
 ### Eliminado
 
-- **`Dialog` pierde la prop `onClose`** y los tipos `DialogSize` y `DialogBackdrop`, que estaban en
-  desuso desde la beta.24. Usa `onOpenChange`, que avisa al abrir y al cerrar, y los tipos
-  `DialogContentSize` y `DialogContentBackdrop`. `onClose` en `DialogContent` es el evento del
-  `<dialog>` y sigue igual.
-- **`reactigoded/server-safe` y `reactigoded/cn`.** Importa lo mismo de `reactigoded`.
-- **`useControllableState`, sus tres tipos y `cn`**: eran piezas para escribir los componentes, no para
-  usarlos. Para juntar clases, `clsx`.
+- **`reactigoded/server-safe`, `reactigoded/cn` y `reactigoded/styles/all.css`**, que juntaba todas
+  las hojas en más de 800 KB con gzip. Todo se importa de `reactigoded`, y las hojas, una a una.
+- **`useControllableState`, sus tipos, `cn` y `FloatingTreeRoot`.** Los primeros eran piezas para
+  escribir los componentes; el último no hacía nada: quita el envoltorio de la raíz de tu app y deja
+  lo de dentro.
 - **`Switch indeterminate`** (y, con él, `ThemeToggle indeterminate`): un interruptor no puede estar «en
   parte» y con esa prop dejaba de anunciarse como interruptor. Usa `<Checkbox indeterminate>`.
-- **`reactigoded/styles/all.css`**, que juntaba `design.css`, `reset.css` y todos los estados, más
-  de 800 KB con gzip. Importa las hojas que uses.
 - **Los efectos con el nombre de la paleta**, que estaban repetidos. Usa el del papel:
   `--ig-glow-brand` por `--ig-glow-vitreus`, y lo mismo con `--ig-gradient-*`,
   `--ig-filter-*` y las clases `ig-filter-*`. Salen también las transparencias
@@ -924,64 +911,25 @@ versionado [SemVer](https://semver.org/lang/es/).
 - Las clases sueltas `ig-space-{x,y}-reverse` e `ig-divide-{x,y}-reverse`, que solo valían para una
   medida (con el orden invertido, `ig-gap-*`), e `ig-contain-intrinsic-auto`, que ningún navegador
   entendía.
-- **Las variables que no leía nadie**, 78 de 488: las de fusión (`--ig-blend-*`), las de contenedor
-  (`--ig-cq-*`, que en `@container` no pueden funcionar), los segundos nombres del espaciado
-  (`--ig-space-md` es `--ig-space-4`), las capas con número (`--ig-z-10`), las transparencias del
-  blanco y del negro, `--ig-glass-brand` y las de los otros colores (la clase `ig-glass-brand`
-  sigue), `--ig-state-*`, `--ig-theme-transition` y las que solo repetían una palabra de CSS
-  (`--ig-ease-in`, `--ig-shadow-none`…). Escribe su valor en tu CSS.
+- **Las variables que no leía nadie**, más de setenta: las de fusión (`--ig-blend-*`), las de
+  contenedor (`--ig-cq-*`, que en `@container` no pueden funcionar), los segundos nombres del
+  espaciado (`--ig-space-md` es `--ig-space-4`), las capas con número (`--ig-z-10`), las
+  transparencias del blanco y del negro, `--ig-glass-brand` y las de los otros colores (la clase
+  `ig-glass-brand` sigue), `--ig-state-*`, `--ig-theme-transition`, `--ig-slider-fill` y las que
+  solo repetían una palabra de CSS (`--ig-ease-in`, `--ig-shadow-none`…). Escribe su valor en tu
+  CSS.
 - **`ThemeToggle attribute`.** El CSS solo mira `data-theme`, y con `attribute="class"` se borraban
   las clases de `<html>`. En lugar de `attribute={null}`, lleva tú el tema: `<ThemeToggle
   theme={tema} onThemeChange={setTema} />`.
-- **`Progress loadingLabel`.** Usa `aria-label`: `<Progress indeterminate aria-label="Loading" />`.
-  Salen también de sus props `children`, `role`, `aria-valuenow`, `aria-valuemin` y `aria-valuemax`,
-  que no hacían nada.
-- **`Spinner label` y `SkeletonContainer label`.** Usa `aria-label`: `<Spinner
-  aria-label="Enviando…" />`. Salen también de las props `role` y, en `Spinner`, `children`.
-- **`dotVariant="default"` de `TimelineItem`:** quítalo y el punto se ve igual. Pintaba lo mismo que
-  `secondary`.
-- **`describedBy` en `Input`, `Textarea`, `NativeSelect`, `Checkbox`, `Radio`, `Switch`, `Rating` y
-  `Slider`.** Usa `aria-describedby`, con los ids separados por un espacio: `describedBy={[ayuda,
-  error]}` pasa a ser `` aria-describedby={`${ayuda} ${error}`} ``. Si el error va y viene, ``
-  aria-describedby={hayError ? `${ayuda} ${error}` : ayuda} ``.
-- El atributo `data-disabled` de la etiqueta de `Checkbox`, `Radio` y `Switch`. En CSS, `label:has(>
-  input:disabled)`, que además funciona dentro de un `<fieldset disabled>`.
-- El token `--ig-slider-fill`: ninguna regla lo leía. Los colores de `Slider` son
-  `--ig-slider-track` y `--ig-slider-thumb-bg`.
-- **Props que `Tabs` y `Accordion` aceptaban y pisaban:** `id`, `role`, `type` y `tabIndex` de
-  `TabsTrigger`; `id`, `role` y `hidden` de `TabsContent`; `role` de `TabsList`; `id` y `type` de
-  `AccordionTrigger`, e `id` de `AccordionContent`. También el `onChange` nativo de `Tabs`: el suyo
-  es `onValueChange`. Para encontrarlos en un test, usa el rol y el nombre o un `data-testid`.
-- **La prop `message` de `<Toast>`.** El mensaje va dentro: `<Toast title="Guardado">Todo
-  listo</Toast>`. En `toast({ title, message })` sigue igual.
-- **`Alert onClose`.** Usa `onOpenChange`, que recibe `false` al pulsar la ×: `<Alert dismissible
-  onOpenChange={() => { recordar(); }}>`.
-- **La clase `ig-alert-neutral`.** El aviso sin color es `ig-alert` sola, como en `Toast` y
-  `Divider`. En React, `variant="neutral"` no cambia.
-- **`Badge outline`.** Usa `appearance="outline"`: `<Badge variant="danger" appearance="outline">`.
-  Las clases no cambian.
-- **Los tipos `ToastContextValue` y `ToastEntry`.** Lo que devuelve `useToast()` es
-  `UseToastReturn`, y lo que recibe `toast()`, `ToastOptions`.
-- **`Card bordered` y la clase `ig-card-bordered`.** Todas las cards tienen ya ese borde: quita la
-  prop. Con un `variant` se lo quitaba.
-- **`Button icon`**: usa `IconButton`, que exige `aria-label`. `<Button icon
-  aria-label="Favorito">★</Button>` pasa a ser `<IconButton aria-label="Favorito">★</IconButton>`.
+- El atributo `data-disabled` de la etiqueta de `Checkbox`, `Radio` y `Switch` (en CSS, `label:has(>
+  input:disabled)`, que además funciona dentro de un `<fieldset disabled>`) y el `data-step-index`
+  de `Stepper`.
+- **`Card bordered` y `CardImage top`**, con sus clases: todas las cards tienen ya ese borde (con un
+  `variant`, la prop se lo quitaba), y la imagen que va la primera se ve igual sin ella.
 - **`IconButton block`**, que daba un cuadrado del ancho de la página.
-- **`children` en el tipo de `Avatar`.** Se aceptaba y no se pintaba.
-- **`<CardImage top>` y la clase `ig-card-image-top`.** Quítalos: la imagen que va la primera se ve
-  igual.
-- **`direction` de `Menu`, y los tipos `MenuAlign` y `MenuDirection`.** El de `placement` es
-  `MenuPlacement`.
-- **`FloatingTreeRoot`** y su tipo `FloatingTreeRootProps`: no cambiaban nada. Quita el envoltorio
-  de la raíz de tu app y deja lo de dentro.
-- **El aviso de «más de un `DialogHeader`»**, que saltaba al cambiar de cabecera, y el de un título
-  que es un componente cuando no hay botones a su lado.
-- **`expandLabel` y `collapseLabel` de `SidebarToggle`**: usa `aria-label`.
 
 ### Interno
 
-- **`check-public-api-exports.mjs --seed` guarda la lista nueva.** Decía «inventario sembrado», pero
-  volvía a escribir encima la que ya había.
 - **El paquete ya no lleva seis `.d.ts` internos** (los contextos de `Accordion`, `Dialog`, `Menu`,
   `Sidebar` y `Tabs`, y `useFloatingNode`), que `exports` no dejaba importar. `npm run build` deja
   solo los que se alcanzan desde `exports`, sin una lista a mano.
@@ -989,16 +937,18 @@ versionado [SemVer](https://semver.org/lang/es/).
   instalado también con `Node16` y desde CommonJS (`import type`, `import … = require()` y el
   atributo `resolution-mode`), y después lo carga con `require()` en Node. Antes esas filas se
   habían mirado una vez, a mano.
-- La web de documentación dice su nombre también a los buscadores (en el HTML ponía «storybook -
-  Storybook»), el botón de fondo ofrece los del sistema, y una página abierta con el tema claro en
-  la dirección sale en claro.
-- La página «Paleta» enseña los valores medidos de cada color (decía mal el tono de la marca), y la
-  prueba de los colores más parecidos ya no sale en la web.
-- Las páginas de documentación salen en el tema elegido, con las letras y los colores del sistema:
-  eran siempre blancas. Sus tablas se ven como tablas, y no como texto con barras, y el índice lleva
-  todas las secciones.
-- `SKILL.md` y `docs/STORY_CATALOG_CONVENTIONS.md` dicen lo que vale hoy, sin la historia de las
-  betas.
+- Los comentarios del código, de las hojas, de la CI, de los scripts y de las pruebas dicen qué hace
+  cada cosa y por qué, sin códigos internos ni la historia de cada cambio. `SKILL.md`,
+  `CONTRIBUTING.md` y las guías de `docs/`, igual. Los nombres de los jobs de la CI no cambian: son
+  los checks obligatorios.
+- **Ninguna prop ni ningún tipo publicado cambia sin que se vea** (`test:public-api-signatures`).
+  Solo se guardaban los nombres; ahora también las firmas, y lo que cambie sale en el PR.
+- **La documentación se comprueba.** Las clases, las variables, las páginas y los ficheros que
+  nombran el README, `docs/` y los comentarios del código tienen que existir, y no puede faltar
+  ninguna clase publicada ni ningún componente. Los ejemplos se compilan contra los tipos publicados
+  (`npm run test:examples`).
+- Lo marcado para el servidor no puede llamar a un hook de React, y todos los componentes se pintan
+  igual dos veces en el servidor, también los que usan `useId`.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

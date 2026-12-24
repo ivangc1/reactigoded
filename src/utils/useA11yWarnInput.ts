@@ -1,29 +1,17 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
+import { lacksName } from "./lacksName";
 
 type Field = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 
-/** ¿Un lector de pantalla no tendría con qué nombrar este campo? */
-function hasNoName(el: Field): boolean {
-  // Lo oculto no se lee, y los botones toman el nombre de `value` o de `alt`.
-  if (/^(hidden|submit|reset|button|image)$/.test(el.type)) return false;
-  const says = (node: Element | null) =>
-    node !== null &&
-    (node.textContent.trim() !== "" ||
-      node.querySelector("[aria-label], [alt]:not([alt=''])") !== null);
-  const text = (attribute: string) => el.getAttribute(attribute)?.trim() ?? "";
-  const root = el.getRootNode() as Document | ShadowRoot;
-  return !(
-    text("aria-labelledby")
-      .split(/\s+/)
-      .some((id) => id !== "" && says(root.getElementById(id))) ||
-    text("aria-label") !== "" ||
-    [...(el.labels ?? [])].some(says) ||
-    text("title") !== "" ||
-    text("placeholder") !== ""
-  );
-}
+// Lo oculto no se lee, y los botones toman el nombre de `value` o de `alt`.
+const NOT_A_FIELD = /^(hidden|submit|reset|button|image)$/;
+
+const hasNoName = (el: Field) =>
+  !NOT_A_FIELD.test(el.type) &&
+  !el.getAttribute("placeholder")?.trim() &&
+  lacksName(el, el.labels ?? []);
 
 /**
  * useA11yWarnInput — en desarrollo, avisa de un campo sin nombre: ni

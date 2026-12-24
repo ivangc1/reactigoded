@@ -20,13 +20,16 @@ const hojas: Record<string, string> = {
   "state/peer-checked": peerChecked,
   "state/peer-invalid": peerInvalid,
 };
-const demo = pagina.replaceAll(
-  /<link rel="stylesheet" href="\S+\/dist\/styles\/([\w/-]+)\.css" \/>/g,
-  (_, hoja: string) => `<style>${hojas[hoja] ?? ""}</style>`,
-);
+const demo = pagina
+  .replaceAll(
+    /<link rel="stylesheet" href="\S+\/dist\/styles\/([\w/-]+)\.css" \/>/g,
+    (_, hoja: string) => `<style>${hojas[hoja] ?? ""}</style>`,
+  )
+  // Lo mismo que en `.storybook/storybook.css`: aquí dentro no se pinta el hueco de la barra.
+  .replace("</head>", "<style>html { scrollbar-gutter: auto; }</style></head>");
 
 const meta = {
-  title: "Cookbook/CSS-Only HTML Prototyping",
+  title: "Cookbook/Solo con HTML y CSS",
   parameters: {
     docs: {
       description: {
@@ -42,7 +45,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const HtmlPrototyping: Story = {
+export const PaginaDeEjemplo: Story = {
+  name: "Página de ejemplo",
   render: () => (
     <iframe
       srcDoc={demo}

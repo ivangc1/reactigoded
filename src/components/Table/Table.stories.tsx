@@ -17,11 +17,20 @@ import { Checkbox } from "@/components/Checkbox";
 const meta = {
   title: "Componentes/Table",
   component: Table,
+  subcomponents: {
+    TableCaption,
+    TableHead,
+    TableBody,
+    TableFoot,
+    TableRow,
+    TableHeaderCell,
+    TableCell,
+  },
   parameters: {
     docs: {
       description: {
         component:
-          "`<table class=\"ig-table\">` con `striped`, `hover` y `bordered`, que se suman, `size` (`sm` o `md`) y `layout` (`auto` o `fixed`). Con `scrollable`, si no cabe se desplaza a lo ancho dentro de su caja, que se llama como la tabla. Subcomponentes pass-through `TableHead`/`TableBody`/`TableFoot`/`TableRow`/`TableHeaderCell`/`TableCell`/`TableCaption`.",
+          "Una tabla. `striped`, `hover` y `bordered` se suman, y con `size=\"sm\"` las filas quedan más juntas. Con `scrollable`, si no cabe se desplaza a lo ancho dentro de su caja, que se llama como la tabla. Por dentro lleva `TableCaption`, `TableHead`, `TableBody`, `TableFoot`, `TableRow`, `TableHeaderCell` y `TableCell`, o las etiquetas de HTML a secas.",
       },
     },
   },
@@ -78,7 +87,7 @@ const SampleTable = (props: React.ComponentProps<typeof Table>) => (
   </Table>
 );
 
-export const PorDefecto: Story = { render: (args) => <SampleTable {...args} /> };
+export const PorDefecto: Story = { name: "Por defecto", render: (args) => <SampleTable {...args} /> };
 export const Striped: Story = {
   args: { striped: true },
   render: (args) => <SampleTable {...args} />,
@@ -91,12 +100,14 @@ export const Bordered: Story = {
   args: { bordered: true },
   render: (args) => <SampleTable {...args} />,
 };
-export const Small: Story = {
+export const Pequena: Story = {
+  name: "Pequeña",
   args: { size: "sm", striped: true },
   render: (args) => <SampleTable {...args} />,
 };
 
-export const ConCaptionYFooter: Story = {
+export const ConTituloYPie: Story = {
+  name: "Con título y pie",
   render: () => (
     <Table striped>
       <TableCaption side="top">Usuarios registrados (Q1 2025)</TableCaption>
@@ -120,6 +131,7 @@ export const ConCaptionYFooter: Story = {
 };
 
 export const ConImportes: Story = {
+  name: "Con importes",
   parameters: {
     docs: {
       description: {
@@ -187,6 +199,7 @@ const TablaConCasillas = () => {
 };
 
 export const FilasElegidas: Story = {
+  name: "Filas elegidas",
   parameters: {
     docs: {
       description: {
@@ -233,9 +246,10 @@ export const Scrollable: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },

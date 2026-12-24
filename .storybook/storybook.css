@@ -1,6 +1,22 @@
 /* Clases para colocar los ejemplos (`ig-story-*`) y las páginas de docs/ (`ig-foundation-*`).
    Solo se cargan en Storybook: no se publican. */
 
+/* Dentro de un iframe, Chromium no pinta el hueco que `scrollbar-gutter` guarda para la barra: a
+   la derecha de cada ejemplo salía una raya con el fondo de Storybook. */
+html {
+  scrollbar-gutter: auto;
+}
+
+/* Las páginas de documentación. Para estas líneas y para las filas pares, Storybook tiene unos
+   grises fijos que en el tema oscuro eran lo más claro de la página. */
+#storybook-docs tr:nth-of-type(2n):not(.sb-unstyled *) { background: var(--ig-bg-surface); }
+#storybook-docs blockquote { border-color: var(--ig-border-subtle); }
+#storybook-docs .toc-list { border-color: color-mix(in srgb, var(--ig-border-subtle) 40%, transparent); }
+#storybook-docs .toc-list-item::before { border-color: var(--ig-secondary); }
+
+/* El índice de una página sin apartados. */
+#storybook-docs nav:has(> .toc-wrapper:empty) { display: none; }
+
 /* La caja de cada ejemplo, que pone preview.tsx. */
 .ig-story-canvas {
   color: var(--ig-text-body);
@@ -29,20 +45,8 @@
   gap: var(--ig-space-3);
 }
 
-.ig-story-row--start { align-items: flex-start; }
-.ig-story-row--end   { align-items: flex-end; }
 .ig-story-row--gap-sm { gap: var(--ig-space-2); }
 .ig-story-row--gap-lg { gap: var(--ig-space-6); }
-
-/* Una rejilla de tarjetas. */
-.ig-story-grid {
-  display: grid;
-  gap: var(--ig-space-4);
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-}
-
-.ig-story-grid--cols-2 { grid-template-columns: repeat(2, 1fr); }
-.ig-story-grid--cols-3 { grid-template-columns: repeat(3, 1fr); }
 
 /* Con hueco alrededor, para lo que se abre al lado (`Tooltip`, `Menu`). */
 .ig-story-frame {
@@ -88,23 +92,11 @@
 }
 
 /* Anchos de tarjeta, en el propio componente. */
-.ig-story-card-sm { max-width: 16rem; }
 .ig-story-card-md { max-width: 20rem; }
 .ig-story-card-lg { max-width: 24rem; }
 
-/* Un enlace que ocupa toda la card. */
+/* Un enlace que ocupa toda la tarjeta. */
 .ig-story-card-link::after { content: ""; position: absolute; inset: 0; }
-
-/* Indica visualmente "este elemento es interactivo" sin reescribir cursor
-   en cada Card.interactive demo. */
-.ig-story-clickable { cursor: pointer; }
-
-/* Wrapper para demos que necesitan altura mínima fija (Skeleton image,
-   Dropdown popover space, Modal trigger area). Sin tener que hardcodear
-   `style={{ minHeight: 240 }}` repartido. */
-.ig-story-min-h-sm { min-height: 12rem; }
-.ig-story-min-h-md { min-height: 16rem; }
-.ig-story-min-h-lg { min-height: 20rem; }
 
 /* Las páginas de docs/. Una rejilla de muestras. */
 .ig-foundation-grid {
@@ -164,6 +156,8 @@
 
 /* Un texto sobre un fondo, con su contraste. */
 .ig-foundation-contrast {
+  display: flex;
+  flex-direction: column;
   border: 1px solid var(--ig-border-subtle);
   border-radius: var(--ig-rounded-md);
   overflow: hidden;
@@ -188,6 +182,7 @@
 }
 
 .ig-foundation-contrast__meta {
+  flex: 1;
   padding: var(--ig-space-2) var(--ig-space-3);
   background: var(--ig-bg-surface);
 }

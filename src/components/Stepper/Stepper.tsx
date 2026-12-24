@@ -13,7 +13,7 @@ import { flattenChildren } from "@/utils/flattenChildren";
 import { useControllableState } from "@/hooks/useControllableState";
 import { StepContext } from "./StepContext";
 
-export interface StepperProps extends HTMLAttributes<HTMLOListElement> {
+export interface StepperProps extends Omit<HTMLAttributes<HTMLOListElement>, "onChange"> {
   /**
    * Índice del paso actual, desde `0`, cuando lo llevas tú. Los anteriores salen
    * completados; con el número de pasos, salen todos.

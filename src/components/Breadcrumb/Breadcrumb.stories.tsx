@@ -7,6 +7,7 @@ import { BreadcrumbItem } from "./BreadcrumbItem";
 const meta = {
   title: "Componentes/Breadcrumb",
   component: Breadcrumb,
+  subcomponents: { BreadcrumbItem },
   parameters: {
     docs: {
       description: {
@@ -26,6 +27,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const PorDefecto: Story = {
+  name: "Por defecto",
   render: (args) => (
     <Breadcrumb {...args}>
       <BreadcrumbItem href="/">Inicio</BreadcrumbItem>
@@ -36,6 +38,7 @@ export const PorDefecto: Story = {
 };
 
 export const SeparatorIcono: Story = {
+  name: "Con otro separador",
   args: { separator: "›" },
   render: (args) => (
     <Breadcrumb {...args}>
@@ -51,6 +54,7 @@ export const SeparatorIcono: Story = {
 const Link = ({ children, ...props }: ComponentProps<"a">) => <a {...props}>{children}</a>;
 
 export const ConTuRouter: Story = {
+  name: "Con tu router",
   parameters: {
     docs: {
       description: {
@@ -81,9 +85,10 @@ export const Corto: Story = {
 };
 
 export const AllStates: Story = {
+  name: "Todos los estados",
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
-    docs: { disable: true },
     chromatic: {
       modes: {
         light: { theme: "light" },
@@ -97,17 +102,17 @@ export const AllStates: Story = {
     // marcaría como ambiguos para SR.
     <div style={{ display: "grid", gap: "1.5rem" }}>
       <Breadcrumb aria-label="Migas: ruta corta">
-        <BreadcrumbItem href="/">Home</BreadcrumbItem>
+        <BreadcrumbItem href="/">Inicio</BreadcrumbItem>
         <BreadcrumbItem active>Actual</BreadcrumbItem>
       </Breadcrumb>
       <Breadcrumb aria-label="Migas: ruta media">
-        <BreadcrumbItem href="/">Home</BreadcrumbItem>
+        <BreadcrumbItem href="/">Inicio</BreadcrumbItem>
         <BreadcrumbItem href="/cat">Categoría</BreadcrumbItem>
         <BreadcrumbItem href="/cat/sub">Subcategoría</BreadcrumbItem>
         <BreadcrumbItem active>Producto</BreadcrumbItem>
       </Breadcrumb>
       <Breadcrumb aria-label="Migas: ruta larga" separator="›">
-        <BreadcrumbItem href="/">Home</BreadcrumbItem>
+        <BreadcrumbItem href="/">Inicio</BreadcrumbItem>
         <BreadcrumbItem href="/a">A</BreadcrumbItem>
         <BreadcrumbItem href="/a/b">B</BreadcrumbItem>
         <BreadcrumbItem href="/a/b/c">C</BreadcrumbItem>

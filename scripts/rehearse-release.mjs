@@ -1,47 +1,31 @@
 #!/usr/bin/env node
 /**
- * rehearse-release.mjs — ensaya, SIN publicar, los pasos previos al publish de
- * `release.yml` para la versión que se va a taguear.
+ * rehearse-release.mjs — ensaya, sin publicar, los pasos de `release.yml` anteriores a publicar,
+ * para la versión que se va a etiquetar.
  *
- * ─── Por qué existe ─────────────────────────────────────────────────────
- * Un tag `v*` no se puede borrar ni mover (ruleset 16867949), así que un fallo
- * DETERMINISTA del run del tag quema el número de versión: rc.1 murió en el
- * paso de publicar. Lo que se pueda ejecutar antes de crear el tag se ejecuta
- * aquí, en el workflow `release-rehearsal.yml` (manual) o en local.
+ * Un tag `v*` no se puede borrar ni mover: si el workflow falla con el tag ya puesto, ese número
+ * de versión se pierde. Se lanza con el workflow `release-rehearsal.yml` o en local.
  *
- * ─── Sin copia que pueda divergir ───────────────────────────────────────
- * No hay una segunda versión de esos pasos: este script lee `release.yml` DEL
- * MISMO COMMIT y ejecuta el `run:` de cada `id` de `PASOS` con su propio
- * `env:`, y con `bash -e`, que es como lo lanza Actions. Las expresiones de
- * `env:` se resuelven como en un push del tag: `inputs.version` llega vacía y
- * `steps.X.outputs.Y` es lo que escribió el paso X.
+ * SIN COPIAS. Lee `release.yml` de este mismo commit y ejecuta el `run:` de cada paso de `PASOS`
+ * con su `env:` y con `bash -e`, como Actions. Las expresiones de `env:` valen lo mismo que en un
+ * push del tag: `inputs.version` llega vacía y `steps.X.outputs.Y` es lo que escribió el paso X.
+ * Lo que no sabe reproducir es un fallo (un `id` que falta, otra expresión, otro `if:`, un
+ * `shell:`, otra variable `GITHUB_*`): un ensayo en verde quiere decir que se ejecutó lo mismo.
+ * Lo comprueba `src/_audit/release-rehearsal.test.ts`.
  *
- * Lo que no sabe reproducir es un FALLO, no una suposición: un `id` que
- * desaparece, otra expresión, otro `if:`, una clave como `shell:`, un valor por
- * defecto del workflow, otra variable `GITHUB_*`. Un ensayo en verde tiene que
- * querer decir que se ejecutó lo mismo. Lo fija
- * `src/_audit/release-rehearsal.test.ts`.
+ * EL TAG NO SE CREA EN EL REPO. Uno olvidado ahí saldría con el siguiente `git push --tags`, y
+ * subir un tag `v*` publica. Se crea en un clon temporal que comparte los objetos, y los pasos lo
+ * ven con `GIT_DIR`. Si el tag ya existe en el repo, el clon lo trae, y el guard falla si no apunta
+ * a HEAD: es lo que pasaría al publicar.
  *
- * ─── Qué simula ─────────────────────────────────────────────────────────
- * El entorno de un push del tag `v<versión>` sobre el commit actual:
- * GITHUB_EVENT_NAME=push, GITHUB_REF=refs/tags/v<versión>, GITHUB_SHA=HEAD.
+ * El guard exige también que el commit esté en `main`, que aquí es el `origin/main` que haya en el
+ * repo: en local, antes, `git fetch origin`.
  *
- * El tag simulado NO se crea en el repo. Un `v*` olvidado ahí —una excepción,
- * un Ctrl+C— saldría con el siguiente `git push --tags`, y empujar un tag `v*`
- * PUBLICA. Se crea en un clon bare temporal que comparte los objetos, y los
- * pasos lo ven con `GIT_DIR`. Si el tag ya existe en el repo, el clon lo trae,
- * y el guard fallará si no apunta a HEAD: es lo que pasaría al publicar.
- *
- * El guard también exige que el commit esté en `main`. Aquí `main` es el
- * `origin/main` del repo donde se lanza, tal como esté: en local, haz antes
- * `git fetch origin`.
- *
- * ─── Contrato ───────────────────────────────────────────────────────────
  *   node scripts/rehearse-release.mjs <versión> [--root <dir>]
- * • Exit 0: los cinco pasos pasan; escribe `tag=<dist-tag>` y
- *   `version=<versión>` en GITHUB_OUTPUT si existe.
- * • Exit 1: falla un paso (su salida se imprime), el árbol tiene cambios sin
- *   commitear o no se puede ensayar. Exit 2: uso.
+ *
+ * Sale con 0 si pasan los cinco, y escribe `tag=<dist-tag>` y `version=<versión>` en
+ * `GITHUB_OUTPUT` si existe. Con 1 si falla alguno, si hay cambios sin commitear o si no se puede
+ * ensayar. Con 2 si los argumentos no valen.
  */
 import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

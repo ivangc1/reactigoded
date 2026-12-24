@@ -1,59 +1,20 @@
 #!/usr/bin/env node
 /**
- * check-hex-drift.mjs — Capa 3.2 del debt doc
+ * check-hex-drift.mjs — colores escritos a mano que se han quedado viejos.
  *
- * Detecta hex literales hardcoded que han quedado stale tras una
- * recalibración de tokens. Patrón documentado:
+ * Cuando cambia un tono de la paleta, lo que lo copió con su `#rrggbb` (una story, un SVG, la
+ * documentación) sigue con el de antes. Los dos se parecen tanto que nadie lo ve.
  *
- *   - beta.16: vitreus reposicionado de H≈194° a H=207.5°
- *     (`#5eded5` → `#3ae2f7`). Tokens actualizados, pero `manager.ts`,
- *     stories Card, stories Avatar y SVG inline siguieron con el hex
- *     viejo. Detectado en auditoría manual de beta.18 y fixed en
- *     beta.19 (commit `4a1fecf`).
- *   - beta.16: axis recalibrado (`#d4c2f9` → `#d2bff7`).
- *   - beta.16: cinis ajustado (`#c3cbdb` → `#c4cada`).
+ * Lee los tonos de `igoded-tokens.css` (`--ig-{color}-{lux|nox}`) y busca `#rrggbb` en
+ * `src/components`, `src/stories`, `.storybook`, `docs` y el README. El que no es un tono y se
+ * parece mucho a uno es, casi seguro, el de antes; el que no se parece a ninguno no es de la
+ * paleta. Los que se quedan a propósito están en `hex-drift-allowlist.json`, con su razón.
  *
- * Cada vez que se recalibra un cardinal, ~10-15 hex hardcoded en
- * archivos no-CSS quedan stale silenciosamente y producen drift visual
- * entre catálogo y componentes reales. Ningún test los detecta.
+ *   node scripts/check-hex-drift.mjs           # avisa
+ *   node scripts/check-hex-drift.mjs --strict  # sale con 1 si hay alguno
+ *   node scripts/check-hex-drift.mjs --json    # en JSON
  *
- * Heurística:
- *
- *   1. Parsear `src/styles/igoded-tokens.css` y extraer la tabla de
- *      tokens cardinales (`--ig-{cardinal}-{lux|nox}`,
- *      `--ig-fundus-{lux|nox}`) → set de hex VIGENTES.
- *   2. Grep `#[0-9a-fA-F]{6}` en archivos no-CSS donde puede haber
- *      drift: `src/components/**.{tsx,stories.tsx}`,
- *      `.storybook/**.{ts,tsx,html}`, `src/stories/**.{mdx,tsx}`,
- *      `README.md`, `docs/**.md`.
- *   3. Para cada hex encontrado, comprobar:
- *      - Si está en el set vigente → OK (es un valor del DS actual).
- *      - Si NO está pero tiene ΔE OKLab < 0.05 con un token vigente
- *        → "posible drift" (probablemente valor stale pre-recalibración
- *        del cardinal cromáticamente cercano).
- *      - Si NO está y ΔE ≥ 0.05 con todos los tokens → hex no
- *        relacionado con la paleta (color decorativo, ejemplo, etc.).
- *        No reportar.
- *   4. Allowlist explícita en `scripts/hex-drift-allowlist.json` para
- *      hex intencionales (transparencias, gradientes decorativos, hex
- *      cromáticamente cercanos a tokens pero usados deliberadamente).
- *
- * ─── Contrato de invocación ─────────────────────────────────────
- * • **Invoker**: `npm run test:hex-drift` (con `--strict`),
- *   encadenado en `verify:unit` pipeline. CI lo invoca como gate.
- * • **Entorno requerido**: culori (devDep);
- *   `src/styles/igoded-tokens.css`,
- *   archivos source (lectura solo, no modifica nada),
- *   `scripts/hex-drift-allowlist.json` (allowlist opcional).
- * • **Fallback / errores**: ERROR (exit 1) en `--strict` si hay
- *   drifts nuevos. WARN (exit 0) en modo soft. Si la allowlist no
- *   es JSON válido, lo ignora y trata todo como riesgo.
- *
- * Modo de uso:
- *
- *   node scripts/check-hex-drift.mjs           # soft (warn only)
- *   node scripts/check-hex-drift.mjs --strict  # error si hay drift
- *   node scripts/check-hex-drift.mjs --json    # output JSON
+ * `npm run test:hex-drift` (con `--strict`), en `verify:unit` y en `verify.yml`.
  */
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -69,10 +30,7 @@ const args = process.argv.slice(2);
 const STRICT = args.includes("--strict");
 const JSON_OUT = args.includes("--json");
 
-// Umbral ΔE OKLab para considerar "drift posible". 0.05 es el threshold
-// usado en check-component-contrast (separación perceptual cardinal),
-// suficiente para distinguir hex stale de un valor cromáticamente
-// distinto.
+// Distancia OKLab por debajo de la cual dos colores casi no se distinguen.
 const DRIFT_DELTA_E = 0.05;
 
 // ─── Allowlist ─────────────────────────────────────────────────

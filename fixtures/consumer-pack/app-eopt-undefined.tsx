@@ -1,36 +1,9 @@
 /**
- * Consumer-pack EOPT-undefined fixture — paso 2 del plan #155.
+ * `<Comp prop={cond ? valor : undefined}>` con `exactOptionalPropertyTypes: true`: toda prop opcional que
+ * alguien querría pasar así admite `undefined` por escrito.
  *
- * Ejercita el patrón `<Comp prop={cond ? val : undefined}>` sobre las
- * props que un consumer con `exactOptionalPropertyTypes: true` puede
- * razonablemente querer pasar condicionales.
- *
- * Categorías cubiertas:
- *
- * - **CLASE 1 sanity** (1 prop): Tooltip.openDelay (number opcional
- *   simple, sin discriminator). Pre-widening falla; post-widening pasa.
- *
- * - **CLASE 2 (18 props, controlado o sin controlar — 1 caso por
- *   componente controlado)**:
- *   - Accordion.SingleProps × 3 (value, defaultValue, onValueChange).
- *   - Accordion.MultipleProps × 3 (value, defaultValue, onValueChange).
- *   - Dialog × 3 (open, defaultOpen, onOpenChange).
- *   - Alert.open, Menu.open, Sidebar.collapsed, Stepper.active,
- *     Pagination.page, Slider.onValueChange, Rating.readOnly,
- *     Tabs.value, ThemeToggle.theme.
- *   Pre-widening fallan TODAS bajo EOPT; post-widening pasan.
- *
- * - **`href` discriminator (control de regresión, NO se widening)**: el
- *   `?: undefined` literal de MenuItem, SidebarItem y NavbarLogo debe
- *   permitir tanto `<X href={undefined}>` (resuelve a button/div branch)
- *   como `<X href="x">` (resuelve a anchor branch). Pre-widening y
- *   post-widening PASAN — son el control. Si fallan, hay un bug en el
- *   discriminator que el widening enmascaró.
- *
- * Rojo esperado pre-widening: 20 errores TS2375 (props sin widen).
- * Verde esperado post-widening: 0 errores.
- *
- * El bloque href DEBE ESTAR EN VERDE EN AMBOS ESTADOS — el control.
+ * `href` es otro caso: con `undefined` el componente es un botón, y con un texto, un enlace. Los dos tienen que
+ * compilar.
  */
 import {
   Chip,
@@ -63,7 +36,7 @@ import {
   type Theme,
 } from "reactigoded";
 
-// Consumer-style condicionales — emulan `cond ? val : undefined`.
+// Lo que en una app sería `cond ? valor : undefined`.
 declare const maybeStr: string | undefined;
 declare const maybeArr: string[] | undefined;
 declare const maybeBool: boolean | undefined;
@@ -74,20 +47,13 @@ declare const maybeNum: number | undefined;
 declare const maybeSliderFn: ((value: number) => void) | undefined;
 declare const maybeTheme: Theme | undefined;
 
-// ─── CLASE 1 sanity (1 prop) ──────────────────────────────────────
-//
-// Tooltip.openDelay: simple `number` opcional. Pre-widening falla bajo
-// EOPT con `cond ? val : undefined`; post-widening pasa.
-export const Class1Sanity_TooltipOpenDelay = (
+export const TooltipOpenDelay = (
   <Tooltip content="Pista" openDelay={maybeNum}>
     <button type="button">x</button>
   </Tooltip>
 );
 
-// ─── CLASE 2 (9 props) ────────────────────────────────────────────
-//
-// Accordion SingleProps × 3.
-export const Class2_AccordionSingleValue = (
+export const AccordionSingleValue = (
   <Accordion type="single" value={maybeStr}>
     <AccordionItem value="a">
       <AccordionTrigger>A</AccordionTrigger>
@@ -96,7 +62,7 @@ export const Class2_AccordionSingleValue = (
   </Accordion>
 );
 
-export const Class2_AccordionSingleDefaultValue = (
+export const AccordionSingleDefaultValue = (
   <Accordion type="single" defaultValue={maybeStr}>
     <AccordionItem value="a">
       <AccordionTrigger>A</AccordionTrigger>
@@ -105,7 +71,7 @@ export const Class2_AccordionSingleDefaultValue = (
   </Accordion>
 );
 
-export const Class2_AccordionSingleOnValueChange = (
+export const AccordionSingleOnValueChange = (
   <Accordion type="single" onValueChange={maybeSingleFn}>
     <AccordionItem value="a">
       <AccordionTrigger>A</AccordionTrigger>
@@ -114,8 +80,7 @@ export const Class2_AccordionSingleOnValueChange = (
   </Accordion>
 );
 
-// Accordion MultipleProps × 3.
-export const Class2_AccordionMultipleValue = (
+export const AccordionMultipleValue = (
   <Accordion type="multiple" value={maybeArr}>
     <AccordionItem value="a">
       <AccordionTrigger>A</AccordionTrigger>
@@ -124,7 +89,7 @@ export const Class2_AccordionMultipleValue = (
   </Accordion>
 );
 
-export const Class2_AccordionMultipleDefaultValue = (
+export const AccordionMultipleDefaultValue = (
   <Accordion type="multiple" defaultValue={maybeArr}>
     <AccordionItem value="a">
       <AccordionTrigger>A</AccordionTrigger>
@@ -133,7 +98,7 @@ export const Class2_AccordionMultipleDefaultValue = (
   </Accordion>
 );
 
-export const Class2_AccordionMultipleOnValueChange = (
+export const AccordionMultipleOnValueChange = (
   <Accordion type="multiple" onValueChange={maybeMultiFn}>
     <AccordionItem value="a">
       <AccordionTrigger>A</AccordionTrigger>
@@ -142,35 +107,29 @@ export const Class2_AccordionMultipleOnValueChange = (
   </Accordion>
 );
 
-// Dialog × 3.
-export const Class2_DialogOpen = (
+export const DialogOpen = (
   <Dialog open={maybeBool}>
     <DialogContent>x</DialogContent>
   </Dialog>
 );
 
-export const Class2_DialogDefaultOpen = (
+export const DialogDefaultOpen = (
   <Dialog defaultOpen={maybeBool}>
     <DialogContent>x</DialogContent>
   </Dialog>
 );
 
-export const Class2_DialogOnOpenChange = (
+export const DialogOnOpenChange = (
   <Dialog onOpenChange={maybeOpenChangeFn}>
     <DialogContent>x</DialogContent>
   </Dialog>
 );
 
-// ─── CLASE 2: 1 caso por componente controlado restante ────────────
-//
-// Variedad de tipos discriminator: boolean (open/collapsed), number
-// (page/active), string union (theme), function (Slider.onValueChange).
-
-export const Class2_AlertOpen = (
+export const AlertOpen = (
   <Alert open={maybeBool}>contenido</Alert>
 );
 
-export const Class2_MenuOpen = (
+export const MenuOpen = (
   <Menu open={maybeBool}>
     <MenuTrigger>x</MenuTrigger>
     <MenuContent>
@@ -179,7 +138,7 @@ export const Class2_MenuOpen = (
   </Menu>
 );
 
-export const Class2_SidebarCollapsed = (
+export const SidebarCollapsed = (
   <Sidebar collapsed={maybeBool}>
     <SidebarNav>
       <SidebarItem>i</SidebarItem>
@@ -187,26 +146,26 @@ export const Class2_SidebarCollapsed = (
   </Sidebar>
 );
 
-export const Class2_StepperActive = (
+export const StepperActive = (
   <Stepper active={maybeNum}>
     <Step>a</Step>
     <Step>b</Step>
   </Stepper>
 );
 
-export const Class2_PaginationPage = (
+export const PaginationPage = (
   <Pagination page={maybeNum} totalPages={10} />
 );
 
-export const Class2_SliderOnValueChange = (
+export const SliderOnValueChange = (
   <Slider onValueChange={maybeSliderFn} />
 );
 
-export const Class2_RatingReadOnly = (
+export const RatingReadOnly = (
   <Rating readOnly={maybeBool} />
 );
 
-export const Class2_TabsValue = (
+export const TabsValue = (
   <Tabs value={maybeStr}>
     <TabsList>
       <TabsTrigger value="a">A</TabsTrigger>
@@ -215,20 +174,12 @@ export const Class2_TabsValue = (
   </Tabs>
 );
 
-export const Class2_ThemeToggleTheme = (
+export const ThemeToggleTheme = (
   <ThemeToggle theme={maybeTheme} />
 );
 
-// ─── href discriminator (control, NO widening) ────────────────────
-//
-// El `ButtonItemProps.href?: undefined` literal en MenuItem y
-// SidebarItem debe permitir resolver el discriminated union según el
-// tipo del valor pasado. Estos 4 casos PASAN en ambos estados (pre y
-// post widening) — son el control que blinda el discriminator contra
-// refactors futuros que "limpien" el patrón.
-
-// MenuItem href={undefined} → ButtonItemProps branch.
-export const HrefControl_MenuItemUndef = (
+// `href`: botón o enlace.
+export const MenuItemUndef = (
   <Menu>
     <MenuTrigger>x</MenuTrigger>
     <MenuContent>
@@ -237,8 +188,7 @@ export const HrefControl_MenuItemUndef = (
   </Menu>
 );
 
-// MenuItem href="..." → AnchorItemProps branch.
-export const HrefControl_MenuItemString = (
+export const MenuItemString = (
   <Menu>
     <MenuTrigger>x</MenuTrigger>
     <MenuContent>
@@ -247,8 +197,7 @@ export const HrefControl_MenuItemString = (
   </Menu>
 );
 
-// SidebarItem href={undefined} → ButtonItemProps branch.
-export const HrefControl_SidebarItemUndef = (
+export const SidebarItemUndef = (
   <Sidebar>
     <SidebarNav>
       <SidebarItem href={undefined}>Acción</SidebarItem>
@@ -256,8 +205,7 @@ export const HrefControl_SidebarItemUndef = (
   </Sidebar>
 );
 
-// SidebarItem href="..." → AnchorItemProps branch.
-export const HrefControl_SidebarItemString = (
+export const SidebarItemString = (
   <Sidebar>
     <SidebarNav>
       <SidebarItem href="/perfil">Perfil</SidebarItem>
@@ -265,29 +213,16 @@ export const HrefControl_SidebarItemString = (
   </Sidebar>
 );
 
-// NavbarLogo href={undefined} → AsDiv branch (third discriminator
-// type con literal `?: undefined`; cubre la tercera componente de la
-// familia para blindar la regresión a tres frentes).
-export const HrefControl_NavbarLogoUndef = (
+export const NavbarLogoUndef = (
   <NavbarLogo href={undefined}>Marca</NavbarLogo>
 );
 
-// NavbarLogo href="..." → AsAnchor branch.
-export const HrefControl_NavbarLogoString = (
+export const NavbarLogoString = (
   <NavbarLogo href="/">Marca</NavbarLogo>
 );
 
-// ─── Chip (A-TYPES-02, gate 1.0.0) ──────────────────────────────────
-// Chip no estaba en este fixture, y por eso la matriz EOPT del gate
-// anterior salió 14/14 verde: cobertura de fixture, no ausencia de
-// defecto. Sus props condicionales rompían con EOPT porque el union
-// discriminado envuelve los miembros en ParenthesizedTypeNode y el
-// clasificador no lo atravesaba.
-export const Chip_SelectableCond = (
+export const ChipSelectableCond = (
   <Chip selectable={Math.random() > 0.5 ? false : undefined}>x</Chip>
 );
 
-// `prop={undefined}` es el idioma que el DS BENDICE y blinda con
-// fixtures para `href`. Que Chip lo rechace es romper una convención de
-// contrato del propio DS, no solo un tipo.
-export const Chip_SelectableUndef = <Chip selectable={undefined}>x</Chip>;
+export const ChipSelectableUndef = <Chip selectable={undefined}>x</Chip>;

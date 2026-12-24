@@ -1,43 +1,16 @@
 #!/usr/bin/env node
 /**
- * check-ci-covers-verify.mjs — todo comando de `verify` corre en CI.
+ * check-ci-covers-verify.mjs — todo lo que comprueba `npm run verify` lo comprueba también la CI.
  *
- * ─── Por qué existe ─────────────────────────────────────────────────────
- * `.github/workflows/verify.yml` NO invoca `npm run verify`: reimplementa su
- * cadena step a step, para que el log de Actions muestre qué gate falló y para
- * poder documentar cada uno con su razón histórica. El precio de esa decisión
- * es que las dos listas pueden divergir en silencio, y ya han divergido DOS
- * veces:
- *   • pre-beta.25 — `test:state-css-exclusion` estaba en `verify:unit` y no en
- *     CI. Lo cazó por casualidad un cruce de gate reviews.
- *   • gate 1.0.0 (A-CI-02) — `test:public-api` estaba en `verify:unit` y no en
- *     CI. Una mutación del JSON de freeze pasaba los checks requeridos y solo
- *     habría muerto en `prepublishOnly`: con el tag protegido ya creado.
+ * `.github/workflows/verify.yml` no lanza `npm run verify`: repite su cadena paso a paso, para
+ * que el log diga qué ha fallado. Son dos listas, y si una se queda atrás no se nota: lo que
+ * solo está en `verify` no frena un PR, y sale al publicar, con el tag ya puesto.
  *
- * La primera se cerró POR CASO (añadir el step). La segunda demuestra que
- * cerrar por caso no cierra la clase. Este gate cierra el ESPACIO: si un
- * comando entra en la cadena de `verify` y nadie lo añade al workflow, falla
- * aquí — en el PR que lo introduce, no dos releases después.
+ * • Un comando y su alias (`size-limit` y `npm run verify:size`) son el mismo.
+ * • Lo que no hace falta en la CI está en `EXENCIONES`, con su razón.
+ * • Un paso con `run: |` hace fallar la comprobación, que no sabe leerlo.
  *
- * ─── Decisiones de diseño ───────────────────────────────────────────────
- * • **Equivalencia alias↔comando en los dos sentidos.** `npm run verify:size`
- *   y `size-limit` son el mismo trabajo; compararlos como cadenas daría un
- *   falso positivo. Cada comando se normaliza a su forma expandida.
- * • **Exenciones NOMBRADAS, nunca omisión silenciosa.** Lo que se decide no
- *   cubrir lleva su razón escrita aquí abajo. Una exención sin razón es un
- *   hueco disfrazado de decisión.
- * • **FAIL-CLOSED ante lo que no sepa parsear.** Si un step usa un escalar de
- *   bloque (`run: |`) el gate aborta en vez de ignorarlo. Hoy los `run:` de
- *   `verify.yml` son todos de una línea, pero `release.yml` sí usa bloques:
- *   la asunción es frágil y por eso se comprueba en vez de asumirse.
- *
- * ─── Contrato de invocación ─────────────────────────────────────────────
- * • Invoker: `npm run test:ci-covers-verify`, encadenado en `verify:unit`.
- *   (Sí, este gate se verifica a sí mismo: si alguien lo saca de la cadena,
- *   deja de haber quien compruebe la cadena — por eso también es un step
- *   explícito del workflow, como todos los demás.)
- * • Fallback: ERROR. Un comando no cubierto es fallo; un `run:` no parseable
- *   también.
+ * `npm run test:ci-covers-verify`, en `verify:unit` y en `verify.yml`. Sale con 1 si falta algo.
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -48,16 +21,11 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8"));
 const WORKFLOW = ".github/workflows/verify.yml";
 
-/**
- * Exenciones con razón. Clave = comando expandido tal como aparece en la
- * cadena; valor = por qué NO necesita step propio en CI.
- */
+/** Lo que está en la cadena y no hace falta en la CI: comando → por qué. */
 const EXENCIONES = new Map([
   [
     "node scripts/clean.mjs tsconfig.tsbuildinfo",
-    "CI parte de un checkout limpio y ningún tsconfig declara `incremental`/" +
-      "`tsBuildInfoFile`, así que el fichero que borra no existe. Divergencia " +
-      "sin hueco de cobertura.",
+    "la CI parte de un checkout limpio: el fichero que borra no existe.",
   ],
 ]);
 
@@ -68,11 +36,7 @@ function trocear(nombreScript) {
   return cuerpo.split("&&").map((s) => s.trim()).filter(Boolean);
 }
 
-/**
- * Un comando de la cadena queda cubierto si el workflow lo ejecuta, sea por su
- * forma expandida (`size-limit`) o por cualquier alias de package.json que
- * resuelva a ella (`npm run verify:size`).
- */
+/** Las formas de escribir un comando: tal cual, o con cualquier alias de `package.json`. */
 function formasEquivalentes(comando) {
   const formas = new Set([comando]);
   for (const [nombre, cuerpo] of Object.entries(pkg.scripts ?? {})) {
@@ -91,10 +55,8 @@ for (const job of Object.values(workflow.jobs ?? {})) {
     if (step.run.includes("\n")) {
       console.error(
         `✖ check-ci-covers-verify: el step '${String(step.name ?? "<sin nombre>")}' de ${WORKFLOW} usa un\n` +
-          `  \`run\` multilínea. Este gate solo sabe razonar sobre comandos de una línea, y\n` +
-          `  tratar lo que no entiende como "cubierto" sería justamente el fail-open que\n` +
-          `  existe para cerrar. Extrae el comando a un script de package.json, o enseña a\n` +
-          `  este gate a parsear bloques.`,
+          `  \`run\` de varias líneas, que esta comprobación no sabe leer. Ponlo en un script\n` +
+          `  de package.json.`,
       );
       process.exit(1);
     }
@@ -103,12 +65,8 @@ for (const job of Object.values(workflow.jobs ?? {})) {
 }
 
 /**
- * Recorre la cadena y devuelve los comandos que CI no ejecuta.
- *
- * La recursión PARA en cuanto un alias aparece como step: si el workflow corre
- * `npm run build`, corre también sus seis sub-comandos, y exigir un step por
- * cada uno sería un falso positivo. Lo que se mide es "¿ejecuta CI este
- * trabajo?", no "¿está esta cadena de texto en el YAML?".
+ * Los comandos de la cadena que la CI no ejecuta. Un alias que ya es un paso no se abre: con
+ * `npm run build` corren también los suyos.
  */
 function faltantes(nombreScript, visto = new Set()) {
   if (stepsRun.includes(`npm run ${nombreScript}`)) return { faltan: [], cubiertos: 1 };
@@ -140,12 +98,9 @@ if (faltan.length > 0) {
   );
   for (const c of faltan) console.error(`  − ${c}`);
   console.error(
-    `\nUn gate que solo vive en \`verify:unit\` se ejecuta en \`prepublishOnly\` — es decir,\n` +
-      `DESPUÉS de crear el tag protegido, que este repo no puede borrar ni mover. En la\n` +
-      `práctica es un gate que no bloquea nada.\n\n` +
-      `Salidas válidas: (a) añadir el step a ${WORKFLOW}; (b) si de verdad no debe correr\n` +
-      `en CI, añadirlo a EXENCIONES en este fichero CON su razón escrita. Lo que no vale\n` +
-      `es dejarlo fuera en silencio: esta clase de drift ya ha ocurrido dos veces.`,
+    `\nLo que solo está en \`verify\` corre al publicar, con el tag ya creado, y un tag no se\n` +
+      `puede borrar ni mover. Añade el paso a ${WORKFLOW} o, si no hace falta en la CI,\n` +
+      `ponlo en EXENCIONES de este fichero con su razón.`,
   );
   process.exit(1);
 }

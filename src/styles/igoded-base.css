@@ -96,8 +96,7 @@ html {
   }
 }
 
-/* box-sizing universal — movido desde igoded-tokens.css en 1.0.0-beta.2
-   (tokens.css ahora es 100% variables CSS, sin selectores globales). */
+/* El relleno y el borde cuentan dentro del ancho y del alto. */
 *, *::before, *::after {
   box-sizing: border-box;
 }
