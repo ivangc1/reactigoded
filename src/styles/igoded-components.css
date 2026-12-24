@@ -1728,6 +1728,7 @@ TAMAÑOS:
   /* En línea no tendría ancho ni alto. Y centrado con el texto de al lado. */
   display: inline-block;
   vertical-align: middle;
+  flex-shrink: 0;
   width: 1.5rem;
   height: 1.5rem;
   border: 3px solid var(--ig-spinner-track);

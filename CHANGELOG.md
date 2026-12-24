@@ -1119,6 +1119,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - **En una app hecha con Vite 8 o con Next, `Card glass`, `Navbar glass` y el fondo de los diálogos
   salían sin desenfoque** en Chrome, Edge y Firefox. Al compilarla, Lightning CSS se quedaba solo
   con la propiedad de Safari.
+- **Un `Spinner` se aplastaba al lado de un texto largo.** En una fila con `display: flex`, el texto
+  le quitaba sitio, y el aro de 24 px se quedaba en 8 de ancho. Ahora conserva su tamaño.
 
 ### Eliminado
 
