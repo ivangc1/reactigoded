@@ -109,7 +109,11 @@ writeFileSync(
       target: "ES2022", lib: ["ES2023", "DOM", "DOM.Iterable"], module: "ESNext", moduleResolution: "Bundler",
       // Lo que un ejemplo da por hecho es `any`, y también lo que saca de ahí.
       jsx: "react-jsx", strict: true, noImplicitAny: false, noEmit: true, skipLibCheck: true, types: [],
-      paths: { reactigoded: ["../../../dist/index.d.ts"], "reactigoded/styles/*": ["../../../dist/styles/css-side-effect.d.ts"] },
+      paths: {
+        reactigoded: ["../../../dist/index.d.ts"],
+        "reactigoded/vite": ["../../../dist/tools/vite.d.ts"],
+        "reactigoded/styles/*": ["../../../dist/styles/css-side-effect.d.ts"],
+      },
     },
     include: ["*"],
   }),

@@ -32,7 +32,7 @@ DÓNDE ESTÁ LO DEMÁS:
 - `box-sizing`, la barra de desplazamiento, `::selection` → `igoded-base.css`
 - Los componentes (`.ig-btn`, `.ig-card`…) → `igoded-components.css`
 - Las clases que hacen una sola cosa (`ig-flex`, `ig-p-4`…) → `igoded-utilities.css`
-- Las mismas con un prefijo (`hover:ig-bg-brand`, `md:ig-flex`) → se generan: `reactigoded/postcss`
+- Las mismas con un prefijo (`hover:ig-bg-brand`, `md:ig-flex`) → se generan: `reactigoded/vite` o `reactigoded/postcss`
 - El HTML sin clases (`h1`, `p`, `button`…) → `igoded-reset.css`
 - Los tipos de letra → `igoded-fonts.css`
 

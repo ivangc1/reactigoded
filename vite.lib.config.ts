@@ -70,7 +70,8 @@ export default defineConfig({
     lib: {
       entry: {
         index: resolve(__dirname, "src/index.ts"),
-        // Se ejecutan en Node: el plugin de PostCSS (`reactigoded/postcss`) y la orden `reactigoded`.
+        // Se ejecutan en Node: los plugins (`reactigoded/vite` y `reactigoded/postcss`) y la orden `reactigoded`.
+        "tools/vite": resolve(__dirname, "src/tools/vite.ts"),
         "tools/postcss": resolve(__dirname, "src/tools/postcss.ts"),
         "tools/cli": resolve(__dirname, "src/tools/cli.ts"),
       },

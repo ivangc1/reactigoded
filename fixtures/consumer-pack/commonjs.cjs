@@ -2,10 +2,12 @@
 const { createElement } = require("react");
 const { renderToString } = require("react-dom/server");
 const { Button } = require("reactigoded");
-const plugin = require("reactigoded/postcss");
+const postcss = require("reactigoded/postcss");
+const vite = require("reactigoded/vite");
 
 const html = renderToString(createElement(Button, null, "Guardar"));
 if (!/^<button .*Guardar<\/button>$/.test(html)) throw new Error(`Button ha pintado: ${html}`);
 
-// Quien carga plugins por su nombre espera que `require()` dé la función, y no el módulo.
-if (plugin().postcssPlugin !== "reactigoded") throw new Error(`El plugin es: ${String(plugin)}`);
+// Quien carga un plugin espera que `require()` dé la función, y no el módulo.
+if (postcss().postcssPlugin !== "reactigoded") throw new Error(`El plugin de PostCSS es: ${String(postcss)}`);
+if (vite()[0].name !== "reactigoded") throw new Error(`El plugin de Vite es: ${String(vite)}`);

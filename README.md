@@ -194,8 +194,17 @@ Un prefijo dice cuándo hace efecto una clase de `utilities.css`, y se pueden ju
 <a className="ig-text-muted md:hover:ig-underline" href="/salas">Salas</a>
 ```
 
-El CSS se escribe al construir tu app, y solo el de las que nombra tu código. Con PostCSS, que Vite y Next.js ya traen,
-en `postcss.config.mjs`:
+El CSS se escribe al construir tu app, y solo el de las que nombra tu código. Con Vite 8, en `vite.config.ts`:
+
+```ts
+import react from "@vitejs/plugin-react";
+import reactigoded from "reactigoded/vite";
+import { defineConfig } from "vite";
+
+export default defineConfig({ plugins: [react(), reactigoded()] });
+```
+
+Con Next.js, y con todo lo que use PostCSS, en `postcss.config.mjs`:
 
 ```js
 export default { plugins: { "reactigoded/postcss": {} } };
@@ -208,11 +217,11 @@ Y `design.css`, en vez de importarla donde arranca la aplicación, en tu hoja pr
 @reactigoded prefixes;
 ```
 
-Salen también los pasos, fracciones y colores que no están en la hoja: `ig-p-13`, `ig-w-5/7`, `ig-bg-brand/35` y, con
-`"reactigoded/postcss": { colors: ["acme"] }`, los de tu `--ig-acme`: `ig-text-acme`.
+Salen también los pasos, fracciones y colores que no están en la hoja: `ig-p-13`, `ig-w-5/7`, `ig-bg-brand/35` y, con la
+opción `colors: ["acme"]`, los de tu `--ig-acme`: `ig-text-acme`.
 
-Sin PostCSS lo hace una orden: `npx reactigoded prefixes src -o src/prefijos.css --watch`. Y sin build, con las hojas ya
-hechas de `prefixes/`. Todos los prefijos, con lo que hace cada uno, están en
+Sin ninguno de los dos lo hace una orden: `npx reactigoded prefixes src -o src/prefijos.css --watch`. Y sin build, las
+hojas ya hechas de `prefixes/`. Todos los prefijos, con lo que hace cada uno, están en
 [CSS API pública](https://igoded.es/?path=/docs/fundamentos-css-api-pública--docs).
 
 ### Sin React

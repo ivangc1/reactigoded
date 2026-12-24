@@ -14,8 +14,8 @@ a los hijos (`hover:ig-space-x-4`) movían al padre. Aun bien hecho tenía dos l
 unas pocas, y no traía ninguna combinación (`md:hover:`), que serían millones.
 
 Ahora las hace `src/tools/generator.ts` a partir de `igoded-utilities.css`, y solo las que nombra cada proyecto: con el
-plugin `reactigoded/postcss` o con la orden `npx reactigoded`. Para quien no tiene Node quedan dieciséis hojas hechas en
-`styles/prefixes/`, una por cada uno de los prefijos que más se usan.
+plugin de su bundler (`reactigoded/vite` o `reactigoded/postcss`) o con la orden `npx reactigoded`. Para quien no tiene Node
+quedan dieciséis hojas hechas en `styles/prefixes/`, una por cada uno de los prefijos que más se usan.
 
 - **Por qué enteras.** Con solo «las clases que tienen sentido» pesarían menos de la mitad, pero esa lista habría que
   llevarla a mano, y una clase que faltara no haría nada, sin avisar. Es lo que pasaba con `state.css`.

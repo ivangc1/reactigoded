@@ -1125,7 +1125,17 @@ Con Tailwind no te hacen falta: usa las suyas.
 Todas las combinaciones serían millones. En vez de traerlas hechas, la librería mira tu código al construir la app y escribe
 el CSS de las que nombra. Por eso cada nombre tiene que estar entero: `` `md:ig-p-${n}` `` no se ve.
 
-**Con PostCSS**, que Vite y Next.js ya traen. En `postcss.config.mjs`:
+**Con Vite 8.** En `vite.config.ts`:
+
+```ts
+import react from "@vitejs/plugin-react";
+import reactigoded from "reactigoded/vite";
+import { defineConfig } from "vite";
+
+export default defineConfig({ plugins: [react(), reactigoded()] });
+```
+
+**Con Next.js, y con todo lo que use PostCSS.** En `postcss.config.mjs`:
 
 ```js
 export default {
@@ -1135,12 +1145,15 @@ export default {
 };
 ```
 
-Y en tu hoja principal, detrás de `design.css`:
+Con cualquiera de los dos, en tu hoja principal, detrás de los `@import`:
 
 ```css
 @import "reactigoded/styles/design.css";
 @reactigoded prefixes;
 ```
+
+Tiene que ser una hoja de toda la página, y no un `.module.css`, donde los nombres cambian. Los dos plugins admiten lo mismo:
+`reactigoded({ content: "src" })`, o `"reactigoded/postcss": { content: "src" }`.
 
 | Opción | |
 |---|---|
@@ -1157,7 +1170,11 @@ Con `@reactigoded utilities;` salen también las que no llevan prefijo. Va en lu
 @reactigoded utilities;
 ```
 
-**Con una orden**, si no usas PostCSS. Escribe una hoja, para cargarla detrás de `design.css`:
+Si tu editor o Stylelint no conocen `@reactigoded`, díselo. En VS Code, `"css.lint.unknownAtRules": "ignore"`; en Stylelint,
+`"at-rule-no-unknown": [true, { "ignoreAtRules": ["reactigoded"] }]`. Y si construyes Next.js con webpack, al tener tu propio
+`postcss.config.mjs` deja de añadir los `-webkit-` a tu CSS: para que siga, pon también `autoprefixer`.
+
+**Con una orden**, si no usas ninguno de los dos. Escribe una hoja, para cargarla detrás de `design.css`:
 
 ```bash
 npx reactigoded prefixes src index.html -o prefijos.css --watch
@@ -1180,7 +1197,7 @@ Son estas, y si dos se contradicen gana la que se carga después, así que cárg
 
 ### Cualquier paso, fracción o color
 
-`utilities.css` trae los que más se usan. El plugin y la orden hacen los demás cuando los escribes, con prefijo y sin él:
+`utilities.css` trae los que más se usan. Los plugins y la orden hacen los demás cuando los escribes, con prefijo y sin él:
 
 | Por ejemplo | Vale |
 |---|---|

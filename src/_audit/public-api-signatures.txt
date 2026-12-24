@@ -1277,3 +1277,12 @@ var postcss: true;
 }
 export default reactigoded;
 export { reactigoded as "module.exports" };
+
+// dist/tools/vite.d.ts
+import type { Options } from "./options.js";
+export type { Options };
+declare function reactigoded(options?: Options): {
+name: string;
+}[];
+export default reactigoded;
+export { reactigoded as "module.exports" };

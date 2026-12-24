@@ -4,7 +4,7 @@ import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import { playwright } from "@vitest/browser-playwright";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
-import viteConfig from "./vite.config.ts";
+import { prefixes } from "./vite.config.ts";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -64,8 +64,7 @@ export default defineConfig({
       // y aplica axe-core (a11y). Requiere libs del sistema instaladas con
       // `sudo npx playwright install-deps chromium`.
       {
-        plugins: [storybookTest({ configDir: resolve(__dirname, ".storybook") })],
-        ...(viteConfig.css && { css: viteConfig.css }),
+        plugins: [storybookTest({ configDir: resolve(__dirname, ".storybook") }), prefixes],
         resolve: { alias: { "@": resolve(__dirname, "./src") } },
         test: {
           name: "storybook",

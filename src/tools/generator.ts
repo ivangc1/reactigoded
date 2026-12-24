@@ -3,7 +3,7 @@
  * prefijos: desde 48rem de ancho y con el puntero encima.
  *
  * No hay una lista de todas las posibles, que con dos prefijos ya serían millones: cada una se hace cuando se pide. Lo
- * usan el plugin de PostCSS y la orden `reactigoded`, con las clases que encuentran en un proyecto, y la construcción
+ * usan los plugins y la orden `reactigoded`, con las clases que encuentran en un proyecto, y la construcción
  * de la librería, para las hojas de un solo prefijo de `styles/prefixes/`.
  *
  * Aquí no se lee ningún fichero: funciona igual en Node y en el navegador.

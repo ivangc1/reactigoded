@@ -147,8 +147,9 @@ describe("el plugin de PostCSS", () => {
     expect(css).not.toContain("otro");
   });
 
-  it("con otra palabra, o con una medida que no lo es, para", async () => {
+  it("con otra palabra, delante de un `@import` o con una medida que no lo es, para", async () => {
     await expect(procesa("@reactigoded;")).rejects.toThrow("Es `@reactigoded prefixes;` o `@reactigoded utilities;`");
+    await expect(procesa('@reactigoded prefixes;\na {}\n@import "otra.css";')).rejects.toThrow(/app\.css:3:1: .* va detrás de los `@import`/);
     await expect(procesa("\n@reactigoded prefixes;", { content: "nada" })).rejects.toThrow(/app\.css:2:1: No existe .*nada/);
     expect(() => reactigoded({ screens: { tablet: "900" } })).toThrow("tablet, 900.");
     expect(() => reactigoded({ colors: ["#0af"] })).toThrow("No es el nombre de un color: #0af.");

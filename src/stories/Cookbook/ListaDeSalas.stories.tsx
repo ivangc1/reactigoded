@@ -10,7 +10,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Con un prefijo, una clase suelta solo hace efecto en su momento: `lg:` desde un ancho de pantalla, `@sm:` desde un ancho de la caja que la contiene y `group-hover:` con el puntero encima del enlace. Las genera el plugin de PostCSS, `reactigoded/postcss`, solo con las que usa tu código. En «Fundamentos/CSS API pública», en «Prefijos», está cómo ponerlo y la lista entera.",
+          "Con un prefijo, una clase suelta solo hace efecto en su momento: `lg:` desde un ancho de pantalla, `@sm:` desde un ancho de la caja que la contiene y `group-hover:` con el puntero encima del enlace. Las escribe un plugin, `reactigoded/vite` o `reactigoded/postcss`, solo con las que usa tu código. En «Fundamentos/CSS API pública», en «Prefijos», está cómo ponerlo y la lista entera.",
       },
       source: { code: codigo.replace("@/index", "reactigoded"), language: "tsx" },
     },

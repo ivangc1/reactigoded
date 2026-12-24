@@ -620,6 +620,15 @@
         "UseToastReturn"
       ]
     },
+    "./vite": {
+      "values": [
+        "default",
+        "module.exports"
+      ],
+      "types": [
+        "Options"
+      ]
+    },
     "./postcss": {
       "values": [
         "default",

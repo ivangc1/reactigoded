@@ -3,7 +3,7 @@
  * prefijo.
  *
  * Solo los que más se usan, porque cada hoja pesa como `utilities.css`. Los demás, y dos a la vez, salen con la orden
- * `reactigoded` y con el plugin de PostCSS, que además escriben solo lo que se usa.
+ * `reactigoded` y con los plugins, que además escriben solo lo que se usa.
  */
 import type { createGenerator } from "./generator.ts";
 

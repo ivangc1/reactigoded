@@ -24,7 +24,7 @@ las secciones que siguen.
 | `ToastContextValue`, `ToastEntry` | `UseToastReturn`, `ToastOptions` |
 | `cn` | [`clsx`](https://github.com/lukeed/clsx) |
 | `reactigoded/server-safe` | `reactigoded` |
-| `reactigoded/styles/state.css`, `reactigoded/styles/state/hover.css`… | El plugin `reactigoded/postcss`, o `reactigoded/styles/prefixes/hover.css`… |
+| `reactigoded/styles/state.css`, `reactigoded/styles/state/hover.css`… | El plugin `reactigoded/vite` o `reactigoded/postcss`, o `reactigoded/styles/prefixes/hover.css`… |
 
 | Componente | Prop | Ahora |
 | --- | --- | --- |
@@ -209,14 +209,14 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   diálogo aún cerrado.
 - **`--ig-menu-max-height`** en `.ig-menu-content`: el alto que queda libre en la ventana.
 - **Cómo avisar de un fallo de seguridad, en privado:** está en [SECURITY.md](SECURITY.md).
-- **Un plugin de PostCSS y una orden que escriben solo las clases con prefijo que usas.** Con
-  `"reactigoded/postcss": {}` en `postcss.config.mjs` y `@reactigoded prefixes;` en tu hoja, detrás
-  de `design.css`, tienes más de cien prefijos, y los que quieras a la vez: `md:ig-flex`,
-  `dark:ig-hidden`, `md:hover:ig-shadow-lg`, `group-open:ig-rotate-180`, `@md:ig-grid-cols-2`. Vale
-  en Vite, en Next.js (con Turbopack y con webpack) y en todo lo que use PostCSS. Sin él, `npx
+- **Dos plugins y una orden que escriben solo las clases con prefijo que usas.** Con el de Vite 8,
+  `reactigoded/vite`, o el de PostCSS, `reactigoded/postcss`, y `@reactigoded prefixes;` en tu hoja,
+  detrás de `design.css`, tienes más de cien prefijos, y los que quieras a la vez: `md:ig-flex`,
+  `dark:ig-hidden`, `md:hover:ig-shadow-lg`, `group-open:ig-rotate-180`, `@md:ig-grid-cols-2`. El de
+  PostCSS vale en Next.js, con Turbopack y con webpack, y en todo lo que lo use. Sin ellos, `npx
   reactigoded prefixes src -o prefijos.css`. Con `@reactigoded utilities;` en lugar de
-  `utilities.css` salen también las que no llevan prefijo, solo las tuyas: unos 25 KB menos. Todos
-  los prefijos están en [CSS API pública](docs/CSSAPI.mdx).
+  `utilities.css` salen también las que no llevan prefijo, solo las tuyas: unos 25 KB menos. Cómo se
+  ponen, y todos los prefijos, está en [CSS API pública](docs/CSSAPI.mdx).
 - **Casi 1.200 clases sueltas más: ninguna familia se queda a medias.** Había `ig-pt-6` y no
   `ig-pr-6`; `ig-bg-brand` y no `ig-decoration-brand`; `ig--mt-4` y no `ig--mx-4`. Las que se
   parecen llevan ya los mismos pasos, y los que llegan a cada una están en

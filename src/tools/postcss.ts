@@ -4,7 +4,7 @@
  */
 import type { AtRule, Helpers } from "postcss";
 import type { Options } from "./options.ts";
-import { type Built, createProject, isKind, MANIFEST } from "./project.ts";
+import { type Built, createProject, MANIFEST, MISPLACED } from "./project.ts";
 
 export type { Options };
 
@@ -18,10 +18,11 @@ function reactigoded(options: Options = {}): Plugin {
   const project = createProject(options);
 
   function build(rule: AtRule): Built {
-    const kind = rule.params.trim();
-    if (!isKind(kind)) throw rule.error("Es `@reactigoded prefixes;` o `@reactigoded utilities;`.");
+    for (let next = rule.next(); next; next = next.next()) {
+      if (next.type === "atrule" && next.name === "import") throw next.error(MISPLACED);
+    }
     try {
-      return project.build(kind);
+      return project.build(rule.params.trim());
     } catch (error) {
       throw rule.error(error instanceof Error ? error.message : String(error));
     }

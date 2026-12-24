@@ -76,6 +76,10 @@
       "types": "./dist/styles/css-side-effect.d.ts",
       "default": "./dist/styles/prefixes/*.css"
     },
+    "./vite": {
+      "types": "./dist/tools/vite.d.ts",
+      "default": "./dist/tools/vite.js"
+    },
     "./postcss": {
       "types": "./dist/tools/postcss.d.ts",
       "default": "./dist/tools/postcss.js"

@@ -1,6 +1,6 @@
 /**
- * El proyecto de quien usa la librería: las clases que nombran sus ficheros y el CSS que sale de ellas. Lo comparten el
- * plugin de PostCSS y la orden `reactigoded`.
+ * El proyecto de quien usa la librería: las clases que nombran sus ficheros y el CSS que sale de ellas. Lo comparten los
+ * plugins de Vite y de PostCSS y la orden `reactigoded`.
  */
 import { type Dirent, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
@@ -26,6 +26,11 @@ export interface Built {
 
 const NOT_SOURCE =
   /\.(?:css|less|pcss|sass|scss|styl|7z|avif|bmp|br|db|dll|dylib|eot|exe|gif|gz|ico|jpe?g|lockb?|log|map|mov|mp[34]|node|og[gv]|otf|pdf|png|rar|so|sqlite|tar|tgz|tiff?|ttf|wasm|wav|web[mp]|woff2?|zip)$/i;
+
+/** Si en un fichero así se buscan clases. */
+export const isSource = (file: string): boolean => !NOT_SOURCE.test(file);
+
+export const MISPLACED = "`@reactigoded` va detrás de los `@import`. El navegador no hace caso de uno que tenga una regla delante.";
 
 /** El `package.json` de esta librería. */
 export const MANIFEST = join(import.meta.dirname, "../../package.json");
@@ -54,8 +59,9 @@ function entriesOf(folder: string): Dirent[] {
   }
 }
 
-export function createProject({ content = ".", screens = {}, colors = [] }: Options = {}) {
-  const base = process.cwd();
+/** @param root  La carpeta del proyecto. De ella salen las rutas de `content`. */
+export function createProject({ content = ".", screens = {}, colors = [] }: Options = {}, root = process.cwd()) {
+  const base = resolve(root);
   for (const [name, width] of Object.entries(screens)) {
     if (!/^[\w-]+$/.test(name) || !isWidth(width)) throw new Error(`No es un ancho de pantalla: ${name}, ${width}.`);
   }
@@ -81,7 +87,7 @@ export function createProject({ content = ".", screens = {}, colors = [] }: Opti
         if (entry.name.startsWith(".") || entry.name === "node_modules" || isIgnored(rules, path, isFolder)) {
           if (isFolder) isWhole = false;
         } else if (!isFolder) {
-          if (entry.isFile() && !NOT_SOURCE.test(entry.name)) files.add(path);
+          if (entry.isFile() && isSource(entry.name)) files.add(path);
         } else if (visit(path, rules)) whole.push(path);
         else isWhole = false;
       }
@@ -109,7 +115,8 @@ export function createProject({ content = ".", screens = {}, colors = [] }: Opti
     return `No existe \`${wrong}\`. Si el nombre se junta al ejecutar, como en \`ig-p-\${n}\`, escríbelo entero.`;
   }
 
-  function build(kind: Kind): Built {
+  function build(kind: string): Built {
+    if (!isKind(kind)) throw new Error("Es `@reactigoded prefixes;` o `@reactigoded utilities;`.");
     generator ??= createGenerator({ utilities: sheet("utilities"), tokens: sheet("tokens") }, { screens, colors });
     const { files, folders } = look();
     const where = new Map<string, string>();

@@ -51,7 +51,7 @@ const SANDBOX_PREFIX = "reactigoded-consumer-pack-";
 const FIXTURE_FILES = [
   "app.tsx",
   "app-eopt-undefined.tsx",
-  "postcss.ts",
+  "plugins.ts",
   "styles.ts",
   // Desde CommonJS: los tipos con NodeNext y con Node16, y el paquete en marcha.
   "commonjs.cts",

@@ -24,7 +24,8 @@ QUÉ NO CONTIENE:
 - Componentes (`.ig-btn`…) → `igoded-components.css`.
 - Clases que hacen una sola cosa (`ig-flex`…) → `igoded-utilities.css`.
 - Reset de HTML nativo (`h1`, `p`, `button`…) → `igoded-reset.css`.
-- Las mismas con un prefijo (`hover:ig-flex`) → se generan: `reactigoded/postcss`.
+- Las mismas con un prefijo (`hover:ig-flex`) → se generan: `reactigoded/vite` o
+  `reactigoded/postcss`.
 
 REQUIERE: `igoded-tokens.css` (depende de `--ig-secondary`, `--ig-scrollbar-*`,
 `--ig-selection-*`, `--ig-rounded-full`).

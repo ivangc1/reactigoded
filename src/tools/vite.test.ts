@@ -1,0 +1,116 @@
+// @vitest-environment node
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { build, createServer, type InlineConfig, type Rolldown } from "vite";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import postcssPlugin from "./postcss.ts";
+import reactigoded, { type Options } from "./vite.ts";
+
+let base: string;
+const pon = (ficheros: Record<string, string>) => {
+  for (const [nombre, texto] of Object.entries(ficheros)) {
+    mkdirSync(dirname(join(base, nombre)), { recursive: true });
+    writeFileSync(join(base, nombre), texto);
+  }
+};
+beforeEach(() => {
+  // El nombre de verdad: Vite no reconocería los cambios por uno de los cortos de Windows.
+  base = realpathSync.native(mkdtempSync(join(tmpdir(), "reactigoded-")));
+  pon({ "index.html": '<script type="module" src="app.js"></script>', "app.js": 'import "./app.css"' });
+});
+afterEach(() => {
+  rmSync(base, { recursive: true });
+});
+
+/** Lo que deja `vite build`, y los avisos. */
+async function construye(config: InlineConfig = {}, options?: Options) {
+  const avisos: string[] = [];
+  const { output } = (await build({
+    root: base,
+    configFile: false,
+    logLevel: "silent",
+    plugins: [reactigoded(options)],
+    ...config,
+    build: { write: false, cssMinify: false, rolldownOptions: { onLog: (_nivel, { message }) => avisos.push(message) } },
+  })) as Rolldown.RolldownOutput;
+  const hoja = output.find(({ fileName }) => fileName.endsWith(".css"));
+  return { css: hoja?.type === "asset" ? String(hoja.source) : "", avisos };
+}
+const sinEspacios = (css: string) => css.replace(/\s+/g, "");
+
+describe("al construir", () => {
+  it("cambia la regla por las clases con prefijo, como el de PostCSS", async () => {
+    pon({ "app.css": "a { color: red }\n@reactigoded prefixes;\nb { color: blue }", "src/a.vue": '<p class="md:ig-grid ig-flex dark:ig-underline">' });
+    const { css, avisos } = await construye();
+    expect(css).toMatch(/^a \{ color: red \}\n@media [^\n]*\.md\\:ig-grid \{ display: grid; \}[^\n]*\nb \{ color: blue \}/);
+    expect(css).not.toContain(".ig-flex");
+    expect(avisos).toEqual([]);
+    const conPostcss = await construye({ plugins: [], css: { postcss: { plugins: [postcssPlugin({ content: base })] } } });
+    expect(sinEspacios(css)).toBe(sinEspacios(conPostcss.css));
+  });
+
+  it("vale con Lightning CSS, y con la regla en una hoja que trae otra", async () => {
+    pon({
+      "app.css": '@import "./otra.css";\n/* @reactigoded prefixes; */\na { color: red }',
+      "otra.css": "@reactigoded prefixes;",
+      "a.html": "focus:ig-m-1",
+    });
+    for (const css of [{}, { transformer: "lightningcss" as const }]) {
+      expect((await construye({ css })).css).toMatch(/\.focus\\:ig-m-1:focus[^]*a \{/);
+    }
+    pon({ "app.css": "@reactigoded utilities;" });
+    const { css, avisos } = await construye({ css: { transformer: "lightningcss" } });
+    expect(css).toMatch(/\.focus\\:ig-m-1:focus/);
+    expect(avisos).toEqual([]);
+  });
+
+  it("busca en la carpeta de Vite, y admite las opciones del de PostCSS", async () => {
+    pon({ "app.css": "@reactigoded prefixes;", "src/a.js": "tablet:ig-bg-acme focus:ig-m-1", "b.js": "focus:ig-m-2" });
+    const { css } = await construye({}, { content: "src", screens: { tablet: "56rem" }, colors: ["acme"] });
+    expect(css).toMatch(/width >= 56rem[^]*var\(--ig-acme\)/);
+    expect(css).toContain("ig-m-1");
+    expect(css).not.toContain("ig-m-2");
+  });
+
+  it("avisa de lo que no puede hacer, y sigue", async () => {
+    pon({ "app.css": "@reactigoded prefixes;", "a.html": "hovr:ig-flex focus:ig-m-1" });
+    const { css, avisos } = await construye();
+    expect(css).toContain("ig-m-1");
+    expect(avisos).toEqual([expect.stringContaining("a.html: `hovr:ig-flex`. No hay ningún prefijo `hovr:`.")]);
+  });
+
+  it.each([
+    ["a {}\n@reactigoded prefijos;", {}, "Es `@reactigoded prefixes;` o `@reactigoded utilities;`."],
+    ["a {}\n@reactigoded prefixes;", { content: "nada" }, "No existe"],
+    ['\n@reactigoded prefixes;\n@import "./otra.css";', {}, "va detrás de los `@import`"],
+  ])("%j para, y dice dónde", async (css, options, mensaje) => {
+    pon({ "app.css": css, "otra.css": "" });
+    await expect(construye({}, options)).rejects.toThrow(new RegExp(`app\\.css:[23]:[^]*${mensaje}|${mensaje}[^]*app\\.css:[23]:`));
+  });
+});
+
+it("en desarrollo, ve los cambios y los ficheros nuevos, también si nacen vacíos", async () => {
+  pon({ "app.css": "@reactigoded prefixes;", "src/a.js": "focus:ig-m-1" });
+  const server = await createServer({
+    root: base,
+    configFile: false,
+    logLevel: "silent",
+    plugins: [reactigoded()],
+    server: { middlewareMode: true, ws: false },
+    optimizeDeps: { noDiscovery: true },
+  });
+  // Sin tocar nada, Vite da lo que ya tenía: solo cambia si se ha enterado.
+  const clases = async () => (await server.transformRequest("/app.css?direct"))?.code.match(/ig-m-\d/g);
+  try {
+    expect(await clases()).toEqual(["ig-m-1"]);
+    pon({ "src/a.js": "focus:ig-m-2" });
+    await expect.poll(clases).toEqual(["ig-m-2"]);
+    pon({ "src/nueva/b.js": "" });
+    await new Promise((listo) => server.watcher.once("add", listo));
+    pon({ "src/nueva/b.js": "focus:ig-m-1" });
+    await expect.poll(clases).toEqual(["ig-m-1", "ig-m-2"]);
+  } finally {
+    await server.close();
+  }
+});

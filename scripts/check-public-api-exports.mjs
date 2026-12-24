@@ -18,8 +18,8 @@
  * fixture congela lo que usa, no la superficie.
  *
  * ─── Qué congela ────────────────────────────────────────────────────────
- * Por cada entry del `exports` map con superficie TS (la librería, `.`, y su plugin
- * de PostCSS, `./postcss`): el conjunto de nombres exportados, separando **valores** de
+ * Por cada entry del `exports` map con superficie TS (la librería, `.`, y sus plugins,
+ * `./vite` y `./postcss`): el conjunto de nombres exportados, separando **valores** de
  * **tipos**. La separación importa: convertir un valor en type-only rompe a quien lo
  * importaba como valor aunque el nombre siga ahí, y al revés.
  *
