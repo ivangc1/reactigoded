@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { createRef } from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Dialog } from "./Dialog";
 import { DialogContent } from "./DialogContent";
@@ -94,7 +94,7 @@ describe("DialogContent", () => {
     closeSpy.mockRestore();
   });
 
-  it("dispara onOpenChange cuando el dialog emite el evento close", () => {
+  it("dispara onOpenChange cuando el dialog se cierra por su cuenta", () => {
     const onOpenChange = vi.fn();
     render(
       <Dialog open onOpenChange={onOpenChange}>
@@ -103,7 +103,9 @@ describe("DialogContent", () => {
         </DialogContent>
       </Dialog>,
     );
-    fireEvent(screen.getByTestId("m"), new Event("close"));
+    act(() => {
+      screen.getByTestId<HTMLDialogElement>("m").close();
+    });
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
@@ -200,7 +202,9 @@ describe("DialogContent", () => {
           </DialogContent>
         </Dialog>,
       );
-      fireEvent(screen.getByTestId("m"), new Event("close"));
+      act(() => {
+        screen.getByTestId<HTMLDialogElement>("m").close();
+      });
       expect(consumerOnClose).toHaveBeenCalledOnce();
       // Y la lógica interna sigue corriendo (setOpen → onOpenChange).
       expect(onOpenChange).toHaveBeenCalledWith(false);
@@ -282,6 +286,55 @@ describe("DialogContent", () => {
     });
   });
 
+  // React hace subir `onClose` por el árbol, aunque el `close` nativo no burbujee.
+  it.each([
+    [
+      "Dialog",
+      <Dialog key="d" defaultOpen>
+        <DialogContent>
+          <DialogClose>Cerrar el de dentro</DialogClose>
+        </DialogContent>
+      </Dialog>,
+    ],
+    [
+      "<dialog> de la app",
+      <dialog
+        key="n"
+        ref={(dialog) => {
+          dialog?.showModal();
+        }}
+      >
+        <button
+          type="button"
+          onClick={(e) => {
+            e.currentTarget.closest("dialog")?.close();
+          }}
+        >
+          Cerrar el de dentro
+        </button>
+      </dialog>,
+    ],
+  ])("cerrar un %s que está dentro no cierra el de fuera", async (_, dentro) => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    const onClose = vi.fn();
+    render(
+      <Dialog defaultOpen onOpenChange={onOpenChange}>
+        <DialogContent data-testid="fuera" onClose={onClose}>
+          {dentro}
+        </DialogContent>
+      </Dialog>,
+    );
+    const boton = screen.getByText("Cerrar el de dentro");
+    await user.click(boton);
+    await waitFor(() => {
+      expect(boton.closest("dialog")).not.toHaveAttribute("open");
+    });
+    expect(screen.getByTestId("fuera")).toHaveAttribute("open");
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it("closeOnEsc=false bloquea el evento cancel", () => {
     render(
       <Dialog open onOpenChange={vi.fn()}>
@@ -294,6 +347,59 @@ describe("DialogContent", () => {
     const cancelEvent = new Event("cancel", { cancelable: true });
     fireEvent(dialog, cancelEvent);
     expect(cancelEvent.defaultPrevented).toBe(true);
+  });
+
+  it("el cancel de un <input type=file> que lleva dentro no lo cierra", () => {
+    const onCancel = vi.fn();
+    const onOpenChange = vi.fn();
+    render(
+      <Dialog defaultOpen onOpenChange={onOpenChange}>
+        <DialogContent onCancel={onCancel}>
+          <input type="file" aria-label="Fichero" />
+        </DialogContent>
+      </Dialog>,
+    );
+    fireEvent(screen.getByLabelText("Fichero"), new Event("cancel", { bubbles: true }));
+    expect(onCancel).not.toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it('closeOnEsc=false lleva closedby="none"; por defecto, el del consumer o ninguno', () => {
+    render(
+      <>
+        <Dialog>
+          <DialogContent data-testid="normal" />
+        </Dialog>
+        <Dialog>
+          <DialogContent data-testid="fijo" closeOnEsc={false} closedby="any" />
+        </Dialog>
+        <Dialog>
+          <DialogContent data-testid="consumer" closedby="any" />
+        </Dialog>
+      </>,
+    );
+    expect(screen.getByTestId("normal")).not.toHaveAttribute("closedby");
+    expect(screen.getByTestId("fijo")).toHaveAttribute("closedby", "none");
+    expect(screen.getByTestId("consumer")).toHaveAttribute("closedby", "any");
+  });
+
+  it('el que tiene debajo lleva closedby="none" mientras tanto, y luego recupera el suyo', () => {
+    const dialogos = (abierto: boolean) => (
+      <Dialog open onOpenChange={vi.fn()}>
+        <DialogContent data-testid="debajo" closedby="any">
+          <Dialog open={abierto} onOpenChange={vi.fn()}>
+            <DialogContent closeOnEsc={false} />
+          </Dialog>
+        </DialogContent>
+      </Dialog>
+    );
+    const { rerender } = render(dialogos(false));
+    const debajo = screen.getByTestId("debajo");
+    expect(debajo).toHaveAttribute("closedby", "any");
+    rerender(dialogos(true));
+    expect(debajo).toHaveAttribute("closedby", "none");
+    rerender(dialogos(false));
+    expect(debajo).toHaveAttribute("closedby", "any");
   });
 
   it("forwarda ref al <dialog>", () => {

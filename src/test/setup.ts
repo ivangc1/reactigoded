@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { afterEach, beforeEach } from "vitest";
 import { cleanup } from "@testing-library/react";
+import { hasUnsavedTheme } from "@/hooks/useTheme";
 import { __resetLandmarkRegistryForTests } from "@/utils/useLandmarkRegistry";
 import { __resetTopLevelLandmarkCheckForTests } from "@/utils/useTopLevelLandmarkCheck";
 
@@ -71,6 +72,8 @@ afterEach(() => {
   // archivos.
   __resetLandmarkRegistryForTests();
   __resetTopLevelLandmarkCheckForTests();
+  // Igual con la marca de `useTheme` que lee `ThemeToggle` al montarse.
+  hasUnsavedTheme.current = false;
   console.error = REAL_CONSOLE.error;
   console.warn = REAL_CONSOLE.warn;
   if (leakedConsole.length > 0) {

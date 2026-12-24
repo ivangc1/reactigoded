@@ -13,7 +13,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Notificación efímera. Usa `Toast` como primitivo presentational, o monta `ToastProvider` y dispara con `useToast().toast({...})`. Variants `danger`/`warning` se anuncian con `role=\"alert\"`. Con `ToastProvider`, la cuenta atrás se pausa mientras el puntero está sobre un toast o el foco está dentro, y al cerrar un toast el foco no se pierde: con teclado pasa al «Cerrar» del vecino; sin vecinos, o con el puntero, vuelve a donde estaba.",
+          "Notificación efímera. Usa `Toast` como primitivo presentational, o monta `ToastProvider` y dispara con `useToast().toast({...})`. Variants `danger`/`warning` se anuncian con `role=\"alert\"`. Con `ToastProvider`, los demás los anuncia el contenedor, que es una región viva y está en la página desde el principio; la cuenta atrás se pausa mientras el puntero está sobre un toast o el foco está dentro, y al cerrar un toast el foco no se pierde: con teclado pasa al «Cerrar» del vecino; sin vecinos, o con el puntero, vuelve a donde estaba.",
       },
     },
   },
@@ -95,7 +95,7 @@ export const FireInteraction: Story = {
     docs: {
       description: {
         story:
-          "Click en el botón llama a `toast()` y aparece un Toast con `role=\"status\"` y la variant aplicada. El payload (variant/title/message) se lee de los Controls.",
+          "Click en el botón llama a `toast()` y aparece un Toast con la variant aplicada. El payload (variant/title/message) se lee de los Controls.",
       },
     },
   },

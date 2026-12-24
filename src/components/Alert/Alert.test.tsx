@@ -19,11 +19,11 @@ describe("Alert", () => {
     expect(el).toHaveAttribute("aria-live", "polite");
   });
 
-  it("usa role=alert + aria-live=assertive para variant danger", () => {
+  it("usa role=alert, sin repetirlo en aria-live, para variant danger", () => {
     render(<Alert variant="danger">Algo falló</Alert>);
     const el = screen.getByRole("alert");
     expect(el).toHaveClass("ig-alert-danger");
-    expect(el).toHaveAttribute("aria-live", "assertive");
+    expect(el).not.toHaveAttribute("aria-live");
   });
 
   it("usa role=alert también para variant warning", () => {

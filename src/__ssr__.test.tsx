@@ -105,6 +105,7 @@ import {
   ToastProvider,
   Tooltip,
 } from "./index";
+import { hasUnsavedTheme } from "@/hooks/useTheme";
 import type { ReactElement } from "react";
 
 interface SsrCase {
@@ -444,9 +445,8 @@ const cases: SsrCase[] = [
   {
     name: "Toast (Provider sin toasts)",
     jsx: () => <ToastProvider />,
-    // El provider sin toasts emite solo un region/list vacío. Validamos
-    // que NO lanza.
-    expects: "",
+    // Sin toasts emite ya la región viva, vacía.
+    expects: 'aria-live="polite"',
   },
   {
     name: "Toast (instancia directa)",
@@ -542,7 +542,7 @@ describe("SSR — renderToString por componente del DS", () => {
  * cazarlo por construcción: con `render()` React llama `getSnapshot`, no
  * `getServerSnapshot`, así que el defecto era invisible ahí.
  *
- * Estos 3 casos llevan `beforeHydrate` (fijan storage y `<html
+ * Estos casos llevan `beforeHydrate` (fijan storage y `<html
  * data-theme>` ENTRE el server render y la hidratación) y `afterSettle`
  * en vez de la aserción genérica de DOM intacto, porque la
  * resincronización post-mount muta el DOM legítimamente.
@@ -605,8 +605,8 @@ const HYDRATE_CASES: HydrateCase[] = [
       </Tabs>
     ),
   },
-  // ── SSR-01: los 3 escenarios de hidratación de ThemeToggle ──────────
-  // El invariante compartido es el mismo en los tres: `aria-checked` del
+  // ── SSR-01: los escenarios de hidratación de ThemeToggle ────────────
+  // El invariante compartido es el mismo en todos: `aria-checked` del
   // switch debe coincidir con `<html data-theme>` una vez asentado. Es el
   // par que se desincronizaba en silencio en producción, con el agravante
   // de que un `role="switch"` cuyo estado no describe la realidad es un
@@ -659,6 +659,27 @@ const HYDRATE_CASES: HydrateCase[] = [
       // ya había renderizado eso: aquí el DOM no debería cambiar de valor.
       expect(document.documentElement).toHaveAttribute("data-theme", "dark");
       expect(input).toHaveAttribute("aria-checked", "true");
+    },
+  },
+  {
+    // Otra isla ya hidratada ha cambiado el tema con `useTheme`. El servidor no
+    // conoce la marca que deja, así que el primer render no puede leerla.
+    name: "ThemeToggle (cambio de useTheme sin guardar)",
+    jsx: () => <ThemeToggle />,
+    beforeHydrate: () => {
+      resetThemeEnv();
+      window.localStorage.setItem("theme", "dark");
+      document.documentElement.setAttribute("data-theme", "light");
+      hasUnsavedTheme.current = true;
+    },
+    expectDomStable: false,
+    afterSettle: (container) => {
+      expect(document.documentElement).toHaveAttribute("data-theme", "light");
+      expect(window.localStorage.getItem("theme")).toBe("light");
+      expect(container.querySelector("input")).toHaveAttribute(
+        "aria-checked",
+        "false",
+      );
     },
   },
 ];

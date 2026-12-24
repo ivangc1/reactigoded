@@ -2,11 +2,13 @@
 
 import {
   useEffect,
+  useReducer,
   useRef,
   type DialogHTMLAttributes,
   type Ref,
 } from "react";
 import { cn } from "@/utils/cn";
+import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { useDialogContextRequired } from "./DialogContext";
 
 export type DialogContentSize = "sm" | "md" | "lg" | "xl" | "full";
@@ -25,11 +27,59 @@ export interface DialogContentProps
   backdrop?: DialogContentBackdrop | undefined;
   /** Cerrar al hacer click fuera del contenido. Por defecto `true`. */
   closeOnBackdrop?: boolean | undefined;
-  /** Permitir cerrar con la tecla ESC. Por defecto `true`. */
+  /**
+   * Cerrar con Escape. Por defecto `true`. Con `false`, Escape no lo cierra por
+   * muchas veces que se pulse, ni cierra los `Dialog` que tenga debajo, ni llama
+   * a `onCancel`: deja siempre un botón para salir. Si solo quieres preguntar
+   * antes, déjalo en `true`, controla `open` y no lo cambies hasta tener la
+   * respuesta.
+   */
   closeOnEsc?: boolean | undefined;
   /** Estado de carga (aplica `ig-dialog-loading`). */
   loading?: boolean | undefined;
   ref?: Ref<HTMLDialogElement> | undefined;
+}
+
+/** Los diálogos abiertos, de abajo arriba, con el `closedby` que pide cada uno. */
+const openDialogs = new Map<
+  HTMLDialogElement,
+  DialogContentProps["closedby"]
+>();
+
+/**
+ * Apunta uno recién abierto. Si lleva dentro otros ya abiertos, los pone encima:
+ * cuando se abren a la vez, el efecto del de dentro corre antes que el del que lo
+ * contiene, y el navegador lo deja debajo, tapado y sin responder.
+ */
+function addToTop(
+  dialog: HTMLDialogElement,
+  closedby: DialogContentProps["closedby"],
+): void {
+  const inside = [...openDialogs].filter(([other]) => dialog.contains(other));
+  openDialogs.set(dialog, closedby);
+  for (const [inner, own] of inside) {
+    // Solo así cambia de sitio. Su aviso de cierre no cuenta (ver `onClose`).
+    inner.close();
+    inner.showModal();
+    openDialogs.delete(inner);
+    openDialogs.set(inner, own);
+  }
+}
+
+/**
+ * Escape es cosa del de encima: los demás llevan `closedby="none"`. Sin eso,
+ * Chromium trata juntos los que se abren sin una pulsación de por medio: un solo
+ * Escape los cierra todos o, si el de encima no se deja, cierra el siguiente. No
+ * se cancela la tecla porque en el navegador hace más cosas: vacía un campo de
+ * búsqueda o cierra un popover nativo.
+ */
+function syncClosedBy(): void {
+  const top = [...openDialogs.keys()].at(-1);
+  for (const [dialog, own] of openDialogs) {
+    const closedby = dialog === top ? own : "none";
+    if (closedby) dialog.setAttribute("closedby", closedby);
+    else dialog.removeAttribute("closedby");
+  }
 }
 
 /**
@@ -68,6 +118,7 @@ export function DialogContent({
   // lo invoca PRIMERO y luego ejecuta su lógica de sync de state.
   onPointerDown: consumerOnPointerDown,
   onClick: consumerOnClick,
+  onCancel: consumerOnCancel,
   onClose: consumerOnClose,
   ...rest
 }: DialogContentProps) {
@@ -85,45 +136,47 @@ export function DialogContent({
   // target=dialog (no si pointerdown empezó en contenido).
   const pointerdownTargetRef = useRef<EventTarget | null>(null);
 
-  // Flag para distinguir cierres programáticos (state cambió a false
-  // externamente) de cierres user-driven (ESC, click fuera, .close()
-  // manual). Sin esto, dialog.close() en el effect dispara el evento
-  // `close` del <dialog> y eso llamaba a setOpen otra vez aunque ya
-  // estuviera en false. Patrón D5 silent: usamos setOpen(false,
-  // { silent: true }) cuando viene del evento close del <dialog>
-  // por sincronización con la prop — pero ESC/backdrop click sí
-  // deben disparar onOpenChange (son user interaction).
-  const closingFromSyncRef = useRef(false);
-
   // Sincroniza estado del Provider con el estado nativo del <dialog>.
   useEffect(() => {
     const dialog = innerRef.current;
     if (!dialog) return;
-    if (open && !dialog.open) {
-      dialog.showModal();
-    } else if (!open && dialog.open) {
-      // Marca antes de close() para que el handler `onClose` del <dialog>
-      // sepa que el cierre ya viene "consumido" por el state.
-      closingFromSyncRef.current = true;
-      dialog.close();
-    }
-    return () => {
-      closingFromSyncRef.current = false;
-    };
+    if (open && !dialog.open) dialog.showModal();
+    else if (!open && dialog.open) dialog.close();
   }, [open]);
 
-  // Bloquear ESC si closeOnEsc=false (el evento `cancel` precede al cierre).
+  // Si se insiste con Escape, Chromium cierra sin dejar cancelarlo. Si `open`
+  // sigue en `true` después de pedir el cierre, el padre no lo ha aceptado: se
+  // vuelve a abrir. Es un layout effect para ir antes que el diálogo que el padre
+  // abra para preguntar, que tiene que quedar encima.
+  const closedByBrowserRef = useRef(false);
+  const [, rerender] = useReducer((n: number) => n + 1, 0);
+  useIsoLayoutEffect(() => {
+    if (!closedByBrowserRef.current) return;
+    closedByBrowserRef.current = false;
+    const dialog = innerRef.current;
+    if (open && dialog && !dialog.open) dialog.showModal();
+  });
+
+  // closeOnEsc=false: `closedby="none"` y, para Safari, que no lo tiene, cancelar
+  // el evento `cancel` que precede al cierre (en `onCancel`).
+  const closedby = closeOnEsc ? rest.closedby : "none";
   useEffect(() => {
     const dialog = innerRef.current;
-    if (!dialog || closeOnEsc) return;
-    const onCancel = (e: Event) => {
-      e.preventDefault();
-    };
-    dialog.addEventListener("cancel", onCancel);
+    if (!dialog) return;
+    if (!open) openDialogs.delete(dialog);
+    // Si ya estaba, conserva su sitio.
+    else if (openDialogs.has(dialog)) openDialogs.set(dialog, closedby);
+    else addToTop(dialog, closedby);
+    syncClosedBy();
+  }, [open, closedby]);
+  useEffect(() => {
+    const dialog = innerRef.current;
+    if (!dialog) return;
     return () => {
-      dialog.removeEventListener("cancel", onCancel);
+      openDialogs.delete(dialog);
+      syncClosedBy();
     };
-  }, [closeOnEsc]);
+  }, []);
 
   const handleRef = (node: HTMLDialogElement | null) => {
     innerRef.current = node;
@@ -148,6 +201,7 @@ export function DialogContent({
       {...rest}
       ref={handleRef}
       id={contentId}
+      closedby={closedby}
       className={cn(
         "ig-dialog",
         size !== "md" && `ig-dialog-${size}`,
@@ -161,22 +215,35 @@ export function DialogContent({
         ariaLabelledByFromConsumer ?? titleIds ?? headerId ?? undefined
       }
       aria-busy={loading || undefined}
+      onCancel={(e) => {
+        // Llega también el de lo que hay dentro: otro diálogo, porque React lo
+        // hace subir, o un `<input type="file">`.
+        if (e.target !== e.currentTarget) return;
+        consumerOnCancel?.(e);
+        // Si ya no se puede cancelar, lo cierra el navegador y sigue `onClose`.
+        if (e.defaultPrevented || !e.cancelable) return;
+        // Se pide el cierre al estado, como el botón y el fondo: en controlled,
+        // el padre puede no aceptarlo.
+        e.preventDefault();
+        if (closeOnEsc) setOpen(false);
+      }}
       onClose={(e) => {
-        // Codex P2 #86: chainear el onClose del consumer (analytics,
-        // cleanup, etc.) ANTES de nuestra lógica de sync — el consumer
-        // recibe el evento haya venido por sync interno o por user
-        // interaction, mismo contrato que el native `<dialog>` expone.
+        // React hace subir `onClose` por el árbol, aunque el `close` nativo no
+        // burbujee: si se ha cerrado un diálogo que está dentro, no es cosa de
+        // este.
+        if (e.target !== e.currentTarget) return;
+        // El aviso llega después del cierre, a veces bastante. Si el diálogo ya
+        // está abierto otra vez, habla de algo que ya no es verdad.
+        if (e.currentTarget.open) return;
         consumerOnClose?.(e);
-        // Si el cierre viene de sincronización con state externo, no
-        // dispares setOpen otra vez — el state ya está en false.
-        if (closingFromSyncRef.current) {
-          closingFromSyncRef.current = false;
-          return;
-        }
-        // Cierre user-driven (ESC, backdrop, .close() manual): notifica
-        // al provider para que actualice el state interno o dispare
-        // onOpenChange en controlled.
+        // Si lo ha cerrado el estado, el estado ya lo sabe.
+        if (!open) return;
+        // Lo ha cerrado el navegador (Escape, `close()` a mano, un `<form
+        // method="dialog">`): notifica al provider para que actualice el state
+        // interno o dispare onOpenChange en controlled.
+        closedByBrowserRef.current = true;
         setOpen(false);
+        rerender();
       }}
       onPointerDown={(e) => {
         // Codex P2 sobre PR #72: chain consumer handler primero —

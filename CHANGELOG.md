@@ -7,6 +7,56 @@ versionado [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Añadido
+
+- **`closeLabel` en `ToastProvider`**: el nombre accesible del botón de cerrar de todos sus toasts,
+  para otros idiomas. Sin la prop sigue siendo «Cerrar».
+
+### Corregido
+
+- **`ThemeToggle` no se enteraba de los cambios de `useTheme`.** Con los dos en la página,
+  `setTheme("light")` la dejaba en claro y el interruptor seguía en «Dark»; después de un clic
+  tampoco llegaba el cambio hecho en otra pestaña, y al montarse más tarde (unos ajustes que se
+  abren) devolvía la página al tema guardado. Ahora manda el último cambio, lo haga quien lo haga: el
+  interruptor lo sigue y, con `storageKey`, lo guarda. `useTheme` sigue sin guardar nada y
+  `onThemeChange` sigue siendo solo para la acción del usuario en el interruptor.
+  **Qué cambia:** con un `ThemeToggle` montado, un cambio de `useTheme` o de `data-theme` queda
+  guardado. Si no lo quieres, `storageKey={null}`.
+- **Cerrar un `Dialog` o un `AlertDialog` cerraba también el que lo contiene.** Una confirmación
+  abierta desde un formulario se llevaba el formulario por delante, con su botón o con Escape. Ahora
+  se cierra solo la de dentro. El `onClose` de `DialogContent` tampoco se llama ya al cerrarse un
+  diálogo que está dentro, igual que el evento `close` del navegador.
+- **Un `Dialog` que se volvía a abrir nada más cerrarlo se cerraba solo.** El navegador avisa del
+  cierre un poco después, y el aviso llegaba con el diálogo ya abierto otra vez. Ahora no cuenta, ni
+  llama a `onClose`. En tests, un `close` simulado sobre un diálogo abierto ya no hace nada: llama a
+  su método `close()`.
+- **Los `Dialog` anidados que se abrían a la vez salían en el orden contrario.** Pasaba, por ejemplo,
+  con `defaultOpen` en los dos: el de dentro quedaba tapado por el que lo contiene, y sin responder.
+- **Un diálogo con `closeOnEsc={false}` se cerraba al insistir con Escape.** Chromium deja cancelar
+  el cierre una o dos veces y después cierra sin preguntar. Ahora Escape no lo cierra por mucho que
+  se pulse: deja siempre un botón para salir. Tampoco se cierran ya dos diálogos con un solo Escape,
+  que pasaba si se abrían por código, sin un clic de por medio: se cierra el de encima.
+  **Contrato DOM:** llevan `closedby="none"` ese `<dialog>` y todos los que tengan otro encima,
+  mientras lo tengan. En los demás casos se respeta el `closedby` que pongas. Como el navegador ya no
+  intenta cerrarlo, con `closeOnEsc={false}` Escape tampoco llama a `onCancel`.
+- **Escape cerraba un `Dialog` controlado aunque el padre no lo aceptara.** Si no se cambiaba `open`,
+  quedaba cerrado en la página y abierto para React. Ahora Escape lo pide por `onOpenChange`, como el
+  botón y el fondo, y hasta que no cambies `open` sigue abierto: ya se puede preguntar antes de
+  cerrar. `onOpenChange` llega ahora antes que `onClose`, y el `onCancel` de `DialogContent` es solo
+  el de ese diálogo, no el de los que lleve dentro.
+- **Las flechas de `Rating` paraban en los extremos.** Ahora de la última estrella pasan a la primera
+  y al revés, como el ejemplo de valoración del APG y los radios del navegador.
+- **`Rating` con decimales no se podía alcanzar con el teclado.** Con una nota media, `value={3.5}`,
+  ninguna estrella era la marcada: ni entraba el foco ni se anunciaba nada. Ahora lo es la última que
+  está llena, la tercera. El valor que va al formulario no se redondea.
+- **Los toasts de `ToastProvider` podían quedarse sin anunciar.** Cada uno era su propia región viva
+  y entraba en la página con el texto puesto, y un lector de pantalla solo anuncia bien lo que cambia
+  en una región que ya conocía. Ahora la región es el contenedor, que está desde el principio.
+  **Contrato ARIA:** el contenedor gana `aria-live="polite"`; dentro, los toasts que eran
+  `role="status"` pierden el rol y el `aria-live`. Los `danger` y `warning` de `Toast` y de `Alert`,
+  también sueltos, siguen con `role="alert"` y pierden `aria-live="assertive"`, que VoiceOver de iOS
+  podía leer dos veces. Si en tus tests los buscas con `getByRole("status")`, búscalos por su texto.
+
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 
 Un solo cambio de API en runtime, aditivo: la prop `getStepLabel` de `Stepper`. Otros cambios

@@ -77,8 +77,10 @@ export interface RatingProps
  * - **Roving tabindex**: solo la estrella seleccionada (o la primera si
  *   no hay selección) tiene `tabIndex=0`; el resto `tabIndex=-1`.
  * - **Keyboard**:
- *   - `ArrowRight` / `ArrowDown` → siguiente estrella + selecciona (clamp en `max`).
- *   - `ArrowLeft`  / `ArrowUp`   → anterior estrella + selecciona (clamp en 1).
+ *   - `ArrowRight` / `ArrowDown` → siguiente estrella + selecciona; de la
+ *     última pasa a la primera.
+ *   - `ArrowLeft`  / `ArrowUp`   → anterior estrella + selecciona; de la
+ *     primera pasa a la última.
  *   - `Home` → primera estrella (valor 1).
  *   - `End`  → última estrella (valor `max`).
  *   - `Space` / `Enter` → selecciona la estrella focuseada.
@@ -88,7 +90,8 @@ export interface RatingProps
  * **Robustez frente a inputs inválidos** (desde `1.0.0-beta.4`):
  * - `value` o `defaultValue` fuera de `[0, max]` se clampa silenciosamente.
  * - `max` no entero se redondea hacia abajo, mínimo 1.
- * - Las flechas no envuelven (clamp, no wrap) — patrón estándar APG.
+ * - Un valor con decimales (una nota media, `3.5`) llena y marca las estrellas
+ *   enteras: la tercera. El `<input>` de `name` lleva el valor sin redondear.
  *
  * @example
  * <Rating defaultValue={3} max={5} />
@@ -134,68 +137,51 @@ export function Rating({
     [SUPPRESS_NO_HANDLER_WARN]: readOnly,
   });
   // Si el consumer pasa value=10 con max=5, en vez de romper la a11y
-  // (focusableValue=10 → ningún radio matchea → tablist sin tab stop) lo
+  // (focusableStar=10 → ningún radio matchea → tablist sin tab stop) lo
   // clampamos al rango válido. Lo mismo si value < 0.
   const value = Math.min(Math.max(rawValue, 0), safeMax);
   const [hover, setHover] = useState<number | null>(null);
   const display = hover ?? value;
 
+  // Una nota media trae decimales (3,5): la marcada es la última estrella llena.
+  const checkedStar = Math.floor(value);
   // Roving tabindex: el "tab stop" del grupo es la estrella checked, o la
   // primera si no hay nada checked. Resto = -1.
-  const focusableValue = value > 0 ? value : 1;
-
-  const setValueAndFocus = (v: number, target: HTMLElement | null) => {
-    if (readOnly) return;
-    const clamped = Math.min(Math.max(v, 1), safeMax);
-    // setInternal dispara onValueChange vía el hook (onChange).
-    setInternal(clamped);
-    // Mover foco al nuevo radio
-    target?.focus();
-  };
+  const focusableStar = Math.max(checkedStar, 1);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, v: number) => {
     if (readOnly) return;
-    const container = event.currentTarget.parentElement;
-    if (!container) return;
-    const buttons = Array.from(
-      container.querySelectorAll<HTMLButtonElement>('button[role="radio"]'),
-    );
-
+    let next: number;
     switch (event.key) {
       case "ArrowRight":
-      case "ArrowDown": {
-        event.preventDefault();
-        const next = Math.min(v + 1, safeMax);
-        setValueAndFocus(next, buttons[next - 1] ?? null);
+      case "ArrowDown":
+        next = v < safeMax ? v + 1 : 1;
         break;
-      }
       case "ArrowLeft":
-      case "ArrowUp": {
-        event.preventDefault();
-        const prev = Math.max(v - 1, 1);
-        setValueAndFocus(prev, buttons[prev - 1] ?? null);
+      case "ArrowUp":
+        next = v > 1 ? v - 1 : safeMax;
         break;
-      }
-      case "Home": {
-        event.preventDefault();
-        setValueAndFocus(1, buttons[0] ?? null);
+      case "Home":
+        next = 1;
         break;
-      }
-      case "End": {
-        event.preventDefault();
-        setValueAndFocus(safeMax, buttons[safeMax - 1] ?? null);
+      case "End":
+        next = safeMax;
         break;
-      }
       case " ":
-      case "Enter": {
-        event.preventDefault();
-        // setInternal dispara onValueChange vía el hook (onChange).
-        setInternal(v);
+      case "Enter":
+        next = v;
         break;
-      }
       default:
-        break;
+        return;
     }
+    event.preventDefault();
+    // setInternal dispara onValueChange vía el hook (onChange).
+    setInternal(next);
+    // El foco se mueve con la tecla aunque el padre no acepte el valor, como en
+    // los radios del navegador.
+    event.currentTarget.parentElement
+      ?.querySelectorAll<HTMLElement>('button[role="radio"]')
+      [next - 1]?.focus();
   };
 
   return (
@@ -223,7 +209,7 @@ export function Rating({
       {Array.from({ length: safeMax }, (_, i) => {
         const v = i + 1;
         const filled = v <= display;
-        const isFocusable = v === focusableValue;
+        const isFocusable = v === focusableStar;
         // Button sin children: el glifo (★ filled / ☆ empty) lo aporta CSS
         // via `.ig-star::before { content }` controlado por la clase de
         // estado. Decisión arquitectónica del canal de forma (issue #102,
@@ -235,7 +221,7 @@ export function Rating({
             key={v}
             type="button"
             role="radio"
-            aria-checked={v === value}
+            aria-checked={v === checkedStar}
             // i18n: ES default deliberado (D12). Override: getStarLabel.
             aria-label={
               getStarLabel?.(v) ??

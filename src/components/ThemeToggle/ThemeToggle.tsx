@@ -3,23 +3,27 @@
 import {
   useCallback,
   useEffect,
-  useRef,
   useState,
   useSyncExternalStore,
   type Ref,
-  type RefObject,
 } from "react";
 import { Switch, type SwitchProps } from "@/components/Switch";
 import { useControllableState } from "@/hooks/useControllableState";
-import type { Theme } from "@/hooks/useTheme";
+import { hasUnsavedTheme, type Theme } from "@/hooks/useTheme";
 
 export interface ThemeToggleProps
   extends Omit<SwitchProps, "checked" | "defaultChecked" | "onChange" | "ref"> {
   /** Tema actual (modo controlado). */
   theme?: Theme | undefined;
-  /** Tema inicial (modo no controlado). Si se omite, se intenta leer storage. */
+  /**
+   * Tema inicial (modo no controlado) si no hay ninguno guardado ni puesto en
+   * `<html>`. Por defecto, `"dark"`.
+   */
   defaultTheme?: Theme | undefined;
-  /** Callback al cambiar de tema. */
+  /**
+   * Se llama cuando el usuario cambia el tema con el interruptor, no cuando
+   * cambia desde fuera (`useTheme`, otra pestaña).
+   */
   onThemeChange?: ((theme: Theme) => void) | undefined;
   /** Clave de localStorage donde se persiste el tema. `null` desactiva la persistencia. */
   storageKey?: string | null | undefined;
@@ -38,6 +42,8 @@ export interface ThemeToggleProps
 }
 
 const DEFAULT_STORAGE_KEY = "theme";
+/** El que escribe `useTheme`. */
+const DEFAULT_ATTRIBUTE = "data-theme";
 
 function readStoredTheme(storageKey: string | null): Theme | null {
   if (!storageKey || typeof window === "undefined") return null;
@@ -56,97 +62,107 @@ function readDomTheme(attribute: string | null): Theme | null {
 }
 
 /**
- * Lee `<html [attribute]>` como store externo, calcado del patrón de
- * `useTheme`. La pieza que importa es `getServerSnapshot`: durante la
- * hidratación React usa ESE valor, no el DOM, así que el primer render de
- * cliente es idéntico al del servidor.
- *
- * Antes se leía el atributo directamente dentro de `derive()`, es decir
- * DURANTE el render de hidratación. Con el script anti-flash del README
- * resolviendo un tema distinto de `defaultTheme` eso producía o un mismatch
- * recuperable (React descarta el árbol del servidor) o —en producción— un
- * desync silencioso de `aria-checked` que no se autocorregía: el control decía
- * "Dark" con la página ya en claro, y el primer click ni siquiera movía
- * `aria-checked`, lo que además invierte la semántica de `role="switch"`.
+ * El tema con el que arranca un interruptor. Gana lo guardado, porque el
+ * atributo puede ser solo el que traía el HTML; salvo que lo haya puesto
+ * `useTheme` en esta página y siga sin guardar: ese es el último cambio.
  */
-function useDomTheme(
+function readInitialTheme(
+  storageKey: string | null,
   attribute: string | null,
-  selfWritten: RefObject<Theme | null>,
 ): Theme | null {
-  // `subscribe` observa de verdad, con MutationObserver, igual que `useTheme`.
-  // No es adorno: sin suscripción el control MIENTE. Medido — si otro
-  // componente llama `useTheme().setTheme("light")` (API pública del mismo DS),
-  // `<html data-theme>` pasa a "light" y este switch se queda con
-  // `aria-checked="true"`. Es la misma clase de defecto que SSR-01, un
-  // `role="switch"` cuyo estado programático no describe la realidad (WCAG
-  // 4.1.2), solo que alcanzable sin SSR.
-  //
-  // El observer notifica SIEMPRE, incluidas las escrituras del propio effect,
-  // y esa auto-notificación NO es cosmética: en el montaje que aplica el
-  // default provoca un commit extra que React entrega en un microtask, o sea
-  // FUERA del `act` de quien renderiza. Medido con `Profiler`: los commits son
-  // `["mount","update"]`, el segundo con output idéntico. En este repo la
-  // política de stderr lo convierte en 11 tests rojos; en el consumer sería el
-  // clásico "not wrapped in act" imposible de silenciar desde fuera.
-  //
-  // De ahí la marca. Codex encontró dos formas de romperla y AMBAS caen con el
-  // mismo predicado: (a) no se consumía, así que un tercero que volviera al
-  // último valor escrito quedaba ignorado para siempre; (b) `MutationObserver`
-  // ENTREGA POR LOTES, así que si un hermano escribe en la misma tarea el
-  // callback solo se ejecuta una vez y una marca por-registro se queda rancia.
-  //
-  // El arreglo no mira los registros del lote, mira el DOM VIVO: se ignora la
-  // notificación solo si el atributo ACABA valiendo lo que este componente ya
-  // refleja. Es por-espacio y no por-casos — sea cual sea la secuencia dentro
-  // del lote, si el resultado neto es el valor que ya mostramos no hay nada que
-  // propagar, y si es cualquier otro se propaga. La marca se consume siempre,
-  // de un solo uso, así que no puede quedar rancia.
-  const subscribe = useCallback(
-    (cb: () => void) => {
-      if (!attribute || typeof document === "undefined") return () => {};
-      const observer = new MutationObserver(() => {
-        const actual = readDomTheme(attribute);
-        const propia = selfWritten.current;
-        selfWritten.current = null;
-        if (propia !== null && actual === propia) return;
-        cb();
-      });
+  const dom = readDomTheme(attribute);
+  if (dom && attribute === DEFAULT_ATTRIBUTE && hasUnsavedTheme.current) return dom;
+  return readStoredTheme(storageKey) ?? dom;
+}
+
+/**
+ * Pone el tema en `<html>` y lo guarda. Escribe solo lo que cambia:
+ * `setAttribute` avisa a quien observe el atributo aunque el valor sea el mismo.
+ */
+function applyTheme(
+  theme: Theme,
+  storageKey: string | null,
+  attribute: string | null,
+): void {
+  const root = document.documentElement;
+  if (attribute && root.getAttribute(attribute) !== theme) {
+    root.setAttribute(attribute, theme);
+  }
+  if (!storageKey) return;
+  let saved = true;
+  try {
+    if (readStoredTheme(storageKey) !== theme) {
+      window.localStorage.setItem(storageKey, theme);
+    }
+  } catch {
+    // Modo privado o sin espacio: el tema queda puesto, pero sin guardar.
+    saved = false;
+  }
+  if (attribute === DEFAULT_ATTRIBUTE) hasUnsavedTheme.current = !saved;
+}
+
+/**
+ * El tema de un `ThemeToggle` sin controlar, como store externo: el de arranque
+ * y, una vez montado, el del último que escriba. Es `null` mientras nadie haya
+ * puesto ninguno; entonces vale `defaultTheme`.
+ */
+function createThemeStore(theme: Theme | null) {
+  let notify = () => {};
+
+  const set = (
+    next: Theme,
+    storageKey: string | null,
+    attribute: string | null,
+  ) => {
+    applyTheme(next, storageKey, attribute);
+    theme = next;
+    notify();
+  };
+
+  /** Sigue a los demás: otra pestaña o quien ponga el atributo. */
+  const follow = (
+    storageKey: string | null,
+    attribute: string | null,
+    onStoreChange: () => void,
+  ) => {
+    notify = onStoreChange;
+    // Se relee: desde el render ha podido escribir otro (el efecto de montaje
+    // de un hermano, por ejemplo).
+    const initial = readInitialTheme(storageKey, attribute) ?? theme;
+    if (initial) set(initial, storageKey, attribute);
+
+    // Los dos avisos solo dicen que algo ha cambiado: se mira el valor vivo, no
+    // el que traen, que puede ser viejo. `MutationObserver` entrega por lotes, y
+    // entre ellos van las escrituras de este interruptor; y seguir un valor
+    // viejo de otra pestaña sería deshacer lo que acaba de guardar. Lo que no es
+    // un tema, o se ha borrado, no cambia nada.
+    const observer = new MutationObserver(() => {
+      const next = readDomTheme(attribute);
+      if (next) set(next, storageKey, attribute);
+    });
+    if (attribute) {
       observer.observe(document.documentElement, {
         attributes: true,
         attributeFilter: [attribute],
       });
-      return () => {
-        observer.disconnect();
-      };
-    },
-    [attribute, selfWritten],
-  );
-  const getSnapshot = useCallback(() => readDomTheme(attribute), [attribute]);
-  const getServerSnapshot = useCallback(() => null, []);
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+    }
+    const onStorage = (e: StorageEvent) => {
+      const next = e.key === storageKey ? readStoredTheme(storageKey) : null;
+      if (next) set(next, storageKey, attribute);
+    };
+    window.addEventListener("storage", onStorage);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("storage", onStorage);
+    };
+  };
+
+  return { get: () => theme, set, follow };
 }
 
-function useStoredTheme(storageKey: string | null): Theme | null {
-  const subscribe = useCallback(
-    (cb: () => void) => {
-      if (!storageKey || typeof window === "undefined") return () => {};
-      const handler = (e: StorageEvent) => {
-        if (e.key === storageKey) cb();
-      };
-      window.addEventListener("storage", handler);
-      return () => {
-        window.removeEventListener("storage", handler);
-      };
-    },
-    [storageKey],
-  );
-  const getSnapshot = useCallback(
-    () => readStoredTheme(storageKey),
-    [storageKey],
-  );
-  const getServerSnapshot = useCallback(() => null, []);
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-}
+/** En modo controlado decide el padre: no se sigue a nadie. */
+const followNobody = () => () => {};
 
 /**
  * ThemeToggle — toggle de tema light/dark sobre el `Switch` del design system.
@@ -159,11 +175,15 @@ function useStoredTheme(storageKey: string | null): Theme | null {
  * `"theme"`) y aplica el atributo `data-theme` a `<html>`. Soporta controlled
  * (`theme` + `onThemeChange`) o uncontrolled (`defaultTheme`).
  *
+ * Sin controlar, el tema guardado solo decide al arrancar la página. Después
+ * manda el último cambio: un clic, `useTheme`, otra pestaña o cualquiera que
+ * escriba el atributo. El interruptor lo sigue y, con `storageKey`, lo guarda.
+ *
  * Si la app necesita evitar el flash de tema incorrecto durante hidratación,
  * inyecta en el `<head>` un script que aplique `data-theme` antes del paint.
- * Ese script y este componente NO se pisan: el effect re-resuelve contra el
- * DOM y el storage vivos, así que un tema ya aplicado por el script gana al
- * default. Consecuencia asumida: si el script resolvió un tema distinto del
+ * Ese script y este componente NO se pisan: al montarse lee el DOM y el storage
+ * vivos, así que un tema ya aplicado por el script gana al default.
+ * Consecuencia asumida: si el script resolvió un tema distinto del
  * default, el control puede mostrar el estado anterior durante un frame — los
  * colores de la página ya son correctos desde el primer paint.
  *
@@ -177,80 +197,42 @@ export function ThemeToggle({
   defaultTheme,
   onThemeChange,
   storageKey = DEFAULT_STORAGE_KEY,
-  attribute = "data-theme",
+  attribute = DEFAULT_ATTRIBUTE,
   label,
   ref,
   ...rest
 }: ThemeToggleProps) {
-  const stored = useStoredTheme(storageKey);
-  // Último valor que ESTE componente escribió en el atributo y cuya
-  // notificación aún no se ha consumido. Ver `useDomTheme`.
-  const selfWritten = useRef<Theme | null>(null);
-  const domTheme = useDomTheme(attribute, selfWritten);
-  const [override, setOverride] = useState<Theme | null>(null);
-
-  // Modo derive del hook: la fuente uncontrolled se computa en render
-  // como `override ?? stored ?? <html data-theme> ?? defaultTheme ?? "dark"`.
-  // El paso intermedio `<html data-theme>` (B-08) respeta el script
-  // anti-flash del consumer: si la app inyecta `data-theme="light"` en
-  // `<html>` antes de hidratar, ThemeToggle lo conserva en lugar de
-  // sobrescribirlo con su propio default. `override` sigue siendo state
-  // React local — NO localStorage. El effect post-mount persiste el
-  // valor; useStoredTheme se mantiene para sync cross-tab vía
-  // StorageEvent nativo.
-  //
-  // Las dos fuentes externas (storage y DOM) entran por `useSyncExternalStore`
-  // con snapshot de servidor estable, así que en la hidratación ambas valen
-  // `null` y este render coincide con el del servidor. El valor real llega en
-  // el commit siguiente.
+  const fallback = defaultTheme ?? "dark";
+  const [store] = useState(() =>
+    createThemeStore(readInitialTheme(storageKey, attribute)),
+  );
+  const follow = useCallback(
+    (onStoreChange: () => void) =>
+      store.follow(storageKey, attribute, onStoreChange),
+    [store, storageKey, attribute],
+  );
+  // El servidor no conoce ni lo guardado ni la página: pinta `fallback`, y el
+  // render de hidratación también. El tema real llega en el commit siguiente.
+  const theme = useSyncExternalStore(
+    themeProp === undefined ? follow : followNobody,
+    () => store.get() ?? fallback,
+    () => fallback,
+  );
   const { value: current, setValue: setTheme } = useControllableState<Theme>({
     value: themeProp,
-    derive: () => override ?? stored ?? domTheme ?? defaultTheme ?? "dark",
-    setDerivedValue: setOverride,
+    derive: () => theme,
+    setDerivedValue: (next) => {
+      store.set(next, storageKey, attribute);
+    },
     onChange: onThemeChange,
   });
 
-  // Aplica `data-theme` al DOM y persiste storage. Bail-out
-  // `readStoredTheme(storageKey) !== resolved` antes del setItem evita
-  // escrituras redundantes y rompe cualquier loop con
-  // useSyncExternalStore en happy-dom.
-  //
-  // ⚠️ Re-resuelve contra las fuentes VIVAS en lugar de escribir `current`.
-  // Es la mitad que hace el fix correcto en vez de destructivo: en el pase de
-  // hidratación `current` vale `defaultTheme` (los stores devuelven su
-  // snapshot de servidor), así que escribir `current` machacaría el
-  // `<html data-theme>` que el script anti-flash acaba de poner Y —peor— la
-  // preferencia que el usuario tenía en `localStorage`. Medido: con el hook
-  // puesto pero este effect sin cambiar, un visitante con tema claro guardado
-  // entra y sale con "dark" persistido.
+  // El del padre, o el de `defaultTheme` si nadie ha puesto ninguno. Se lee del
+  // store y no de `current`, que en la hidratación es el del servidor y pisaría
+  // el del script anti-flash y lo guardado.
   useEffect(() => {
-    const resolved: Theme =
-      themeProp ??
-      override ??
-      readStoredTheme(storageKey) ??
-      readDomTheme(attribute) ??
-      defaultTheme ??
-      "dark";
-    if (attribute && typeof document !== "undefined") {
-      // Escribir solo si cambia. `setAttribute` encola un registro de mutación
-      // aunque el valor sea el mismo, así que reescribirlo despertaría a este
-      // propio componente (y a cualquier observer del consumer) para nada.
-      const root = document.documentElement;
-      if (root.getAttribute(attribute) !== resolved) {
-        selfWritten.current = resolved;
-        root.setAttribute(attribute, resolved);
-      }
-    }
-    if (storageKey && typeof window !== "undefined") {
-      try {
-        if (readStoredTheme(storageKey) !== resolved) {
-          window.localStorage.setItem(storageKey, resolved);
-        }
-      } catch {
-        /* localStorage no disponible — ignoramos. */
-      }
-    }
-  }, [current, themeProp, override, attribute, storageKey, defaultTheme]);
+    applyTheme(themeProp ?? store.get() ?? fallback, storageKey, attribute);
+  }, [store, themeProp, fallback, storageKey, attribute]);
 
   const toggle = useCallback(() => {
     const next: Theme = current === "dark" ? "light" : "dark";

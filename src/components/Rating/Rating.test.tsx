@@ -203,24 +203,20 @@ describe("Rating — roving tabindex + keyboard nav (WAI-ARIA APG)", () => {
     expect(screen.getByRole("radio", { name: "2 estrellas" })).toHaveFocus();
   });
 
-  it("ArrowRight tope = max (no se sale)", async () => {
+  it.each([
+    { tecla: "ArrowRight", desde: 5, hasta: 1 },
+    { tecla: "ArrowDown", desde: 5, hasta: 1 },
+    { tecla: "ArrowLeft", desde: 1, hasta: 5 },
+    { tecla: "ArrowUp", desde: 1, hasta: 5 },
+  ])("$tecla da la vuelta: de $desde a $hasta", async ({ tecla, desde, hasta }) => {
     const onValueChange = vi.fn();
-    render(<Rating value={5} max={5} onValueChange={onValueChange} />);
-    const last = screen.getByRole("radio", { name: "5 estrellas" });
-    last.focus();
-    await userEvent.keyboard("{ArrowRight}");
-    expect(onValueChange).toHaveBeenLastCalledWith(5);
-    expect(last).toHaveFocus();
-  });
-
-  it("ArrowLeft tope = 1 (no se sale)", async () => {
-    const onValueChange = vi.fn();
-    render(<Rating value={1} onValueChange={onValueChange} />);
-    const first = screen.getByRole("radio", { name: "1 estrella" });
-    first.focus();
-    await userEvent.keyboard("{ArrowLeft}");
-    expect(onValueChange).toHaveBeenLastCalledWith(1);
-    expect(first).toHaveFocus();
+    render(<Rating defaultValue={desde} onValueChange={onValueChange} />);
+    await userEvent.tab();
+    await userEvent.keyboard(`{${tecla}}`);
+    expect(onValueChange.mock.calls).toEqual([[hasta]]);
+    const star = screen.getByRole("radio", { checked: true });
+    expect(star).toBe(screen.getAllByRole("radio")[hasta - 1]);
+    expect(star).toHaveFocus();
   });
 
   it("Home → primera estrella, End → última", async () => {
@@ -292,14 +288,29 @@ describe("Rating — clamp inputs inválidos (regression beta.4)", () => {
     expect(screen.getAllByRole("radio")).toHaveLength(1);
   });
 
-  it("ArrowRight en última estrella NO se sale (clamp, no wrap)", async () => {
+  it.each([
+    { value: 3.5, marcada: 3, llenas: 3 },
+    { value: 0.5, marcada: 0, llenas: 0 },
+  ])("value={$value}: se llega con Tab y dice cuál es", async ({ value, marcada, llenas }) => {
+    const { container } = render(<Rating value={value} name="nota" readOnly />);
+    const stars = screen.getAllByRole("radio");
+    expect(stars.map((s) => s.getAttribute("aria-checked") === "true")).toEqual(
+      stars.map((_, i) => i + 1 === marcada),
+    );
+    expect(container.querySelectorAll(".ig-star-filled")).toHaveLength(llenas);
+    expect(container.querySelector("input")).toHaveValue(String(value));
+    await userEvent.tab();
+    expect(stars[Math.max(marcada, 1) - 1]).toHaveFocus();
+  });
+
+  it("las flechas dan la vuelta en safeMax (no en max raw)", async () => {
     const onValueChange = vi.fn();
-    render(<Rating value={5} max={5} onValueChange={onValueChange} />);
-    const last = screen.getByRole("radio", { name: "5 estrellas" });
-    last.focus();
-    await userEvent.keyboard("{ArrowRight}");
-    expect(onValueChange).toHaveBeenLastCalledWith(5);
-    expect(last).toHaveFocus();
+    render(
+      <Rating defaultValue={1} max={3.9} onValueChange={onValueChange} />,
+    );
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowLeft}{ArrowRight}");
+    expect(onValueChange.mock.calls).toEqual([[3], [1]]); // floor(3.9)=3
   });
 
   it("End respeta safeMax (no max raw)", async () => {

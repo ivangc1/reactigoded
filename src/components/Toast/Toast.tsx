@@ -51,11 +51,24 @@ export interface ToastProps
 }
 
 /**
+ * Lo que `ToastProvider` le pasa además a cada `Toast`. No va en `ToastProps`
+ * porque esa es pública (como `StepInternalProps` en `Step`).
+ *
+ * @internal
+ */
+export interface ToastInternalProps {
+  /** Está dentro de una región viva, que es la que lo anuncia. */
+  inLiveRegion?: boolean | undefined;
+}
+
+/**
  * Toast — notificación efímera presentational.
  *
- * Variants `danger`/`warning` se anuncian con `role="alert"` (assertive); el
- * resto con `role="status"` + `aria-live="polite"`. Para el patrón habitual
- * (cola de toasts con auto-dismiss) usa `ToastProvider` + `useToast()`.
+ * Para el patrón habitual (cola de toasts con auto-dismiss) usa
+ * `ToastProvider` + `useToast()`: ahí los anuncia el contenedor, que ya está en
+ * la página cuando llegan. Suelto, se anuncia él, con `role="status"` y
+ * `aria-live="polite"`. Los variants `danger`/`warning` llevan siempre
+ * `role="alert"` (assertive).
  *
  * @example
  * <ToastProvider position="bottom-right">
@@ -87,7 +100,9 @@ export function Toast({
   ref,
   ...rest
 }: ToastProps) {
+  const { inLiveRegion, ...divRest } = rest as typeof rest & ToastInternalProps;
   const isAlertRole = variant === "danger" || variant === "warning";
+  const role = isAlertRole ? "alert" : inLiveRegion ? undefined : "status";
   const resolvedIcon =
     icon === false
       ? null
@@ -99,10 +114,12 @@ export function Toast({
 
   return (
     <div
-      {...rest}
+      {...divRest}
       ref={ref}
-      role={isAlertRole ? "alert" : "status"}
-      aria-live={isAlertRole ? "assertive" : "polite"}
+      role={role}
+      // Un `alert` ya es una región viva. Con `aria-live` además, VoiceOver de
+      // iOS lo lee dos veces.
+      aria-live={role === "status" ? "polite" : undefined}
       className={cn(
         "ig-toast",
         variant !== "neutral" && `ig-toast-${variant}`,

@@ -1,0 +1,444 @@
+/**
+ * Escape sobre diálogos abiertos, con teclado de confianza: a cuál llega y si lo
+ * cierra lo decide el navegador, y un Escape sintético no lo dispara.
+ */
+import { StrictMode, useState } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { userEvent } from "vitest/browser";
+import {
+  AlertDialogContent,
+  type AlertDialogContentProps,
+} from "@/components/AlertDialog";
+import {
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTrigger,
+} from "./index";
+
+interface CuadroProps extends AlertDialogContentProps {
+  nombre: string;
+  Contenido?: (props: AlertDialogContentProps) => React.ReactNode;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
+
+function Cuadro({
+  nombre,
+  Contenido = DialogContent,
+  open,
+  defaultOpen,
+  onOpenChange,
+  children,
+  ...props
+}: CuadroProps) {
+  return (
+    <Dialog open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
+      <DialogTrigger>Abrir {nombre}</DialogTrigger>
+      <Contenido data-testid={nombre} {...props}>
+        <DialogHeader>
+          <h2>{nombre}</h2>
+        </DialogHeader>
+        <DialogBody>{children}</DialogBody>
+        <DialogFooter>
+          <DialogClose asChild>
+            <button type="button">Cerrar {nombre}</button>
+          </DialogClose>
+        </DialogFooter>
+      </Contenido>
+    </Dialog>
+  );
+}
+
+const boton = (name: string) => screen.getByRole("button", { name });
+const pulsar = (name: string) => userEvent.click(boton(name));
+
+/**
+ * Espera a que estén abiertos justo esos, para el navegador y para React. El
+ * navegador cierra primero y su evento `close` puede tardar medio segundo: hasta
+ * que no dicen lo mismo no ha pasado todo.
+ */
+const esperarAbiertos = (...nombres: string[]) =>
+  vi.waitFor(
+    () => {
+      const cuadros = screen.getAllByText(/^Abrir /).map((trigger) => ({
+        nombre: trigger.textContent.replace("Abrir ", ""),
+        enReact: trigger.getAttribute("aria-expanded") === "true",
+      }));
+      const enNavegador = cuadros.filter((c) =>
+        screen.getByTestId(c.nombre).matches(":modal"),
+      );
+      expect(enNavegador.map((c) => c.nombre)).toEqual(nombres);
+      expect(cuadros.filter((c) => c.enReact)).toEqual(enNavegador);
+    },
+    { timeout: 3000 },
+  );
+
+it("con dos abiertos, cada Escape cierra solo el de arriba", async () => {
+  render(
+    <Cuadro nombre="Ficha">
+      <Cuadro nombre="Aviso" Contenido={AlertDialogContent} />
+    </Cuadro>,
+  );
+  await pulsar("Abrir Ficha");
+  await pulsar("Abrir Aviso");
+  await esperarAbiertos("Ficha", "Aviso");
+  await userEvent.keyboard("{Escape}");
+  await esperarAbiertos("Ficha");
+  await userEvent.keyboard("{Escape}");
+  await esperarAbiertos();
+});
+
+const MODOS = [
+  { modo: "normal", opciones: {} },
+  { modo: "StrictMode", opciones: { wrapper: StrictMode } },
+];
+
+it.each(MODOS)("vuelto a abrir nada más cerrarlo, sigue abierto ($modo)", async ({ opciones }) => {
+  const onOpenChange = vi.fn();
+  const onClose = vi.fn();
+  const ficha = (open: boolean) => (
+    <Cuadro nombre="Ficha" open={open} onOpenChange={onOpenChange} onClose={onClose} />
+  );
+  const { rerender } = render(ficha(true), opciones);
+  // El navegador manda un `close` por cada cierre, cuando ya está abierto otra vez.
+  let avisos = 0;
+  screen.getByTestId("Ficha").addEventListener("close", () => {
+    avisos += 1;
+  });
+  for (const open of [false, true, false, true]) rerender(ficha(open));
+  await vi.waitFor(() => {
+    expect(avisos).toBe(2);
+  });
+  await esperarAbiertos("Ficha");
+  expect(onOpenChange).not.toHaveBeenCalled();
+  expect(onClose).not.toHaveBeenCalled();
+});
+
+it.each(MODOS)("anidados que se abren a la vez, salen en su orden ($modo)", async ({ opciones }) => {
+  const onOpenChange = vi.fn();
+  const onClose = vi.fn();
+  render(
+    <Cuadro nombre="Lista" defaultOpen>
+      <Cuadro nombre="Ficha" defaultOpen>
+        <Cuadro nombre="Aviso" defaultOpen onOpenChange={onOpenChange} onClose={onClose} />
+      </Cuadro>
+    </Cuadro>,
+    opciones,
+  );
+  await esperarAbiertos("Lista", "Ficha", "Aviso");
+  // El navegador lleva el foco al de encima; los otros quedan inertes.
+  expect(boton("Cerrar Aviso")).toHaveFocus();
+  await pulsar("Cerrar Aviso");
+  await esperarAbiertos("Lista", "Ficha");
+  await pulsar("Cerrar Ficha");
+  await esperarAbiertos("Lista");
+  await pulsar("Cerrar Lista");
+  await esperarAbiertos();
+  expect(onOpenChange.mock.calls).toEqual([[false]]);
+  expect(onClose).toHaveBeenCalledOnce();
+});
+
+/** Cinco Escapes seguidos, y después de cada uno siguen abiertos justo esos. */
+async function cincoEscapesDejan(...nombres: string[]): Promise<void> {
+  for (let i = 0; i < 5; i += 1) {
+    await userEvent.keyboard("{Escape}");
+    await esperarAbiertos(...nombres);
+  }
+}
+
+/**
+ * Chromium agrupa los diálogos que se abren sin una pulsación de por medio, y
+ * Escape recorre el grupo entero. Cada pulsación que nadie ha usado, también las
+ * de los tests anteriores, deja abrir un grupo más. Estos los ocupan todos, y
+ * los que se abran después por código caen juntos en el último.
+ */
+function ocuparGrupos(): void {
+  for (let i = 0; i < 50; i += 1) {
+    const relleno = document.createElement("dialog");
+    relleno.className = "relleno";
+    relleno.setAttribute("closedby", "none");
+    document.body.append(relleno);
+    relleno.showModal();
+  }
+}
+
+afterEach(() => {
+  for (const relleno of document.querySelectorAll(".relleno")) relleno.remove();
+});
+
+describe.each([
+  { nombre: "DialogContent", Contenido: DialogContent },
+  { nombre: "AlertDialogContent", Contenido: AlertDialogContent },
+])("$nombre closeOnEsc={false}", ({ Contenido }) => {
+  it("cinco Escapes seguidos no lo cierran; su botón, sí", async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <Cuadro
+        nombre="Datos"
+        Contenido={Contenido}
+        closeOnEsc={false}
+        onOpenChange={onOpenChange}
+      />,
+    );
+    await pulsar("Abrir Datos");
+    expect(boton("Cerrar Datos")).toHaveFocus();
+    await cincoEscapesDejan("Datos");
+    expect(onOpenChange.mock.calls).toEqual([[true]]);
+    await pulsar("Cerrar Datos");
+    await esperarAbiertos();
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it("tampoco después de pulsar el fondo, ni con el foco en <body>", async () => {
+    render(
+      <Cuadro
+        nombre="Datos"
+        Contenido={Contenido}
+        closeOnEsc={false}
+        closeOnBackdrop={false}
+      />,
+    );
+    await pulsar("Abrir Datos");
+    await userEvent.click(document.body, {
+      position: { x: 5, y: 5 },
+      force: true,
+    });
+    expect(boton("Cerrar Datos")).not.toHaveFocus();
+    await cincoEscapesDejan("Datos");
+    (document.activeElement as HTMLElement).blur();
+    expect(document.body).toHaveFocus();
+    await cincoEscapesDejan("Datos");
+  });
+
+  describe.each([
+    { forma: "abiertos con clics", preparar: () => {}, abrir: pulsar },
+    {
+      forma: "abiertos por código",
+      preparar: ocuparGrupos,
+      abrir: (name: string) => {
+        boton(name).click();
+        return vi.waitFor(() => {
+          expect(screen.getByText(name)).toHaveAttribute("aria-expanded", "true");
+        });
+      },
+    },
+  ])("dos, $forma", ({ preparar, abrir }) => {
+    beforeEach(preparar);
+
+    it("dentro de otro normal: Escape no cierra ninguno mientras esté abierto", async () => {
+      render(
+        <Cuadro nombre="Ficha" Contenido={Contenido}>
+          <Cuadro nombre="Aviso" Contenido={Contenido} closeOnEsc={false} />
+        </Cuadro>,
+      );
+      await abrir("Abrir Ficha");
+      await abrir("Abrir Aviso");
+      await cincoEscapesDejan("Ficha", "Aviso");
+      await pulsar("Cerrar Aviso");
+      await esperarAbiertos("Ficha");
+      await userEvent.keyboard("{Escape}");
+      await esperarAbiertos();
+    });
+
+    it("con otro normal dentro: Escape cierra solo el de dentro", async () => {
+      render(
+        <Cuadro nombre="Ficha" Contenido={Contenido} closeOnEsc={false}>
+          <Cuadro nombre="Aviso" Contenido={Contenido} />
+        </Cuadro>,
+      );
+      await abrir("Abrir Ficha");
+      await abrir("Abrir Aviso");
+      await cincoEscapesDejan("Ficha");
+    });
+  });
+});
+
+describe("abiertos por código", () => {
+  beforeEach(ocuparGrupos);
+
+  it("dos normales: cada Escape cierra solo el de encima", async () => {
+    render(
+      <Cuadro nombre="Ficha" defaultOpen>
+        <Cuadro nombre="Aviso" defaultOpen />
+      </Cuadro>,
+    );
+    await esperarAbiertos("Ficha", "Aviso");
+    await userEvent.keyboard("{Escape}");
+    await esperarAbiertos("Ficha");
+    await userEvent.keyboard("{Escape}");
+    await esperarAbiertos();
+  });
+
+  it("closeOnEsc={false} dentro de otro normal, los dos a la vez al montar", async () => {
+    render(
+      <Cuadro nombre="Ficha" defaultOpen>
+        <Cuadro nombre="Aviso" defaultOpen closeOnEsc={false} />
+      </Cuadro>,
+    );
+    await cincoEscapesDejan("Ficha", "Aviso");
+  });
+
+  it("closeOnEsc={false} en uno de dos hermanos: al desmontarlo, Escape vuelve al otro", async () => {
+    const ficha = <Cuadro key="ficha" nombre="Ficha" defaultOpen />;
+    const { rerender } = render(<>{ficha}</>);
+    rerender(
+      <>
+        {ficha}
+        <Cuadro key="aviso" nombre="Aviso" defaultOpen closeOnEsc={false} />
+      </>,
+    );
+    await cincoEscapesDejan("Ficha", "Aviso");
+    rerender(<>{ficha}</>);
+    await userEvent.keyboard("{Escape}");
+    await esperarAbiertos();
+  });
+});
+
+it("closeOnEsc cambia con el diálogo abierto, también debajo de otro", async () => {
+  const dialogos = (closeOnEsc: boolean) => (
+    <Cuadro nombre="Ficha" closeOnEsc={closeOnEsc}>
+      <Cuadro nombre="Aviso" />
+    </Cuadro>
+  );
+  const { rerender } = render(dialogos(true));
+  await pulsar("Abrir Ficha");
+  await pulsar("Abrir Aviso");
+  rerender(dialogos(false));
+  await cincoEscapesDejan("Ficha");
+  rerender(dialogos(true));
+  await userEvent.keyboard("{Escape}");
+  await esperarAbiertos();
+});
+
+it("con closeOnEsc={false}, Escape sigue haciendo lo demás: vacía un campo de búsqueda", async () => {
+  render(
+    <Cuadro nombre="Datos" closeOnEsc={false}>
+      <input type="search" aria-label="Buscar" />
+    </Cuadro>,
+  );
+  await pulsar("Abrir Datos");
+  const buscar = screen.getByRole("searchbox");
+  await userEvent.type(buscar, "acta");
+  await userEvent.keyboard("{Escape}");
+  expect(buscar).toHaveValue("");
+  await esperarAbiertos("Datos");
+});
+
+describe.each(MODOS)("controlado, si el padre no acepta el cierre ($modo)", ({ opciones }) => {
+  it("sigue abierto con cinco Escapes, y cada uno lo pide una vez", async () => {
+    const onOpenChange = vi.fn();
+    render(<Cuadro nombre="Ficha" open onOpenChange={onOpenChange} />, opciones);
+    for (let i = 1; i <= 5; i += 1) {
+      await userEvent.keyboard("{Escape}");
+      await vi.waitFor(() => {
+        expect(onOpenChange).toHaveBeenCalledTimes(i);
+      });
+      await esperarAbiertos("Ficha");
+    }
+    expect(onOpenChange.mock.calls).toEqual(Array(5).fill([false]));
+  });
+
+  it("si lo acepta más tarde, sigue abierto hasta entonces", async () => {
+    const onOpenChange = vi.fn();
+    const ficha = (open: boolean) => (
+      <Cuadro nombre="Ficha" open={open} onOpenChange={onOpenChange} />
+    );
+    const { rerender } = render(ficha(true), opciones);
+    await userEvent.keyboard("{Escape}");
+    await vi.waitFor(() => {
+      expect(onOpenChange).toHaveBeenCalledOnce();
+    });
+    await esperarAbiertos("Ficha");
+    rerender(ficha(false));
+    await esperarAbiertos();
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
+  });
+
+  function FichaConCambios({ dentro }: { dentro: boolean }) {
+    const [abierta, setAbierta] = useState(true);
+    const [pregunta, setPregunta] = useState(false);
+    const aviso = (
+      <Cuadro
+        nombre="Aviso"
+        Contenido={AlertDialogContent}
+        open={pregunta}
+        onOpenChange={setPregunta}
+      >
+        <button
+          type="button"
+          onClick={() => {
+            setPregunta(false);
+            setAbierta(false);
+          }}
+        >
+          Descartar
+        </button>
+      </Cuadro>
+    );
+    return (
+      <>
+        <Cuadro
+          nombre="Ficha"
+          open={abierta}
+          onOpenChange={() => {
+            setPregunta(true);
+          }}
+        >
+          {dentro && aviso}
+        </Cuadro>
+        {!dentro && aviso}
+      </>
+    );
+  }
+
+  it.each([
+    { sitio: "dentro de él", dentro: true },
+    { sitio: "a su lado", dentro: false },
+  ])("puede preguntar antes, con la pregunta $sitio", async ({ dentro }) => {
+    render(<FichaConCambios dentro={dentro} />, opciones);
+    // Varias vueltas: desde la segunda, el navegador cierra sin preguntar.
+    for (let i = 0; i < 4; i += 1) {
+      await userEvent.keyboard("{Escape}");
+      await esperarAbiertos("Ficha", "Aviso");
+      // El foco está en el de encima: el otro queda inerte.
+      expect(boton("Descartar")).toHaveFocus();
+      if (i === 3) break;
+      await userEvent.keyboard("{Escape}");
+      await esperarAbiertos("Ficha");
+    }
+    await pulsar("Descartar");
+    await esperarAbiertos();
+  });
+});
+
+it("onCancel es solo el del propio diálogo, y su preventDefault() evita el cierre", async () => {
+  const onCancel = vi.fn((e: React.SyntheticEvent) => {
+    e.preventDefault();
+  });
+  const onOpenChange = vi.fn();
+  render(
+    <Cuadro nombre="Ficha" onCancel={onCancel} onOpenChange={onOpenChange}>
+      <Cuadro nombre="Aviso" />
+    </Cuadro>,
+  );
+  await pulsar("Abrir Ficha");
+  await pulsar("Abrir Aviso");
+  await userEvent.keyboard("{Escape}");
+  await esperarAbiertos("Ficha");
+  expect(onCancel).not.toHaveBeenCalled();
+  // Con una pulsación de por medio, que es cuando el navegador deja cancelar.
+  await pulsar("Abrir Aviso");
+  await pulsar("Cerrar Aviso");
+  await userEvent.keyboard("{Escape}");
+  await vi.waitFor(() => {
+    expect(onCancel).toHaveBeenCalledOnce();
+  });
+  await esperarAbiertos("Ficha");
+  expect(onOpenChange.mock.calls).toEqual([[true]]);
+});
