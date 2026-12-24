@@ -1208,6 +1208,7 @@ UN ENLACE EN TODA LA CARD, y botones aparte: dale al enlace un `::after` con
   --ig-card-stripe: 4px solid var(--ig-tone);
   position: relative;
   background-color: var(--ig-card-fill);
+  color: var(--ig-text-body);
   border: var(--ig-card-line);
   border-inline-start: var(--ig-card-stripe, var(--ig-card-line));
   border-radius: var(--ig-rounded-lg);
@@ -1223,7 +1224,6 @@ UN ENLACE EN TODA LA CARD, y botones aparte: dale al enlace un `::after` con
    repetido le gana a `a` y `button` de `reset.css` sin ganarle a ninguna clase. */
 :is(a, button):is(a, button):where(.ig-card) {
   font: inherit;
-  color: inherit;
   text-align: start;
   text-decoration: none;
 }
@@ -3465,6 +3465,7 @@ CUÁNDO USAR:
   width: var(--ig-sidebar-w, 280px);
   height: calc(100dvh - var(--ig-sidebar-top));
   background-color: var(--ig-bg-base);
+  color: var(--ig-text-body);
   border-inline-end: var(--ig-border-width) solid var(--ig-border-subtle);
   transition: width var(--ig-duration-300) var(--ig-ease-out);
   overflow: hidden;
@@ -3641,6 +3642,7 @@ CUÁNDO USAR:
   min-height: var(--ig-navbar-h);
   padding: 0 var(--ig-space-6);
   background-color: var(--ig-navbar-bg, var(--ig-bg-base));
+  color: var(--ig-text-body);
   border-bottom: var(--ig-border-width) solid var(--ig-navbar-border, var(--ig-border-subtle));
 }
 

@@ -10,13 +10,14 @@ import { Alert } from "@/components/Alert";
 import { Avatar, AvatarGroup } from "@/components/Avatar";
 import { Breadcrumb, BreadcrumbItem } from "@/components/Breadcrumb";
 import { Button } from "@/components/Button";
-import { Card, CardHeader } from "@/components/Card";
+import { Card, CardBody, CardHeader } from "@/components/Card";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader } from "@/components/Dialog";
+import { Navbar } from "@/components/Navbar";
 import { Sidebar, SidebarFooter } from "@/components/Sidebar";
 import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@/components/Table";
 import { Tabs, TabsContent, TabsList, TabsTrigger, type TabsProps } from "@/components/Tabs";
 import { Timeline, TimelineItem } from "@/components/Timeline";
-import { aspecto, diferencias } from "@/test/aspecto";
+import { aspecto, diferencias, ver } from "@/test/aspecto";
 
 /** Lo que cambia de uno a otro, menos lo que depende del sitio que haya. */
 const cambia = (uno: Element, otro: Element) =>
@@ -285,4 +286,32 @@ it("un Dialog que se abre desde la cabecera de otro se ve como en cualquier otro
     </Dialog>
   ));
   expect(cambios).toEqual([]);
+});
+
+it.each<[string, ReactElement]>([
+  ["Alert", <Alert key="l">Guardado</Alert>],
+  [
+    "Card",
+    <Card key="c">
+      <CardBody>Diez proyectos</CardBody>
+    </Card>,
+  ],
+  [
+    "Card, que es un enlace",
+    <Card key="e" asChild>
+      <a href="#plan">
+        <CardBody>Diez proyectos</CardBody>
+      </a>
+    </Card>,
+  ],
+  ["Navbar", <Navbar key="n">Hola, Ana</Navbar>],
+  ["Sidebar", <Sidebar key="s">Proyectos</Sidebar>],
+  [
+    "un toast",
+    <div key="o" className="ig-toast">
+      Guardado
+    </div>,
+  ],
+])("%s tiene su fondo y su color de texto: se lee en una franja con la letra de otro color", (_, pieza) => {
+  expect(diferencias(ver(pieza), ver(pieza, { style: { color: "white" } }))).toEqual([]);
 });

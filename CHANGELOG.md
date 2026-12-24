@@ -1145,6 +1145,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   títulos cogían el aspecto de los de allí. Un `Dialog`, un `Menu`, un `Tooltip` y un toast llevan
   ahora la letra del sistema: `--ig-text-base`, `--ig-leading-normal`, `--ig-tracking-normal` y
   `--ig-text-body`.
+- **`Card`, `Sidebar` y `Navbar` se leen también en una franja de otro color.** Tenían su propio
+  fondo, pero heredaban el color del texto: en una franja oscura con la letra blanca, el cuerpo de
+  una `Card` salía blanco sobre blanco.
 
 ### Eliminado
 
