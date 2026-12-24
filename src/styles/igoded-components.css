@@ -176,6 +176,40 @@ CÓMO USAR:
   transform: none;
 }
 
+/* Un correo, una URL o un nombre de fichero más largos que su línea se parten. Con `anywhere`, lo
+   que hay al lado en una fila encogería el texto por debajo de su palabra más larga. */
+.ig-accordion,
+.ig-alert,
+.ig-breadcrumb,
+.ig-card,
+.ig-checkbox,
+.ig-dialog,
+.ig-error-text,
+.ig-helper-text,
+.ig-label,
+.ig-radio,
+.ig-sidebar,
+.ig-switch,
+.ig-tabs,
+.ig-timeline {
+  overflow-wrap: break-word;
+}
+
+/* Estas filas van solas, y su texto puede ir suelto, sin un elemento al que darle un `min-width`. */
+.ig-dialog-header,
+.ig-divider-with-text,
+.ig-sidebar-header {
+  overflow-wrap: anywhere;
+}
+
+/* Ni esa palabra ni una tabla ancha ensanchan la columna de la rejilla donde van. */
+.ig-alert,
+.ig-breadcrumb,
+.ig-tabs,
+.ig-timeline {
+  min-width: 0;
+}
+
 /* Lo que cambia con el puntero encima va siempre en `@media (hover: hover)`. En una pantalla
    táctil, `:hover` se queda en lo último que se tocó, y un botón parecería elegido. */
 
@@ -842,13 +876,13 @@ ESTRUCTURA:
 <label class="ig-checkbox">
   <input type="checkbox" />
   <span class="ig-checkbox-mark"></span>
-  Texto del checkbox
+  <span>Texto del checkbox</span>
 </label>
 
 <label class="ig-radio">
   <input type="radio" name="grupo" />
   <span class="ig-radio-mark"></span>
-  Opción 1
+  <span>Opción 1</span>
 </label>
 
 COLOR: ig-tone-brand, ig-tone-success… Sin ninguno, el de secondary.
@@ -870,6 +904,7 @@ CÓMO FUNCIONA:
   --ig-check-text: var(--ig-text-on-tone, var(--ig-text-on-secondary));
   position: relative;
   display: inline-flex;
+  max-width: 100%;
   /* La línea base sale de la marca, que cambia al marcarla: la casilla saltaría. */
   vertical-align: middle;
   align-items: center;
@@ -885,6 +920,13 @@ CÓMO FUNCIONA:
 .ig-switch:where(:has(> input:disabled)) {
   color: var(--ig-text-disabled);
   cursor: not-allowed;
+}
+
+/* El texto. */
+.ig-checkbox > :where(span),
+.ig-radio > :where(span),
+.ig-switch > :where(span) {
+  min-width: 0;
 }
 
 .ig-checkbox,
@@ -999,7 +1041,7 @@ ESTRUCTURA:
 <label class="ig-switch">
   <input type="checkbox" />
   <span class="ig-switch-track"></span>
-  Activar notificaciones
+  <span>Activar notificaciones</span>
 </label>
 
 COLOR, encendido: ig-tone-brand, ig-tone-success… Sin ninguno, el de secondary.
@@ -1148,7 +1190,6 @@ UN ENLACE EN TODA LA CARD, y botones aparte: dale al enlace un `::after` con
   border-inline-start: var(--ig-card-stripe, var(--ig-card-line));
   border-radius: var(--ig-rounded-lg);
   overflow: hidden;
-  overflow-wrap: break-word;
 }
 
 /* Un enlace o un `<button>` que es una card se ve como una card. El `:is()`
@@ -1286,7 +1327,6 @@ PARTES:
 .ig-alert-content {
   flex: 1;
   min-width: 0;
-  overflow-wrap: break-word;
 }
 
 .ig-alert-icon {
@@ -2056,6 +2096,7 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
 }
 
 .ig-tabs-trigger {
+  min-width: 0;
   padding: var(--ig-space-2) var(--ig-space-4);
   font-family: var(--ig-font-base);
   font-size: var(--ig-text-sm);
@@ -2107,6 +2148,7 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
 
 :where(.ig-tabs-vertical) > .ig-tabs-content {
   flex: 1;
+  min-width: 0;
 }
 
 .ig-tabs-content-active {
@@ -2401,6 +2443,7 @@ ESTRUCTURA:
   display: flex;
   align-items: center;
   gap: var(--ig-space-2);
+  min-width: 0;
   margin: 0;
   padding: 0;
 }
@@ -2410,6 +2453,7 @@ ESTRUCTURA:
 }
 
 .ig-breadcrumb-item {
+  min-width: 0;
   color: var(--ig-text-muted);
   text-decoration: none;
   border-radius: var(--ig-rounded-sm);
@@ -2666,8 +2710,9 @@ COLOR: ig-tone-success, ig-tone-danger… Sin ninguno, gris.
   margin: 0;
   border: none;
   background: none;
-  /* Está dentro de él, que puede llevar el texto centrado. */
+  /* Está dentro de él, que puede llevar el texto centrado y parte las palabras largas. */
   text-align: start;
+  overflow-wrap: normal;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -3785,7 +3830,6 @@ CUÁNDO USAR:
 
 .ig-timeline-content {
   padding-inline-start: var(--ig-space-2);
-  overflow-wrap: break-word;
 }
 
 .ig-timeline-date {

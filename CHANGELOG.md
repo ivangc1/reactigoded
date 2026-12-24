@@ -1124,6 +1124,13 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   con la propiedad de Safari.
 - **Un `Spinner` se aplastaba al lado de un texto largo.** En una fila con `display: flex`, el texto
   le quitaba sitio, y el aro de 24 px se quedaba en 8 de ancho. Ahora conserva su tamaño.
+- **Un correo, una URL o un nombre de fichero largos ya no se salen de su componente.** En un móvil,
+  a un `Dialog` le salía una barra de desplazamiento horizontal. Pasaba también en `Accordion`,
+  `Breadcrumb`, `Checkbox`, `Divider`, `ErrorText`, `HelperText`, `Label`, `Radio`, `Sidebar`,
+  `Switch` y `Tabs`. Ahora la palabra se parte, solo si no cabe en su línea.
+- **`Alert`, `Breadcrumb`, `Tabs` y `Timeline` ya no ensanchan un `ig-grid`.** Una palabra larga
+  estiraba la columna y, en un móvil, la página. Con `Tabs` lo hacía también una
+  `Table scrollable` ancha, que ahora se desplaza en su caja.
 
 ### Eliminado
 
