@@ -8,6 +8,7 @@ import { cdp, page, userEvent } from "vitest/browser";
 import tokens from "@/styles/igoded-tokens.css?raw";
 import utilities from "@/styles/igoded-utilities.css?raw";
 import { contrasteDelTexto, delSistema } from "@/test/colores";
+import { fotografiar } from "@/test/foto";
 import { findClasses } from "./findClasses.ts";
 import { createGenerator } from "./generator.ts";
 
@@ -170,9 +171,9 @@ describe("el estado de un elemento", () => {
     expect(subrayados()).toEqual(["a", "b"]);
   });
 
-  it("el puntero, el foco y la pulsación", async () => {
+  it("el puntero y el foco", async () => {
     pon(
-      `<div id="fuera" class="focus-within:ig-underline">${["hover", "focus", "focus-visible", "active", "not-hover"]
+      `<div id="fuera" class="focus-within:ig-underline">${["hover", "focus", "focus-visible", "not-hover"]
         .map((estado) => `<button id="${estado}" class="${estado}:ig-underline">${estado}</button>`)
         .join("")}</div>`,
     );
@@ -185,6 +186,43 @@ describe("el estado de un elemento", () => {
     expect(subrayados()).toEqual(["fuera", "focus", "not-hover"]);
     await userEvent.tab();
     expect(subrayados()).toEqual(["fuera", "focus-visible", "not-hover"]);
+  });
+
+  it("con el dedo, `hover:` no se queda puesto", async () => {
+    pon(["hover", "not-hover", "pointer-fine", "pointer-coarse", "any-pointer-coarse"].map((id) => `<button id="${id}" class="${id}:ig-underline">${id}</button>`).join(""));
+    await cdp().send("Emulation.setTouchEmulationEnabled", { enabled: true });
+    try {
+      // Lo que se toca se queda con `:hover` hasta que se toca otra cosa.
+      await userEvent.hover(elemento("hover"));
+      expect(elemento("hover").matches(":hover")).toBe(true);
+      expect(subrayados()).toEqual(["not-hover", "pointer-coarse", "any-pointer-coarse"]);
+    } finally {
+      await cdp().send("Emulation.setTouchEmulationEnabled", { enabled: false });
+    }
+  });
+
+  it("`active:`, `autofill:` y `visited:`, que solo los pone el navegador", async () => {
+    pon(`
+      <button id="active" class="active:ig-underline">Enviar</button><input id="autofill" class="autofill:ig-underline">
+      <a id="visited" href="#" class="ig-block ig-no-underline ig-bg-brand visited:ig-bg-danger">Salas</a>
+      <a id="rojo" href="#" class="ig-block ig-no-underline ig-bg-danger">Salas</a>`);
+    // `getComputedStyle` no dice de qué color es un enlace visitado: hay que mirarlo.
+    const color = async (id: string) => (await fotografiar(elemento(id)))(200, 4);
+    expect(subrayados()).toEqual([]);
+    expect(await color("visited")).not.toEqual(await color("rojo"));
+    // Como en las herramientas de desarrollo, que también dejan ponerlos a mano.
+    await cdp().send("DOM.enable");
+    await cdp().send("CSS.enable");
+    await cdp().send("DOM.getDocument");
+    for (const estado of ["active", "autofill", "visited"]) {
+      const { result } = await cdp().send("Runtime.evaluate", { expression: `frames[0].document.getElementById("${estado}")` });
+      const { nodeId } = await cdp().send("DOM.requestNode", { objectId: result.objectId ?? "" });
+      await cdp().send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: [estado] });
+    }
+    expect(subrayados()).toEqual(["active", "autofill"]);
+    expect(await color("visited")).toEqual(await color("rojo"));
+    await cdp().send("CSS.disable");
+    await cdp().send("DOM.disable");
   });
 });
 
