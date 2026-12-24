@@ -327,10 +327,12 @@ describe("DialogContent", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it("closeOnEsc=false bloquea el evento cancel", () => {
+  it("closeOnEsc=false bloquea el evento cancel, y no se lo cuenta a la app", () => {
+    const onCancel = vi.fn();
+    const onOpenChange = vi.fn();
     render(
-      <Dialog open onOpenChange={vi.fn()}>
-        <DialogContent closeOnEsc={false} data-testid="m">
+      <Dialog open onOpenChange={onOpenChange}>
+        <DialogContent closeOnEsc={false} onCancel={onCancel} data-testid="m">
           <DialogBody>x</DialogBody>
         </DialogContent>
       </Dialog>,
@@ -339,6 +341,8 @@ describe("DialogContent", () => {
     const cancelEvent = new Event("cancel", { cancelable: true });
     fireEvent(dialog, cancelEvent);
     expect(cancelEvent.defaultPrevented).toBe(true);
+    expect(onCancel).not.toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
   });
 
   it("el cancel de un <input type=file> que lleva dentro no lo cierra", () => {

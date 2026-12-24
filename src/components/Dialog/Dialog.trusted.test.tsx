@@ -195,6 +195,26 @@ describe.each([
     expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
   });
 
+  it("ni llama a onCancel, tampoco donde no hay `closedby`, como en Safari", async () => {
+    const onCancel = vi.fn();
+    render(<Cuadro nombre="Datos" Contenido={Contenido} closeOnEsc={false} onCancel={onCancel} />);
+    await pulsar("Abrir Datos");
+    await cincoEscapesDejan("Datos");
+
+    const dialogo = screen.getByTestId("Datos");
+    const avisos = vi.fn();
+    dialogo.addEventListener("cancel", avisos);
+    dialogo.removeAttribute("closedby");
+    // Con un clic de por medio, que es cuando Chromium deja cancelar.
+    await userEvent.click(screen.getByText("Datos"));
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(avisos).toHaveBeenCalledOnce();
+    });
+    await esperarAbiertos("Datos");
+    expect(onCancel).not.toHaveBeenCalled();
+  });
+
   it("tampoco después de pulsar el fondo, ni con el foco en <body>", async () => {
     render(
       <Cuadro
