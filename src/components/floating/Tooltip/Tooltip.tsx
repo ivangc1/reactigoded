@@ -308,7 +308,12 @@ export function Tooltip({
 
   return (
     <>
-      <Slot {...getReferenceProps(outerProps)} ref={referenceRef}>
+      <Slot
+        // El botón no cambia por llevar una ayuda: sin `type`, envía su formulario.
+        {...(child.type === "button" && { type: "submit" })}
+        {...getReferenceProps(outerProps)}
+        ref={referenceRef}
+      >
         {cloneElement(child, { "aria-describedby": describedBy })}
       </Slot>
       {/* La descripción está siempre, para que se lea al llegar al elemento y no

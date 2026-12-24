@@ -345,7 +345,7 @@ Estos se pasan a Slot como props normales y se mergean en el cloneElement.
 - **`wrapChildren`.** Lo que el componente pone dentro además del contenido (el icono de un item, por
   ejemplo) se mete dentro del elemento. Es el hueco que en el caso 8 se dejó como `Slottable`.
 - **`type` solo llega a un `<button>`** o a un componente. En un enlace no vale, y convertía un
-  `<input>` en un botón.
+  `<input>` en un botón. Un `<button>` sin él lleva `"button"`, para no enviar el formulario.
 
 `Button` e `IconButton` también tienen `asChild`: el aspecto se lo lleva el elemento de dentro
 (`<Button asChild><a href="/alta">…</a></Button>`), que es como un enlace parece un botón. Un enlace no tiene

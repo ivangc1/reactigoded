@@ -1041,7 +1041,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   quedan en él.
 - **Con `asChild`, un enlace o un campo ya no recibe el `type="button"` del componente.** En un
   enlace no era HTML válido, y `<MenuTrigger asChild><input /></MenuTrigger>` convertía el campo en
-  un botón. Un `<button>` lo sigue recibiendo, para no enviar el formulario.
+  un botón. Un `<button>` lo lleva siempre, para no enviar el formulario: si tiene que enviarlo,
+  ponle `type="submit"`.
 - **El `aria-current` que escribías en `NavbarLink` y `SidebarItem` se perdía.** Ahora llega al
   enlace y gana al de `active`.
 - **Un enlace con las clases de `Navbar`, `Sidebar` o `Breadcrumb` y `aria-current` se ve como la

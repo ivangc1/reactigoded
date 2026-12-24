@@ -60,7 +60,8 @@ export interface SlotProps {
  * - `ref`: las dos reciben el nodo.
  * - Handlers (`onClick`…): primero el del elemento; si llama a
  *   `preventDefault()`, el del componente no corre.
- * - `type`: solo a un `<button>`, o a un componente, que ya sabrá qué pinta.
+ * - `type`: solo a un `<button>`, que sin él lleva `"button"` y no envía el
+ *   formulario, o a un componente, que ya sabrá qué pinta.
  * - Lo demás: gana lo que el elemento traiga definido.
  *
  * Con `null` o `false` dentro (`{condición && <Button />}`) no pinta nada. Con
@@ -127,7 +128,8 @@ function mergeProps(
   const childProps = (child.props ?? {}) as Record<string, unknown>;
   const merged: Record<string, unknown> = { ...slotProps };
   // En un enlace no vale, y convertiría un campo de texto en un botón.
-  if (typeof child.type === "string" && child.type !== "button") delete merged.type;
+  if (child.type === "button") merged.type ??= "button";
+  else if (typeof child.type === "string") delete merged.type;
 
   for (const key of Object.keys(childProps)) {
     const childValue = childProps[key];

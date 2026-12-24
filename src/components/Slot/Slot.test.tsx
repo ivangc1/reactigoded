@@ -6,11 +6,18 @@ import {
   useRef,
   type CSSProperties,
   type MouseEvent,
+  type ReactElement,
   type ReactNode,
   type Ref,
 } from "react";
-import { Button } from "@/components/Button";
-import { Dialog, DialogTrigger } from "@/components/Dialog";
+import { BreadcrumbItem } from "@/components/Breadcrumb";
+import { Button, IconButton } from "@/components/Button";
+import { Card } from "@/components/Card";
+import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/Dialog";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/floating/Menu";
+import { Tooltip } from "@/components/floating/Tooltip";
+import { NavbarLink, NavbarLogo } from "@/components/Navbar";
+import { SidebarItem } from "@/components/Sidebar";
 import { Slot } from "./Slot";
 import { composeRefs } from "./composeRefs";
 import { composeEventHandlers } from "./composeEventHandlers";
@@ -370,6 +377,63 @@ describe("Slot — `type` es cosa de los botones", () => {
     );
     expect(screen.getByRole("button", { name: "Botón" })).toHaveAttribute("type", "button");
     expect(screen.getByRole("link", { name: "Enlace" })).not.toHaveAttribute("type");
+  });
+});
+
+describe("asChild con un `<button>` dentro", () => {
+  /** Cuántas veces envía su formulario al pulsarlo. */
+  const submits = async (ui: ReactNode) => {
+    const onSubmit = vi.fn((event: { preventDefault: () => void }) => {
+      event.preventDefault();
+    });
+    const { unmount } = render(
+      <>
+        <form id="ficha" onSubmit={onSubmit} />
+        {ui}
+      </>,
+    );
+    fireEvent.click(await screen.findByTestId("dentro"));
+    unmount();
+    return onSubmit.mock.calls.length;
+  };
+
+  it.each<[string, (button: ReactElement) => ReactNode]>([
+    ["Button", (button) => <Button asChild>{button}</Button>],
+    ["IconButton", (button) => <IconButton asChild aria-label="Enviar">{button}</IconButton>],
+    ["Card", (button) => <Card asChild>{button}</Card>],
+    ["BreadcrumbItem", (button) => <BreadcrumbItem asChild>{button}</BreadcrumbItem>],
+    ["NavbarLink", (button) => <NavbarLink asChild>{button}</NavbarLink>],
+    ["NavbarLogo", (button) => <NavbarLogo asChild>{button}</NavbarLogo>],
+    ["SidebarItem", (button) => <SidebarItem asChild>{button}</SidebarItem>],
+    ["DialogTrigger", (button) => <Dialog><DialogTrigger asChild>{button}</DialogTrigger></Dialog>],
+    ["DialogTrigger con una ayuda", (button) => (
+      <Dialog><DialogTrigger asChild><Tooltip content="Ayuda">{button}</Tooltip></DialogTrigger></Dialog>
+    )],
+    ["DialogClose", (button) => (
+      <Dialog defaultOpen>
+        <DialogContent aria-label="Ficha"><DialogClose asChild>{button}</DialogClose></DialogContent>
+      </Dialog>
+    )],
+    ["MenuTrigger", (button) => <Menu><MenuTrigger asChild>{button}</MenuTrigger></Menu>],
+    ["MenuItem", (button) => (
+      <Menu defaultOpen>
+        <MenuTrigger>Abrir</MenuTrigger>
+        <MenuContent><MenuItem asChild>{button}</MenuItem></MenuContent>
+      </Menu>
+    )],
+  ])("%s: envía el formulario solo si se lo pides", async (_, wrap) => {
+    expect(await submits(wrap(<button form="ficha" data-testid="dentro">Enviar</button>))).toBe(0);
+    expect(await submits(wrap(<button form="ficha" type="submit" data-testid="dentro">Enviar</button>))).toBe(1);
+  });
+
+  it("Tooltip no lo viste: el botón sigue haciendo lo que hacía", async () => {
+    expect(
+      await submits(
+        <Tooltip content="Guarda los cambios">
+          <button form="ficha" data-testid="dentro">Enviar</button>
+        </Tooltip>,
+      ),
+    ).toBe(1);
   });
 });
 

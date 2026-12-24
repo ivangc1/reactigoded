@@ -111,7 +111,7 @@ ya dice dónde estás.
 
 Dentro va un solo elemento. Si es un componente tuyo, tiene que pasar al DOM las props que recibe, `ref` incluida, como
 hacen el `Link` de Next.js y el de React Router. Si los dos llevan `onClick`, va primero el de dentro; con
-`preventDefault()`, el otro no se llama.
+`preventDefault()`, el otro no se llama. Un `<button>` sin `type` no envía el formulario, igual que `Button`.
 
 ### Con tu estado o sin él
 
