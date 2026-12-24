@@ -1,8 +1,8 @@
 /** Timeline con el CSS del navegador: el punto, con y sin contenido, y lo que no hereda del HTML. */
 import { afterEach, expect, it } from "vitest";
-import { cdp } from "vitest/browser";
 import { render } from "@testing-library/react";
 import { contrasteDelTexto } from "@/test/colores";
+import { emula } from "@/test/emula";
 import { conReset } from "@/test/reset";
 import { Timeline, TimelineItem, type TimelineDotVariant } from "./index";
 
@@ -13,7 +13,7 @@ const VARIANTES: (TimelineDotVariant | undefined)[] = [
 afterEach(async () => {
   conReset(true);
   document.documentElement.removeAttribute("data-theme");
-  await cdp().send("Emulation.setEmulatedMedia", { features: [] });
+  await emula();
 });
 
 /** Una lista con dos cifras en el punto de cada variante y un último punto vacío. */
@@ -84,12 +84,7 @@ it.each(["dark", "light"])("tema %s: el número se lee sobre todas las variantes
 });
 
 it.each(["dark", "light"])("con colores forzados sobre un fondo %s, también", async (esquema) => {
-  await cdp().send("Emulation.setEmulatedMedia", {
-    features: [
-      { name: "forced-colors", value: "active" },
-      { name: "prefers-color-scheme", value: esquema },
-    ],
-  });
+  await emula({ "forced-colors": "active", "prefers-color-scheme": esquema });
   for (const numero of monta().numeros) {
     expect(contrasteDelTexto(numero), numero.parentElement!.className).toBeGreaterThanOrEqual(4.5);
   }

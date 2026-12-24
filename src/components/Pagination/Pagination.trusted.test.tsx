@@ -8,8 +8,9 @@
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
-import { cdp, userEvent } from "vitest/browser";
+import { userEvent } from "vitest/browser";
 import { arbolDe } from "@/test/accesibilidad";
+import { emula } from "@/test/emula";
 import { conReset } from "@/test/reset";
 import { Pagination, type PaginationProps } from "./index";
 
@@ -167,16 +168,16 @@ describe("Pagination con getPageHref: las páginas son enlaces", () => {
   describe("se ven como los botones", () => {
     afterEach(async () => {
       conReset(true);
-      await cdp().send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value: "none" }] });
+      await emula();
     });
 
     it.each([
       [true, "none"],
       [false, "none"],
       [true, "active"],
-    ] as const)("con reset: %s; forced-colors: %s", async (reset, value) => {
+    ] as const)("con reset: %s; forced-colors: %s", async (reset, forzados) => {
       conReset(reset);
-      await cdp().send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
+      await emula({ "forced-colors": forzados });
       const props: PaginationProps = { totalPages: 10, variant: "success" };
       render(
         <>

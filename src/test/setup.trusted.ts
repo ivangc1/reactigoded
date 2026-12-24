@@ -3,6 +3,7 @@
 // y reset de registries, compartidos con la suite unit).
 import { beforeAll, beforeEach } from "vitest";
 import { cdp } from "vitest/browser";
+import { emula } from "./emula";
 
 // El CSS del DS, como lo carga un consumer y como lo carga Storybook
 // (`.storybook/preview.tsx`): sin él no hay layout real ni anillo de foco, y el
@@ -27,7 +28,7 @@ beforeAll(() => {
 const sacaElPuntero = () => cdp().send("Input.dispatchMouseEvent", { type: "mouseMoved", x: -1, y: -1 });
 
 beforeAll(async () => {
-  await cdp().send("Emulation.setEmulatedMedia", { media: "", features: [] });
+  await emula();
   await sacaElPuntero();
 });
 

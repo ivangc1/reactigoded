@@ -1,24 +1,21 @@
 /** `useTheme` sin `data-theme`: el tema del sistema, que es el que pinta el CSS. */
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { cdp, userEvent } from "vitest/browser";
+import { userEvent } from "vitest/browser";
 import { fondo } from "@/test/colores";
+import { emula } from "@/test/emula";
 import { useTheme } from "./useTheme";
 
 const html = document.documentElement;
 
-/** Emula el tema del sistema; con `""` vuelve a ser el de verdad. */
-const sistema = (tema: "light" | "dark" | "") =>
-  cdp().send("Emulation.setEmulatedMedia", {
-    features: [{ name: "prefers-color-scheme", value: tema }],
-  });
+const sistema = (tema: "light" | "dark") => emula({ "prefers-color-scheme": tema });
 
 beforeEach(() => {
   html.removeAttribute("data-theme");
 });
 afterEach(async () => {
   html.removeAttribute("data-theme");
-  await sistema("");
+  await emula();
 });
 
 function Boton() {

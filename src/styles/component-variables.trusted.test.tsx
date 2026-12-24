@@ -2,7 +2,7 @@
 import type { CSSProperties, ReactElement } from "react";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { cdp, userEvent } from "vitest/browser";
+import { userEvent } from "vitest/browser";
 import { Alert } from "@/components/Alert";
 import { Avatar } from "@/components/Avatar";
 import { Button } from "@/components/Button";
@@ -22,6 +22,7 @@ import { Switch } from "@/components/Switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/Tabs";
 import { Timeline, TimelineItem } from "@/components/Timeline";
 import { diferencias, ver } from "@/test/aspecto";
+import { emula } from "@/test/emula";
 import { fotografiar } from "@/test/foto";
 import doc from "../../docs/DesignTokens.mdx?raw";
 
@@ -150,7 +151,7 @@ beforeEach(() => {
 afterEach(async () => {
   document.querySelector("style[data-prueba]")?.remove();
   raiz.removeAttribute("style");
-  await cdp().send("Emulation.setEmulatedMedia", { media: "", features: [] });
+  await emula();
 });
 
 it.each(VARIABLES.filter((variable) => !EN_FOTO.includes(variable)))("%s cambia un componente, un trozo de la página o la página entera", (variable) => {
@@ -285,7 +286,7 @@ it.each(Object.keys(DONDE).filter((variable) => !variable.startsWith("--ig-focus
 // Las que no dependen del tema llegan también a los trozos que tienen otro.
 it.each(["--ig-link-color", "--ig-scrollbar-w", "--ig-focus-ring-width", "--ig-focus-ring-offset"])("%s vale en la página entera, también con otro tema dentro", async (variable) => {
   for (const value of ["no-preference", "more"]) {
-    await cdp().send("Emulation.setEmulatedMedia", { media: "", features: [{ name: "prefers-contrast", value }] });
+    await emula({ "prefers-contrast": value });
     expect(await seVe(variable, con(variable)), value).not.toBe(await seVe(variable, {}));
   }
 });

@@ -5,7 +5,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { ReactElement, ReactNode } from "react";
 import { render, screen } from "@testing-library/react";
-import { cdp } from "vitest/browser";
 import { Alert } from "@/components/Alert";
 import { Avatar, AvatarGroup } from "@/components/Avatar";
 import { Breadcrumb, BreadcrumbItem } from "@/components/Breadcrumb";
@@ -18,6 +17,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } fro
 import { Tabs, TabsContent, TabsList, TabsTrigger, type TabsProps } from "@/components/Tabs";
 import { Timeline, TimelineItem } from "@/components/Timeline";
 import { aspecto, diferencias, ver } from "@/test/aspecto";
+import { emula } from "@/test/emula";
 
 /** Lo que cambia de uno a otro, menos lo que depende del sitio que haya. */
 const cambia = (uno: Element, otro: Element) =>
@@ -47,15 +47,15 @@ const dePestañas: [string, TabsProps][] = [
   ["en verde", { variant: "success" }],
 ];
 
-afterEach(() => cdp().send("Emulation.setEmulatedMedia", { media: "", features: [] }));
+afterEach(() => emula());
 
 describe.each([
-  ["", []],
-  [" con colores forzados", [{ name: "forced-colors", value: "active" }]],
-  [" con más contraste", [{ name: "prefers-contrast", value: "more" }]],
-])("Tabs dentro de Tabs%s", (_, features) => {
+  ["", {}],
+  [" con colores forzados", { "forced-colors": "active" }],
+  [" con más contraste", { "prefers-contrast": "more" }],
+])("Tabs dentro de Tabs%s", (_, pide) => {
   it.each(dePestañas)("%s, dentro de otras de cualquier clase", async (_, dentro) => {
-    await cdp().send("Emulation.setEmulatedMedia", { media: "", features });
+    await emula(pide);
     render(
       <>
         {sinTransiciones}
@@ -98,10 +98,10 @@ const tabla = (dentro: ReactNode, id: string, props = {}) => (
 );
 
 it.each([
-  ["", []],
-  [" con colores forzados", [{ name: "forced-colors", value: "active" }]],
-])("una tabla dentro de una celda no hereda rayas, bordes ni tamaño%s", async (_, features) => {
-  await cdp().send("Emulation.setEmulatedMedia", { media: "", features });
+  ["", {}],
+  [" con colores forzados", { "forced-colors": "active" }],
+])("una tabla dentro de una celda no hereda rayas, bordes ni tamaño%s", async (_, pide) => {
+  await emula(pide);
   render(
     <>
       {sinTransiciones}

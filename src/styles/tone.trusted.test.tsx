@@ -2,7 +2,7 @@
 import type { CSSProperties, ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { cdp, userEvent } from "vitest/browser";
+import { userEvent } from "vitest/browser";
 import { Alert } from "@/components/Alert";
 import { Avatar } from "@/components/Avatar";
 import { Badge } from "@/components/Badge";
@@ -29,6 +29,7 @@ import { Toast } from "@/components/Toast";
 import utilidades from "@/styles/igoded-utilities.css?raw";
 import { diferencias, ver } from "@/test/aspecto";
 import { apilar, contraste, contrasteDelTexto, delSistema } from "@/test/colores";
+import { emula } from "@/test/emula";
 import { fotografiar } from "@/test/foto";
 import { cn } from "@/utils/cn";
 import doc from "../../docs/DesignTokens.mdx?raw";
@@ -257,7 +258,7 @@ beforeEach(() => {
 afterEach(async () => {
   document.querySelector("style[data-prueba]")?.remove();
   delete raiz.dataset["theme"];
-  await cdp().send("Emulation.setEmulatedMedia", { media: "", features: [] });
+  await emula();
 });
 
 describe.each(["light", "dark"])("tema %s", (tema) => {
@@ -329,7 +330,7 @@ it.each(PIEZAS)("%s sin color no toma el de lo que lo contiene, y `ig-tone-neutr
 });
 
 it.each(PIEZAS)("con colores forzados, %s con un color tuyo se ve como el de marca", async (_, __, pieza) => {
-  await cdp().send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value: "active" }] });
+  await emula({ "forced-colors": "active" });
   expect(diferencias(ver(pieza({ className: "ig-tone-acme" })), ver(pieza({ variant: "brand" })))).toEqual([]);
 });
 

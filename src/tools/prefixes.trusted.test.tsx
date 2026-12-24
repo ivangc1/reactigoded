@@ -8,6 +8,7 @@ import { cdp, page, userEvent } from "vitest/browser";
 import tokens from "@/styles/igoded-tokens.css?raw";
 import utilities from "@/styles/igoded-utilities.css?raw";
 import { contrasteDelTexto, delSistema } from "@/test/colores";
+import { emula } from "@/test/emula";
 import { fotografiar } from "@/test/foto";
 import { findClasses } from "./findClasses.ts";
 import { createGenerator } from "./generator.ts";
@@ -31,13 +32,10 @@ const estilo = (id: string, parte?: string) => getComputedStyle(elemento(id), pa
 /** Los que están subrayados: no se hereda, así que cada uno lo está por su clase. */
 const subrayados = () => [...document.querySelectorAll("[id]")].filter(({ id }) => id && estilo(id).textDecorationLine === "underline").map(({ id }) => id);
 
-const emula = (features: Record<string, string>, media = "") =>
-  cdp().send("Emulation.setEmulatedMedia", { media, features: Object.entries(features).map(([name, value]) => ({ name, value })) });
-
 afterEach(async () => {
   document.documentElement.removeAttribute("data-theme");
   document.documentElement.removeAttribute("dir");
-  await emula({});
+  await emula();
   await page.viewport(1280, 800);
 });
 
@@ -306,7 +304,7 @@ describe("el tema", () => {
 
   it.each(
     ["dark", "light"].flatMap((sistema) =>
-      ["sin elegir", "dark", "light"].flatMap((raiz) => ["screen", "print"].map((medio) => [sistema, raiz, medio] as const)),
+      ["sin elegir", "dark", "light"].flatMap((raiz) => (["screen", "print"] as const).map((medio) => [sistema, raiz, medio] as const)),
     ),
   )("sistema %s, página %s, en %s: el mismo que pinta el DS", async (sistema, raiz, medio) => {
     if (raiz !== "sin elegir") document.documentElement.dataset["theme"] = raiz;

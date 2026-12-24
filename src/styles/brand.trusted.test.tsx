@@ -1,7 +1,6 @@
 /** Las recetas de «Tu marca» (docs/DesignTokens.mdx), aplicadas tal como están escritas. */
 import { afterEach, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { cdp } from "vitest/browser";
 import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
 import { Card, CardHeader } from "@/components/Card";
@@ -10,6 +9,7 @@ import { Progress } from "@/components/Progress";
 import { Radio } from "@/components/Radio";
 import { Switch } from "@/components/Switch";
 import { apilar, contraste, delSistema } from "@/test/colores";
+import { emula } from "@/test/emula";
 import doc from "../../docs/DesignTokens.mdx?raw";
 import utilidades from "./igoded-utilities.css?inline";
 
@@ -64,7 +64,7 @@ const quietas = (antes: Record<string, string>, despues: Record<string, string>)
 afterEach(async () => {
   delete document.documentElement.dataset["theme"];
   document.querySelector("style[data-receta]")?.remove();
-  await cdp().send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value: "" }] });
+  await emula();
 });
 
 it("la documentación tiene las recetas", () => {
@@ -182,7 +182,7 @@ it("en un trozo con `data-theme`, solo cambia el trozo", () => {
 });
 
 it("con colores forzados, el botón sigue siendo del sistema", async () => {
-  await cdp().send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value: "active" }] });
+  await emula({ "forced-colors": "active" });
   pon(unPapel);
   render(
     <section ref={(el) => el?.setAttribute("style", "--ig-brand: #6d28d9; --ig-text-on-brand: white")}>

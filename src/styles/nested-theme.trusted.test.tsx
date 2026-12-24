@@ -1,7 +1,6 @@
 /** Un trozo de la página con `data-theme` se ve como una página entera con ese tema. */
 import { afterEach, describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
-import { cdp } from "vitest/browser";
 import { Alert } from "@/components/Alert";
 import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
@@ -12,6 +11,7 @@ import { Pagination } from "@/components/Pagination";
 import { Progress } from "@/components/Progress";
 import { Step, Stepper } from "@/components/Stepper";
 import { Tabs, TabsList, TabsTrigger } from "@/components/Tabs";
+import { emula } from "@/test/emula";
 import tokens from "./igoded-tokens.css?raw";
 
 type Tema = "light" | "dark";
@@ -58,7 +58,7 @@ const colores = (pagina: Tema, trozo?: Tema) => {
 
 afterEach(async () => {
   delete document.documentElement.dataset["theme"];
-  await cdp().send("Emulation.setEmulatedMedia", { media: "", features: [] });
+  await emula();
 });
 
 it.each([
@@ -79,13 +79,12 @@ const variables = (el: Element) => {
 };
 
 describe.each([
-  ["", ""],
-  ["prefers-contrast", "more"],
-  ["forced-colors", "active"],
-])("un `data-theme` que no es `light` ni `dark` (%s %s)", (name, value) => {
+  ["", {}],
+  [", con más contraste", { "prefers-contrast": "more" }],
+  [", con colores forzados", { "forced-colors": "active" }],
+])("un `data-theme` que no es `light` ni `dark`%s", (_, pide) => {
   it.each(["light", "dark"] as const)("cuenta como si no estuviera, en una página %s", async (sistema) => {
-    const features = [{ name: "prefers-color-scheme", value: sistema }, ...(name ? [{ name, value }] : [])];
-    await cdp().send("Emulation.setEmulatedMedia", { media: "", features });
+    await emula({ ...pide, "prefers-color-scheme": sistema });
     const { container } = render(
       <>
         <section data-theme="otro" />
@@ -106,7 +105,7 @@ describe.each([
 it("al imprimir, las variables son las del tema claro, diga lo que diga `data-theme`", async () => {
   document.documentElement.dataset["theme"] = "light";
   const claras = variables(document.documentElement);
-  await cdp().send("Emulation.setEmulatedMedia", { media: "print", features: [{ name: "prefers-color-scheme", value: "dark" }] });
+  await emula({ "prefers-color-scheme": "dark" }, "print");
   const { container } = render(["light", "dark", "otro"].map((tema) => <section key={tema} data-theme={tema} />));
   for (const tema of ["light", "dark", "otro", undefined]) {
     if (tema) document.documentElement.dataset["theme"] = tema;

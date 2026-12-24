@@ -5,7 +5,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { CSSProperties } from "react";
 import { render, screen } from "@testing-library/react";
-import { cdp, userEvent } from "vitest/browser";
+import { userEvent } from "vitest/browser";
 import { Button } from "@/components/Button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/Accordion";
 import { Card } from "@/components/Card";
@@ -15,6 +15,7 @@ import { Table, TableBody, TableCell, TableRow } from "@/components/Table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/Tabs";
 import utilidades from "@/styles/igoded-utilities.css?inline";
 import { delSistema } from "@/test/colores";
+import { emula } from "@/test/emula";
 import { fotografiar } from "@/test/foto";
 
 const estilo = (el: Element) => getComputedStyle(el);
@@ -29,7 +30,7 @@ const anillo = async (): Promise<string[]> => {
 /** Se mira el estado final, no el camino. */
 const sinTransiciones = <style>{"* { transition: none !important }"}</style>;
 
-afterEach(() => cdp().send("Emulation.setEmulatedMedia", { media: "", features: [{ name: "forced-colors", value: "" }] }));
+afterEach(() => emula());
 
 describe("una utilidad en el `className` de un componente", () => {
   it("le gana al componente", () => {
@@ -162,7 +163,7 @@ describe("`ig-focus-ring`", () => {
   });
 
   it("se ve también con colores forzados, donde no hay sombras", async () => {
-    await cdp().send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value: "active" }] });
+    await emula({ "forced-colors": "active" });
     render(enlace);
     const [sombra, contorno] = await anillo();
     expect(sombra).toBe("none");
@@ -244,7 +245,7 @@ it("`ig-print-hidden` y `ig-print-only`: una sale en pantalla y la otra en papel
   );
   const seVen = () => ["Pantalla", "Papel"].filter((texto) => estilo(screen.getByText(texto)).display !== "none");
   expect(seVen()).toEqual(["Pantalla"]);
-  await cdp().send("Emulation.setEmulatedMedia", { media: "print" });
+  await emula({}, "print");
   expect(seVen()).toEqual(["Papel"]);
   expect(estilo(screen.getByText("Papel, en fila")).display).toBe("flex");
 });

@@ -4,7 +4,7 @@
  */
 import { afterEach, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { cdp, userEvent } from "vitest/browser";
+import { userEvent } from "vitest/browser";
 import { Accordion, AccordionItem, AccordionTrigger } from "@/components/Accordion";
 import { Alert } from "@/components/Alert";
 import { Badge } from "@/components/Badge";
@@ -26,15 +26,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/Tabs";
 import { Textarea } from "@/components/Textarea";
 import { Toast } from "@/components/Toast";
 import { contrasteDentro, delSistema } from "@/test/colores";
-
-/** Emula las preferencias del sistema; con `""` vuelven a ser las reales. */
-const emular = (contraste: string, forcedColors: string) =>
-  cdp().send("Emulation.setEmulatedMedia", {
-    features: [
-      { name: "prefers-contrast", value: contraste },
-      { name: "forced-colors", value: forcedColors },
-    ],
-  });
+import { emula } from "@/test/emula";
 
 const VARIANTES = ["brand", "secondary", "success", "warning", "danger", "info"] as const;
 
@@ -49,7 +41,7 @@ const colores = (el: Element) =>
 
 afterEach(async () => {
   delete document.documentElement.dataset["theme"];
-  await emular("", "");
+  await emula();
 });
 
 it.each(["dark", "light"])("tema %s: los bordes son de 2 px y se distinguen de lo que los rodea", async (tema) => {
@@ -111,7 +103,7 @@ it.each(["dark", "light"])("tema %s: los bordes son de 2 px y se distinguen de l
   // El borde que ya dice algo (el estado de un campo, la variante) no cambia de color.
   const propios = [...document.querySelectorAll("[data-propio]")];
   const izquierdos = propios.map((el) => colores(el)[3]);
-  await emular("more", "none");
+  await emula({ "prefers-contrast": "more" });
   expect(propios.map((el) => colores(el)[3])).toEqual(izquierdos);
 
   const conBorde = document.querySelectorAll(
@@ -174,7 +166,7 @@ it("todos los bordes salen de `--ig-border-width`, y lo que va en fila sigue mid
   expect(altos()).toEqual(new Set([39]));
   // La sombra ya separa la tarjeta.
   expect(grosor(".ig-card", "border-top-width")).toBe("0px");
-  await emular("more", "none");
+  await emula({ "prefers-contrast": "more" });
   expect(grosores()).toEqual(Array(9).fill("2px"));
   expect(altos()).toEqual(new Set([41]));
   expect(grosor(".ig-card", "border-top-width")).toBe("2px");
@@ -185,7 +177,7 @@ it("todos los bordes salen de `--ig-border-width`, y lo que va en fila sigue mid
 });
 
 it("el borde de un botón neutro no se apaga con el puntero encima", async () => {
-  await emular("more", "none");
+  await emula({ "prefers-contrast": "more" });
   render(
     <>
       {sinTransiciones}
@@ -201,7 +193,7 @@ it("el borde de un botón neutro no se apaga con el puntero encima", async () =>
 });
 
 it("lo que no se distingue por un borde también se marca más", async () => {
-  await emular("more", "none");
+  await emula({ "prefers-contrast": "more" });
   render(
     <>
       {sinTransiciones}
@@ -229,7 +221,7 @@ it("lo que no se distingue por un borde también se marca más", async () => {
 });
 
 it("subraya los enlaces del DS, y los de la página los decide la página", async () => {
-  await emular("more", "none");
+  await emula({ "prefers-contrast": "more" });
   render(
     <>
       {sinTransiciones}
@@ -268,7 +260,7 @@ const enfocables = (
 );
 
 it("el anillo de foco pasa de 2 a 3 px", async () => {
-  await emular("more", "none");
+  await emula({ "prefers-contrast": "more" });
   render(enfocables);
   const anillos = [];
   for (let i = 0; i < 7; i++) {
@@ -286,7 +278,7 @@ it("el anillo de foco pasa de 2 a 3 px", async () => {
 });
 
 it("las sombras pasan a ser una línea, también en una zona con otro tema", async () => {
-  await emular("more", "none");
+  await emula({ "prefers-contrast": "more" });
   document.documentElement.dataset["theme"] = "dark";
   render(
     <>
@@ -316,7 +308,7 @@ it("las sombras pasan a ser una línea, también en una zona con otro tema", asy
 });
 
 it("con colores forzados a la vez (el alto contraste de Windows) mandan los forzados", async () => {
-  await emular("more", "active");
+  await emula({ "prefers-contrast": "more", "forced-colors": "active" });
   render(
     <>
       {enfocables}

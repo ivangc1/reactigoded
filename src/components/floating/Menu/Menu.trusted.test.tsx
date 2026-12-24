@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cdp, page, userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { Button } from "@/components/Button";
 import {
   Dialog,
@@ -22,6 +22,7 @@ import {
 } from "@/components/Dialog";
 import { Navbar, NavbarActions } from "@/components/Navbar";
 import { contrasteDelTexto, delSistema } from "@/test/colores";
+import { emula } from "@/test/emula";
 import {
   Menu,
   MenuContent,
@@ -661,18 +662,9 @@ describe("Menu: items deshabilitados", () => {
     (hoja.ownerNode as HTMLElement).dataset["viteDevId"]?.endsWith("igoded-reset.css"),
   )!;
 
-  /** Emula el alto contraste de Windows; con `""` vuelve lo real. */
-  const emular = (forcedColors: string, colorScheme: string) =>
-    cdp().send("Emulation.setEmulatedMedia", {
-      features: [
-        { name: "forced-colors", value: forcedColors },
-        { name: "prefers-color-scheme", value: colorScheme },
-      ],
-    });
-
   afterEach(async () => {
     reset.disabled = false;
-    await emular("", "");
+    await emula();
   });
 
   it("las flechas, Inicio, Fin y la letra pasan por ellos", async () => {
@@ -828,7 +820,7 @@ describe("Menu: items deshabilitados", () => {
   });
 
   it.each(["dark", "light"])("con colores forzados (paleta %s) van en GrayText y se leen, también con el foco", async (paleta) => {
-    await emular("active", paleta);
+    await emula({ "forced-colors": "active", "prefers-color-scheme": paleta });
     render(
       <Menu>
         <MenuTrigger>Abrir</MenuTrigger>

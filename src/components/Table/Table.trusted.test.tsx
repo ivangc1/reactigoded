@@ -1,15 +1,16 @@
 /** `Table` con el CSS del navegador. */
 import { afterEach, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { cdp, userEvent } from "vitest/browser";
+import { userEvent } from "vitest/browser";
 import { contraste, contrasteDelTexto, contrasteDentro, delSistema, fondo } from "@/test/colores";
+import { emula } from "@/test/emula";
 import { conReset } from "@/test/reset";
 import { Table, TableBody, TableCell, TableFoot, TableHead, TableHeaderCell, TableRow } from "./index";
 
 afterEach(async () => {
   conReset(true);
   delete document.documentElement.dataset["theme"];
-  await cdp().send("Emulation.setEmulatedMedia", { features: [] });
+  await emula();
 });
 
 const lado = (celda: Element): string => getComputedStyle(celda).textAlign;
@@ -73,7 +74,7 @@ it.each(["dark", "light"])("tema %s: la fila del puntero y la elegida se disting
 });
 
 it("con colores forzados, la fila elegida lleva un recuadro", async () => {
-  await cdp().send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value: "active" }] });
+  await emula({ "forced-colors": "active" });
   render(<Table><TableBody><TableRow aria-selected /></TableBody></Table>);
   const { outlineStyle, outlineColor } = getComputedStyle(screen.getByRole("row"));
   expect([outlineStyle, outlineColor]).toEqual(["solid", delSistema("Highlight")]);

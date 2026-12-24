@@ -126,7 +126,9 @@ export default defineConfig({
           maxWorkers: 1,
           browser: {
             enabled: true,
-            provider: playwright(),
+            // Un equipo que pide menos movimiento, como el Windows de GitHub: si una prueba depende de lo que pida
+            // el suyo, falla en todos. Lo que se pide en cada una lo dice `src/test/emula.ts`.
+            provider: playwright({ launchOptions: { args: ["--force-prefers-reduced-motion"] } }),
             headless: true,
             // Viewport de escritorio: los flotantes (Tooltip, Menu) se
             // posicionan con espacio real a su alrededor.
