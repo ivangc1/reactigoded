@@ -5,22 +5,11 @@ export interface SidebarFooterProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement> | undefined;
 }
 
-/** SidebarFooter — sección inferior de la sidebar (suele alojar `SidebarToggle`).  *
+/**
+ * SidebarFooter — el pie de la barra, donde suele ir el `SidebarToggle`.
+ *
  * @server-safe
  */
-export function SidebarFooter({
-  className,
-  children,
-  ref,
-  ...rest
-}: SidebarFooterProps) {
-  return (
-    <div
-      ref={ref}
-      className={cn("ig-sidebar-footer", className)}
-      {...rest}
-    >
-      {children}
-    </div>
-  );
+export function SidebarFooter({ className, ...rest }: SidebarFooterProps) {
+  return <div {...rest} className={cn("ig-sidebar-footer", className)} />;
 }

@@ -67,7 +67,7 @@
 /* Una página con su barra lateral, en ejemplos con `layout: "fullscreen"`. */
 .ig-story-shell {
   display: flex;
-  height: 100vh;
+  min-height: 100vh;
 }
 
 .ig-story-shell__main {

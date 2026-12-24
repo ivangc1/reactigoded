@@ -1,11 +1,13 @@
+import Link from "next/link";
 import {
   Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDialog, AlertDialogBody, AlertDialogClose,
   AlertDialogContent, AlertDialogFooter, AlertDialogHeader, AlertDialogTrigger, Avatar, AvatarGroup, Badge, Breadcrumb,
   BreadcrumbItem, Button, Card, CardBody, CardHeader, Checkbox, Chip, Dialog, DialogBody, DialogClose, DialogContent,
   DialogFooter, DialogHeader, DialogTrigger, Divider, ErrorText, HelperText, IconButton, Input, InputAddon, InputGroup,
   Label, Menu, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuTrigger, Navbar, NavbarActions,
-  NavbarLink, NavbarLogo, NavbarNav, NativeSelect, Pagination, Progress, Radio, Rating, Sidebar, SidebarHeader,
-  SidebarItem, SidebarNav, SidebarSection, SidebarToggle, Skeleton, Slider, Spinner, Step, Stepper, Switch, Table,
+  NavbarLink, NavbarLogo, NavbarNav, NativeSelect, Pagination, Progress, Radio, Rating, Sidebar, SidebarFooter,
+  SidebarHeader, SidebarItem, SidebarLabel, SidebarNav, SidebarToggle, Skeleton, Slider, Spinner, Step, Stepper,
+  Switch, Table,
   TableBody, TableCell, TableHead, TableHeaderCell, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Textarea,
   ThemeToggle, Timeline, TimelineItem, ToastProvider, Tooltip,
 } from "reactigoded";
@@ -19,20 +21,24 @@ export function Demo() {
         <NavbarNav aria-label="Secciones">
           <NavbarLink href="/a" active>Uno</NavbarLink>
           <NavbarLink href="/b">Dos</NavbarLink>
+          <NavbarLink asChild><Link href="/c">Tres</Link></NavbarLink>
         </NavbarNav>
         <NavbarActions><ThemeToggle /></NavbarActions>
       </Navbar>
       <Sidebar aria-label="Lateral">
-        <SidebarHeader>Menú <SidebarToggle /></SidebarHeader>
+        <SidebarHeader>Menú</SidebarHeader>
         <SidebarNav aria-label="Lateral">
-          <SidebarSection title="Cosas"><SidebarItem href="/x" icon={<i>x</i>}>Equis</SidebarItem></SidebarSection>
+          <SidebarLabel>Cosas</SidebarLabel>
+          <SidebarItem href="/x" icon={<i>x</i>}>Equis</SidebarItem>
+          <SidebarItem asChild icon={<i>y</i>}><Link href="/y">Y griega</Link></SidebarItem>
         </SidebarNav>
+        <SidebarFooter><SidebarToggle /></SidebarFooter>
       </Sidebar>
       <main>
         <Breadcrumb>
           <BreadcrumbItem href="/">Inicio</BreadcrumbItem>
-          <BreadcrumbItem href="/b">Libros</BreadcrumbItem>
-          <BreadcrumbItem current>Este</BreadcrumbItem>
+          <BreadcrumbItem asChild><Link href="/b">Libros</Link></BreadcrumbItem>
+          <BreadcrumbItem active>Este</BreadcrumbItem>
         </Breadcrumb>
         <Stepper active={1}><Step>Datos</Step><><Step>Pago</Step><Step>Fin</Step></></Stepper>
         <Accordion type="single" defaultValue="a">

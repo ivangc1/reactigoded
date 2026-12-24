@@ -287,7 +287,7 @@ function Page() {
 | **Display** | `Avatar`, `AvatarGroup`, `Badge`, `Card` (+`CardHeader`/`Body`/`Footer`/`Image`/`Divider`), `Divider`, `Skeleton`, `Spinner`, `Timeline`+`TimelineItem` |
 | **Feedback** | `Alert`, `AlertDialog`+`AlertDialogTrigger`+`AlertDialogContent`+`AlertDialogHeader`+`AlertDialogBody`+`AlertDialogFooter`+`AlertDialogClose`, `Dialog`+`DialogTrigger`+`DialogContent`+`DialogHeader`+`DialogBody`+`DialogFooter`+`DialogClose`, `Progress`, `Toast`+`ToastProvider`+`useToast`, `Tooltip`, `FloatingTreeRoot` |
 | **Formularios** | `Checkbox`, `Input` (+`Label`/`HelperText`/`ErrorText`/`InputGroup`/`InputAddon`), `Radio`, `Rating`, `NativeSelect`, `Slider`, `Switch`, `Textarea`, `ThemeToggle` |
-| **Navegación** | `Accordion`+`AccordionItem`+`AccordionTrigger`+`AccordionContent`, `Breadcrumb`+`BreadcrumbItem`, `Menu`+`MenuTrigger`+`MenuContent`+`MenuItem`+`MenuGroup`+`MenuSeparator`+`MenuLabel`, `Navbar`+`NavbarLogo`+`NavbarNav`+`NavbarLink`+`NavbarActions`+`NavbarMenuButton`, `Sidebar`+`SidebarHeader`+`SidebarNav`+`SidebarItem`+`SidebarFooter`+`SidebarToggle`+`SidebarDivider`+`SidebarSection`, `Stepper`+`Step`, `Table` (+`TableHead`/`Body`/`Foot`/`Row`/`HeaderCell`/`Cell`/`Caption`), `Tabs`+`TabsList`+`TabsTrigger`+`TabsContent` |
+| **Navegación** | `Accordion`+`AccordionItem`+`AccordionTrigger`+`AccordionContent`, `Breadcrumb`+`BreadcrumbItem`, `Menu`+`MenuTrigger`+`MenuContent`+`MenuItem`+`MenuGroup`+`MenuSeparator`+`MenuLabel`, `Navbar`+`NavbarLogo`+`NavbarNav`+`NavbarLink`+`NavbarActions`+`NavbarMenuButton`, `Sidebar`+`SidebarHeader`+`SidebarNav`+`SidebarItem`+`SidebarFooter`+`SidebarToggle`+`SidebarDivider`+`SidebarLabel`, `Stepper`+`Step`, `Table` (+`TableHead`/`Body`/`Foot`/`Row`/`HeaderCell`/`Cell`/`Caption`), `Tabs`+`TabsList`+`TabsTrigger`+`TabsContent` |
 
 Hooks: `useTheme` y `useToast` (ver [Hooks](#hooks)).
 
@@ -319,12 +319,12 @@ tablas detalladas y ejemplos HTML por los 32 componentes](https://igoded.es/?pat
 | `Menu`                  | `.ig-menu`                | `-trigger`, `-content`, `-item`, `-separator`, `-label` *(portal real via Floating UI, D2/D7 beta.24)* |
 | `Input` / `Textarea` / `NativeSelect` | `.ig-input` · `.ig-textarea` · `.ig-native-select` | sizes `-sm`/`-lg`, `-invalid`, `-valid`; `.ig-textarea-auto`; `.ig-input-group`, `.ig-input-addon` |
 | `Dialog` / `AlertDialog` | `.ig-dialog` *(<dialog> nativo)* | `-trigger`, `-header`, `-body`, `-footer`, `-close`, sizes `-sm`…`-xl`/`-full`, `-backdrop-blur`/`-dark`/`-light`/`-no-backdrop`, `-loading`. `AlertDialog` aplica `role="alertdialog"` + `closeOnBackdrop=false` default (D8 beta.24) |
-| `Navbar`                | `.ig-navbar`              | `-logo`, `-nav`, `-actions`, `-link`, `-menu-button`, `-sticky`/`-fixed`               |
+| `Navbar`                | `.ig-navbar`              | `-logo`, `-nav`, `-actions`, `-link`, `-menu-button`, `-sticky`/`-fixed`, `-glass`     |
 | `Pagination`            | `.ig-pagination`          | variants color, `-item`, `-item-active`, `-prev`, `-next`, `-ellipsis`                  |
 | `Progress`              | `.ig-progress`            | `-bar`, variants color, sizes                                                           |
 | `Radio`                 | `.ig-radio`               | variants color                                                                          |
 | `Rating`                | `.ig-rating`              | sizes `-sm`/`-lg`/`-xl`, `-readonly`                                                    |
-| `Sidebar`               | `.ig-sidebar`             | `-header`, `-nav`, `-item`, `-section`, `-footer`, `-toggle`, `-divider`, `-collapsed`  |
+| `Sidebar`               | `.ig-sidebar`             | `-header`, `-nav`, `-item`, `-label`, `-footer`, `-toggle`, `-divider`, `-collapsed`    |
 | `Skeleton`              | `.ig-skeleton`            | `-text`, `-title`, `-avatar` (con `-xs`…`-2xl`), `-card`, `-image`, `-button`, `-container` |
 | `Slider`                | `.ig-slider`              | `-group`, `-value`                                                                      |
 | `Spinner`               | `.ig-spinner`             | variants color, sizes                                                                   |
@@ -433,6 +433,22 @@ abre un diálogo, o el enlace de tu router es una opción de menú:
   `Button` y el `Link` de React Router o de Next.js.
 - Si los dos llevan `onClick`, va primero el de dentro. Con `preventDefault()` en él no pasa nada más:
   ni corre el otro, ni se abre el diálogo.
+### El enlace de tu router
+
+`NavbarLink`, `NavbarLogo`, `SidebarItem` y `BreadcrumbItem` pintan un `<a>`, que recarga la página. Con
+`asChild` no lo pintan: le dan su aspecto al enlace que lleven dentro, y navega tu router.
+
+```tsx
+// Next.js
+<SidebarItem asChild icon={<IconoClientes />} active={pathname === "/clientes"}>
+  <Link href="/clientes">Clientes</Link>
+</SidebarItem>
+
+// React Router: `NavLink` pone `aria-current` solo, así que sobra `active`.
+<SidebarItem asChild icon={<IconoClientes />}>
+  <NavLink to="/clientes">Clientes</NavLink>
+</SidebarItem>
+```
 
 ### Tema light/dark
 

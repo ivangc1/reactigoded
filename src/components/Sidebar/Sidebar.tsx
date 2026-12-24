@@ -6,54 +6,46 @@ import { useControllableState } from "@/hooks/useControllableState";
 import { SidebarContext } from "./SidebarContext";
 
 export interface SidebarProps extends HTMLAttributes<HTMLElement> {
-  /** Estado colapsado (modo controlado). */
+  /** Si está plegada. Con esta prop lo decides tú, y lo cambias en `onCollapsedChange`. */
   collapsed?: boolean | undefined;
-  /** Estado inicial (modo no controlado). Por defecto `false`. */
+  /** Si empieza plegada, cuando luego lo decide ella. Por defecto, `false`. */
   defaultCollapsed?: boolean | undefined;
-  /** Callback al cambiar collapsed. */
+  /** Se llama cuando el usuario la pliega (`true`) o la despliega (`false`). */
   onCollapsedChange?: ((collapsed: boolean) => void) | undefined;
   ref?: Ref<HTMLElement> | undefined;
 }
 
 /**
- * Sidebar — barra lateral persistente tipo "rail" con modo colapsado.
+ * Sidebar — barra lateral que, plegada, deja solo los iconos.
  *
- * Provee context a `SidebarToggle`, `SidebarItem`, etc. Compón con
- * `SidebarHeader`, `SidebarNav`, `SidebarItem`, `SidebarSection`,
- * `SidebarDivider`, `SidebarFooter`, `SidebarToggle`. En modo colapsado el
- * CSS oculta automáticamente `.ig-sidebar-text` y `.ig-sidebar-section`.
+ * Llena la ventana de arriba abajo y se queda en ella al bajar por la página. Debajo de
+ * una `Navbar` con `position="sticky"`, dile dónde empieza:
+ * `--ig-sidebar-top: var(--ig-navbar-h)`. Cómo hacer que en una pantalla pequeña
+ * empiece plegada está en igoded.es, en «Cookbook/Página con barra lateral».
  *
  * @example
- * <Sidebar>
- *   <SidebarHeader>Mi App</SidebarHeader>
- *   <SidebarNav>
- *     <SidebarItem href="/" icon="🏠" active>Inicio</SidebarItem>
- *   </SidebarNav>
- *   <SidebarFooter><SidebarToggle /></SidebarFooter>
- * </Sidebar>
+ * <div style={{ display: "flex" }}>
+ *   <Sidebar>
+ *     <SidebarHeader icon="◆">Mi App</SidebarHeader>
+ *     <SidebarNav>
+ *       <SidebarItem href="/" icon="⌂" active>Inicio</SidebarItem>
+ *     </SidebarNav>
+ *     <SidebarFooter><SidebarToggle /></SidebarFooter>
+ *   </Sidebar>
+ *   <main>…</main>
+ * </div>
  */
 export function Sidebar({
   collapsed: collapsedProp,
   defaultCollapsed = false,
   onCollapsedChange,
+  id,
   className,
-  children,
-  ref,
+  "aria-label": ariaLabel = "Navegación lateral",
   ...rest
 }: SidebarProps) {
-  // Precedencia desde beta.22: aria-label (rest) > default ES.
-  // La prop `ariaLabel` separada se eliminó en beta.22 por consistencia
-  // con el resto del DS (Pagination, Spinner, Stepper, TabsList, Rating
-  // ya usaban aria-label estándar desde beta.4). Migration: rename
-  // ariaLabel → aria-label en el JSX consumidor.
-  const { "aria-label": ariaLabelOverride, id: idOverride, ...asideRest } =
-    rest;
-  const resolvedAriaLabel = ariaLabelOverride ?? "Navegación lateral";
-  // H-10 (gate review): id estable para que SidebarToggle pueda
-  // referenciar el panel via aria-controls. Respetamos el id del
-  // consumer si lo pasó por rest; si no, generamos uno con useId.
   const generatedId = useId();
-  const asideId = idOverride ?? generatedId;
+  const asideId = id ?? generatedId;
   const { value: collapsed, setValue: setCollapsed } = useControllableState<boolean>({
     component: "Sidebar",
     prop: "collapsed",
@@ -70,18 +62,15 @@ export function Sidebar({
   return (
     <SidebarContext.Provider value={ctxValue}>
       <aside
-        {...asideRest}
-        ref={ref}
+        {...rest}
         id={asideId}
-        aria-label={resolvedAriaLabel}
+        aria-label={ariaLabel}
         className={cn(
           "ig-sidebar",
           collapsed && "ig-sidebar-collapsed",
           className,
         )}
-      >
-        {children}
-      </aside>
+      />
     </SidebarContext.Provider>
   );
 }

@@ -6,29 +6,21 @@ export interface SidebarNavProps extends HTMLAttributes<HTMLElement> {
 }
 
 /**
- * SidebarNav — `<nav>` que envuelve los items de navegación. `aria-label`
- * por defecto "Principal"; sobreescribible vía rest. Si hay otro `<nav>` en la
- * página, dales nombres distintos.
+ * SidebarNav — el `<nav>` de los `SidebarItem`. Se llama «Menú lateral»; si hay
+ * otro igual en la página, dale a cada uno su `aria-label`.
  *
  * @server-safe
  */
 export function SidebarNav({
   className,
-  children,
-  ref,
+  "aria-label": ariaLabel = "Menú lateral",
   ...rest
 }: SidebarNavProps) {
-  // 1.0.0-beta.4: aria-label del rest (HTML std).
-  const { "aria-label": ariaLabelOverride, ...navRest } = rest;
-  const resolvedAriaLabel = ariaLabelOverride ?? "Principal";
   return (
     <nav
-      {...navRest}
-      ref={ref}
-      aria-label={resolvedAriaLabel}
+      {...rest}
+      aria-label={ariaLabel}
       className={cn("ig-sidebar-nav", className)}
-    >
-      {children}
-    </nav>
+    />
   );
 }

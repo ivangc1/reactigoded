@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect } from "storybook/test";
 import {
   Sidebar,
   SidebarHeader,
@@ -9,7 +9,7 @@ import {
   SidebarFooter,
   SidebarToggle,
   SidebarDivider,
-  SidebarSection,
+  SidebarLabel,
 } from "./index";
 import { Button } from "@/components/Button";
 
@@ -21,7 +21,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Barra lateral persistente con modo colapsado tipo \"rail\". Compón con `SidebarHeader`, `SidebarNav`, `SidebarItem`, `SidebarSection`, `SidebarDivider`, `SidebarFooter`, `SidebarToggle`. En colapsada el CSS oculta texto y secciones; los iconos quedan.",
+          "Barra lateral que, plegada, deja solo los iconos. Llena la ventana de arriba abajo y se queda en ella al bajar por la página. Se compone con `SidebarHeader`, `SidebarNav`, `SidebarLabel`, `SidebarItem`, `SidebarDivider`, `SidebarFooter` y `SidebarToggle`. Una página entera, con su `Navbar` y para pantallas pequeñas, en «Cookbook/Página con barra lateral».",
       },
     },
   },
@@ -75,11 +75,11 @@ const I = {
   refresh: <Icon d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5" />,
 };
 
-const Demo = ({ navLabel }: { navLabel?: string } = {}) => (
+const Demo = ({ navLabel }: { navLabel?: string }) => (
   <>
     <SidebarHeader icon={I.star}>Mi App</SidebarHeader>
-    <SidebarNav aria-label={navLabel ?? "Principal"}>
-      <SidebarSection>Principal</SidebarSection>
+    <SidebarNav aria-label={navLabel}>
+      <SidebarLabel>Principal</SidebarLabel>
       <SidebarItem href="#inicio" icon={I.home} active>
         Inicio
       </SidebarItem>
@@ -90,7 +90,7 @@ const Demo = ({ navLabel }: { navLabel?: string } = {}) => (
         Equipo
       </SidebarItem>
       <SidebarDivider />
-      <SidebarSection>Herramientas</SidebarSection>
+      <SidebarLabel>Herramientas</SidebarLabel>
       <SidebarItem href="#integraciones" icon={I.plug}>
         Integraciones
       </SidebarItem>
@@ -115,7 +115,7 @@ export const PorDefecto: Story = {
       </Sidebar>
       <main className="ig-story-shell__main">
         <h2>Contenido principal</h2>
-        <p>La sidebar arranca expandida. Pulsa ☰ para colapsar.</p>
+        <p>Empieza desplegada. Pulsa ☰ para plegarla.</p>
       </main>
     </div>
   ),
@@ -129,8 +129,8 @@ export const Colapsada: Story = {
         <Demo />
       </Sidebar>
       <main className="ig-story-shell__main">
-        <h2>Modo "rail"</h2>
-        <p>Solo iconos visibles. Pulsa ☰ para expandir.</p>
+        <h2>Contenido principal</h2>
+        <p>Plegada, solo se ven los iconos. Pulsa ☰ para desplegarla.</p>
       </main>
     </div>
   ),
@@ -156,15 +156,15 @@ export const Controlado: Story = {
           <main className="ig-story-shell__main">
             <h2>Sidebar controlado</h2>
             <p>
-              Estado actual: <strong>{collapsed ? "colapsada" : "expandida"}</strong>
+              Estado actual: <strong>{collapsed ? "plegada" : "desplegada"}</strong>
             </p>
             <div className="ig-story-row ig-story-row--gap-sm">
-              <Button onClick={() => { setCollapsed(false); }}>Expandir</Button>
+              <Button onClick={() => { setCollapsed(false); }}>Desplegar</Button>
               <Button
                 variant="secondary"
                 onClick={() => { setCollapsed(true); }}
               >
-                Colapsar
+                Plegar
               </Button>
             </div>
           </main>
@@ -197,12 +197,44 @@ export const ConBotones: Story = {
   ),
 };
 
+/** Hace aquí de `Link` de un router. */
+const Link = ({ children, ...props }: ComponentProps<"a">) => <a {...props}>{children}</a>;
+
+export const ConTuRouter: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Con `asChild`, `SidebarItem` no pinta un enlace: viste el que lleva dentro y le mete el icono. Así navega tu router, sin recargar la página.",
+      },
+    },
+  },
+  render: (args) => (
+    <div className="ig-story-shell">
+      <Sidebar {...args}>
+        <SidebarNav>
+          <SidebarItem asChild icon={I.home} active>
+            <Link href="#inicio">Inicio</Link>
+          </SidebarItem>
+          <SidebarItem asChild icon={I.users}>
+            <Link href="#equipo">Equipo</Link>
+          </SidebarItem>
+        </SidebarNav>
+        <SidebarFooter>
+          <SidebarToggle />
+        </SidebarFooter>
+      </Sidebar>
+      <main className="ig-story-shell__main">Contenido</main>
+    </div>
+  ),
+};
+
 export const ToggleInteraction: Story = {
   parameters: {
     docs: {
       description: {
         story:
-          "Click en `SidebarToggle` colapsa/expande el sidebar y `aria-expanded` se actualiza.",
+          "`SidebarToggle` pliega y despliega la barra. Se llama siempre igual; cómo está lo dice `aria-expanded`.",
       },
     },
   },
@@ -222,14 +254,11 @@ export const ToggleInteraction: Story = {
       <main className="ig-story-shell__main">Contenido</main>
     </div>
   ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const toggle = canvas.getByRole("button", { name: /colapsar/i });
+  play: async ({ canvas, userEvent }) => {
+    const toggle = canvas.getByRole("button", { name: "Barra lateral" });
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await userEvent.click(toggle);
-    // Tras colapsar, el botón cambia su aria-label a "Expandir".
-    const expandToggle = canvas.getByRole("button", { name: /expandir/i });
-    await expect(expandToggle).toHaveAttribute("aria-expanded", "false");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
   },
 };
 

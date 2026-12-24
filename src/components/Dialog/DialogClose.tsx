@@ -1,14 +1,8 @@
 "use client";
 
-import {
-  Children,
-  isValidElement,
-  type ButtonHTMLAttributes,
-  type MouseEvent,
-  type ReactNode,
-  type Ref,
-} from "react";
+import type { ButtonHTMLAttributes, MouseEvent, Ref } from "react";
 import { cn } from "@/utils/cn";
+import { hasText } from "@/utils/hasText";
 import { Slot } from "@/components/Slot";
 import { useDialogContextOptional } from "./DialogContext";
 
@@ -17,13 +11,6 @@ export interface DialogCloseProps
   ref?: Ref<HTMLButtonElement> | undefined;
   /** Usa el botón que lleva dentro en vez de poner el suyo. Por defecto `false`. */
   asChild?: boolean | undefined;
-}
-
-/** Si lleva algo escrito: dos letras seguidas. Una sola, «X», hace de icono. */
-function hasText(node: ReactNode): boolean {
-  if (Array.isArray(node)) return node.some((child: ReactNode) => hasText(child));
-  if (isValidElement<{ children?: ReactNode }>(node)) return hasText(node.props.children);
-  return typeof node === "string" && /\p{L}{2}/u.test(node);
 }
 
 /**
@@ -91,7 +78,7 @@ export function DialogClose({
       ref={ref}
       type={type}
       // i18n: ES default deliberado (D12). Override: aria-label (HTML std).
-      aria-label={ariaLabel ?? (hasText(Children.toArray(children)) ? undefined : "Cerrar")}
+      aria-label={ariaLabel ?? (hasText(children) ? undefined : "Cerrar")}
       className={cn("ig-dialog-close", className)}
       onClick={handleClose}
     >

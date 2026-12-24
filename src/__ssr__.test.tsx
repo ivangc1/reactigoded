@@ -167,7 +167,7 @@ const cases: SsrCase[] = [
     jsx: () => (
       <Breadcrumb>
         <BreadcrumbItem href="/">Inicio</BreadcrumbItem>
-        <BreadcrumbItem current>Detalle</BreadcrumbItem>
+        <BreadcrumbItem active>Detalle</BreadcrumbItem>
       </Breadcrumb>
     ),
     expects: "ig-breadcrumb",

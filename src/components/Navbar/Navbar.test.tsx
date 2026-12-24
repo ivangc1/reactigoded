@@ -72,6 +72,17 @@ describe("Navbar", () => {
     expect(about).not.toHaveClass("ig-navbar-link-active");
   });
 
+  it("NavbarLink: tu `aria-current` llega, y gana al de `active`", () => {
+    render(
+      <>
+        <NavbarLink href="/a" aria-current="location">A</NavbarLink>
+        <NavbarLink href="/b" aria-current="step" active>B</NavbarLink>
+      </>,
+    );
+    const puestos = screen.getAllByRole("link").map((el) => el.getAttribute("aria-current"));
+    expect(puestos).toEqual(["location", "step"]);
+  });
+
   it("NavbarActions usa <div class=ig-navbar-actions>", () => {
     render(
       <NavbarActions data-testid="a">
@@ -81,11 +92,16 @@ describe("Navbar", () => {
     expect(screen.getByTestId("a")).toHaveClass("ig-navbar-actions");
   });
 
-  it("NavbarMenuButton expone aria-expanded y aria-controls", () => {
-    render(<NavbarMenuButton expanded controlsId="menu" />);
-    const btn = screen.getByRole("button", { name: "Abrir menú" });
-    expect(btn).toHaveClass("ig-navbar-menu-button");
-    expect(btn).toHaveAttribute("aria-expanded", "true");
-    expect(btn).toHaveAttribute("aria-controls", "menu");
+  it("NavbarMenuButton: se llama «Menú», no envía formularios y tus atributos ganan", () => {
+    render(
+      <>
+        <NavbarMenuButton />
+        <NavbarMenuButton aria-label="Secciones" aria-expanded aria-controls="menu" type="submit" />
+      </>,
+    );
+    expect(screen.getByRole("button", { name: "Menú" })).toHaveAttribute("type", "button");
+    const tuyo = screen.getByRole("button", { name: "Secciones", expanded: true });
+    expect(tuyo).toHaveAttribute("aria-controls", "menu");
+    expect(tuyo).toHaveAttribute("type", "submit");
   });
 });

@@ -1,15 +1,4 @@
 {
   "$schema": "Allowlist de scope-leak findings considerados intencionales o seguros tras audit. Cada entrada documenta la razón. Revisar al editar el componente correspondiente.",
-  "entries": [
-    {
-      "class": "ig-sidebar-item-active",
-      "file": "src/components/Sidebar/SidebarItem.tsx",
-      "reason": "Emitida en `<a>` y `<button>` por if/else mutuamente excluyente (link vs button mode). En runtime solo se renderea uno; no es scope-leak."
-    },
-    {
-      "class": "ig-navbar-logo",
-      "file": "src/components/Navbar/NavbarLogo.tsx",
-      "reason": "Falso positivo del filtro de modificadores: `-brand` se interpreta como variant semántica (rojo brand color) pero aquí es slot del logo del Navbar. Las 2 ocurrencias son por modes link/no-link del componente."
-    }
-  ]
+  "entries": []
 }

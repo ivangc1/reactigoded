@@ -1,5 +1,5 @@
 export { Navbar } from "./Navbar";
-export type { NavbarProps } from "./Navbar";
+export type { NavbarPosition, NavbarProps } from "./Navbar";
 export { NavbarLogo } from "./NavbarLogo";
 export type { NavbarLogoProps } from "./NavbarLogo";
 export { NavbarNav } from "./NavbarNav";

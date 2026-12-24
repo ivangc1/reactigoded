@@ -143,18 +143,26 @@ Pesan más, para que no los quites sin querer:
 
 | Categoría | Clases |
 |---|---|
-| Wrapper | `.ig-breadcrumb` (sobre `<nav>`) |
-| Item | `.ig-breadcrumb-item` |
-| Donde estás | `.ig-breadcrumb-item-active` (el último, con `aria-current="page"`) |
+| Wrapper | `.ig-breadcrumb` (sobre un `<nav>` con una lista) |
+| Item | `.ig-breadcrumb-item` (un `<a>`, o un `<span>` si no enlaza) |
+| Donde estás | `.ig-breadcrumb-item-active`, o solo `aria-current="page"` |
 | Separator | `.ig-breadcrumb-separator` |
 
 ```html
 <nav class="ig-breadcrumb" aria-label="Migas de pan">
-  <a class="ig-breadcrumb-item" href="/">Inicio</a>
-  <span class="ig-breadcrumb-separator" aria-hidden="true">/</span>
-  <a class="ig-breadcrumb-item" href="/cat">Categoría</a>
-  <span class="ig-breadcrumb-separator" aria-hidden="true">/</span>
-  <span class="ig-breadcrumb-item ig-breadcrumb-item-active" aria-current="page">Producto</span>
+  <ol>
+    <li>
+      <a class="ig-breadcrumb-item" href="/">Inicio</a>
+      <span class="ig-breadcrumb-separator" aria-hidden="true">/</span>
+    </li>
+    <li>
+      <a class="ig-breadcrumb-item" href="/cat">Categoría</a>
+      <span class="ig-breadcrumb-separator" aria-hidden="true">/</span>
+    </li>
+    <li>
+      <span class="ig-breadcrumb-item ig-breadcrumb-item-active" aria-current="page">Producto</span>
+    </li>
+  </ol>
 </nav>
 ```
 
@@ -401,12 +409,14 @@ Mientras hay uno abierto con `showModal()`, la página de detrás no se desplaza
 | Position | `.ig-navbar-sticky` · `.ig-navbar-fixed` |
 | Modifier | `.ig-navbar-glass` |
 | Slots | `.ig-navbar-logo` · `.ig-navbar-nav` · `.ig-navbar-actions` · `.ig-navbar-menu-button` |
-| Link | `.ig-navbar-link` · `.ig-navbar-link-active` |
+| Link | `.ig-navbar-link` |
+| Donde estás | `.ig-navbar-link-active`, o solo `aria-current="page"` |
 
 ```html
 <header class="ig-navbar ig-navbar-sticky">
   <a class="ig-navbar-logo" href="/">Mi App</a>
-  <nav class="ig-navbar-nav" aria-label="Principal">
+  <button class="ig-navbar-menu-button" aria-label="Menú" aria-expanded="false" aria-controls="menu">☰</button>
+  <nav class="ig-navbar-nav" id="menu" aria-label="Principal">
     <a class="ig-navbar-link ig-navbar-link-active" href="/" aria-current="page">Inicio</a>
     <a class="ig-navbar-link" href="/precios">Precios</a>
   </nav>
@@ -416,6 +426,13 @@ Mientras hay uno abierto con `showModal()`, la página de detrás no se desplaza
   </div>
 </header>
 ```
+
+> Hasta 768 px de ancho se ve `.ig-navbar-menu-button`, y `.ig-navbar-nav` se esconde hasta que el botón
+> lleve `aria-expanded="true"`: entonces sale bajo la barra. Con `aria-haspopup` no sale, porque el botón
+> abre otra cosa. En una barra sin botón, los enlaces siguen a la vista.
+>
+> `.ig-navbar-fixed` no ocupa sitio y tapa lo primero de la página: dale al contenido
+> `padding-top: var(--ig-navbar-h)`. `.ig-navbar-sticky` sí lo ocupa.
 
 ---
 
@@ -545,24 +562,33 @@ Los botones van vacíos: la estrella la pone el CSS. La marcada es la última ll
 |---|---|
 | Wrapper | `.ig-sidebar` (sobre `<aside>`) |
 | Estado | `.ig-sidebar-collapsed` |
-| Slots | `.ig-sidebar-header` · `.ig-sidebar-nav` · `.ig-sidebar-section` · `.ig-sidebar-footer` · `.ig-sidebar-divider` · `.ig-sidebar-toggle` |
-| Item | `.ig-sidebar-item` · `.ig-sidebar-item-active` · `.ig-sidebar-icon` · `.ig-sidebar-text` |
+| Slots | `.ig-sidebar-header` · `.ig-sidebar-nav` · `.ig-sidebar-label` · `.ig-sidebar-footer` · `.ig-sidebar-divider` · `.ig-sidebar-toggle` |
+| Item | `.ig-sidebar-item` · `.ig-sidebar-icon` · `.ig-sidebar-text` |
+| Donde estás | `.ig-sidebar-item-active`, o solo `aria-current="page"` |
 
 ```html
-<aside class="ig-sidebar" aria-label="Navegación lateral">
-  <header class="ig-sidebar-header">Mi App</header>
-  <nav class="ig-sidebar-nav">
-    <a class="ig-sidebar-item ig-sidebar-item-active" href="/">
-      <span class="ig-sidebar-icon">🏠</span>
+<aside class="ig-sidebar" id="lateral" aria-label="Navegación lateral">
+  <div class="ig-sidebar-header">
+    <span class="ig-sidebar-text">Mi App</span>
+  </div>
+  <nav class="ig-sidebar-nav" aria-label="Menú lateral">
+    <a class="ig-sidebar-item ig-sidebar-item-active" href="/" aria-current="page">
+      <span class="ig-sidebar-icon" aria-hidden="true">🏠</span>
       <span class="ig-sidebar-text">Inicio</span>
     </a>
   </nav>
   <hr class="ig-sidebar-divider" />
   <footer class="ig-sidebar-footer">
-    <button class="ig-sidebar-toggle" aria-label="Colapsar">‹</button>
+    <button class="ig-sidebar-toggle" aria-label="Barra lateral" aria-expanded="true" aria-controls="lateral">☰</button>
   </footer>
 </aside>
 ```
+
+> Con `.ig-sidebar-collapsed` desaparece todo lo que lleve `.ig-sidebar-text`, salvo en un item: ahí se
+> quita solo de la vista, porque es su nombre para un lector de pantalla.
+>
+> Llena la ventana y se queda en ella al bajar por la página. Debajo de una `.ig-navbar-sticky`, dile dónde
+> empieza con `--ig-sidebar-top: var(--ig-navbar-h)`.
 
 ---
 
@@ -861,6 +887,12 @@ El DS expone strings user-facing (a11y labels y texto visible mínimo) con **def
 | `Table` (caja de `scrollable`) | "Tabla con scroll horizontal" | el `aria-label` o `aria-labelledby` de la tabla, o `scrollAreaLabel` |
 | `Rating` (grupo) | "Puntuación" | `aria-label` (HTML estándar) |
 | `Rating` (por estrella) | "1 estrella" / "N estrellas" | `getStarLabel` |
+| `Breadcrumb` | "Migas de pan" | `aria-label` (HTML estándar) |
+| `NavbarNav` | "Principal" | `aria-label` (HTML estándar) |
+| `NavbarMenuButton` | "Menú", si no lleva texto | `aria-label` (HTML estándar) |
+| `Sidebar` | "Navegación lateral" | `aria-label` (HTML estándar) |
+| `SidebarNav` | "Menú lateral" | `aria-label` (HTML estándar) |
+| `SidebarToggle` | "Barra lateral", si no lleva texto | `aria-label` (HTML estándar) |
 | `ThemeToggle` (se ve) | "Tema oscuro" | `children`; con solo un icono, `aria-label` (HTML estándar) |
 
 ### Patrón de uso para apps multiidioma

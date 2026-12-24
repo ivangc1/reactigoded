@@ -41,6 +41,12 @@ Si no, defaults ES permanentes. El cambio, si llega, es additive (los overrides 
 | Table (caja de `scrollable`) | `"Tabla con scroll horizontal"` | el `aria-label` o `aria-labelledby` de la tabla, o `scrollAreaLabel` | ✅ OK (2026-12-23) |
 | Rating (grupo) | `"Puntuación"` | `aria-label` (HTML std, prop renombrada internamente a `ariaLabelOverride`) | ✅ OK |
 | **Rating (por estrella)** | `"N estrella(s)"` | **`getStarLabel`** (nuevo en este PR) | ✅ Cerrado en D12 |
+| Breadcrumb | `"Migas de pan"` | `aria-label` (HTML std) | ✅ OK (2026-12-23) |
+| NavbarNav | `"Principal"` | `aria-label` (HTML std) | ✅ OK (2026-12-23) |
+| NavbarMenuButton | `"Menú"`, si no lleva texto | `aria-label` (HTML std) | ✅ OK (2026-12-23) |
+| Sidebar | `"Navegación lateral"` | `aria-label` (HTML std) | ✅ OK (2026-12-23) |
+| SidebarNav | `"Menú lateral"` | `aria-label` (HTML std) | ✅ OK (2026-12-23) |
+| SidebarToggle | `"Barra lateral"`, si no lleva texto | `aria-label` (HTML std) | ✅ OK (2026-12-23) |
 | ThemeToggle | `"Tema oscuro"` (se ve, y le da nombre) | `children` (con un icono, `aria-label`) | ✅ OK (2026-12-23) |
 
 **Hueco previo a este PR**: `Rating.tsx:198` — el aria-label *por estrella individual* estaba hardcoded sin override mientras el del grupo sí era overrideable. Inconsistencia interna. Cerrado en este PR con prop `getStarLabel?: (n: number) => string`.

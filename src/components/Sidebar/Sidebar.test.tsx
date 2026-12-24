@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { useState } from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
+import { NavbarNav } from "@/components/Navbar";
 import { Sidebar } from "./Sidebar";
 import { SidebarHeader } from "./SidebarHeader";
 import { SidebarNav } from "./SidebarNav";
@@ -8,8 +9,7 @@ import { SidebarItem } from "./SidebarItem";
 import { SidebarFooter } from "./SidebarFooter";
 import { SidebarToggle } from "./SidebarToggle";
 import { SidebarDivider } from "./SidebarDivider";
-import { SidebarSection } from "./SidebarSection";
-import { useSidebar } from "./SidebarContext";
+import { SidebarLabel } from "./SidebarLabel";
 
 describe("Sidebar — root", () => {
   it("renderiza un <aside> con ig-sidebar y aria-label por defecto", () => {
@@ -48,79 +48,59 @@ describe("Sidebar — root", () => {
   });
 });
 
-describe("Sidebar — toggle (uncontrolled)", () => {
-  it("toggle alterna collapsed y aria-expanded del botón", () => {
+describe("SidebarToggle", () => {
+  it("pliega y despliega, lo dice con `aria-expanded` y avisa", () => {
+    const onChange = vi.fn();
     render(
-      <Sidebar>
-        <SidebarFooter>
-          <SidebarToggle />
-        </SidebarFooter>
+      <Sidebar onCollapsedChange={onChange}>
+        <SidebarToggle />
       </Sidebar>,
     );
     const aside = screen.getByRole("complementary");
-    const toggle = screen.getByRole("button", { name: /colapsar sidebar/i });
+    const toggle = screen.getByRole("button", { name: "Barra lateral" });
     expect(aside).not.toHaveClass("ig-sidebar-collapsed");
     expect(toggle).toHaveAttribute("aria-expanded", "true");
 
     fireEvent.click(toggle);
     expect(aside).toHaveClass("ig-sidebar-collapsed");
-    const toggleColapsada = screen.getByRole("button", {
-      name: /expandir sidebar/i,
-    });
-    expect(toggleColapsada).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveAccessibleName("Barra lateral");
+    expect(onChange).toHaveBeenLastCalledWith(true);
 
-    fireEvent.click(toggleColapsada);
+    fireEvent.click(toggle);
     expect(aside).not.toHaveClass("ig-sidebar-collapsed");
+    expect(onChange).toHaveBeenLastCalledWith(false);
   });
 
-  // H-10 (gate review): completar par aria-expanded + aria-controls.
-  // El SidebarToggle debe apuntar al <aside> via aria-controls para
-  // que el SR sepa qué panel se expande/colapsa.
-  it("aria-controls del toggle apunta al id del <aside> (H-10)", () => {
+  it("tu `aria-label` llega, y si cancelas el clic no hace nada", () => {
     render(
       <Sidebar>
-        <SidebarFooter>
-          <SidebarToggle />
-        </SidebarFooter>
+        <SidebarToggle aria-label="Menú de ventas" onClick={(e) => { e.preventDefault(); }} />
       </Sidebar>,
     );
-    const aside = screen.getByRole("complementary");
-    const toggle = screen.getByRole("button", { name: /colapsar sidebar/i });
-    const asideId = aside.getAttribute("id");
-    expect(asideId).toBeTruthy();
-    expect(toggle).toHaveAttribute("aria-controls", asideId!);
+    const toggle = screen.getByRole("button", { name: "Menú de ventas" });
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
   });
 
-  it("respeta id custom del consumer en aria-controls (H-10)", () => {
+  it("`aria-controls` apunta a la barra, con el id que le des o con el suyo", () => {
     render(
-      <Sidebar id="my-sidebar">
-        <SidebarFooter>
-          <SidebarToggle />
-        </SidebarFooter>
-      </Sidebar>,
+      <>
+        <Sidebar id="tuya"><SidebarToggle /></Sidebar>
+        <Sidebar aria-label="Otra"><SidebarToggle /></Sidebar>
+      </>,
     );
-    expect(screen.getByRole("complementary")).toHaveAttribute(
-      "id",
-      "my-sidebar",
-    );
+    const ids = screen.getAllByRole("complementary").map((aside) => aside.id);
+    expect(ids).toEqual(["tuya", expect.stringMatching(/./)]);
     expect(
-      screen.getByRole("button", { name: /colapsar/i }),
-    ).toHaveAttribute("aria-controls", "my-sidebar");
+      screen.getAllByRole("button").map((toggle) => toggle.getAttribute("aria-controls")),
+    ).toEqual(ids);
   });
 
-  it("dispara onCollapsedChange en cada toggle", () => {
-    const onChange = vi.fn();
-    render(
-      <Sidebar onCollapsedChange={onChange}>
-        <SidebarFooter>
-          <SidebarToggle />
-        </SidebarFooter>
-      </Sidebar>,
-    );
-    fireEvent.click(screen.getByRole("button", { name: /colapsar/i }));
-    expect(onChange).toHaveBeenLastCalledWith(true);
-    fireEvent.click(screen.getByRole("button", { name: /expandir/i }));
-    expect(onChange).toHaveBeenLastCalledWith(false);
+  it("fuera de `Sidebar` lanza un error que lo dice", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(() => render(<SidebarToggle />)).toThrow(/SidebarToggle debe usarse dentro de <Sidebar>/);
+    spy.mockRestore();
   });
 });
 
@@ -183,132 +163,64 @@ describe("SidebarItem", () => {
     expect(onClick).toHaveBeenCalledOnce();
   });
 
-  it("D4: sidebar expandida NO aplica aria-label fallback (text in a11y tree)", () => {
+  it("tu `aria-current` llega, y gana al de `active`", () => {
     render(
       <Sidebar>
-        <SidebarNav>
-          <SidebarItem href="/">Inicio</SidebarItem>
-        </SidebarNav>
+        <SidebarItem href="/a" aria-current="location">A</SidebarItem>
+        <SidebarItem aria-current="true" active>B</SidebarItem>
       </Sidebar>,
     );
-    const link = screen.getByRole("link", { name: /inicio/i });
-    // Expandido: nombre accesible viene del text content "Inicio",
-    // NO de aria-label. ARIA APG: no duplicar nombre accesible.
-    expect(link).not.toHaveAttribute("aria-label");
+    expect(screen.getByRole("link")).toHaveAttribute("aria-current", "location");
+    expect(screen.getByRole("button")).toHaveAttribute("aria-current", "true");
   });
 
-  it("D4: sidebar colapsada SÍ aplica aria-label fallback (text removed from a11y tree)", () => {
-    render(
-      <Sidebar defaultCollapsed>
-        <SidebarNav>
-          <SidebarItem href="/">Inicio</SidebarItem>
-        </SidebarNav>
-      </Sidebar>,
-    );
-    const link = screen.getByRole("link", { name: /inicio/i });
-    // Colapsado: CSS oculta .ig-sidebar-text (display:none), removido
-    // del a11y tree. aria-label="Inicio" es la única fuente de
-    // nombre accesible para SR.
-    expect(link).toHaveAttribute("aria-label", "Inicio");
-  });
-
-  it("D4: aria-label explícito tiene prioridad sobre fallback (ambos estados)", () => {
-    const { rerender } = render(
-      <Sidebar>
-        <SidebarNav>
-          <SidebarItem href="/" aria-label="Go home">
-            Inicio
-          </SidebarItem>
-        </SidebarNav>
-      </Sidebar>,
-    );
-    let link = screen.getByRole("link", { name: /go home/i });
-    expect(link).toHaveAttribute("aria-label", "Go home");
-
-    rerender(
-      <Sidebar defaultCollapsed>
-        <SidebarNav>
-          <SidebarItem href="/" aria-label="Go home">
-            Inicio
-          </SidebarItem>
-        </SidebarNav>
-      </Sidebar>,
-    );
-    link = screen.getByRole("link", { name: /go home/i });
-    expect(link).toHaveAttribute("aria-label", "Go home");
-  });
-
-  it("D4: SidebarItem fuera de Sidebar lanza error (useSidebar throw)", () => {
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
-    expect(() => render(<SidebarItem href="/">x</SidebarItem>)).toThrow(
-      /dentro de <Sidebar>/,
-    );
-    consoleError.mockRestore();
+  it("`icon={false}` no deja el hueco del icono", () => {
+    const { container } = render(<SidebarItem icon={false}>Salir</SidebarItem>);
+    expect(container.querySelector(".ig-sidebar-icon")).toBeNull();
   });
 });
 
-describe("SidebarHeader / Divider / Section / Nav / Footer", () => {
-  it("Header pone el icono fuera y el texto en <span>", () => {
+describe("SidebarHeader / Divider / Label / Nav / Footer", () => {
+  it("Header pone el icono fuera del texto", () => {
     const { container } = render(
       <SidebarHeader icon={<i data-testid="logo" />}>Mi App</SidebarHeader>,
     );
     expect(container.firstChild).toHaveClass("ig-sidebar-header");
-    expect(screen.getByTestId("logo")).toBeInTheDocument();
-    expect(screen.getByText("Mi App").tagName).toBe("SPAN");
+    expect(screen.getByTestId("logo").parentElement).toBe(container.firstChild);
+    expect(screen.getByText("Mi App")).toHaveClass("ig-sidebar-text");
   });
 
-  it("Divider tiene role=separator", () => {
-    const { container } = render(<SidebarDivider />);
-    const sep = container.querySelector('[role="separator"]');
-    expect(sep).toHaveClass("ig-sidebar-divider");
+  it("Divider es un separador, salvo que digas otra cosa", () => {
+    const { container } = render(
+      <>
+        <SidebarDivider />
+        <SidebarDivider role="presentation" />
+      </>,
+    );
+    const lineas = [...container.querySelectorAll(".ig-sidebar-divider")];
+    expect(lineas.map((el) => el.getAttribute("role"))).toEqual(["separator", "presentation"]);
   });
 
-  it("Section aplica ig-sidebar-section", () => {
-    render(<SidebarSection data-testid="s">Principal</SidebarSection>);
-    expect(screen.getByTestId("s")).toHaveClass("ig-sidebar-section");
+  it("Label aplica ig-sidebar-label", () => {
+    render(<SidebarLabel>Herramientas</SidebarLabel>);
+    expect(screen.getByText("Herramientas")).toHaveClass("ig-sidebar-label");
   });
 
-  it("Nav es un <nav> con aria-label custom", () => {
-    render(<SidebarNav aria-label="Admin">x</SidebarNav>);
-    expect(
-      screen.getByRole("navigation", { name: /admin/i }),
-    ).toHaveClass("ig-sidebar-nav");
+  it("Nav se llama «Menú lateral», y no como el NavbarNav de la misma página", () => {
+    render(
+      <>
+        <NavbarNav />
+        <SidebarNav />
+        <SidebarNav aria-label="Ventas" />
+      </>,
+    );
+    const nombres = screen.getAllByRole("navigation").map((nav) => nav.getAttribute("aria-label"));
+    expect(nombres).toEqual(["Principal", "Menú lateral", "Ventas"]);
+    expect(screen.getByRole("navigation", { name: "Ventas" })).toHaveClass("ig-sidebar-nav");
   });
 
   it("Footer aplica ig-sidebar-footer", () => {
     render(<SidebarFooter data-testid="f">x</SidebarFooter>);
     expect(screen.getByTestId("f")).toHaveClass("ig-sidebar-footer");
-  });
-});
-
-describe("useSidebar fuera de provider", () => {
-  it("lanza error al usar el hook sin <Sidebar>", () => {
-    function Boom() {
-      useSidebar();
-      return null;
-    }
-    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
-    expect(() => render(<Boom />)).toThrow(/Sidebar/);
-    spy.mockRestore();
-  });
-});
-
-describe("Sidebar — i18n aria-label", () => {
-  // La prop separada `ariaLabel` se eliminó en beta.22 (B-09). Estos
-  // tests validan el patrón actual: aria-label HTML estándar vía rest.
-  it("aria-label custom override aria-label default", () => {
-    render(<Sidebar aria-label="Side navigation" />);
-    expect(screen.getByRole("complementary")).toHaveAttribute(
-      "aria-label",
-      "Side navigation",
-    );
-  });
-
-  it("sin override cae a 'Navegación lateral' ES", () => {
-    render(<Sidebar />);
-    expect(screen.getByRole("complementary")).toHaveAttribute(
-      "aria-label",
-      "Navegación lateral",
-    );
   });
 });

@@ -89,6 +89,13 @@ versionado [SemVer](https://semver.org/lang/es/).
   `MenuTrigger` con solo un icono.
 - **El README explica `asChild`**: para qué sirve, qué se puede poner dentro y cuál de los dos
   `onClick` va primero.
+- **`asChild` en `NavbarLink`, `NavbarLogo`, `SidebarItem` y `BreadcrumbItem`**, para poner el
+  enlace de tu router: `<SidebarItem asChild icon={…}><Link
+  href="/clientes">Clientes</Link></SidebarItem>`. Con `NavLink` de React Router sobra `active`: ya
+  sabe si es la página en la que estás.
+- **Una página de ejemplo con `Navbar` y `Sidebar`**, en igoded.es («Cookbook»): cómo conviven, y
+  cómo empieza plegada la barra en una pantalla pequeña.
+- **El tipo `NavbarPosition`.**
 
 ### Cambiado
 
@@ -375,6 +382,26 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **La ayuda del editor de `Dialog`, `Menu`, `Tooltip` y sus partes** es corta y dice lo que hacen
   hoy, con ejemplos que se pueden copiar. En `Tooltip` ya no sale el consejo de envolver un botón
   deshabilitado: sobre un `Button` con `disabled` la ayuda no sale en ningún navegador.
+- **`BreadcrumbItem current` se llama `active`**, como en `NavbarLink` y `SidebarItem`, y admite
+  `href`: con él, la página en la que estás es un enlace con `aria-current="page"`; sin él, un
+  texto, como hasta ahora. Cambia `current` por `active`.
+- **Un `BreadcrumbItem` sin `href` es un `<span>`** y no un `<a>` que no lleva a ningún sitio.
+- **`SidebarItem` se puede pintar en un Server Component** y ya no exige estar dentro de `Sidebar`.
+- **`NavbarMenuButton` usa `aria-expanded` y `aria-controls`** en lugar de `expanded` y
+  `controlsId`: `<NavbarMenuButton aria-expanded={open} aria-controls="menu" />`. Dentro de un
+  `DialogTrigger` o un `MenuTrigger` con `asChild` no hay que poner ninguno.
+- **`NavbarMenuButton` se llama «Menú»**, no «Abrir menú», que con el menú abierto decía lo
+  contrario. Si le pones texto, se llama como el texto.
+- **`Breadcrumb` es una lista**: dentro del `<nav>` hay un `<ol>`, y cada nivel es un `<li>` con su
+  separador. En React se ve igual; si escribes las clases en HTML, copia la estructura nueva de
+  Storybook → «CSS API pública».
+- **`SidebarToggle` se llama «Barra lateral»**, plegada o no; cómo está lo dice `aria-expanded`. Si
+  le pones texto, se llama como el texto.
+- **`SidebarNav` se llama «Menú lateral»**, para no llamarse como el `NavbarNav` de la misma página.
+  `NavbarNav` sigue siendo «Principal».
+- **`SidebarSection` es `SidebarLabel`**, `SidebarSectionProps` es `SidebarLabelProps` y la clase
+  `ig-sidebar-section`, `ig-sidebar-label`. Es solo el rótulo: los `SidebarItem` van después, no
+  dentro.
 
 ### Corregido
 
@@ -841,6 +868,31 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Con `asChild`, un enlace o un campo ya no recibe el `type="button"` del componente.** En un
   enlace no era HTML válido, y `<MenuTrigger asChild><input /></MenuTrigger>` convertía el campo en
   un botón. Un `<button>` lo sigue recibiendo, para no enviar el formulario.
+- **El `aria-current` que escribías en `NavbarLink` y `SidebarItem` se perdía.** Ahora llega al
+  enlace y gana al de `active`.
+- **Un enlace con las clases de `Navbar`, `Sidebar` o `Breadcrumb` y `aria-current` se ve como la
+  página en la que estás**, sin añadir la clase `-active`.
+- **Con la `Sidebar` plegada, un `SidebarItem` con algo más que texto se quedaba sin nombre para un
+  lector de pantalla.** Ahora se oye siempre lo que lleva dentro, también una insignia o un
+  componente tuyo.
+- **El `icon` de `SidebarHeader` desaparecía al plegar si era un `<span>`.** Si escribes la barra en
+  HTML, pon `ig-sidebar-text` en el título de `ig-sidebar-header` para que se esconda.
+- **Con la letra del navegador al 200 %, los enlaces y los botones de la `Navbar` se salían de
+  ella.** Ahora la barra crece; con la letra normal mide lo mismo, `--ig-navbar-h`.
+- **En una pantalla pequeña no se podía llegar a los enlaces de la `Navbar`.** `NavbarMenuButton`
+  los saca bajo la barra mientras lleve `aria-expanded={true}`; ponlo justo delante de `NavbarNav`.
+  Una `Navbar` sin ese botón ya no los esconde.
+- **Los `BreadcrumbItem` dentro de un Fragment salían sin separador entre ellos.**
+- **La `Sidebar` se queda en la pantalla al bajar por la página**, y no se encoge al lado de un
+  contenido ancho. Debajo de una `Navbar` con `position="sticky"`, pon `--ig-sidebar-top:
+  var(--ig-navbar-h)`.
+- **El `aria-label` que le dabas a `SidebarToggle` se perdía.**
+- **El `role` que le dabas a `SidebarDivider` se perdía**, y un `<hr class="ig-sidebar-divider">`
+  sin `reset.css` salía con el borde del navegador.
+- **`--ig-sidebar-item-active` no hacía nada.** Ahora es el color del `SidebarItem` en el que estás.
+- **Una `Navbar` con `position="fixed"` podía quedar debajo de algo pegado con `--ig-z-sticky`.**
+  Usa `--ig-z-fixed`.
+- **`<DialogContent aria-busy>` llega al diálogo.** Sin `loading`, se perdía.
 
 ### Eliminado
 
@@ -924,6 +976,7 @@ versionado [SemVer](https://semver.org/lang/es/).
   de la raíz de tu app y deja lo de dentro.
 - **El aviso de «más de un `DialogHeader`»**, que saltaba al cambiar de cabecera, y el de un título
   que es un componente cuando no hay botones a su lado.
+- **`expandLabel` y `collapseLabel` de `SidebarToggle`**: usa `aria-label`.
 
 ### Interno
 

@@ -1908,6 +1908,8 @@ Ejemplo: --ig-alert-padding o --ig-tooltip-bg.
   /* === SIDEBAR === */
   --ig-sidebar-w: 280px;
   --ig-sidebar-w-collapsed: 64px;
+  /* Lo que tapa una barra pegada arriba: con una Navbar, `var(--ig-navbar-h)`. */
+  --ig-sidebar-top: 0px;
 
   /* === NAVBAR === */
   --ig-navbar-h: 64px;
@@ -1990,6 +1992,7 @@ Ejemplo: --ig-alert-padding o --ig-tooltip-bg.
   --ig-sidebar-bg: var(--ig-bg-base);
   --ig-sidebar-border: var(--ig-border-subtle);
   --ig-sidebar-item-hover: var(--ig-bg-elevated);
+  --ig-sidebar-item-active: var(--ig-secondary);
 
   /* === NAVBAR === */
   --ig-navbar-bg: var(--ig-bg-base);

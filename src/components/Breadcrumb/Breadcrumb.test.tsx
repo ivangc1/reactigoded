@@ -29,7 +29,7 @@ describe("Breadcrumb", () => {
       <Breadcrumb separator=">">
         <BreadcrumbItem href="/">A</BreadcrumbItem>
         <BreadcrumbItem href="/b">B</BreadcrumbItem>
-        <BreadcrumbItem current>C</BreadcrumbItem>
+        <BreadcrumbItem active>C</BreadcrumbItem>
       </Breadcrumb>,
     );
     const seps = screen.getAllByText(">");
@@ -40,27 +40,64 @@ describe("Breadcrumb", () => {
     });
   });
 
-  it("BreadcrumbItem normal renderiza <a> con clase ig-breadcrumb-item", () => {
-    render(<BreadcrumbItem href="/x">Link</BreadcrumbItem>);
-    const a = screen.getByRole("link", { name: "Link" });
-    expect(a).toHaveClass("ig-breadcrumb-item");
-    expect(a).toHaveAttribute("href", "/x");
+  it("los niveles de un Fragment son niveles como los demás", () => {
+    render(
+      <Breadcrumb>
+        <BreadcrumbItem href="/">Inicio</BreadcrumbItem>
+        <>
+          <BreadcrumbItem href="/ventas">Ventas</BreadcrumbItem>
+          <BreadcrumbItem active>Factura 12</BreadcrumbItem>
+        </>
+        {false}
+      </Breadcrumb>,
+    );
+    expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual([
+      "Inicio/",
+      "Ventas/",
+      "Factura 12",
+    ]);
   });
 
-  it("BreadcrumbItem current renderiza <span aria-current=page>", () => {
-    render(<BreadcrumbItem current>Actual</BreadcrumbItem>);
-    expect(screen.queryByRole("link")).not.toBeInTheDocument();
-    const cur = screen.getByText("Actual");
-    expect(cur.tagName).toBe("SPAN");
-    expect(cur).toHaveAttribute("aria-current", "page");
-    expect(cur).toHaveClass("ig-breadcrumb-item", "ig-breadcrumb-item-active");
+  it("BreadcrumbItem: `href` decide si es un enlace, y `active` cuál es la página en la que estás", () => {
+    // Los dos salen de los datos: nada obliga a escribir dos ramas.
+    const migas: { texto: string; href?: string | undefined }[] = [
+      { texto: "Inicio", href: "/" },
+      { texto: "Ventas" },
+      { texto: "Factura 12", href: "/ventas/12" },
+    ];
+    render(
+      <>
+        {migas.map(({ texto, href }, i) => (
+          <BreadcrumbItem key={texto} href={href} active={i === migas.length - 1}>
+            {texto}
+          </BreadcrumbItem>
+        ))}
+        <BreadcrumbItem active>Nueva factura</BreadcrumbItem>
+      </>,
+    );
+    const items = migas.map(({ texto }) => screen.getByText(texto));
+    expect(items.map((el) => [el.tagName, el.getAttribute("href")])).toEqual([
+      ["A", "/"],
+      ["SPAN", null],
+      ["A", "/ventas/12"],
+    ]);
+    expect(items.map((el) => el.getAttribute("aria-current"))).toEqual([null, null, "page"]);
+    expect(items.map((el) => el.className)).toEqual([
+      "ig-breadcrumb-item",
+      "ig-breadcrumb-item",
+      "ig-breadcrumb-item ig-breadcrumb-item-active",
+    ]);
+    const sinEnlace = screen.getByText("Nueva factura");
+    expect(sinEnlace.tagName).toBe("SPAN");
+    expect(sinEnlace).toHaveAttribute("aria-current", "page");
+    expect(sinEnlace).toHaveClass("ig-breadcrumb-item", "ig-breadcrumb-item-active");
   });
 
   it("forwarda ref al nav", () => {
     const ref = createRef<HTMLElement>();
     render(
       <Breadcrumb ref={ref}>
-        <BreadcrumbItem current>x</BreadcrumbItem>
+        <BreadcrumbItem active>x</BreadcrumbItem>
       </Breadcrumb>,
     );
     expect(ref.current?.tagName).toBe("NAV");

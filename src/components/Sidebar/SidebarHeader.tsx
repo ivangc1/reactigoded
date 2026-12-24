@@ -1,16 +1,18 @@
 import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { cn } from "@/utils/cn";
+import { hasContent } from "@/utils/hasContent";
 
 export interface SidebarHeaderProps extends HTMLAttributes<HTMLDivElement> {
-  /** Icono / logo a la izquierda. Visible incluso colapsada. */
+  /** Icono o logo, al principio. Se ve también con la barra plegada. */
   icon?: ReactNode | undefined;
   ref?: Ref<HTMLDivElement> | undefined;
 }
 
 /**
- * SidebarHeader — cabecera de la sidebar. El icono/logo permanece visible
- * en modo colapsado; el texto (children) lo oculta el CSS automáticamente.
-  *
+ * SidebarHeader — cabecera de la barra: un `icon` y, a su lado, el título. Con la
+ * barra plegada queda solo el icono, así que el `SidebarToggle` no va aquí, sino en
+ * `SidebarFooter`: desaparecería con el título.
+ *
  * @server-safe
  */
 export function SidebarHeader({
@@ -27,7 +29,9 @@ export function SidebarHeader({
       {...rest}
     >
       {icon}
-      {children !== undefined && <span>{children}</span>}
+      {hasContent(children) && (
+        <span className="ig-sidebar-text">{children}</span>
+      )}
     </div>
   );
 }

@@ -2875,21 +2875,31 @@ LOS ITEMS:
 QUÉ ES: Navegación jerárquica que muestra la ruta actual.
 
 ESTRUCTURA:
-<nav class="ig-breadcrumb">
-  <a href="/" class="ig-breadcrumb-item">Inicio</a>
-  <span class="ig-breadcrumb-separator">/</span>
-  <a href="/productos" class="ig-breadcrumb-item">Productos</a>
-  <span class="ig-breadcrumb-separator">/</span>
-  <span class="ig-breadcrumb-item ig-breadcrumb-item-active">Detalles</span>
+<nav class="ig-breadcrumb" aria-label="Migas de pan">
+  <ol>
+    <li>
+      <a href="/" class="ig-breadcrumb-item">Inicio</a>
+      <span class="ig-breadcrumb-separator" aria-hidden="true">/</span>
+    </li>
+    <li><span class="ig-breadcrumb-item" aria-current="page">Detalles</span></li>
+  </ol>
 </nav>
 */
 
 .ig-breadcrumb {
+  font-size: var(--ig-text-sm);
+}
+
+.ig-breadcrumb :where(ol, li) {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: var(--ig-space-2);
-  font-size: var(--ig-text-sm);
+  margin: 0;
+  padding: 0;
+}
+
+.ig-breadcrumb :where(ol) {
+  flex-wrap: wrap;
 }
 
 .ig-breadcrumb-item {
@@ -2899,11 +2909,12 @@ ESTRUCTURA:
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-.ig-breadcrumb-item:where(:hover) {
+.ig-breadcrumb-item:where(a:hover) {
   color: var(--ig-secondary);
 }
 
-.ig-breadcrumb-item-active {
+.ig-breadcrumb-item-active,
+.ig-breadcrumb-item:where([aria-current]:not([aria-current="false"])) {
   color: var(--ig-text-heading);
   font-weight: var(--ig-fw-medium);
 }
@@ -3965,10 +3976,10 @@ ESTRUCTURA:
 <aside class="ig-sidebar">
   <div class="ig-sidebar-header">
     <img src="logo.svg" alt="Logo" />
-    <span>App Name</span>
+    <span class="ig-sidebar-text">App Name</span>
   </div>
-  <nav class="ig-sidebar-nav">
-    <a class="ig-sidebar-item ig-sidebar-item-active" href="#">
+  <nav class="ig-sidebar-nav" aria-label="Menú lateral">
+    <a class="ig-sidebar-item ig-sidebar-item-active" href="#" aria-current="page">
       <span class="ig-sidebar-icon">🏠</span>
       <span class="ig-sidebar-text">Inicio</span>
     </a>
@@ -3978,7 +3989,7 @@ ESTRUCTURA:
     </a>
   </nav>
   <div class="ig-sidebar-footer">
-    <button class="ig-sidebar-toggle">☰</button>
+    <button class="ig-sidebar-toggle" aria-label="Barra lateral" aria-expanded="true">☰</button>
   </div>
 </aside>
 
@@ -3988,6 +3999,7 @@ CÓMO USAR:
 3. Nav con items (ig-sidebar-item)
 4. Footer opcional con toggle
 5. Añadir ig-sidebar-collapsed para colapsar
+6. Debajo de una navbar sticky, --ig-sidebar-top: var(--ig-navbar-h)
 
 CUÁNDO USAR:
 - Dashboards y paneles de admin
@@ -3999,8 +4011,11 @@ CUÁNDO USAR:
 .ig-sidebar {
   display: flex;
   flex-direction: column;
+  position: sticky;
+  top: var(--ig-sidebar-top);
+  flex-shrink: 0;
   width: var(--ig-sidebar-w);
-  height: 100vh;
+  height: calc(100dvh - var(--ig-sidebar-top));
   background-color: var(--ig-sidebar-bg);
   border-inline-end: 1px solid var(--ig-sidebar-border);
   transition: width var(--ig-duration-300) var(--ig-ease-out);
@@ -4008,7 +4023,6 @@ CUÁNDO USAR:
 }
 
 .ig-sidebar-collapsed {
-
   width: var(--ig-sidebar-w-collapsed);
 }
 
@@ -4024,10 +4038,6 @@ CUÁNDO USAR:
   justify-content: center;
 }
 
-:where(.ig-sidebar-collapsed) .ig-sidebar-header :where(span) {
-  display: none;
-}
-
 .ig-sidebar-nav {
   flex: 1;
   padding: var(--ig-space-2);
@@ -4035,6 +4045,7 @@ CUÁNDO USAR:
 }
 
 .ig-sidebar-item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--ig-space-3);
@@ -4052,9 +4063,10 @@ CUÁNDO USAR:
   cursor: pointer;
 }
 
-.ig-sidebar-item-active {
-  background-color: color-mix(in srgb, var(--ig-secondary) 15%, transparent);
-  color: var(--ig-secondary);
+.ig-sidebar-item-active,
+.ig-sidebar-item:where([aria-current]:not([aria-current="false"])) {
+  background-color: color-mix(in srgb, var(--ig-sidebar-item-active) 15%, transparent);
+  color: var(--ig-sidebar-item-active);
 }
 
 .ig-sidebar-item:where(:hover) {
@@ -4070,7 +4082,7 @@ CUÁNDO USAR:
   flex-shrink: 0;
 }
 
-.ig-sidebar-text {
+:where(.ig-sidebar-item) .ig-sidebar-text {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -4078,6 +4090,15 @@ CUÁNDO USAR:
 
 :where(.ig-sidebar-collapsed) .ig-sidebar-text {
   display: none;
+}
+
+/* El de un item es su nombre: se quita de la vista, pero se sigue oyendo. */
+:where(.ig-sidebar-collapsed .ig-sidebar-item) .ig-sidebar-text {
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
 }
 
 :where(.ig-sidebar-collapsed) .ig-sidebar-item {
@@ -4113,15 +4134,15 @@ CUÁNDO USAR:
   color: var(--ig-text-body);
 }
 
-/* Sidebar divider */
 .ig-sidebar-divider {
-  height: 1px;
-  background-color: var(--ig-border-subtle);
+  height: 0;
   margin: var(--ig-space-2) 0;
+  border: 0 solid var(--ig-border-subtle);
+  border-top-width: 1px;
 }
 
-/* Sidebar section title */
-.ig-sidebar-section {
+/* El rótulo de un grupo de items. */
+.ig-sidebar-label {
   padding: var(--ig-space-2) var(--ig-space-3);
   font-size: var(--ig-text-xs);
   font-weight: var(--ig-fw-semibold);
@@ -4130,7 +4151,7 @@ CUÁNDO USAR:
   letter-spacing: var(--ig-tracking-wider);
 }
 
-:where(.ig-sidebar-collapsed) .ig-sidebar-section {
+:where(.ig-sidebar-collapsed) .ig-sidebar-label {
   display: none;
 }
 
@@ -4152,8 +4173,9 @@ ESTRUCTURA:
     <img src="logo.svg" alt="Logo" />
     <span>App Name</span>
   </div>
-  <nav class="ig-navbar-nav">
-    <a class="ig-navbar-link ig-navbar-link-active" href="#">Inicio</a>
+  <button class="ig-navbar-menu-button" aria-label="Menú" aria-expanded="false" aria-controls="menu">☰</button>
+  <nav class="ig-navbar-nav" id="menu" aria-label="Principal">
+    <a class="ig-navbar-link ig-navbar-link-active" href="#" aria-current="page">Inicio</a>
     <a class="ig-navbar-link" href="#">Productos</a>
     <a class="ig-navbar-link" href="#">Contacto</a>
   </nav>
@@ -4168,7 +4190,8 @@ CÓMO USAR:
 2. ig-navbar-logo con logo y nombre
 3. ig-navbar-nav con links de navegación
 4. ig-navbar-actions con botones/acciones
-5. Variantes: ig-navbar-sticky, ig-navbar-glass
+5. ig-navbar-menu-button, para abrir los links en pantallas pequeñas
+6. Variantes: ig-navbar-sticky, ig-navbar-glass
 
 CUÁNDO USAR:
 - Prácticamente todas las páginas web
@@ -4177,10 +4200,12 @@ CUÁNDO USAR:
 */
 
 .ig-navbar {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: var(--ig-navbar-h);
+  gap: var(--ig-space-2);
+  min-height: var(--ig-navbar-h);
   padding: 0 var(--ig-space-6);
   background-color: var(--ig-navbar-bg);
   border-bottom: 1px solid var(--ig-navbar-border);
@@ -4196,7 +4221,7 @@ CUÁNDO USAR:
   position: fixed;
   top: 0;
   inset-inline: 0;
-  z-index: var(--ig-z-sticky);
+  z-index: var(--ig-z-fixed);
 }
 
 .ig-navbar-glass {
@@ -4237,7 +4262,8 @@ CUÁNDO USAR:
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-.ig-navbar-link-active {
+.ig-navbar-link-active,
+.ig-navbar-link:where([aria-current]:not([aria-current="false"])) {
   background-color: color-mix(in srgb, var(--ig-secondary) 15%, transparent);
   color: var(--ig-secondary);
 }
@@ -4253,7 +4279,7 @@ CUÁNDO USAR:
   gap: var(--ig-space-2);
 }
 
-/* Mobile menu button (hidden by default) */
+/* Solo se ve en pantallas pequeñas. */
 .ig-navbar-menu-button {
   display: none;
   padding: var(--ig-space-2);
@@ -4274,12 +4300,45 @@ CUÁNDO USAR:
 }
 
 @media (max-width: 768px) {
-  .ig-navbar-nav {
-    display: none;
+  .ig-navbar,
+  .ig-navbar-nav,
+  .ig-navbar-actions {
+    flex-wrap: wrap;
+  }
+
+  /* Sin botón de menú, los enlaces siguen a la vista, en las filas que hagan falta. */
+  .ig-navbar:where(:not(:has(.ig-navbar-menu-button))) {
+    padding-block: var(--ig-space-2);
   }
 
   .ig-navbar-menu-button {
     display: flex;
+  }
+
+  /* Con botón de menú, los enlaces se esconden y él los saca bajo la barra. */
+  :where(.ig-navbar:has(.ig-navbar-menu-button)) .ig-navbar-nav {
+    display: none;
+  }
+
+  /* Uno con `aria-haspopup` no abre los enlaces: abre un diálogo o un menú. */
+  :where(.ig-navbar:has(.ig-navbar-menu-button[aria-expanded="true"]:not([aria-haspopup])))
+    .ig-navbar-nav {
+    position: absolute;
+    inset: 100% 0 auto;
+    z-index: var(--ig-z-dropdown);
+    display: flex;
+    flex-flow: column nowrap;
+    align-items: stretch;
+    max-height: calc(100dvh - 100%);
+    padding: var(--ig-space-3);
+    overflow-y: auto;
+    background-color: var(--ig-navbar-bg);
+    border-bottom: 1px solid var(--ig-navbar-border);
+  }
+
+  /* El sitio que sobra queda tras el logo, no a los lados del botón. */
+  :where(.ig-navbar:has(.ig-navbar-menu-button)) .ig-navbar-logo {
+    margin-inline-end: auto;
   }
 }
 
@@ -4690,8 +4749,10 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
   .ig-menu-item-checked,
   .ig-menu-item:hover:not(:disabled, [aria-disabled="true"]),
   .ig-sidebar-item-active,
+  .ig-sidebar-item:where([aria-current]:not([aria-current="false"])),
   .ig-sidebar-item:hover,
   .ig-navbar-link-active,
+  .ig-navbar-link:where([aria-current]:not([aria-current="false"])),
   .ig-navbar-link:hover {
     forced-color-adjust: none;
     background-color: Highlight;

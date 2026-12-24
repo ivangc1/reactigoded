@@ -4,6 +4,9 @@
 **Estado**: ✅ DONE en beta.24.
 **Origen**: gate review § B-06.2 + sesión Bloque 0 sprint D4.
 
+> **D4.3 no vale desde rc.5.** El texto de un item plegado se esconde solo a la vista y sigue siendo
+> su nombre. Ver «Cambios en rc.5».
+
 ## Decisión
 
 Tres sub-decisiones acopladas:
@@ -93,6 +96,20 @@ Análisis Bloque 0 D4 articuló:
 - Default ergonomics: `<Sidebar defaultCollapsed>` es shorthand positivo
   para el override común. `<Sidebar defaultExpanded={false}>` sería
   negación awkward.
+
+## Cambios en rc.5
+
+- **`SidebarItem` no calcula ningún `aria-label`** (era D4.3). Solo sabía hacerlo cuando dentro había
+  un string: con una insignia, un número interpolado o un componente, el item plegado se quedaba sin
+  nombre. Ahora el CSS quita el texto de la vista y no del árbol de accesibilidad, así que el nombre es
+  siempre lo que lleva dentro. No lee el contexto: es `@server-safe` y puede ir fuera de `<Sidebar>`.
+- **`SidebarToggle` tiene un nombre fijo, «Barra lateral»**, y el estado lo dice solo `aria-expanded`. Con
+  `expandLabel` y `collapseLabel` cambiaban los dos a la vez y se oía «Colapsar sidebar, expandido». Las dos
+  props desaparecen: basta el `aria-label` nativo.
+- **`SidebarSection` es `SidebarLabel`**, como `MenuLabel`: es el rótulo de un grupo, no el grupo. El nombre
+  de antes invitaba a meter dentro los items.
+- **La sección «Persisting Sidebar state» del README** (D4.2) no llegó a escribirse. El JSDoc del hook
+  interno ya no la nombra.
 
 ## Acoplamientos
 

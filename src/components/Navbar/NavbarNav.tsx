@@ -1,4 +1,4 @@
-import { type HTMLAttributes, type Ref } from "react";
+import type { HTMLAttributes, Ref } from "react";
 import { cn } from "@/utils/cn";
 
 export interface NavbarNavProps extends HTMLAttributes<HTMLElement> {
@@ -6,25 +6,21 @@ export interface NavbarNavProps extends HTMLAttributes<HTMLElement> {
 }
 
 /**
- * NavbarNav — `<nav>` que contiene los `NavbarLink`s del navbar. `aria-label`
- * por defecto "Principal"; sobreescribible vía atributo HTML estándar. Si hay
- * otro `<nav>` en la página, dales nombres distintos.
+ * NavbarNav — el `<nav>` de los `NavbarLink`. Se llama «Principal»; si hay más
+ * `<nav>` en la página, dale a cada uno su `aria-label`. En pantallas pequeñas lo
+ * abre un `NavbarMenuButton`.
  *
  * @server-safe
  */
 export function NavbarNav({
   className,
-  ref,
+  "aria-label": ariaLabel = "Principal",
   ...rest
 }: NavbarNavProps) {
-  // 1.0.0-beta.4: aria-label del rest (HTML std).
-  const { "aria-label": ariaLabelOverride, ...navRest } = rest;
-  const resolvedAriaLabel = ariaLabelOverride ?? "Principal";
   return (
     <nav
-      {...navRest}
-      ref={ref}
-      aria-label={resolvedAriaLabel}
+      {...rest}
+      aria-label={ariaLabel}
       className={cn("ig-navbar-nav", className)}
     />
   );

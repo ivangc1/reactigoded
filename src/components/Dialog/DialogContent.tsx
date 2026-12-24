@@ -255,7 +255,7 @@ export function DialogContent({
         rest["aria-labelledby"] ??
         (rest["aria-label"] ? undefined : (titleIds ?? undefined))
       }
-      aria-busy={loading || undefined}
+      aria-busy={loading || rest["aria-busy"]}
       onCancel={(e) => {
         // Llega también el de lo que hay dentro: otro diálogo, porque React lo
         // hace subir, o un `<input type="file">`.

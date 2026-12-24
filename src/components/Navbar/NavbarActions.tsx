@@ -1,4 +1,4 @@
-import { type HTMLAttributes, type Ref } from "react";
+import type { HTMLAttributes, Ref } from "react";
 import { cn } from "@/utils/cn";
 
 export interface NavbarActionsProps extends HTMLAttributes<HTMLDivElement> {
@@ -6,20 +6,10 @@ export interface NavbarActionsProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * NavbarActions — contenedor de acciones globales (botones, menús de cuenta).
-  *
+ * NavbarActions — los botones del final de la barra: entrar, la cuenta, el tema…
+ *
  * @server-safe
  */
-export function NavbarActions({
-  className,
-  ref,
-  ...rest
-}: NavbarActionsProps) {
-  return (
-    <div
-      ref={ref}
-      className={cn("ig-navbar-actions", className)}
-      {...rest}
-    />
-  );
+export function NavbarActions({ className, ...rest }: NavbarActionsProps) {
+  return <div {...rest} className={cn("ig-navbar-actions", className)} />;
 }

@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { Breadcrumb } from "./Breadcrumb";
@@ -10,7 +11,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "`<nav>` con jerarquía de navegación. Pasa `BreadcrumbItem`s como children; el separador se intercala solo. El último item suele llevar `current` (renderiza `<span aria-current=\"page\">`).",
+          "La ruta hasta la página en la que estás: un `<nav>` con la lista de los `BreadcrumbItem` que recibe. El separador lo pone él. El de la página en la que estás lleva `active` (`aria-current=\"page\"`), con `href` o sin él.",
       },
     },
   },
@@ -29,7 +30,7 @@ export const PorDefecto: Story = {
     <Breadcrumb {...args}>
       <BreadcrumbItem href="/">Inicio</BreadcrumbItem>
       <BreadcrumbItem href="/cat">Categoría</BreadcrumbItem>
-      <BreadcrumbItem current>Página actual</BreadcrumbItem>
+      <BreadcrumbItem active>Página actual</BreadcrumbItem>
     </Breadcrumb>
   ),
 };
@@ -41,7 +42,31 @@ export const SeparatorIcono: Story = {
       <BreadcrumbItem href="/">Inicio</BreadcrumbItem>
       <BreadcrumbItem href="/blog">Blog</BreadcrumbItem>
       <BreadcrumbItem href="/blog/2026">2026</BreadcrumbItem>
-      <BreadcrumbItem current>Mi artículo</BreadcrumbItem>
+      <BreadcrumbItem active>Mi artículo</BreadcrumbItem>
+    </Breadcrumb>
+  ),
+};
+
+/** Hace aquí de `Link` de un router. */
+const Link = ({ children, ...props }: ComponentProps<"a">) => <a {...props}>{children}</a>;
+
+export const ConTuRouter: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Con `asChild`, `BreadcrumbItem` no pinta un enlace: viste el que lleva dentro. Así navega tu router, sin recargar la página.",
+      },
+    },
+  },
+  render: () => (
+    <Breadcrumb>
+      <BreadcrumbItem asChild>
+        <Link href="/">Inicio</Link>
+      </BreadcrumbItem>
+      <BreadcrumbItem asChild active>
+        <Link href="/facturas">Facturas</Link>
+      </BreadcrumbItem>
     </Breadcrumb>
   ),
 };
@@ -50,7 +75,7 @@ export const Corto: Story = {
   render: () => (
     <Breadcrumb>
       <BreadcrumbItem href="/">Inicio</BreadcrumbItem>
-      <BreadcrumbItem current>Página</BreadcrumbItem>
+      <BreadcrumbItem active>Página</BreadcrumbItem>
     </Breadcrumb>
   ),
 };
@@ -73,13 +98,13 @@ export const AllStates: Story = {
     <div style={{ display: "grid", gap: "1.5rem" }}>
       <Breadcrumb aria-label="Migas: ruta corta">
         <BreadcrumbItem href="/">Home</BreadcrumbItem>
-        <BreadcrumbItem current>Actual</BreadcrumbItem>
+        <BreadcrumbItem active>Actual</BreadcrumbItem>
       </Breadcrumb>
       <Breadcrumb aria-label="Migas: ruta media">
         <BreadcrumbItem href="/">Home</BreadcrumbItem>
         <BreadcrumbItem href="/cat">Categoría</BreadcrumbItem>
         <BreadcrumbItem href="/cat/sub">Subcategoría</BreadcrumbItem>
-        <BreadcrumbItem current>Producto</BreadcrumbItem>
+        <BreadcrumbItem active>Producto</BreadcrumbItem>
       </Breadcrumb>
       <Breadcrumb aria-label="Migas: ruta larga" separator="›">
         <BreadcrumbItem href="/">Home</BreadcrumbItem>
@@ -87,7 +112,7 @@ export const AllStates: Story = {
         <BreadcrumbItem href="/a/b">B</BreadcrumbItem>
         <BreadcrumbItem href="/a/b/c">C</BreadcrumbItem>
         <BreadcrumbItem href="/a/b/c/d">D</BreadcrumbItem>
-        <BreadcrumbItem current>Final</BreadcrumbItem>
+        <BreadcrumbItem active>Final</BreadcrumbItem>
       </Breadcrumb>
     </div>
   ),

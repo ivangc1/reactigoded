@@ -1,38 +1,53 @@
-import { type ButtonHTMLAttributes, type Ref } from "react";
+import type { ButtonHTMLAttributes, Ref } from "react";
 import { cn } from "@/utils/cn";
+import { hasText } from "@/utils/hasText";
 
 export interface NavbarMenuButtonProps
   extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** Si el menú asociado está expandido. */
-  expanded?: boolean | undefined;
-  /** ID del elemento que controla (para `aria-controls`). */
-  controlsId?: string | undefined;
   ref?: Ref<HTMLButtonElement> | undefined;
 }
 
 /**
- * NavbarMenuButton — botón hamburguesa que sólo se muestra en mobile vía CSS
- * (`@media max-width: 768px`). Pensado para abrir un menú lateral o drawer.
-  *
+ * NavbarMenuButton — el botón del menú en pantallas pequeñas; por encima de 768 px
+ * no se ve. En una barra que lo lleva, `NavbarNav` se esconde por debajo de ese
+ * ancho y sale bajo la barra mientras el botón tenga `aria-expanded={true}`. Sin él,
+ * los enlaces siguen a la vista.
+ *
+ * Ponlo justo delante de `NavbarNav`: así el tabulador pasa del botón a los enlaces.
+ * Se llama «Menú»; si cambias el `☰` por un texto, se llama como el texto.
+ *
+ * Para abrir otra cosa mételo en un `DialogTrigger` o un `MenuTrigger` con
+ * `asChild`: le ponen ellos `aria-expanded` y `aria-controls`, y `NavbarNav` no sale.
+ *
  * @server-safe
+ *
+ * @example
+ * const [open, setOpen] = useState(false);
+ *
+ * <Navbar>
+ *   <NavbarLogo href="/">Acme</NavbarLogo>
+ *   <NavbarMenuButton
+ *     aria-expanded={open}
+ *     aria-controls="menu"
+ *     onClick={() => { setOpen(!open); }}
+ *   />
+ *   <NavbarNav id="menu" onClick={() => { setOpen(false); }}>
+ *     <NavbarLink href="/precios">Precios</NavbarLink>
+ *   </NavbarNav>
+ * </Navbar>
  */
 export function NavbarMenuButton({
   className,
-  expanded,
-  controlsId,
   children,
-  "aria-label": ariaLabel = "Abrir menú",
-  ref,
+  type = "button",
+  "aria-label": ariaLabel = hasText(children) ? undefined : "Menú",
   ...rest
 }: NavbarMenuButtonProps) {
   return (
     <button
       {...rest}
-      ref={ref}
-      type="button"
+      type={type}
       aria-label={ariaLabel}
-      aria-expanded={expanded}
-      aria-controls={controlsId}
       className={cn("ig-navbar-menu-button", className)}
     >
       {children ?? <span aria-hidden="true">☰</span>}
