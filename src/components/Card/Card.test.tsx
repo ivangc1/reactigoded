@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { createRef, type ReactNode } from "react";
+import { createRef, type ComponentProps } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
@@ -34,36 +34,33 @@ describe("Card", () => {
       expect(screen.getByTestId("c")).toHaveClass(`ig-card-${v}`);
     });
 
-    it(`appearance=filled → ig-card-filled-${v}`, () => {
+    it(`appearance=soft → ig-card-soft-${v}`, () => {
       render(
-        <Card variant={v} appearance="filled" data-testid="c">
+        <Card variant={v} appearance="soft" data-testid="c">
           x
         </Card>,
       );
-      expect(screen.getByTestId("c")).toHaveClass(`ig-card-filled-${v}`);
+      expect(screen.getByTestId("c")).toHaveClass(`ig-card-soft-${v}`);
     });
   });
 
-  it("appearance se ignora si no hay variant (card plana queda con solo ig-card)", () => {
+  it.each([{}, { variant: "neutral" }, { appearance: "soft" }] as const)("%o: sin color, solo ig-card", (props) => {
     render(
-      <Card appearance="filled" data-testid="c">
+      <Card {...props} data-testid="c">
         x
       </Card>,
     );
-    const el = screen.getByTestId("c");
-    expect(el).toHaveClass("ig-card");
-    expect(el.className).not.toMatch(/ig-card-(brand|secondary|success|warning|danger|info)/);
+    expect(screen.getByTestId("c")).toHaveClass("ig-card", { exact: true });
   });
 
-  it("acumula modificadores bordered/elevated/glass/interactive", () => {
+  it("acumula elevated, glass e interactive", () => {
     render(
-      <Card bordered elevated glass interactive data-testid="c">
+      <Card elevated glass interactive data-testid="c">
         x
       </Card>,
     );
     const el = screen.getByTestId("c");
     expect(el).toHaveClass(
-      "ig-card-bordered",
       "ig-card-elevated",
       "ig-card-glass",
       "ig-card-interactive",
@@ -77,151 +74,54 @@ describe("Card", () => {
   });
 });
 
-describe("Card — tabIndex auto cuando actúa como botón", () => {
-  it("interactive + role=button + onClick aplica tabIndex=0 sin prop explícita", () => {
-    render(
-      <Card interactive role="button" onClick={() => {}} data-testid="c">
-        x
+describe("Card asChild", () => {
+  it("pone el aspecto en tu elemento, sin `<div>`", () => {
+    const ref = createRef<HTMLAnchorElement>();
+    const { container } = render(
+      <Card asChild variant="brand" elevated interactive className="mia">
+        <a ref={ref} href="/curso" className="suya">
+          Curso de React
+        </a>
       </Card>,
     );
-    expect(screen.getByTestId("c")).toHaveAttribute("tabindex", "0");
+    const link = screen.getByRole("link", { name: "Curso de React" });
+    expect(container.firstElementChild).toBe(link);
+    expect(ref.current).toBe(link);
+    expect(link).toHaveAttribute("href", "/curso");
+    expect(link).toHaveClass("ig-card", "ig-card-brand", "ig-card-elevated", "ig-card-interactive", "mia", "suya");
   });
 
-  it("tabIndex explícito del consumer pisa el default (incluido -1)", () => {
+  it("vale el enlace de un router", () => {
+    const Link = ({ to, children, ...rest }: { to: string } & ComponentProps<"a">) => (
+      <a href={to} {...rest}>
+        {children}
+      </a>
+    );
     render(
-      <Card
-        interactive
-        role="button"
-        onClick={() => {}}
-        tabIndex={-1}
-        data-testid="c"
-      >
-        x
+      <Card asChild data-tipo="curso">
+        <Link to="/curso">Curso de React</Link>
       </Card>,
     );
-    expect(screen.getByTestId("c")).toHaveAttribute("tabindex", "-1");
-  });
-
-  it("sin las 3 condiciones, NO aplica tabIndex", () => {
-    render(
-      <Card interactive data-testid="c">
-        x
-      </Card>,
-    );
-    expect(screen.getByTestId("c")).not.toHaveAttribute("tabindex");
+    const link = screen.getByRole("link", { name: "Curso de React" });
+    expect(link).toHaveClass("ig-card");
+    expect(link).toHaveAttribute("href", "/curso");
+    expect(link).toHaveAttribute("data-tipo", "curso");
   });
 });
 
-describe("Card — keyboard activation cuando interactive + role=button", () => {
-  it("Enter dispara onClick si interactive + role=button", async () => {
+describe("Card interactive", () => {
+  it("es solo aspecto: ni entra en el tabulador ni se queda con las teclas de lo que lleva dentro", async () => {
     const onClick = vi.fn();
     render(
-      <Card
-        interactive
-        role="button"
-        tabIndex={0}
-        onClick={onClick}
-        data-testid="c"
-      >
-        x
+      <Card interactive role="button" aria-label="Ficha" onClick={onClick}>
+        <input aria-label="Nota" />
       </Card>,
     );
-    const card = screen.getByTestId("c");
-    card.focus();
-    await userEvent.keyboard("{Enter}");
-    expect(onClick).toHaveBeenCalledTimes(1);
-  });
-
-  it("Space dispara onClick si interactive + role=button", async () => {
-    const onClick = vi.fn();
-    render(
-      <Card
-        interactive
-        role="button"
-        tabIndex={0}
-        onClick={onClick}
-        data-testid="c"
-      >
-        x
-      </Card>,
-    );
-    const card = screen.getByTestId("c");
-    card.focus();
-    await userEvent.keyboard(" ");
-    expect(onClick).toHaveBeenCalledTimes(1);
-  });
-
-  it("NO activa por teclado si falta role=button", async () => {
-    const onClick = vi.fn();
-    render(
-      <Card interactive tabIndex={0} onClick={onClick} data-testid="c">
-        x
-      </Card>,
-    );
-    const card = screen.getByTestId("c");
-    card.focus();
-    await userEvent.keyboard("{Enter}");
-    expect(onClick).not.toHaveBeenCalled();
-  });
-
-  it("NO activa por teclado si no es interactive", async () => {
-    const onClick = vi.fn();
-    render(
-      <Card role="button" tabIndex={0} onClick={onClick} data-testid="c">
-        x
-      </Card>,
-    );
-    const card = screen.getByTestId("c");
-    card.focus();
-    await userEvent.keyboard("{Enter}");
-    expect(onClick).not.toHaveBeenCalled();
-  });
-
-  it("encadena onKeyDown del consumer antes del handler interno", async () => {
-    const order: string[] = [];
-    const onKeyDown = vi.fn(() => order.push("consumer"));
-    const onClick = vi.fn(() => order.push("click"));
-    render(
-      <Card
-        interactive
-        role="button"
-        tabIndex={0}
-        onClick={onClick}
-        onKeyDown={onKeyDown}
-        data-testid="c"
-      >
-        x
-      </Card>,
-    );
-    const card = screen.getByTestId("c");
-    card.focus();
-    await userEvent.keyboard("{Enter}");
-    expect(onKeyDown).toHaveBeenCalledTimes(1);
-    expect(onClick).toHaveBeenCalledTimes(1);
-    expect(order).toEqual(["consumer", "click"]);
-  });
-
-  it("preventDefault en onKeyDown del consumer cancela la activación interna", async () => {
-    const onKeyDown = vi.fn((e: React.KeyboardEvent) => {
-      e.preventDefault();
-    });
-    const onClick = vi.fn();
-    render(
-      <Card
-        interactive
-        role="button"
-        tabIndex={0}
-        onClick={onClick}
-        onKeyDown={onKeyDown}
-        data-testid="c"
-      >
-        x
-      </Card>,
-    );
-    const card = screen.getByTestId("c");
-    card.focus();
-    await userEvent.keyboard("{Enter}");
-    expect(onKeyDown).toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Ficha" })).not.toHaveAttribute("tabindex");
+    const input = screen.getByRole("textbox", { name: "Nota" });
+    input.focus();
+    await userEvent.keyboard("a b{Enter}");
+    expect(input).toHaveValue("a b");
     expect(onClick).not.toHaveBeenCalled();
   });
 });
@@ -243,13 +143,6 @@ describe("Card subcomponentes", () => {
     expect(screen.getByTestId("d").tagName).toBe("HR");
   });
 
-  it("CardImage con `top` ocupa el ancho como las demás y redondea las esquinas de arriba", () => {
-    render(<CardImage src="/x.png" alt="X" top data-testid="i" />);
-    const img = screen.getByTestId("i");
-    expect(img).toHaveClass("ig-card-image", "ig-card-image-top");
-    expect(img).toHaveAttribute("alt", "X");
-  });
-
   it("CardImage usa ig-card-image por defecto", () => {
     render(<CardImage src="/y.png" alt="Y" data-testid="i" />);
     expect(screen.getByTestId("i")).toHaveClass("ig-card-image");
@@ -259,123 +152,17 @@ describe("Card subcomponentes", () => {
 describe("Card — className merge", () => {
   it("mergea className del consumer sin pisar las clases del componente", () => {
     render(
-      <Card
-        variant="brand"
-        bordered
-        elevated
-        className="my-card extra"
-        data-testid="c"
-      >
+      <Card variant="brand" elevated className="my-card extra" data-testid="c">
         x
       </Card>,
     );
-    const el = screen.getByTestId("c");
-    expect(el).toHaveClass("ig-card");
-    expect(el).toHaveClass("ig-card-brand");
-    expect(el).toHaveClass("ig-card-bordered");
-    expect(el).toHaveClass("ig-card-elevated");
-    expect(el).toHaveClass("my-card");
-    expect(el).toHaveClass("extra");
-  });
-});
-
-describe("Card — polimorfismo (as)", () => {
-  it("por defecto renderea <div>", () => {
-    render(<Card data-testid="c">x</Card>);
-    expect(screen.getByTestId("c").tagName).toBe("DIV");
-  });
-
-  it("as='article' renderea <article> con clase ig-card", () => {
-    render(
-      <Card as="article" data-testid="c">
-        x
-      </Card>,
-    );
-    const el = screen.getByTestId("c");
-    expect(el.tagName).toBe("ARTICLE");
-    expect(el).toHaveClass("ig-card");
-  });
-
-  it("as='a' acepta href tipado y lo renderea", () => {
-    render(
-      <Card as="a" href="/posts/1" data-testid="c">
-        x
-      </Card>,
-    );
-    const el = screen.getByTestId("c");
-    expect(el.tagName).toBe("A");
-    expect(el).toHaveAttribute("href", "/posts/1");
-  });
-
-  it("as={CustomComponent} renderea el componente y propaga props", () => {
-    const Link = ({
-      to,
-      children,
-      ...rest
-    }: {
-      to: string;
-      children?: ReactNode;
-      [k: string]: unknown;
-    }) => (
-      <a href={to} data-component="Link" {...rest}>
-        {children}
-      </a>
-    );
-    render(
-      <Card as={Link} to="/x" data-testid="c">
-        x
-      </Card>,
-    );
-    const el = screen.getByTestId("c");
-    expect(el.tagName).toBe("A");
-    expect(el).toHaveAttribute("data-component", "Link");
-    expect(el).toHaveAttribute("href", "/x");
-    expect(el).toHaveClass("ig-card");
-  });
-
-  it("ref polimórfica: con as='article' el ref es HTMLElement", () => {
-    const ref = createRef<HTMLElement>();
-    render(
-      <Card as="article" ref={ref}>
-        x
-      </Card>,
-    );
-    expect(ref.current).toBeInstanceOf(HTMLElement);
-    expect(ref.current?.tagName).toBe("ARTICLE");
-  });
-
-  it("variants y modificadores se aplican igual con as polimórfico", () => {
-    render(
-      <Card
-        as="section"
-        variant="brand"
-        appearance="filled"
-        bordered
-        elevated
-        data-testid="c"
-      >
-        x
-      </Card>,
-    );
-    const el = screen.getByTestId("c");
-    expect(el.tagName).toBe("SECTION");
-    expect(el).toHaveClass(
+    expect(screen.getByTestId("c")).toHaveClass(
       "ig-card",
-      "ig-card-filled-brand",
-      "ig-card-bordered",
+      "ig-card-brand",
       "ig-card-elevated",
+      "my-card",
+      "extra",
     );
-  });
-
-  it("as='a' interactive NO emite warn aunque omita role='button' (link nativo activa por teclado)", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    render(
-      <Card as="a" href="/x" interactive onClick={() => {}}>
-        x
-      </Card>,
-    );
-    expect(warn).not.toHaveBeenCalled();
-    warn.mockRestore();
   });
 });
 
@@ -389,14 +176,14 @@ describe("Card — AllStates regression", () => {
     "info",
   ] as const;
 
-  it("AllStates renderiza variants outline + filled", async () => {
+  it("AllStates renderiza variants outline + soft", async () => {
     const { composeStory } = await import("@storybook/react");
     const stories = await import("./Card.stories");
     const Story = composeStory(stories.AllStates, stories.default);
     const { container } = render(<Story />);
     for (const v of VARIANTS) {
       expect(container.querySelector(`.ig-card-${v}`)).not.toBeNull();
-      expect(container.querySelector(`.ig-card-filled-${v}`)).not.toBeNull();
+      expect(container.querySelector(`.ig-card-soft-${v}`)).not.toBeNull();
     }
     expect(container.querySelector(".ig-card-glass")).not.toBeNull();
     expect(container.querySelector(".ig-card-interactive")).not.toBeNull();

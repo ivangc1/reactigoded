@@ -92,6 +92,9 @@
 .ig-story-card-md { max-width: 20rem; }
 .ig-story-card-lg { max-width: 24rem; }
 
+/* Un enlace que ocupa toda la card. */
+.ig-story-card-link::after { content: ""; position: absolute; inset: 0; }
+
 /* Indica visualmente "este elemento es interactivo" sin reescribir cursor
    en cada Card.interactive demo. */
 .ig-story-clickable { cursor: pointer; }

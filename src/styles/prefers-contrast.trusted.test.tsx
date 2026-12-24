@@ -64,7 +64,7 @@ it.each(["dark", "light"])("tema %s: los bordes son de 2 px y se distinguen de l
             Contorno
           </Button>
           <Card variant={variant} data-propio="" data-izquierdo="" />
-          <Card variant={variant} appearance="filled" data-propio="" />
+          <Card variant={variant} appearance="soft" data-propio="" />
           <Alert variant={variant} data-propio="" data-izquierdo="" />
           <Toast variant={variant} data-propio="" data-izquierdo="" />
         </div>
@@ -167,9 +167,9 @@ it("lo que no lleva borde de 2 px también se marca más", async () => {
     </>,
   );
   expect(getComputedStyle(screen.getByRole("link")).textDecorationLine).toBe("underline");
-  const enlace = getComputedStyle(screen.getByRole("button", { name: "Deshacer" }));
-  expect(enlace.textDecorationLine).toBe("underline");
-  expect(enlace.borderColor).toBe("rgba(0, 0, 0, 0)");
+  const enlace = screen.getByRole("button", { name: "Deshacer" });
+  expect(getComputedStyle(enlace).textDecorationLine).toBe("underline");
+  expect(borde(enlace)).toBe("0px");
   expect(screen.getAllByRole("tab").map((tab) => getComputedStyle(tab).borderWidth)).toEqual(["0px 0px 3px", "0px 3px 0px 0px"]);
   expect(borde(screen.getByText("Nuevo"))).toBe("1px");
   const barra = getComputedStyle(screen.getByRole("progressbar"));
@@ -188,8 +188,8 @@ it("subraya los enlaces del DS, y los de la página los decide la página", asyn
       <Breadcrumb>
         <BreadcrumbItem href="#inicio">Inicio</BreadcrumbItem>
       </Breadcrumb>
-      <Card as="a" href="#ficha">
-        Ficha
+      <Card asChild>
+        <a href="#ficha">Ficha</a>
       </Card>
     </>,
   );
@@ -276,7 +276,8 @@ it("con colores forzados a la vez (el alto contraste de Windows) mandan los forz
   await userEvent.tab();
   expect(getComputedStyle(document.activeElement!).outline).toBe(`3px solid ${delSistema("Highlight")}`);
   expect(colores(screen.getByRole("button", { name: "Borrar" }))[0]).toBe(delSistema("GrayText"));
-  expect(borde(screen.getByTestId("elevada"))).toBe("1px");
+  // Sin sombras, la card elevada se separa con su borde.
+  expect(colores(screen.getByTestId("elevada"))).toEqual(Array(4).fill(delSistema("CanvasText")));
   // Las líneas que se dibujan con un fondo se siguen viendo.
   const separador = screen.getByRole("separator");
   expect(contrasteDentro(separador.parentElement!, getComputedStyle(separador).backgroundColor)).toBeGreaterThan(3);

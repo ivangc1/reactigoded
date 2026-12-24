@@ -399,6 +399,25 @@ gestionar `open` externamente:
 </Dialog>
 ```
 
+### Tu propio elemento: `asChild`
+
+Con `asChild` el componente no pinta su elemento: el aspecto y el comportamiento se los lleva el
+que pongas dentro. Así un enlace parece un botón, o un `Button` cierra un diálogo:
+
+```tsx
+<Button asChild>
+  <Link href="/alta">Crear cuenta</Link>
+</Button>
+
+<DialogClose asChild>
+  <Button>Aceptar</Button>
+</DialogClose>
+```
+
+Dentro va un solo elemento. Si es un componente tuyo, tiene que pasar al DOM las props que recibe,
+como hace el `Link` de Next.js o el de React Router. Lo admiten `Button`, `IconButton`, `Card` y los que
+abren o cierran algo (`DialogTrigger`, `DialogClose`, `MenuTrigger`…).
+
 ### Tema light/dark
 
 La página sigue el tema del sistema mientras `<html>` no lleve `data-theme`. Para
@@ -521,7 +540,7 @@ export default function Page() {
 
 El paquete trae un fichero por componente, y cada uno dice si necesita el navegador (`"use client"`):
 
-- Los que no tienen estado (`Button`, `Badge`, `Table`, `Progress`…) se quedan en el servidor y no
+- Los que no tienen estado (`Button`, `Card`, `Table`, `Progress`…) se quedan en el servidor y no
   añaden JavaScript a la página.
 - Los que sí (`Dialog`, `Tabs`, `Menu`…) se pintan en el servidor y se activan en el navegador, que
   solo descarga los que usa la página.

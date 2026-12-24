@@ -247,6 +247,44 @@ it.each([
 it.each([
   ["con", true],
   ["sin", false],
+] as const)("%s reset.css, un Button es igual en un enlace que en un botón", async (_caso, reset) => {
+  conReset(reset);
+  const casos = [
+    ...(["solid", "outline", "ghost", "link"] as const).map((appearance) => ({ appearance })),
+    { block: true },
+    { disabled: true },
+    { loading: true },
+  ];
+  render(
+    <>
+      {sinTransiciones}
+      {casos.map((props) => (
+        <div key={JSON.stringify(props)}>
+          <Button {...props}>Guardar</Button>
+          <Button {...props} asChild><a href="#guardar">Guardar</a></Button>
+        </div>
+      ))}
+    </>,
+  );
+  const aspecto = (el: Element) => {
+    const { width, height, color, textAlign, userSelect, pointerEvents, ...estilo } = getComputedStyle(el);
+    return [width, height, color, textAlign, userSelect, pointerEvents, ...ASPECTO.map((propiedad) => estilo[propiedad])];
+  };
+  const parejas = [...document.querySelectorAll("div:has(> .ig-btn)")];
+  expect(parejas).toHaveLength(7);
+  for (const [i, pareja] of parejas.entries()) {
+    const [boton, enlace] = [...pareja.children];
+    expect.soft(aspecto(enlace!), JSON.stringify(casos[i])).toEqual(aspecto(boton!));
+  }
+  await userEvent.hover(screen.getAllByRole("link")[0]!);
+  const encima = aspecto(screen.getAllByRole("link")[0]!);
+  await userEvent.hover(screen.getAllByRole("button")[0]!);
+  expect(encima, "con el puntero encima").toEqual(aspecto(screen.getAllByRole("button")[0]!));
+});
+
+it.each([
+  ["con", true],
+  ["sin", false],
 ] as const)("%s reset.css, una card es igual si es un enlace o un botón que si no", async (_caso, reset) => {
   conReset(reset);
   const dentro = [<CardHeader key="titulo">Título</CardHeader>, <CardBody key="cuerpo">Contenido</CardBody>];
@@ -257,15 +295,15 @@ it.each([
         <Card data-testid="div">{dentro}</Card>
       </div>
       <div>
-        <Card as="a" href="#ficha" data-testid="a">{dentro}</Card>
+        <Card asChild><a href="#ficha" data-testid="a">{dentro}</a></Card>
       </div>
       <div>
-        <Card as="button" data-testid="button">{dentro}</Card>
+        <Card asChild><button type="button" data-testid="button">{dentro}</button></Card>
       </div>
     </>,
   );
-  const aspecto = (as: string) => {
-    const card = screen.getByTestId(as);
+  const aspecto = (elemento: string) => {
+    const card = screen.getByTestId(elemento);
     const { display, width, height, padding, color, fontSize, fontWeight, textAlign, textDecorationLine, textShadow } =
       getComputedStyle(card);
     const cuerpo = getComputedStyle(card.lastElementChild!).color;
@@ -273,9 +311,9 @@ it.each([
   };
   const referencia = aspecto("div");
   expect(referencia).toMatchObject({ display: "block", textShadow: "none" });
-  for (const as of ["a", "button"]) {
-    expect(aspecto(as), as).toEqual(referencia);
-    await userEvent.hover(screen.getByTestId(as));
-    expect(aspecto(as), `${as} con el puntero encima`).toEqual(referencia);
+  for (const elemento of ["a", "button"]) {
+    expect(aspecto(elemento), elemento).toEqual(referencia);
+    await userEvent.hover(screen.getByTestId(elemento));
+    expect(aspecto(elemento), `${elemento} con el puntero encima`).toEqual(referencia);
   }
 });

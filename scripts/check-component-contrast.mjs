@@ -10,12 +10,12 @@
  *       L_lux + L_nox ≈ 1.16 ± 0.08.
  *   (3) ERROR/WARN: Separación perceptual ΔE OKLab entre cardinales de
  *       UI activa (excluye cinis, que es texto del cuerpo). ERROR si el
- *       par cae bajo `error_threshold` (0.07 desde beta.27/#154; antes 0.05)
+ *       par cae bajo `error_threshold` (0.07)
  *       salvo allowlist explícita; WARN si está bajo `warn_threshold`
  *       (0.10) o si un par allowlisted ha derivado más de
  *       (1 - drift_tolerance) por debajo de su valor de decisión.
  *       Allowlist en `scripts/perceptual-allowlist.json`. Modo
- *       `--print-perceptual-table` imprime los 42 valores y sale.
+ *       `--print-perceptual-table` los imprime todos y sale.
  *   (4) ERROR: Anillos de foco: dos tonos opacos con ≥ 9:1 entre sí, que es
  *       lo que da ≥ 3:1 sobre cualquier fondo (WCAG 1.4.11), en ambos temas.
  *
@@ -34,7 +34,7 @@
  * • **Fallback / errores**: ERROR (exit 1) si cualquier invariante
  *   (1)/(2)/(3)/(4) falla o si la allowlist es inválida JSON. WARN
  *   (exit 0) para hallazgos en `warn_threshold`. Modo
- *   `--print-perceptual-table` imprime los 42 valores y sale 0.
+ *   `--print-perceptual-table` los imprime todos y sale 0.
  *
  * Limitación documentada: solo audita pares bg/color DENTRO del
  * mismo bloque CSS. NO captura cascada cruzada (regla global de bg

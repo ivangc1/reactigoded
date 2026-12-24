@@ -29,7 +29,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Imagen de usuario o iniciales. 6 tamaños (`xs`–`2xl`), modo `rounded` y punto de estado opcional.",
+          "La foto de una persona, o sus iniciales si no la tiene o si falla. `alt` es su nombre, haya foto o no.",
       },
     },
   },
@@ -39,7 +39,7 @@ const meta = {
       control: "select",
       options: [undefined, "online", "offline", "busy", "away"],
     },
-    rounded: { control: "boolean" },
+    shape: { control: "inline-radio", options: ["circle", "square"] },
   },
 } satisfies Meta<typeof Avatar>;
 
@@ -55,7 +55,19 @@ export const ConImagen: Story = {
 };
 
 export const ConIniciales: Story = {
-  args: { initials: "JD", size: "md" },
+  args: { initials: "JD", alt: "Jane Doe", size: "md" },
+};
+
+/** Si la foto puede faltar, `src` admite `null`: salen las iniciales, con el mismo nombre. */
+export const FotoQuePuedeFaltar: Story = {
+  args: { initials: "X" },
+  render: () => (
+    <div className="ig-story-row">
+      {[demoAvatar, null].map((foto) => (
+        <Avatar key={foto} src={foto} alt="Ana Gil" initials="AG" status="online" size="lg" />
+      ))}
+    </div>
+  ),
 };
 
 export const Sizes: Story = {
@@ -84,26 +96,24 @@ export const ConEstado: Story = {
   ),
 };
 
-export const Redondeado: Story = {
-  args: { initials: "JD", rounded: true, size: "lg" },
+export const Cuadrado: Story = {
+  args: { initials: "JD", shape: "square", size: "lg" },
 };
 
 export const Grupo: Story = {
   args: { initials: "X" },
   render: () => (
     <AvatarGroup>
-      <Avatar initials="JD" />
-      <Avatar initials="AB" />
-      <Avatar initials="CD" />
-      <Avatar initials="+5" />
+      <Avatar initials="JD" alt="Jane Doe" status="online" />
+      <Avatar src={demoAvatar} alt="Ana Gil" initials="AG" />
+      <Avatar initials="CD" alt="Carla Díaz" />
+      <Avatar initials="+5" alt="Cinco más" />
     </AvatarGroup>
   ),
 };
 
 export const AllStates: Story = {
-  // Args dummy: el meta exige src+alt por la unión AvatarImage|AvatarInitials,
-  // pero el render no usa args (renderiza una matriz propia).
-  args: { src: demoAvatar, alt: "" },
+  args: { initials: "X" },
   parameters: {
     layout: "padded",
     docs: { disable: true },
@@ -127,7 +137,7 @@ export const AllStates: Story = {
           <Avatar src={demoAvatar} alt="user" size={size} />
           <Avatar initials="IG" size={size} />
           <Avatar src={demoAvatar} alt="user" size={size} status="online" />
-          <Avatar src={demoAvatar} alt="user" size={size} rounded />
+          <Avatar src={demoAvatar} alt="user" size={size} shape="square" />
           <Avatar initials="AB" size={size} status="busy" />
         </div>
       ))}

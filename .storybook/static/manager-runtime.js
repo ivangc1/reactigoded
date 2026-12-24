@@ -7,6 +7,8 @@
   function rewrite() {
     var title = document.title
       .replace(/^(storybook - )?Storybook$/, "Igoded Design System")
+      // Una página sin ejemplos repite su nombre: «Fundamentos / Espaciado - Espaciado».
+      .replace(/(^|\/ )([^/]+) - \2(?= ⋅)/, "$1$2")
       .replace(/\s*[⋅-]\s*Storybook$/, " · Igoded Design System");
     if (title !== document.title) document.title = title;
   }

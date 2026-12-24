@@ -61,6 +61,18 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`variant="neutral"` en `Chip`**, que es lo que ya pintaba sin `variant`.
 - **Story «Deshacer» de `Toast`.** Un botón en `message` que cierra su toast con el id que devuelve
   `toast()`, y `duration: 0` para que dé tiempo a llegar a él.
+- **`Button` e `IconButton` admiten `asChild`**: el aspecto se lo lleva el elemento que pongas
+  dentro, por ejemplo un enlace: `<Button asChild><a href="/alta">Crear cuenta</a></Button>`. Con
+  `disabled` o `loading`, el enlace se anuncia deshabilitado y no se puede seguir.
+- **El tipo `CardAppearance`**, el de la prop `appearance` de `Card`.
+- **`variant="neutral"` en `Button`, `IconButton` y `Card`.** Un botón sin color, con un relleno
+  suave y borde, para lo que no tiene que destacar («Cancelar»); también con `appearance="outline"`
+  y `"ghost"`. En `Card` es el valor por defecto.
+- **`appearance="link"` de `Button` admite `variant`.** «Eliminar» puede ser un enlace rojo:
+  `<Button variant="danger" appearance="link">`. En CSS, `ig-btn-link-{color}`.
+- **`Avatar` admite una foto que puede faltar.** `<Avatar src={usuario.foto} alt={usuario.nombre}
+  initials="AG" />` vale con `null` y `undefined`: salen las iniciales, y se lee el nombre.
+- **El tipo `AvatarShape`.**
 
 ### Cambiado
 
@@ -284,6 +296,35 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`reset.css` le quita a `<fieldset>` el marco y el relleno del navegador.** Tampoco ensancha ya
   la página en una pantalla estrecha. Si lo usas para agrupar campos, puedes borrar los `ig-m-0
   ig-p-0 ig-border-0` que le pusieras.
+- **Un elemento con la clase `ig-btn` y `aria-disabled="true"` se ve deshabilitado y no se puede
+  pulsar con el ratón.** Antes se veía y se pulsaba como los demás.
+- **`Card` usa `asChild` en vez de `as`**: `<Card as="a" href="/curso">…</Card>` pasa a ser `<Card
+  asChild><a href="/curso">…</a></Card>`. Vale cualquier elemento o componente, como el `Link` de tu
+  router.
+- **`Card interactive` es solo aspecto.** Una card que se pulsa es un `<button>` o un enlace: `<Card
+  asChild interactive><button type="button" onClick={abrir}>…</button></Card>`. Con `role="button"`
+  y `onClick` en el `<div>` ya no entra en el tabulador ni responde a Enter y Espacio.
+- **`Card` ya no añade JavaScript a la página** en un Server Component.
+- **`Card` lleva `position: relative`**, para que un enlace de dentro la ocupe entera y siga
+  habiendo sitio para otros botones: hay un ejemplo en sus stories. Si dentro de una card tienes
+  algo con `position: absolute` que se colocaba respecto a un elemento de fuera, ahora se coloca
+  respecto a la card.
+- **`Card appearance="filled"` se llama `appearance="soft"`**, y sus clases
+  `ig-card-filled-{color}`, `ig-card-soft-{color}`: es un fondo suave con borde, no un relleno del
+  color.
+- **`ig-btn` sola es el botón neutro.** Antes no tenía fondo, borde ni color propios. Si la usabas
+  de base para un botón tuyo, da esos tres valores en tu clase.
+- **`ig-btn-outline` e `ig-btn-ghost`, sin color detrás, se rellenan más al pasar por encima**, para
+  que se note en el tema oscuro.
+- **La clase `ig-btn-link` sola es del color del texto.** Para el color de los enlaces, el de antes,
+  `ig-btn-link-brand`. Con `<Button appearance="link">` no cambia nada.
+- **`alt` da nombre al `Avatar` también cuando solo se ven las iniciales**, y con él ya no hace
+  falta `aria-label`. El nombre va en la foto o en las iniciales, y no en el `<div>`: si lo buscas
+  en un test, `getByRole("img", { name })` vale para los dos.
+- **`<Avatar rounded>` es `<Avatar shape="square">`**, y la clase `ig-avatar-rounded`,
+  `ig-avatar-square`. Se ven igual que antes.
+- **Un `Button` no se encoge en una fila.** Si le dabas `width: 100%` al lado de otro elemento,
+  ahora se sale: usa `block`, y se reparten el ancho.
 
 ### Corregido
 
@@ -666,6 +707,29 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`hidden` esconde también los componentes y las clases del DS.** `<Button hidden>` o `<div hidden
   className="ig-flex">` se seguían viendo: una clase con `display` le gana al `hidden` del
   navegador. Con `reset.css`, tampoco se escondía un `<img hidden>`.
+- **Los controles dentro de una `Card` que se pulsaba respondían mal al teclado**: un campo no
+  admitía espacios, y Enter en un botón o un enlace pulsaba también la card.
+- **Una card que es un `<button disabled>` se veía y se levantaba como las demás.**
+- **`Card elevated` y `Card glass` borraban el color de `variant`.** Ahora se suman: una card
+  `danger` elevada tiene su franja roja y su sombra, y una de cristal, su color y su transparencia.
+- **Un `Button` con `loading` perdía el foco**: quien lo pulsaba con el teclado volvía al principio
+  de la página. Ahora lo conserva. Se anuncia con `aria-disabled="true"` en vez de llevar
+  `disabled`: si tus tests lo buscan con `toBeDisabled()` o tu CSS con `:disabled`, cámbialo.
+- **`Button` borraba tu `aria-busy`.**
+- **`IconButton` no era cuadrado ni medía lo que el `Button` de al lado.** Ahora los dos tienen el
+  mismo alto en todas las tallas: 28, 35, 39, 50 y 61 px.
+- **Un `Button` con aspecto de enlace no lleva relleno en ninguna talla.** Con `size` se separaba
+  del texto de al lado, y sin él medía 23 px de alto: ahora mide 24 px o más.
+- **El estado de un `Avatar` se lee aparte de su nombre**, también sin foto. Y con `alt` y
+  `aria-label` ya no se leen los dos: gana `aria-label`.
+- **Con SSR, `Avatar` enseña las iniciales aunque la foto falle antes de hidratar.** Se quedaba el
+  icono de imagen rota.
+- **`AvatarGroup` se ve en el orden en que se escribe**, que es en el que lo lee un lector de
+  pantalla: el «+5» del final sale el último. Si dabas la vuelta a la lista para que saliera bien,
+  ya no hace falta.
+- **Un `Tooltip` en cada `Avatar` de un `AvatarGroup` no los descoloca.**
+- **Un texto largo no se sale de un `Button`, ni una palabra larga se corta en una `Card`.** Se
+  parten. El botón, solo si no cabe en el ancho que tiene.
 
 ### Eliminado
 
@@ -735,6 +799,14 @@ versionado [SemVer](https://semver.org/lang/es/).
   Las clases no cambian.
 - **Los tipos `ToastContextValue` y `ToastEntry`.** Lo que devuelve `useToast()` es
   `UseToastReturn`, y lo que recibe `toast()`, `ToastOptions`.
+- **`Card bordered` y la clase `ig-card-bordered`.** Todas las cards tienen ya ese borde: quita la
+  prop. Con un `variant` se lo quitaba.
+- **`Button icon`**: usa `IconButton`, que exige `aria-label`. `<Button icon
+  aria-label="Favorito">★</Button>` pasa a ser `<IconButton aria-label="Favorito">★</IconButton>`.
+- **`IconButton block`**, que daba un cuadrado del ancho de la página.
+- **`children` en el tipo de `Avatar`.** Se aceptaba y no se pintaba.
+- **`<CardImage top>` y la clase `ig-card-image-top`.** Quítalos: la imagen que va la primera se ve
+  igual.
 
 ### Interno
 
@@ -752,6 +824,11 @@ versionado [SemVer](https://semver.org/lang/es/).
   la dirección sale en claro.
 - La página «Paleta» enseña los valores medidos de cada color (decía mal el tono de la marca), y la
   prueba de los colores más parecidos ya no sale en la web.
+- Las páginas de documentación salen en el tema elegido, con las letras y los colores del sistema:
+  eran siempre blancas. Sus tablas se ven como tablas, y no como texto con barras, y el índice lleva
+  todas las secciones.
+- `SKILL.md` y `docs/STORY_CATALOG_CONVENTIONS.md` dicen lo que vale hoy, sin la historia de las
+  betas.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

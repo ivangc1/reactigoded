@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { Button } from "./Button";
-import { MatrixGrid, type Variant } from "@/stories/_matrix";
+import { Button, type ButtonVariant } from "./Button";
+import { MatrixGrid, VARIANTS_LIST } from "@/stories/_matrix";
 
 const meta = {
   title: "Componentes/Button",
@@ -10,16 +10,16 @@ const meta = {
     docs: {
       description: {
         component:
-          "Botón base del design system. **API en dos ejes ortogonales**: `variant` (color semántico, 6 opciones) × `appearance` (estilo visual: `solid`/`outline`/`ghost`/`link`). 5 tamaños, estado `loading`, modo `block` (ancho completo) y modo `icon` (cuadrado).",
+          "`variant` le da el color y `appearance`, el aspecto. Con `asChild` el aspecto se lo lleva tu elemento, por ejemplo un enlace.",
       },
     },
   },
   argTypes: {
+    asChild: { control: false },
     variant: {
-      description:
-        "Color semántico. `appearance=\"solid\"` → `.ig-btn-<variant>`; combinado con `outline`/`ghost` → `.ig-btn-<appearance>-<variant>`.",
+      description: "Color. `neutral` va sin color, para lo que no tiene que destacar.",
       control: "select",
-      options: ["brand", "secondary", "success", "warning", "danger", "info"],
+      options: ["brand", "secondary", "success", "warning", "danger", "info", "neutral"],
       table: { defaultValue: { summary: "brand" } },
     },
     appearance: {
@@ -36,15 +36,11 @@ const meta = {
       table: { defaultValue: { summary: "md" } },
     },
     loading: {
-      description: "Muestra spinner y bloquea click.",
+      description: "Cambia el contenido por un indicador de carga y no deja pulsarlo. Conserva el foco.",
       control: "boolean",
     },
     block: {
       description: "Ocupa el ancho del contenedor.",
-      control: "boolean",
-    },
-    icon: {
-      description: "Botón cuadrado solo-icono.",
       control: "boolean",
     },
     disabled: { control: "boolean" },
@@ -65,14 +61,6 @@ export const PorDefecto: Story = {};
 
 export const Variantes: Story = {
   args: { children: undefined },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Las 6 variantes semánticas con `appearance=\"solid\"` (default).",
-      },
-    },
-  },
   render: () => (
     <div className="ig-flex ig-flex-wrap ig-gap-3">
       <Button variant="brand">Brand</Button>
@@ -81,6 +69,27 @@ export const Variantes: Story = {
       <Button variant="warning">Warning</Button>
       <Button variant="danger">Danger</Button>
       <Button variant="info">Info</Button>
+      <Button variant="neutral">Neutral</Button>
+    </div>
+  ),
+};
+
+/** Lo que no tiene que destacar va en `neutral`. */
+export const Neutral: Story = {
+  args: { children: undefined },
+  render: () => (
+    <div className="ig-flex ig-flex-wrap ig-gap-3">
+      <Button>Guardar</Button>
+      <Button variant="neutral">Cancelar</Button>
+      <Button variant="neutral" appearance="outline">
+        Exportar
+      </Button>
+      <Button variant="neutral" appearance="ghost">
+        Más opciones
+      </Button>
+      <Button variant="neutral" disabled>
+        Deshacer
+      </Button>
     </div>
   ),
 };
@@ -109,12 +118,26 @@ export const Estados: Story = {
   ),
 };
 
-export const BloqueCompleto: Story = {
-  args: { block: true, children: "Botón a ancho completo" },
+/** Un enlace que parece un botón: vale también el `Link` de tu router. */
+export const ComoEnlace: Story = {
+  args: { children: undefined },
+  render: () => (
+    <div className="ig-flex ig-flex-wrap ig-gap-3">
+      <Button asChild>
+        <a href="#alta">Crear cuenta</a>
+      </Button>
+      <Button asChild appearance="outline" variant="secondary">
+        <a href="#precios">Ver precios</a>
+      </Button>
+      <Button asChild disabled>
+        <a href="#pago">Pagar</a>
+      </Button>
+    </div>
+  ),
 };
 
-export const SoloIcono: Story = {
-  args: { icon: true, children: "★", "aria-label": "Favorito" },
+export const BloqueCompleto: Story = {
+  args: { block: true, children: "Botón a ancho completo" },
 };
 
 export const AppearanceOutline: Story = {
@@ -122,8 +145,7 @@ export const AppearanceOutline: Story = {
   parameters: {
     docs: {
       description: {
-        story:
-          "`appearance=\"outline\"` combinado con una variant color produce `.ig-btn-outline-<variant>`: borde y texto del color, fondo transparente.",
+        story: "El borde y el texto del color, sin relleno. Se rellena al pasar por encima.",
       },
     },
   },
@@ -135,6 +157,7 @@ export const AppearanceOutline: Story = {
       <Button variant="warning" appearance="outline">Warning</Button>
       <Button variant="danger" appearance="outline">Danger</Button>
       <Button variant="info" appearance="outline">Info</Button>
+      <Button variant="neutral" appearance="outline">Neutral</Button>
     </div>
   ),
 };
@@ -144,8 +167,7 @@ export const AppearanceGhost: Story = {
   parameters: {
     docs: {
       description: {
-        story:
-          "`appearance=\"ghost\"` combinado con variant color produce `.ig-btn-ghost-<variant>`: sin borde, color del texto en hover.",
+        story: "El texto del color, sin borde ni relleno. Al pasar por encima sale un fondo suave.",
       },
     },
   },
@@ -157,6 +179,7 @@ export const AppearanceGhost: Story = {
       <Button variant="warning" appearance="ghost">Warning</Button>
       <Button variant="danger" appearance="ghost">Danger</Button>
       <Button variant="info" appearance="ghost">Info</Button>
+      <Button variant="neutral" appearance="ghost">Neutral</Button>
     </div>
   ),
 };
@@ -167,43 +190,40 @@ export const AppearanceLink: Story = {
     docs: {
       description: {
         story:
-          "`appearance=\"link\"` aplica `.ig-btn-link` (aspecto de enlace de texto). El `variant` se ignora porque la clase es plana.",
+          "Como un enlace de texto: sin relleno en ninguna talla, para que se alinee con lo que tiene al lado. Con `variant=\"brand\"`, el de por defecto, es del color de los enlaces del DS.",
       },
     },
   },
   render: () => (
     <div className="ig-flex ig-flex-wrap ig-gap-3">
       <Button appearance="link">Saber más</Button>
+      <Button appearance="link" variant="danger">
+        Eliminar la cuenta
+      </Button>
+      <Button appearance="link" variant="neutral">
+        Ahora no
+      </Button>
       <Button appearance="link" disabled>
-        Disabled link
+        Deshabilitado
       </Button>
     </div>
   ),
 };
 
-/**
- * Interaction test: cuando `loading=true`, hacer click no dispara onClick.
- *
- * El CSS aplica `pointer-events: none` al botón loading, así que userEvent
- * normalmente lanzaría error al detectar que el elemento no es clickeable.
- * Forzamos el intento con `pointerEventsCheck: 0` para verificar que aún
- * así onClick no se dispara (la lógica `disabled || loading` lo bloquea).
- */
+/** Mientras carga conserva el foco y no se puede pulsar. */
 export const LoadingBloqueaClick: Story = {
   args: { loading: true, children: "Guardando…" },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const btn = canvas.getByRole("button", { name: /guardando/i });
-    await expect(btn).toBeDisabled();
+    await expect(btn).toHaveAttribute("aria-disabled", "true");
+    // El puntero no lo toca: lo para el CSS.
     const user = userEvent.setup({ pointerEventsCheck: 0 });
     await user.click(btn);
     await expect(args.onClick).not.toHaveBeenCalled();
   },
 };
 
-/**
- * Interaction test: en estado normal, click sí dispara `onClick`.
- */
 export const ClickDispara: Story = {
   args: { children: "Pulsa" },
   play: async ({ canvasElement, args }) => {
@@ -227,19 +247,20 @@ export const AllStates: Story = {
   render: () => (
     <div style={{ display: "grid", gap: "2rem" }}>
       <MatrixGrid
+        variants={[...VARIANTS_LIST, "neutral"]}
         renderRow={(v) => (
           <>
-            <Button variant={v as Variant}>solid</Button>
-            <Button variant={v as Variant} appearance="outline">
+            <Button variant={v as ButtonVariant}>solid</Button>
+            <Button variant={v as ButtonVariant} appearance="outline">
               outline
             </Button>
-            <Button variant={v as Variant} appearance="ghost">
+            <Button variant={v as ButtonVariant} appearance="ghost">
               ghost
             </Button>
-            <Button variant={v as Variant} disabled>
+            <Button variant={v as ButtonVariant} disabled>
               disabled
             </Button>
-            <Button variant={v as Variant} loading>
+            <Button variant={v as ButtonVariant} loading>
               loading
             </Button>
           </>
@@ -255,7 +276,11 @@ export const AllStates: Story = {
       </div>
       <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
         <span style={{ minWidth: 80 }}>link</span>
-        <Button appearance="link">link variant</Button>
+        {[...VARIANTS_LIST, "neutral" as const].map((v) => (
+          <Button key={v} variant={v} appearance="link">
+            {v}
+          </Button>
+        ))}
       </div>
     </div>
   ),

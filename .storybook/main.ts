@@ -1,4 +1,5 @@
 import type { StorybookConfig } from "@storybook/react-vite";
+import remarkGfm from "remark-gfm";
 
 const config: StorybookConfig = {
   stories: [
@@ -8,7 +9,11 @@ const config: StorybookConfig = {
     "../src/**/*.stories.@(ts|tsx|mdx)",
   ],
   addons: [
-    "@storybook/addon-docs",
+    {
+      name: "@storybook/addon-docs",
+      // Las tablas de las páginas de docs/: sin esto salen como texto, con sus barras.
+      options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } },
+    },
     "@storybook/addon-a11y",
     "@storybook/addon-themes",
     "@storybook/addon-vitest",
@@ -37,7 +42,7 @@ const config: StorybookConfig = {
   // Las tablas de props las saca Storybook de los tipos, con TypeScript 7.1. Sin ajustes:
   // las opciones `typescript.reactDocgen*` son de otro docgen, que no funciona con esa
   // versión. Donde lo que saca no sirve, la story declara sus `argTypes` (`Accordion`,
-  // `Chip`, `IconButton`). Un tipo opcional sale como `T | undefined` si ya era una unión.
+  // `Chip`). Un tipo opcional sale como `T | undefined` si ya era una unión.
   viteFinal: (config, { configType }) => {
     // Solo al construir la web, donde no importa que haya trozos grandes: en las pruebas, otra
     // configuración hace que Vite prepare de nuevo las dependencias a mitad de la ejecución.

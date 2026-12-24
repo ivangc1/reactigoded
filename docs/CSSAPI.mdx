@@ -11,8 +11,8 @@ Hugo, templates server-side, otros frameworks).
 ## Convenciones
 
 - Cada clase dice de qué componente es, luego la parte y luego cómo está:
-  `ig-{componente}-{parte}-{modificador}`. `ig-card-filled-brand` es una `Card` rellena del color
-  de marca, e `ig-tabs-trigger-active` la pestaña elegida. El botón es `ig-btn`.
+  `ig-{componente}-{parte}-{modificador}`. `ig-card-soft-brand` es una `Card` con un fondo suave del
+  color de marca, e `ig-tabs-trigger-active` la pestaña elegida. El botón es `ig-btn`.
 - El modificador se suma a la clase que modifica, no la sustituye:
   `<button class="ig-btn ig-btn-brand ig-btn-sm">…</button>`.
 - Colores: `brand`, `secondary`, `success`, `warning`, `danger`, `info`. Sin ninguno, neutro.
@@ -101,19 +101,20 @@ Pesan más, para que no los quites sin querer:
 | Categoría | Clases |
 |---|---|
 | Wrapper | `.ig-avatar` · `.ig-avatar-group` |
-| Sizes | `.ig-avatar-{xs,sm,md,lg,xl,2xl}` |
-| Shape | `.ig-avatar-rounded` (cuadrado con las esquinas redondeadas; sin ella, un círculo) |
+| Sizes | `.ig-avatar-{xs,sm,lg,xl,2xl}` (sin modificador = tamaño `md` por defecto) |
+| Shape | `.ig-avatar-square` (cuadrado con las esquinas redondeadas; sin ella, un círculo) |
 | Status | `.ig-avatar-status` · `.ig-avatar-status-{online,offline,busy,away}` |
 
 ```html
-<span class="ig-avatar ig-avatar-rounded">
+<span class="ig-avatar ig-avatar-square">
   <img src="/me.jpg" alt="Iván" />
   <span class="ig-avatar-status ig-avatar-status-online" role="img" aria-label="Estado: en línea"></span>
 </span>
+<span class="ig-avatar"><span role="img" aria-label="Ana Gil">AG</span></span>
 
 <div class="ig-avatar-group">
-  <span class="ig-avatar"><span aria-hidden="true">A</span></span>
-  <span class="ig-avatar"><span aria-hidden="true">B</span></span>
+  <span class="ig-avatar"><span role="img" aria-label="Ana Gil">AG</span></span>
+  <span class="ig-avatar"><span role="img" aria-label="Cinco más">+5</span></span>
 </div>
 ```
 
@@ -163,21 +164,28 @@ Pesan más, para que no los quites sin querer:
 
 | Categoría | Clases |
 |---|---|
-| Base | `.ig-btn` |
-| Filled | `.ig-btn-{brand,secondary,success,warning,danger,info}` |
-| Outline | `.ig-btn-outline-{variant}` |
-| Ghost | `.ig-btn-ghost-{variant}` |
-| Link | `.ig-btn-link` (sin variant) |
+| Base | `.ig-btn` (sola, el botón neutro) |
+| Solid | `.ig-btn-{brand,secondary,success,warning,danger,info}` |
+| Outline | `.ig-btn-outline` (neutro) · `.ig-btn-outline-{variant}` |
+| Ghost | `.ig-btn-ghost` (neutro) · `.ig-btn-ghost-{variant}` |
+| Link | `.ig-btn-link` (neutro) · `.ig-btn-link-{variant}` (`brand` es el de los enlaces del DS) |
 | Sizes | `.ig-btn-{xs,sm,lg,xl}` (sin modificador = tamaño `md` por defecto) |
-| Modifiers | `.ig-btn-block` · `.ig-btn-icon` · `.ig-btn-loading` |
+| Modifiers | `.ig-btn-block` · `.ig-btn-icon` (cuadrado, del alto de su talla) · `.ig-btn-loading` |
 
 ```html
 <button class="ig-btn ig-btn-brand">Guardar</button>
+<button class="ig-btn">Cancelar</button>
 <button class="ig-btn ig-btn-outline-danger ig-btn-sm">Eliminar</button>
 <button class="ig-btn ig-btn-ghost-secondary" disabled>Disabled</button>
-<a href="#" class="ig-btn ig-btn-link">Link variant</a>
-<button class="ig-btn ig-btn-brand ig-btn-block ig-btn-loading">Procesando…</button>
+<button class="ig-btn ig-btn-ghost-brand ig-btn-icon" aria-label="Cerrar">×</button>
+<a href="/alta" class="ig-btn ig-btn-brand">Crear cuenta</a>
+<button class="ig-btn ig-btn-brand ig-btn-block ig-btn-loading" aria-busy="true" disabled>Procesando…</button>
 ```
+
+> Las mismas clases valen para un enlace. En React, `<Button asChild>`:
+> `<Button asChild><a href="/alta">Crear cuenta</a></Button>`. Un enlace no tiene
+> `disabled`: con `aria-disabled="true"` se ve deshabilitado y no se puede pulsar
+> con el ratón, y con `tabindex="-1"` el tabulador lo salta.
 
 ---
 
@@ -185,29 +193,42 @@ Pesan más, para que no los quites sin querer:
 
 | Categoría | Clases |
 |---|---|
-| Wrapper | `.ig-card` |
-| Variants | `.ig-card-{variant}` (outline) · `.ig-card-filled-{variant}` |
-| Modifiers | `.ig-card-bordered` · `.ig-card-elevated` · `.ig-card-glass` · `.ig-card-interactive` |
-| Slots | `.ig-card-header` · `.ig-card-body` · `.ig-card-footer` · `.ig-card-image` (`.ig-card-image-top` para top-anchor) · `.ig-card-divider` |
+| Wrapper | `.ig-card` (sola, la card neutra) |
+| Variants | `.ig-card-{variant}` (una franja al principio) · `.ig-card-soft-{variant}` (un fondo suave, con borde) |
+| Modifiers | `.ig-card-elevated` · `.ig-card-glass` · `.ig-card-interactive` (se suman al color) |
+| Slots | `.ig-card-header` · `.ig-card-body` · `.ig-card-footer` · `.ig-card-image` · `.ig-card-divider` (entre dos `.ig-card-body`: la cabecera y el pie ya llevan su línea) |
 
 ```html
 <article class="ig-card ig-card-brand ig-card-elevated">
-  <img src="/cover.jpg" alt="" class="ig-card-image ig-card-image-top" />
+  <img src="/cover.jpg" alt="" class="ig-card-image" />
   <div class="ig-card-header">Título</div>
   <div class="ig-card-body">Contenido principal.</div>
   <hr class="ig-card-divider" />
+  <div class="ig-card-body">Otra parte.</div>
   <div class="ig-card-footer">
     <button class="ig-btn ig-btn-brand ig-btn-sm">Acción</button>
   </div>
 </article>
 ```
 
-> **API React polimórfica**: el componente `<Card>` acepta la prop
-> `as` para renderear cualquier elemento HTML (`as="article"`,
-> `as="a"` con `href`, `as="section"`) o componente
-> (`as={Link}` para react-router/next). Las props específicas del
-> elemento subyacente se tipan automáticamente vía genéricos TS.
-> Las clases CSS son las mismas independientemente de `as`.
+> En React, `<Card asChild>` pone estas clases en tu elemento:
+> `<Card asChild><article>…</article></Card>`. Una card que se pulsa entera es un
+> enlace o un `<button>`, y `interactive` la levanta al pasar el puntero:
+> `<Card asChild interactive><a href="/curso">…</a></Card>`.
+
+Si la card lleva un enlace y además botones, el enlace la ocupa entera con un `::after` tuyo, y los
+botones se quedan por encima con `ig-relative`:
+
+```html
+<style>.curso::after { content: ""; position: absolute; inset: 0; }</style>
+
+<article class="ig-card ig-card-interactive">
+  <div class="ig-card-body">
+    <h3><a class="curso" href="/curso">Curso de React</a></h3>
+    <button class="ig-btn ig-btn-outline-brand ig-relative">Guardar</button>
+  </div>
+</article>
+```
 
 ---
 

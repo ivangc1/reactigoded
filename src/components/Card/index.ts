@@ -1,5 +1,5 @@
 export { Card } from "./Card";
-export type { CardProps, CardVariant } from "./Card";
+export type { CardAppearance, CardProps, CardVariant } from "./Card";
 export { CardHeader } from "./CardHeader";
 export type { CardHeaderProps } from "./CardHeader";
 export { CardBody } from "./CardBody";

@@ -1,6 +1,8 @@
-import { describe, it, expect, vi } from "vitest";
-import { createRef } from "react";
-import { render, screen } from "@testing-library/react";
+import { afterEach, describe, it, expect, vi } from "vitest";
+import { createRequire } from "node:module";
+import { dirname, resolve } from "node:path";
+import { createRef, type ReactElement } from "react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Button } from "./Button";
 
@@ -16,7 +18,7 @@ describe("Button", () => {
   });
 
   describe.each(VARIANTS)("variant=%s", (v) => {
-    it(`appearance default (filled) → ig-btn-${v}`, () => {
+    it(`appearance default (solid) → ig-btn-${v}`, () => {
       render(<Button variant={v}>x</Button>);
       expect(screen.getByRole("button")).toHaveClass(`ig-btn-${v}`);
     });
@@ -38,6 +40,29 @@ describe("Button", () => {
       );
       expect(screen.getByRole("button")).toHaveClass(`ig-btn-ghost-${v}`);
     });
+
+    it(`appearance=link → ig-btn-link-${v}`, () => {
+      render(
+        <Button variant={v} appearance="link">
+          x
+        </Button>,
+      );
+      expect(screen.getByRole("button")).toHaveClass(`ig-btn-link-${v}`);
+    });
+  });
+
+  it.each([
+    ["solid", "ig-btn"],
+    ["outline", "ig-btn ig-btn-outline"],
+    ["ghost", "ig-btn ig-btn-ghost"],
+    ["link", "ig-btn ig-btn-link"],
+  ] as const)("neutral %s: sin clase de color", (appearance, className) => {
+    render(
+      <Button variant="neutral" appearance={appearance}>
+        x
+      </Button>,
+    );
+    expect(screen.getByRole("button")).toHaveClass(className, { exact: true });
   });
 
   describe.each(SIZES)("size=%s", (s) => {
@@ -47,36 +72,24 @@ describe("Button", () => {
     });
   });
 
-  it("appearance=link ignora variant y aplica ig-btn-link", () => {
-    render(
-      <Button variant="danger" appearance="link">
-        Saber más
-      </Button>,
-    );
-    expect(screen.getByRole("button")).toHaveClass("ig-btn", "ig-btn-link");
-  });
-
-  it("loading: aria-busy=true, disabled efectivo y bloquea onClick", async () => {
+  it("loading: se anuncia ocupado y deshabilitado, y el clic no llega a nadie", () => {
     const onClick = vi.fn();
     render(
-      <Button loading onClick={onClick}>
+      <Button loading disabled={false} onClick={onClick}>
         Guardar
       </Button>,
     );
-    const btn = screen.getByRole("button");
-    expect(btn).toBeDisabled();
+    const btn = screen.getByRole("button", { name: "Guardar" });
     expect(btn).toHaveAttribute("aria-busy", "true");
-    await userEvent.click(btn);
+    expect(btn).toHaveAttribute("aria-disabled", "true");
+    // `false`: el navegador no hace lo suyo, que sería enviar el formulario.
+    expect(fireEvent.click(btn)).toBe(false);
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  it("loading=true fuerza disabled aunque consumer pase disabled={false}", () => {
-    render(
-      <Button loading disabled={false}>
-        x
-      </Button>,
-    );
-    expect(screen.getByRole("button")).toBeDisabled();
+  it("conserva tu `aria-busy`", () => {
+    render(<Button aria-busy>Guardar</Button>);
+    expect(screen.getByRole("button")).toHaveAttribute("aria-busy", "true");
   });
 
   it("disabled bloquea onClick", async () => {
@@ -109,20 +122,91 @@ describe("Button", () => {
     expect(screen.getByRole("button")).toHaveAttribute("type", "submit");
   });
 
-  it("block, icon y className extra se mergean sin pisar las del componente", () => {
+  it("block y className extra se mergean sin pisar las del componente", () => {
     render(
-      <Button block icon className="extra otra">
-        ★
+      <Button block className="extra otra">
+        x
       </Button>,
     );
-    const btn = screen.getByRole("button");
-    expect(btn).toHaveClass("ig-btn", "ig-btn-block", "ig-btn-icon", "extra", "otra");
+    expect(screen.getByRole("button")).toHaveClass("ig-btn", "ig-btn-block", "extra", "otra");
   });
 
   it("forwarda ref al button", () => {
     const ref = createRef<HTMLButtonElement>();
     render(<Button ref={ref}>X</Button>);
     expect(ref.current).toBeInstanceOf(HTMLButtonElement);
+  });
+});
+
+describe("Button asChild", () => {
+  it("pone el aspecto en tu elemento, sin `<button>` ni `type`", () => {
+    const ref = createRef<HTMLAnchorElement>();
+    render(
+      <Button asChild variant="danger" size="lg" className="mia">
+        <a ref={ref} href="/alta" className="suya">
+          Crear cuenta
+        </a>
+      </Button>,
+    );
+    const link = screen.getByRole("link", { name: "Crear cuenta" });
+    expect(link).toHaveClass("ig-btn", "ig-btn-danger", "ig-btn-lg", "mia", "suya");
+    expect(link).not.toHaveAttribute("type");
+    expect(ref.current).toBe(link);
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["disabled", { disabled: true }, { "aria-disabled": "true", tabindex: "-1" }],
+    ["loading", { loading: true }, { "aria-disabled": "true", "aria-busy": "true" }],
+  ])("%s: se anuncia deshabilitado, y ni se sigue ni avisa a nadie", (_caso, props, added) => {
+    const onClick = vi.fn();
+    render(
+      <Button asChild onClick={onClick} {...props}>
+        <a href="#pago" onClick={onClick}>
+          Pagar
+        </a>
+      </Button>,
+    );
+    const link = screen.getByRole("link", { name: "Pagar" });
+    const { class: _clases, ...attributes } = Object.fromEntries(
+      [...link.attributes].map(({ name, value }) => [name, value]),
+    );
+    expect(attributes).toEqual({ href: "#pago", ...added });
+    // `false`: el navegador no hace lo suyo, que sería seguir el enlace.
+    expect(fireEvent.click(link)).toBe(false);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+});
+
+describe("Button en un Server Component", () => {
+  afterEach(() => {
+    vi.doUnmock("react");
+    vi.resetModules();
+  });
+
+  it.each([
+    [
+      "un enlace deshabilitado",
+      { asChild: true, disabled: true, children: <a href="/pago">Pagar</a> },
+      { href: "/pago", "aria-disabled": true },
+    ],
+    [
+      "un enlace cargando",
+      { asChild: true, loading: true, children: <a href="/pago">Pagar</a> },
+      { href: "/pago", "aria-disabled": true },
+    ],
+    ["un botón cargando", { loading: true, children: "Pagar" }, { disabled: true }],
+  ])("%s no lleva funciones, que allí no se pueden pasar", async (_caso, props, expected) => {
+    const react = dirname(createRequire(import.meta.url).resolve("react"));
+    vi.resetModules();
+    vi.doMock("react", () => import(/* @vite-ignore */ resolve(react, "cjs/react.react-server.development.js")));
+    const { Button: ServerButton } = await import("./Button");
+    let element: ReactElement<Record<string, unknown>> = <ServerButton {...props} />;
+    while (typeof element.type === "function") {
+      element = (element.type as (props: unknown) => typeof element)(element.props);
+    }
+    expect(element.props).toMatchObject(expected);
+    expect(Object.values(element.props).filter((value) => typeof value === "function")).toEqual([]);
   });
 });
 

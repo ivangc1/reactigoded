@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
+import { Button } from "./Button";
 import { IconButton } from "./IconButton";
 
 const meta = {
@@ -9,14 +10,15 @@ const meta = {
     docs: {
       description: {
         component:
-          "**Sub-componente de `Button`** con `icon=true` enforced y `aria-label` como prop **required vía TS**. Cuando un botón solo contiene un icono (sin texto visible), olvidar `aria-label` es un fallo a11y frecuente que axe captura solo en runtime; este componente lo eleva a error de compilación. Hereda todo el resto de `ButtonProps` (variant, appearance, size, loading, block, disabled).",
+          "Un botón con solo un icono: cuadrado, y del alto que tiene un `Button` de su talla. Lleva las mismas props, y `aria-label` es obligatorio: sin él, quien usa un lector de pantalla no sabe qué hace.",
       },
     },
   },
   argTypes: {
+    asChild: { control: false },
     variant: {
       control: "select",
-      options: ["brand", "secondary", "success", "warning", "danger", "info"],
+      options: ["brand", "secondary", "success", "warning", "danger", "info", "neutral"],
     },
     appearance: {
       control: "select",
@@ -28,11 +30,6 @@ const meta = {
     },
     loading: { control: "boolean" },
     disabled: { control: "boolean" },
-    // `IconButtonProps` redeclara `ref` sin JSDoc: el docgen de servidor
-    // (Storybook 11) toma esa declaración y deja la fila sin descripción.
-    ref: {
-      description: "Ref al `<button>` subyacente. En React 19 es prop normal.",
-    },
   },
   args: {
     "aria-label": "Favorito",
@@ -47,14 +44,6 @@ type Story = StoryObj<typeof meta>;
 export const PorDefecto: Story = {};
 
 export const Variantes: Story = {
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Hereda las 6 variantes de color del Button base. La forma cuadrada y el padding equilibrado vienen de `.ig-btn-icon`.",
-      },
-    },
-  },
   render: () => (
     <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
       <IconButton aria-label="Brand" variant="brand">★</IconButton>
@@ -63,6 +52,7 @@ export const Variantes: Story = {
       <IconButton aria-label="Warning" variant="warning">!</IconButton>
       <IconButton aria-label="Danger" variant="danger">×</IconButton>
       <IconButton aria-label="Info" variant="info">i</IconButton>
+      <IconButton aria-label="Neutral" variant="neutral">★</IconButton>
     </div>
   ),
 };
@@ -83,21 +73,18 @@ export const Apariencias: Story = {
   ),
 };
 
+/** Cada talla mide lo mismo que el `Button` de al lado. */
 export const Tamaños: Story = {
   render: () => (
-    <div
-      style={{
-        display: "flex",
-        gap: "0.5rem",
-        alignItems: "center",
-        flexWrap: "wrap",
-      }}
-    >
-      <IconButton aria-label="xs" size="xs" variant="info">i</IconButton>
-      <IconButton aria-label="sm" size="sm" variant="info">i</IconButton>
-      <IconButton aria-label="md" size="md" variant="info">i</IconButton>
-      <IconButton aria-label="lg" size="lg" variant="info">i</IconButton>
-      <IconButton aria-label="xl" size="xl" variant="info">i</IconButton>
+    <div className="ig-story-row">
+      {(["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
+        <div key={size} style={{ display: "flex", gap: "0.25rem" }}>
+          <IconButton aria-label={`Favorito, talla ${size}`} size={size}>★</IconButton>
+          <Button size={size} appearance="outline">
+            {size}
+          </Button>
+        </div>
+      ))}
     </div>
   ),
 };

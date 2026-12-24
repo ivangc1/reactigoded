@@ -57,7 +57,7 @@ describe("IconButton", () => {
     );
     const btn = screen.getByRole("button", { name: "Guardar" });
     expect(btn).toHaveAttribute("aria-busy", "true");
-    expect(btn).toBeDisabled();
+    expect(btn).toHaveAttribute("aria-disabled", "true");
     await user.click(btn);
     expect(onClick).not.toHaveBeenCalled();
   });
@@ -70,6 +70,17 @@ describe("IconButton", () => {
       </IconButton>,
     );
     expect(ref.current).toBeInstanceOf(HTMLButtonElement);
+  });
+
+  it("con `asChild`, tu enlace lleva el aspecto y el nombre", () => {
+    render(
+      <IconButton asChild aria-label="Perfil" appearance="ghost">
+        <a href="/perfil">@</a>
+      </IconButton>,
+    );
+    const link = screen.getByRole("link", { name: "Perfil" });
+    expect(link).toHaveClass("ig-btn", "ig-btn-ghost-brand", "ig-btn-icon");
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
   it("onClick se dispara con click normal", async () => {

@@ -37,29 +37,22 @@ const meta = {
     docs: {
       description: {
         component:
-          "Contenedor con variantes de color, modificadores (bordered/elevated/glass/interactive) y subcomponentes `CardHeader`, `CardBody`, `CardFooter`, `CardImage`, `CardDivider`.",
+          "Una caja para agrupar contenido, con `CardHeader`, `CardBody`, `CardFooter`, `CardImage` y `CardDivider` dentro. Con `asChild` la card es tu elemento: un `<article>`, un enlace o un `<button>`.",
       },
     },
   },
   argTypes: {
+    asChild: { control: false },
     variant: {
       control: "select",
-      options: [
-        undefined,
-        "brand",
-        "secondary",
-        "success",
-        "warning",
-        "danger",
-        "info",
-      ],
+      options: ["brand", "secondary", "success", "warning", "danger", "info", "neutral"],
+      table: { defaultValue: { summary: "neutral" } },
     },
     appearance: {
       control: "select",
-      options: ["outline", "filled"],
+      options: ["outline", "soft"],
       table: { defaultValue: { summary: "outline" } },
     },
-    bordered: { control: "boolean" },
     elevated: { control: "boolean" },
     glass: { control: "boolean" },
     interactive: { control: "boolean" },
@@ -83,9 +76,12 @@ export const Compuesta: Story = {
       <CardHeader>
         <strong>Título de la card</strong>
       </CardHeader>
-      <CardDivider />
       <CardBody>
         Aquí va el contenido. Puede tener varios párrafos, listas, etc.
+      </CardBody>
+      <CardDivider />
+      <CardBody>
+        Otra parte, separada de la primera.
       </CardBody>
       <CardFooter>
         <Button size="sm">Acción</Button>
@@ -100,14 +96,14 @@ export const Variantes: Story = {
       <Card variant="brand">
         <CardBody>brand (outline)</CardBody>
       </Card>
-      <Card variant="success" appearance="filled">
-        <CardBody>success filled</CardBody>
+      <Card variant="success" appearance="soft">
+        <CardBody>success soft</CardBody>
       </Card>
-      <Card variant="danger" bordered>
-        <CardBody>danger bordered</CardBody>
+      <Card variant="danger" elevated>
+        <CardBody>danger, elevated</CardBody>
       </Card>
-      <Card glass>
-        <CardBody>glass</CardBody>
+      <Card variant="info" glass>
+        <CardBody>info, glass</CardBody>
       </Card>
     </div>
   ),
@@ -116,10 +112,10 @@ export const Variantes: Story = {
 export const ConImagen: Story = {
   render: () => (
     <Card className="ig-story-card-md" elevated>
-      <CardImage src={demoImage} alt="Decorativa" top />
+      <CardImage src={demoImage} alt="" />
       <CardBody>
         <strong>Card con imagen</strong>
-        <p>La imagen `top` se ancla a las esquinas superiores.</p>
+        <p>Va la primera, y sigue la curva de las esquinas.</p>
       </CardBody>
     </Card>
   ),
@@ -130,70 +126,59 @@ export const Interactiva: Story = {
     docs: {
       description: {
         story:
-          "Cuando `interactive` + `role=\"button\"` + `onClick` están presentes, la card activa **Enter / Space** automáticamente como un `<button>` nativo. Sigue siendo el consumer quien decide si la card se comporta como botón (tu `tabIndex={0}`). El nombre accesible sale del texto visible de la card; si añades `aria-label`, tiene que contener ese texto (WCAG 2.5.3, regla axe `label-content-name-mismatch`, activa por defecto desde axe-core 4.14).",
-      },
-    },
-  },
-  render: () => (
-    <Card
-      interactive
-      elevated
-      className="ig-story-card-md"
-      role="button"
-      tabIndex={0}
-      onClick={() => {
-        // demo
-      }}
-    >
-      <CardBody>Click, Enter o Space para activar. Es focusable por teclado.</CardBody>
-    </Card>
-  ),
-};
-
-export const Polimorfica: Story = {
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "`Card` acepta la prop `as` para renderear cualquier elemento HTML o componente. Útil para cards semánticas (`as=\"article\"`), links nativos (`as=\"a\"`) o componentes de routing (`as={Link}` con react-router/next). Las props específicas del elemento subyacente (`href`, `to`, etc.) se tipan automáticamente vía genéricos TS.",
+          "Una card que se pulsa entera: con `asChild` es un `<button>` o un enlace, y `interactive` la levanta al pasar el puntero. Su nombre es el texto de dentro; si le pones `aria-label`, tiene que contener ese texto.",
       },
     },
   },
   render: () => (
     <div className="ig-story-stack ig-story-stack--md">
-      <Card as="article" elevated className="ig-story-card-md">
-        <CardHeader>as=&quot;article&quot;</CardHeader>
-        <CardBody>
-          Renderea un &lt;article&gt; con clase ig-card. Ideal para listas
-          de posts, recetas, productos.
-        </CardBody>
+      <Card asChild interactive elevated>
+        <button type="button">
+          <CardBody>Plan básico</CardBody>
+        </button>
       </Card>
-      <Card
-        as="a"
-        href="#polimorfica"
-        interactive
-        bordered
-        className="ig-story-card-md"
-      >
-        <CardHeader>as=&quot;a&quot; con href</CardHeader>
-        <CardBody>
-          Link nativo con apariencia de card. Activa por click + Enter/Space
-          sin necesidad de role='button' (el navegador lo hace).
-        </CardBody>
-      </Card>
-      <Card
-        as="section"
-        variant="brand"
-        appearance="filled"
-        className="ig-story-card-md"
-      >
-        <CardHeader>as=&quot;section&quot;, brand, filled</CardHeader>
-        <CardBody>
-          Cualquier elemento HTML. Las variants y modificadores siguen
-          aplicando.
-        </CardBody>
+      <Card asChild interactive variant="brand">
+        <a href="#curso">
+          <CardBody>Curso de React</CardBody>
+        </a>
       </Card>
     </div>
+  ),
+};
+
+export const EnlaceYBoton: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Un enlace dentro de un botón, o un botón dentro de un enlace, no funciona. Si la card lleva las dos cosas, el enlace la ocupa entera con un `::after` (`content: \"\"; position: absolute; inset: 0`) y el botón se queda por encima con `ig-relative`.",
+      },
+    },
+  },
+  render: () => (
+    <Card interactive className="ig-story-card-md">
+      <CardBody>
+        <h3>
+          <a href="#curso" className="ig-story-card-link">Curso de React</a>
+        </h3>
+        <p>Doce lecciones, unas tres horas.</p>
+        <Button size="sm" appearance="outline" className="ig-relative">
+          Guardar
+        </Button>
+      </CardBody>
+    </Card>
+  ),
+};
+
+/** Con `asChild` la card es tu elemento: aquí, un `<article>`. */
+export const ComoArticulo: Story = {
+  render: () => (
+    <Card asChild elevated className="ig-story-card-md">
+      <article>
+        <CardHeader>Tortilla de patatas</CardHeader>
+        <CardBody>Seis huevos, medio kilo de patatas y una cebolla.</CardBody>
+      </article>
+    </Card>
   ),
 };
 
@@ -202,7 +187,7 @@ export const FocusVisibleInteractive: Story = {
     docs: {
       description: {
         story:
-          "Captura el contraste focus-visible sobre fondos de variant brand activa. Story con `play()` que dispara foco programático para que axe evalúe el ring de focus contra el fondo. Cierra capa 2.2 del debt doc — `focus-visible` sobre Card brand activa era zona ciega de los gates pre-RC1.",
+          "El anillo de foco sobre una card con fondo de color.",
       },
     },
     chromatic: {
@@ -214,15 +199,10 @@ export const FocusVisibleInteractive: Story = {
   },
   render: () => (
     <div style={{ display: "grid", gap: "1rem", maxWidth: 320 }}>
-      <Card
-        interactive
-        role="button"
-        tabIndex={0}
-        variant="brand"
-        appearance="filled"
-        data-testid="card-focus-target"
-      >
-        <CardBody>Foco con Tab para ver el ring</CardBody>
+      <Card asChild interactive variant="brand" appearance="soft">
+        <button type="button" data-testid="card-focus-target">
+          <CardBody>Foco con Tab para ver el ring</CardBody>
+        </button>
       </Card>
     </div>
   ),
@@ -263,19 +243,24 @@ export const AllStates: Story = {
           <Card variant={v}>
             <CardBody>{v} default</CardBody>
           </Card>
-          <Card variant={v} appearance="filled">
-            <CardBody>{v} filled</CardBody>
+          <Card variant={v} appearance="soft">
+            <CardBody>{v} soft</CardBody>
           </Card>
-          <Card variant={v} bordered elevated>
-            <CardBody>{v} bordered+elevated</CardBody>
+          <Card variant={v} elevated>
+            <CardBody>{v} elevated</CardBody>
           </Card>
           <Card variant={v} glass>
             <CardBody>{v} glass</CardBody>
           </Card>
+          <Card variant={v} appearance="soft" glass>
+            <CardBody>{v} soft, glass</CardBody>
+          </Card>
         </div>
       ))}
-      <Card interactive role="button" onClick={() => {}}>
-        <CardBody>interactive</CardBody>
+      <Card asChild interactive>
+        <button type="button">
+          <CardBody>interactive</CardBody>
+        </button>
       </Card>
     </div>
   ),

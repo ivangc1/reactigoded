@@ -105,6 +105,7 @@ it.each(["dark", "light"])("paleta %s: se leen los textos y se distinguen los es
       <AvatarGroup>
         <Avatar initials="LG" />
       </AvatarGroup>
+      <Card elevated />
     </>,
   );
   await userEvent.hover(screen.getByRole("button", { name: "Enviar" }));
@@ -135,9 +136,11 @@ it.each(["dark", "light"])("paleta %s: se leen los textos y se distinguen los es
     expect.soft(contrasteDentro(pista, boton), "interruptor").toBeGreaterThan(3);
   }
 
-  // Lo que solo se separaba del fondo por su color lleva un borde.
-  const conBorde = document.querySelectorAll(".ig-slider, .ig-avatar, .ig-avatar-status-offline");
-  expect(conBorde).toHaveLength(4);
+  // Lo que solo se separaba del fondo por su color o su sombra lleva un borde.
+  const conBorde = document.querySelectorAll(
+    ".ig-slider, .ig-avatar, .ig-avatar-status-offline, .ig-card-elevated",
+  );
+  expect(conBorde).toHaveLength(5);
   for (const el of conBorde) {
     const { borderTopColor, borderTopStyle } = getComputedStyle(el);
     expect.soft([borderTopStyle, borderTopColor], el.className).toEqual(["solid", delSistema("CanvasText")]);
@@ -150,7 +153,7 @@ it("los separadores se ven, también en una tarjeta de cristal o de color", asyn
     <>
       <Divider />
       <Card glass><Divider /></Card>
-      <Card variant="brand" appearance="filled"><CardDivider /></Card>
+      <Card variant="brand" appearance="soft"><CardDivider /></Card>
     </>,
   );
   // Los dos primeros son un borde; el de la tarjeta, un fondo.
@@ -184,6 +187,7 @@ it("el gris del sistema queda para lo deshabilitado y los textos de ejemplo", as
       <Input aria-label="Nombre" placeholder="Ana" />
       <Input aria-label="Apellido" defaultValue="Ruiz" disabled />
       <div className="deshabilitados">
+        <Button asChild disabled><a href="#pago">Pagar</a></Button>
         <Chip selectable disabled>Filtro</Chip>
         <Chip selectable disabled onRemove={() => {}}>Etiqueta</Chip>
         <button className="ig-pagination-item" disabled>2</button>
@@ -207,10 +211,10 @@ it("el gris del sistema queda para lo deshabilitado y los textos de ejemplo", as
   expect(getComputedStyle(deshabilitado).borderTopColor).toBe(gris);
 
   const controles = document.querySelectorAll(
-    ".deshabilitados :is(button, .ig-chip, .ig-checkbox-mark, .ig-radio-mark, .ig-switch-track, .ig-slider)",
+    ".deshabilitados :is(a, button, .ig-chip, .ig-checkbox-mark, .ig-radio-mark, .ig-switch-track, .ig-slider)",
   );
-  expect([...controles].map((el) => getComputedStyle(el).borderTopColor)).toEqual(Array(10).fill(gris));
-  for (const el of document.querySelectorAll(".deshabilitados button")) {
+  expect([...controles].map((el) => getComputedStyle(el).borderTopColor)).toEqual(Array(11).fill(gris));
+  for (const el of document.querySelectorAll(".deshabilitados :is(a, button)")) {
     expect.soft(getComputedStyle(el).color, el.className).toBe(gris);
   }
   const tirador = getComputedStyle(document.querySelector(".ig-switch-track")!, "::after");

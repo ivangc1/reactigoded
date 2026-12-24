@@ -69,7 +69,11 @@ export function Demo() {
         </Menu>
         <Tooltip text="Ayuda"><Button>Con ayuda</Button></Tooltip>
         <Tooltip text="Icono"><IconButton aria-label="Buscar">b</IconButton></Tooltip>
+        <Button asChild><a href="/alta">Crear cuenta</a></Button>
+        <Button asChild disabled><a href="/pago">Pagar</a></Button>
+        <IconButton asChild aria-label="Perfil"><a href="/perfil">p</a></IconButton>
         <Card variant="brand"><CardHeader>Card</CardHeader><CardBody>Cuerpo</CardBody></Card>
+        <Card asChild interactive><a href="/curso"><CardBody>Curso</CardBody></a></Card>
         <Alert variant="success" title="Bien" dismissible>Hecho</Alert>
         <AvatarGroup><Avatar initials="AB" /><Avatar initials="CD" /><Avatar initials="EF" /></AvatarGroup>
         <Badge variant="info">Nuevo</Badge><Chip>Chip</Chip><Divider>o</Divider>
