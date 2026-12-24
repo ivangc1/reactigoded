@@ -11,7 +11,7 @@ import {
   type Ref,
 } from "react";
 import { cn } from "@/utils/cn";
-import { Slot } from "@/components/Slot";
+import { Slot, swallow } from "@/components/Slot";
 import { MenuGroupContext, useMenu } from "./MenuContext";
 
 export type MenuItemVariant = "neutral" | "danger";
@@ -30,7 +30,7 @@ interface CommonProps {
    * El item no se puede elegir. Recibe el foco, para que quien usa teclado o
    * lector de pantalla sepa que está, pero ni el clic ni Enter ni Espacio
    * hacen nada. Sale como `aria-disabled="true"` y no como el `disabled`
-   * nativo, que no admite foco; con `href`, además lo pierde.
+   * nativo, que no admite foco; un enlace, además, pierde su destino.
    * `aria-disabled` puesto a mano hace lo mismo. De tus manejadores solo se
    * calla `onClick`: los demás (`onKeyDown`, `onPointerDown`…) se ejecutan.
    */
@@ -127,12 +127,6 @@ export function MenuItem({
     if (closeOnSelect && !e.defaultPrevented) setOpen(false);
   };
 
-  // Como en un botón `disabled` nativo: ni envía su formulario ni le llega a nadie.
-  const block = (e: MouseEvent<HTMLElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-  };
-
   // El espacio pulsa un botón, pero no un enlace. Si se está escribiendo el nombre
   // de un item, es parte de él.
   const handleKeyDown = (e: KeyboardEvent<HTMLElement>) => {
@@ -166,7 +160,9 @@ export function MenuItem({
       type={Root === "button" ? (type ?? "button") : type}
       // Sin `href` no hay enlace que seguir: tampoco con el botón central.
       href={isDisabled ? undefined : href}
-      onClickCapture={isDisabled ? block : rest.onClickCapture}
+      {...(asChild && { blocked: isDisabled })}
+      onClickCapture={isDisabled ? swallow : rest.onClickCapture}
+      onAuxClickCapture={isDisabled ? swallow : rest.onAuxClickCapture}
       role={
         checked === undefined
           ? "menuitem"
@@ -180,7 +176,7 @@ export function MenuItem({
       tabIndex={-1}
       className={cn(
         "ig-menu-item",
-        variant === "danger" && "ig-menu-item-danger",
+        variant === "danger" && "ig-tone-danger",
         checked === true && "ig-menu-item-checked",
         className,
       )}

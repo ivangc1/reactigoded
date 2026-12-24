@@ -6,13 +6,22 @@
 
 ## Actualización en rc.5 (2026-12-23)
 
-La decisión sigue: `state.css` se conserva. Cambia de dónde sale. Era un fichero de 7,4 MB en el
-repo que se mantenía a mano, y se había separado de las utilidades: le faltaban 229, 98 de sus
-nombres no eran de ninguna (`hover:ig-w-half`; la utilidad es `ig-w-1/2`), otros 64 eran de
-componentes, y las que separan a los hijos (`hover:ig-space-x-4`) movían al padre. Ahora `scripts/lib/estados.mjs` lo genera de
-`igoded-utilities.css`, con un fichero por prefijo y el mismo nombre que él (`first.css`,
-`peer-checked.css`), y `state.css` los importa todos en orden. En el paquete viajaba dos veces; ahora,
-una. `styles/all.css`, que lo sumaba a `design.css` y `reset.css`, desaparece.
+El caso de uso se queda: una página de HTML sin build. `state.css` no.
+
+Era un fichero de 7,4 MB en el repo que se mantenía a mano, y se había separado de las clases sueltas: le faltaban 229, 98 de
+sus nombres no eran de ninguna (`hover:ig-w-half`; la clase es `ig-w-1/2`), otros 64 eran de componentes, y las que separan
+a los hijos (`hover:ig-space-x-4`) movían al padre. Aun bien hecho tenía dos límites: había que cargar 880 KB para usar
+unas pocas, y no traía ninguna combinación (`md:hover:`), que serían millones.
+
+Ahora las hace `src/tools/generator.ts` a partir de `igoded-utilities.css`, y solo las que nombra cada proyecto: con el
+plugin de su bundler (`reactigoded/vite` o `reactigoded/postcss`) o con la orden `npx reactigoded`. Para quien no tiene Node
+quedan dieciséis hojas hechas en `styles/prefixes/`, una por cada uno de los prefijos que más se usan.
+
+- **Por qué enteras.** Con solo «las clases que tienen sentido» pesarían menos de la mitad, pero esa lista habría que
+  llevarla a mano, y una clase que faltara no haría nada, sin avisar. Es lo que pasaba con `state.css`.
+- **Por qué dieciséis.** Cada una pesa como `utilities.css`. Quien necesite otro prefijo, o dos a la vez, tiene la orden.
+
+Con esto dejan de hacer falta los planes de abajo para un paquete aparte o un preset de Tailwind: lo que pesaba ya no viaja.
 
 ## Decisión RC1
 
@@ -67,15 +76,10 @@ Coste alto pero mantenimiento mucho menor (deja que el motor de Tailwind genere 
 
 4. **Cero código modificado**: state.css, fragments, package.json#exports, vite.lib.config.ts, size budgets — todos intactos.
 
-## Gate ejecutable (D9 beta.24)
+## Gate ejecutable
 
-`scripts/check-state-css-exclusion.mjs` + `npm run test:state-css-exclusion`, encadenado en `verify:unit` post-build. Verifica que ninguna utility con prefijo de `state.css` (`hover:ig-`, `focus:ig-`, `disabled:ig-`…: los de `scripts/lib/estados.mjs`) aparezca en el JavaScript publicado.
-
-Razón del gate: si un componente del DS empieza accidentalmente a referenciar utilities de `state.css` (713 KB gz standalone) por error, el bundle React crece silenciosamente y el TTI del consumer típico se rompe. El gate caza esto pre-publish.
-
-Si alguna vez el DS decide adoptar utilities de `state.css` internamente (improbable — los componentes usan clases tipo `ig-button`, no utilities `hover:ig-bg-brand`), el gate se actualiza explícitamente en el mismo PR + decision doc.
-
-Detalle en `docs/decisions/D9-size-limit-baseline.md` § "H-07 gate ejecutable".
+Ningún componente puede llevar una clase con prefijo: quien usa la librería no tendría su CSS. Desde beta.24 lo miraba un
+script propio; desde rc.5, `scripts/check-emitted-classes.mjs`, que ya leía todas las clases que ponen los componentes.
 
 ## Cierra (parcialmente)
 

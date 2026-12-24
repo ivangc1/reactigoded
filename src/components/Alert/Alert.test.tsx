@@ -8,20 +8,20 @@ describe("Alert", () => {
   it("renderiza con role=status y aria-live=polite por defecto (info)", () => {
     render(<Alert>Mensaje informativo</Alert>);
     const el = screen.getByRole("status");
-    expect(el).toHaveClass("ig-alert", "ig-alert-info");
+    expect(el).toHaveClass("ig-alert", "ig-tone-info");
     expect(el).toHaveAttribute("aria-live", "polite");
   });
 
   it("usa role=alert, sin repetirlo en aria-live, para variant danger", () => {
     render(<Alert variant="danger">Algo falló</Alert>);
     const el = screen.getByRole("alert");
-    expect(el).toHaveClass("ig-alert-danger");
+    expect(el).toHaveClass("ig-tone-danger");
     expect(el).not.toHaveAttribute("aria-live");
   });
 
   it("usa role=alert también para variant warning", () => {
     render(<Alert variant="warning">Cuidado</Alert>);
-    expect(screen.getByRole("alert")).toHaveClass("ig-alert-warning");
+    expect(screen.getByRole("alert")).toHaveClass("ig-tone-warning");
   });
 
   it("`neutral` no lleva clase de color: es `ig-alert` sola", () => {

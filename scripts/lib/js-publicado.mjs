@@ -1,6 +1,7 @@
 /**
- * El JavaScript que recibe una app que lo importa todo: `dist/index.js` y los
- * ficheros a los que lleva, juntos y minificados.
+ * El JavaScript que recibe una app que lo importa todo, o solo esos nombres: lo
+ * que hace falta de `dist/index.js` y de los ficheros a los que lleva, junto y
+ * minificado.
  *
  * Los ficheros de `dist/` conservan el JSDoc de `src`. Un gate que busca un
  * nombre en ellos daría por bueno uno que ya solo se cita en un comentario; en
@@ -14,15 +15,16 @@ const root = resolve(import.meta.dirname, "../..");
 
 /**
  * @param {"production" | "development"} modo el `NODE_ENV` con que construye la app.
+ * @param {string} nombres qué importa: `*`, o `{ Dialog, DialogContent }`.
  * @returns {string}
  */
-export function jsPublicado(modo = "production") {
+export function jsPublicado(modo = "production", nombres = "*") {
   if (!existsSync(join(root, "dist/index.js"))) {
     throw new Error("no existe dist/index.js. Este gate corre DESPUÉS de `npm run build`.");
   }
   return buildSync({
     absWorkingDir: root,
-    entryPoints: ["dist/index.js"],
+    stdin: { contents: `export ${nombres} from "./dist/index.js"`, resolveDir: root },
     bundle: true,
     format: "esm",
     packages: "external",

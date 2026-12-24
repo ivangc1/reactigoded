@@ -6,7 +6,8 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { toId } from "storybook/internal/csf";
 import { describe, expect, it } from "vitest";
-import { hojasDeEstado } from "../../scripts/lib/estados.mjs";
+import { createGenerator } from "../tools/generator.ts";
+import { STATIC_PREFIXES } from "../tools/staticSheets.ts";
 
 const root = resolve(import.meta.dirname, "../..");
 const lee = (ruta: string): string => readFileSync(join(root, ruta), "utf8");
@@ -22,22 +23,25 @@ const codigo = enSrc.filter((f) => /^src\/(?:components|hooks|utils)\/.*\.tsx?$/
 
 const css = hojas
   .map(lee)
-  .concat([...hojasDeEstado().values()])
   .join("\n")
   .replace(/\/\*[\s\S]*?\*\//g, "");
 
 const congelados = JSON.parse(lee("src/_audit/public-api-names.json")) as {
   classes: string[];
+  tokensTier2: string[];
   componentCustomProperties: string[];
   exports: Record<".", { values: string[] }>;
 };
-/** Con las animaciones, que también empiezan por `ig-`. */
-const clases = new Set(
-  [...css.matchAll(/(?:\.|@keyframes )((?:\\.|[\w-])+)/g)].map(([, c = ""]) => c.replaceAll("\\", "")),
-);
+/** Con las animaciones, que también empiezan por `ig-`, y las dos marcas de `group-` y `peer-`, que no tienen estilo. */
+const clases = new Set([
+  ...[...css.matchAll(/(?:\.|@keyframes )((?:\\.|[\w-])+)/g)].map(([, c = ""]) => c.replaceAll("\\", "")),
+  "ig-group",
+  "ig-peer",
+]);
 const variables = new Set([
   ...[...css.matchAll(/(--ig-[\w-]+)(?=\s*[:{])/g)].map(([, v = ""]) => v),
-  ...congelados.componentCustomProperties,
+  // Las de un componente no se declaran: se leen con un valor por defecto.
+  ...[...css.matchAll(/var\(\s*(--ig-[\w-]+)\s*,/g)].map(([, v = ""]) => v),
 ]);
 
 /**
@@ -58,9 +62,18 @@ function nombra(texto: string, patron: RegExp): string[] {
 const existe = (nombre: string, nombres: Set<string>): boolean => {
   const limpio = nombre.replace(/[.:]+$/, "").replace(/-$/, "-*");
   if (!limpio.includes("*")) return nombres.has(limpio);
-  const comodin = new RegExp(`^${limpio.split("*").map((t) => t.replace(/[.\\/+]/g, "\\$&")).join(".+")}$`);
+  // Pegado a una palabra, el comodín puede no poner nada: `--ig-shadow*` es también `--ig-shadow`.
+  const comodin = new RegExp(`^${limpio.replace(/[.\\/+]/g, "\\$&").replace(/(?<=\w)\*/g, ".*").replace(/(?<!\.)\*/g, ".+")}$`);
   return [...nombres].some((otro) => comodin.test(otro));
 };
+
+/** El generador, con las opciones de los ejemplos. */
+const { generate, prefixes } = createGenerator(
+  { utilities: lee("src/styles/igoded-utilities.css"), tokens: lee("src/styles/igoded-tokens.css") },
+  { screens: { tablet: "56rem" }, colors: ["acme"] },
+);
+/** `ig-p-13` no está en la hoja, pero sale con el plugin. */
+const seHace = (clase: string): boolean => generate([clase]).unknown.size === 0;
 
 const comentarios = (texto: string): string => [...texto.matchAll(/\/\*[\s\S]*?\*\/|(?<=^|\s)\/\/ .*/g)].join("\n");
 
@@ -68,13 +81,46 @@ describe.each([...paginas, ...hojas, ...codigo])("%s", (fichero) => {
   const texto = paginas.includes(fichero) ? lee(fichero) : comentarios(lee(fichero));
 
   it("solo nombra clases que existen", () => {
-    const nombradas = nombra(texto, /(?<![\w-])ig-(?:[\w./*-]|\{[^}\n]*\})*/g).filter((c) => !/^ig-(?:foundation|story)/.test(c));
-    expect(nombradas.filter((c) => c !== "ig-*" && c !== "ig-" && !existe(c, clases))).toEqual([]);
+    const nombradas = nombra(texto, /(?<![\w-])ig-(?:[\w./*-]|\{[^}\n]*\})*/g)
+      // Las marcas admiten un nombre tuyo: `ig-group/menu`.
+      .map((c) => c.replace(/^(ig-(?:group|peer))\/.+$/, "$1"));
+    expect(nombradas.filter((c) => c !== "ig-*" && c !== "ig-" && !existe(c, clases) && !seHace(c))).toEqual([]);
   });
 
   it("solo nombra variables que existen", () => {
     const nombradas = nombra(texto, /--ig-(?:[\w*-]|\{[^}\n]*\})*/g);
-    expect(nombradas.filter((v) => v !== "--ig-*" && v !== "--ig-" && !existe(v, variables))).toEqual([]);
+    // `--ig-acme` es, en los ejemplos, un color de quien usa la librería, y la otra, la de su texto.
+    const deEjemplo = ["--ig-*", "--ig-", "--ig-acme", "--ig-text-on-acme"];
+    expect(nombradas.filter((v) => !deEjemplo.includes(v) && !existe(v, variables))).toEqual([]);
+  });
+});
+
+it("lo que se importa de `reactigoded` en la documentación, el paquete lo exporta", () => {
+  const { exports } = JSON.parse(lee("package.json")) as { exports: Record<string, unknown> };
+  const exportado = Object.keys(exports)
+    .flatMap((ruta) => (ruta.includes("*") ? STATIC_PREFIXES.map((hoja) => ruta.replace("*", hoja)) : [ruta]))
+    .map((ruta) => ruta.replace(".", "reactigoded"));
+  const importado = [...paginas, ...hojas, ...codigo].flatMap((fichero) =>
+    [...lee(fichero).matchAll(/["'](reactigoded(?:\/[\w./-]+)?)(?:\?\w+)?["']/g)].map(([, ruta = ""]) => ruta),
+  );
+  expect(importado.length).toBeGreaterThan(20);
+  expect(importado.filter((ruta) => !exportado.includes(ruta))).toEqual([]);
+});
+
+describe("DesignTokens.mdx nombra, por su nombre o por su familia,", () => {
+  const nombradas = nombra(lee("docs/DesignTokens.mdx"), /--ig-(?:[\w*-]|\{[^}\n]*\})*/g)
+    // `--ig-*` y `--ig-{cardinal}` valdrían para cualquiera.
+    .filter((v) => !["--ig-*", "--ig-"].includes(v));
+  const calla = (variable: string): boolean => !nombradas.some((nombre) => existe(nombre, new Set([variable])));
+
+  it("todas las variables estables", () => {
+    expect([...congelados.tokensTier2, ...congelados.componentCustomProperties].filter(calla)).toEqual([]);
+  });
+
+  it("todas las de `tokens.css`, menos tres que son de dentro", () => {
+    const hoja = lee("src/styles/igoded-tokens.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    const declaradas = new Set([...hoja.matchAll(/(--ig-[\w-]+):/g)].map(([, nombre = ""]) => nombre));
+    expect([...declaradas].filter(calla).sort()).toEqual(["--ig-input-min-text-size", "--ig-line-end", "--ig-toned"]);
   });
 });
 
@@ -84,6 +130,26 @@ it("CSSAPI.mdx nombra todas las clases de los componentes", () => {
   const comodines = nombradas.filter((c) => c.includes("*") || c.endsWith("-"));
   const dicha = (clase: string): boolean => nombradas.includes(clase) || comodines.some((c) => existe(c, new Set([clase])));
   expect(congelados.classes.filter((clase) => !dicha(clase))).toEqual([]);
+});
+
+describe("los prefijos de CSSAPI.mdx", () => {
+  const seccion = lee("docs/CSSAPI.mdx").split(/^## /m).find((s) => s.startsWith("Clases con prefijo")) ?? "";
+  const nombrados = [...seccion.matchAll(/`([^`\s]+):`/g)].map(([, prefijo = ""]) => prefijo);
+
+  it("existen", () => {
+    expect(nombrados.length).toBeGreaterThan(100);
+    expect([...generate(nombrados.map((prefijo) => `${prefijo}:ig-flex`)).unknown.keys()]).toEqual([]);
+  });
+
+  it("son todos", () => {
+    // `max-` vale con todos los anchos: se dice una vez.
+    expect(prefixes.filter((prefijo) => !/^@?max-/.test(prefijo) && !nombrados.includes(prefijo))).toEqual([]);
+  });
+
+  it("y las hojas ya hechas, en el orden en que se cargan", () => {
+    const parrafo = /^Son estas[^]*?\n\n/m.exec(seccion)?.[0] ?? "";
+    expect([...parrafo.matchAll(/`([\w-]+)\.css`/g)].map(([, hoja]) => hoja)).toEqual(STATIC_PREFIXES);
+  });
 });
 
 /** El título de cada página del catálogo, y su dirección en igoded.es. */

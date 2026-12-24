@@ -10,7 +10,8 @@ export interface DialogTriggerProps
   /**
    * El botón es el elemento que pongas dentro, con su aspecto:
    * `<DialogTrigger asChild><Button>Editar</Button></DialogTrigger>`. Sin `asChild`
-   * es un botón neutro.
+   * es un botón neutro, y en `className` admite las clases de uno:
+   * `<DialogTrigger className="ig-btn-outline">Editar</DialogTrigger>`.
    */
   asChild?: boolean | undefined;
   ref?: Ref<HTMLButtonElement> | undefined;
@@ -62,7 +63,7 @@ export function DialogTrigger({
       {...rest}
       ref={ref}
       type={type}
-      className={cn("ig-dialog-trigger", className)}
+      className={cn("ig-btn", className)}
       aria-haspopup="dialog"
       aria-expanded={open}
       aria-controls={contentId}

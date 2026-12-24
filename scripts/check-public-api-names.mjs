@@ -5,8 +5,11 @@
  * `src/_audit/public-api-names.json` los enumera. Contra lo que se publica (`dist/`):
  *
  *  - todo nombre de la lista existe: renombrar o borrar uno sin querer falla aquí;
- *  - toda clase de la hoja de componentes está en la lista: una nueva entra a propósito;
- *  - toda clase cumple la norma de `docs/CSSAPI.mdx`: empieza por el nombre de su componente.
+ *  - toda clase de la hoja de componentes y de la de tokens, toda variable que leen con un valor por
+ *    defecto la primera o `reset.css`, y todo atributo `data-*` que pone el JS, está en la lista: uno nuevo
+ *    entra a propósito;
+ *  - toda clase cumple la norma de `docs/CSSAPI.mdx`: empieza por el nombre de su componente, o es de las
+ *    que valen para todos.
  *
  * Quitar un nombre de la lista rompe a quien lo usa: exige una versión MAYOR y su entrada en el
  * CHANGELOG. Eso lo mira quien revisa el PR, no este script.
@@ -33,9 +36,14 @@ const css = globSync("dist/styles/*.css", { cwd: root }).map(lee).join("\n");
 const js = jsPublicado();
 const nombres = (texto, patron) => new Set([...texto.matchAll(patron)].map((m) => m[1]));
 
-const clases = nombres(lee(HOJA), /\.(ig-[a-z0-9-]+)/g);
-// Solo declaraciones: si un token se borra y otro lo sigue leyendo, `var(--ig-x)` lo escondería.
-const tokens = nombres(css, /(--ig-[a-z0-9-]+)\s*:/g);
+const clases = nombres(lee(HOJA) + lee("dist/styles/igoded-tokens.css"), /\.(ig-[a-z0-9-]+)/g);
+// Las que mezcla la propia hoja con el color de un componente (`--ig-alert-tint`) son suyas: se quedan sin valor si no
+// hay color, y vale el que se les da al leerlas.
+const mezclas = nombres(lee(HOJA), /(--ig-[a-z0-9-]+)\s*:[^;}]*var\(--ig-tone\)/g).add("--ig-toned");
+// Las de un componente y la de los enlaces no se declaran: se leen con lo que valen si nadie las pone, `var(--ig-x, 1rem)`.
+const abiertas = nombres(lee(HOJA) + lee("dist/styles/igoded-reset.css"), /var\(\s*(--ig-[a-z0-9-]+)\s*,/g).difference(mezclas);
+// Una lectura sin valor por defecto no cuenta: puede ser de un token que se ha borrado.
+const tokens = nombres(css, /(--ig-[a-z0-9-]+)\s*:/g).union(abiertas);
 const atributos = nombres(js, /(data-[a-z0-9-]+)/g);
 
 /** @type {string[]} */
@@ -49,19 +57,24 @@ const faltan = [
     .map((p) => `propiedad ${p}, que pone el JS y lee el CSS`),
 ];
 
-const sobran = [...clases].filter((c) => !json.classes.includes(c));
+const variables = [...json.tokensTier2, ...json.componentCustomProperties];
+const sobran = [
+  ...[...clases].filter((c) => !json.classes.includes(c)).map((c) => `clase .${c}`),
+  ...[...abiertas].filter((v) => !variables.includes(v)).map((v) => `variable ${v}`),
+  ...[...atributos].filter((a) => !json.dataAttributes.includes(a)).map((a) => `atributo ${a}`),
+];
 
-// `Button` es `ig-btn`; `ig-sr-only` no es de ningún componente.
+// `Button` es `ig-btn`. El color, la × de cerrar e `ig-sr-only` no son de ninguno: valen para todos.
 const kebab = (nombre) => nombre.replace(/(?<=[a-z])(?=[A-Z])/g, "-").toLowerCase();
 const componentes = json.exports["."].values.filter((n) => /^[A-Z]/.test(n)).map(kebab);
 const raices = ["btn", ...componentes].map((r) => `ig-${r}`);
 const sinComponente = json.classes.filter(
-  (c) => c !== "ig-sr-only" && !raices.some((r) => c === r || c.startsWith(`${r}-`)),
+  (c) => !/^ig-(sr-only$|tone-|close(-|$))/.test(c) && !raices.some((r) => c === r || c.startsWith(`${r}-`)),
 );
 
 const problemas = [
   ["ya no existe(n) en dist y está(n) en la lista", faltan],
-  ["de la hoja de componentes que no está(n) en la lista", sobran.map((c) => `clase .${c}`)],
+  ["de las hojas de componentes, de tokens o de `reset.css`, o del JS, que no está(n) en la lista", sobran],
   ["que no empieza(n) por el nombre de un componente", sinComponente.map((c) => `clase .${c}`)],
 ].filter(([, lista]) => lista.length > 0);
 
@@ -80,5 +93,5 @@ if (problemas.length > 0) {
 console.log(
   `✓ public-api-names: ${String(json.classes.length)} clases, ${String(json.tokensTier2.length)} tokens, ` +
     `${String(json.dataAttributes.length)} atributos y ${String(json.componentCustomProperties.length)} propiedades. ` +
-    `Existen todos y no falta ninguna clase.`,
+    `Existen todos y no falta ninguno de los componentes.`,
 );

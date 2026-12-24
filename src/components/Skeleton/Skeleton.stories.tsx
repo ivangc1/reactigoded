@@ -35,12 +35,12 @@ export const PorDefecto: Story = { name: "Por defecto" };
 
 export const Formas: Story = {
   render: () => (
-    <div className="ig-story-stack ig-story-stack--md">
+    <div className="ig-grid ig-gap-4 ig-max-w-sm">
       <Skeleton shape="title" />
       <Skeleton />
       <Skeleton style={{ width: "80%" }} />
       <Skeleton style={{ width: "60%" }} />
-      <div className="ig-story-row">
+      <div className="ig-flex ig-flex-wrap ig-items-center ig-gap-3">
         <Skeleton shape="avatar" />
         <div className="ig-flex ig-flex-col ig-gap-2 ig-flex-1">
           <Skeleton />
@@ -55,7 +55,7 @@ export const Formas: Story = {
 
 export const Tallas: Story = {
   render: () => (
-    <div className="ig-story-row">
+    <div className="ig-flex ig-flex-wrap ig-items-center ig-gap-3">
       <Skeleton shape="avatar" size="xs" />
       <Skeleton shape="avatar" size="sm" />
       <Skeleton shape="avatar" />
@@ -82,8 +82,8 @@ export const EnGrupo: Story = {
   },
   render: () => (
     <SkeletonContainer aria-label="Cargando perfil de usuario">
-      <div className="ig-story-stack ig-story-stack--md">
-        <div className="ig-story-row">
+      <div className="ig-grid ig-gap-4 ig-max-w-sm">
+        <div className="ig-flex ig-flex-wrap ig-items-center ig-gap-3">
           <Skeleton shape="avatar" />
           <div className="ig-flex ig-flex-col ig-gap-2 ig-flex-1">
             <Skeleton shape="title" />
@@ -114,7 +114,7 @@ export const VariosGrupos: Story = {
     },
   },
   render: () => (
-    <div className="ig-story-stack ig-story-stack--md">
+    <div className="ig-grid ig-gap-4 ig-max-w-sm">
       <SkeletonContainer aria-label="Cargando las noticias">
         <Skeleton shape="title" />
         <Skeleton />

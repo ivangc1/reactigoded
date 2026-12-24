@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { allowIncidentalConsoleError } from "@/test-utils/allowIncidentalConsoleError";
-import { StrictMode, useRef, useState, type ReactNode } from "react";
+import { StrictMode, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { perezoso } from "@/test/perezoso";
 import { Menu } from "./Menu";
@@ -179,19 +179,16 @@ describe("Menu — keyboard", () => {
     focusSpy.mockClear();
     fireEvent.keyDown(trigger, { key: "ArrowDown" });
     expect(trigger).toHaveAttribute("aria-expanded", "true");
-    await waitFor(
-      () => {
-        const focusedFirst = focusSpy.mock.contexts.some((el) => {
-          const node = el as HTMLElement;
-          return (
-            node.getAttribute("role") === "menuitem" &&
-            node.textContent === "Uno"
-          );
-        });
-        expect(focusedFirst).toBe(true);
-      },
-      { timeout: 1500 },
-    );
+    await waitFor(() => {
+      const focusedFirst = focusSpy.mock.contexts.some((el) => {
+        const node = el as HTMLElement;
+        return (
+          node.getAttribute("role") === "menuitem" &&
+          node.textContent === "Uno"
+        );
+      });
+      expect(focusedFirst).toBe(true);
+    });
     focusSpy.mockRestore();
   });
 
@@ -210,19 +207,16 @@ describe("Menu — keyboard", () => {
     trigger.focus();
     focusSpy.mockClear();
     fireEvent.keyDown(trigger, { key: "ArrowUp" });
-    await waitFor(
-      () => {
-        const focusedLast = focusSpy.mock.contexts.some((el) => {
-          const node = el as HTMLElement;
-          return (
-            node.getAttribute("role") === "menuitem" &&
-            node.textContent === "Dos"
-          );
-        });
-        expect(focusedLast).toBe(true);
-      },
-      { timeout: 1500 },
-    );
+    await waitFor(() => {
+      const focusedLast = focusSpy.mock.contexts.some((el) => {
+        const node = el as HTMLElement;
+        return (
+          node.getAttribute("role") === "menuitem" &&
+          node.textContent === "Dos"
+        );
+      });
+      expect(focusedLast).toBe(true);
+    });
     focusSpy.mockRestore();
   });
 
@@ -292,25 +286,22 @@ describe("Menu — keyboard", () => {
     trigger.focus();
     focusSpy.mockClear();
     fireEvent.keyDown(trigger, { key: "ArrowDown" });
-    await waitFor(
-      () => {
-        const focusedBlocked = focusSpy.mock.contexts.some((el) => {
-          const node = el as HTMLElement;
-          return (
-            node.getAttribute("role") === "menuitem" &&
-            node.textContent === "Bloqueado"
-          );
-        });
-        expect(focusedBlocked).toBe(true);
-      },
-      { timeout: 1500 },
-    );
+    await waitFor(() => {
+      const focusedBlocked = focusSpy.mock.contexts.some((el) => {
+        const node = el as HTMLElement;
+        return (
+          node.getAttribute("role") === "menuitem" &&
+          node.textContent === "Bloqueado"
+        );
+      });
+      expect(focusedBlocked).toBe(true);
+    });
     focusSpy.mockRestore();
   });
 });
 
 describe("MenuItem — variantes y href", () => {
-  it("aplica ig-menu-item-danger y -checked", () => {
+  it("el que borra lleva el color, y el elegido, ig-menu-item-checked", () => {
     render(
       <Menu defaultOpen>
         <MenuTrigger>x</MenuTrigger>
@@ -322,7 +313,7 @@ describe("MenuItem — variantes y href", () => {
       </Menu>,
     );
     expect(screen.getByRole("menuitem", { name: /del/i })).toHaveClass(
-      "ig-menu-item-danger",
+      "ig-tone-danger",
     );
     expect(screen.getByRole("menuitem", { name: /edi/i })).toHaveClass("ig-menu-item", { exact: true });
     expect(
@@ -375,6 +366,27 @@ describe("MenuItem deshabilitado", () => {
     expect(fireEvent.click(item)).toBe(false);
     expect(onClick).not.toHaveBeenCalled();
     expect(item).toBeInTheDocument();
+  });
+
+  it.each([
+    ["un `<a>`", "a"],
+    ["el `Link` de un router", ({ children, ...props }: ComponentProps<"a">) => <a {...props}>{children}</a>],
+  ])("asChild con %s deshabilitado: no lo abre ni el botón central del ratón", (_, Link) => {
+    render(
+      <Menu defaultOpen>
+        <MenuTrigger>Abrir</MenuTrigger>
+        <MenuContent>
+          <MenuItem asChild disabled>
+            <Link href="/borrar">Borrar</Link>
+          </MenuItem>
+        </MenuContent>
+      </Menu>,
+    );
+    const item = screen.getByRole("menuitem", { name: "Borrar" });
+    expect(item).toHaveAttribute("aria-disabled", "true");
+    expect(item).not.toHaveAttribute("href");
+    // `false`: el navegador no hace lo suyo, que sería abrirlo en otra pestaña.
+    expect(fireEvent(item, new MouseEvent("auxclick", { button: 1, bubbles: true, cancelable: true }))).toBe(false);
   });
 
   it("disabled={false} no deja rastro y aria-disabled={false} se respeta: los dos se activan", () => {
@@ -547,8 +559,7 @@ describe("Menu — className merge", () => {
     expect(root).toHaveClass("extra");
 
     const trigger = screen.getByRole("button", { name: /abrir/i });
-    expect(trigger).toHaveClass("ig-menu-trigger");
-    expect(trigger).toHaveClass("my-trigger");
+    expect(trigger).toHaveClass("ig-btn", "my-trigger", { exact: true });
   });
 });
 
@@ -665,7 +676,7 @@ describe("MenuContent", () => {
 });
 
 describe("MenuTrigger", () => {
-  it("sin asChild es un `<button type=\"button\">` con ig-menu-trigger", () => {
+  it("sin asChild es un `<button type=\"button\">` neutro", () => {
     render(
       <Menu>
         <MenuTrigger>Opciones</MenuTrigger>
@@ -675,15 +686,15 @@ describe("MenuTrigger", () => {
       </Menu>,
     );
     const btn = screen.getByRole("button", { name: "Opciones" });
-    expect(btn).toHaveClass("ig-menu-trigger");
+    expect(btn).toHaveClass("ig-btn", { exact: true });
     expect(btn).toHaveAttribute("type", "button");
   });
 
-  it("con asChild no lleva ig-menu-trigger: el aspecto es del hijo", () => {
+  it("con asChild, el aspecto es del hijo", () => {
     render(
       <Menu>
         <MenuTrigger asChild>
-          <button data-testid="custom-trigger" className="ig-btn ig-btn-brand">
+          <button data-testid="custom-trigger" className="mio">
             Abrir menú
           </button>
         </MenuTrigger>
@@ -693,9 +704,7 @@ describe("MenuTrigger", () => {
       </Menu>,
     );
     const btn = screen.getByTestId("custom-trigger");
-    expect(btn).toHaveClass("ig-btn");
-    expect(btn).toHaveClass("ig-btn-brand");
-    expect(btn).not.toHaveClass("ig-menu-trigger");
+    expect(btn).toHaveClass("mio", { exact: true });
   });
 
   it("asChild propaga aria-haspopup, aria-expanded, aria-controls + id al child", () => {

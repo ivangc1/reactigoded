@@ -111,7 +111,7 @@ ya dice dónde estás.
 
 Dentro va un solo elemento. Si es un componente tuyo, tiene que pasar al DOM las props que recibe, `ref` incluida, como
 hacen el `Link` de Next.js y el de React Router. Si los dos llevan `onClick`, va primero el de dentro; con
-`preventDefault()`, el otro no se llama.
+`preventDefault()`, el otro no se llama. Un `<button>` sin `type` no envía el formulario, igual que `Button`.
 
 ### Con tu estado o sin él
 
@@ -144,14 +144,14 @@ dale `selected` y `onSelectedChange`.
 
 | Hoja | Qué trae | Con gzip |
 |---|---|---|
-| `design.css` | Las cuatro que siguen | 39 KB |
-| `tokens.css` | Las variables `--ig-*`: colores de los dos temas, letra, espacios, sombras | 6 KB |
+| `design.css` | Las cuatro que siguen | 44 KB |
+| `tokens.css` | Las variables `--ig-*`: colores de los dos temas, letra, espacios, sombras | 5 KB |
 | `base.css` | Lo mínimo para toda la página: `box-sizing`, barras de desplazamiento, menos movimiento para quien lo pide | 0,4 KB |
-| `components.css` | Los componentes | 13 KB |
-| `utilities.css` | Clases que hacen una sola cosa, como `ig-flex` o `ig-p-4`. Ningún componente las necesita | 21 KB |
+| `components.css` | Los componentes | 11 KB |
+| `utilities.css` | Clases que hacen una sola cosa, como `ig-flex` o `ig-p-4`. Ningún componente las necesita | 28 KB |
 | `reset.css` | Aparte: letra y fondo de la página, y el HTML suelto (títulos, enlaces, tablas) | 1,3 KB |
 | `fonts.css` | Aparte: las tres tipografías del sistema, desde Google Fonts | 0,2 KB |
-| `state/*.css` | Aparte: las clases de `utilities.css` por estado (`hover:ig-underline`), para HTML sin React | 21 KB cada una |
+| `prefixes/*.css` | Aparte: las de `utilities.css` con un prefijo (`hover:ig-underline`), para una página [sin build](#con-prefijo-md-hover-dark) | 29 KB cada una |
 
 Todas se importan como `reactigoded/styles/<hoja>`. Los componentes se ven igual con `reset.css` y sin él.
 
@@ -185,18 +185,58 @@ Con **Tailwind 4**, importa las hojas desde tu CSS y en su propia capa. Así gan
 @import "reactigoded/styles/components.css" layer(ig);
 ```
 
+### Con prefijo: `md:`, `hover:`, `dark:`…
+
+Un prefijo dice cuándo hace efecto una clase de `utilities.css`, y se pueden juntar varios:
+
+```tsx
+<ul className="ig-grid sm:ig-grid-cols-2 lg:ig-grid-cols-3">…</ul>
+<a className="ig-text-muted md:hover:ig-underline" href="/salas">Salas</a>
+```
+
+El CSS se escribe al construir tu app, y solo el de las que nombra tu código. Con Vite 8, en `vite.config.ts`:
+
+```ts
+import react from "@vitejs/plugin-react";
+import reactigoded from "reactigoded/vite";
+import { defineConfig } from "vite";
+
+export default defineConfig({ plugins: [react(), reactigoded()] });
+```
+
+Con Next.js, y con todo lo que use PostCSS, en `postcss.config.mjs`:
+
+```js
+export default { plugins: { "reactigoded/postcss": {} } };
+```
+
+Y `design.css`, en vez de importarla donde arranca la aplicación, en tu hoja principal:
+
+```css
+@import "reactigoded/styles/design.css";
+@reactigoded prefixes;
+```
+
+Salen también los pasos, fracciones y colores que no están en la hoja: `ig-p-13`, `ig-w-5/7`, `ig-bg-brand/35` y, con la
+opción `colors: ["acme"]`, los de tu `--ig-acme`: `ig-text-acme`.
+
+Sin ninguno de los dos lo hace una orden: `npx reactigoded prefixes src -o src/prefijos.css --watch`. Y sin build, las
+hojas ya hechas de `prefixes/`. Todos los prefijos, con lo que hace cada uno, están en
+[CSS API pública](https://igoded.es/?path=/docs/fundamentos-css-api-pública--docs).
+
 ### Sin React
 
 Las clases son parte de lo que se publica: valen en HTML escrito a mano, en un correo o en la plantilla de otro
 framework. Están todas, con ejemplos, en [CSS API pública](https://igoded.es/?path=/docs/fundamentos-css-api-pública--docs).
 
 ```html
-<button class="ig-btn ig-btn-brand">Guardar</button>
+<button class="ig-btn ig-tone-brand">Guardar</button>
 ```
 
 ## Tema claro y oscuro
 
-La página sigue el tema del sistema mientras `<html>` no lleve `data-theme`. Para que se pueda elegir:
+La página sigue el tema del sistema mientras `<html>` no lleve `data-theme="light"` o `data-theme="dark"`. Para que se
+pueda elegir:
 
 - **El interruptor**: `<ThemeToggle />`. Al usarlo pone `data-theme` en `<html>` y lo guarda en `localStorage`. Con
   `defaultTheme="dark"` la página arranca en oscuro.
@@ -270,7 +310,8 @@ porque los decide el CSS.
   [W3C](https://www.w3.org/WAI/ARIA/apg/), con elementos nativos siempre que los hay.
 - El texto llega al menos a 4,5:1 sobre su fondo, y los bordes de los controles y el foco, a 3:1. Está
   [medido](https://igoded.es/?path=/docs/fundamentos-contraste--docs) en los dos temas.
-- Respeta menos movimiento, más contraste, el alto contraste de Windows y la escritura de derecha a izquierda.
+- Respeta menos movimiento, más contraste, menos transparencia, el alto contraste de Windows y la escritura de
+  derecha a izquierda.
 - En cada cambio se prueba con [axe](https://github.com/dequelabs/axe-core) y con el teclado y el puntero de un
   Chromium de verdad. Con lectores de pantalla no hay pruebas automáticas.
 

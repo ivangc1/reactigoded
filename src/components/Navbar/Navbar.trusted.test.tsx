@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { afterEach, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { Button } from "@/components/Button";
 import { Dialog, DialogContent, DialogHeader, DialogTrigger } from "@/components/Dialog";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/floating/Menu";
 import { Navbar, NavbarActions, NavbarLink, NavbarLogo, NavbarMenuButton, NavbarNav } from "./index";
 
 afterEach(async () => {
@@ -38,6 +39,35 @@ it("con la letra al 200 % la barra crece y nada se sale de ella", () => {
     expect(top).toBeGreaterThanOrEqual(caja.top);
     expect(bottom).toBeLessThanOrEqual(caja.bottom);
   }
+});
+
+it("un NavbarLink sobre un botón abre un Menu, y está a la altura de los enlaces", async () => {
+  render(
+    <Navbar>
+      <NavbarNav>
+        <NavbarLink href="#precios">Precios</NavbarLink>
+        <Menu>
+          <MenuTrigger asChild>
+            <NavbarLink asChild>
+              <button type="button">Productos</button>
+            </NavbarLink>
+          </MenuTrigger>
+          <MenuContent>
+            <MenuItem href="#facturas">Facturas</MenuItem>
+          </MenuContent>
+        </Menu>
+      </NavbarNav>
+    </Navbar>,
+  );
+  const boton = screen.getByRole("button", { name: "Productos" });
+  const [suyo, delEnlace] = [boton, screen.getByRole("link")].map((el) => el.getBoundingClientRect());
+  expect([suyo?.top, suyo?.height]).toEqual([delEnlace?.top, delEnlace?.height]);
+
+  boton.focus();
+  await userEvent.keyboard("{Enter}");
+  await waitFor(() => { expect(screen.getByRole("menuitem")).toHaveFocus(); });
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => { expect(boton).toHaveFocus(); });
 });
 
 it("con `fixed` queda por encima de lo que se queda pegado", () => {
@@ -97,6 +127,17 @@ it("sin botón de menú los enlaces siguen a la vista, y a 320 px nada se sale",
   expect(screen.getAllByRole("link")).toHaveLength(5);
   const { scrollWidth, clientWidth } = screen.getByRole("banner");
   expect(scrollWidth).toBe(clientWidth);
+});
+
+it("con `aria-haspopup={false}`, que es como no llevarlo, también los saca", async () => {
+  await page.viewport(375, 640);
+  render(
+    <Navbar>
+      <NavbarMenuButton aria-expanded aria-haspopup={false} />
+      <NavbarNav>{enlaces}</NavbarNav>
+    </Navbar>,
+  );
+  expect(screen.getByRole("navigation", { name: "Principal" })).toBeVisible();
 });
 
 it("dentro de un DialogTrigger dice si está abierto, y no saca los enlaces de la barra", async () => {

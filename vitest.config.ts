@@ -4,13 +4,19 @@ import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import { playwright } from "@vitest/browser-playwright";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
-import { estados } from "./scripts/lib/estados.mjs";
+import { prefixes } from "./vite.config.ts";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 // Ficheros del proyecto "trusted" (ver abajo). El proyecto "unit" los excluye:
 // happy-dom no tiene comportamiento nativo que probar con entrada de confianza.
 const TRUSTED_TESTS = "src/**/*.trusted.test.{ts,tsx}";
+
+// Los límites de cada prueba y de cada espera son para lo que se cuelga, no para lo que
+// tarda: con el equipo ocupado, todo puede ir cinco veces más despacio. El de `waitFor`
+// está en `src/test/setup.ts`.
+const LIMITE = 120_000;
+const ESPERA = 20_000;
 
 // Tres proyectos:
 //   - "unit": tests rápidos en happy-dom para lógica de hooks/utils y render shallow.
@@ -45,8 +51,9 @@ export default defineConfig({
           // mata workers. Subimos el hookTimeout y usamos el pool threads
           // (más ligero que forks) con singleThread como red de seguridad
           // para que ningún test file se pierda silenciosamente.
-          testTimeout: 30000,
-          hookTimeout: 120000,
+          testTimeout: LIMITE,
+          hookTimeout: LIMITE,
+          expect: { poll: { timeout: ESPERA } },
           pool: "threads",
           maxWorkers: 1,
           isolate: false,
@@ -57,10 +64,7 @@ export default defineConfig({
       // y aplica axe-core (a11y). Requiere libs del sistema instaladas con
       // `sudo npx playwright install-deps chromium`.
       {
-        plugins: [
-          storybookTest({ configDir: resolve(__dirname, ".storybook") }),
-          estados(),
-        ],
+        plugins: [storybookTest({ configDir: resolve(__dirname, ".storybook") }), prefixes],
         resolve: { alias: { "@": resolve(__dirname, "./src") } },
         test: {
           name: "storybook",
@@ -89,7 +93,7 @@ export default defineConfig({
       // trata como entrada del usuario. El canario de
       // `src/__tests__/trusted-input.trusted.test.tsx` lo demuestra.
       {
-        plugins: [react(), estados()],
+        plugins: [react()],
         resolve: { alias: { "@": resolve(__dirname, "./src") } },
         // Pre-empaquetar de entrada las dependencias que montan los tests: si
         // Vite las descubre a mitad de ejecución, recarga la página del test y
@@ -116,12 +120,15 @@ export default defineConfig({
           include: [TRUSTED_TESTS],
           globals: true,
           setupFiles: ["./src/test/setup.ts", "./src/test/setup.trusted.ts"],
-          testTimeout: 30000,
-          hookTimeout: 120000,
+          testTimeout: LIMITE,
+          hookTimeout: LIMITE,
+          expect: { poll: { timeout: ESPERA } },
           maxWorkers: 1,
           browser: {
             enabled: true,
-            provider: playwright(),
+            // Un equipo que pide menos movimiento, como el Windows de GitHub: si una prueba depende de lo que pida
+            // el suyo, falla en todos. Lo que se pide en cada una lo dice `src/test/emula.ts`.
+            provider: playwright({ launchOptions: { args: ["--force-prefers-reduced-motion"] } }),
             headless: true,
             // Viewport de escritorio: los flotantes (Tooltip, Menu) se
             // posicionan con espacio real a su alrededor.

@@ -38,7 +38,7 @@ export const Marcado: Story = {
 
 export const Variantes: Story = {
   render: () => (
-    <div className="ig-story-stack ig-story-stack--sm">
+    <div className="ig-grid ig-gap-4 ig-max-w-xs">
       {(
         ["brand", "secondary", "success", "warning", "danger", "info"] as const
       ).map((v) => (
@@ -82,7 +82,7 @@ export const MarcarTodas: Story = {
       const [marcadas, setMarcadas] = useState(["Comentarios"]);
       const todas = marcadas.length === opciones.length;
       return (
-        <div className="ig-story-stack ig-story-stack--md">
+        <div className="ig-grid ig-gap-4 ig-max-w-sm">
           <Checkbox
             checked={todas}
             indeterminate={!todas && marcadas.length > 0}
@@ -92,7 +92,7 @@ export const MarcarTodas: Story = {
           >
             Avisarme de todo
           </Checkbox>
-          <div className="ig-story-stack ig-story-stack--sm" style={{ paddingInlineStart: "1.5rem" }}>
+          <div className="ig-grid ig-gap-4 ig-max-w-xs" style={{ paddingInlineStart: "1.5rem" }}>
             {opciones.map((opcion) => (
               <Checkbox
                 key={opcion}

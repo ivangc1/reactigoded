@@ -104,10 +104,6 @@ jobs:
         # Todos, también los que ninguna entrada exporta y un proyecto de prueba no ve.
         run: npm run test:dist-dts
 
-      - name: Los componentes no usan clases con estado
-        # `hover:ig-…` está en hojas opcionales: sin ellas, el componente saldría a medias.
-        run: npm run test:state-css-exclusion
-
       - name: Nombres públicos (clases, variables y atributos)
         run: npm run test:public-api
 

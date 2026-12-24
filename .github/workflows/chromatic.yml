@@ -9,8 +9,10 @@ name: Chromatic
 #    Chromatic da el commit por bueno sin fotografiarlo, y su merge también. Con la etiqueta
 #    y sin la línea, el job falla. No se pierde nada: el siguiente build compara con el
 #    último que sí se hizo.
-#  • Los demás van por el camino normal. El build de la última candidata es la referencia de
-#    la versión estable.
+#  • El PR de una versión, desde `release/…`, las repite todas: su build es la referencia de
+#    la siguiente, y TurboSnap no ve lo que cambia fuera del código, como una letra o el
+#    navegador. Con la etiqueta también se salta: la versión estable se ve como su candidata.
+#  • Los demás van por el camino normal.
 # Lo decide `scripts/chromatic-skip.mjs`.
 #
 # ⚠️ Si la cuota se agota, `UI Tests`, que es un check obligatorio, se queda esperando y no
@@ -54,7 +56,7 @@ jobs:
           node-version: "24.24.0"
           cache: npm
 
-      - name: Decidir el camino (build con TurboSnap o --skip)
+      - name: Decidir el camino (lo que cambia, todo o --skip)
         id: camino
         env:
           GH_TOKEN: ${{ github.token }}
@@ -100,4 +102,4 @@ jobs:
         #
         # Si un PR antiguo se fotografió o no se mira en Chromatic y no en GitHub, que borra los
         # checks a los 90 días: https://www.chromatic.com/builds?appId=69f629e00d7eb64e53c196e7
-        run: npx chromatic --exit-once-uploaded --only-changed
+        run: npx chromatic --exit-once-uploaded ${{ steps.camino.outputs.completo == 'true' && '--no-only-changed' || '--only-changed' }}

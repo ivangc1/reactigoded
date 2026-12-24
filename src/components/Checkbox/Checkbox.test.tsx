@@ -14,7 +14,7 @@ describe("Checkbox", () => {
     const { container } = render(<Checkbox>x</Checkbox>);
     expect(container.querySelector("label")).toHaveClass(
       "ig-checkbox",
-      "ig-checkbox-brand",
+      "ig-tone-brand",
     );
   });
 
@@ -26,9 +26,9 @@ describe("Checkbox", () => {
     ["danger"],
     ["info"],
   ] as const)("variant=%s", (v) => {
-    it(`label recibe ig-checkbox-${v}`, () => {
+    it(`label recibe ig-tone-${v}`, () => {
       const { container } = render(<Checkbox variant={v}>x</Checkbox>);
-      expect(container.querySelector("label")).toHaveClass(`ig-checkbox-${v}`);
+      expect(container.querySelector("label")).toHaveClass(`ig-tone-${v}`);
     });
   });
 
@@ -40,7 +40,7 @@ describe("Checkbox", () => {
     );
     const input = screen.getByRole("checkbox");
     const label = input.closest("label");
-    expect(label).toHaveClass("ig-checkbox", "ig-checkbox-brand", "mia");
+    expect(label).toHaveClass("ig-checkbox", "ig-tone-brand", "mia");
     expect(label).toHaveStyle({ marginTop: "40px" });
     expect(input).toHaveAttribute("title", "Ayuda");
     expect(input).not.toHaveAttribute("style");
@@ -95,7 +95,7 @@ describe("Checkbox — AllStates regression", () => {
     const Story = composeStory(stories.AllStates, stories.default);
     const { container } = render(<Story />);
     for (const v of VARIANTS) {
-      expect(container.querySelector(`.ig-checkbox-${v}`)).not.toBeNull();
+      expect(container.querySelector(`.ig-checkbox.ig-tone-${v}`)).not.toBeNull();
     }
   });
 });

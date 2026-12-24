@@ -1,17 +1,20 @@
 import {
   Children,
   cloneElement,
+  createElement,
   Fragment,
   isValidElement,
   type CSSProperties,
   type ReactElement,
   type ReactNode,
   type Ref,
+  type RefCallback,
   type SyntheticEvent,
 } from "react";
+import { CAN_PASS_FUNCTIONS } from "@/utils/canPassFunctions";
 import { cn } from "@/utils/cn";
 import { composeRefs } from "./composeRefs";
-import { composeEventHandlers } from "./composeEventHandlers";
+import { composeEventHandlers, swallow } from "./composeEventHandlers";
 
 type Fn = (...args: unknown[]) => unknown;
 
@@ -30,6 +33,11 @@ export interface SlotProps {
    * `<span>`). Recibe lo que el elemento llevaba dentro.
    */
   wrapChildren?: ((inner: ReactNode) => ReactNode) | undefined;
+  /**
+   * El elemento no se puede usar. Un enlace sale sin destino, que es como se escribe
+   * en HTML uno deshabilitado: así no lo abre ni el botón central del ratón.
+   */
+  blocked?: boolean | undefined;
   [key: string]: unknown;
 }
 
@@ -53,7 +61,10 @@ export interface SlotProps {
  * - `ref`: las dos reciben el nodo.
  * - Handlers (`onClick`…): primero el del elemento; si llama a
  *   `preventDefault()`, el del componente no corre.
- * - `type`: solo a un `<button>`, o a un componente, que ya sabrá qué pinta.
+ * - `type`: solo a un `<button>`, que sin él lleva `"button"` y no envía el
+ *   formulario, o a un componente, que ya sabrá qué pinta.
+ * - `disabled`: en un enlace, que no lo tiene, es `aria-disabled`, sin destino
+ *   ni clic.
  * - Lo demás: gana lo que el elemento traiga definido.
  *
  * Con `null` o `false` dentro (`{condición && <Button />}`) no pinta nada. Con
@@ -66,6 +77,7 @@ export interface SlotProps {
 export function Slot({
   children,
   wrapChildren,
+  blocked = false,
   ...slotProps
 }: SlotProps): ReactElement | null {
   // `toArray` abre también los nodos perezosos: es como llegan a veces los hijos
@@ -88,18 +100,77 @@ export function Slot({
     }
     return null;
   }
-  return mergeAndClone(child, slotProps, wrapChildren);
+  const props = mergeProps(child, slotProps, wrapChildren);
+  const isLink = child.type === "a" || props.href !== undefined || props.to !== undefined;
+  // El `disabled` que traiga el propio elemento es cosa suya.
+  const disabled = isLink && slotProps.disabled === true && props.disabled === true;
+  if (disabled) {
+    props["aria-disabled"] = true;
+    // Sin destino, a un `<a>` ya no llega el foco.
+    if (child.type !== "a") props.tabIndex = -1;
+    if (CAN_PASS_FUNCTIONS) props.onClickCapture = props.onAuxClickCapture = swallow;
+  }
+  return blocked || disabled ? block(child, props, isLink) : cloneElement(child, props);
 }
 
-function mergeAndClone(
+/** Lo que vale en cualquier etiqueta. Lo demás que recibe el `Link` de un router solo lo entiende él. */
+const GLOBAL_ATTRIBUTE = /^(?:aria-.+|data-.+|children|className|dir|id|lang|ref|role|style|tabIndex|title)$/;
+
+/**
+ * Una ref que deja sin destino al `<a>` que pinta el `Link` de un router, y se lo devuelve al soltarlo. Se lo pone él, y
+ * lo cambia cuando quiere: uno relativo depende de la página en la que estás.
+ */
+function withoutHref(): RefCallback<HTMLElement> {
+  let release: (() => void) | undefined;
+  // Se suelta con `null` y no con una limpieza: React Router no la llama.
+  return (node) => {
+    release?.();
+    release = undefined;
+    // Un componente de clase no da un elemento. Y en el servidor no hay refs.
+    if (typeof MutationObserver === "undefined" || node?.nodeType !== 1) return;
+    let href: string | null = null;
+    const drop = () => {
+      href = node.getAttribute("href") ?? href;
+      node.removeAttribute("href");
+    };
+    drop();
+    const observer = new MutationObserver(drop);
+    observer.observe(node, { attributeFilter: ["href"] });
+    release = () => {
+      observer.disconnect();
+      if (href !== null && !node.hasAttribute("href")) node.setAttribute("href", href);
+    };
+  };
+}
+
+/**
+ * Un enlace sale sin destino. Al `Link` de un router se le quita en la página; en un Server Component, que no admite
+ * funciones, sale en su lugar un `<a>`, y lo que no es un enlace, con `disabled`.
+ */
+function block(child: ReactElement, props: Record<string, unknown>, isLink: boolean): ReactElement {
+  const isAnchor = child.type === "a";
+  const role = props.role ?? "link";
+  if (!isAnchor && CAN_PASS_FUNCTIONS) {
+    const ref = composeRefs(props.ref as Ref<HTMLElement> | undefined, withoutHref());
+    return cloneElement(child, isLink ? { ...props, role, ref } : props);
+  }
+  const blocked: Record<string, unknown> = isLink
+    ? { ...props, href: undefined, disabled: undefined, role }
+    : { ...props, disabled: true };
+  if (isAnchor || !isLink) return cloneElement(child, blocked);
+  return createElement("a", Object.fromEntries(Object.entries(blocked).filter(([name]) => GLOBAL_ATTRIBUTE.test(name))));
+}
+
+function mergeProps(
   child: ReactElement,
   slotProps: Record<string, unknown>,
   wrapChildren: SlotProps["wrapChildren"],
-): ReactElement {
+): Record<string, unknown> {
   const childProps = (child.props ?? {}) as Record<string, unknown>;
   const merged: Record<string, unknown> = { ...slotProps };
   // En un enlace no vale, y convertiría un campo de texto en un botón.
-  if (typeof child.type === "string" && child.type !== "button") delete merged.type;
+  if (child.type === "button") merged.type ??= "button";
+  else if (typeof child.type === "string") delete merged.type;
 
   for (const key of Object.keys(childProps)) {
     const childValue = childProps[key];
@@ -140,7 +211,7 @@ function mergeAndClone(
       wrapChildren(inner as ReactNode),
     );
   }
-  return cloneElement(child, merged);
+  return merged;
 }
 
 /**

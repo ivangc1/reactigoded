@@ -9,8 +9,8 @@
  * aunque el puntero no pueda.
  */
 import type { ReactNode } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
 import { page, userEvent } from "vitest/browser";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/Dialog";
 import { arbolDe } from "@/test/accesibilidad";
@@ -33,7 +33,7 @@ const burbuja = () => document.querySelector<HTMLElement>(".ig-tooltip");
 
 /** La burbuja, ya colocada encima del botón «Eliminar». */
 async function burbujaColocada(): Promise<HTMLElement> {
-  await vi.waitFor(() => {
+  await waitFor(() => {
     const abajo = boton("Eliminar").getBoundingClientRect().top - 8;
     // Va en un píxel entero, y el botón puede no estarlo.
     expect(Math.abs((burbuja()?.getBoundingClientRect().bottom ?? NaN) - abajo)).toBeLessThan(1);
@@ -167,14 +167,13 @@ it("aparece en su sitio: su animación se suma a la posición, no la sustituye",
     </>,
   );
   await userEvent.hover(boton("Eliminar"));
-  await vi.waitFor(() => {
+  await waitFor(() => {
     const globo = burbuja()!;
     const { left, right, top } = boton("Eliminar").getBoundingClientRect();
-    expect(centro(globo).x).toBeCloseTo((left + right) / 2, 0);
-    // Todavía sube los 2 px del final.
+    expect(Math.abs(centro(globo).x - (left + right) / 2)).toBeLessThan(1);
+    // Todavía sube los 2 px del final: va por los 7 de 8.
     const hueco = top - globo.getBoundingClientRect().bottom;
-    expect(hueco).toBeGreaterThan(6);
-    expect(hueco).toBeLessThan(8);
+    expect(Math.abs(hueco - 7)).toBeLessThan(1);
     expect(Number(getComputedStyle(globo).opacity)).toBeLessThan(1);
   });
 });
@@ -227,7 +226,7 @@ describe("Tooltip: en cada variante se lee el texto, y se ve dónde acaba la bur
         </Tooltip>,
       );
       await userEvent.tab();
-      await vi.waitFor(() => {
+      await waitFor(() => {
         expect(burbuja()).toBeInTheDocument();
       });
       await Promise.all(burbuja()!.getAnimations().map((a) => a.finished));

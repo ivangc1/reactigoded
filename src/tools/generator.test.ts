@@ -1,0 +1,215 @@
+// @vitest-environment node
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { transformSync } from "esbuild";
+import postcss from "postcss";
+import { describe, expect, it } from "vitest";
+import { createGenerator } from "./generator.ts";
+
+const read = (sheet: string) => readFileSync(resolve(import.meta.dirname, `../styles/igoded-${sheet}.css`), "utf8");
+const tokens = read("tokens");
+
+const small = createGenerator({
+  tokens,
+  utilities: `
+    @property --ig-giro { syntax: "*"; inherits: false; }
+    @property --ig-otra { syntax: "*"; inherits: false; }
+    /* .ig-comentada { color: red; } */
+    .ig-uno, .ig-dos { color: red; }
+    .ig-hijos > * + * { margin: 0; }
+    :where(.ig-suave) { margin: 0; }
+    .ig-marca::marker { color: red; }
+    .ig-foco:focus-visible { outline: none; }
+    .ig-ancho { width: 100%; }
+    @media print { .ig-ancho { width: auto; } }
+    .ig-gira { --ig-giro: "}"; animation: ig-giro 1s; }
+    .ig-w-1\\/2 { width: 50%; }
+    @keyframes ig-giro { to { rotate: 1turn; } }
+  `,
+});
+/** Sin las `@property` ni las animaciones. */
+const css = (...names: string[]) => small.generate(names).css.replace(/^@(?:property|keyframes) .*\n/gm, "");
+
+describe("de una clase, su CSS", () => {
+  it("sin prefijo es la de la hoja", () => {
+    expect(css("ig-uno")).toBe(".ig-uno { color: red; }\n");
+  });
+
+  it("con prefijo, el estado va en la clase y lo que la sigue se queda detrás", () => {
+    expect(css("focus:ig-hijos")).toBe(".focus\\:ig-hijos:focus > * + * { margin: 0; }\n");
+    expect(css("focus:ig-suave")).toBe(":where(.focus\\:ig-suave:focus) { margin: 0; }\n");
+    expect(css("focus:ig-marca")).toBe(".focus\\:ig-marca:focus::marker { color: red; }\n");
+    expect(css("hover:ig-foco")).toContain(".hover\\:ig-foco:hover:focus-visible {");
+  });
+
+  it("lo que un elemento dice de sus hijos pesa lo que una clase, con estado o sin él", () => {
+    expect(css("*:ig-uno")).toBe(":is(.\\*\\:ig-uno > *) { color: red; }\n");
+    expect(css("*:focus:ig-uno")).toBe(":where(:is(.\\*\\:focus\\:ig-uno > *):focus):is(*, .\\*\\:focus\\:ig-uno) { color: red; }\n");
+    expect(css("focus:*:ig-marca")).toBe(":where(:is(.focus\\:\\*\\:ig-marca:focus > *)):is(*, .focus\\:\\*\\:ig-marca)::marker { color: red; }\n");
+  });
+
+  it("conserva las reglas `@` que ya tenía", () => {
+    expect(css("md:ig-ancho")).toBe(
+      [
+        "@media (width >= 48rem) {",
+        "  .md\\:ig-ancho { width: 100%; }",
+        "  @media print {",
+        "    .md\\:ig-ancho { width: auto; }",
+        "  }",
+        "}",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("escapa lo que un selector no admite, y no toca las tildes", () => {
+    expect(css("2xl:ig-w-1/2")).toContain(String.raw`  .\32 xl\:ig-w-1\/2 { width: 50%; }`);
+    expect(css("focus:group-focus/menú:ig-uno")).toContain(String.raw`:is(:where(.ig-group\/menú):focus *)`);
+  });
+
+  it("entre corchetes, `_` es un espacio, `\\_` un guion bajo, y las comillas sobran o no", () => {
+    expect(css(String.raw`[.barra\_abierta_&]:ig-uno`)).toMatch(/^:is\(\.barra_abierta \S+\) \{/);
+    expect(css("[&[title='a:b,_c']]:ig-uno")).toContain("[title='a:b, c']) {");
+    for (const name of ["data-[estado=abierto]:ig-uno", "data-[estado='abierto']:ig-uno"]) {
+      expect(css(name)).toContain('[data-estado="abierto"] {');
+    }
+  });
+
+  it("un contenedor puede llevar cualquier nombre", () => {
+    expect(css("ig-@container/ficha")).toBe(String.raw`.ig-\@container\/ficha { container: ficha / inline-size; }` + "\n");
+    expect(css("@md/ficha:ig-uno")).toContain("@container ficha (width >= 28rem) {");
+    expect(css("@3xs:ig-uno")).toContain("@container (width >= 16rem) {");
+  });
+
+  it("junta las que dicen lo mismo", () => {
+    expect(css("ig-dos", "ig-uno")).toBe(".ig-dos, .ig-uno { color: red; }\n");
+  });
+
+  it("trae las `@property` y las animaciones que usa, y ninguna más", () => {
+    const { css: whole } = small.generate(["ig-gira", "ig-uno"]);
+    expect(whole).toContain('@property --ig-giro { syntax: "*"; inherits: false; }');
+    expect(whole).toContain("@keyframes ig-giro { to { rotate: 1turn; } }");
+    expect(whole).not.toContain("--ig-otra");
+    expect(small.generate(["ig-uno"]).css).not.toContain("ig-giro");
+  });
+
+  it("dice qué parte del nombre no conoce", () => {
+    const { css: nothing, unknown } = small.generate(["ig-unoo", "md:ig-unoo", "hovr:ig-uno", "ig-comentada"]);
+    expect(nothing).toBe("");
+    expect([...unknown]).toEqual([
+      ["ig-unoo", "ig-unoo"],
+      ["md:ig-unoo", "ig-unoo"],
+      ["hovr:ig-uno", "hovr:"],
+      ["ig-comentada", "ig-comentada"],
+    ]);
+  });
+});
+
+/** Las reglas de una clase, sin su nombre: para comparar lo que hacen dos prefijos. */
+const does = (name: string) => css(name).replaceAll(name.replace(/[^\w-]/g, String.raw`\$&`), "X");
+
+it.each([
+  ["not-md", "max-md"],
+  ["not-max-md", "md"],
+  ["not-min-[900px]", "max-[900px]"],
+  ["not-@md/ficha", "@max-md/ficha"],
+  ["not-dark", "light"],
+  ["not-rtl", "ltr"],
+  ["not-motion-safe", "motion-reduce"],
+  ["not-portrait", "landscape"],
+])("`%s:` es `%s:`", (one, other) => {
+  expect(does(`${one}:ig-uno`)).toBe(does(`${other}:ig-uno`));
+});
+
+it.each([
+  // Se cumplen siempre: `<html>` es un primer hijo, y el puntero está siempre encima de él.
+  ["in-hover:"],
+  ["in-first:"],
+  // Uno de los dos selectores hablaría de cualquier imagen de la página.
+  ["[&>svg,img]:"],
+  ["[p]:"],
+  // Rompen la regla o la hoja.
+  ["[&>svg}{color:red]:"],
+  ["[&>svg/*]:"],
+  ["has-has-checked:"],
+  ["min-[50%]:"],
+  ["not-starting:"],
+  ["not-[@media_print]:"],
+  ["group-[.barra_&]:"],
+  ["group-md:"],
+  ["[@import_url(x)]:"],
+])("no admite `%s`, y lo dice", (prefix) => {
+  expect(small.generate([`${prefix}ig-uno`])).toEqual({ css: "", unknown: new Map([[`${prefix}ig-uno`, prefix]]) });
+});
+
+describe("con varios prefijos", () => {
+  it("da igual en qué orden se escriban", () => {
+    expect(does("md:hover:ig-uno")).toBe(does("hover:md:ig-uno"));
+  });
+
+  it("decide el estado y, con el mismo, la condición; lo que se dice de los hijos va antes", () => {
+    const names = [
+      "*:disabled:ig-uno",
+      "ig-uno",
+      "not-print:ig-uno",
+      "max-lg:ig-uno",
+      "max-[900px]:ig-uno",
+      "max-md:ig-uno",
+      "md:ig-uno",
+      "min-[900px]:ig-uno",
+      "lg:ig-uno",
+      "dark:ig-uno",
+      "print:ig-uno",
+      "not-first:ig-uno",
+      "in-focus:ig-uno",
+      "group-hover:ig-uno",
+      "peer-hover:ig-uno",
+      "nth-3:ig-uno",
+      "hover:ig-uno",
+      "md:hover:ig-uno",
+      "lg:hover:ig-uno",
+      "focus:ig-uno",
+      "disabled:ig-uno",
+      "has-checked:ig-uno",
+      "aria-current:ig-uno",
+      "data-[state=open]:ig-uno",
+    ];
+    const order = [...css(...names.toReversed()).matchAll(/\.((?:\\.|[\w-])*?ig-uno)/g)].map(([, name = ""]) => name.replaceAll("\\", ""));
+    expect([...new Set(order)]).toEqual(names);
+  });
+});
+
+describe.each([
+  ["de `src`", (css: string) => css],
+  ["publicada, que va minificada", (css: string) => transformSync(css, { loader: "css", minify: true }).code],
+])("con la hoja %s", (_, como) => {
+  const utilities = como(read("utilities"));
+  const { classes, generate } = createGenerator({ utilities, tokens: como(tokens) });
+
+  /** Lo que dice una hoja, según PostCSS: selector, con sus reglas `@`, y declaraciones. */
+  function says(sheet: string): Map<string, string> {
+    const rules = new Map<string, string>();
+    postcss.parse(sheet).walkRules((rule) => {
+      const around: string[] = [];
+      for (let up = rule.parent; up instanceof postcss.AtRule; up = up.parent) around.unshift(`@${up.name} ${up.params}`);
+      if (around.some((at) => at.startsWith("@keyframes"))) return;
+      const body = rule.nodes
+        .filter((node) => node.type === "decl")
+        .map(({ prop, value, important }) => `${prop}: ${value.trim().replace(/\s+/g, " ")}${important ? " !important" : ""}`);
+      for (const selector of rule.selectors) {
+        const key = [...around, selector].join(" ");
+        rules.set(key, [...(rules.get(key)?.split("; ") ?? []), ...body].join("; "));
+      }
+    });
+    return rules;
+  }
+
+  it("rehace la hoja entera", () => {
+    expect(classes.length).toBeGreaterThan(2200);
+    expect(says(generate(classes).css)).toEqual(says(utilities));
+  });
+
+  it("todas las clases admiten un estado, un ancho de pantalla y un contenedor", () => {
+    expect(generate(classes.map((name) => `md:@sm:hover:${name}`)).unknown).toEqual(new Map());
+  });
+});

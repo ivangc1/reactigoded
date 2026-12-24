@@ -49,7 +49,7 @@ export function Spinner({
       role="status"
       className={cn(
         "ig-spinner",
-        `ig-spinner-${variant}`,
+        `ig-tone-${variant}`,
         size !== "md" && `ig-spinner-${size}`,
         className,
       )}

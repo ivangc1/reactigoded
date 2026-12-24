@@ -1,18 +1,20 @@
 /** Las recetas de «Tu marca» (docs/DesignTokens.mdx), aplicadas tal como están escritas. */
 import { afterEach, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { cdp } from "vitest/browser";
 import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
 import { Card, CardHeader } from "@/components/Card";
 import { Checkbox } from "@/components/Checkbox";
 import { Progress } from "@/components/Progress";
+import { Radio } from "@/components/Radio";
+import { Switch } from "@/components/Switch";
 import { apilar, contraste, delSistema } from "@/test/colores";
+import { emula } from "@/test/emula";
 import doc from "../../docs/DesignTokens.mdx?raw";
 import utilidades from "./igoded-utilities.css?inline";
 
 const seccion = doc.slice(doc.indexOf("## Tu marca"), doc.indexOf("## Fondos y textos"));
-const [dosTonos = "", unColor = "", unPapel = "", letraYEsquinas = ""] = [...seccion.matchAll(/```css\n([^`]+)```/g)].map(([, css]) => css);
+const [dosTonos = "", unColor = "", unPapel = "", colorDeMas = "", letraYEsquinas = ""] = [...seccion.matchAll(/```css\n([^`]+)```/g)].map(([, css]) => css);
 const [, trozo = ""] = /<section\s+data-theme="light"\s+style="([^"]+)"/.exec(seccion) ?? [];
 
 const COLORES = ["color", "backgroundColor", "backgroundImage", "borderLeftColor", "boxShadow"] as const;
@@ -62,13 +64,15 @@ const quietas = (antes: Record<string, string>, despues: Record<string, string>)
 afterEach(async () => {
   delete document.documentElement.dataset["theme"];
   document.querySelector("style[data-receta]")?.remove();
-  await cdp().send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value: "" }] });
+  await emula();
 });
 
 it("la documentación tiene las recetas", () => {
   expect(dosTonos).toContain("--ig-vitreus-lux");
   expect(unColor).toContain("oklch(from");
   expect(unPapel).toContain("--ig-brand");
+  expect(colorDeMas).toContain("--ig-acme");
+  expect(letraYEsquinas).toContain("--ig-font-base");
   expect(trozo).toContain("--ig-vitreus-lux");
 });
 
@@ -93,9 +97,24 @@ it("la letra y las esquinas cambian en los componentes, y la letra también en s
     );
   const antes = como();
   pon(letraYEsquinas);
-  expect(letraYEsquinas).toContain("--ig-font-base");
   expect(letras.length).toBeGreaterThan(2);
   expect(quietas(antes, como())).toEqual(["ig-font-mono"]);
+});
+
+it("y todas las tallas de letra, también las fluidas", () => {
+  const tallas = [...utilidades.matchAll(/^\.(ig-text-(?:fluid-)?(?:xs|sm|base|lg|\d?xl)) \{/gm)].map(([, clase = ""]) => clase);
+  expect(tallas).toHaveLength(26);
+  render(
+    <>
+      {tallas.map((clase) => (
+        <p key={clase} className={clase} data-testid={clase} />
+      ))}
+    </>,
+  );
+  const como = () => Object.fromEntries(tallas.map((clase) => [clase, getComputedStyle(screen.getByTestId(clase)).fontSize]));
+  const antes = como();
+  pon(letraYEsquinas);
+  expect(quietas(antes, como())).toEqual([]);
 });
 
 it.each(["light", "dark"])("tema %s: con dos tonos, o con los que salen de uno, cambia todo lo que lleva la marca", (tema) => {
@@ -120,6 +139,35 @@ it.each(["light", "dark"])("tema %s: `--ig-brand` a solas cambia todo menos lo q
   expect(quietas(antes, mira())).toEqual(["degradado", "hecho", "barra"]);
 });
 
+it.each(["light", "dark"])("tema %s: con `--ig-brand` a solas se ven la marca de la casilla, el punto del radio y el tirador", (tema) => {
+  document.documentElement.dataset["theme"] = tema;
+  render(
+    <>
+      <Checkbox aria-label="Sí" defaultChecked />
+      <Checkbox aria-label="En parte" indeterminate />
+      <Radio aria-label="Este" defaultChecked />
+      <Switch aria-label="Encendido" defaultChecked />
+    </>,
+  );
+  pon(`* { transition: none !important } ${unPapel}`);
+  const contrastes = [...document.querySelectorAll("input")].map((campo) => {
+    const pieza = campo.nextElementSibling!;
+    const { borderBottomWidth, borderBottomColor, backgroundColor } = getComputedStyle(pieza, "::after");
+    const marca = borderBottomWidth === "0px" ? backgroundColor : borderBottomColor;
+    return contraste(apilar([getComputedStyle(pieza).backgroundColor]), apilar([marca]));
+  });
+  expect(contrastes).toHaveLength(4);
+  expect(Math.min(...contrastes)).toBeGreaterThan(4.5);
+});
+
+it.each(["light", "dark"])("tema %s: el color de más se lee sobre todos los fondos", (tema) => {
+  document.documentElement.dataset["theme"] = tema;
+  pon(colorDeMas);
+  const fondos = ["base", "surface", "elevated", "muted", "sunken"];
+  const [color, ...detras] = ["--ig-acme", ...fondos.map((f) => `--ig-bg-${f}`)].map((t) => apilar([delSistema(`var(${t})`)]));
+  expect(Math.min(...detras.map((fondo) => contraste(color!, fondo)))).toBeGreaterThan(4.5);
+});
+
 it("en un trozo con `data-theme`, solo cambia el trozo", () => {
   document.documentElement.dataset["theme"] = "light";
   const { rerender } = render(<Piezas />);
@@ -134,7 +182,7 @@ it("en un trozo con `data-theme`, solo cambia el trozo", () => {
 });
 
 it("con colores forzados, el botón sigue siendo del sistema", async () => {
-  await cdp().send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value: "active" }] });
+  await emula({ "forced-colors": "active" });
   pon(unPapel);
   render(
     <section ref={(el) => el?.setAttribute("style", "--ig-brand: #6d28d9; --ig-text-on-brand: white")}>

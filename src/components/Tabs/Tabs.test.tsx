@@ -279,7 +279,7 @@ describe("Tabs", () => {
     ["danger"],
     ["info"],
   ] as const)("variant=%s", (v) => {
-    it(`aplica clase ig-tabs-${v}`, () => {
+    it(`aplica clase ig-tone-${v}`, () => {
       render(
         <Tabs defaultValue="a" variant={v} data-testid="t">
           <TabsList>
@@ -288,7 +288,7 @@ describe("Tabs", () => {
           <TabsContent value="a">PA</TabsContent>
         </Tabs>,
       );
-      expect(screen.getByTestId("t")).toHaveClass(`ig-tabs-${v}`);
+      expect(screen.getByTestId("t")).toHaveClass(`ig-tone-${v}`);
     });
   });
 
@@ -558,9 +558,7 @@ describe("TabsContent — parada de Tab", () => {
     const panel = screen.getByRole("tabpanel");
     expect(panel).toHaveAttribute("tabindex", "-1");
     panel.prepend("Hola");
-    await vi.waitFor(() => {
-      expect(panel).toHaveAttribute("tabindex", "0");
-    });
+    await expect.poll(() => panel.tabIndex).toBe(0);
   });
 
   it("el ref del consumer sigue recibiendo el panel, y se respeta su cleanup", () => {
@@ -600,7 +598,7 @@ describe("Tabs — className merge", () => {
     );
     const root = screen.getByTestId("root");
     expect(root).toHaveClass("ig-tabs");
-    expect(root).toHaveClass("ig-tabs-brand");
+    expect(root).toHaveClass("ig-tone-brand");
     expect(root).toHaveClass("my-tabs");
     expect(root).toHaveClass("extra");
 

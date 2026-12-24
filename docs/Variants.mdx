@@ -4,9 +4,9 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 # Variantes
 
-`variant` es el color de un componente. Son los mismos seis en todos los que la tienen, y dicen qué es, no cómo se ve:
+`variant` es el color de un componente. Son los mismos seis en todos, y dicen qué es, no cómo se ve:
 
-<div className="ig-foundation-grid ig-foundation-grid--lg">
+<div className="ig-my-6 ig-grid ig-grid-cols-fill-56 ig-gap-4">
   {[
     { variant: "brand", uso: "Tu marca. La acción principal." },
     { variant: "secondary", uso: "Lo que acompaña a la principal." },
@@ -15,9 +15,9 @@ import { Meta } from "@storybook/addon-docs/blocks";
     { variant: "danger", uso: "Ha fallado, o borra algo." },
     { variant: "info", uso: "Para saber más." },
   ].map(({ variant, uso }) => (
-    <div key={variant} className="ig-foundation-swatch">
-      <div className="ig-foundation-swatch__color" style={{ background: `var(--ig-${variant})` }} />
-      <div className="ig-foundation-swatch__meta">
+    <div key={variant} className="ig-overflow-hidden ig-rounded-md ig-border ig-border-subtle ig-font-mono ig-text-xs">
+      <div className="ig-h-20" style={{ background: `var(--ig-${variant})` }} />
+      <div className="ig-px-3 ig-py-2">
         <strong>{variant}</strong>
         <br />
         <span>{uso}</span>
@@ -26,6 +26,9 @@ import { Meta } from "@storybook/addon-docs/blocks";
   ))}
 </div>
 
+Los componentes que no tienen `variant`, como `Avatar` o `Stepper`, cogen el color de una clase:
+`<Avatar className="ig-tone-info" />`.
+
 El color solo no basta: hay quien no distingue el verde del rojo. Di también con palabras o con un icono qué ha pasado.
 
 ## Sin color
@@ -33,7 +36,7 @@ El color solo no basta: hay quien no distingue el verde del rojo. Di también co
 `variant="neutral"` es para lo que no tiene que destacar: un botón «Cancelar», una insignia que solo informa. No la tienen los
 que siempre necesitan un color para verse, como `Checkbox` o `Progress`.
 
-En CSS es la clase base sola: `ig-btn` es el botón neutro e `ig-btn ig-btn-brand`, el de la marca.
+En CSS es la clase base sola: `ig-btn` es el botón neutro e `ig-btn ig-tone-brand`, el de la marca.
 
 ## Aspecto
 
@@ -43,4 +46,5 @@ un enlace (`"link"`). En cada pantalla, mejor un solo botón relleno: el de la a
 ## Cambiar un color
 
 Cada uno sale de dos tonos de la [paleta](?path=/docs/fundamentos-paleta--docs), uno por tema. Cámbialos y cambia en todos los
-componentes: está en [Design Tokens](?path=/docs/fundamentos-design-tokens--docs).
+componentes: está en [Design Tokens](?path=/docs/fundamentos-design-tokens--docs). Allí está también cómo añadir uno tuyo, que
+vale en todos con una clase: `<Button className="ig-tone-acme">`.

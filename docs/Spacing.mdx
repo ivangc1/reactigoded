@@ -18,19 +18,25 @@ es el mismo en la variable y en la clase:
 <div class="ig-py-3 ig-px-4 ig-gap-2">…</div>
 ```
 
+Las clases que separan o colocan llegan a `32` (`ig-p-32`, `ig-gap-32`, `ig-top-32`); las que miden, a `96` (`ig-w-96`,
+`ig-max-h-96`), y las que sacan o mueven algo, a `16` (`ig--mt-16`, `ig-translate-x-16`).
+
+Con [el plugin o la orden](?path=/docs/fundamentos-css-api-pública--docs) vale cualquier otro paso, también de cuarto en
+cuarto: `ig-p-13`, `ig-w-9.25` (37 px).
+
 ## La escala
 
 Medidas con el tamaño de letra normal del navegador, 16 px. Como van en `rem`, crecen con el que elija cada persona.
 
-<div className="ig-story-stack ig-story-stack--lg">
+<div className="ig-grid ig-gap-4 ig-max-w-xl">
   {[
     "0-5", "1", "1-5", "2", "2-5", "3", "3-5", "4", "5", "6", "7", "8", "9", "10", "11", "12", "14", "16", "20", "24", "28",
     "32", "36", "40", "44", "48", "52", "56", "60", "64", "72", "80", "96",
   ].map((paso) => (
-    <div key={paso} className="ig-foundation-token-row">
-      <code>--ig-space-{paso}</code>
-      <span className="ig-foundation-token-row__measure">{Number(paso.replace("-", ".")) * 4} px</span>
-      <div className="ig-foundation-token-row__bar" style={{ width: `var(--ig-space-${paso})` }} />
+    <div key={paso} className="ig-flex ig-items-center ig-gap-3 ig-font-mono ig-text-xs">
+      <code className="ig-min-w-40">--ig-space-{paso}</code>
+      <span className="ig-min-w-14 ig-text-muted">{Number(paso.replace("-", ".")) * 4} px</span>
+      <div className="ig-h-3 ig-rounded-sm ig-bg-brand" style={{ width: `var(--ig-space-${paso})` }} />
     </div>
   ))}
 </div>

@@ -89,7 +89,7 @@ export function Chip(props: ChipProps) {
     hidden,
     className: cn(
       "ig-chip",
-      variant !== "neutral" && `ig-chip-${variant}`,
+      variant !== "neutral" && `ig-tone-${variant}`,
       size !== "md" && `ig-chip-${size}`,
       selectable && "ig-chip-selectable",
       selectable && selected && "ig-chip-selected",
@@ -100,7 +100,7 @@ export function Chip(props: ChipProps) {
   const aspa = onRemove && (
     <button
       type="button"
-      className="ig-chip-close"
+      className="ig-close ig-close-sm"
       disabled={props.selectable && props.disabled}
       aria-label={removeLabel ?? (typeof children === "string" ? `Eliminar ${children}` : "Eliminar")}
       onClick={(e) => {

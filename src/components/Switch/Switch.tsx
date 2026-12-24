@@ -47,7 +47,7 @@ export function Switch({
   ...rest
 }: SwitchProps) {
   return (
-    <label className={cn("ig-switch", `ig-switch-${variant}`, className)} style={style} hidden={hidden}>
+    <label className={cn("ig-switch", `ig-tone-${variant}`, className)} style={style} hidden={hidden}>
       <input
         {...rest}
         ref={ref}

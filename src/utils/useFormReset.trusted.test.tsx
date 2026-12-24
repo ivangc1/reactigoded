@@ -3,8 +3,8 @@
  * inicial con el formulario, como los que sí lo son.
  */
 import { useActionState } from "react";
-import { render, screen } from "@testing-library/react";
-import { expect, it, vi } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
+import { expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { Rating } from "@/components/Rating";
 import { Slider } from "@/components/Slider";
@@ -57,11 +57,11 @@ it("tras cada envío de un `<form action>`", async () => {
   );
   await cambiaTodo();
   await pulsa("Enviar");
-  await vi.waitFor(() => {
+  await waitFor(() => {
     expect(estado()).toEqual(INICIAL);
   });
   await pulsa("Enviar");
-  await vi.waitFor(() => {
+  await waitFor(() => {
     expect(envios).toEqual([CAMBIADO.datos, INICIAL.datos]);
   });
 });
@@ -79,7 +79,7 @@ it("si la respuesta trae otro `defaultValue`, al nuevo", async () => {
   render(<Encuesta />);
   await cambiaTodo();
   await pulsa("Enviar");
-  await vi.waitFor(() => {
+  await waitFor(() => {
     expect(estado()).toEqual(con({ volumen: "60", nota: "3" }));
   });
 });
@@ -111,7 +111,7 @@ it.each([
   expect(estado()).toEqual(CAMBIADO);
   cancela = false;
   await pulsa("Restablecer");
-  await vi.waitFor(() => {
+  await waitFor(() => {
     expect(estado()).toEqual(INICIAL);
   });
 });

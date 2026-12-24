@@ -34,7 +34,7 @@ export function SidebarToggle({
       aria-label={ariaLabel}
       aria-expanded={!collapsed}
       aria-controls={asideId}
-      className={cn("ig-sidebar-toggle", className)}
+      className={cn("ig-btn ig-btn-outline ig-btn-block", className)}
       onClick={(e) => {
         onClick?.(e);
         if (!e.defaultPrevented) setCollapsed(!collapsed);

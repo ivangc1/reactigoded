@@ -1,7 +1,9 @@
 // Setup del proyecto Vitest "trusted" (tests `*.trusted.test.tsx` en Chromium
 // real). Corre DESPUÉS de `./setup.ts` (jest-dom, cleanup, política de consola
 // y reset de registries, compartidos con la suite unit).
-import { beforeAll } from "vitest";
+import { beforeAll, beforeEach } from "vitest";
+import { cdp } from "vitest/browser";
+import { emula } from "./emula";
 
 // El CSS del DS, como lo carga un consumer y como lo carga Storybook
 // (`.storybook/preview.tsx`): sin él no hay layout real ni anillo de foco, y el
@@ -19,4 +21,17 @@ import "../styles/igoded-reset.css";
 beforeAll(() => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
     false;
+});
+
+// Lo que simula un fichero y el sitio en el que deja el puntero siguen ahí en el siguiente, y lo que montara
+// saldría con otro aspecto. Cada uno empieza como si fuera el primero.
+const sacaElPuntero = () => cdp().send("Input.dispatchMouseEvent", { type: "mouseMoved", x: -1, y: -1 });
+
+beforeAll(async () => {
+  await emula();
+  await sacaElPuntero();
+});
+
+beforeEach(async () => {
+  if (document.documentElement.matches(":hover")) await sacaElPuntero();
 });

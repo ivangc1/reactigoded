@@ -18,7 +18,8 @@ export interface MenuTriggerProps
   /**
    * El botón es el elemento que pongas dentro, con su aspecto:
    * `<MenuTrigger asChild><Button>Acciones</Button></MenuTrigger>`. Sin `asChild`
-   * es un botón neutro.
+   * es un botón neutro, y en `className` admite las clases de uno:
+   * `<MenuTrigger className="ig-btn-outline">Acciones</MenuTrigger>`.
    */
   asChild?: boolean | undefined;
   ref?: Ref<HTMLButtonElement> | undefined;
@@ -68,7 +69,7 @@ export function MenuTrigger({
     );
   }
   return (
-    <button {...props} type={type} className={cn("ig-menu-trigger", className)}>
+    <button {...props} type={type} className={cn("ig-btn", className)}>
       {children}
     </button>
   );

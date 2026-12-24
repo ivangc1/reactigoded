@@ -2,8 +2,8 @@
  * Checkbox, Radio y Switch en el navegador. Los tres llevan un `<input>`
  * transparente encima de lo que se ve.
  */
-import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "vitest/browser";
 import { Radio } from "@/components/Radio";
 import { Switch } from "@/components/Switch";
@@ -47,7 +47,7 @@ describe.each([
       </Tooltip>,
     );
     await userEvent.hover(casilla());
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(document.querySelector(".ig-tooltip")).toBeVisible();
     });
     await userEvent.click(casilla());

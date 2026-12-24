@@ -41,6 +41,11 @@ const selectores = (css: string): string[] =>
     .map(([, selector = ""]) => selector.trim())
     .filter((selector) => !selector.startsWith("@"));
 
+/** Las clases que tienen alguna regla. */
+const clasesDe = (css: string): string[] => [
+  ...new Set(selectores(css).flatMap((selector) => selector.match(/(?<=\.)(?:[\w-]|\\.)+/g) ?? [])),
+];
+
 /** Lo que suma: `:where()` y lo que lleva dentro no pesan. */
 const sinWhere = (selector: string): string => {
   const inicio = selector.indexOf(":where(");
@@ -65,23 +70,19 @@ describe("igoded-design.css — meta-importer", () => {
 
 describe("clases", () => {
   it("todas empiezan por `ig-`: `.active` o `.error` son de quien usa el DS", () => {
-    const clases = selectores(baseCss + componentsCss + utilitiesCss + resetCss).flatMap(
-      (selector) => selector.match(/\.(?:[\w-]|\\.)+/g) ?? [],
-    );
+    const clases = clasesDe(tokensCss + baseCss + componentsCss + utilitiesCss + resetCss);
     expect(clases.length).toBeGreaterThan(3000);
-    expect(clases.filter((clase) => !clase.startsWith(".ig-"))).toEqual([]);
+    expect(clases.filter((clase) => !clase.startsWith("ig-"))).toEqual([]);
   });
 });
 
 describe("igoded-utilities.css", () => {
   it("no repite ninguna clase de los componentes, que se ven sin ella", () => {
-    const clases = (css: string): Set<string> =>
-      new Set([...sinComentarios(css).matchAll(/\.(ig-(?:[\w-]|\\.)+)/g)].map(([, clase = ""]) => clase));
-    const deComponentes = clases(componentsCss);
-    const deUtilidades = clases(utilitiesCss);
-    expect(deComponentes.size).toBeGreaterThan(300);
-    expect(deUtilidades.size).toBeGreaterThan(2000);
-    expect([...deUtilidades].filter((clase) => deComponentes.has(clase))).toEqual([]);
+    const deComponentes = clasesDe(componentsCss);
+    const deUtilidades = clasesDe(utilitiesCss);
+    expect(deComponentes.length).toBeGreaterThan(200);
+    expect(deUtilidades.length).toBeGreaterThan(2000);
+    expect(deUtilidades.filter((clase) => deComponentes.includes(clase))).toEqual([]);
   });
 });
 
@@ -132,7 +133,7 @@ describe("`:hover`", () => {
       hay += 1;
       if (!(parent instanceof postcss.AtRule && parent.params === "(hover: hover)")) fuera.push(selector);
     });
-    expect(hay).toBeGreaterThan(40);
+    expect(hay).toBeGreaterThan(20);
     expect(fuera).toEqual([]);
   });
 });
@@ -164,6 +165,13 @@ describe("igoded-reset.css", () => {
     expect(deReset.length).toBeGreaterThan(30);
     const suman = deReset.filter((selector) => /[.#[]|(?<!:):(?!:)/.test(sinWhere(selector)));
     expect(suman).toEqual([]);
+  });
+});
+
+describe("lo que pinta el navegador", () => {
+  it("lee sus variables también donde un test del navegador no puede mirar", () => {
+    expect(resetCss).toMatch(/a:where\(:visited\) \{\s*color: var\(--ig-link-color-visited\);/);
+    expect(baseCss).toMatch(/::-webkit-scrollbar-thumb:hover \{\s*background: var\(--ig-scrollbar-thumb-hover\);/);
   });
 });
 
@@ -235,6 +243,61 @@ describe("tokens --ig-transition-*", () => {
   });
 });
 
+describe("lo que tiene variable no se escribe a mano", () => {
+  const declaraciones: [propiedad: string, valor: string][] = [];
+  postcss.parse(hojas).walkDecls(({ prop, value }) => {
+    declaraciones.push([prop, value]);
+  });
+
+  it("ni una duración ni una curva, salvo en lo que se repite sin parar", () => {
+    const aMano = declaraciones.filter(
+      ([propiedad, valor]) =>
+        /^(--ig-)?(transition|anim)/.test(propiedad) &&
+        !valor.includes("infinite") &&
+        /(?<![\w.-])(?:(?:75|100|150|200|300|500|700|1000)ms|0?\.(?:1|2|3|5|7)s|1s|ease[a-z-]*)(?![\w-])/.test(valor),
+    );
+    expect(aMano).toEqual([]);
+  });
+
+  it("ni el grosor de un borde de 1 px", () => {
+    const aMano = [componentsCss, resetCss].flatMap((hoja) => {
+      const lineas: string[] = [];
+      postcss.parse(hoja).walkDecls(/^(border(?!-radius)|outline(?!-offset))|-line$/, (declaracion) => {
+        // El contorno de lo que tiene el foco con colores forzados va por fuera del borde: es otra línea.
+        const { prop, value, parent } = declaracion;
+        const deFoco = parent instanceof postcss.Rule && parent.selector.includes(":focus");
+        if (/(?<![\w.-])1px/.test(value) && !deFoco) lineas.push(`${prop}: ${value}`);
+      });
+      return lineas;
+    });
+    expect(aMano).toEqual([]);
+  });
+
+  it("ni una talla de letra", () => {
+    const aMano = declaraciones.filter(
+      ([propiedad, valor]) => /^(font-size|--ig-text-(\w+-)?(xs|sm|lg|\d?xl))$/.test(propiedad) && /\d(rem|px)/.test(valor.replace(/var\(.*?\)/g, "")),
+    );
+    expect(aMano).toEqual([]);
+  });
+
+  it("ni una medida en `rem`, en una clase suelta: sale del espaciado o de los anchos", () => {
+    const aMano: string[] = [];
+    postcss.parse(utilitiesCss).walkDecls(({ prop, value }) => {
+      if (/\drem/.test(value) || /blur\([1-9]/.test(value)) aMano.push(`${prop}: ${value}`);
+    });
+    expect(aMano).toEqual([]);
+  });
+
+  it("ni lo que se aclara u oscurece un botón", () => {
+    const filtros = postcss.parse(componentsCss + resetCss);
+    const aMano: string[] = [];
+    filtros.walkDecls("filter", ({ value }) => {
+      if (/brightness\([\d.]/.test(value)) aMano.push(value);
+    });
+    expect(aMano).toEqual([]);
+  });
+});
+
 describe("las clases sueltas que se suman", () => {
   const reglas = postcss.parse(utilitiesCss);
 
@@ -252,14 +315,19 @@ describe("las clases sueltas que se suman", () => {
         ponen.set(prop, new Set([...(ponen.get(prop) ?? []), ...regla.selectors]));
       });
     });
-    expect(new Set(ponen.keys())).toEqual(sinHerencia);
+    // La selección y las viñetas son para todo lo que hay dentro: estas sí se heredan.
+    const llegan = ["--ig-selection-bg", "--ig-selection-text", "--ig-marker-color", "--ig-marker-size"];
+    expect(new Set(ponen.keys())).toEqual(new Set([...sinHerencia, ...llegan]));
     // Si alguna se llamara como un token, el token dejaría de heredarse.
     expect([...sinHerencia].filter((variable) => tokensCss.includes(`${variable}:`))).toEqual([]);
-    // Estas las lee la clase que va a su lado: `ig-bg-gradient-to-r`, `ig-snap-x`, `ig-border`, `ig-divide-y`.
-    const deOtra = /^--ig-(gradient-(from|via|to)|snap-strictness|border-style|divide-(style|color))$/;
+    // Estas las lee la clase que va a su lado (`ig-bg-gradient-to-r`, `ig-snap-x`, `ig-border`, `ig-divide-y`) o una
+    // animación.
+    const deOtra = /^--ig-(gradient-(from|via|to)|snap-strictness|border-style|divide-(style|color)|glow-pulse-color)$/;
     const mudas = [...ponen]
-      .filter(([variable]) => !deOtra.test(variable))
-      .flatMap(([variable, clases]) => [...clases].filter((clase) => !leen.get(clase)?.includes(`var(${variable}`)));
+      .filter(([variable]) => !llegan.includes(variable) && !deOtra.test(variable))
+      .flatMap(([variable, clases]) =>
+        [...clases].filter((clase) => !new RegExp(`var\\(${variable}[,)]`).test(leen.get(clase) ?? "")),
+      );
     expect(mudas).toEqual([]);
   });
 });
@@ -278,14 +346,15 @@ describe("color de `info`", () => {
       sinComentarios(tokensCss + componentsCss + utilitiesCss).match(/[^{};]*-info\b[^{};]*(?:\{(?:[^{}]|\{[^{}]*\})*\}|:[^;]*;)/g) ?? [];
     // Una regla que comparten todos los colores no dice de cuál es.
     const suyas = partes.filter((parte) => !/-secondary\b[^{}]*\{/.test(parte));
-    expect(suyas.length).toBeGreaterThan(70);
+    expect(suyas.length).toBeGreaterThan(50);
     expect(suyas.filter((parte) => /var\(--ig-(text-on-)?(axis|secondary)\b/.test(parte))).toEqual([]);
   });
 });
 
 describe("los colores se leen por su papel", () => {
   // Una regla con `var(--ig-vitreus)` no se entera de que alguien cambia `--ig-brand`.
-  const deLaPaleta = /var\(--ig-(?:text-on-)?(?:vitreus|axis|laurus|rutilus|malum|kobalium|cinis|fundus)\)/;
+  const paleta = "--ig-(?:text-on-)?(?:vitreus|axis|laurus|rutilus|malum|kobalium|cinis|fundus)";
+  const deLaPaleta = new RegExp(`var\\(${paleta}\\)`);
 
   it("ninguna regla lee el color de la paleta", () => {
     const reglas = sinComentarios(baseCss + componentsCss + utilitiesCss + resetCss).split(/[;{}]/);
@@ -294,52 +363,46 @@ describe("los colores se leen por su papel", () => {
 
   it("de los tokens, solo los papeles y el degradado de la firma", () => {
     const nombres = [...sinComentarios(tokensCss).matchAll(/(--ig-[\w-]+):([^;]+);/g)]
-      .filter(([, , valor = ""]) => deLaPaleta.test(valor))
+      .filter(([, nombre = "", valor = ""]) => deLaPaleta.test(valor) && !new RegExp(`^${paleta}$`).test(nombre))
       .map(([, nombre]) => nombre);
     const papeles = ["brand", "secondary", "success", "warning", "danger", "info"];
     expect([...new Set(nombres)].sort()).toEqual(
-      [...papeles.flatMap((p) => [`--ig-${p}`, `--ig-text-on-${p}`]), "--ig-text-body", "--ig-gradient-igoded"].sort(),
+      [...papeles.flatMap((p) => [`--ig-${p}`, `--ig-text-on-${p}`]), "--ig-bg-base", "--ig-text-body", "--ig-gradient-igoded"].sort(),
     );
   });
 });
 
-describe("los seis colores de cada componente", () => {
-  const PALETA = {
-    brand: "vitreus",
-    secondary: "axis",
-    success: "laurus",
-    warning: "rutilus",
-    danger: "malum",
-    info: "kobalium",
-  };
-  const COLORES = Object.keys(PALETA) as (keyof typeof PALETA)[];
+describe("el color de un componente", () => {
+  const COLORES = ["brand", "secondary", "success", "warning", "danger", "info"];
 
-  it("dicen lo mismo, cada uno con el suyo", () => {
-    /** Por selector, con `*` donde iría el color: lo que pone cada uno. */
-    const reglas = new Map<string, Record<string, string>>();
+  it("es la misma clase en todos: su hoja no tiene ninguna por color", () => {
+    const deColor = clasesDe(componentsCss).filter((clase) => COLORES.some((color) => clase.endsWith(`-${color}`)));
+    expect(deColor).toEqual([]);
+  });
+
+  it("dice lo mismo en los seis, cada uno con el suyo", () => {
+    const dice = (color: string) => new RegExp(`\\.ig-tone-${color} \\{ ([^}]*) \\}`).exec(sinComentarios(tokensCss))?.[1];
+    expect(COLORES.map(dice)).toEqual(
+      COLORES.map((color) => `--ig-tone: var(--ig-${color}); --ig-text-on-tone: var(--ig-text-on-${color}); --ig-toned: 1;`),
+    );
+  });
+
+  it("no les llega a los que lleva dentro: quien lo lee lo quita antes, y al revés", () => {
+    const quitan: string[] = [];
+    const leen = new Set<string>();
     postcss.parse(componentsCss).walkRules((regla) => {
-      const modo = regla.parent?.type === "atrule" ? `@${(regla.parent as postcss.AtRule).params} ` : "";
-      for (const selector of regla.selectors) {
-        const clases = selector.replace(/:not\([^]*\)/, "");
-        const color = COLORES.find((c) => new RegExp(`\\.ig-[\\w-]+-${c}(?![\\w-])`).test(clases));
-        if (!color) continue;
-        const sinColor = (texto: string) => texto.replaceAll(new RegExp(`\\b(${color}|${PALETA[color]})\\b`, "g"), "*");
-        const pone = regla.nodes.map((nodo) => (nodo.type === "decl" ? sinColor(`${nodo.prop}: ${nodo.value}; `) : ""));
-        const deCada = reglas.get(modo + sinColor(selector)) ?? {};
-        reglas.set(modo + sinColor(selector), { ...deCada, [color]: (deCada[color] ?? "") + pone.sort().join("") });
-      }
+      const dice = regla.nodes.map(String).join(";");
+      if (dice.includes("--ig-tone: initial")) quitan.push(...new Set(clasesDe(`${regla.selector} {`)));
+      if (!/var\(--ig-(?:text-on-)?tone/.test(dice)) return;
+      for (const clase of clasesDe(`${regla.selector} {`)) leen.add(clase);
     });
-    expect(reglas.size).toBeGreaterThan(30);
-    const distintas = [...reglas].filter(([, deCada]) => new Set(COLORES.map((color) => deCada[color])).size > 1);
-    expect(distintas.map(([selector]) => selector)).toEqual([
-      // El de la marca va del color de los enlaces de la página.
-      ".ig-btn-link-*",
-      // Solo hay `danger`.
-      ".ig-menu-item-*",
-      '@(hover: hover) .ig-menu-item-*:where(:not([aria-disabled="true"]):hover)',
-      // Sin color, un chip elegido ya es del de `secondary`.
-      ".ig-chip-*:where(.ig-chip-selected)",
-    ]);
+    // Lo de `ig-stepper` lo pintan sus `ig-step-…`, y lo de `ig-slider-group`, el `ig-slider` que lleva dentro.
+    const raiz = (componente: string) => componente.replace("stepper", "step").replace("slider-group", "slider");
+    const deEse = (clase: string, componente: string) =>
+      clase === raiz(componente) || clase.startsWith(`${raiz(componente)}-`);
+    expect(quitan.length).toBeGreaterThan(10);
+    expect([...leen].filter((clase) => !quitan.some((componente) => deEse(clase, componente)))).toEqual([]);
+    expect(quitan.filter((componente) => ![...leen].some((clase) => deEse(clase, componente)))).toEqual([]);
   });
 });
 
@@ -360,6 +423,22 @@ describe("igoded-tokens.css — solo variables, sin selectores globales", () => 
     expect(leidas.filter((nombre) => !existen.has(nombre))).toEqual([]);
   });
 
+  it("las que lee un componente tienen siempre el mismo valor por defecto, menos el color", () => {
+    const defectos = new Map<string, Set<string>>();
+    postcss.parse(baseCss + resetCss + componentsCss).walkDecls(({ value }) => {
+      for (const { index, 0: inicio, 1: nombre = "" } of value.matchAll(/var\((--ig-[\w-]+),\s*/g)) {
+        const desde = index + inicio.length;
+        let hasta = desde;
+        for (let abiertos = 1; abiertos > 0; hasta++) abiertos += { "(": 1, ")": -1 }[value[hasta]!] ?? 0;
+        defectos.set(nombre, (defectos.get(nombre) ?? new Set()).add(value.slice(desde, hasta - 1).replace(/\s+/g, " ")));
+      }
+    });
+    expect(defectos.size).toBeGreaterThan(30);
+    // Sin color, cada uno tiene el suyo.
+    const distintas = [...defectos].filter(([, valores]) => valores.size > 1).map(([nombre]) => nombre);
+    expect(distintas.sort()).toEqual(["--ig-text-on-tone", "--ig-tone"]);
+  });
+
   it("--ig-text-muted en light cumple ratio AA sobre bg-muted", () => {
     expect(tokensCss).toMatch(/--ig-text-muted:\s*#5e5667/);
     expect(tokensCss).not.toMatch(/--ig-text-muted:\s*#7a7288/);
@@ -370,15 +449,12 @@ describe("igoded-tokens.css — solo variables, sin selectores globales", () => 
     expect(tokensCss).not.toMatch(/--ig-text-muted:\s*#708888/);
   });
 
-  it("contiene los 8 colores cardinales (Fundus + 7)", () => {
-    expect(tokensCss).toMatch(/--ig-fundus:/);
-    expect(tokensCss).toMatch(/--ig-vitreus:/);
-    expect(tokensCss).toMatch(/--ig-axis:/);
-    expect(tokensCss).toMatch(/--ig-cinis:/);
-    expect(tokensCss).toMatch(/--ig-laurus:/);
-    expect(tokensCss).toMatch(/--ig-rutilus:/);
-    expect(tokensCss).toMatch(/--ig-malum:/);
-    expect(tokensCss).toMatch(/--ig-kobalium:/);
+  it("los ocho colores de la paleta tienen sus dos tonos, el del tema y el del texto de encima", () => {
+    const veces = (variable: string) => [...sinComentarios(tokensCss).matchAll(new RegExp(`${variable}:`, "g"))].length;
+    for (const color of ["vitreus", "axis", "laurus", "rutilus", "malum", "kobalium", "cinis", "fundus"]) {
+      // El del tema: el oscuro, que es el que sale sin decir nada, los dos claros, el oscuro a propósito y los forzados.
+      expect.soft([`--ig-${color}-lux`, `--ig-${color}-nox`, `--ig-${color}`, `--ig-text-on-${color}`].map(veces), color).toEqual([1, 1, 5, 1]);
+    }
   });
 
   it("lo que depende del tema se declara también en `[data-theme]`", () => {
@@ -393,19 +469,40 @@ describe("igoded-tokens.css — solo variables, sin selectores globales", () => 
         })),
     );
     const conTema = new Set(declaraciones.filter((d) => d.conTema).map((d) => d.token));
-    expect(conTema.size).toBeGreaterThan(100);
+    expect(conTema.size).toBeGreaterThan(90);
+    // Las del color de un componente se resuelven donde está la clase, que ya es del tema de ahí.
     const sueltos = declaraciones.filter(
       ({ token, valor }) =>
-        !conTema.has(token) && [...valor.matchAll(/var\((--[\w-]+)/g)].some(([, usa = ""]) => conTema.has(usa)),
+        !conTema.has(token) &&
+        !/^--ig-(text-on-)?tone$/.test(token) &&
+        [...valor.matchAll(/var\((--[\w-]+)/g)].some(([, usa = ""]) => conTema.has(usa)),
     );
     expect(sueltos.map((d) => d.token)).toEqual([]);
   });
 
-  it("NO contiene clases de componentes ni globales (solo :root y data-theme)", () => {
-    expect(tokensCss).not.toMatch(/^\.ig-btn\s*\{/m);
-    expect(tokensCss).not.toMatch(/^\.ig-card\s*\{/m);
-    expect(tokensCss).not.toMatch(/^\.ig-modal\s*\{/m);
-    // No selectores de elemento HTML
+  it("cada tema dice solo lo que lo distingue del otro, y lo mismo en sus dos sitios", () => {
+    /** Las variables que declaran las reglas con ese selector, en ese medio. */
+    const declara = (selector: string, medio = "") => {
+      const valores = new Map<string, string>();
+      postcss.parse(tokensCss).walkRules((regla) => {
+        const suMedio = regla.parent instanceof postcss.AtRule ? regla.parent.params : "";
+        if (regla.selectors.join(", ") !== selector || suMedio !== medio) return;
+        regla.walkDecls(/^--/, ({ prop, value }) => void valores.set(prop, value.replace(/\s+/g, " ")));
+      });
+      return valores;
+    };
+    const [claro, oscuro] = [declara('[data-theme="light"]'), declara('[data-theme="dark"]', "not print")];
+    expect(claro.size).toBeGreaterThan(40);
+    expect([...declara(":root", "(prefers-color-scheme: light), print")]).toEqual([...claro]);
+    expect([...declara(":root")].filter(([variable]) => oscuro.has(variable))).toEqual([...oscuro]);
+    expect([...oscuro.keys()]).toEqual([...claro.keys()]);
+    const deLosDos = declara(":root, [data-theme]");
+    expect([...claro].filter(([variable, valor]) => oscuro.get(variable) === valor || deLosDos.has(variable))).toEqual([]);
+  });
+
+  it("no lleva más clases que las del color de un componente, ni selectores de elemento", () => {
+    const colores = ["brand", "secondary", "success", "warning", "danger", "info", "neutral"];
+    expect(clasesDe(tokensCss)).toEqual(colores.map((color) => `ig-tone-${color}`));
     expect(tokensCss).not.toMatch(/^html\s*\{/m);
     expect(tokensCss).not.toMatch(/^::selection/m);
   });

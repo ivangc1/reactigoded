@@ -58,6 +58,7 @@ export type AvatarProps = AvatarBase &
  * @example
  * <Avatar src={usuario.foto} alt={usuario.nombre} initials="AG" />
  * <Avatar initials="AG" alt="Ana Gil" status="online" />
+ * <Avatar initials="AG" alt="Ana Gil" className="ig-tone-info" />
  */
 export function Avatar({
   src,

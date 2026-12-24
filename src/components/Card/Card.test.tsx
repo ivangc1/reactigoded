@@ -25,32 +25,36 @@ describe("Card", () => {
     ["danger"],
     ["info"],
   ] as const)("variant=%s", (v) => {
-    it(`appearance default (outline) → ig-card-${v}`, () => {
+    it(`appearance default (outline) → ig-tone-${v}`, () => {
       render(
         <Card variant={v} data-testid="c">
           x
         </Card>,
       );
-      expect(screen.getByTestId("c")).toHaveClass(`ig-card-${v}`);
+      expect(screen.getByTestId("c")).toHaveClass(`ig-tone-${v}`);
     });
 
-    it(`appearance=soft → ig-card-soft-${v}`, () => {
+    it(`appearance=soft → ig-card-soft e ig-tone-${v}`, () => {
       render(
         <Card variant={v} appearance="soft" data-testid="c">
           x
         </Card>,
       );
-      expect(screen.getByTestId("c")).toHaveClass(`ig-card-soft-${v}`);
+      expect(screen.getByTestId("c")).toHaveClass("ig-card-soft", `ig-tone-${v}`);
     });
   });
 
-  it.each([{}, { variant: "neutral" }, { appearance: "soft" }] as const)("%o: sin color, solo ig-card", (props) => {
+  it.each([
+    [{}, "ig-card"],
+    [{ variant: "neutral" }, "ig-card"],
+    [{ appearance: "soft" }, "ig-card ig-card-soft"],
+  ] as const)("%o: sin color, solo %s", (props, clases) => {
     render(
       <Card {...props} data-testid="c">
         x
       </Card>,
     );
-    expect(screen.getByTestId("c")).toHaveClass("ig-card", { exact: true });
+    expect(screen.getByTestId("c")).toHaveClass(clases, { exact: true });
   });
 
   it("acumula elevated, glass e interactive", () => {
@@ -88,7 +92,7 @@ describe("Card asChild", () => {
     expect(container.firstElementChild).toBe(link);
     expect(ref.current).toBe(link);
     expect(link).toHaveAttribute("href", "/curso");
-    expect(link).toHaveClass("ig-card", "ig-card-brand", "ig-card-elevated", "ig-card-interactive", "mia", "suya");
+    expect(link).toHaveClass("ig-card", "ig-tone-brand", "ig-card-elevated", "ig-card-interactive", "mia", "suya");
   });
 
   it("vale el enlace de un router", () => {
@@ -158,7 +162,7 @@ describe("Card — className merge", () => {
     );
     expect(screen.getByTestId("c")).toHaveClass(
       "ig-card",
-      "ig-card-brand",
+      "ig-tone-brand",
       "ig-card-elevated",
       "my-card",
       "extra",
@@ -182,8 +186,8 @@ describe("Card — AllStates regression", () => {
     const Story = composeStory(stories.AllStates, stories.default);
     const { container } = render(<Story />);
     for (const v of VARIANTS) {
-      expect(container.querySelector(`.ig-card-${v}`)).not.toBeNull();
-      expect(container.querySelector(`.ig-card-soft-${v}`)).not.toBeNull();
+      expect(container.querySelector(`.ig-card.ig-tone-${v}`)).not.toBeNull();
+      expect(container.querySelector(`.ig-card-soft.ig-tone-${v}`)).not.toBeNull();
     }
     expect(container.querySelector(".ig-card-glass")).not.toBeNull();
     expect(container.querySelector(".ig-card-interactive")).not.toBeNull();

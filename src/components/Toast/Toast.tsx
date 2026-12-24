@@ -95,7 +95,7 @@ export function Toast({
       aria-live={ariaLive ?? (role === "status" ? "polite" : undefined)}
       className={cn(
         "ig-toast",
-        variant !== "neutral" && `ig-toast-${variant}`,
+        variant !== "neutral" && `ig-tone-${variant}`,
         className,
       )}
     >
@@ -111,7 +111,7 @@ export function Toast({
       {dismissible && (
         <button
           type="button"
-          className="ig-toast-close"
+          className="ig-close"
           aria-label={closeLabel}
           onClick={
             onDismiss &&

@@ -57,7 +57,7 @@ export function BreadcrumbItem({
     "aria-current": ariaCurrent,
     className: cn(
       "ig-breadcrumb-item",
-      active && "ig-breadcrumb-item-active",
+      active && String(ariaCurrent) !== "false" && "ig-breadcrumb-item-active",
       className,
     ),
   };

@@ -19,7 +19,7 @@ describe("Toast — primitivo", () => {
   it("aplica clase de variant cuando es != neutral", () => {
     const { container } = render(<Toast variant="success" title="x" />);
     expect(container.querySelector(".ig-toast")).toHaveClass(
-      "ig-toast-success",
+      "ig-tone-success",
     );
   });
 
@@ -133,14 +133,12 @@ describe("ToastProvider — cola y portal", () => {
   it("toast() añade un toast al container", () => {
     render(
       <ToastProvider>
-        <ToastTrigger options={{ title: "Hola", variant: "success" }} />
+        <ToastTrigger options={{ title: "Hola", variant: "success", className: "tuya" }} />
       </ToastProvider>,
     );
     fireEvent.click(screen.getByRole("button", { name: /lanzar/i }));
     expect(screen.getByText("Hola")).toBeInTheDocument();
-    expect(screen.getByText("Hola").closest(".ig-toast")).toHaveClass(
-      "ig-toast-success",
-    );
+    expect(screen.getByText("Hola").closest(".ig-toast")).toHaveClass("ig-toast ig-tone-success tuya", { exact: true });
   });
 
   it("aplica clase de posición al container", () => {

@@ -1,7 +1,7 @@
-import * as React from "react";
-import type { ButtonHTMLAttributes, MouseEvent, Ref } from "react";
+import type { ButtonHTMLAttributes, Ref } from "react";
+import { CAN_PASS_FUNCTIONS } from "@/utils/canPassFunctions";
 import { cn } from "@/utils/cn";
-import { Slot } from "@/components/Slot";
+import { Slot, swallow } from "@/components/Slot";
 
 /** Color del botón. `"neutral"` va sin color, para lo que no tiene que destacar. */
 export type ButtonVariant =
@@ -30,12 +30,13 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /**
    * El aspecto del botón se lo lleva el elemento que pongas dentro, y no se
    * pinta ningún `<button>`. Es la forma de que un enlace parezca un botón.
+   * Con `disabled`, un enlace sale sin destino, también el `Link` de un router.
    *
    * @example
    * <Button asChild><a href="/alta">Crear cuenta</a></Button>
    */
   asChild?: boolean | undefined;
-  /** Color. Por defecto `"brand"`. */
+  /** Color. Por defecto `"brand"`; con `appearance="link"`, `"secondary"`, el de los enlaces. */
   variant?: ButtonVariant | undefined;
   /** Aspecto. Por defecto `"solid"`. */
   appearance?: ButtonAppearance | undefined;
@@ -52,15 +53,6 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   type?: ButtonHTMLAttributes<HTMLButtonElement>["type"];
   /** Ref al `<button>`. */
   ref?: Ref<HTMLButtonElement> | undefined;
-}
-
-// En un Server Component no se pueden pasar funciones, y a su React le falta `useState`.
-const CAN_PASS_FUNCTIONS = "useState" in React;
-
-/** El clic no llega a nadie: ni sigue el enlace ni lo oye quien lo escucha. */
-function swallow(event: MouseEvent) {
-  event.preventDefault();
-  event.stopPropagation();
 }
 
 /**
@@ -81,8 +73,8 @@ function swallow(event: MouseEvent) {
  */
 export function Button({
   asChild = false,
-  variant = "brand",
   appearance = "solid",
+  variant = appearance === "link" ? "secondary" : "brand",
   size = "md",
   loading = false,
   block = false,
@@ -94,11 +86,8 @@ export function Button({
 }: ButtonProps) {
   const classes = cn(
     "ig-btn",
-    variant === "neutral"
-      ? appearance !== "solid" && `ig-btn-${appearance}`
-      : appearance === "solid"
-        ? `ig-btn-${variant}`
-        : `ig-btn-${appearance}-${variant}`,
+    appearance !== "solid" && `ig-btn-${appearance}`,
+    variant !== "neutral" && `ig-tone-${variant}`,
     size !== "md" && `ig-btn-${size}`,
     loading && "ig-btn-loading",
     block && "ig-btn-block",
@@ -119,7 +108,12 @@ export function Button({
   };
 
   return asChild ? (
-    <Slot {...props} {...(disabled === true && { tabIndex: -1 })}>
+    <Slot
+      {...props}
+      {...(disabled === true && { tabIndex: -1 })}
+      // Mientras carga conserva el destino, y con él el foco: basta con parar el clic, donde se puede.
+      blocked={disabled === true || (loading && !CAN_PASS_FUNCTIONS)}
+    >
       {children}
     </Slot>
   ) : (

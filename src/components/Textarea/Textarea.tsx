@@ -25,7 +25,7 @@ export interface TextareaProps
   autoSize?: boolean | undefined;
   /**
    * `invalid` pinta el borde de error y pone `aria-invalid`; `valid` solo pinta el
-   * suyo. Un `aria-invalid` tuyo pinta también el de error.
+   * suyo. Manda tu `aria-invalid`: `true` pinta también el de error, y `false` lo quita.
    */
   state?: TextareaState | undefined;
   ref?: Ref<HTMLTextAreaElement> | undefined;
@@ -69,7 +69,7 @@ export function Textarea({
         "ig-textarea",
         size !== "md" && `ig-textarea-${size}`,
         autoSize && "ig-textarea-auto",
-        state === "invalid" && "ig-textarea-invalid",
+        state === "invalid" && String(ariaInvalid) !== "false" && "ig-textarea-invalid",
         state === "valid" && "ig-textarea-valid",
         className,
       )}

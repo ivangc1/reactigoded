@@ -42,7 +42,7 @@ export const PorDefecto: Story = {
   name: "Por defecto",
   decorators: [
     (Story) => (
-      <div className="ig-story-stack ig-story-stack--md">
+      <div className="ig-grid ig-gap-4 ig-max-w-sm">
         <Story />
       </div>
     ),
@@ -59,12 +59,12 @@ export const Variantes: Story = {
     },
   },
   render: () => (
-    <div className="ig-story-stack ig-story-stack--md">
+    <div className="ig-grid ig-gap-4 ig-max-w-sm">
       {(
         ["brand", "secondary", "success", "warning", "danger", "info"] as const
       ).map((v, i) => (
-        <div key={v} className="ig-story-stack ig-story-stack--sm">
-          <span className="ig-story-label">{v}</span>
+        <div key={v} className="ig-grid ig-gap-4 ig-max-w-xs">
+          <span className="ig-text-xs ig-font-semibold ig-tracking-wider ig-uppercase ig-text-muted">{v}</span>
           <Progress
             value={20 + i * 12}
             size="lg"
@@ -77,8 +77,8 @@ export const Variantes: Story = {
   ),
   play: async ({ canvasElement }) => {
     // Regresión: cada variant debe resolver a un background-color computado
-    // distinto. Si alguien rompe la cascade (token huérfano, override pisando
-    // `.ig-progress-{v} .ig-progress-bar`, etc.) este test cae.
+    // distinto. Si alguien rompe la cascada (un token huérfano, una regla que
+    // pise la de `.ig-progress-bar`…) este test cae.
     const canvas = within(canvasElement);
     const bars = canvas
       .getAllByRole("progressbar")
@@ -92,7 +92,7 @@ export const Variantes: Story = {
 
 export const Tallas: Story = {
   render: () => (
-    <div className="ig-story-stack ig-story-stack--md">
+    <div className="ig-grid ig-gap-4 ig-max-w-sm">
       <Progress value={50} size="sm" variant="brand" />
       <Progress value={50} size="md" variant="brand" />
       <Progress value={50} size="lg" variant="brand" />
@@ -104,7 +104,7 @@ export const Indeterminate: Story = {
   args: { indeterminate: true, variant: "brand" },
   decorators: [
     (Story) => (
-      <div className="ig-story-stack ig-story-stack--md">
+      <div className="ig-grid ig-gap-4 ig-max-w-sm">
         <Story />
       </div>
     ),
@@ -121,7 +121,7 @@ export const ConFormato: Story = {
   },
   decorators: [
     (Story) => (
-      <div className="ig-story-stack ig-story-stack--md">
+      <div className="ig-grid ig-gap-4 ig-max-w-sm">
         <Story />
       </div>
     ),

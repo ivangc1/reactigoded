@@ -64,7 +64,7 @@ export function SidebarItem({
     "aria-current": ariaCurrent,
     className: cn(
       "ig-sidebar-item",
-      active && "ig-sidebar-item-active",
+      active && String(ariaCurrent) !== "false" && "ig-sidebar-item-active",
       className,
     ),
   };

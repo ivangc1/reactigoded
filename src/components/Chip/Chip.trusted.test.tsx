@@ -67,7 +67,7 @@ it("un texto largo se parte dentro del chip, que no se sale de su caja ni aplast
       expect(trozo.left).toBeGreaterThan(left);
       expect(trozo.right).toBeLessThan(right);
     }
-    expect(chip.querySelector(".ig-chip-close")!.getBoundingClientRect().width).toBe(16);
+    expect(chip.querySelector(".ig-close")!.getBoundingClientRect().width).toBe(16);
   }
 });
 

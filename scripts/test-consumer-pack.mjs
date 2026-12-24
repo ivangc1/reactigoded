@@ -14,8 +14,8 @@
  * Hay una carpeta por cada versión de TypeScript de `consumerTsVersions()`, y otra, `suelo`, con las
  * versiones más antiguas que admiten `peerDependencies` y `dependencies`: es lo que dice si los tipos
  * publicados usan algo más nuevo. En todas se compila con las tres formas de resolver imports
- * (`CONFIGS`) y se carga el paquete con `require()`. Un fallo no corta las demás: el resumen del final
- * dice cuáles fallan.
+ * (`CONFIGS`), se carga el paquete con `require()` y se lanza su orden, `reactigoded`. Un fallo no corta
+ * las demás: el resumen del final dice cuáles fallan.
  *
  *   npm run test:consumer-pack                              # después de `npm run build`
  *   CONSUMER_TS_VERSIONS=7.1.2 npm run test:consumer-pack   # con una sola versión
@@ -33,7 +33,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve, dirname } from "node:path";
-import { execSync, spawnSync } from "node:child_process";
+import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import {
   assertDistBuilt,
@@ -51,6 +51,7 @@ const SANDBOX_PREFIX = "reactigoded-consumer-pack-";
 const FIXTURE_FILES = [
   "app.tsx",
   "app-eopt-undefined.tsx",
+  "plugins.ts",
   "styles.ts",
   // Desde CommonJS: los tipos con NodeNext y con Node16, y el paquete en marcha.
   "commonjs.cts",
@@ -179,35 +180,24 @@ function correrCelda(celda, tarballPath, filas) {
       return;
     }
 
-    for (const cfg of CONFIGS) {
-      console.log(`$ tsc -p ${cfg.tsconfig} --noEmit   (TypeScript ${visto})`);
+    /** Lo hace y apunta cómo ha ido. */
+    const paso = (config, hacer) => {
       const t = Date.now();
-      const r = spawnSync(
-        process.execPath,
-        [tscBinIn(sandbox), "-p", cfg.tsconfig, "--noEmit"],
-        { cwd: sandbox, stdio: "inherit", env: CHILD_ENV },
-      );
-      const ok = r.status === 0;
-      filas.push({
-        celda: celda.id,
-        ts: visto,
-        config: cfg.id,
-        ok,
-        ms: Date.now() - t,
-        detalle: ok ? "" : r.error ? r.error.message : `exit ${String(r.status)}`,
-      });
-    }
-
-    const t = Date.now();
-    const r = spawnSync(process.execPath, ["commonjs.cjs"], { cwd: sandbox, stdio: "inherit", env: CHILD_ENV });
-    const ok = r.status === 0;
-    filas.push({
-      celda: celda.id,
-      ts: visto,
-      config: "require()",
-      ok,
-      ms: Date.now() - t,
-      detalle: ok ? "" : r.error ? r.error.message : `exit ${String(r.status)}`,
+      let detalle = "";
+      try {
+        hacer();
+      } catch (err) {
+        detalle = err instanceof Error ? err.message.split("\n")[0] : String(err);
+      }
+      filas.push({ celda: celda.id, ts: visto, config, ok: !detalle, ms: Date.now() - t, detalle });
+    };
+    const node = (args) => run(`"${process.execPath}" ${args}`, { cwd: sandbox });
+    for (const { id, tsconfig } of CONFIGS) paso(id, () => node(`"${tscBinIn(sandbox)}" -p ${tsconfig} --noEmit`));
+    paso("require()", () => node("commonjs.cjs"));
+    paso("npx reactigoded", () => {
+      run("npx --no-install reactigoded prefixes app.tsx -o clases.css", { cwd: sandbox });
+      const css = readFileSync(join(sandbox, "clases.css"), "utf8");
+      if (!css.includes(String.raw`.md\:hover\:ig-shadow-lg:hover`)) throw new Error(`Falta la clase de app.tsx: ${css}`);
     });
   } catch (err) {
     filas.push({
@@ -277,7 +267,7 @@ try {
   console.log("\n[consumer-pack] resumen");
   for (const f of filas) {
     console.log(
-      `  ${f.ok ? "✓" : "✗"} ${f.celda.padEnd(14)} tsc ${f.ts.padEnd(8)} ${f.config.padEnd(14)} ${seg(f.ms).padStart(6)}` +
+      `  ${f.ok ? "✓" : "✗"} ${f.celda.padEnd(14)} tsc ${f.ts.padEnd(8)} ${f.config.padEnd(15)} ${seg(f.ms).padStart(6)}` +
         (f.detalle ? `  ${f.detalle}` : ""),
     );
   }
@@ -288,7 +278,7 @@ try {
     );
   }
   console.log(
-    `\n✓ consumer-pack gate passed: tarball install + tsc ${CONFIGS.map((c) => c.id).join(" + ")} + require() × ` +
+    `\n✓ consumer-pack gate passed: tarball install + tsc ${CONFIGS.map((c) => c.id).join(" + ")} + require() + npx × ` +
       `${celdas.map((c) => c.id).join(", ")} (${seg(Date.now() - inicio)})`,
   );
 } catch (err) {

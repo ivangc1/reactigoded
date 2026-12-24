@@ -58,7 +58,7 @@ export function Divider({
     cn(
       "ig-divider",
       parte,
-      variant !== "neutral" && `ig-divider-${variant}`,
+      variant !== "neutral" && `ig-tone-${variant}`,
       dashed && "ig-divider-dashed",
       className,
     );

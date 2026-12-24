@@ -10,18 +10,72 @@ de un servidor. Con React no hacen falta: las pone cada componente.
 ## Convenciones
 
 - Cada clase dice de qué componente es, luego la parte y luego cómo está:
-  `ig-{componente}-{parte}-{modificador}`. `ig-card-soft-brand` es una `Card` con un fondo suave del
-  color de marca, e `ig-tabs-trigger-active` la pestaña elegida. El botón es `ig-btn`.
+  `ig-{componente}-{parte}-{modificador}`. `ig-btn-outline` es un botón con solo el borde, e
+  `ig-tabs-trigger-active` la pestaña elegida. El botón es `ig-btn`.
 - El modificador se suma a la clase que modifica, no la sustituye:
-  `<button class="ig-btn ig-btn-brand ig-btn-sm">…</button>`.
-- Colores: `brand`, `secondary`, `success`, `warning`, `danger`, `info`. Sin ninguno, neutro.
+  `<button class="ig-btn ig-btn-outline ig-btn-sm">…</button>`.
+- El [color](#el-color) no es de ninguno: `ig-tone-danger` vale en todos.
 - Tallas: `sm` y `lg`; algunos componentes tienen también `xs`, `xl` o `2xl`. La normal no lleva clase.
 - `:hover`, `:focus-visible` y `:disabled` salen solos; el primero, solo donde hay un puntero que
   pueda estar encima. En una pantalla táctil se quedaría en lo último que se tocó.
 - Lo demás lo dice una clase (`ig-pagination-item-active`), y el atributo ARIA que toque lo pones tú.
 - Con `dir="rtl"` todo se refleja, menos la posición de los toasts: `ig-toast-container-top-right` es siempre arriba a la derecha.
+- En un móvil, los toasts, un diálogo a pantalla completa, la `Sidebar` y los enlaces de la `Navbar` no dejan nada bajo la barra de
+  gestos. En una página con `viewport-fit=cover`, los dos primeros se apartan también de la muesca; para lo demás están `ig-pt-safe`,
+  `ig-px-safe`…
 - Al imprimir salen con el tema claro, también en una página oscura, y sin lo que solo sirve en pantalla: botones, menús, navegación, diálogos y toasts.
 - La clase de cada parte dice todo su aspecto, anillo de foco incluido: se ve igual con `reset.css` y sin él.
+
+## El color
+
+Es la misma clase en todos, y va con la que da nombre al componente: `ig-tone-brand`, `ig-tone-secondary`,
+`ig-tone-success`, `ig-tone-warning`, `ig-tone-danger` o `ig-tone-info`.
+
+```html
+<button class="ig-btn ig-tone-danger">Eliminar</button>
+<div class="ig-alert ig-tone-success">Guardado</div>
+```
+
+Sin ella, un botón, una tarjeta o un aviso son neutros, y lo que siempre necesita un color para verse, como una casilla, va
+del de `secondary`. No pasa a los componentes de dentro: en una tarjeta roja, un botón sin color sigue neutro.
+
+En React la pone `variant`. Los que no la tienen la cogen de `className`: `<Stepper className="ig-tone-brand">`.
+
+`ig-tone-neutral` lo quita, y todas admiten [prefijos](#clases-con-prefijo-md-hover-dark):
+
+```html
+<button class="ig-btn ig-tone-danger disabled:ig-tone-neutral" disabled>Eliminar</button>
+```
+
+Para otro color, una clase tuya que empiece igual. Lleva el color y el del texto que va encima, cada uno con un tono para el
+tema claro y otro para el oscuro. En React va en `className` y, en un `Tooltip`, en `contentClassName`:
+
+```css
+.ig-tone-acme {
+  --ig-tone: light-dark(#831843, #fbcfe8);
+  --ig-text-on-tone: light-dark(white, black);
+}
+```
+
+Los ocho colores de la [paleta](?path=/docs/fundamentos-paleta--docs) valen también por su nombre, si las clases te las hace
+[el plugin o la orden](#cómo-se-cargan). `ig-tone-fundus` es el de la página, para un botón encima de una banda de color:
+
+```html
+<section class="ig-bg-brand ig-text-on-brand ig-p-6">
+  <p>Hay sitio este viernes.</p>
+  <a class="ig-btn ig-tone-fundus" href="/salas">Ver las salas</a>
+</section>
+```
+
+En algo que no es un componente, las [clases sueltas](#clases-sueltas-utilitiescss) que acaban en `-tone` son del color que
+lleve él, o lo que lo contiene. Así cambia entero con una sola:
+
+```html
+<section class="ig-tone-warning ig-bg-tone/10 ig-border ig-border-tone ig-rounded-lg ig-p-4">
+  <h2 class="ig-text-tone">Hoy cerramos antes</h2>
+  <p>A las seis, por inventario.</p>
+</section>
+```
 
 ## Tu CSS encima
 
@@ -78,17 +132,17 @@ Pesan más, para que no los quites sin querer:
 | Qué | Clases |
 |---|---|
 | Base | `.ig-alert` |
-| Color | `.ig-alert-{brand,secondary,success,warning,danger,info}`; sin ninguna, neutro |
-| Partes | `.ig-alert-icon` · `.ig-alert-content` · `.ig-alert-title` · `.ig-alert-description` · `.ig-alert-close` |
+| Color | `.ig-tone-*`; sin ella, neutro |
+| Partes | `.ig-alert-icon` · `.ig-alert-content` · `.ig-alert-title` · `.ig-alert-description` · [la ×](#cerrar) |
 
 ```html
-<div class="ig-alert ig-alert-success" role="status">
+<div class="ig-alert ig-tone-success" role="status">
   <span class="ig-alert-icon" aria-hidden="true">✓</span>
   <div class="ig-alert-content">
     <div class="ig-alert-title">Guardado</div>
     <div class="ig-alert-description">Cambios persistidos.</div>
   </div>
-  <button type="button" class="ig-alert-close" aria-label="Cerrar">×</button>
+  <button type="button" class="ig-close" aria-label="Cerrar">×</button>
 </div>
 ```
 
@@ -100,6 +154,7 @@ Pesan más, para que no los quites sin querer:
 |---|---|
 | Base | `.ig-avatar` · `.ig-avatar-group` |
 | Tallas | `.ig-avatar-{xs,sm,lg,xl,2xl}` |
+| Color | `.ig-tone-*`, detrás de las iniciales; sin ella, gris |
 | Forma | `.ig-avatar-square` (cuadrado con las esquinas redondeadas; sin ella, un círculo) |
 | Estado | `.ig-avatar-status` · `.ig-avatar-status-{online,offline,busy,away}` |
 
@@ -123,16 +178,16 @@ Pesan más, para que no los quites sin querer:
 | Qué | Clases |
 |---|---|
 | Base | `.ig-badge` |
-| Con fondo | `.ig-badge-{brand,secondary,success,warning,danger,info}`; sin ninguna, neutro |
-| Solo con borde | `.ig-badge-outline-{brand,secondary,success,warning,danger,info}`, sin la de arriba; `.ig-badge-outline`, neutro |
+| Color | `.ig-tone-*`; sin ella, neutro |
+| Aspecto | `.ig-badge-outline`, solo con borde; sin ella, con fondo |
 | Tallas | `.ig-badge-{sm,lg}` |
 | Modificadores | `.ig-badge-pill` · `.ig-badge-dot` |
 
 ```html
-<span class="ig-badge ig-badge-brand">Nuevo</span>
-<span class="ig-badge ig-badge-outline-danger ig-badge-sm">Bloqueado</span>
-<span class="ig-badge ig-badge-success ig-badge-pill">Activo</span>
-<span class="ig-badge ig-badge-success ig-badge-dot"><span class="ig-sr-only">Conectado</span></span>
+<span class="ig-badge ig-tone-brand">Nuevo</span>
+<span class="ig-badge ig-badge-outline ig-tone-danger ig-badge-sm">Bloqueado</span>
+<span class="ig-badge ig-tone-success ig-badge-pill">Activo</span>
+<span class="ig-badge ig-tone-success ig-badge-dot"><span class="ig-sr-only">Conectado</span></span>
 ```
 
 ---
@@ -142,8 +197,9 @@ Pesan más, para que no los quites sin querer:
 | Qué | Clases |
 |---|---|
 | Base | `.ig-breadcrumb` (sobre un `<nav>` con una lista) |
-| Cada nivel | `.ig-breadcrumb-item` (un `<a>`, o un `<span>` si no enlaza) |
+| Cada nivel | `.ig-breadcrumb-item` (un `<a>`, un `<span>` si no enlaza, o un `<button>` que abre un menú) |
 | Donde estás | `.ig-breadcrumb-item-active`, o solo `aria-current="page"` |
+| Color | `.ig-tone-*`, el de un enlace con el puntero encima; sin ella, el de `secondary` |
 | Separador | `.ig-breadcrumb-separator` |
 
 ```html
@@ -170,28 +226,26 @@ Pesan más, para que no los quites sin querer:
 
 | Qué | Clases |
 |---|---|
-| Base | `.ig-btn` (sola, el botón neutro) |
-| Con fondo | `.ig-btn-{brand,secondary,success,warning,danger,info}` |
-| Solo con borde | `.ig-btn-outline-{brand,secondary,success,warning,danger,info}`; `.ig-btn-outline`, neutro |
-| Sin borde ni fondo | `.ig-btn-ghost-{brand,secondary,success,warning,danger,info}`; `.ig-btn-ghost`, neutro |
-| Como un enlace | `.ig-btn-link-{brand,secondary,success,warning,danger,info}` (`brand` es el color de los enlaces); `.ig-btn-link`, neutro |
+| Base | `.ig-btn` |
+| Color | `.ig-tone-*`; sin ella, neutro |
+| Aspecto | `.ig-btn-outline`, solo con borde · `.ig-btn-ghost`, sin borde ni fondo · `.ig-btn-link`, como un enlace (los de la página son del color de `ig-tone-secondary`); sin ninguna, relleno |
 | Tallas | `.ig-btn-{xs,sm,lg,xl}` |
 | Modificadores | `.ig-btn-block` · `.ig-btn-icon` (cuadrado, del alto de su talla) · `.ig-btn-loading` |
 
 ```html
-<button class="ig-btn ig-btn-brand">Guardar</button>
+<button class="ig-btn ig-tone-brand">Guardar</button>
 <button class="ig-btn">Cancelar</button>
-<button class="ig-btn ig-btn-outline-danger ig-btn-sm">Eliminar</button>
-<button class="ig-btn ig-btn-ghost-secondary" disabled>No disponible</button>
-<button class="ig-btn ig-btn-ghost-brand ig-btn-icon" aria-label="Cerrar">×</button>
-<a href="/alta" class="ig-btn ig-btn-brand">Crear cuenta</a>
-<button class="ig-btn ig-btn-brand ig-btn-block ig-btn-loading" aria-busy="true" disabled>Procesando…</button>
+<button class="ig-btn ig-btn-outline ig-tone-danger ig-btn-sm">Eliminar</button>
+<button class="ig-btn ig-btn-ghost ig-tone-secondary" disabled>No disponible</button>
+<button class="ig-btn ig-btn-ghost ig-tone-brand ig-btn-icon" aria-label="Más opciones">⋯</button>
+<a href="/alta" class="ig-btn ig-tone-brand">Crear cuenta</a>
+<button class="ig-btn ig-tone-brand ig-btn-block ig-btn-loading" aria-busy="true" disabled>Procesando…</button>
 ```
 
 > Las mismas clases valen para un enlace. En React, `<Button asChild>`:
 > `<Button asChild><a href="/alta">Crear cuenta</a></Button>`. Un enlace no tiene
-> `disabled`: con `aria-disabled="true"` se ve deshabilitado y no se puede pulsar
-> con el ratón, y con `tabindex="-1"` el tabulador lo salta.
+> `disabled`: cámbiale el `href` por `role="link"` y `aria-disabled="true"`. Se ve
+> deshabilitado, no lleva a ningún sitio y el tabulador lo salta.
 
 ---
 
@@ -199,21 +253,21 @@ Pesan más, para que no los quites sin querer:
 
 | Qué | Clases |
 |---|---|
-| Base | `.ig-card` (sola, la tarjeta neutra) |
-| Color | `.ig-card-{brand,secondary,success,warning,danger,info}`, una franja al principio |
-| Color de fondo | `.ig-card-soft-{brand,secondary,success,warning,danger,info}`, un fondo suave y su borde, en vez de la franja |
+| Base | `.ig-card` |
+| Color | `.ig-tone-*`, una franja al principio; sin ella, neutra |
+| Aspecto | `.ig-card-soft`: un fondo suave, del color o gris, y su borde, en vez de la franja |
 | Modificadores | `.ig-card-elevated` · `.ig-card-glass` · `.ig-card-interactive` (se suman al color) |
 | Partes | `.ig-card-header` · `.ig-card-body` · `.ig-card-footer` · `.ig-card-image` · `.ig-card-divider` (entre dos `.ig-card-body`: la cabecera y el pie ya llevan su línea) |
 
 ```html
-<article class="ig-card ig-card-brand ig-card-elevated">
+<article class="ig-card ig-tone-brand ig-card-elevated">
   <img src="/cover.jpg" alt="" class="ig-card-image" />
   <div class="ig-card-header">Título</div>
   <div class="ig-card-body">Contenido principal.</div>
   <hr class="ig-card-divider" />
   <div class="ig-card-body">Otra parte.</div>
   <div class="ig-card-footer">
-    <button class="ig-btn ig-btn-brand ig-btn-sm">Acción</button>
+    <button class="ig-btn ig-tone-brand ig-btn-sm">Acción</button>
   </div>
 </article>
 ```
@@ -232,10 +286,31 @@ botones se quedan por encima con `ig-relative`:
 <article class="ig-card ig-card-interactive">
   <div class="ig-card-body">
     <h3><a class="curso" href="/curso">Curso de React</a></h3>
-    <button class="ig-btn ig-btn-outline-brand ig-relative">Guardar</button>
+    <button class="ig-btn ig-btn-outline ig-tone-brand ig-relative">Guardar</button>
   </div>
 </article>
 ```
+
+---
+
+### Cerrar
+
+La × de un aviso, de un diálogo o de una etiqueta, que vale también para lo tuyo.
+
+| Qué | Clases |
+|---|---|
+| Base | `.ig-close` |
+| Tallas | `.ig-close-sm`, redonda y para una línea de texto · `.ig-close-lg` |
+
+```html
+<div class="ig-flex ig-bg-brand ig-text-on-brand ig-p-3 ig-rounded-lg">
+  Hay una versión nueva.
+  <button type="button" class="ig-close ig-ms-auto" aria-label="Cerrar">×</button>
+</div>
+```
+
+> Es del color del texto que la rodea, así que se lee en cualquier fondo en el que se lea él. Dentro de
+> un `.ig-alert`, un `.ig-toast` o un `.ig-chip` se coloca sola. Se pulsa en 24 × 24 px o más, mida lo que mida.
 
 ---
 
@@ -244,13 +319,13 @@ botones se quedan por encima con `ig-relative`:
 | Qué | Clases |
 |---|---|
 | Base | `.ig-checkbox` (sobre `<label>`) |
-| Color | `.ig-checkbox-{brand,secondary,success,warning,danger,info}` |
+| Color | `.ig-tone-*`; sin ella, el de `secondary` |
 | Casilla | `.ig-checkbox-mark` (decorativo) |
 
 Los estados son los del `<input>`: `checked`, `disabled`, `.indeterminate` y, con error, `aria-invalid="true"`.
 
 ```html
-<label class="ig-checkbox ig-checkbox-brand">
+<label class="ig-checkbox ig-tone-brand">
   <input type="checkbox" />
   <span class="ig-checkbox-mark" aria-hidden="true"></span>
   <span>Acepto los términos</span>
@@ -264,22 +339,22 @@ Los estados son los del `<input>`: `checked`, `disabled`, `.indeterminate` y, co
 | Qué | Clases |
 |---|---|
 | Base | `.ig-chip` |
-| Color | `.ig-chip-{brand,secondary,success,warning,danger,info}`; sin ninguna, neutro |
+| Color | `.ig-tone-*`; sin ella, neutro |
 | Tallas | `.ig-chip-{sm,lg}` |
 | Modificadores | `.ig-chip-selectable` · `.ig-chip-selected` |
-| Partes | `.ig-chip-close` (la ×) · `.ig-chip-action` (el botón que elige, si el chip además se quita) |
+| Partes | `.ig-chip-action` (el botón que elige, si el chip además se quita) · [la ×](#cerrar) pequeña |
 
 ```html
-<span class="ig-chip ig-chip-brand">Etiqueta</span>
-<span class="ig-chip ig-chip-success ig-chip-sm">
-  Novela <button type="button" class="ig-chip-close" aria-label="Eliminar Novela">×</button>
+<span class="ig-chip ig-tone-brand">Etiqueta</span>
+<span class="ig-chip ig-tone-success ig-chip-sm">
+  Novela <button type="button" class="ig-close ig-close-sm" aria-label="Eliminar Novela">×</button>
 </span>
-<button type="button" class="ig-chip ig-chip-secondary ig-chip-selectable ig-chip-selected" aria-pressed="true">Selección</button>
+<button type="button" class="ig-chip ig-tone-secondary ig-chip-selectable ig-chip-selected" aria-pressed="true">Selección</button>
 
 <!-- Se elige y se quita: dos botones, uno al lado del otro -->
 <span class="ig-chip ig-chip-selectable">
   <button type="button" class="ig-chip-action" aria-pressed="false">Novela</button>
-  <button type="button" class="ig-chip-close" aria-label="Eliminar Novela">×</button>
+  <button type="button" class="ig-close ig-close-sm" aria-label="Eliminar Novela">×</button>
 </span>
 ```
 
@@ -291,11 +366,11 @@ Los estados son los del `<input>`: `checked`, `disabled`, `.indeterminate` y, co
 |---|---|
 | Línea | `.ig-divider` |
 | Forma | `.ig-divider-vertical` · `.ig-divider-with-text` · `.ig-divider-dashed` |
-| Color | `.ig-divider-{brand,secondary,success,warning,danger,info}` |
+| Color | `.ig-tone-*`; sin ella, el de los bordes |
 
 ```html
 <hr class="ig-divider" />
-<hr class="ig-divider ig-divider-brand ig-divider-dashed" />
+<hr class="ig-divider ig-tone-brand ig-divider-dashed" />
 <span class="ig-divider ig-divider-vertical" role="separator" aria-orientation="vertical"></span>
 <div class="ig-divider ig-divider-with-text">o</div>
 ```
@@ -307,9 +382,10 @@ Los estados son los del `<input>`: `checked`, `disabled`, `.indeterminate` y, co
 | Qué | Clases |
 |---|---|
 | Base | `.ig-menu` |
-| Botón | `.ig-menu-trigger` (sobre `<button>`) |
+| Botón | [el que quieras](#button): `.ig-btn` |
 | Lista | `.ig-menu-content` (`role="menu"`) |
-| Opción | `.ig-menu-item` (`role="menuitem"`) · `.ig-menu-item-checked` (opción elegida: `role="menuitemradio"`, o `"menuitemcheckbox"` si pueden ser varias, y `aria-checked="true"`) · `.ig-menu-item-danger` · `[aria-disabled="true"]` (deshabilitado; sin el atributo `disabled`, que no admite foco) |
+| Opción | `.ig-menu-item` (`role="menuitem"`) · `.ig-menu-item-checked` (opción elegida: `role="menuitemradio"`, o `"menuitemcheckbox"` si pueden ser varias, y `aria-checked="true"`) · `[aria-disabled="true"]` (deshabilitado; sin el atributo `disabled`, que no admite foco) |
+| Color | `.ig-tone-*` en cada opción: `.ig-tone-danger`, en la que borra; sin ella, neutra, y la elegida, del de `secondary` |
 | Grupo | sin clase: `role="group"`, con el nombre de su etiqueta (`aria-labelledby`) |
 | Partes | `.ig-menu-label` · `.ig-menu-divider` |
 | Estado | `[data-state="open"]` en `.ig-menu-content`; cerrado, no está en el DOM |
@@ -318,7 +394,7 @@ Los estados son los del `<input>`: `checked`, `disabled`, `.indeterminate` y, co
 
 ```html
 <div class="ig-menu">
-  <button class="ig-menu-trigger" aria-expanded="true">Acciones</button>
+  <button class="ig-btn" aria-expanded="true">Acciones</button>
   <div class="ig-menu-content" role="menu">
     <div role="group" aria-labelledby="vista">
       <div class="ig-menu-label" id="vista">Ver como</div>
@@ -326,7 +402,7 @@ Los estados son los del `<input>`: `checked`, `disabled`, `.indeterminate` y, co
       <button class="ig-menu-item" role="menuitemradio" aria-checked="false">Tabla</button>
     </div>
     <div class="ig-menu-divider" role="separator"></div>
-    <button class="ig-menu-item ig-menu-item-danger" role="menuitem">Cerrar sesión</button>
+    <button class="ig-menu-item ig-tone-danger" role="menuitem">Cerrar sesión</button>
   </div>
 </div>
 ```
@@ -364,7 +440,7 @@ un `.ig-input-addon`.
     <option>+34</option>
   </select>
   <input class="ig-input" type="tel" aria-label="Teléfono" />
-  <button class="ig-btn ig-btn-brand" type="button">Llamar</button>
+  <button class="ig-btn ig-tone-brand" type="button">Llamar</button>
 </div>
 ```
 
@@ -377,19 +453,19 @@ un `.ig-input-addon`.
 | Base | `.ig-dialog` (sobre `<dialog>`) |
 | Tallas | `.ig-dialog-{sm,lg,xl,full}` |
 | Lo de detrás | `.ig-dialog-backdrop-{blur,dark,light}` · `.ig-dialog-backdrop-none` |
-| Partes | `.ig-dialog-trigger` · `.ig-dialog-header` · `.ig-dialog-body` · `.ig-dialog-footer` · `.ig-dialog-close` |
+| Partes | `.ig-dialog-header` · `.ig-dialog-body` · `.ig-dialog-footer` · [la ×](#cerrar) grande |
 | Estado | `.ig-dialog-loading` |
 
 ```html
 <dialog class="ig-dialog ig-dialog-backdrop-blur" open>
   <div class="ig-dialog-header">
     Confirmar
-    <button class="ig-dialog-close" aria-label="Cerrar">×</button>
+    <button class="ig-close ig-close-lg" aria-label="Cerrar">×</button>
   </div>
   <div class="ig-dialog-body">¿Seguro que quieres continuar?</div>
   <div class="ig-dialog-footer">
-    <button class="ig-btn ig-btn-secondary">Cancelar</button>
-    <button class="ig-btn ig-btn-brand">Aceptar</button>
+    <button class="ig-btn ig-tone-secondary">Cancelar</button>
+    <button class="ig-btn ig-tone-brand">Aceptar</button>
   </div>
 </dialog>
 ```
@@ -407,28 +483,31 @@ Mientras hay uno abierto con `showModal()`, la página de detrás no se desplaza
 | Base | `.ig-navbar` (sobre `<header>`) |
 | Posición | `.ig-navbar-sticky` · `.ig-navbar-fixed` |
 | Modificadores | `.ig-navbar-glass` |
-| Partes | `.ig-navbar-logo` · `.ig-navbar-nav` · `.ig-navbar-actions` · `.ig-navbar-menu-button` |
-| Enlace | `.ig-navbar-link` |
+| Partes | `.ig-navbar-logo` · `.ig-navbar-nav` · `.ig-navbar-actions` · `.ig-navbar-menu-button`, en un `.ig-btn` |
+| Enlace | `.ig-navbar-link` (un `<a>`, o un `<button>` que abre un menú) |
 | Donde estás | `.ig-navbar-link-active`, o solo `aria-current="page"` |
+| Color | `.ig-tone-*`, el de donde estás; sin ella, el de `secondary` |
 
 ```html
 <header class="ig-navbar ig-navbar-sticky">
   <a class="ig-navbar-logo" href="/">Mi App</a>
-  <button class="ig-navbar-menu-button" aria-label="Menú" aria-expanded="false" aria-controls="menu">☰</button>
+  <button class="ig-btn ig-btn-ghost ig-btn-icon ig-navbar-menu-button" aria-label="Menú" aria-expanded="false" aria-controls="menu">
+    ☰
+  </button>
   <nav class="ig-navbar-nav" id="menu" aria-label="Principal">
     <a class="ig-navbar-link ig-navbar-link-active" href="/" aria-current="page">Inicio</a>
     <a class="ig-navbar-link" href="/precios">Precios</a>
   </nav>
   <div class="ig-navbar-actions">
-    <button class="ig-btn ig-btn-ghost-secondary">Entrar</button>
-    <button class="ig-btn ig-btn-brand">Crear cuenta</button>
+    <button class="ig-btn ig-btn-ghost ig-tone-secondary">Entrar</button>
+    <button class="ig-btn ig-tone-brand">Crear cuenta</button>
   </div>
 </header>
 ```
 
-> Hasta 768 px de ancho se ve `.ig-navbar-menu-button`, y `.ig-navbar-nav` se esconde hasta que el botón
-> lleve `aria-expanded="true"`: entonces sale bajo la barra. Con `aria-haspopup` no sale, porque el botón
-> abre otra cosa. En una barra sin botón, los enlaces siguen a la vista.
+> Por debajo de 48rem de ancho (768 px) se ve `.ig-navbar-menu-button`, y `.ig-navbar-nav` se esconde hasta que el
+> botón lleve `aria-expanded="true"`: entonces sale bajo la barra. Con `aria-haspopup` (si no es `false`) no sale,
+> porque el botón abre otra cosa. En una barra sin botón, los enlaces siguen a la vista.
 >
 > `.ig-navbar-fixed` no ocupa sitio y tapa lo primero de la página: dale al contenido
 > `padding-top: var(--ig-navbar-h)`. `.ig-navbar-sticky` sí lo ocupa.
@@ -440,14 +519,14 @@ Mientras hay uno abierto con `showModal()`, la página de detrás no se desplaza
 | Qué | Clases |
 |---|---|
 | Base | `.ig-pagination` (sobre `<nav>`) |
-| Color | `.ig-pagination-{brand,secondary,success,warning,danger,info}` |
+| Color | `.ig-tone-*`; sin ella, el de `secondary` |
 | Página | `.ig-pagination-item` (sobre `<button>` o `<a>`) |
 | Donde estás | `.ig-pagination-item-active` |
 | Puntos suspensivos | `.ig-pagination-ellipsis` |
 | Anterior y siguiente | `.ig-pagination-prev` · `.ig-pagination-next` · en el extremo, con `disabled` o, si es un `<a>`, sin `href` y con `aria-disabled="true"` |
 
 ```html
-<nav class="ig-pagination ig-pagination-brand" aria-label="Paginación">
+<nav class="ig-pagination ig-tone-brand" aria-label="Paginación">
   <button class="ig-pagination-item ig-pagination-prev" aria-label="Anterior">‹</button>
   <button class="ig-pagination-item" aria-label="Página 1">1</button>
   <button class="ig-pagination-item ig-pagination-item-active" aria-current="page" aria-label="Página 2">2</button>
@@ -468,12 +547,12 @@ En React, con `page` y `onPageChange` la página la llevas tú; con `defaultPage
 |---|---|
 | Base | `.ig-progress` (`role="progressbar"`) |
 | Barra | `.ig-progress-bar` |
-| Color | `.ig-progress-{brand,secondary,success,warning,danger,info}` |
+| Color | `.ig-tone-*`; sin ella, el de `secondary` |
 | Tallas | `.ig-progress-{sm,lg}` |
 | Estado | `.ig-progress-indeterminate` |
 
 ```html
-<div class="ig-progress ig-progress-success" role="progressbar" aria-label="Subida"
+<div class="ig-progress ig-tone-success" role="progressbar" aria-label="Subida"
      aria-valuemin="0" aria-valuemax="100" aria-valuenow="70">
   <div class="ig-progress-bar" style="--ig-progress-percent: 70%"></div>
 </div>
@@ -495,7 +574,7 @@ En React, con `page` y `onPageChange` la página la llevas tú; con `defaultPage
 | Qué | Clases |
 |---|---|
 | Base | `.ig-radio` (sobre `<label>`) |
-| Color | `.ig-radio-{brand,secondary,success,warning,danger,info}` |
+| Color | `.ig-tone-*`; sin ella, el de `secondary` |
 | Círculo | `.ig-radio-mark` (decorativo) |
 
 Con error, `aria-invalid="true"` va en el grupo: `<fieldset role="radiogroup" aria-invalid="true">`.
@@ -503,7 +582,7 @@ Con error, `aria-invalid="true"` va en el grupo: `<fieldset role="radiogroup" ar
 ```html
 <fieldset class="ig-m-0 ig-p-0 ig-border-0">
   <legend class="ig-label">Plan</legend>
-  <label class="ig-radio ig-radio-brand">
+  <label class="ig-radio ig-tone-brand">
     <input type="radio" name="plan" value="gratis" />
     <span class="ig-radio-mark" aria-hidden="true"></span>
     <span>Gratis</span>
@@ -518,6 +597,7 @@ Con error, `aria-invalid="true"` va en el grupo: `<fieldset role="radiogroup" ar
 | Qué | Clases |
 |---|---|
 | Base | `.ig-rating` (`role="radiogroup"`) |
+| Color | `.ig-tone-*`; sin ella, el de `warning` |
 | Tallas | `.ig-rating-{sm,lg,xl}` |
 | Modificadores | `.ig-rating-readonly` (con `aria-readonly="true"`) |
 | Estrella | `.ig-rating-star` · `.ig-rating-star-filled` |
@@ -561,9 +641,10 @@ Los botones van vacíos: la estrella la pone el CSS. La marcada es la última ll
 |---|---|
 | Base | `.ig-sidebar` (sobre `<aside>`) |
 | Estado | `.ig-sidebar-collapsed` |
-| Partes | `.ig-sidebar-header` · `.ig-sidebar-nav` · `.ig-sidebar-label` · `.ig-sidebar-footer` · `.ig-sidebar-divider` · `.ig-sidebar-toggle` |
-| Opción | `.ig-sidebar-item` · `.ig-sidebar-icon` · `.ig-sidebar-text` |
+| Partes | `.ig-sidebar-header` · `.ig-sidebar-nav` · `.ig-sidebar-label` · `.ig-sidebar-footer` · `.ig-sidebar-divider` |
+| Opción | `.ig-sidebar-item` · `.ig-sidebar-icon` · `.ig-sidebar-text` · deshabilitada, con `disabled` o, si es un `<a>`, sin `href` y con `aria-disabled="true"` |
 | Donde estás | `.ig-sidebar-item-active`, o solo `aria-current="page"` |
+| Color | `.ig-tone-*`, el de donde estás; sin ella, el de `secondary` |
 
 ```html
 <aside class="ig-sidebar" id="lateral" aria-label="Navegación lateral">
@@ -578,7 +659,9 @@ Los botones van vacíos: la estrella la pone el CSS. La marcada es la última ll
   </nav>
   <hr class="ig-sidebar-divider" />
   <footer class="ig-sidebar-footer">
-    <button class="ig-sidebar-toggle" aria-label="Barra lateral" aria-expanded="true" aria-controls="lateral">☰</button>
+    <button class="ig-btn ig-btn-outline ig-btn-block" aria-label="Barra lateral" aria-expanded="true" aria-controls="lateral">
+      ☰
+    </button>
   </footer>
 </aside>
 ```
@@ -597,14 +680,14 @@ Los botones van vacíos: la estrella la pone el CSS. La marcada es la última ll
 |---|---|
 | Base | `.ig-skeleton` |
 | Forma | `.ig-skeleton-{text,title,avatar,card,image,button}` |
-| Tallas (con `-avatar`) | `.ig-skeleton-avatar-{xs,sm,lg,xl,2xl}`, las de `.ig-avatar` |
+| Tallas (con `-avatar`) | `.ig-avatar-{xs,sm,lg,xl,2xl}`, las del avatar |
 | Grupo | `.ig-skeleton-container` (`role="status"`, con el texto que se anuncia dentro; no añade caja) |
 
 ```html
 <div class="ig-skeleton-container" role="status">
   <span class="ig-sr-only">Cargando el perfil…</span>
   <div class="ig-flex ig-flex-col ig-gap-2">
-    <div class="ig-skeleton ig-skeleton-avatar ig-skeleton-avatar-lg" aria-hidden="true"></div>
+    <div class="ig-skeleton ig-skeleton-avatar ig-avatar-lg" aria-hidden="true"></div>
     <div class="ig-skeleton ig-skeleton-title" aria-hidden="true"></div>
     <div class="ig-skeleton ig-skeleton-text" aria-hidden="true"></div>
     <div class="ig-skeleton ig-skeleton-image" style="height: 140px" aria-hidden="true"></div>
@@ -621,6 +704,7 @@ Los botones van vacíos: la estrella la pone el CSS. La marcada es la última ll
 | Base | `.ig-slider` (sobre `<input type="range">`) |
 | Caja | `.ig-slider-group` (`Slider` la pone siempre; a mano, solo hace falta con el valor al lado) |
 | Valor | `.ig-slider-value` (el número) |
+| Color | `.ig-tone-*`, el del tirador, en la caja si la hay; sin ella, el de `secondary` |
 
 ```html
 <input class="ig-slider" type="range" min="0" max="100" value="50" />
@@ -638,14 +722,14 @@ Los botones van vacíos: la estrella la pone el CSS. La marcada es la última ll
 | Qué | Clases |
 |---|---|
 | Base | `.ig-spinner` (`role="status"`) |
-| Color | `.ig-spinner-{brand,secondary,success,warning,danger,info}` |
+| Color | `.ig-tone-*`; sin ella, el de `secondary` |
 | Tallas | `.ig-spinner-{xs,sm,lg,xl}` |
 
 ```html
-<span class="ig-spinner ig-spinner-brand" role="status">
+<span class="ig-spinner ig-tone-brand" role="status">
   <span class="ig-sr-only">Cargando…</span>
 </span>
-<span class="ig-spinner ig-spinner-success ig-spinner-lg" role="status">
+<span class="ig-spinner ig-tone-success ig-spinner-lg" role="status">
   <span class="ig-sr-only">Procesando…</span>
 </span>
 ```
@@ -657,6 +741,7 @@ Los botones van vacíos: la estrella la pone el CSS. La marcada es la última ll
 | Qué | Clases |
 |---|---|
 | Lista | `.ig-stepper` |
+| Color | `.ig-tone-*` en la lista, para el actual y los hechos, o en un paso; sin ella, el de `secondary` y el de `success` |
 | Paso | `.ig-step` · `.ig-step-active` (el actual) · `.ig-step-complete` (ya hecho: pinta también la línea hasta el siguiente) |
 | Partes del paso | `.ig-step-dot` (el círculo) · `.ig-step-label` · `.ig-step-button` (los envuelve cuando el paso se puede pulsar) |
 
@@ -687,13 +772,13 @@ Los botones van vacíos: la estrella la pone el CSS. La marcada es la última ll
 | Qué | Clases |
 |---|---|
 | Base | `.ig-switch` (sobre `<label>`) |
-| Color | `.ig-switch-{brand,secondary,success,warning,danger,info}` |
+| Color | `.ig-tone-*`; sin ella, el de `secondary` |
 | Carril | `.ig-switch-track` (decorativo) |
 
 Con error, `aria-invalid="true"` en el `<input>`.
 
 ```html
-<label class="ig-switch ig-switch-brand">
+<label class="ig-switch ig-tone-brand">
   <input type="checkbox" role="switch" />
   <span class="ig-switch-track" aria-hidden="true"></span>
   <span>Notificaciones</span>
@@ -710,6 +795,7 @@ Con error, `aria-invalid="true"` en el `<input>`.
 | Tallas | `.ig-table-sm` |
 | Modificadores | `.ig-table-bordered` · `.ig-table-striped` · `.ig-table-hover` · `.ig-table-fixed` · `.ig-table-auto` (cada columna, según lo que lleva: lo mismo que sin clase) |
 | Filas | la elegida, con `aria-selected="true"` en el `<tr>` |
+| Color | `.ig-tone-*`, el tinte de la elegida y de la del puntero; sin ella, el de `brand` y el de `secondary` |
 | Celdas | `.ig-table-cell-center` · `.ig-table-cell-end` (en el `<th>` o el `<td>`, dónde va el texto) |
 | Título | `.ig-table-caption` · `.ig-table-caption-{top,bottom}` |
 | Desplazamiento | `.ig-table-scroll-area` (la caja que añade `scrollable`, quepa la tabla o no; con `role="region"`, `tabindex="0"` y un nombre) |
@@ -733,14 +819,14 @@ Con error, `aria-invalid="true"` en el `<input>`.
 | Qué | Clases |
 |---|---|
 | Base | `.ig-tabs` |
-| Color | `.ig-tabs-{brand,secondary,success,warning,danger,info}` |
+| Color | `.ig-tone-*`; sin ella, el de `secondary` |
 | Modificadores | `.ig-tabs-pills` · `.ig-tabs-vertical` |
 | Lista | `.ig-tabs-list` (`role="tablist"`) |
 | Pestaña | `.ig-tabs-trigger` · `.ig-tabs-trigger-active` · deshabilitada, con `aria-disabled="true"` |
 | Panel | `.ig-tabs-content` · `.ig-tabs-content-active` |
 
 ```html
-<div class="ig-tabs ig-tabs-brand">
+<div class="ig-tabs ig-tone-brand">
   <div class="ig-tabs-list" role="tablist">
     <button class="ig-tabs-trigger ig-tabs-trigger-active" role="tab" aria-selected="true">Perfil</button>
     <button class="ig-tabs-trigger" role="tab" aria-selected="false">Seguridad</button>
@@ -773,7 +859,7 @@ Con error, `aria-invalid="true"` en el `<input>`.
 No tiene clases propias: es un `Switch`, y el tema lo pone `data-theme` en `<html>`.
 
 ```html
-<label class="ig-switch ig-switch-brand">
+<label class="ig-switch ig-tone-brand">
   <input type="checkbox" role="switch" checked />
   <span class="ig-switch-track" aria-hidden="true"></span>
   <span>Tema oscuro</span>
@@ -788,13 +874,14 @@ No tiene clases propias: es un `Switch`, y el tema lo pone `data-theme` en `<htm
 |---|---|
 | Base | `.ig-timeline` |
 | Cada momento | `.ig-timeline-item` |
-| Punto | `.ig-timeline-dot` (sin color, el de `secondary`; vacío, o con un número o un icono dentro, y entonces crece) · `.ig-timeline-dot-{brand,secondary,success,warning,danger,info}` |
+| Punto | `.ig-timeline-dot` (vacío, o con un número o un icono dentro, y entonces crece) |
+| Color | `.ig-tone-*` en el punto, en su `.ig-timeline-item` o en toda la lista; sin ella, el de `secondary` |
 | Partes | `.ig-timeline-content` · `.ig-timeline-title` · `.ig-timeline-description` · `.ig-timeline-date` |
 
 ```html
 <ol class="ig-timeline" role="list">
   <li class="ig-timeline-item">
-    <span class="ig-timeline-dot ig-timeline-dot-success" aria-hidden="true"></span>
+    <span class="ig-timeline-dot ig-tone-success" aria-hidden="true"></span>
     <div class="ig-timeline-content">
       <div class="ig-timeline-date"><time datetime="2024-12-03T10:34">Hoy 10:34</time></div>
       <div class="ig-timeline-title"><h3>Pedido confirmado</h3></div>
@@ -812,18 +899,19 @@ No tiene clases propias: es un `Switch`, y el tema lo pone `data-theme` en `<htm
 |---|---|
 | Contenedor | `.ig-toast-container` |
 | Posición | `.ig-toast-container-{top,bottom}-{left,center,right}` |
-| Toast | `.ig-toast` · `.ig-toast-{brand,secondary,success,warning,danger,info}` |
-| Partes | `.ig-toast-icon` · `.ig-toast-content` · `.ig-toast-title` · `.ig-toast-message` · `.ig-toast-close` |
+| Toast | `.ig-toast` |
+| Color | `.ig-tone-*`; sin ella, neutro |
+| Partes | `.ig-toast-icon` · `.ig-toast-content` · `.ig-toast-title` · `.ig-toast-message` · [la ×](#cerrar) |
 
 ```html
 <div class="ig-toast-container ig-toast-container-bottom-right" aria-live="polite">
-  <div class="ig-toast ig-toast-success">
+  <div class="ig-toast ig-tone-success">
     <span class="ig-toast-icon" aria-hidden="true">✓</span>
     <div class="ig-toast-content">
       <div class="ig-toast-title">Guardado</div>
       <div class="ig-toast-message">Cambios persistidos.</div>
     </div>
-    <button type="button" class="ig-toast-close" aria-label="Cerrar">×</button>
+    <button type="button" class="ig-close" aria-label="Cerrar">×</button>
   </div>
 </div>
 ```
@@ -842,7 +930,7 @@ No tiene clases propias: es un `Switch`, y el tema lo pone `data-theme` en `<htm
 |---|---|
 | Burbuja | `.ig-tooltip` con `role="tooltip"` (en un portal, solo mientras está abierta) |
 | Dónde ha quedado | `data-side="top\|right\|bottom\|left"` y `data-align="start\|center\|end"`, en la burbuja |
-| Color | `.ig-tooltip-{brand,secondary,success,warning,danger,info}` |
+| Color | `.ig-tone-*`; sin ella, neutro |
 | Contenido | `<span inert style="display: contents">` dentro de la burbuja: ni foco ni puntero |
 | Descripción | `<span hidden>…</span>`, siempre en el DOM: la lee el lector de pantalla por `aria-describedby`, y da nombre a la burbuja |
 
@@ -851,7 +939,7 @@ No tiene clases propias: es un `Switch`, y el tema lo pone `data-theme` en `<htm
 <span id="tt-1" hidden>Eliminar</span>
 
 <!-- En el portal, mientras está abierta -->
-<span class="ig-tooltip ig-tooltip-brand" role="tooltip" aria-labelledby="tt-1" data-side="top" data-align="center">
+<span class="ig-tooltip ig-tone-brand" role="tooltip" aria-labelledby="tt-1" data-side="top" data-align="center">
   <span inert style="display: contents">Eliminar</span>
 </span>
 ```
@@ -943,7 +1031,7 @@ ejemplos de esta página: escrito así, seguirá valiendo.
 
 En una versión menor, avisado en el CHANGELOG, pueden cambiar:
 
-- las clases de `utilities.css` y sus estados;
+- las clases de `utilities.css`, con prefijo o sin él;
 - lo que pinta por dentro cada componente de React: qué etiqueta es cada parte y cuál va dentro de cuál. Para darle estilo a una,
   usa su clase (`.ig-card-body`) y no el sitio que ocupa (`.ig-card > div`).
 
@@ -972,6 +1060,9 @@ Los títulos y los enlaces traen su propio color. Si los pones sobre otro fondo,
 </style>
 ```
 
+Para que todos los enlaces sean de otro color, `--ig-link-color`. Están todas en
+[Lo que pinta el navegador](?path=/docs/fundamentos-design-tokens--docs).
+
 ---
 
 ## Clases sueltas: `utilities.css`
@@ -982,6 +1073,9 @@ componentes, así que también valen en su `className`:
 ```tsx
 <Button className="ig-w-full ig-shadow-lg">Reservar</Button>
 ```
+
+Se llaman casi como en Tailwind, con `ig-` delante: `p-4` es `ig-p-4` y `-mt-2`, `ig--mt-2`. Las que se parecen
+llevan los mismos pasos: si existe `ig-pt-6`, existe `ig-pr-6`. [Espaciado](?path=/docs/fundamentos-espaciado--docs) dice cuáles.
 
 Las de una misma familia se suman si dicen cosas distintas:
 
@@ -1009,44 +1103,192 @@ las escribas:
 
 ---
 
-## Estados: `state.css`
+## Clases con prefijo: `md:`, `hover:`, `dark:`…
 
-Cada clase de `utilities.css` tiene una versión por estado, que solo hace efecto en él:
+Un prefijo dice cuándo hace efecto una clase suelta. Se pueden juntar varios, en cualquier orden:
 
-```html
-<a class="ig-group" href="/salas">
-  Ver las salas <span class="group-hover:ig-underline">disponibles</span>
+```tsx
+<ul className="ig-grid sm:ig-grid-cols-2 lg:ig-grid-cols-3">…</ul>
+<button className="ig-btn ig-tone-brand md:hover:ig-shadow-lg">Reservar</button>
+
+<a className="ig-group" href="/salas">
+  Ver las salas <span className="group-hover:ig-underline">disponibles</span>
 </a>
-<button class="ig-btn ig-btn-brand hover:ig-shadow-lg">Reservar</button>
 ```
 
-Son para HTML sin React ni build. Los componentes ya llevan sus estados, y Tailwind tiene
-los suyos. [Una página entera hecha así](?path=/docs/cookbook-solo-con-html-y-css--docs).
+Valen todos con todas las clases de `utilities.css` y con las del [color](#el-color): `hover:ig-tone-brand`. Las demás de los
+componentes, como `ig-btn-outline`, no llevan prefijo.
+[Una lista que se adapta a la pantalla](?path=/docs/cookbook-clases-con-prefijo--docs) ·
+[Una página entera, sin React](?path=/docs/cookbook-solo-con-html-y-css--docs).
+
+Con Tailwind no te hacen falta: usa las suyas.
+
+### Cómo se cargan
+
+Todas las combinaciones serían millones. En vez de traerlas hechas, la librería mira tu código al construir la app y escribe
+el CSS de las que nombra. Por eso cada nombre tiene que estar entero: `` `md:ig-p-${n}` `` no se ve. Las que te lleguen de
+fuera, de un CMS por ejemplo, escríbelas en un comentario, que también se mira.
+
+**Con Vite 8.** En `vite.config.ts`:
+
+```ts
+import react from "@vitejs/plugin-react";
+import reactigoded from "reactigoded/vite";
+import { defineConfig } from "vite";
+
+export default defineConfig({ plugins: [react(), reactigoded()] });
+```
+
+**Con Next.js, y con todo lo que use PostCSS.** En `postcss.config.mjs`:
+
+```js
+export default {
+  plugins: {
+    "reactigoded/postcss": {},
+  },
+};
+```
+
+Con cualquiera de los dos, en tu hoja principal, detrás de los `@import`:
+
+```css
+@import "reactigoded/styles/design.css";
+@reactigoded prefixes;
+```
+
+Tiene que ser una hoja de toda la página, y no un `.module.css`, donde los nombres cambian. Los dos plugins admiten lo mismo:
+`reactigoded({ content: "src" })`, o `"reactigoded/postcss": { content: "src" }`.
+
+| Opción | |
+|---|---|
+| `content` | Dónde buscar: carpetas o ficheros, como `["src", "index.html"]`. Si falta, en todo el proyecto, menos en `node_modules` y en lo que diga tu `.gitignore` |
+| `screens` | Otros anchos de pantalla: con `{ tablet: "56rem" }` tienes `tablet:` y `max-tablet:` |
+| `colors` | Tus colores: con `["acme"]` tienes `ig-bg-acme`, `ig-text-acme`, `ig-border-acme`…, que usan el `--ig-acme` de tu CSS. Y `ig-tone-acme`, para los componentes, que usa también `--ig-text-on-acme` |
+
+Con `@reactigoded utilities;` salen también las que no llevan prefijo. Va en lugar de `utilities.css`, y son unos 25 KB menos:
+
+```css
+@import "reactigoded/styles/tokens.css";
+@import "reactigoded/styles/base.css";
+@import "reactigoded/styles/components.css";
+@reactigoded utilities;
+```
+
+Si tu editor o Stylelint no conocen `@reactigoded`, díselo. En VS Code, `"css.lint.unknownAtRules": "ignore"`; en Stylelint,
+`"at-rule-no-unknown": [true, { "ignoreAtRules": ["reactigoded"] }]`. Y si construyes Next.js con webpack, al tener tu propio
+`postcss.config.mjs` deja de añadir los `-webkit-` a tu CSS: para que siga, pon también `autoprefixer`.
+
+**Con una orden**, si no usas ninguno de los dos. Escribe una hoja, para cargarla detrás de `design.css`:
+
+```bash
+npx reactigoded prefixes src index.html -o prefijos.css --watch
+```
+
+`npx reactigoded --help` dice lo demás.
+
+**Sin build**, en una página suelta: hay una hoja hecha por cada uno de los prefijos que más se usan, con todas las clases.
+Pesa cada una como `utilities.css`, unos 29 KB con gzip (la de `dark:`, el doble), y no traen dos prefijos a la vez.
+
+```html
+<link rel="stylesheet" href="node_modules/reactigoded/dist/styles/igoded-design.css" />
+<link rel="stylesheet" href="node_modules/reactigoded/dist/styles/prefixes/hover.css" />
+<link rel="stylesheet" href="node_modules/reactigoded/dist/styles/prefixes/md.css" />
+```
+
+Son estas, y si dos se contradicen gana la que se carga después, así que cárgalas en este orden: `group-open.css`,
+`group-hover.css`, `peer-checked.css`, `peer-user-invalid.css`, `focus-within.css`, `hover.css`, `focus.css`,
+`focus-visible.css`, `active.css`, `disabled.css`, `has-checked.css`, `sm.css`, `md.css`, `lg.css`, `xl.css` y `dark.css`.
+
+### Cualquier paso, fracción o color
+
+`utilities.css` trae los que más se usan. Los plugins y la orden hacen los demás cuando los escribes, con prefijo y sin él:
+
+| Por ejemplo | Vale |
+|---|---|
+| `ig-p-13`, `ig--mt-7`, `ig-w-9.25`, `ig-leading-7.5` | Cualquier paso. Son 4 px cada uno y van de cuarto en cuarto, así que se llega a cualquier píxel: 37 px son `ig-w-9.25` |
+| `ig-z-35`, `ig-opacity-35`, `ig-rotate-17`, `ig-duration-250`, `ig-grid-cols-16` | Cualquier número entero, en lo que no se mide en pasos |
+| `ig-w-5/7`, `ig-aspect-3/2` | Cualquier fracción y cualquier proporción |
+| `ig-border-neutral-300`, `ig-fill-text-muted`, `ig-bg-vitreus`, `ig-tone-cinis` | Cualquier color de los [tokens](?path=/docs/fundamentos-design-tokens--docs), en toda familia que tenga `-brand` |
+| `ig-bg-brand/35`, `ig-ring-danger/70` | Cualquier color, con esa opacidad |
+| `ig-tone-acme`, `ig-bg-acme`, `hover:ig-text-acme/60`, `ig-glow-acme-lg` | Un color tuyo, con la opción `colors` |
+
+### El tamaño
 
 | Prefijo | Cuándo |
 |---|---|
-| `hover:`, `focus:`, `focus-visible:`, `focus-within:`, `active:`, `disabled:` | El elemento está en ese estado |
-| `checked:`, `indeterminate:`, `default:`, `required:`, `optional:`, `valid:`, `invalid:`, `in-range:`, `out-of-range:`, `placeholder-shown:`, `autofill:`, `read-only:`, `read-write:` | Es un campo y está en ese estado |
+| `sm:`, `md:`, `lg:`, `xl:`, `2xl:` | La pantalla mide de ancho 40, 48, 64, 80 o 96 rem, o más: 640, 768, 1024, 1280 y 1536 px, o alguno más si quien mira ha agrandado la letra de su navegador |
+| `@3xs:`, `@2xs:`, `@xs:`, `@sm:`, `@md:`, `@lg:`, `@xl:`, `@2xl:`, `@3xl:`, `@4xl:`, `@5xl:`, `@6xl:`, `@7xl:` | El `ig-@container` más cercano mide 16, 18, 20, 24, 28, 32, 36, 42, 48, 56, 64, 72 u 80 rem, o más |
+| `max-md:`, `@max-md:` | Mide menos. Vale con todos |
+| `min-[900px]:`, `max-[900px]:`, `@min-[30rem]:`, `@max-[30rem]:` | Con otra medida, en `px`, `rem` o `em` |
+| `@md/ficha:` | Con varios contenedores, uno en otro, el que se llama así: `ig-@container/ficha` |
+
+### Cómo está el elemento
+
+| Prefijo | Cuándo |
+|---|---|
+| `hover:`, `active:` | Tiene el puntero encima, o pulsado. `hover:` no hace nada en una pantalla táctil: que no dependa de él llegar a algo |
+| `focus:`, `focus-visible:`, `focus-within:` | Tiene el foco, lo tiene y se nota, o lo tiene algo de dentro |
+| `disabled:`, `enabled:`, `read-only:`, `read-write:`, `inert:` | Se puede usar o no |
+| `checked:`, `indeterminate:`, `default:`, `placeholder-shown:`, `autofill:` | Es un campo, y está marcado, a medias, como venía, vacío o relleno por el navegador |
+| `required:`, `optional:`, `valid:`, `invalid:`, `in-range:`, `out-of-range:` | Es un campo y cumple eso |
+| `user-valid:`, `user-invalid:` | Lo mismo, pero solo cuando alguien ya lo ha tocado: nadie empieza un formulario en rojo |
+| `open:`, `target:`, `visited:`, `empty:` | Está abierto (`<details>`, `<dialog>`, un popover), es el destino del `#` de la dirección, es un enlace visitado o no tiene nada dentro |
 | `first:`, `last:`, `only:`, `odd:`, `even:`, `first-of-type:`, `last-of-type:`, `only-of-type:` | Ocupa ese lugar entre sus hermanos |
-| `empty:`, `target:`, `open:` | Está vacío, es el destino del `#` de la dirección o lleva el atributo `open` |
-| `group-hover:`, `group-focus:`, `group-focus-within:`, `group-active:` | Un antepasado con `ig-group` está en ese estado |
-| `peer-hover:`, `peer-focus:`, `peer-checked:`, `peer-disabled:`, `peer-required:`, `peer-valid:`, `peer-invalid:` | Un hermano anterior con `ig-peer` está en ese estado |
+| `nth-3:`, `nth-last-3:`, `nth-of-type-3:`, `nth-last-of-type-3:`, `nth-[3n+1]:` | Es el tercero, o el que diga la cuenta |
+| `aria-current:`, `aria-expanded:`, `aria-checked:`, `aria-selected:`, `aria-pressed:`, `aria-invalid:`, `aria-disabled:`, `aria-busy:`, `aria-hidden:`, `aria-readonly:`, `aria-required:` | Lleva ese atributo, y no dice `false` |
+| `aria-[sort=ascending]:`, `data-abierto:`, `data-[lado=derecha]:` | Lleva ese otro |
 
-Cada prefijo es un fichero con su nombre, de unos 21 KB con gzip. Importa solo los que uses:
+### Cómo está otro
 
-```ts
-import "reactigoded/styles/design.css";
-import "reactigoded/styles/state/group-hover.css";
-import "reactigoded/styles/state/hover.css";
+Con el estado que quieras de la tabla anterior:
+
+| Prefijo | Cuándo |
+|---|---|
+| `group-hover:`, `group-open:`… | Está así un antepasado con la clase `ig-group` |
+| `peer-checked:`, `peer-user-invalid:`… | Está así un hermano que va delante, con la clase `ig-peer` |
+| `group-hover/menu:`, `peer-checked/plan:` | Con varios, el que se llama así: `ig-group/menu`, `ig-peer/plan` |
+| `has-checked:`, `has-[img]:`… | Tiene dentro algo que está así |
+| `in-open:`, `in-target:`, `in-focus:`, `in-focus-visible:`, `in-valid:`, `in-invalid:`, `in-disabled:`, `in-aria-expanded:`, `in-data-abierto:`, `in-[.menu]:` | Está dentro de algo así, sin tener que marcarlo |
+| `not-first:`, `not-group-open:`, `not-md:`, `not-[.menu]:`… | Lo contrario. Vale también con el tamaño y con lo que rodea a la página |
+
+En `Checkbox`, `Radio` y `Switch`, `className` va en la etiqueta y no en el campo. Al lado se escribe `peer-has-checked:`:
+
+```tsx
+<Checkbox className="ig-peer">Es un regalo</Checkbox>
+<p className="ig-hidden peer-has-checked:ig-block">Irá envuelto y sin precio.</p>
 ```
 
-`reactigoded/styles/state.css` los importa todos: unos 880 KB. Todas las reglas pesan lo
-mismo, así que con dos estados a la vez gana la hoja que va después. En `state.css`, primero
-los de `ig-group` e `ig-peer` y al final `hover`, `focus`, `focus-visible`, `active` y
-`disabled`.
+### Lo que rodea a la página
 
-`hover:`, `group-hover:` y `peer-hover:` no hacen nada en una pantalla táctil: que no dependa de
-ellas llegar a algo.
+| Prefijo | Cuándo |
+|---|---|
+| `light:`, `dark:` | El tema de esa parte de la página: el del `data-theme` más cercano o, si no hay, el del sistema |
+| `ltr:`, `rtl:` | Hacia dónde se escribe, según el `dir` más cercano. Sin ninguno, `ltr:` |
+| `portrait:`, `landscape:` | La pantalla está de pie o tumbada |
+| `pointer-fine:`, `pointer-coarse:`, `any-pointer-fine:`, `any-pointer-coarse:` | Se maneja con un ratón o con el dedo: sobre todo, o también |
+| `motion-safe:`, `motion-reduce:`, `contrast-more:`, `contrast-less:`, `forced-colors:` | Lo que ha pedido la persona en su sistema |
+| `print:`, `noscript:` | Se imprime, o no hay JavaScript |
+| `starting:` | Acaba de aparecer: con una transición, el punto del que sale |
+| `supports-backdrop-filter:`, `supports-[display:grid]:` | El navegador lo entiende |
 
-Las clases que ya cambian con la pantalla o al imprimir (`ig-container`, `ig-print-only`…) no
-tienen versión con estado.
+### A quién se le aplica
+
+| Prefijo | A quién |
+|---|---|
+| `*:`, `**:` | A sus hijos, o a todo lo que tiene dentro |
+| `before:`, `after:` | A una caja suya, delante o detrás de lo que tiene dentro. El texto va en `data-before` o `data-after`, y un lector de pantalla no lo dice |
+| `placeholder:`, `file:`, `marker:`, `selection:`, `first-letter:`, `first-line:`, `backdrop:`, `details-content:` | A esa parte suya |
+
+Y lo que no tiene nombre se escribe entre corchetes, con `_` donde vaya un espacio. En un selector, `&` es el elemento:
+`[&>svg]:`, `[.menu_&]:`, `[@media(display-mode:standalone)]:`.
+
+### Quién gana
+
+Da igual en qué orden escribas las clases. Si dos se contradicen:
+
+- una que dice cómo está el elemento le gana a las demás: `hover:ig-p-2`, a `md:ig-p-4`;
+- entre dos de esas, la que va más abajo en esta lista: `hover:`, `focus:`, `focus-visible:`, `active:`, `disabled:`,
+  `aria-*` y `data-*`;
+- entre dos tamaños, el más ajustado: `lg:` a `md:`, y `max-sm:` a `max-md:`;
+- lo que un elemento dice de los de dentro, con `*:` o `**:`, pierde con lo que digan ellos, también si lleva un estado:
+  `*:hover:`.

@@ -33,7 +33,7 @@ export const PorDefecto: Story = { name: "Por defecto" };
 
 export const Tallas: Story = {
   render: () => (
-    <div className="ig-story-stack ig-story-stack--full">
+    <div className="ig-grid ig-gap-4">
       <Rating size="sm" value={4} readOnly aria-label="Pequeño" />
       <Rating size="md" value={4} readOnly aria-label="Mediano" />
       <Rating size="lg" value={4} readOnly aria-label="Grande" />

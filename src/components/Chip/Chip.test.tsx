@@ -25,9 +25,9 @@ describe("Chip", () => {
     ["danger"],
     ["info"],
   ] as const)("variant=%s", (v) => {
-    it(`aplica clase ig-chip-${v}`, () => {
+    it(`aplica clase ig-tone-${v}`, () => {
       render(<Chip variant={v}>x</Chip>);
-      expect(screen.getByText("x")).toHaveClass(`ig-chip-${v}`);
+      expect(screen.getByText("x")).toHaveClass(`ig-tone-${v}`);
     });
   });
 
@@ -172,8 +172,8 @@ describe("Chip — AllStates regression", () => {
     const Story = composeStory(stories.AllStates, stories.default);
     const { container } = render(<Story />);
     for (const v of VARIANTS) {
-      expect(container.querySelector(`.ig-chip-${v}`)).not.toBeNull();
+      expect(container.querySelector(`.ig-chip.ig-tone-${v}`)).not.toBeNull();
     }
-    expect(container.querySelector(".ig-chip-close")).not.toBeNull();
+    expect(container.querySelector(".ig-close")).not.toBeNull();
   });
 });

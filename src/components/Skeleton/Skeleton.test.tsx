@@ -27,7 +27,7 @@ describe("Skeleton", () => {
     expect(container.firstElementChild).toHaveClass(
       "ig-skeleton",
       "ig-skeleton-avatar",
-      "ig-skeleton-avatar-xl",
+      "ig-avatar-xl",
       { exact: true },
     );
   });

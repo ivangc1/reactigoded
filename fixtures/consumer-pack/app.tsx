@@ -62,7 +62,7 @@ export function App() {
 
   return (
     <>
-      <Button {...buttonProps} onClick={() => setTheme("light")}>
+      <Button {...buttonProps} className="md:hover:ig-shadow-lg" onClick={() => setTheme("light")}>
         {theme}
       </Button>
       <AlertDialogContent {...alertDialogProps} />

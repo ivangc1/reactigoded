@@ -1,5 +1,5 @@
 /** Un trozo de la página con `data-theme` se ve como una página entera con ese tema. */
-import { afterEach, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 import { Alert } from "@/components/Alert";
 import { Badge } from "@/components/Badge";
@@ -11,6 +11,8 @@ import { Pagination } from "@/components/Pagination";
 import { Progress } from "@/components/Progress";
 import { Step, Stepper } from "@/components/Stepper";
 import { Tabs, TabsList, TabsTrigger } from "@/components/Tabs";
+import { emula } from "@/test/emula";
+import tokens from "./igoded-tokens.css?raw";
 
 type Tema = "light" | "dark";
 
@@ -54,8 +56,9 @@ const colores = (pagina: Tema, trozo?: Tema) => {
   return vistos;
 };
 
-afterEach(() => {
+afterEach(async () => {
   delete document.documentElement.dataset["theme"];
+  await emula();
 });
 
 it.each([
@@ -65,4 +68,48 @@ it.each([
   const dentro = colores(pagina, trozo);
   expect(dentro).toEqual(colores(trozo));
   expect(dentro).not.toEqual(colores(pagina));
+});
+
+/** Lo que vale en `el` cada variable de la hoja. */
+const variables = (el: Element) => {
+  const estilo = getComputedStyle(el);
+  const nombres = new Set([...tokens.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/(--ig-[\w-]+):/g)].map(([, nombre = ""]) => nombre));
+  expect(nombres.size).toBeGreaterThan(300);
+  return [...nombres].map((nombre) => `${nombre}: ${estilo.getPropertyValue(nombre).replace(/\s+/g, " ")}`);
+};
+
+describe.each([
+  ["", {}],
+  [", con más contraste", { "prefers-contrast": "more" }],
+  [", con colores forzados", { "forced-colors": "active" }],
+])("un `data-theme` que no es `light` ni `dark`%s", (_, pide) => {
+  it.each(["light", "dark"] as const)("cuenta como si no estuviera, en una página %s", async (sistema) => {
+    await emula({ ...pide, "prefers-color-scheme": sistema });
+    const { container } = render(
+      <>
+        <section data-theme="otro" />
+        <div data-theme={sistema === "light" ? "dark" : "light"}>
+          <section data-theme="otro" />
+        </div>
+      </>,
+    );
+    const sinNada = variables(document.documentElement);
+    for (const el of container.querySelectorAll("section")) expect(variables(el)).toEqual(variables(el.parentElement!));
+    document.documentElement.dataset["theme"] = "otro";
+    expect(variables(document.documentElement)).toEqual(sinNada);
+    document.documentElement.dataset["theme"] = sistema;
+    expect(variables(document.documentElement)).toEqual(sinNada);
+  });
+});
+
+it("al imprimir, las variables son las del tema claro, diga lo que diga `data-theme`", async () => {
+  document.documentElement.dataset["theme"] = "light";
+  const claras = variables(document.documentElement);
+  await emula({ "prefers-color-scheme": "dark" }, "print");
+  const { container } = render(["light", "dark", "otro"].map((tema) => <section key={tema} data-theme={tema} />));
+  for (const tema of ["light", "dark", "otro", undefined]) {
+    if (tema) document.documentElement.dataset["theme"] = tema;
+    else delete document.documentElement.dataset["theme"];
+    for (const el of [document.documentElement, ...container.querySelectorAll("section")]) expect(variables(el)).toEqual(claras);
+  }
 });

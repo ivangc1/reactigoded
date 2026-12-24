@@ -188,8 +188,8 @@ export function DialogContent({
   // hecho desde código también vale.
   const pressedBackdropRef = useRef<boolean | null>(null);
 
-  // closeOnEsc=false: `closedby="none"` y, para Safari, que no lo tiene, cancelar
-  // el evento `cancel` que precede al cierre (en `onCancel`).
+  // closeOnEsc=false: `closedby="none"`. Safari no lo tiene y manda `cancel` antes de
+  // cerrar: ahí se cancela, y la app no se entera (en `onCancel`).
   const closedby = closeOnEsc ? rest.closedby : "none";
 
   // Abrirse va en un efecto y cerrarse en un layout effect, que corre antes: lo que
@@ -260,7 +260,7 @@ export function DialogContent({
         // Llega también el de lo que hay dentro: otro diálogo, porque React lo
         // hace subir, o un `<input type="file">`.
         if (e.target !== e.currentTarget) return;
-        consumerOnCancel?.(e);
+        if (closeOnEsc) consumerOnCancel?.(e);
         // Si ya no se puede cancelar, lo cierra el navegador y sigue `onClose`.
         if (e.defaultPrevented || !e.cancelable) return;
         // Se pide el cierre al estado, como el botón y el fondo: en controlled,

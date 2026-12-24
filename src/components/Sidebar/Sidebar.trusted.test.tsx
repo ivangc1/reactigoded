@@ -1,4 +1,5 @@
 import { afterEach, expect, it } from "vitest";
+import { userEvent } from "vitest/browser";
 import type { CSSProperties } from "react";
 import { render, screen } from "@testing-library/react";
 import { arbolDe } from "@/test/accesibilidad";
@@ -6,9 +7,11 @@ import { conReset } from "@/test/reset";
 import { Navbar } from "@/components/Navbar";
 import { Sidebar } from "./Sidebar";
 import { SidebarDivider } from "./SidebarDivider";
+import { SidebarFooter } from "./SidebarFooter";
 import { SidebarHeader } from "./SidebarHeader";
 import { SidebarItem } from "./SidebarItem";
 import { SidebarNav } from "./SidebarNav";
+import { SidebarToggle } from "./SidebarToggle";
 
 afterEach(() => {
   conReset(true);
@@ -64,6 +67,22 @@ it("plegada, la cabecera enseña su icono, sea lo que sea, y nada más", () => {
   expect(screen.getByText("Mi App")).not.toBeVisible();
 });
 
+it("plegada, el botón que la despliega cabe en ella", () => {
+  render(
+    <Sidebar defaultCollapsed>
+      <SidebarFooter>
+        <SidebarToggle />
+      </SidebarFooter>
+    </Sidebar>,
+  );
+  const barra = screen.getByRole("complementary").getBoundingClientRect();
+  const boton = screen.getByRole("button");
+  const { left, right, height } = boton.getBoundingClientRect();
+  expect(boton.scrollWidth).toBeLessThanOrEqual(boton.clientWidth);
+  expect([left - barra.left, barra.right - right]).toEqual([16, 17]);
+  expect(height).toBe(39);
+});
+
 it.each([false, true])(
   "llena la ventana, y ni sube con la página ni se encoge (con una Navbar pegada: %s)",
   (conNavbar) => {
@@ -88,6 +107,26 @@ it.each([false, true])(
   },
 );
 
+it("un item deshabilitado se ve igual y no se alcanza, sea botón o enlace", async () => {
+  render(
+    <Sidebar>
+      <SidebarItem disabled>Informes</SidebarItem>
+      <SidebarItem asChild disabled>
+        <a href="#avisos">Avisos</a>
+      </SidebarItem>
+      <SidebarItem href="#ajustes">Ajustes</SidebarItem>
+    </Sidebar>,
+  );
+  const [boton, enlace] = [screen.getByRole("button"), screen.getByRole("link", { name: "Avisos" })].map((item) => {
+    const { opacity, color, cursor, pointerEvents } = getComputedStyle(item);
+    return { opacity, color, cursor, pointerEvents };
+  });
+  expect(boton).toMatchObject({ opacity: "0.65", pointerEvents: "none" });
+  expect(enlace).toEqual(boton);
+  await userEvent.keyboard("{Tab}");
+  expect(screen.getByRole("link", { name: "Ajustes" })).toHaveFocus();
+});
+
 it("la línea de SidebarDivider es la misma en un <hr>, con reset.css y sin él", () => {
   render(
     <>
@@ -106,9 +145,9 @@ it("la línea de SidebarDivider es la misma en un <hr>, con reset.css y sin él"
   expect(lineas()).toEqual([linea, linea]);
 });
 
-it("`--ig-sidebar-item-active` es el color del item en el que estás", () => {
+it("`--ig-secondary` es el color del item en el que estás", () => {
   render(
-    <Sidebar style={{ "--ig-sidebar-item-active": "rgb(1 2 3)" } as CSSProperties}>
+    <Sidebar style={{ "--ig-secondary": "rgb(1 2 3)" } as CSSProperties}>
       <SidebarItem href="#inicio" active>Inicio</SidebarItem>
       <SidebarItem href="#ventas">Ventas</SidebarItem>
     </Sidebar>,

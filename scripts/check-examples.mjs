@@ -8,7 +8,8 @@
  *
  * Casi ninguno está entero, así que a cada uno se le pone lo que da por hecho: un fragmento alrededor del
  * JSX, los `import` de la librería y de React, y un `any` para lo demás (`guardar`, `pedidos`…). Al que ya
- * trae sus `import` no se le añade ninguno: si le falta, falla.
+ * trae sus `import` no se le añade ninguno: si le falta, falla. Y con ellos van unos mal escritos a propósito: si
+ * uno de esos compila, el control no está mirando lo que dice.
  *
  *   npm run build && npm run test:examples
  *
@@ -73,13 +74,22 @@ const OCULTOS = ["open", "name", "status"];
 /** Los componentes de los ejemplos que no son de la librería. Otro que no exista será uno que ha cambiado de nombre. */
 const DE_FUERA = ["App", "Cabecera", "IconoClientes", "IconoPersona", "Link", "MoonIcon", "NavLink", "Pago"];
 
+/** Mal a propósito, cada uno por una cosa. */
+const MALOS = [
+  'import "reactigoded/styles/no-existe.css";',
+  '<Button variant="no-existe">Guardar</Button>',
+  "<Button noExiste>Guardar</Button>",
+  "<NoExiste>Guardar</NoExiste>",
+];
+
 const publicados = readdirSync(join(raiz, "src"), { recursive: true, encoding: "utf8" })
   .map((f) => `src/${f.replaceAll("\\", "/")}`)
   .filter((f) => /^src\/(?:components|hooks)\/.*\.tsx?$/.test(f) && !/\.(?:test|stories)\./.test(f))
   .filter((f) => [...lee(f).matchAll(/^export (?:const|function) (\w+)/gm)].some(([, nombre]) => values.includes(nombre)));
 const paginas = ["README.md", ...readdirSync(join(raiz, "docs")).filter((f) => f.endsWith(".mdx")).map((f) => `docs/${f}`)];
 
-const ejemplos = [...paginas.flatMap((f) => bloques(lee(f), f)), ...publicados.flatMap(delCodigo)].map(({ donde, codigo }, i) => {
+const buenos = [...paginas.flatMap((f) => bloques(lee(f), f)), ...publicados.flatMap(delCodigo)];
+const ejemplos = [...buenos, ...MALOS.map((codigo) => ({ codigo }))].map(({ donde, codigo }, i) => {
   const usa = OCULTOS.filter((n) => new RegExp(`[{(!]${n}\\b`).test(codigo) && !new RegExp(`const \\[?[^=]*\\b${n}\\b`).test(codigo));
   return {
     donde,
@@ -107,9 +117,9 @@ writeFileSync(
   JSON.stringify({
     compilerOptions: {
       target: "ES2022", lib: ["ES2023", "DOM", "DOM.Iterable"], module: "ESNext", moduleResolution: "Bundler",
-      // Lo que un ejemplo da por hecho es `any`, y también lo que saca de ahí.
+      // Lo que un ejemplo da por hecho es `any`, y también lo que saca de ahí. `reactigoded` no hace falta decir
+      // dónde está: como en una app, sale de `exports`, el de este mismo paquete.
       jsx: "react-jsx", strict: true, noImplicitAny: false, noEmit: true, skipLibCheck: true, types: [],
-      paths: { reactigoded: ["../../../dist/index.d.ts"], "reactigoded/styles/*": ["../../../dist/styles/css-side-effect.d.ts"] },
     },
     include: ["*"],
   }),
@@ -137,12 +147,15 @@ for (let añadidos = 1; añadidos > 0; errores = compila()) {
 }
 rmSync(taller, { recursive: true, force: true });
 
-for (const { e, linea, texto } of errores) {
+const deVerdad = errores.filter(({ e }) => e.donde !== undefined);
+for (const { e, linea, texto } of deVerdad) {
   const [, fichero, desde] = /^(.*):(\d+)$/.exec(e.donde);
   console.error(`✗ ${fichero}:${Number(desde) + linea}  ${texto}`);
 }
-if (errores.length > 0) {
-  console.error(`\n${errores.length} error(es) en los ejemplos de la documentación.`);
-  process.exit(1);
-}
-console.log(`✓ Los ${ejemplos.length} ejemplos de la documentación compilan.`);
+if (deVerdad.length > 0) console.error(`\n${deVerdad.length} error(es) en los ejemplos de la documentación.`);
+
+const colados = ejemplos.filter((e) => e.donde === undefined && !errores.some((error) => error.e === e));
+for (const { codigo } of colados) console.error(`✗ Este está mal a propósito y compila: ${codigo}`);
+
+if (deVerdad.length + colados.length > 0) process.exit(1);
+console.log(`✓ Los ${buenos.length} ejemplos de la documentación compilan, y los ${MALOS.length} mal escritos a propósito, no.`);

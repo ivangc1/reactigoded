@@ -40,7 +40,7 @@ export const PorDefecto: Story = { name: "Por defecto" };
 export const Variantes: Story = {
   args: { children: undefined },
   render: () => (
-    <div className="ig-story-row ig-story-row--gap-sm">
+    <div className="ig-flex ig-flex-wrap ig-items-center ig-gap-2">
       <Chip variant="brand">Brand</Chip>
       <Chip variant="secondary">Secondary</Chip>
       <Chip variant="success">Success</Chip>
@@ -55,7 +55,7 @@ export const Variantes: Story = {
 export const Tallas: Story = {
   args: { children: undefined },
   render: () => (
-    <div className="ig-story-row ig-story-row--gap-sm">
+    <div className="ig-flex ig-flex-wrap ig-items-center ig-gap-2">
       <Chip size="sm">Small</Chip>
       <Chip size="md">Medium</Chip>
       <Chip size="lg">Large</Chip>
@@ -79,7 +79,7 @@ export const Seleccionable: Story = {
     function Demo() {
       const [elegidos, setElegidos] = useState(["React"]);
       return (
-        <div className="ig-story-row ig-story-row--gap-sm">
+        <div className="ig-flex ig-flex-wrap ig-items-center ig-gap-2">
           {["React", "Vue", "Svelte", "Solid"].map((nombre) => (
             <Chip
               key={nombre}
@@ -121,7 +121,7 @@ export const SeleccionableYSePuedeQuitar: Story = {
           tabIndex={-1}
           role="group"
           aria-label="Ciudades"
-          className="ig-story-row ig-story-row--gap-sm ig-rounded ig-focus-ring"
+          className="ig-flex ig-flex-wrap ig-items-center ig-gap-2 ig-rounded ig-focus-ring"
         >
           {ciudades.map((ciudad) => (
             <Chip

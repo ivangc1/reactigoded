@@ -1,15 +1,15 @@
 /** Lo que decide la hoja de estilos: el contraste de cada color y las medidas del punto. */
 import { render, screen } from "@testing-library/react";
-import { cdp } from "vitest/browser";
 import { afterEach, expect, it } from "vitest";
 import { contraste, contrasteDelTexto, fondo } from "@/test/colores";
+import { emula } from "@/test/emula";
 import { Badge } from "./Badge";
 
 const COLORES = ["neutral", "brand", "secondary", "success", "warning", "danger", "info"] as const;
 
 afterEach(async () => {
   delete document.documentElement.dataset["theme"];
-  await cdp().send("Emulation.setEmulatedMedia", { features: [] });
+  await emula();
 });
 
 it.each(["dark", "light"])("tema %s: el texto llega a 7:1, y el punto a 3:1 con la página", (tema) => {
@@ -36,7 +36,7 @@ it.each(["dark", "light"])("tema %s: el texto llega a 7:1, y el punto a 3:1 con 
 });
 
 it.each(["no-preference", "more"])("el punto tiene tres tallas (prefers-contrast: %s)", async (value) => {
-  await cdp().send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-contrast", value }] });
+  await emula({ "prefers-contrast": value });
   render(
     <>
       <Badge dot size="sm" data-testid="sm" />

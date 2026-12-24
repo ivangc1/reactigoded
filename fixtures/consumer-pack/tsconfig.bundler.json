@@ -18,5 +18,5 @@
     "forceConsistentCasingInFileNames": true,
     "esModuleInterop": true
   },
-  "include": ["app.tsx", "app-eopt-undefined.tsx", "styles.ts"]
+  "include": ["app.tsx", "app-eopt-undefined.tsx", "plugins.ts", "styles.ts"]
 }

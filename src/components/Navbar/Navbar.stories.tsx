@@ -147,7 +147,7 @@ export const EnUnaPantallaPequena: Story = {
     docs: {
       description: {
         story:
-          "Hasta 768 px de ancho, `NavbarMenuButton` se ve y guarda los enlaces de `NavbarNav`, que salen bajo la barra mientras lleve `aria-expanded={true}`. Va justo delante de `NavbarNav`, para que el tabulador pase del botón a los enlaces.",
+          "Por debajo de 48rem de ancho (768 px), `NavbarMenuButton` se ve y guarda los enlaces de `NavbarNav`, que salen bajo la barra mientras lleve `aria-expanded={true}`. Va justo delante de `NavbarNav`, para que el tabulador pase del botón a los enlaces.",
       },
     },
   },

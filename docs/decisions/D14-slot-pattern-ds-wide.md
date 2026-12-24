@@ -178,7 +178,7 @@ Coincide con el patrón ya implementado en `DialogClose.tsx` actual (pre-Slot).
 
 Para `DialogClose` (no-asChild):
 ```html
-<button class="ig-dialog-close" aria-label="Cerrar" onClick=...>
+<button class="ig-btn ig-btn-ghost ig-btn-sm" onClick=...>
   Aceptar
 </button>
 ```
@@ -233,12 +233,12 @@ Estos se pasan a Slot como props normales y se mergean en el cloneElement.
 
 | Componente | Pre-D14 | Post-D14 (beta.27) |
 |---|---|---|
-| `<DialogClose>X</DialogClose>` | Renderiza `<button class="ig-dialog-close">X</button>` (X icon) | Idéntico. Backwards-compat. |
+| `<DialogClose>X</DialogClose>` | Renderiza `<button class="ig-close ig-close-lg">X</button>` (X icon) | Idéntico. Backwards-compat. |
 | `<DialogClose asChild><Button>X</Button></DialogClose>` | N/A | **NUEVO**. Renderiza el Button del consumer con close semantics. |
 | `<DialogAction>X</DialogAction>` | Renderiza `<button>X</button>` unstyled. | **ELIMINADO**. Migration: `<DialogClose asChild><Button>X</Button></DialogClose>`. |
 | `<DialogTrigger>Open</DialogTrigger>` | Renderiza `<button>Open</button>`. | Idéntico. Backwards-compat. |
 | `<DialogTrigger asChild><Button>Open</Button></DialogTrigger>` | N/A | **NUEVO**. Renderiza el Button del consumer con trigger semantics. |
-| `<AlertDialogClose>X</AlertDialogClose>` | Renderiza `<button>X</button>` unstyled. | **CAMBIO**: ahora renderiza `<button class="ig-dialog-close">X</button>` (styled como header X, coherente con DialogClose). Para usar como CTA del footer: `<AlertDialogClose asChild><Button variant="danger">X</Button></AlertDialogClose>`. |
+| `<AlertDialogClose>X</AlertDialogClose>` | Renderiza `<button>X</button>` unstyled. | **CAMBIO**: ahora renderiza `<button class="ig-close ig-close-lg">X</button>` (styled como header X, coherente con DialogClose). Para usar como CTA del footer: `<AlertDialogClose asChild><Button variant="danger">X</Button></AlertDialogClose>`. |
 | `<AlertDialogTrigger>` | Existe vía alias `DialogTrigger`. | Sigue como alias (no se duplica componente). asChild funciona vía DialogTrigger. |
 | `<Tooltip>` | Slot-style D-01 (children: ReactElement). `TooltipProps` no acepta `...rest` → outer Slot props se pierden. | **Refactor interno (bloque C)**: usar `<Slot>` primitive del bloque A internamente + aceptar `...rest` props. API público preservado (`content`, `placement`, `variant`, `children`, delays). El cambio habilita el nested asChild case (edge #6). |
 | `<MenuTrigger>` | Renderiza wrapper button. | Análogo a DialogTrigger: añade `asChild` para hacer Slot del child del consumer. |
@@ -345,13 +345,19 @@ Estos se pasan a Slot como props normales y se mergean en el cloneElement.
 - **`wrapChildren`.** Lo que el componente pone dentro además del contenido (el icono de un item, por
   ejemplo) se mete dentro del elemento. Es el hueco que en el caso 8 se dejó como `Slottable`.
 - **`type` solo llega a un `<button>`** o a un componente. En un enlace no vale, y convertía un
-  `<input>` en un botón.
+  `<input>` en un botón. Un `<button>` sin él lleva `"button"`, para no enviar el formulario.
 
 `Button` e `IconButton` también tienen `asChild`: el aspecto se lo lleva el elemento de dentro
 (`<Button asChild><a href="/alta">…</a></Button>`), que es como un enlace parece un botón. Un enlace no tiene
-`disabled`, así que `Button` lo anuncia con `aria-disabled` y para el clic en la fase de captura: `Slot`
-llama primero al `onClick` del elemento, y el de un `Link` ya habría navegado. En un Server Component no se
-pueden pasar funciones; allí el clic lo para solo el CSS.
+`disabled`: sale sin destino, con `role="link"` y `aria-disabled`, que es como se escribe en HTML. Al `Link`
+de un router se lo pone él, así que se le quita en la página, con una ref, y se le devuelve al habilitarlo. El
+clic se le para en la fase de captura: `Slot` llama primero al `onClick` del elemento, y el de un `Link` ya
+habría navegado. En un Server Component no se pueden pasar funciones, y en lugar del `Link` sale un `<a>`.
+Mientras un `Button` carga, el enlace conserva su destino en el navegador: sin él perdería el foco.
+
+`Button` y `MenuItem` lo hacen a su manera: uno también carga, y el otro no pierde el foco. En los demás que
+aceptan `disabled` (`SidebarItem`, `DialogTrigger`, `DialogClose` y `MenuTrigger`) lo hace `Slot`, si el
+elemento es un `<a>` o lleva `href` o `to`.
 
 `Card` cambia `as` por `asChild` (caso 8): eran dos formas de lo mismo, y los tipos de `as` no valían ni
 para un enlace genérico, como el de TanStack Router, ni para un envoltorio con

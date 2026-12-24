@@ -86,12 +86,12 @@ it.each(CASOS)("tema %s, fondo %s: se ven los bordes, las pistas y las líneas",
     </div>,
   );
   const campos = ".ig-input, .ig-input-addon, .ig-textarea, .ig-native-select, .nativo";
-  const otros = ".ig-checkbox-mark, .ig-radio-mark, .ig-chip, .ig-btn, .ig-sidebar-toggle";
+  const otros = ".ig-checkbox-mark, .ig-radio-mark, .ig-chip, .ig-btn";
   expect(mide(campos, "border-top-color", undefined, 5)).toBe(6);
   expect(mide(otros, "border-top-color", undefined, 5)).toBe(6);
   expect(mide(".ig-pagination-item:enabled", "border-top-color", undefined, 5)).toBeGreaterThan(2);
   expect(mide(".ig-switch-track", "background-color")).toBe(1);
-  expect(mide(".ig-slider", "--ig-slider-track")).toBe(1);
+  expect(mide(".ig-slider", "--ig-neutral-500")).toBe(1);
   expect(mide(".ig-step:not(:last-child)", "background-color", "::before")).toBe(2);
   expect(mide(".ig-timeline", "background-color", "::before")).toBe(1);
   expect(mide(".ig-step:not(.ig-step-active) .ig-step-dot", "box-shadow")).toBe(2);
@@ -130,7 +130,7 @@ it.each(CASOS)("tema %s, fondo %s: con `aria-invalid` se ve el error", (tema, de
   render(
     <div
       data-testid="error"
-      style={{ backgroundColor: `var(--ig-bg-${detras})`, color: "var(--ig-input-border-invalid)" }}
+      style={{ backgroundColor: `var(--ig-bg-${detras})`, color: "var(--ig-danger)" }}
     >
       <style>{"* { transition: none !important }"}</style>
       <Input aria-label="Nombre" aria-invalid />
@@ -160,6 +160,23 @@ it.each(CASOS)("tema %s, fondo %s: con `aria-invalid` se ve el error", (tema, de
   }
 });
 
+it.each([
+  ["Input", Input],
+  ["Textarea", Textarea],
+  ["NativeSelect", NativeSelect],
+] as const)("un %s con `aria-invalid={false}` no se ve en rojo, aunque lleve `state=\"invalid\"`", (_, Campo) => {
+  render(
+    <>
+      <Campo aria-label="Sin nada" />
+      <Campo aria-label="Con false" state="invalid" aria-invalid={false} />
+      <Campo aria-label="Con «false»" state="invalid" aria-invalid="false" />
+      <Campo aria-label="Con error" state="invalid" />
+    </>,
+  );
+  const [normal, ...bordes] = screen.getAllByLabelText(/./).map((campo) => getComputedStyle(campo).borderTopColor);
+  expect(bordes.map((borde) => borde === normal)).toEqual([true, true, false]);
+});
+
 it.each(CASOS)("tema %s, fondo %s: lo deshabilitado se lee y se ve", (tema, detras) => {
   document.documentElement.dataset["theme"] = tema;
   render(
@@ -177,7 +194,7 @@ it.each(CASOS)("tema %s, fondo %s: lo deshabilitado se lee y se ve", (tema, detr
           <Checkbox variant={variant} aria-label="En parte" indeterminate disabled />
           <Radio variant={variant} aria-label="Sí" defaultChecked disabled />
           <Switch variant={variant} aria-label="Sí" defaultChecked disabled />
-          <div className={`ig-alert ig-alert-${variant}`}><button className="ig-alert-close" disabled>×</button></div>
+          <div className={`ig-alert ig-tone-${variant}`}><button className="ig-close" disabled>×</button></div>
         </div>
       ))}
       {/* Lo neutro. */}
@@ -203,7 +220,7 @@ it.each(CASOS)("tema %s, fondo %s: lo deshabilitado se lee y se ve", (tema, detr
           <TabsTrigger value="dos" disabled>Dos</TabsTrigger>
         </TabsList>
       </Tabs>
-      {["menu-item", "sidebar-item", "navbar-menu-button", "chip-close", "dialog-close", "toast-close", "rating-star", "rating-star ig-rating-star-filled"].map(
+      {["menu-item", "sidebar-item", "close", "rating-star", "rating-star ig-rating-star-filled"].map(
         (clase) => <button key={clase} className={`suelto ig-${clase}`} disabled>×</button>,
       )}
     </div>,
@@ -215,16 +232,17 @@ it.each(CASOS)("tema %s, fondo %s: lo deshabilitado se lee y se ve", (tema, detr
   expect(mide(".de-color :is(.ig-radio-mark, .ig-switch-track)", "background-color", "::after")).toBe(12);
 
   const campos = ".ig-input, .ig-textarea, .ig-native-select, .nativo";
-  const botones = ":is(.ig-btn:not(.ig-btn-ghost, .ig-btn-link), .ig-chip, .ig-pagination-prev, .ig-sidebar-toggle):not(.de-color *)";
+  const botones = ":is(.ig-btn:not(.ig-btn-ghost, .ig-btn-link), .ig-chip, .ig-pagination-prev):not(.de-color *)";
+  const soloTexto = ":is(.ig-btn-ghost, .ig-btn-link):not(.de-color *)";
   const marcas = ":not(:checked, :indeterminate) + .ig-checkbox-mark, :not(:checked) + .ig-radio-mark";
-  expect(mide(`${campos}, ${botones}, .ig-btn-ghost, .ig-btn-link`, "color")).toBe(11);
+  expect(mide(`${campos}, ${botones}, ${soloTexto}`, "color")).toBe(11);
   expect(mide(`${campos}, ${botones}, ${marcas}`, "border-top-color")).toBe(11);
   expect(mide(".ig-input, .ig-textarea, .nativo", "color", "::placeholder")).toBe(3);
   expect(mide(".ig-checkbox:has(:disabled), .ig-radio:has(:disabled), .ig-switch:has(:disabled)", "color")).toBe(27);
   expect(mide(":not(:checked) + .ig-switch-track", "box-shadow")).toBe(1);
   expect(mide(":not(:checked) + .ig-switch-track", "background-color", "::after")).toBe(1);
-  expect(mide(".ig-slider", "--ig-slider-track")).toBe(1);
-  expect(mide(".ig-accordion-trigger, .ig-tabs-trigger, .suelto", "color")).toBe(11);
+  expect(mide(".ig-slider", "--ig-neutral-500")).toBe(1);
+  expect(mide(".ig-accordion-trigger, .ig-tabs-trigger, .suelto", "color")).toBe(8);
 });
 
 it("lo deshabilitado no parece que se pueda usar", () => {
@@ -241,7 +259,7 @@ it("lo deshabilitado no parece que se pueda usar", () => {
   )));
   const aspecto = (el: Element) => {
     const estilo = getComputedStyle(el);
-    return ["background-color", "border-top-width", "color", "opacity", "--ig-slider-thumb-bg"]
+    return ["background-color", "border-top-width", "color", "opacity", "--ig-slider-thumb"]
       .map((propiedad) => estilo.getPropertyValue(propiedad));
   };
   for (const clase of ["checkbox", "checkbox-mark", "radio", "radio-mark", "switch", "switch-track", "slider", "input", "chip", "btn"]) {

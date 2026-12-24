@@ -61,7 +61,7 @@ Con 20 KB quedaban 0,15 KB: cualquier corrección entre la última rc y 1.0.0 ha
 el presupuesto en plena congelación. El resto de entradas no cambia. La de CJS desapareció con el
 build CJS.
 
-### Re-baseline en rc.5 (2026-12-23)
+### Re-baseline en rc.5 (2026-12-24)
 
 `dist/` pasa a tener un fichero por módulo, sin minificar (D1-P1): el peso de los ficheros ya no dice
 lo que añade la librería a una app. Los presupuestos viven ahora en `.size-limit.js` y miden eso con
@@ -69,30 +69,32 @@ lo que añade la librería a una app. Los presupuestos viven ahora en `.size-lim
 
 | Import | Real | Presupuesto |
 |---|---|---|
-| `Button` | 1,2 KB | 1,6 KB |
-| `Dialog` y sus partes | 3,9 KB | 5 KB |
-| todo | 44,7 KB | 58 KB |
+| `Button` | 1,7 KB | 2,1 KB |
+| `Dialog` y sus partes | 4,6 KB | 5,8 KB |
+| todo | 45,2 KB | 58 KB |
 
-`Button` pasa de 448 B a 1,2 KB con `asChild` (D14). La diferencia es `Slot`, y solo se paga una vez: lo
-llevan también `Dialog`, `Menu` y `Tooltip`.
+`Button` pasa de 448 B a 1,7 KB con `asChild` (D14). La diferencia es `Slot`, que une lo del componente con
+lo del elemento que le pongas dentro y deja sin destino un enlace deshabilitado, también el de un router.
+Solo se paga una vez: lo llevan también `Dialog`, `Menu` y `Tooltip`.
 
 `clsx` y `@floating-ui/react` cuentan desde que van en `dependencies` (D10): son 24 KB de «todo», y solo
 los paga quien usa `Tooltip` o `Menu`. La entrada `server-safe` desaparece con el fichero que medía.
 
 `components.css` se queda solo con los componentes, y las clases que hacen una sola cosa pasan a
-`utilities.css`, que se puede no cargar. Las de estado se generan de estas: salen 229 por prefijo que
-antes faltaban, y `hover.css` ya no lleva dentro las de `peer-hover:`. Los demás de CSS no cambian.
+`utilities.css`, que se puede no cargar. Las que llevan prefijo ya no vienen todas hechas (H-07): quedan
+dieciséis hojas, cada una con las de `utilities.css` y un prefijo. Los demás de CSS no cambian.
 
 | CSS | Real | Presupuesto |
 |---|---|---|
-| `components.css` | 12,6 KB | 15 KB |
-| `utilities.css` | 20,9 KB | 24 KB |
-| `state/hover.css`, como cualquier otro estado | 21 KB | 25 KB |
-| los 41 estados | 876 KB | 1000 KB |
+| `components.css` | 11,2 KB | 15 KB |
+| `utilities.css` | 28,3 KB | 31 KB |
+| `prefixes/hover.css`, como la de cualquier otro prefijo | 29 KB | 32 KB |
 | `reset.css` | 1,3 KB | 1,6 KB |
 
 `reset.css` sube de 1,2 a 1,6 KB: ha ido creciendo con arreglos (alto contraste, impresión, `<fieldset>`)
-y se había quedado sin margen.
+y se había quedado sin margen. `utilities.css` pasa de 20,5 a 28,3 KB porque todas las familias que se
+parecen llevan ya los mismos pasos. Es la hoja entera, para una página sin build; con uno,
+`@reactigoded utilities;` escribe solo las clases que se usan.
 
 ## Budget creep policy
 
@@ -122,13 +124,8 @@ El budget se aprueba en el mismo PR que lo cambia. No requiere comité — pero 
 
 ## H-07 gate ejecutable
 
-`scripts/check-state-css-exclusion.mjs` + `npm run test:state-css-exclusion` añadido a `verify:unit` pipeline post-build.
-
-Invariante: ninguna utility de `state.css` puede aparecer como string literal en el JavaScript publicado. Los prefijos son los de `scripts/lib/estados.mjs`, de donde salen también los ficheros: uno nuevo queda cubierto solo.
-
-Razón del gate: H-07 (RC1) decidió conservar `state.css` standalone como opt-in CSS-only para HTML-utility-first prototyping (story canónica `SoloCss.stories.tsx`). El módulo standalone pesa 713 KB gzip — si entrara al bundle React por error, el TTI del consumer típico se rompería. El gate cierra ese vector de escape.
-
-Decision doc `H-07-state-css-and-future.md` actualizado para referenciar este gate como su seguro ejecutable.
+Invariante: ningún componente lleva una clase con prefijo. En beta.24 lo miraba un script propio; desde rc.5,
+`scripts/check-emitted-classes.mjs`, con las demás clases que ponen los componentes.
 
 ## Implementación beta.24
 

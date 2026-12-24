@@ -8,7 +8,7 @@ describe("IconButton", () => {
   it("renderiza un <button> con clases base + ig-btn-icon enforced", () => {
     render(<IconButton aria-label="Favorito">★</IconButton>);
     const btn = screen.getByRole("button", { name: "Favorito" });
-    expect(btn).toHaveClass("ig-btn", "ig-btn-brand", "ig-btn-icon");
+    expect(btn).toHaveClass("ig-btn", "ig-tone-brand", "ig-btn-icon");
   });
 
   it("aria-label se aplica al elemento", () => {
@@ -25,7 +25,7 @@ describe("IconButton", () => {
       </IconButton>,
     );
     const btn = screen.getByRole("button", { name: "Eliminar" });
-    expect(btn).toHaveClass("ig-btn-danger", "ig-btn-icon");
+    expect(btn).toHaveClass("ig-tone-danger", "ig-btn-icon");
   });
 
   it("hereda appearance del Button base", () => {
@@ -35,7 +35,7 @@ describe("IconButton", () => {
       </IconButton>,
     );
     const btn = screen.getByRole("button", { name: "Editar" });
-    expect(btn).toHaveClass("ig-btn-ghost-info", "ig-btn-icon");
+    expect(btn).toHaveClass("ig-btn-ghost", "ig-tone-info", "ig-btn-icon");
   });
 
   it("hereda size del Button base", () => {
@@ -79,7 +79,7 @@ describe("IconButton", () => {
       </IconButton>,
     );
     const link = screen.getByRole("link", { name: "Perfil" });
-    expect(link).toHaveClass("ig-btn", "ig-btn-ghost-brand", "ig-btn-icon");
+    expect(link).toHaveClass("ig-btn", "ig-btn-ghost", "ig-tone-brand", "ig-btn-icon");
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 

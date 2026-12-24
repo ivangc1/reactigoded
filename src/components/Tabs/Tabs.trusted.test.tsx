@@ -5,13 +5,14 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { cdp, userEvent } from "vitest/browser";
+import { userEvent } from "vitest/browser";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/Accordion";
 import { Checkbox } from "@/components/Checkbox";
 import { Input, Label } from "@/components/Input";
 import { Rating } from "@/components/Rating";
 import { arbolDe } from "@/test/accesibilidad";
 import { contrasteDelTexto, delSistema } from "@/test/colores";
+import { emula } from "@/test/emula";
 import { conReset } from "@/test/reset";
 import {
   Tabs,
@@ -400,11 +401,9 @@ describe("TabsTrigger deshabilitada: recibe el foco y no se selecciona", () => {
   });
 
   describe("su aspecto", () => {
-    const forzarColores = (value: "active" | "none") =>
-      cdp().send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
     afterEach(async () => {
       conReset(true);
-      await forzarColores("none");
+      await emula();
     });
 
     it.each([true, false])("es el mismo con y sin reset (%s), con el ratón y con el foco", async (reset) => {
@@ -454,7 +453,7 @@ describe("TabsTrigger deshabilitada: recibe el foco y no se selecciona", () => {
       { appearance: "underline", value: "Extras" },
       { appearance: "pills", value: "Extras" },
     ] as const)("con colores forzados, solo ella va en GrayText ($appearance, elegida: $value)", async ({ appearance, value }) => {
-      await forzarColores("active");
+      await emula({ "forced-colors": "active" });
       render(<Pedido appearance={appearance} value={value} onValueChange={() => {}} />);
       const grises = screen
         .getAllByRole("tab")

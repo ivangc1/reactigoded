@@ -93,7 +93,7 @@ describe("Pagination", () => {
         data-testid="p"
       />,
     );
-    expect(screen.getByTestId("p")).toHaveClass("ig-pagination-brand");
+    expect(screen.getByTestId("p")).toHaveClass("ig-tone-brand");
   });
 
   it("forwarda ref", () => {

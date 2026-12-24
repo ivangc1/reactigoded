@@ -32,7 +32,7 @@ DÓNDE ESTÁ LO DEMÁS:
 - `box-sizing`, la barra de desplazamiento, `::selection` → `igoded-base.css`
 - Los componentes (`.ig-btn`, `.ig-card`…) → `igoded-components.css`
 - Las clases que hacen una sola cosa (`ig-flex`, `ig-p-4`…) → `igoded-utilities.css`
-- Las mismas según el estado (`hover:ig-bg-brand`) → `state.css`, que se genera
+- Las mismas con un prefijo (`hover:ig-bg-brand`, `md:ig-flex`) → se generan: `reactigoded/vite` o `reactigoded/postcss`
 - El HTML sin clases (`h1`, `p`, `button`…) → `igoded-reset.css`
 - Los tipos de letra → `igoded-fonts.css`
 
@@ -91,8 +91,11 @@ CÓMO FUNCIONAN EN LOS MODOS:
 - `--ig-vitreus`, sin sufijo, es el tono del modo activo
 - Al imprimir: el modo light, también con `data-theme="dark"`
 
-CÓMO USAR: en tu CSS, por su papel (`--ig-brand`, `--ig-success`…, sección 8). La paleta es
-donde se cambia un color. Tu marca, en los dos modos:
+CÓMO USAR: en tu CSS, por su papel (`--ig-brand`, `--ig-success`…, sección 8). Por su nombre
+valen también, los ocho, en cualquier clase que lleve un color: `ig-bg-vitreus`,
+`hover:ig-text-malum/60`, `ig-tone-cinis`. Las escribe el generador (docs/CSSAPI.mdx).
+
+La paleta es donde se cambia un color. Tu marca, en los dos modos:
 
   :root {
     --ig-vitreus-lux: #5b21b6;
@@ -137,8 +140,8 @@ Cuánto contraste tiene cada uno: docs/Contrast.mdx.
   --ig-axis-nox: #d2bff7;
 
   /* ═══ CINIS (Texto / Gris azulado, H≈267°) ═══
-     No tiene papel de color, a diferencia de los otros seis: es el texto (`--ig-text-body`)
-     y nunca un fondo. El tinte azul lo distingue de un gris cualquiera. */
+     No tiene papel de color, a diferencia de los otros seis: es el texto (`--ig-text-body`).
+     El tinte azul lo distingue de un gris cualquiera. */
   --ig-cinis-lux: #243154;
   --ig-cinis-nox: #c4cada;
 
@@ -239,9 +242,13 @@ body { background: var(--ig-bg-base); }
 
 /* Salen todos de `--ig-fundus-{lux,nox}`: si lo cambias, cambian con él. */
 
+:root,
+[data-theme] {
+  --ig-bg-base: var(--ig-fundus);
+}
+
+/* Modo oscuro por defecto */
 :root {
-  /* Modo oscuro por defecto */
-  --ig-bg-base:     var(--ig-fundus-nox);
   --ig-bg-surface:  color-mix(in oklch, var(--ig-fundus-nox), white 5%);
   --ig-bg-sunken:   color-mix(in oklch, var(--ig-fundus-nox), black 20%);
   --ig-bg-elevated: color-mix(in oklch, var(--ig-fundus-nox), white 8%);
@@ -250,7 +257,6 @@ body { background: var(--ig-bg-base); }
 
 @media (prefers-color-scheme: light), print {
   :root {
-    --ig-bg-base:     var(--ig-fundus-lux);
     /* Aquí lo que sube se oscurece un poco, con el tinte del texto: aclararlo no se
        notaría, porque fundus-lux ya es casi blanco. */
     --ig-bg-surface:  color-mix(in oklch, var(--ig-fundus-lux), var(--ig-cinis-lux) 4%);
@@ -261,7 +267,6 @@ body { background: var(--ig-bg-base); }
 }
 
 [data-theme="light"] {
-  --ig-bg-base:     var(--ig-fundus-lux);
   --ig-bg-surface:  color-mix(in oklch, var(--ig-fundus-lux), var(--ig-cinis-lux) 4%);
   --ig-bg-sunken:   color-mix(in oklch, var(--ig-fundus-lux), var(--ig-axis-lux) 5%);
   --ig-bg-elevated: color-mix(in oklch, var(--ig-fundus-lux), var(--ig-cinis-lux) 8%);
@@ -270,7 +275,6 @@ body { background: var(--ig-bg-base); }
 
 @media not print {
   [data-theme="dark"] {
-    --ig-bg-base:     var(--ig-fundus-nox);
     --ig-bg-surface:  color-mix(in oklch, var(--ig-fundus-nox), white 5%);
     --ig-bg-sunken:   color-mix(in oklch, var(--ig-fundus-nox), black 20%);
     --ig-bg-elevated: color-mix(in oklch, var(--ig-fundus-nox), white 8%);
@@ -308,66 +312,43 @@ CUÁNDO USAR:
 - disabled: cualquier cosa que no se puede usar ahora
 */
 
-:root {
-  /* Textos principales - modo oscuro */
+:root,
+[data-theme] {
   --ig-text-heading: var(--ig-brand);
   --ig-text-body: var(--ig-cinis);
-  /* A 4.5:1 o más sobre los cinco fondos. */
-  --ig-text-muted: #7e9696;
   --ig-text-disabled: var(--ig-neutral-500);
 
-  /* Lo que se lee encima de un color: oscuro en el tema oscuro, donde los colores son
-     claros, y claro en el claro. */
-  --ig-text-on-vitreus: var(--ig-fundus-nox);
-  --ig-text-on-axis: var(--ig-fundus-nox);
-  --ig-text-on-rutilus: var(--ig-fundus-nox);
-  --ig-text-on-laurus: var(--ig-fundus-nox);
-  --ig-text-on-malum: var(--ig-fundus-nox);
-  --ig-text-on-kobalium: var(--ig-fundus-nox);
+  /* Lo que se lee encima de cada color de la paleta: el de la página, que es oscuro en el tema
+     oscuro, donde los colores son claros, y claro en el claro. Encima del de la página, el del
+     texto. */
+  --ig-text-on-vitreus: var(--ig-fundus);
+  --ig-text-on-axis: var(--ig-fundus);
+  --ig-text-on-cinis: var(--ig-fundus);
+  --ig-text-on-rutilus: var(--ig-fundus);
+  --ig-text-on-laurus: var(--ig-fundus);
+  --ig-text-on-malum: var(--ig-fundus);
+  --ig-text-on-kobalium: var(--ig-fundus);
+  --ig-text-on-fundus: var(--ig-cinis);
+}
+
+/* El secundario, a 4.5:1 o más sobre los cinco fondos. Modo oscuro por defecto. */
+:root {
+  --ig-text-muted: #7e9696;
 }
 
 @media (prefers-color-scheme: light), print {
   :root {
-    --ig-text-heading: var(--ig-brand);
-    --ig-text-body: var(--ig-cinis);
-    /* A 4.5:1 o más sobre los cinco fondos. */
     --ig-text-muted: #5e5667;
-    --ig-text-on-vitreus: var(--ig-fundus-lux);
-    --ig-text-on-axis: var(--ig-fundus-lux);
-    --ig-text-on-rutilus: var(--ig-fundus-lux);
-    --ig-text-on-laurus: var(--ig-fundus-lux);
-    --ig-text-on-malum: var(--ig-fundus-lux);
-    --ig-text-on-kobalium: var(--ig-fundus-lux);
   }
 }
 
 [data-theme="light"] {
-  --ig-text-heading: var(--ig-brand);
-  --ig-text-body: var(--ig-cinis);
-  /* A 4.5:1 o más sobre los cinco fondos. */
   --ig-text-muted: #5e5667;
-  --ig-text-disabled: var(--ig-neutral-500);
-  --ig-text-on-vitreus: var(--ig-fundus-lux);
-  --ig-text-on-axis: var(--ig-fundus-lux);
-  --ig-text-on-rutilus: var(--ig-fundus-lux);
-  --ig-text-on-laurus: var(--ig-fundus-lux);
-  --ig-text-on-malum: var(--ig-fundus-lux);
-  --ig-text-on-kobalium: var(--ig-fundus-lux);
 }
 
 @media not print {
   [data-theme="dark"] {
-    --ig-text-heading: var(--ig-brand);
-    --ig-text-body: var(--ig-cinis);
-    /* A 4.5:1 o más sobre los cinco fondos. */
     --ig-text-muted: #7e9696;
-    --ig-text-disabled: var(--ig-neutral-500);
-    --ig-text-on-vitreus: var(--ig-fundus-nox);
-    --ig-text-on-axis: var(--ig-fundus-nox);
-    --ig-text-on-rutilus: var(--ig-fundus-nox);
-    --ig-text-on-laurus: var(--ig-fundus-nox);
-    --ig-text-on-malum: var(--ig-fundus-nox);
-    --ig-text-on-kobalium: var(--ig-fundus-nox);
   }
 }
 
@@ -377,16 +358,19 @@ CUÁNDO USAR:
 7. BORDES
 ═══════════════════════════════════════════════════════════════════════════════
 
-QUÉ ES: Colores para bordes de elementos.
+QUÉ ES: El grosor y los colores de los bordes.
 
-Van en dos escalones. Los dos llegan a 3:1 sobre los cinco fondos:
+El grosor es uno para todo lo que lleva borde: `--ig-border-width`. Va con unidad, también
+para quitarlos (`0px`), y con `prefers-contrast: more` pasa a 2px.
+
+Los colores van en dos escalones. Los dos llegan a 3:1 sobre los cinco fondos:
 - subtle, default: adorno. Separan tarjetas, tablas y secciones
 - control, strong: a 5:1 o más. Lo que se usa destaca así entre lo que solo separa
 
 CÓMO USAR:
-Ejemplo: border: 1px solid var(--ig-border-default); para cards
-Ejemplo: border-top: 1px solid var(--ig-border-subtle); para divisores
-Ejemplo: border: 1px solid var(--ig-border-control); para un campo
+Ejemplo: border: var(--ig-border-width) solid var(--ig-border-default); para cards
+Ejemplo: border-top: var(--ig-border-width) solid var(--ig-border-subtle); para divisores
+Ejemplo: border: var(--ig-border-width) solid var(--ig-border-control); para un campo
 
 CUÁNDO USAR:
 - subtle: divisores, separadores, líneas entre filas o entre pasos
@@ -396,9 +380,17 @@ CUÁNDO USAR:
 */
 
 :root {
-  /* Modo oscuro */
+  --ig-border-width: 1px;
+}
+
+:root,
+[data-theme] {
   --ig-border-subtle: var(--ig-neutral-500);
   --ig-border-default: var(--ig-neutral-500);
+}
+
+/* Modo oscuro por defecto */
+:root {
   --ig-border-strong: var(--ig-neutral-400);
   --ig-border-control: var(--ig-neutral-400);
 }
@@ -411,16 +403,12 @@ CUÁNDO USAR:
 }
 
 [data-theme="light"] {
-  --ig-border-subtle: var(--ig-neutral-500);
-  --ig-border-default: var(--ig-neutral-500);
   --ig-border-strong: var(--ig-neutral-600);
   --ig-border-control: var(--ig-neutral-600);
 }
 
 @media not print {
   [data-theme="dark"] {
-    --ig-border-subtle: var(--ig-neutral-500);
-    --ig-border-default: var(--ig-neutral-500);
     --ig-border-strong: var(--ig-neutral-400);
     --ig-border-control: var(--ig-neutral-400);
   }
@@ -462,8 +450,7 @@ los degradados con dirección.
   --ig-danger: var(--ig-malum);
   --ig-info: var(--ig-kobalium);
 
-  /* El texto de encima: oscuro en el tema oscuro, donde los colores son claros, y claro en
-     el claro. `cinis` no lleva, porque es el color del texto y nunca un fondo. */
+  /* El texto de encima, que también sale de la paleta. */
   --ig-text-on-brand: var(--ig-text-on-vitreus);
   --ig-text-on-secondary: var(--ig-text-on-axis);
   --ig-text-on-success: var(--ig-text-on-laurus);
@@ -471,6 +458,46 @@ los degradados con dirección.
   --ig-text-on-danger: var(--ig-text-on-malum);
   --ig-text-on-info: var(--ig-text-on-kobalium);
 }
+
+
+/*
+═══════════════════════════════════════════════════════════════════════════════
+8a. EL COLOR DE UN COMPONENTE
+═══════════════════════════════════════════════════════════════════════════════
+
+QUÉ ES: La clase que le da uno de esos seis colores, la misma en todos:
+
+  <button class="ig-btn ig-tone-danger">Borrar</button>
+  <div class="ig-alert ig-tone-success">Guardado</div>
+
+`ig-tone-neutral` se lo quita. Sirve con un prefijo: `disabled:ig-tone-neutral`.
+
+EN LO TUYO: `ig-bg-tone`, `ig-text-tone`, `ig-border-tone`… (igoded-utilities.css) son del color
+que diga esta clase, en el mismo elemento o en uno de fuera. Lo que hagas con ellas cambia
+entero de color con una sola.
+
+UN COLOR TUYO: una clase que empiece igual, con el color y el del texto que va encima, los dos
+con un tono para cada tema. Vale en todos los componentes:
+
+  .ig-tone-acme {
+    --ig-tone: light-dark(#831843, #fbcfe8);
+    --ig-text-on-tone: light-dark(white, black);
+  }
+*/
+
+/* 1 si hay color: lo usa lo que un componente solo hace cuando lo tiene. */
+[class^="ig-tone-"],
+[class*=" ig-tone-"] {
+  --ig-toned: 1;
+}
+
+.ig-tone-brand { --ig-tone: var(--ig-brand); --ig-text-on-tone: var(--ig-text-on-brand); --ig-toned: 1; }
+.ig-tone-secondary { --ig-tone: var(--ig-secondary); --ig-text-on-tone: var(--ig-text-on-secondary); --ig-toned: 1; }
+.ig-tone-success { --ig-tone: var(--ig-success); --ig-text-on-tone: var(--ig-text-on-success); --ig-toned: 1; }
+.ig-tone-warning { --ig-tone: var(--ig-warning); --ig-text-on-tone: var(--ig-text-on-warning); --ig-toned: 1; }
+.ig-tone-danger { --ig-tone: var(--ig-danger); --ig-text-on-tone: var(--ig-text-on-danger); --ig-toned: 1; }
+.ig-tone-info { --ig-tone: var(--ig-info); --ig-text-on-tone: var(--ig-text-on-info); --ig-toned: 1; }
+.ig-tone-neutral { --ig-tone: initial; --ig-text-on-tone: initial; --ig-toned: initial; }
 
 
 /*
@@ -595,7 +622,7 @@ CUÁNDO USAR:
   --ig-font-base: 'Saira', system-ui, sans-serif;
   --ig-font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
 
-  /* Tamaño base de texto - CAMBIAR ESTE VALOR PARA ESCALAR TODO */
+  /* De aquí salen todas las tallas: cambia esta y cambian todas */
   --ig-text-base: 1rem;
 
   /* Tamaños de texto (proporcionales a base) */
@@ -620,21 +647,21 @@ CUÁNDO USAR:
   Fórmula: clamp(min, base + escalado, max)
   - min: tamaño mínimo en móvil
   - preferred: base + porcentaje del viewport
-  - max: tamaño máximo en desktop
+  - max: la talla fija del mismo nombre
   */
-  --ig-text-fluid-xs: clamp(0.625rem, 0.6rem + 0.15vw, 0.75rem);
-  --ig-text-fluid-sm: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
-  --ig-text-fluid-base: clamp(0.875rem, 0.8rem + 0.4vw, 1rem);
-  --ig-text-fluid-lg: clamp(1rem, 0.9rem + 0.5vw, 1.125rem);
-  --ig-text-fluid-xl: clamp(1.125rem, 1rem + 0.6vw, 1.25rem);
-  --ig-text-fluid-2xl: clamp(1.25rem, 1.1rem + 0.75vw, 1.5rem);
-  --ig-text-fluid-3xl: clamp(1.5rem, 1.25rem + 1.25vw, 1.875rem);
-  --ig-text-fluid-4xl: clamp(1.75rem, 1.4rem + 1.75vw, 2.25rem);
-  --ig-text-fluid-5xl: clamp(2rem, 1.5rem + 2.5vw, 3rem);
-  --ig-text-fluid-6xl: clamp(2.25rem, 1.5rem + 3.75vw, 3.75rem);
-  --ig-text-fluid-7xl: clamp(2.5rem, 1.5rem + 5vw, 4.5rem);
-  --ig-text-fluid-8xl: clamp(3rem, 1.5rem + 7vw, 6rem);
-  --ig-text-fluid-9xl: clamp(3.5rem, 1.5rem + 9vw, 8rem);
+  --ig-text-fluid-xs: clamp(var(--ig-text-base) * 0.625, var(--ig-text-base) * 0.6 + 0.15vw, var(--ig-text-xs));
+  --ig-text-fluid-sm: clamp(var(--ig-text-base) * 0.75, var(--ig-text-base) * 0.7 + 0.25vw, var(--ig-text-sm));
+  --ig-text-fluid-base: clamp(var(--ig-text-base) * 0.875, var(--ig-text-base) * 0.8 + 0.4vw, var(--ig-text-base));
+  --ig-text-fluid-lg: clamp(var(--ig-text-base), var(--ig-text-base) * 0.9 + 0.5vw, var(--ig-text-lg));
+  --ig-text-fluid-xl: clamp(var(--ig-text-base) * 1.125, var(--ig-text-base) + 0.6vw, var(--ig-text-xl));
+  --ig-text-fluid-2xl: clamp(var(--ig-text-base) * 1.25, var(--ig-text-base) * 1.1 + 0.75vw, var(--ig-text-2xl));
+  --ig-text-fluid-3xl: clamp(var(--ig-text-base) * 1.5, var(--ig-text-base) * 1.25 + 1.25vw, var(--ig-text-3xl));
+  --ig-text-fluid-4xl: clamp(var(--ig-text-base) * 1.75, var(--ig-text-base) * 1.4 + 1.75vw, var(--ig-text-4xl));
+  --ig-text-fluid-5xl: clamp(var(--ig-text-base) * 2, var(--ig-text-base) * 1.5 + 2.5vw, var(--ig-text-5xl));
+  --ig-text-fluid-6xl: clamp(var(--ig-text-base) * 2.25, var(--ig-text-base) * 1.5 + 3.75vw, var(--ig-text-6xl));
+  --ig-text-fluid-7xl: clamp(var(--ig-text-base) * 2.5, var(--ig-text-base) * 1.5 + 5vw, var(--ig-text-7xl));
+  --ig-text-fluid-8xl: clamp(var(--ig-text-base) * 3, var(--ig-text-base) * 1.5 + 7vw, var(--ig-text-8xl));
+  --ig-text-fluid-9xl: clamp(var(--ig-text-base) * 3.5, var(--ig-text-base) * 1.5 + 9vw, var(--ig-text-9xl));
 
   /* Pesos de fuente */
   --ig-fw-light: 300;
@@ -700,7 +727,7 @@ Usa múltiplos de 4 (space-1, space-2, space-4, space-8) para ritmo visual.
 
   /* Espaciados proporcionales a la unidad base */
   --ig-space-0-5: calc(var(--ig-space-unit) * 0.5);
-  --ig-space-1: var(--ig-space-unit);
+  --ig-space-1: calc(var(--ig-space-unit) * 1);
   --ig-space-1-5: calc(var(--ig-space-unit) * 1.5);
   --ig-space-2: calc(var(--ig-space-unit) * 2);
   --ig-space-2-5: calc(var(--ig-space-unit) * 2.5);
@@ -743,7 +770,6 @@ Usa múltiplos de 4 (space-1, space-2, space-4, space-8) para ritmo visual.
 QUÉ ES: Variables para esquinas redondeadas.
 
 LA ESCALA:
-- none: 0 (esquinas rectas)
 - sm: 0.125rem (2px, apenas visible)
 - base: 0.25rem (4px, el más común)
 - md: 0.375rem (6px)
@@ -761,7 +787,6 @@ CÓMO USAR:
 */
 
 :root {
-  --ig-rounded-none: 0;
   --ig-rounded-sm: 0.125rem;
   --ig-rounded: 0.25rem;
   --ig-rounded-md: 0.375rem;
@@ -980,6 +1005,31 @@ CUÁNDO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
+14a. DESENFOQUES
+═══════════════════════════════════════════════════════════════════════════════
+
+QUÉ ES: Cuánto se desenfoca algo, o lo que tiene detrás.
+
+CÓMO USAR:
+  filter: blur(var(--ig-blur-sm));
+  backdrop-filter: blur(var(--ig-blur-md));
+
+O las clases: `ig-blur-sm`, `ig-backdrop-blur-md`.
+*/
+
+:root {
+  --ig-blur-sm: 4px;
+  --ig-blur: 8px;
+  --ig-blur-md: 12px;
+  --ig-blur-lg: 16px;
+  --ig-blur-xl: 24px;
+  --ig-blur-2xl: 40px;
+  --ig-blur-3xl: 64px;
+}
+
+
+/*
+═══════════════════════════════════════════════════════════════════════════════
 15. GLASSMORPHISM
 ═══════════════════════════════════════════════════════════════════════════════
 
@@ -991,13 +1041,12 @@ CÓMO FUNCIONA: Combina 3 cosas:
 2. Blur del fondo (backdrop-filter: blur)
 3. Borde sutil para definir el límite
 
-VARIANTES: dark y light. Con color, las clases: `ig-glass-brand`…
+Con color, las clases: `ig-glass-brand`…
 
 CÓMO USAR:
 .modal {
   background: var(--ig-glass-bg);
   backdrop-filter: blur(var(--ig-glass-blur));
-  -webkit-backdrop-filter: blur(var(--ig-glass-blur));
   border: 1px solid var(--ig-glass-border);
 }
 
@@ -1012,35 +1061,30 @@ CUÁNDO USAR:
 */
 
 :root {
-  /* Configuración base del glass */
-  --ig-glass-blur: 12px;
+  --ig-glass-blur: var(--ig-blur-md);
+  /* Lo que se ve a través. Es un fondo sólido con `prefers-reduced-transparency: reduce`. */
+  --ig-glass-behind: transparent;
+
+  /* Modo oscuro por defecto */
+  --ig-glass-bg: color-mix(in srgb, var(--ig-bg-base) 70%, var(--ig-glass-behind));
   --ig-glass-border: color-mix(in srgb, white 40%, transparent);
-  --ig-glass-light: color-mix(in srgb, white 15%, transparent);
-}
-
-:root,
-[data-theme] {
-  --ig-glass-dark: color-mix(in srgb, var(--ig-bg-base) 70%, transparent);
-
-  /* Glass adaptativo - modo oscuro */
-  --ig-glass-bg: var(--ig-glass-dark);
 }
 
 @media (prefers-color-scheme: light), print {
   :root {
-    --ig-glass-bg: var(--ig-glass-light);
+    --ig-glass-bg: color-mix(in srgb, white 15%, var(--ig-glass-behind));
     --ig-glass-border: color-mix(in srgb, black 45%, transparent);
   }
 }
 
 [data-theme="light"] {
-  --ig-glass-bg: var(--ig-glass-light);
+  --ig-glass-bg: color-mix(in srgb, white 15%, var(--ig-glass-behind));
   --ig-glass-border: color-mix(in srgb, black 45%, transparent);
 }
 
 @media not print {
   [data-theme="dark"] {
-    --ig-glass-bg: var(--ig-glass-dark);
+    --ig-glass-bg: color-mix(in srgb, var(--ig-bg-base) 70%, var(--ig-glass-behind));
     --ig-glass-border: color-mix(in srgb, white 40%, transparent);
   }
 }
@@ -1075,18 +1119,21 @@ CUÁNDO USAR:
 - OJO: Necesita que el fondo del elemento sea igual al del padre
 */
 
-:root {
-  /* Modo oscuro */
-  --ig-neuo-bg: #152020;
-  --ig-neuo-shadow-dark: color-mix(in srgb, black 50%, transparent);
-  --ig-neuo-shadow-light: color-mix(in srgb, #283c3c 50%, transparent);
-
+:root,
+[data-theme] {
   --ig-neuo-raised:
     6px 6px 12px var(--ig-neuo-shadow-dark),
     -6px -6px 12px var(--ig-neuo-shadow-light);
   --ig-neuo-pressed:
     inset 4px 4px 8px var(--ig-neuo-shadow-dark),
     inset -4px -4px 8px var(--ig-neuo-shadow-light);
+}
+
+/* Modo oscuro por defecto */
+:root {
+  --ig-neuo-bg: #152020;
+  --ig-neuo-shadow-dark: color-mix(in srgb, black 50%, transparent);
+  --ig-neuo-shadow-light: color-mix(in srgb, #283c3c 50%, transparent);
 }
 
 @media (prefers-color-scheme: light), print {
@@ -1095,12 +1142,6 @@ CUÁNDO USAR:
     --ig-neuo-shadow-dark: color-mix(in srgb, #b4aac8 50%, transparent);
     --ig-neuo-shadow-light: color-mix(in srgb, white 80%, transparent);
 
-    --ig-neuo-raised:
-      6px 6px 12px var(--ig-neuo-shadow-dark),
-      -6px -6px 12px var(--ig-neuo-shadow-light);
-    --ig-neuo-pressed:
-      inset 4px 4px 8px var(--ig-neuo-shadow-dark),
-      inset -4px -4px 8px var(--ig-neuo-shadow-light);
   }
 }
 
@@ -1108,13 +1149,6 @@ CUÁNDO USAR:
   --ig-neuo-bg: #e8e0f0;
   --ig-neuo-shadow-dark: color-mix(in srgb, #b4aac8 50%, transparent);
   --ig-neuo-shadow-light: color-mix(in srgb, white 80%, transparent);
-
-  --ig-neuo-raised:
-    6px 6px 12px var(--ig-neuo-shadow-dark),
-    -6px -6px 12px var(--ig-neuo-shadow-light);
-  --ig-neuo-pressed:
-    inset 4px 4px 8px var(--ig-neuo-shadow-dark),
-    inset -4px -4px 8px var(--ig-neuo-shadow-light);
 }
 
 @media not print {
@@ -1123,12 +1157,6 @@ CUÁNDO USAR:
     --ig-neuo-shadow-dark: color-mix(in srgb, black 50%, transparent);
     --ig-neuo-shadow-light: color-mix(in srgb, #283c3c 50%, transparent);
 
-    --ig-neuo-raised:
-      6px 6px 12px var(--ig-neuo-shadow-dark),
-      -6px -6px 12px var(--ig-neuo-shadow-light);
-    --ig-neuo-pressed:
-      inset 4px 4px 8px var(--ig-neuo-shadow-dark),
-      inset -4px -4px 8px var(--ig-neuo-shadow-light);
   }
 }
 
@@ -1171,39 +1199,6 @@ CUÁNDO USAR:
   --ig-gradient-igoded: linear-gradient(135deg, var(--ig-vitreus), var(--ig-axis), var(--ig-laurus));
 }
 
-/* Links - modo oscuro por defecto */
-:root {
-  --ig-link-color: var(--ig-secondary);
-  --ig-link-color-hover: var(--ig-brand);
-  --ig-link-glow: 0 0 8px color-mix(in srgb, var(--ig-brand) 60%, transparent);
-  --ig-link-color-visited: #b8879a;
-}
-
-@media (prefers-color-scheme: light), print {
-  :root {
-    --ig-link-color: var(--ig-secondary);
-    --ig-link-color-hover: var(--ig-secondary);
-    --ig-link-glow: 0 0 8px color-mix(in srgb, var(--ig-secondary) 40%, transparent);
-    --ig-link-color-visited: #6b5b8a;
-  }
-}
-
-[data-theme="light"] {
-  --ig-link-color: var(--ig-secondary);
-  --ig-link-color-hover: var(--ig-secondary);
-  --ig-link-glow: 0 0 8px color-mix(in srgb, var(--ig-secondary) 40%, transparent);
-  --ig-link-color-visited: #6b5b8a;
-}
-
-@media not print {
-  [data-theme="dark"] {
-    --ig-link-color: var(--ig-secondary);
-    --ig-link-color-hover: var(--ig-brand);
-    --ig-link-glow: 0 0 8px color-mix(in srgb, var(--ig-brand) 60%, transparent);
-    --ig-link-color-visited: #b8879a;
-  }
-}
-
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
@@ -1222,6 +1217,8 @@ DURACIONES:
 CURVAS (cómo acelera/desacelera):
 - ease: empieza lento, acelera, termina lento (la más natural)
 - ease-out: empieza rápido, frena (algo que "llega")
+- ease-in: empieza lento, acelera (algo que "se va")
+- ease-in-out: lento al principio y al final (algo que va y vuelve)
 
 TRANSICIONES PREARMADAS (ya llevan la propiedad: con otra delante o dentro de
 `animation`, el navegador descarta la declaración entera). Las que son `all`
@@ -1251,14 +1248,19 @@ CÓMO USAR:
 
   /* Curvas de aceleración */
   --ig-ease: ease;
+  --ig-ease-in: ease-in;
   --ig-ease-out: ease-out;
+  --ig-ease-in-out: ease-in-out;
 
   /* Transiciones prearmadas */
-  --ig-transition-fast: all 150ms ease;
-  --ig-transition-normal: all 300ms ease;
-  --ig-transition-slow: all 500ms ease;
-  --ig-transition-slower: all 700ms ease;
-  --ig-transition-colors: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+  --ig-transition-fast: all var(--ig-duration-150) var(--ig-ease);
+  --ig-transition-normal: all var(--ig-duration-300) var(--ig-ease);
+  --ig-transition-slow: all var(--ig-duration-500) var(--ig-ease);
+  --ig-transition-slower: all var(--ig-duration-700) var(--ig-ease);
+  --ig-transition-colors:
+    color var(--ig-duration-150) var(--ig-ease),
+    background-color var(--ig-duration-150) var(--ig-ease),
+    border-color var(--ig-duration-150) var(--ig-ease);
 }
 
 
@@ -1306,15 +1308,18 @@ CÓMO USAR:
 QUÉ ES: Puntos de ruptura para diseño responsive.
 Son los anchos de pantalla donde el diseño cambia.
 
-LOS BREAKPOINTS (igual que Tailwind):
+LOS BREAKPOINTS (igual que Tailwind), con la letra del navegador a 16px:
 - sm: 640px (móviles grandes, landscape)
 - md: 768px (tablets portrait)
 - lg: 1024px (tablets landscape, laptops pequeños)
 - xl: 1280px (laptops, desktops)
 - 2xl: 1536px (desktops grandes)
 
+POR QUÉ EN REM: a quien agranda la letra de su navegador le cabe menos, y le llega antes el
+diseño de una pantalla pequeña.
+
 CÓMO USAR: como ancho (`max-width: var(--ig-screen-md)`, o la clase `ig-max-w-screen-md`).
-Una variable no vale en `@media`: ahí va la medida, `@media (min-width: 768px)`.
+Una variable no vale en `@media`: ahí va la medida, `@media (width >= 48rem)`.
 
 CUÁNDO USAR:
 - sm: ajustes para móviles grandes
@@ -1325,11 +1330,11 @@ CUÁNDO USAR:
 */
 
 :root {
-  --ig-screen-sm: 640px;
-  --ig-screen-md: 768px;
-  --ig-screen-lg: 1024px;
-  --ig-screen-xl: 1280px;
-  --ig-screen-2xl: 1536px;
+  --ig-screen-sm: 40rem;
+  --ig-screen-md: 48rem;
+  --ig-screen-lg: 64rem;
+  --ig-screen-xl: 80rem;
+  --ig-screen-2xl: 96rem;
 }
 
 
@@ -1383,7 +1388,7 @@ QUÉ ES: Anchos máximos para contenedores de contenido.
 Evitan que el texto se estire demasiado en pantallas grandes.
 
 TAMAÑOS:
-- xs a 7xl: de más estrecho a más ancho
+- 3xs a 7xl: de más estrecho a más ancho
 - prose: ancho óptimo para lectura (65 caracteres aprox)
 
 CÓMO USAR:
@@ -1394,6 +1399,8 @@ CÓMO USAR:
 */
 
 :root {
+  --ig-container-3xs: 16rem;   /* 256px */
+  --ig-container-2xs: 18rem;   /* 288px */
   --ig-container-xs: 20rem;    /* 320px */
   --ig-container-sm: 24rem;    /* 384px */
   --ig-container-md: 28rem;    /* 448px */
@@ -1419,7 +1426,8 @@ Como los filtros de Instagram pero en CSS.
 
 FILTROS DE ESTADO:
 - disabled: gris y desvanecido (para elementos deshabilitados)
-- hover: ligeramente más brillante
+- hover: ligeramente más brillante, con el puntero encima
+- active: ligeramente más oscuro, al pulsar
 - loading: muy desvanecido (mientras carga)
 
 FILTROS ESTÉTICOS:
@@ -1447,6 +1455,7 @@ CUÁNDO USAR:
   /* Filtros de estado */
   --ig-filter-disabled: grayscale(100%) opacity(var(--ig-disabled-opacity));
   --ig-filter-hover: brightness(1.1);
+  --ig-filter-active: brightness(0.95);
   --ig-filter-loading: opacity(0.3);
 
   /* Filtros estéticos */
@@ -1556,69 +1565,18 @@ que bajan de 3:1.
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-27. FORMULARIOS / INPUTS
+27. CAMPOS
 ═══════════════════════════════════════════════════════════════════════════════
 
-QUÉ ES: Variables específicas para campos de formulario.
-Colores de fondo, texto, bordes y estados de validación.
-
-FONDOS:
-- input-bg: fondo normal del input
-- input-bg-disabled: fondo cuando está deshabilitado
-
-TEXTOS:
-- input-text: color del texto que escribe el usuario
-- input-text-disabled: texto cuando está deshabilitado
-- input-placeholder: color del placeholder (texto de ayuda)
-
-BORDES:
-- input-border: borde normal
-- input-border-focus: borde cuando tiene foco
-- input-border-valid: borde cuando el valor es válido (verde)
-- input-border-invalid: borde cuando hay error (rojo)
-
-FOCUS RING:
-- input-ring: el anillo que aparece alrededor cuando tiene foco (el mismo de la
-  sección 28)
-
-LETRA:
 - input-min-text-size: lo menos que mide la letra de un campo. En un iPhone, 16 px: si
   mide menos, Safari acerca la página al tocarlo
+- line-end: el lado en el que acaba la línea, según el `dir` más cercano. Es para la flecha
+  de un `NativeSelect`, porque `background-position` no entiende `inline-end`. Con
+  `:dir(rtl)` no vale: Vite y Next lo cambian por una lista de idiomas
 
-CÓMO USAR:
-input {
-  background: var(--ig-input-bg);
-  color: var(--ig-input-text);
-  border: 1px solid var(--ig-input-border);
-}
-input:focus {
-  border-color: var(--ig-input-border-focus);
-  box-shadow: var(--ig-input-ring);
-}
-
-CUÁNDO USAR: En todos los campos de formulario (input, textarea, select).
+Sus colores se ponen como los de cualquier componente (sección 31): `--ig-input-bg`,
+`--ig-input-border`…
 */
-
-:root,
-[data-theme] {
-  /* Fondos - modo oscuro */
-  --ig-input-bg: var(--ig-bg-surface);
-  --ig-input-bg-disabled: var(--ig-bg-muted);
-
-  /* Textos */
-  --ig-input-text: var(--ig-text-body);
-  --ig-input-text-disabled: var(--ig-text-disabled);
-  --ig-input-placeholder: var(--ig-text-muted);
-
-  /* Bordes */
-  --ig-input-border: var(--ig-border-control);
-  --ig-input-border-focus: var(--ig-secondary);
-  --ig-input-border-valid: var(--ig-success);
-  --ig-input-border-invalid: var(--ig-danger);
-
-  /* Focus ring */
-  --ig-input-ring: var(--ig-focus-ring);
-}
 
 :root {
   --ig-input-min-text-size: 0px;
@@ -1629,6 +1587,15 @@ CUÁNDO USAR: En todos los campos de formulario (input, textarea, select).
   :root {
     --ig-input-min-text-size: 16px;
   }
+}
+
+:root,
+[dir="ltr"] {
+  --ig-line-end: right;
+}
+
+[dir="rtl"] {
+  --ig-line-end: left;
 }
 
 
@@ -1697,47 +1664,43 @@ Cambia las variables para personalizar.
 :root,
 [data-theme] {
   --ig-scrollbar-track: var(--ig-bg-muted);
-  --ig-scrollbar-thumb: var(--ig-neutral-600);
   --ig-scrollbar-thumb-hover: var(--ig-neutral-500);
+}
+
+/* Modo oscuro por defecto */
+:root {
+  --ig-scrollbar-thumb: var(--ig-neutral-600);
 }
 
 @media (prefers-color-scheme: light), print {
   :root {
     --ig-scrollbar-thumb: var(--ig-neutral-400);
-    --ig-scrollbar-thumb-hover: var(--ig-neutral-500);
   }
 }
 
 [data-theme="light"] {
   --ig-scrollbar-thumb: var(--ig-neutral-400);
-  --ig-scrollbar-thumb-hover: var(--ig-neutral-500);
 }
 
 @media not print {
   [data-theme="dark"] {
     --ig-scrollbar-thumb: var(--ig-neutral-600);
-    --ig-scrollbar-thumb-hover: var(--ig-neutral-500);
   }
 }
 
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-30. SELECTION Y LINKS
+30. TEXTO SELECCIONADO Y ENLACES
 ═══════════════════════════════════════════════════════════════════════════════
 
-QUÉ ES: Colores para selección de texto y estilos de enlaces.
+- selection-bg, selection-text: el texto seleccionado
+- link-color-hover, link-glow: un enlace de `igoded-reset.css` con el puntero encima, su color
+  y su halo
+- link-color-visited: uno ya visitado
 
-VARIABLES:
-- selection-bg: fondo del texto seleccionado
-- selection-text: color del texto seleccionado
-- link-color: color base de los enlaces
-- link-color-hover: color al pasar el cursor
-- link-glow: resplandor en hover
-- link-color-visited: color de enlaces visitados
-
-CÓMO USAR: Se aplica automáticamente. Cambia las variables para personalizar.
-Los enlaces sin clase los pinta `igoded-reset.css`, que es opcional.
+El color de un enlace, `--ig-link-color`, no se declara: si nadie lo pone, es `--ig-secondary`.
+Así llega también a un trozo de la página que tenga otro tema.
 */
 
 :root,
@@ -1746,171 +1709,62 @@ Los enlaces sin clase los pinta `igoded-reset.css`, que es opcional.
   --ig-selection-text: var(--ig-text-heading);
 }
 
+/* Modo oscuro por defecto */
+:root {
+  --ig-link-color-hover: var(--ig-brand);
+  --ig-link-glow: 0 0 8px color-mix(in srgb, var(--ig-brand) 60%, transparent);
+  --ig-link-color-visited: #b8879a;
+}
+
+@media (prefers-color-scheme: light), print {
+  :root {
+    --ig-link-color-hover: var(--ig-secondary);
+    --ig-link-glow: 0 0 8px color-mix(in srgb, var(--ig-secondary) 40%, transparent);
+    --ig-link-color-visited: #6b5b8a;
+  }
+}
+
+[data-theme="light"] {
+  --ig-link-color-hover: var(--ig-secondary);
+  --ig-link-glow: 0 0 8px color-mix(in srgb, var(--ig-secondary) 40%, transparent);
+  --ig-link-color-visited: #6b5b8a;
+}
+
+@media not print {
+  [data-theme="dark"] {
+    --ig-link-color-hover: var(--ig-brand);
+    --ig-link-glow: 0 0 8px color-mix(in srgb, var(--ig-brand) 60%, transparent);
+    --ig-link-color-visited: #b8879a;
+  }
+}
+
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
 31. VARIABLES DE COMPONENTES
 ═══════════════════════════════════════════════════════════════════════════════
 
-QUÉ ES: lo que cambia un componente sin tocar los demás: su relleno, sus esquinas, su tamaño,
-sus colores. Debajo, uno por uno.
+Casi ninguna se declara: cada componente lee las suyas con lo que valen si nadie las pone,
+`var(--ig-card-padding, var(--ig-space-4))`. Así hacen efecto en `:root`, en un trozo de la página
+y en un solo componente, y siguen al tema de donde estén. Están todas en
+`docs/DesignTokens.mdx`, «Un solo componente».
 
-CÓMO USAR: en tu CSS. Los colores, en `:root, [data-theme]`, para que valgan en los dos temas:
-
-  :root {
-    --ig-card-padding: 2rem;
-  }
+Aquí van las que cambian con el tema, y dos medidas que usa también tu página.
 */
 
 :root {
-  /* === ALERT === */
-  --ig-alert-padding: var(--ig-space-4);
-  --ig-alert-gap: var(--ig-space-3);
-  --ig-alert-radius: var(--ig-rounded-lg);
-  --ig-alert-icon-size: 1.25rem;
-
-  /* DIALOG no tiene tokens propios: usa `--ig-bg-surface` y `--ig-rounded-lg`.
-     `--ig-z-modal` y `--ig-z-modal-backdrop` son para lo que hagas tú. */
-
-  /* === TOOLTIP === */
-  --ig-tooltip-radius: var(--ig-rounded-md);
-  --ig-tooltip-padding: var(--ig-space-1) var(--ig-space-2);
-
-  /* === TABS === */
-  --ig-tab-bg: transparent;
-  --ig-tab-bg-active: transparent;
-  --ig-tabs-gap: var(--ig-space-1);
-
-  /* === CARD === */
-  --ig-card-radius: var(--ig-rounded-lg);
-  --ig-card-padding: var(--ig-space-4);
-
-  /* === AVATAR (tamaños) === */
-  --ig-avatar-xs: 1.5rem;
-  --ig-avatar-sm: 2rem;
-  --ig-avatar-md: 2.5rem;
-  --ig-avatar-lg: 3rem;
-  --ig-avatar-xl: 4rem;
-  --ig-avatar-2xl: 5rem;
-
-  /* === SPINNER === */
-  --ig-spinner-w: 3px;
-
-  /* === PROGRESS === */
-  /* Un relleno vivo sobre una pista oscura en los dos temas: así se ve hasta dónde llega. */
-  --ig-progress-fill: var(--ig-axis-nox);
-  --ig-progress-h: 0.5rem;
-
-  /* === SWITCH === */
-  --ig-switch-w: 2.75rem;
-  --ig-switch-h: 1.5rem;
-  --ig-switch-thumb: 1.25rem;
-
-  /* === STEPPER === */
-  --ig-stepper-dot-size: 2rem;
-
-  /* === RATING === */
-  --ig-rating-size: 1.5rem;
-  --ig-rating-gap: var(--ig-space-1);
-
-  /* === SLIDER === */
-  --ig-slider-track-h: 6px;
-  --ig-slider-thumb-size: 18px;
-
-  /* === CHIP === */
-  /* Más de la mitad de su alto. Con uno mayor, las esquinas se comen el texto que
-     ocupa varias líneas. */
-  --ig-chip-radius: min(var(--ig-rounded-full), 1.5rem);
-  --ig-chip-padding: var(--ig-space-1) var(--ig-space-3);
-
-  /* === SIDEBAR === */
-  --ig-sidebar-w: 280px;
-  --ig-sidebar-w-collapsed: 64px;
+  --ig-navbar-h: 64px;
   /* Lo que tapa una barra pegada arriba: con una Navbar, `var(--ig-navbar-h)`. */
   --ig-sidebar-top: 0px;
-
-  /* === NAVBAR === */
-  --ig-navbar-h: 64px;
-
-  /* === MENU === */
-  --ig-menu-radius: var(--ig-rounded-lg);
-
-  /* === TIMELINE === */
-  --ig-timeline-line-w: 2px;
-  --ig-timeline-dot-size: 12px;
 }
 
-/* Lo que cambia con el tema. */
-:root,
-[data-theme] {
-  /* === TOOLTIP === */
+/* Modo oscuro por defecto */
+:root {
   --ig-tooltip-bg: var(--ig-neutral-900);
   --ig-tooltip-text: var(--ig-neutral-100);
-
-  /* === TABS === */
-  --ig-tab-text: var(--ig-text-muted);
-  --ig-tab-text-active: var(--ig-secondary);
-  --ig-tab-border-active: var(--ig-secondary);
-
-  /* === CARD === */
-  --ig-card-bg: var(--ig-bg-surface);
-  --ig-card-border: var(--ig-border-default);
-
-  /* === SPINNER === */
-  --ig-spinner-color: var(--ig-secondary);
   --ig-spinner-track: var(--ig-neutral-700);
-
-  /* === PROGRESS === */
-  --ig-progress-track: var(--ig-neutral-700);
-
-  /* === SKELETON === */
   --ig-skeleton-base: var(--ig-neutral-800);
   --ig-skeleton-shine: var(--ig-neutral-700);
-
-  /* === SWITCH === */
-  /* No lleva borde: su pista es lo que lo deja ver. Como la del slider. */
-  --ig-switch-bg: var(--ig-neutral-500);
-  --ig-switch-bg-on: var(--ig-secondary);
-
-  /* === STEPPER === */
-  --ig-stepper-line: var(--ig-border-default);
-  --ig-stepper-line-complete: var(--ig-success);
-  --ig-stepper-dot-bg: var(--ig-bg-muted);
-  --ig-stepper-dot-bg-active: var(--ig-secondary);
-  --ig-stepper-dot-bg-complete: var(--ig-success);
-
-  /* === RATING === */
-  /* La estrella vacía no tiene token: usa `--ig-text-muted`. */
-  --ig-rating-filled: var(--ig-warning);
-
-  /* === SLIDER === */
-  --ig-slider-track: var(--ig-neutral-500);
-  --ig-slider-thumb-bg: var(--ig-secondary);
-
-  /* === CHIP === */
-  --ig-chip-bg: var(--ig-bg-elevated);
-  --ig-chip-text: var(--ig-text-body);
-  --ig-chip-border: var(--ig-border-control);
-
-  /* === SIDEBAR === */
-  --ig-sidebar-bg: var(--ig-bg-base);
-  --ig-sidebar-border: var(--ig-border-subtle);
-  --ig-sidebar-item-hover: var(--ig-bg-elevated);
-  --ig-sidebar-item-active: var(--ig-secondary);
-
-  /* === NAVBAR === */
-  --ig-navbar-bg: var(--ig-bg-base);
-  --ig-navbar-border: var(--ig-border-subtle);
-
-  /* === MENU === */
-  --ig-menu-bg: var(--ig-bg-elevated);
-  --ig-menu-border: var(--ig-border-subtle);
-  --ig-menu-shadow: var(--ig-shadow-lg);
-  --ig-menu-item-hover: var(--ig-bg-muted);
-
-  /* === TIMELINE === */
-  --ig-timeline-line: var(--ig-border-default);
-  --ig-timeline-dot-bg: var(--ig-secondary);
 }
 
 @media (prefers-color-scheme: light), print {
@@ -1927,10 +1781,8 @@ CÓMO USAR: en tu CSS. Los colores, en `:root, [data-theme]`, para que valgan en
   --ig-tooltip-bg: var(--ig-neutral-800);
   --ig-tooltip-text: var(--ig-neutral-50);
   --ig-spinner-track: var(--ig-neutral-300);
-  --ig-progress-track: var(--ig-neutral-700);
   --ig-skeleton-base: var(--ig-neutral-200);
   --ig-skeleton-shine: var(--ig-neutral-100);
-  --ig-switch-bg: var(--ig-neutral-500);
 }
 
 @media not print {
@@ -1938,10 +1790,8 @@ CÓMO USAR: en tu CSS. Los colores, en `:root, [data-theme]`, para que valgan en
     --ig-tooltip-bg: var(--ig-neutral-900);
     --ig-tooltip-text: var(--ig-neutral-100);
     --ig-spinner-track: var(--ig-neutral-700);
-    --ig-progress-track: var(--ig-neutral-700);
     --ig-skeleton-base: var(--ig-neutral-800);
     --ig-skeleton-shine: var(--ig-neutral-700);
-    --ig-switch-bg: var(--ig-neutral-500);
   }
 }
 
@@ -1986,8 +1836,8 @@ EFECTOS:
 - ig-shimmer: brillo que pasa por encima (para skeletons)
 
 VARIABLES DE ANIMACIÓN:
-Cada keyframe tiene una variable lista para usar:
---ig-anim-spin: spin 1s linear infinite;
+Cada keyframe tiene una variable lista para usar, con su nombre: --ig-anim-spin. Las
+que no se repiten sin parar van al paso de --ig-duration-* y --ig-ease-*.
 
 CÓMO USAR:
 - var(--ig-anim-spin) para spinners de carga
@@ -2155,19 +2005,19 @@ CÓMO USAR:
   --ig-anim-ping: ig-ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
   --ig-anim-pulse: ig-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   --ig-anim-bounce: ig-bounce 1s infinite;
-  --ig-anim-shake: ig-shake 0.5s ease-in-out;
-  --ig-anim-fade-in: ig-fade-in 0.2s ease-out;
-  --ig-anim-fade-out: ig-fade-out 0.2s ease-out;
-  --ig-anim-slide-up: ig-slide-up 0.3s ease-out;
-  --ig-anim-slide-down: ig-slide-down 0.3s ease-out;
-  --ig-anim-slide-left: ig-slide-left 0.3s ease-out;
-  --ig-anim-slide-right: ig-slide-right 0.3s ease-out;
-  --ig-anim-scale-in: ig-scale-in 0.2s ease-out;
-  --ig-anim-zoom-in: ig-zoom-in 0.3s ease-out;
-  --ig-anim-zoom-out: ig-zoom-out 0.3s ease-out;
-  --ig-anim-flip-x: ig-flip-x 0.5s ease-out;
-  --ig-anim-flip-y: ig-flip-y 0.5s ease-out;
-  --ig-anim-wiggle: ig-wiggle 0.5s ease-in-out;
+  --ig-anim-shake: ig-shake var(--ig-duration-500) var(--ig-ease-in-out);
+  --ig-anim-fade-in: ig-fade-in var(--ig-duration-200) var(--ig-ease-out);
+  --ig-anim-fade-out: ig-fade-out var(--ig-duration-200) var(--ig-ease-out);
+  --ig-anim-slide-up: ig-slide-up var(--ig-duration-300) var(--ig-ease-out);
+  --ig-anim-slide-down: ig-slide-down var(--ig-duration-300) var(--ig-ease-out);
+  --ig-anim-slide-left: ig-slide-left var(--ig-duration-300) var(--ig-ease-out);
+  --ig-anim-slide-right: ig-slide-right var(--ig-duration-300) var(--ig-ease-out);
+  --ig-anim-scale-in: ig-scale-in var(--ig-duration-200) var(--ig-ease-out);
+  --ig-anim-zoom-in: ig-zoom-in var(--ig-duration-300) var(--ig-ease-out);
+  --ig-anim-zoom-out: ig-zoom-out var(--ig-duration-300) var(--ig-ease-out);
+  --ig-anim-flip-x: ig-flip-x var(--ig-duration-500) var(--ig-ease-out);
+  --ig-anim-flip-y: ig-flip-y var(--ig-duration-500) var(--ig-ease-out);
+  --ig-anim-wiggle: ig-wiggle var(--ig-duration-500) var(--ig-ease-in-out);
   --ig-anim-heartbeat: ig-heartbeat 1.5s ease-in-out infinite;
   --ig-anim-shimmer: ig-shimmer 2s infinite linear;
   --ig-anim-glow-pulse: ig-glow-pulse 2s ease-in-out infinite;
@@ -2180,16 +2030,21 @@ O. MÁS CONTRASTE (prefers-contrast: more)
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Los tokens de quien pide más contraste a su sistema operativo: bordes del
-color del texto, sombras sin difuminar y anillo de foco de 3px. El grosor de los
-bordes lo pone `igoded-components.css`.
+color del texto y de 2px, sombras sin difuminar y anillo de foco de 3px.
 
-Con colores forzados no se aplican, mandan los de abajo: `currentColor` borraría
-las líneas que se dibujan con un fondo.
+Con colores forzados solo se aplican los dos grosores, y los colores son los de abajo:
+`currentColor` borraría las líneas que se dibujan con un fondo.
 */
+@media (prefers-contrast: more) {
+  :root {
+    --ig-border-width: 2px;
+    --ig-focus-ring-width: 3px;
+  }
+}
+
 @media (prefers-contrast: more) and (forced-colors: none) {
   :root,
-  [data-theme="light"],
-  [data-theme="dark"] {
+  [data-theme] {
     --ig-border-subtle: currentColor;
     --ig-border-default: currentColor;
     --ig-border-strong: currentColor;
@@ -2202,8 +2057,25 @@ las líneas que se dibujan con un fondo.
     --ig-shadow-lg: 0 4px 0 0 currentColor;
     --ig-shadow-xl: 0 5px 0 0 currentColor;
     --ig-shadow-2xl: 0 6px 0 0 currentColor;
+  }
+}
 
-    --ig-focus-ring-width: 3px;
+
+/*
+═══════════════════════════════════════════════════════════════════════════════
+MENOS TRANSPARENCIA (prefers-reduced-transparency: reduce)
+═══════════════════════════════════════════════════════════════════════════════
+
+QUÉ ES: El cristal de quien quita las transparencias de su sistema: en Windows, «Efectos
+de transparencia»; en un Mac, «Reducir transparencia». Es opaco, así que no hay nada que
+desenfocar.
+*/
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  [data-theme] {
+    --ig-glass-behind: var(--ig-bg-surface);
+    --ig-glass-border: var(--ig-border-default);
+    --ig-glass-blur: 0px;
   }
 }
 
@@ -2223,17 +2095,19 @@ REFERENCIA: WCAG 2.2 + CSS Color Adjustment Module Level 1.
 */
 @media (forced-colors: active) {
   :root,
-  [data-theme="light"],
-  [data-theme="dark"] {
-    /* Fondos y texto del cuerpo */
-    --ig-bg-base: Canvas;
+  [data-theme] {
+    /* La página y el texto: de ellos salen `--ig-bg-base`, `--ig-text-body` y lo que va encima
+       de cada color, `--ig-text-on-*`. `Canvas` sobre `LinkText` o `CanvasText` es la pareja
+       que el tema garantiza legible (`HighlightText` solo lo es sobre `Highlight`). */
+    --ig-fundus: Canvas;
+    --ig-cinis: CanvasText;
+
     --ig-bg-surface: Canvas;
     --ig-bg-sunken: Canvas;
     --ig-bg-elevated: Canvas;
     --ig-bg-muted: Canvas;
 
     --ig-text-heading: CanvasText;
-    --ig-text-body: CanvasText;
     /* El secundario también: `GrayText` quiere decir «deshabilitado». */
     --ig-text-muted: CanvasText;
     --ig-text-disabled: GrayText;
@@ -2245,22 +2119,35 @@ REFERENCIA: WCAG 2.2 + CSS Color Adjustment Module Level 1.
     --ig-border-control: CanvasText;
     --ig-glass-border: CanvasText;
 
-    /* Roles interactivos (links, botones primarios, info) → LinkText.
-       El texto encima usa Canvas: es la pareja que el tema garantiza legible
-       (HighlightText solo lo es sobre Highlight). */
+    /* Lo que se pulsa (enlaces, botones de la marca) y la información. */
     --ig-vitreus: LinkText;
     --ig-axis: LinkText;
     --ig-kobalium: LinkText;
-    --ig-text-on-vitreus: Canvas;
-    --ig-text-on-axis: Canvas;
-    --ig-text-on-kobalium: Canvas;
 
-    /* Estados (success/warning/danger) → CanvasText con texto en Canvas. */
+    /* Lo que ha ido bien, los avisos y los errores. */
     --ig-laurus: CanvasText;
     --ig-rutilus: CanvasText;
     --ig-malum: CanvasText;
-    --ig-text-on-laurus: Canvas;
-    --ig-text-on-rutilus: Canvas;
-    --ig-text-on-malum: Canvas;
+  }
+
+  /* El color de un componente, aunque la marca sea otra o sea uno tuyo (`ig-tone-acme`). */
+  .ig-tone-brand,
+  .ig-tone-secondary,
+  .ig-tone-info,
+  :where([class^="ig-tone-"], [class*=" ig-tone-"]) {
+    --ig-tone: LinkText !important;
+    --ig-text-on-tone: Canvas !important;
+  }
+
+  .ig-tone-success,
+  .ig-tone-warning,
+  .ig-tone-danger {
+    --ig-tone: CanvasText !important;
+    --ig-text-on-tone: Canvas !important;
+  }
+
+  .ig-tone-neutral {
+    --ig-tone: initial !important;
+    --ig-text-on-tone: initial !important;
   }
 }

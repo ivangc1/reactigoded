@@ -15,6 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 import { cdp, page, userEvent } from "vitest/browser";
 import { AlertDialog, AlertDialogClose, AlertDialogContent } from "@/components/AlertDialog";
+import { Chip } from "@/components/Chip";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/Dialog";
 import { contrasteDelTexto } from "@/test/colores";
 import { Toast } from "./Toast";
@@ -155,13 +156,13 @@ describe("ToastProvider: adónde va el foco al cerrar el toast que lo tenía", (
     expect(boton("Siguiente")).toHaveFocus();
   });
 
-  it("con teclado y más toasts, pasa al «Cerrar» del vecino, no a su acción, y al acabar vuelve", async () => {
+  it("con teclado y más toasts, pasa al «Cerrar» del vecino, no a otra × ni a su acción, y al acabar vuelve", async () => {
     render(
       <ToastProvider>
         <Lanzador
           opciones={[
             {},
-            { message: <button type="button">Deshacer</button> },
+            { message: <><Chip onRemove={() => {}}>Ana</Chip> <button type="button">Deshacer</button></> },
             {},
           ]}
         />

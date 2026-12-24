@@ -76,7 +76,7 @@ export const Apariencias: Story = {
 /** Cada talla mide lo mismo que el `Button` de al lado. */
 export const Tallas: Story = {
   render: () => (
-    <div className="ig-story-row">
+    <div className="ig-flex ig-flex-wrap ig-items-center ig-gap-3">
       {(["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
         <div key={size} style={{ display: "flex", gap: "0.25rem" }}>
           <IconButton aria-label={`Favorito, talla ${size}`} size={size}>★</IconButton>

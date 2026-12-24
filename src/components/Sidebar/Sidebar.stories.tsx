@@ -119,11 +119,11 @@ const Demo = ({ navLabel }: { navLabel?: string }) => (
 export const PorDefecto: Story = {
   name: "Por defecto",
   render: (args) => (
-    <div className="ig-story-shell">
+    <div className="ig-flex ig-min-h-screen">
       <Sidebar {...args}>
         <Demo />
       </Sidebar>
-      <main className="ig-story-shell__main">
+      <main className="ig-grid ig-flex-1 ig-content-start ig-gap-3 ig-p-6">
         <h2>Contenido principal</h2>
         <p>Empieza desplegada. Pulsa ☰ para plegarla.</p>
       </main>
@@ -134,11 +134,11 @@ export const PorDefecto: Story = {
 export const Colapsada: Story = {
   args: { defaultCollapsed: true },
   render: (args) => (
-    <div className="ig-story-shell">
+    <div className="ig-flex ig-min-h-screen">
       <Sidebar {...args}>
         <Demo />
       </Sidebar>
-      <main className="ig-story-shell__main">
+      <main className="ig-grid ig-flex-1 ig-content-start ig-gap-3 ig-p-6">
         <h2>Contenido principal</h2>
         <p>Plegada, solo se ven los iconos. Pulsa ☰ para desplegarla.</p>
       </main>
@@ -159,16 +159,16 @@ export const Controlado: Story = {
     function ControlledDemo() {
       const [collapsed, setCollapsed] = useState(false);
       return (
-        <div className="ig-story-shell">
+        <div className="ig-flex ig-min-h-screen">
           <Sidebar collapsed={collapsed} onCollapsedChange={setCollapsed}>
             <Demo />
           </Sidebar>
-          <main className="ig-story-shell__main">
+          <main className="ig-grid ig-flex-1 ig-content-start ig-gap-3 ig-p-6">
             <h2>Sidebar controlado</h2>
             <p>
               Estado actual: <strong>{collapsed ? "plegada" : "desplegada"}</strong>
             </p>
-            <div className="ig-story-row ig-story-row--gap-sm">
+            <div className="ig-flex ig-flex-wrap ig-items-center ig-gap-2">
               <Button onClick={() => { setCollapsed(false); }}>Desplegar</Button>
               <Button
                 variant="secondary"
@@ -188,7 +188,7 @@ export const Controlado: Story = {
 export const ConBotones: Story = {
   name: "Con botones",
   render: () => (
-    <div className="ig-story-shell">
+    <div className="ig-flex ig-min-h-screen">
       <Sidebar>
         <SidebarHeader icon={I.bolt}>Acciones</SidebarHeader>
         <SidebarNav>
@@ -200,7 +200,7 @@ export const ConBotones: Story = {
           <SidebarToggle />
         </SidebarFooter>
       </Sidebar>
-      <main className="ig-story-shell__main">
+      <main className="ig-grid ig-flex-1 ig-content-start ig-gap-3 ig-p-6">
         <h2>Sin enlaces</h2>
         <p>Sin <code>href</code>, cada uno es un botón.</p>
       </main>
@@ -222,7 +222,7 @@ export const ConTuRouter: Story = {
     },
   },
   render: (args) => (
-    <div className="ig-story-shell">
+    <div className="ig-flex ig-min-h-screen">
       <Sidebar {...args}>
         <SidebarNav>
           <SidebarItem asChild icon={I.home} active>
@@ -236,7 +236,7 @@ export const ConTuRouter: Story = {
           <SidebarToggle />
         </SidebarFooter>
       </Sidebar>
-      <main className="ig-story-shell__main">Contenido</main>
+      <main className="ig-grid ig-flex-1 ig-content-start ig-gap-3 ig-p-6">Contenido</main>
     </div>
   ),
 };
@@ -247,7 +247,7 @@ export const PruebaPlegar: Story = {
   name: "Prueba: plegar",
   tags: ["!autodocs"],
   render: (args) => (
-    <div className="ig-story-shell">
+    <div className="ig-flex ig-min-h-screen">
       <Sidebar {...args}>
         <SidebarHeader>App</SidebarHeader>
         <SidebarNav>
@@ -259,7 +259,7 @@ export const PruebaPlegar: Story = {
           <SidebarToggle />
         </SidebarFooter>
       </Sidebar>
-      <main className="ig-story-shell__main">Contenido</main>
+      <main className="ig-grid ig-flex-1 ig-content-start ig-gap-3 ig-p-6">Contenido</main>
     </div>
   ),
   play: async ({ canvas, userEvent }) => {
@@ -286,12 +286,12 @@ export const AllStates: Story = {
     // aria-label único por cada landmark (axe rule landmark-unique):
     // por cada Sidebar (`<aside>`) Y por cada SidebarNav (`<nav>`).
     <div style={{ display: "grid", gap: "1rem", gridTemplateColumns: "1fr 1fr" }}>
-      <div className="ig-story-shell">
+      <div className="ig-flex ig-min-h-screen">
         <Sidebar aria-label="Sidebar expandida">
           <Demo navLabel="Navegación expandida" />
         </Sidebar>
       </div>
-      <div className="ig-story-shell">
+      <div className="ig-flex ig-min-h-screen">
         <Sidebar aria-label="Sidebar colapsada" defaultCollapsed>
           <Demo navLabel="Navegación colapsada" />
         </Sidebar>

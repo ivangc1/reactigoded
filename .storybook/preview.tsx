@@ -7,7 +7,7 @@ import { lazy } from "react";
 import "../src/styles/igoded-design.css";
 import "../src/styles/igoded-reset.css";
 import "../src/styles/igoded-fonts.css";
-// Las clases `ig-story-*` y `ig-foundation-*`, que no se publican.
+// Las clases con prefijo de los ejemplos, y los retoques a Storybook.
 import "./storybook.css";
 
 /** Los fondos que se eligen en la barra de herramientas. */
@@ -58,7 +58,11 @@ const preview: Preview = {
       if (parameters["layout"] === "fullscreen" || viewMode === "docs") return <Story />;
       const { value = "base" } = globals["backgrounds"] as { value?: string };
       return (
-        <div className="ig-story-canvas" style={{ background: backgrounds[value]?.value }}>
+        <div
+          className="ig-rounded-md ig-p-6 ig-text-body"
+          // Storybook deja 1rem alrededor.
+          style={{ minHeight: "calc(100vh - 2rem)", background: backgrounds[value]?.value }}
+        >
           <Story />
         </div>
       );

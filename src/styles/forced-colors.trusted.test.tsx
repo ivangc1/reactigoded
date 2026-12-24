@@ -6,7 +6,7 @@
  */
 import { afterEach, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { cdp, userEvent } from "vitest/browser";
+import { userEvent } from "vitest/browser";
 import { Avatar, AvatarGroup } from "@/components/Avatar";
 import { Badge } from "@/components/Badge";
 import { Breadcrumb, BreadcrumbItem } from "@/components/Breadcrumb";
@@ -33,16 +33,10 @@ import { Textarea } from "@/components/Textarea";
 import { Timeline, TimelineItem } from "@/components/Timeline";
 import { Toast } from "@/components/Toast";
 import { apilar, contraste, contrasteDelTexto, contrasteDentro, delSistema, fondo } from "@/test/colores";
+import { emula } from "@/test/emula";
 import { fotografiar } from "@/test/foto";
 
-/** Emula las preferencias del sistema; con `""` vuelven a ser las reales. */
-const emular = (forcedColors: string, colorScheme: string) =>
-  cdp().send("Emulation.setEmulatedMedia", {
-    features: [
-      { name: "forced-colors", value: forcedColors },
-      { name: "prefers-color-scheme", value: colorScheme },
-    ],
-  });
+const fuerza = (paleta: string) => emula({ "forced-colors": "active", "prefers-color-scheme": paleta });
 
 /** Los elementos de la página con texto propio. */
 const conTexto = () =>
@@ -50,10 +44,10 @@ const conTexto = () =>
     [...el.childNodes].some((nodo) => nodo.nodeType === Node.TEXT_NODE && nodo.textContent?.trim()),
   );
 
-afterEach(() => emular("", ""));
+afterEach(() => emula());
 
 it.each(["dark", "light"])("paleta %s: se leen los textos y se distinguen los estados", async (paleta) => {
-  await emular("active", paleta);
+  await fuerza(paleta);
   render(
     <>
       {/* Se mira el estado final, no el camino. */}
@@ -158,7 +152,7 @@ it.each(["dark", "light"])("paleta %s: se leen los textos y se distinguen los es
 });
 
 it("un campo con error lleva una línea más, y con el foco solo su anillo", async () => {
-  await emular("active", "light");
+  await fuerza("light");
   const campos = (conError?: true) => (
     <>
       <style>{"* { transition: none !important }"}</style>
@@ -190,7 +184,7 @@ it("un campo con error lleva una línea más, y con el foco solo su anillo", asy
 });
 
 it("los separadores se ven, también en una tarjeta de cristal o de color", async () => {
-  await emular("active", "dark");
+  await fuerza("dark");
   render(
     <>
       <Divider />
@@ -206,7 +200,7 @@ it("los separadores se ven, también en una tarjeta de cristal o de color", asyn
 });
 
 it("el gris del sistema queda para lo deshabilitado y los textos de ejemplo", async () => {
-  await emular("active", "dark");
+  await fuerza("dark");
   render(
     <>
       <HelperText>Tal como sale en el DNI</HelperText>
@@ -233,7 +227,7 @@ it("el gris del sistema queda para lo deshabilitado y los textos de ejemplo", as
         <Chip selectable disabled>Filtro</Chip>
         <Chip selectable disabled onRemove={() => {}}>Etiqueta</Chip>
         <button className="ig-pagination-item" disabled>2</button>
-        <button className="ig-sidebar-toggle" disabled>☰</button>
+        <button className="ig-btn ig-btn-outline" disabled>Plegar</button>
         <Checkbox aria-label="Acepto" disabled />
         <Radio aria-label="Sí" disabled />
         <Switch aria-label="Avisos" disabled />
@@ -267,7 +261,7 @@ it.each([
   ["CanvasText", "LinkText", false],
   ["GrayText", "GrayText", true],
 ])("Slider: el borde de la barra en `%s` y el tirador en `%s` (disabled: %s)", async (borde, tirador, disabled) => {
-  await emular("active", "light");
+  await fuerza("light");
   render(<Slider aria-label="Volumen" defaultValue={0} disabled={disabled} />);
   const slider = screen.getByRole("slider");
   const { width, height } = slider.getBoundingClientRect();

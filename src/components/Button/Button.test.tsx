@@ -13,42 +13,47 @@ describe("Button", () => {
   it("renderiza con clase base + default variant=brand y type=button", () => {
     render(<Button>Aceptar</Button>);
     const btn = screen.getByRole("button", { name: "Aceptar" });
-    expect(btn).toHaveClass("ig-btn", "ig-btn-brand");
+    expect(btn).toHaveClass("ig-btn", "ig-tone-brand");
     expect(btn).toHaveAttribute("type", "button");
   });
 
   describe.each(VARIANTS)("variant=%s", (v) => {
-    it(`appearance default (solid) → ig-btn-${v}`, () => {
+    it(`appearance default (solid) → ig-tone-${v}`, () => {
       render(<Button variant={v}>x</Button>);
-      expect(screen.getByRole("button")).toHaveClass(`ig-btn-${v}`);
+      expect(screen.getByRole("button")).toHaveClass(`ig-tone-${v}`);
     });
 
-    it(`appearance=outline → ig-btn-outline-${v}`, () => {
+    it(`appearance=outline → ig-btn-outline e ig-tone-${v}`, () => {
       render(
         <Button variant={v} appearance="outline">
           x
         </Button>,
       );
-      expect(screen.getByRole("button")).toHaveClass(`ig-btn-outline-${v}`);
+      expect(screen.getByRole("button")).toHaveClass("ig-btn-outline", `ig-tone-${v}`);
     });
 
-    it(`appearance=ghost → ig-btn-ghost-${v}`, () => {
+    it(`appearance=ghost → ig-btn-ghost e ig-tone-${v}`, () => {
       render(
         <Button variant={v} appearance="ghost">
           x
         </Button>,
       );
-      expect(screen.getByRole("button")).toHaveClass(`ig-btn-ghost-${v}`);
+      expect(screen.getByRole("button")).toHaveClass("ig-btn-ghost", `ig-tone-${v}`);
     });
 
-    it(`appearance=link → ig-btn-link-${v}`, () => {
+    it(`appearance=link → ig-btn-link e ig-tone-${v}`, () => {
       render(
         <Button variant={v} appearance="link">
           x
         </Button>,
       );
-      expect(screen.getByRole("button")).toHaveClass(`ig-btn-link-${v}`);
+      expect(screen.getByRole("button")).toHaveClass("ig-btn-link", `ig-tone-${v}`);
     });
+  });
+
+  it("un enlace, sin `variant`, es del color de los enlaces", () => {
+    render(<Button appearance="link">Ver más</Button>);
+    expect(screen.getByRole("button")).toHaveClass("ig-btn ig-btn-link ig-tone-secondary", { exact: true });
   });
 
   it.each([
@@ -149,16 +154,17 @@ describe("Button asChild", () => {
       </Button>,
     );
     const link = screen.getByRole("link", { name: "Crear cuenta" });
-    expect(link).toHaveClass("ig-btn", "ig-btn-danger", "ig-btn-lg", "mia", "suya");
+    expect(link).toHaveClass("ig-btn", "ig-tone-danger", "ig-btn-lg", "mia", "suya");
     expect(link).not.toHaveAttribute("type");
     expect(ref.current).toBe(link);
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
   it.each([
-    ["disabled", { disabled: true }, { "aria-disabled": "true", tabindex: "-1" }],
-    ["loading", { loading: true }, { "aria-disabled": "true", "aria-busy": "true" }],
-  ])("%s: se anuncia deshabilitado, y ni se sigue ni avisa a nadie", (_caso, props, added) => {
+    ["disabled", { disabled: true }, { role: "link", "aria-disabled": "true", tabindex: "-1" }],
+    // Sin su destino perdería el foco.
+    ["loading", { loading: true }, { href: "#pago", "aria-disabled": "true", "aria-busy": "true" }],
+  ])("%s: se anuncia deshabilitado, y ni se sigue ni avisa a nadie", (_caso, props, expected) => {
     const onClick = vi.fn();
     render(
       <Button asChild onClick={onClick} {...props}>
@@ -171,7 +177,7 @@ describe("Button asChild", () => {
     const { class: _clases, ...attributes } = Object.fromEntries(
       [...link.attributes].map(({ name, value }) => [name, value]),
     );
-    expect(attributes).toEqual({ href: "#pago", ...added });
+    expect(attributes).toEqual(expected);
     // `false`: el navegador no hace lo suyo, que sería seguir el enlace.
     expect(fireEvent.click(link)).toBe(false);
     expect(onClick).not.toHaveBeenCalled();
@@ -184,19 +190,34 @@ describe("Button en un Server Component", () => {
     vi.resetModules();
   });
 
+  /** Como el de Next.js, que el servidor no puede llamar. */
+  const Link: (props: { href: string; prefetch: boolean; id: string; children: string }) => never = () => {
+    throw new Error("es del navegador");
+  };
+
   it.each([
     [
       "un enlace deshabilitado",
       { asChild: true, disabled: true, children: <a href="/pago">Pagar</a> },
-      { href: "/pago", "aria-disabled": true },
+      { role: "link", "aria-disabled": true, tabIndex: -1 },
     ],
     [
       "un enlace cargando",
       { asChild: true, loading: true, children: <a href="/pago">Pagar</a> },
-      { href: "/pago", "aria-disabled": true },
+      { role: "link", "aria-disabled": true, "aria-busy": true },
     ],
-    ["un botón cargando", { loading: true, children: "Pagar" }, { disabled: true }],
-  ])("%s no lleva funciones, que allí no se pueden pasar", async (_caso, props, expected) => {
+    [
+      "el `Link` de un router",
+      { asChild: true, disabled: true, children: <Link href="/pago" prefetch={false} id="pagar">Pagar</Link> },
+      { role: "link", "aria-disabled": true, tabIndex: -1, id: "pagar" },
+    ],
+    [
+      "un `<button>` puesto dentro",
+      { asChild: true, loading: true, children: <button type="submit">Pagar</button> },
+      { type: "submit", "aria-disabled": true, "aria-busy": true, disabled: true },
+    ],
+    ["un botón cargando", { loading: true, children: "Pagar" }, { type: "button", "aria-busy": true, disabled: true }],
+  ])("%s no lleva a ningún sitio, ni funciones, que allí no se pueden pasar", async (_caso, props, expected) => {
     const react = dirname(createRequire(import.meta.url).resolve("react"));
     vi.resetModules();
     vi.doMock("react", () => import(/* @vite-ignore */ resolve(react, "cjs/react.react-server.development.js")));
@@ -205,8 +226,9 @@ describe("Button en un Server Component", () => {
     while (typeof element.type === "function") {
       element = (element.type as (props: unknown) => typeof element)(element.props);
     }
-    expect(element.props).toMatchObject(expected);
-    expect(Object.values(element.props).filter((value) => typeof value === "function")).toEqual([]);
+    const { className, ...attributes } = element.props;
+    expect(className).toContain("ig-btn");
+    expect(attributes).toEqual({ children: "Pagar", ...expected });
   });
 });
 
@@ -217,9 +239,9 @@ describe("Button — AllStates regression", () => {
     const Story = composeStory(stories.AllStates, stories.default);
     const { container } = render(<Story />);
     for (const v of VARIANTS) {
-      expect(container.querySelector(`.ig-btn-${v}`)).not.toBeNull();
-      expect(container.querySelector(`.ig-btn-outline-${v}`)).not.toBeNull();
-      expect(container.querySelector(`.ig-btn-ghost-${v}`)).not.toBeNull();
+      expect(container.querySelector(`.ig-btn.ig-tone-${v}`)).not.toBeNull();
+      expect(container.querySelector(`.ig-btn-outline.ig-tone-${v}`)).not.toBeNull();
+      expect(container.querySelector(`.ig-btn-ghost.ig-tone-${v}`)).not.toBeNull();
     }
   });
 });

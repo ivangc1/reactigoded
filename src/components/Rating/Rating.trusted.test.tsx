@@ -102,7 +102,8 @@ it("al tocar con el dedo se ve la nota que hay, no la última que se tocó", asy
   await expect.poll(llenas).toBe(5);
   await cdp().send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await expect.poll(() => pedidas).toEqual([5]);
-  expect(llenas()).toBe(2);
+  // El aviso llega antes de que React vuelva a pintar las estrellas.
+  await expect.poll(llenas).toBe(2);
 });
 
 afterEach(() => page.viewport(1280, 800));

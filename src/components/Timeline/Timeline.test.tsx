@@ -29,7 +29,7 @@ describe("Timeline", () => {
     });
     const [first, second] = items;
     expect(first?.querySelector(".ig-timeline-dot")).toHaveClass(
-      "ig-timeline-dot-brand",
+      "ig-tone-brand",
     );
     expect(second?.firstElementChild).toHaveClass("ig-timeline-dot", { exact: true });
   });

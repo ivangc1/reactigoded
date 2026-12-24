@@ -66,7 +66,7 @@ type Story = StoryObj<typeof meta>;
 export const PorDefecto: Story = {
   name: "Por defecto",
   render: (args) => (
-    <Card {...args} className="ig-story-card-md">
+    <Card {...args} className="ig-max-w-xs">
       <CardBody>Contenido simple de la card.</CardBody>
     </Card>
   ),
@@ -74,7 +74,7 @@ export const PorDefecto: Story = {
 
 export const Compuesta: Story = {
   render: () => (
-    <Card className="ig-story-card-lg" elevated>
+    <Card className="ig-max-w-sm" elevated>
       <CardHeader>
         <strong>Título de la card</strong>
       </CardHeader>
@@ -94,7 +94,7 @@ export const Compuesta: Story = {
 
 export const Variantes: Story = {
   render: () => (
-    <div className="ig-story-stack ig-story-stack--md">
+    <div className="ig-grid ig-gap-4 ig-max-w-sm">
       <Card variant="brand">
         <CardBody>brand (outline)</CardBody>
       </Card>
@@ -114,7 +114,7 @@ export const Variantes: Story = {
 export const ConImagen: Story = {
   name: "Con imagen",
   render: () => (
-    <Card className="ig-story-card-md" elevated>
+    <Card className="ig-max-w-xs" elevated>
       <CardImage src={demoImage} alt="" />
       <CardBody>
         <strong>Card con imagen</strong>
@@ -134,7 +134,7 @@ export const Interactiva: Story = {
     },
   },
   render: () => (
-    <div className="ig-story-stack ig-story-stack--md">
+    <div className="ig-grid ig-gap-4 ig-max-w-sm">
       <Card asChild interactive elevated>
         <button type="button">
           <CardBody>Plan básico</CardBody>
@@ -160,10 +160,10 @@ export const EnlaceYBoton: Story = {
     },
   },
   render: () => (
-    <Card interactive className="ig-story-card-md">
+    <Card interactive className="ig-max-w-xs">
       <CardBody>
         <h3>
-          <a href="#curso" className="ig-story-card-link">Curso de React</a>
+          <a href="#curso" className="after:ig-absolute after:ig-inset-0">Curso de React</a>
         </h3>
         <p>Doce lecciones, unas tres horas.</p>
         <Button size="sm" appearance="outline" className="ig-relative">
@@ -178,7 +178,7 @@ export const EnlaceYBoton: Story = {
 export const ComoArticulo: Story = {
   name: "Como artículo",
   render: () => (
-    <Card asChild elevated className="ig-story-card-md">
+    <Card asChild elevated className="ig-max-w-xs">
       <article>
         <CardHeader>Tortilla de patatas</CardHeader>
         <CardBody>Seis huevos, medio kilo de patatas y una cebolla.</CardBody>

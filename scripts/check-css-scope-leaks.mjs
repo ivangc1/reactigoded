@@ -1,15 +1,14 @@
 #!/usr/bin/env node
 /**
- * check-css-scope-leaks.mjs — una clase de estado o de color no se pone en dos partes del mismo
- * componente.
+ * check-css-scope-leaks.mjs — una clase no se pone en dos partes del mismo componente.
  *
  * `.ig-step-active` pinta cualquier elemento que la lleve. Si el componente se la da al círculo y
  * también a lo que lo rodea, lo pensado para uno pinta el otro, y el texto puede quedarse sin
  * contraste.
  *
- * Saca de `igoded-components.css` las clases que terminan como un estado, un color, un aspecto o un
- * tamaño (`MODIFIER_SUFFIXES`) y las busca en `src/components/**.tsx`, sin pruebas ni stories. La
- * que sale en dos líneas de un fichero es un riesgo.
+ * Saca de `igoded-components.css`, y de `igoded-tokens.css` las del color (`ig-tone-*`), las clases que
+ * pintan solas (`.ig-x`, sin otra delante) y las busca en `src/components/**.tsx`, sin pruebas ni stories.
+ * La que sale en dos líneas de un fichero es un riesgo.
  *
  * Es una aproximación: no ve lo que un elemento hereda de otro. Eso lo miden las stories con axe y
  * `src/styles/contrast.trusted.test.tsx`, ya en el navegador. Las que se quedan a propósito están en
@@ -28,7 +27,7 @@ import postcss from "postcss";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, "..");
-const COMPONENTS_CSS = resolve(repoRoot, "src/styles/igoded-components.css");
+const SHEETS = ["components", "tokens"].map((name) => resolve(repoRoot, `src/styles/igoded-${name}.css`));
 const COMPONENTS_DIR = resolve(repoRoot, "src/components");
 const ALLOWLIST_FILE = resolve(__dirname, "scope-leak-allowlist.json");
 
@@ -48,7 +47,7 @@ const allowlistSet = new Set(
   allowlistEntries.map((e) => `${e.class}|${e.file}`),
 );
 
-// ─── Paso 1: extraer clases candidatas a leak desde CSS ──────
+// ─── Paso 1: las clases que pintan solas ─────────────────────
 
 /**
  * Devuelve true si el selector es una clase única (`.ig-X-foo`) sin
@@ -89,73 +88,19 @@ function extractClassName(selector) {
   return cls;
 }
 
-const css = readFileSync(COMPONENTS_CSS, "utf8");
+const css = SHEETS.map((sheet) => readFileSync(sheet, "utf8")).join("\n");
 const root = postcss.parse(css);
-const allLooseClasses = new Set();
+const candidateClasses = new Set();
 root.walkRules((rule) => {
   // Un selector puede ser compuesto por comas: ".ig-a, .ig-b".
   // Cada uno se evalúa independientemente.
   const selectors = rule.selector.split(",");
   for (const sel of selectors) {
     if (isLooseGlobalSelector(sel)) {
-      allLooseClasses.add(extractClassName(sel));
+      candidateClasses.add(extractClassName(sel));
     }
   }
 });
-
-// Sufijos de modificador (estado/variant). Son los que pueden producir
-// scope-leak real al combinarse en wrapper + child. Las clases base
-// (`.ig-stepper`, `.ig-accordion`) sin estos sufijos son arquitectura
-// del componente y no se filtran como riesgo.
-const MODIFIER_SUFFIXES = [
-  // Estados
-  "-active",
-  "-complete",
-  "-selected",
-  "-disabled",
-  "-checked",
-  "-open",
-  "-collapsed",
-  "-hidden",
-  "-loading",
-  "-readonly",
-  "-focused",
-  "-hover",
-  "-pressed",
-  // Variantes semánticas
-  "-brand",
-  "-secondary",
-  "-success",
-  "-warning",
-  "-danger",
-  "-error",
-  "-info",
-  // Apariencia
-  "-filled",
-  "-outline",
-  "-glass",
-  "-bordered",
-  "-elevated",
-  "-dashed",
-  "-dotted",
-  "-solid",
-  // Tamaños y modificadores comunes
-  "-sm",
-  "-md",
-  "-lg",
-  "-xl",
-  // Estado marcado
-  "-mixed",
-  "-indeterminate",
-];
-
-function isModifierClass(name) {
-  return MODIFIER_SUFFIXES.some((sfx) => name.endsWith(sfx));
-}
-
-const candidateClasses = new Set(
-  [...allLooseClasses].filter((c) => isModifierClass(c)),
-);
 
 // ─── Paso 2: por cada componente, contar líneas con la clase ─
 
@@ -182,11 +127,17 @@ function walkComponentTsx(dir) {
 }
 
 const componentFiles = walkComponentTsx(COMPONENTS_DIR);
+if (candidateClasses.size === 0 || componentFiles.length === 0) {
+  console.error(
+    `[scope-leak] ${String(candidateClasses.size)} clase(s) y ${String(componentFiles.length)} componente(s): no hay nada que mirar.`,
+  );
+  process.exit(1);
+}
 
 /**
  * Cuenta en cuántas líneas DISTINTAS aparece la clase como token
- * literal dentro del file. Ignora líneas de comentario simples
- * (`//`, `*`, ` *`) y bloques de comentario inline obvios.
+ * literal dentro del file. No cuentan los comentarios ni un selector
+ * (`closest(".ig-accordion")`): ahí no se le da a nadie.
  */
 function countLinesWithClass(filePath, className) {
   const content = readFileSync(filePath, "utf8");
@@ -197,7 +148,7 @@ function countLinesWithClass(filePath, className) {
   // necesitamos boundary estricto: la clase NO va seguida de `-` o
   // alfanumérico que extiendan el nombre.
   const escaped = className.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const re = new RegExp(`(?<![A-Za-z0-9_-])${escaped}(?![A-Za-z0-9_-])`);
+  const re = new RegExp(`(?<![A-Za-z0-9_.-])${escaped}(?![A-Za-z0-9_-])`);
   const linesHit = new Set();
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -256,7 +207,7 @@ if (JSON_OUT) {
 
 if (findings.length === 0) {
   console.log(
-    `[scope-leak] OK — ${String(candidateClasses.size)} clase(s) modificadora(s) revisadas; ${String(allowlisted.length)} en allowlist; ningún riesgo nuevo detectado.`,
+    `[scope-leak] OK — ${String(candidateClasses.size)} clase(s) revisadas; ${String(allowlisted.length)} en allowlist; ningún riesgo nuevo detectado.`,
   );
   process.exit(0);
 }

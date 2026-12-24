@@ -43,6 +43,8 @@ Los demás colores se cambian igual:
 | `warning` | Avisos, y las estrellas de `Rating` | `--ig-rutilus-{lux\|nox}` |
 | `danger` | Errores, y los campos no válidos | `--ig-malum-{lux\|nox}` |
 | `info` | Información | `--ig-kobalium-{lux\|nox}` |
+| El texto | Lo que se lee: `--ig-text-body` | `--ig-cinis-{lux\|nox}` |
+| La página | El fondo, los otros cuatro que salen de él y el texto que va encima de un color | `--ig-fundus-{lux\|nox}` |
 
 ### En un trozo de la página
 
@@ -72,27 +74,110 @@ Cambia el papel, con el texto que va encima, y comprueba que se ve en los dos:
 Lo que usa los dos tonos a la vez se queda con los de la paleta: `Progress` con variante y los
 degradados con dirección (`ig-gradient-to-r-brand`…).
 
+### Un color más
+
+Con `light-dark()`, un tono para cada tema. Y otro para el texto que va encima:
+
+```css
+:root {
+  --ig-acme: light-dark(#134e4a, #5eead4);
+  --ig-text-on-acme: light-dark(white, black);
+}
+
+.ig-tone-acme {
+  --ig-tone: var(--ig-acme);
+  --ig-text-on-tone: var(--ig-text-on-acme);
+}
+```
+
+Con la clase, cualquier componente es de ese color: `<Button className="ig-tone-acme">`. Elige tonos con 8:1 o más con el
+fondo de la página: en un aviso, la letra va sobre ese mismo color, aclarado.
+
+Si las clases con prefijo te las hace [el plugin o la orden](?path=/docs/fundamentos-css-api-pública--docs), ponlo en su
+opción `colors` y no hace falta que la escribas. Tendrás esa y las sueltas: `ig-bg-acme`, `ig-border-acme`, `ig-text-acme/60`…
+
 ### Letra, esquinas y espaciado
 
 ```css
 :root {
   --ig-font-base: "Inter", system-ui, sans-serif;
   --ig-font-heading: "Inter", system-ui, sans-serif;
+  --ig-text-base: 1.0625rem; /* todas las tallas de letra, en proporción */
   --ig-rounded-md: 0.75rem; /* botones, campos, opciones */
   --ig-rounded-lg: 1rem; /* tarjetas, diálogos, menús, avisos */
   --ig-space-unit: 0.3rem; /* todo el espaciado, en proporción */
 }
 ```
 
-Los pasos del espaciado están en [Espaciado](?path=/docs/fundamentos-espaciado--docs). Para un solo componente, usa su
-clase: `.mi-vista .ig-btn { border-radius: 999px; }`.
+Los pasos del espaciado están en [Espaciado](?path=/docs/fundamentos-espaciado--docs).
+
+### Un solo componente
+
+Tu clase en `className` le gana siempre a la suya. Para otro color, [uno de los seis](?path=/docs/fundamentos-css-api-pública--docs)
+o [uno tuyo](#un-color-más): `<Stepper className="ig-tone-brand">`.
+
+Para lo que no alcanza una clase hay una variable. Vale en `:root`, en un trozo de la página y en un solo componente, con
+`style`:
+
+| Variable | Si no la pones | Qué cambia |
+|---|---|---|
+| `--ig-alert-icon-size` | `1.25rem` | El icono de `Alert` |
+| `--ig-avatar-size` | `2.5rem` | `Avatar`, con sus iniciales, y `Skeleton` con su forma |
+| `--ig-card-bg` | `--ig-bg-surface` | El fondo de `Card`, y el de sus variantes suaves, que se tiñe sobre él |
+| `--ig-card-border` | `--ig-border-default` | El borde de `Card` sin variante |
+| `--ig-card-padding` | `--ig-space-4` | La cabecera, el cuerpo y el pie de `Card` a la vez |
+| `--ig-check-size` | `1.125rem` | El lado de `Checkbox` y de `Radio`, con su marca |
+| `--ig-close-size` | `1.5rem` | La × de `Alert` y de `Toast`, y la de lo tuyo (`.ig-close`) |
+| `--ig-disabled-opacity` | `0.65` | Lo que se ve de un componente deshabilitado que tiene color |
+| `--ig-input-bg`, `--ig-input-text` | `--ig-bg-surface`, `--ig-text-body` | `Input`, `Textarea` y `NativeSelect`; el fondo, también el de `Checkbox` y `Radio` sin marcar |
+| `--ig-input-bg-disabled`, `--ig-input-text-disabled` | `--ig-bg-muted`, `--ig-text-disabled` | Un campo deshabilitado |
+| `--ig-input-placeholder` | `--ig-text-muted` | El texto de ejemplo de un campo vacío |
+| `--ig-input-border`, `--ig-input-border-focus` | `--ig-border-control`, `--ig-secondary` | El borde de un campo, y con el foco |
+| `--ig-input-border-valid`, `--ig-input-border-invalid` | `--ig-success`, `--ig-danger` | El borde de un campo que está bien o mal |
+| `--ig-input-ring` | `--ig-focus-ring` | El anillo de un campo con el foco |
+| `--ig-navbar-bg`, `--ig-navbar-border` | `--ig-bg-base`, `--ig-border-subtle` | `Navbar`, y sus enlaces desplegados |
+| `--ig-navbar-h` | `64px` | El alto de `Navbar` |
+| `--ig-progress-track`, `--ig-progress-fill` | `--ig-neutral-700`, `--ig-axis-nox` | `Progress`: el fondo y la barra |
+| `--ig-rating-size` | `1.5rem` | Las estrellas de `Rating` |
+| `--ig-sidebar-top` | `0px` | Dónde empieza la `Sidebar`: debajo de una `Navbar`, `var(--ig-navbar-h)` |
+| `--ig-sidebar-w`, `--ig-sidebar-w-collapsed` | `280px`, `64px` | El ancho de `Sidebar`, abierta y plegada |
+| `--ig-skeleton-base`, `--ig-skeleton-shine` | Según el tema | `Skeleton` y su brillo |
+| `--ig-slider-track`, `--ig-slider-track-h` | `--ig-neutral-500`, `6px` | La barra de `Slider` |
+| `--ig-slider-thumb`, `--ig-slider-thumb-size` | `--ig-secondary`, `18px` | Su tirador |
+| `--ig-spinner-track` | Según el tema | El aro de `Spinner` |
+| `--ig-stepper-line` | `--ig-border-default` | La línea de `Stepper`, y el borde de los pasos por hacer |
+| `--ig-stepper-dot`, `--ig-stepper-dot-size` | `--ig-bg-muted`, `2rem` | Los círculos de `Stepper` |
+| `--ig-switch-track` | `--ig-neutral-500` | `Switch` apagado |
+| `--ig-switch-h` | `1.5rem` | El alto de `Switch`, con su tirador |
+| `--ig-switch-w` | En proporción al alto | Su ancho |
+| `--ig-timeline-dot-size`, `--ig-timeline-line-w` | `12px`, `2px` | Los puntos y la línea de `Timeline` |
+| `--ig-tooltip-bg`, `--ig-tooltip-text` | Según el tema | `Tooltip`. Ponlas en `:root`: va fuera del botón que lo abre |
+
+### Lo que pinta el navegador
+
+Un enlace suelto, el texto seleccionado, la barra de desplazamiento y el anillo de foco no llevan una clase donde cambiarlos.
+Tienen estas, que valen en los mismos sitios; las del foco, solo en `:root`:
+
+| Variable | Si no la pones | Qué cambia |
+|---|---|---|
+| `--ig-link-color` | `--ig-secondary` | Un enlace de `reset.css` |
+| `--ig-link-color-hover`, `--ig-link-glow` | Según el tema | El mismo con el puntero encima: su color y su halo. Sin halo, `none` |
+| `--ig-link-color-visited` | Según el tema | El mismo, ya visitado |
+| `--ig-selection-bg`, `--ig-selection-text` | `--ig-secondary` al 30 %, `--ig-text-heading` | El texto seleccionado |
+| `--ig-scrollbar-w` | `8px` | El ancho de la barra de desplazamiento, en Chrome, Edge y Safari |
+| `--ig-scrollbar-track` | `--ig-bg-muted` | Su fondo |
+| `--ig-scrollbar-thumb`, `--ig-scrollbar-thumb-hover` | Según el tema, `--ig-neutral-500` | Lo que se arrastra, y con el puntero encima |
+| `--ig-focus-ring-width`, `--ig-focus-ring-offset` | `2px`, `2px` | El grosor del anillo de foco (`3px` con `prefers-contrast: more`) y lo que se separa |
+| `--ig-focus-ring` | Dos tonos: el de la página y `--ig-secondary` | El anillo entero, que es un `box-shadow` |
+
+En las dos tablas, las que dicen «según el tema» van en `:root, [data-theme]` si son para toda la app.
 
 ## Fondos y textos
 
 Cinco fondos, del de la página al de lo que flota. El texto normal, el secundario y los seis colores se leen sobre todos
 ([medido](?path=/docs/fundamentos-contraste--docs)).
 
-<div className="ig-foundation-grid ig-foundation-grid--xl">
+<div className="ig-my-6 ig-grid ig-grid-cols-fill-64 ig-gap-4">
   {[
     { fondo: "base", uso: "La página, y las barras de navegación" },
     { fondo: "surface", uso: "Tarjetas, diálogos y campos" },
@@ -100,22 +185,22 @@ Cinco fondos, del de la página al de lo que flota. El texto normal, el secundar
     { fondo: "muted", uso: "La cabecera de una tabla, y la opción que señala el puntero" },
     { fondo: "sunken", uso: "Para lo tuyo: un hueco dentro de la página" },
   ].map(({ fondo, uso }) => (
-    <div key={fondo} className="ig-foundation-contrast">
-      <div className="ig-foundation-contrast__sample" style={{ background: `var(--ig-bg-${fondo})` }}>
-        <strong className="ig-foundation-contrast__heading" style={{ color: "var(--ig-text-heading)" }}>
+    <div key={fondo} className="ig-flex ig-flex-col ig-overflow-hidden ig-rounded-md ig-border ig-border-subtle ig-font-mono ig-text-xs">
+      <div className="ig-grid ig-gap-1 ig-p-4" style={{ background: `var(--ig-bg-${fondo})` }}>
+        <strong className="ig-font-heading ig-text-base" style={{ color: "var(--ig-text-heading)" }}>
           text-heading
         </strong>
-        <span className="ig-foundation-contrast__body" style={{ color: "var(--ig-text-body)" }}>
+        <span className="ig-font-base ig-text-sm" style={{ color: "var(--ig-text-body)" }}>
           text-body
         </span>
-        <span className="ig-foundation-contrast__body" style={{ color: "var(--ig-text-muted)" }}>
+        <span className="ig-font-base ig-text-sm" style={{ color: "var(--ig-text-muted)" }}>
           text-muted
         </span>
-        <span className="ig-foundation-contrast__body" style={{ color: "var(--ig-text-disabled)" }}>
+        <span className="ig-font-base ig-text-sm" style={{ color: "var(--ig-text-disabled)" }}>
           text-disabled
         </span>
       </div>
-      <div className="ig-foundation-contrast__meta">
+      <div className="ig-flex-1 ig-bg-surface ig-px-3 ig-py-2">
         <code>--ig-bg-{fondo}</code>
         <br />
         {uso}
@@ -126,11 +211,14 @@ Cinco fondos, del de la página al de lo que flota. El texto normal, el secundar
 
 ## Las capas del color
 
-- **Paleta**: `--ig-{cardinal}-{lux|nox}`, dos tonos por color. Es donde se cambia un color. Los
-  valores que trae cumplen una geometría OKLCH que se comprueba en CI. `--ig-{cardinal}`, sin sufijo, es el
-  tono del tema activo.
-- **Papeles**: `--ig-{role}` (`brand`, `secondary`, `success`, `warning`, `danger`, `info`) y
-  `--ig-text-on-{role}`, el texto que se lee encima; `--ig-bg-{base|surface|sunken|elevated|muted}`,
+- **Paleta**: `--ig-{vitreus|axis|laurus|rutilus|malum|kobalium|cinis|fundus}`, los
+  [ocho colores](?path=/docs/fundamentos-paleta--docs) en el tono del tema activo. `cinis` es el texto, y `fundus`, la
+  página. Cada uno sale de sus dos tonos, `--ig-{cardinal}-{lux|nox}`, que es donde se cambia un color: los que trae
+  cumplen una geometría OKLCH que se comprueba en CI. `--ig-text-on-{cardinal}` es el texto que se lee encima. Por su
+  nombre valen en cualquier clase, si te las hace [el plugin o la orden](?path=/docs/fundamentos-css-api-pública--docs):
+  `ig-bg-vitreus`, `hover:ig-text-malum/60`, `ig-tone-cinis`.
+- **Papeles**: `--ig-{brand|secondary|success|warning|danger|info}` y `--ig-text-on-{role}`, el texto que se lee
+  encima; `--ig-bg-{base|surface|sunken|elevated|muted}`,
   `--ig-text-{heading|body|muted|disabled}` y `--ig-border-{subtle|default|strong|control}`. Es lo
   que leen los componentes y lo que usar en tu CSS.
 - **Escalas**: `--ig-neutral-{50..950}`, y los efectos de cada papel: `--ig-glow-{role}` (con `-sm` y
@@ -144,18 +232,18 @@ siga al tema, usa `--ig-text-body`, `--ig-bg-muted` o `--ig-border-subtle`.
 Los bordes van en dos escalones, los dos a 3:1 o más sobre los cinco fondos. `subtle`
 y `default` separan tarjetas, tablas y secciones. `control` es el de lo que se usa
 (campos, casillas, botones de contorno) y llega a 5:1, para que destaque entre las
-líneas que solo separan; `strong` es igual de fuerte.
+líneas que solo separan; `strong` es igual de fuerte. El grosor de todos es `--ig-border-width`: 1 px, y 2
+con `prefers-contrast: more`. Va con unidad, también para quitarlos: `0px`.
 
 ## Qué nombres son estables
 
 Desde la 1.0, renombrar uno de estos pide una versión mayor. Están en
 `src/_audit/public-api-names.json`:
 
-- la paleta y los papeles de arriba;
-- lo que se cambia para adaptar el DS: `--ig-font-{base|heading|mono}`, `--ig-rounded*`,
-  `--ig-space-unit` y `--ig-focus-ring-width` (el grosor del anillo de foco: 2 px, y 3 con
-  `prefers-contrast: more`);
-- `--ig-navbar-h`, el alto de la `Navbar`, y `--ig-sidebar-top`, dónde empieza la `Sidebar`;
+- la paleta y los papeles de arriba, y el color de un componente: `--ig-tone` y `--ig-text-on-tone`, el del texto que va encima;
+- lo que se cambia para adaptar el DS: `--ig-font-{base|heading|mono}`, `--ig-text-base`, `--ig-rounded*`,
+  `--ig-space-unit` y `--ig-border-width`;
+- las de [Un solo componente](#un-solo-componente) y las de [Lo que pinta el navegador](#lo-que-pinta-el-navegador);
 - `--ig-progress-percent` y `--ig-menu-max-height`, que escriben `Progress` y `Menu` y lee el CSS.
 
 Los demás pueden cambiar de nombre en una versión menor, avisado en el CHANGELOG. Si construyes
@@ -166,26 +254,25 @@ sobre ellos, copia el valor a una variable tuya:
 | Escalas de color | `--ig-neutral-*` |
 | Espaciado y layout | `--ig-space-*`, `--ig-container-*`, `--ig-screen-*`, `--ig-z-*`, `--ig-aspect-*` |
 | Tipografía | `--ig-text-*` (tamaños), `--ig-leading-*`, `--ig-tracking-*`, `--ig-fw-*` |
-| Movimiento | `--ig-anim-*`, `--ig-duration-*`, `--ig-transition-*`, `--ig-ease-*` |
-| Efectos | `--ig-shadow-*`, `--ig-glow-*`, `--ig-glass-*`, `--ig-gradient-*`, `--ig-neuo-*`, `--ig-filter-*`, `--ig-clip-*` |
-| Por componente | `--ig-card-*`, `--ig-input-*`, `--ig-alert-*`… |
+| Movimiento | `--ig-anim-*`, `--ig-duration-*`, `--ig-transition-*`, `--ig-ease*` |
+| Efectos | `--ig-shadow*`, `--ig-glow-*`, `--ig-blur*`, `--ig-glass-*`, `--ig-gradient-*`, `--ig-neuo-*`, `--ig-filter-*`, `--ig-clip-*` |
 
 ## Letra
 
-Hay tres familias, y las tallas van de `--ig-text-xs` a `--ig-text-9xl`. Los tipos de letra no vienen con `design.css`: los trae
+Hay tres familias, y las tallas van de `--ig-text-xs` a `--ig-text-9xl`: todas salen de `--ig-text-base`. Los tipos de letra no vienen con `design.css`: los trae
 `fonts.css`, y sin él se usa el del sistema.
 
-<div className="ig-foundation-typo sb-unstyled">
+<div className="sb-unstyled ig-my-6 ig-grid ig-gap-4">
   <div>
     <code>--ig-font-heading</code>
-    <p className="ig-foundation-typo__heading">Electrolize, para los títulos</p>
+    <p className="ig-mt-1 ig-mb-0 ig-font-heading">Electrolize, para los títulos</p>
   </div>
   <div>
     <code>--ig-font-base</code>
-    <p className="ig-foundation-typo__body">Saira, para leer y para los controles.</p>
+    <p className="ig-mt-1 ig-mb-0 ig-font-base ig-text-base">Saira, para leer y para los controles.</p>
   </div>
   <div>
     <code>--ig-font-mono</code>
-    <p className="ig-foundation-typo__mono">JetBrains Mono, para el código.</p>
+    <p className="ig-mt-1 ig-mb-0 ig-font-mono ig-text-sm">JetBrains Mono, para el código.</p>
   </div>
 </div>

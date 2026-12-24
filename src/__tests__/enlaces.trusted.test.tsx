@@ -18,15 +18,17 @@ it.each([
         <a href="#b" aria-current="page">De un router</a>
       </Enlace>
       <Enlace href="#c" aria-current="false">Con «false»</Enlace>
+      <Enlace href="#c" active aria-current={false}>Con «false» y active</Enlace>
       <Enlace href="#d">Otro</Enlace>
     </Sidebar>,
   );
-  const [activo, conAriaCurrent, deUnRouter, conFalse, otro] = screen.getAllByRole("link").map((el) => {
+  const [activo, conAriaCurrent, deUnRouter, conFalse, conLosDos, otro] = screen.getAllByRole("link").map((el) => {
     const { color, backgroundColor, fontWeight } = getComputedStyle(el);
     return { color, backgroundColor, fontWeight };
   });
   expect(conAriaCurrent).toEqual(activo);
   expect(deUnRouter).toEqual(activo);
   expect(conFalse).toEqual(otro);
+  expect(conLosDos).toEqual(otro);
   expect(otro).not.toEqual(activo);
 });

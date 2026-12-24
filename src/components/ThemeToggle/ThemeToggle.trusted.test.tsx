@@ -7,19 +7,16 @@
 import { StrictMode, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { cdp, userEvent } from "vitest/browser";
+import { userEvent } from "vitest/browser";
 import { useTheme, type Theme } from "@/hooks/useTheme";
 import { fondo } from "@/test/colores";
+import { emula } from "@/test/emula";
 import { ThemeToggle } from "./index";
 import readme from "../../../README.md?raw";
 
 const html = document.documentElement;
 
-/** Emula el tema del sistema; con `""` vuelve a ser el de verdad. */
-const sistema = (tema: Theme | "") =>
-  cdp().send("Emulation.setEmulatedMedia", {
-    features: [{ name: "prefers-color-scheme", value: tema }],
-  });
+const sistema = (tema: Theme) => emula({ "prefers-color-scheme": tema });
 
 function limpiarTema(): void {
   window.localStorage.clear();
@@ -38,7 +35,7 @@ beforeEach(async () => {
 afterEach(async () => {
   otraPestana.remove();
   limpiarTema();
-  await sistema("");
+  await emula();
 });
 
 /** El `<input>` está oculto a la vista: el clic va en su etiqueta. */

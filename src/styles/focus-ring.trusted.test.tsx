@@ -10,7 +10,7 @@ import type { ComponentType } from "react";
 import { afterEach, expect, it } from "vitest";
 import { composeStories } from "@storybook/react-vite";
 import { render, screen } from "@testing-library/react";
-import { cdp, userEvent } from "vitest/browser";
+import { userEvent } from "vitest/browser";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/Accordion";
 import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
@@ -25,11 +25,9 @@ import { Table } from "@/components/Table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/Tabs";
 import { Toast } from "@/components/Toast";
 import { contrasteDentro } from "@/test/colores";
+import { emula } from "@/test/emula";
+import { esParte } from "@/test/partes";
 import { conReset } from "@/test/reset";
-
-/** Emula la preferencia del sistema (alto contraste de Windows). */
-const forzarColores = (value: "active" | "none") =>
-  cdp().send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
 
 const estilos = (
   <style>{`
@@ -45,7 +43,7 @@ const estilos = (
 afterEach(async () => {
   delete document.documentElement.dataset["theme"];
   conReset(true);
-  await forzarColores("none");
+  await emula();
 });
 
 /**
@@ -103,7 +101,7 @@ it.each([
   ["colores forzados", "light", "active"],
 ] as const)("%s: el anillo se ve entero en todos", async (_caso, tema, forzados) => {
   document.documentElement.dataset["theme"] = tema;
-  await forzarColores(forzados);
+  await emula({ "forced-colors": forzados });
   render(
     <>
       {estilos}
@@ -251,8 +249,7 @@ const stories = Object.values(
 /** Lo que el DS pinta y puede recibir el foco. */
 const enfocables = (): HTMLElement[] =>
   [...document.body.querySelectorAll<HTMLElement>("*")].filter((el) => {
-    // Las clases `ig-story-*` son de las propias stories.
-    if (![...loQuePinta(el).classList].some((clase) => /^ig-(?!story-)/.test(clase))) return false;
+    if (!esParte(loQuePinta(el)) && !el.matches(".ig-focus-ring")) return false;
     // El anillo del Slider va en el tirador, que `getComputedStyle` no enseña.
     if (el.matches("[type=range]")) return false;
     if (el.matches("a[href], button, input, select, textarea, summary, [tabindex]")) return true;
@@ -270,7 +267,7 @@ it.each([
   ["sin reset.css, colores forzados", true, "light", "active"],
 ] as const)("stories, %s: nada se queda con el contorno del navegador", async (_caso, sinReset, tema, forzados) => {
   conReset(!sinReset);
-  await forzarColores(forzados);
+  await emula({ "forced-colors": forzados });
   // Tras una tecla, el foco puesto por código también se ve (`:focus-visible`).
   await userEvent.tab();
 

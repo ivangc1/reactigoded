@@ -1,16 +1,28 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { act, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import {
+  Component,
   createRef,
   Suspense,
+  useEffect,
+  useImperativeHandle,
   useRef,
+  useState,
+  type ComponentProps,
   type CSSProperties,
   type MouseEvent,
+  type ReactElement,
   type ReactNode,
   type Ref,
 } from "react";
-import { Button } from "@/components/Button";
-import { Dialog, DialogTrigger } from "@/components/Dialog";
+import { BreadcrumbItem } from "@/components/Breadcrumb";
+import { Button, IconButton } from "@/components/Button";
+import { Card } from "@/components/Card";
+import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/Dialog";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/floating/Menu";
+import { Tooltip } from "@/components/floating/Tooltip";
+import { NavbarLink, NavbarLogo } from "@/components/Navbar";
+import { SidebarItem } from "@/components/Sidebar";
 import { Slot } from "./Slot";
 import { composeRefs } from "./composeRefs";
 import { composeEventHandlers } from "./composeEventHandlers";
@@ -370,6 +382,196 @@ describe("Slot — `type` es cosa de los botones", () => {
     );
     expect(screen.getByRole("button", { name: "Botón" })).toHaveAttribute("type", "button");
     expect(screen.getByRole("link", { name: "Enlace" })).not.toHaveAttribute("type");
+  });
+});
+
+describe("asChild con un `<button>` dentro", () => {
+  /** Cuántas veces envía su formulario al pulsarlo. */
+  const submits = async (ui: ReactNode) => {
+    const onSubmit = vi.fn((event: { preventDefault: () => void }) => {
+      event.preventDefault();
+    });
+    const { unmount } = render(
+      <>
+        <form id="ficha" onSubmit={onSubmit} />
+        {ui}
+      </>,
+    );
+    fireEvent.click(await screen.findByTestId("dentro"));
+    unmount();
+    return onSubmit.mock.calls.length;
+  };
+
+  it.each<[string, (button: ReactElement) => ReactNode]>([
+    ["Button", (button) => <Button asChild>{button}</Button>],
+    ["IconButton", (button) => <IconButton asChild aria-label="Enviar">{button}</IconButton>],
+    ["Card", (button) => <Card asChild>{button}</Card>],
+    ["BreadcrumbItem", (button) => <BreadcrumbItem asChild>{button}</BreadcrumbItem>],
+    ["NavbarLink", (button) => <NavbarLink asChild>{button}</NavbarLink>],
+    ["NavbarLogo", (button) => <NavbarLogo asChild>{button}</NavbarLogo>],
+    ["SidebarItem", (button) => <SidebarItem asChild>{button}</SidebarItem>],
+    ["DialogTrigger", (button) => <Dialog><DialogTrigger asChild>{button}</DialogTrigger></Dialog>],
+    ["DialogTrigger con una ayuda", (button) => (
+      <Dialog><DialogTrigger asChild><Tooltip content="Ayuda">{button}</Tooltip></DialogTrigger></Dialog>
+    )],
+    ["DialogClose", (button) => (
+      <Dialog defaultOpen>
+        <DialogContent aria-label="Ficha"><DialogClose asChild>{button}</DialogClose></DialogContent>
+      </Dialog>
+    )],
+    ["MenuTrigger", (button) => <Menu><MenuTrigger asChild>{button}</MenuTrigger></Menu>],
+    ["MenuItem", (button) => (
+      <Menu defaultOpen>
+        <MenuTrigger>Abrir</MenuTrigger>
+        <MenuContent><MenuItem asChild>{button}</MenuItem></MenuContent>
+      </Menu>
+    )],
+  ])("%s: envía el formulario solo si se lo pides", async (_, wrap) => {
+    expect(await submits(wrap(<button form="ficha" data-testid="dentro">Enviar</button>))).toBe(0);
+    expect(await submits(wrap(<button form="ficha" type="submit" data-testid="dentro">Enviar</button>))).toBe(1);
+  });
+
+  it("Tooltip no lo viste: el botón sigue haciendo lo que hacía", async () => {
+    expect(
+      await submits(
+        <Tooltip content="Guarda los cambios">
+          <button form="ficha" data-testid="dentro">Enviar</button>
+        </Tooltip>,
+      ),
+    ).toBe(1);
+  });
+});
+
+describe("asChild con `disabled` y un enlace dentro", () => {
+  /** Como el de un router: al pulsarlo, navega él. */
+  const RouterLink = ({ go, href, onClick, children, ...props }: ComponentProps<"a"> & { go: () => void }) => (
+    <a
+      {...props}
+      href={href}
+      onClick={(event) => {
+        onClick?.(event);
+        if (event.defaultPrevented) return;
+        event.preventDefault();
+        go();
+      }}
+    >
+      {children}
+    </a>
+  );
+
+  const WITH_DISABLED: [string, (link: ReactElement, onOpenChange?: () => void) => ReactNode][] = [
+    ["Button", (link) => <Button asChild disabled>{link}</Button>],
+    ["IconButton", (link) => <IconButton asChild disabled aria-label="Ver">{link}</IconButton>],
+    ["SidebarItem", (link) => <SidebarItem asChild disabled>{link}</SidebarItem>],
+    ["DialogTrigger", (link, onOpenChange) => (
+      <Dialog onOpenChange={onOpenChange}><DialogTrigger asChild disabled>{link}</DialogTrigger></Dialog>
+    )],
+    ["DialogClose", (link, onOpenChange) => (
+      <Dialog defaultOpen onOpenChange={onOpenChange}>
+        <DialogContent aria-label="Ficha"><DialogClose asChild disabled>{link}</DialogClose></DialogContent>
+      </Dialog>
+    )],
+    ["MenuTrigger", (link, onOpenChange) => (
+      <Menu onOpenChange={onOpenChange}><MenuTrigger asChild disabled>{link}</MenuTrigger></Menu>
+    )],
+    ["MenuItem", (link, onOpenChange) => (
+      <Menu defaultOpen onOpenChange={onOpenChange}>
+        <MenuTrigger>Abrir</MenuTrigger>
+        <MenuContent><MenuItem asChild disabled>{link}</MenuItem></MenuContent>
+      </Menu>
+    )],
+  ];
+
+  it.each(WITH_DISABLED)("%s: un `<a>` sale sin destino, se anuncia y pulsarlo no hace nada", async (_, wrap) => {
+    const onClick = vi.fn();
+    const onOpenChange = vi.fn();
+    render(wrap(<a href="/alta" data-testid="dentro" onClick={onClick}>Alta</a>, onOpenChange));
+    const link = await screen.findByTestId("dentro");
+    expect(link).not.toHaveAttribute("href");
+    expect(link.getAttributeNames()).not.toContain("disabled");
+    expect(link).toHaveAttribute("aria-disabled", "true");
+
+    fireEvent.click(link);
+    expect(onClick).not.toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it.each(WITH_DISABLED)("%s: el `Link` de un router no navega, y el tabulador lo salta", async (_, wrap) => {
+    const go = vi.fn();
+    render(wrap(<RouterLink go={go} href="/alta" data-testid="dentro">Alta</RouterLink>));
+    const link = await screen.findByTestId("dentro");
+    // Con él, el navegador lo ofrecería en el menú contextual, y se podría arrastrar.
+    expect(link).not.toHaveAttribute("href");
+    expect(link).toHaveAttribute("role");
+    expect(link).toHaveAttribute("aria-disabled", "true");
+    expect(link).toHaveAttribute("tabindex", "-1");
+
+    fireEvent.click(link);
+    expect(go).not.toHaveBeenCalled();
+    // A un `Button` no se le puede pulsar: lo impide su hoja de estilos.
+    if (link.classList.contains("ig-btn")) return;
+    expect(fireEvent(link, new window.MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 1 }))).toBe(false);
+  });
+
+  type Router = (props: { to: string; ref?: Ref<HTMLAnchorElement> }) => ReactNode;
+  /** El destino, relativo a la página. Cuando cambia, el `Link` se vuelve a pintar él solo. */
+  let goTo: (page: string) => void;
+  const useHref = (to: string) => {
+    const [page, setPage] = useState("/a");
+    useEffect(() => { goTo = setPage; }, []);
+    return `${page}/${to}`;
+  };
+  it.each<[string, Router]>([
+    ["la deja tal cual", ({ to, ...props }) => <a {...props} href={useHref(to)}>Alta</a>],
+    ["se olvida de limpiarla, como React Router", ({ to, ref, ...props }) => (
+      <a {...props} href={useHref(to)} ref={(node) => { if (typeof ref === "function") ref(node); }}>Alta</a>
+    )],
+    ["la da en un efecto", function InEffect({ to, ref, ...props }) {
+      const own = useRef<HTMLAnchorElement>(null);
+      useImperativeHandle(ref, () => own.current as HTMLAnchorElement, []);
+      return <a {...props} href={useHref(to)} ref={own}>Alta</a>;
+    }],
+  ])("al `Link` de un router se le devuelve su destino, el que tenga entonces, si con la ref %s", async (_, Link) => {
+    const button = (to: string, disabled: boolean) => <Button asChild disabled={disabled}><Link to={to} /></Button>;
+    const { rerender } = render(button("alta", false));
+    const link = screen.getByRole("link", { name: "Alta" });
+    expect(link).toHaveAttribute("href", "/a/alta");
+    for (const to of ["alta", "alta", "baja"]) {
+      rerender(button(to, true));
+      expect(link).not.toHaveAttribute("href");
+    }
+    act(() => { goTo("/b"); });
+    await waitFor(() => { expect(link).not.toHaveAttribute("href"); });
+
+    rerender(button("baja", false));
+    expect(link).toHaveAttribute("href", "/b/baja");
+    rerender(button("baja", true));
+    rerender(button("alta", false));
+    expect(link).toHaveAttribute("href", "/b/alta");
+  });
+
+  it("un componente de clase no da un elemento con la ref, y se queda como está", () => {
+    class Old extends Component<{ href: string }> {
+      override render() {
+        return <a {...this.props}>Alta</a>;
+      }
+    }
+    render(<Button asChild disabled><Old href="/alta" /></Button>);
+    expect(screen.getByRole("link", { name: "Alta" })).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("el `disabled` que trae el propio elemento es cosa suya", () => {
+    const go = vi.fn();
+    render(
+      <Tooltip content="Ayuda">
+        <RouterLink go={go} href="/alta" {...{ disabled: true }}>Alta</RouterLink>
+      </Tooltip>,
+    );
+    const link = screen.getByRole("link", { name: "Alta" });
+    expect(link).toHaveAttribute("href", "/alta");
+    expect(link).not.toHaveAttribute("aria-disabled");
+    fireEvent.click(link);
+    expect(go).toHaveBeenCalledTimes(1);
   });
 });
 

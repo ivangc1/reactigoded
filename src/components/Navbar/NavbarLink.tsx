@@ -16,7 +16,8 @@ export interface NavbarLinkProps
 
 /**
  * NavbarLink — un enlace de `NavbarNav`. El de la página en la que estás lleva
- * `active`. Un `aria-current` tuyo también lo resalta, y gana al de `active`.
+ * `active`. Un `aria-current` tuyo también lo resalta, y gana al de `active`: con
+ * `false` no se resalta.
  *
  * @server-safe
  *
@@ -32,6 +33,18 @@ export interface NavbarLinkProps
  * <NavbarLink asChild>
  *   <NavLink to="/precios">Precios</NavLink>
  * </NavbarLink>
+ *
+ * // Un botón con su aspecto, que abre un menú:
+ * <Menu>
+ *   <MenuTrigger asChild>
+ *     <NavbarLink asChild>
+ *       <button type="button">Productos</button>
+ *     </NavbarLink>
+ *   </MenuTrigger>
+ *   <MenuContent>
+ *     <MenuItem href="/facturas">Facturas</MenuItem>
+ *   </MenuContent>
+ * </Menu>
  */
 export function NavbarLink({
   active,
@@ -46,7 +59,7 @@ export function NavbarLink({
     "aria-current": ariaCurrent,
     className: cn(
       "ig-navbar-link",
-      active && "ig-navbar-link-active",
+      active && String(ariaCurrent) !== "false" && "ig-navbar-link-active",
       className,
     ),
   };

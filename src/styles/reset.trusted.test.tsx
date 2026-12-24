@@ -7,13 +7,16 @@ import { afterEach, describe, expect, it } from "vitest";
 import { composeStories } from "@storybook/react-vite";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "vitest/browser";
+import { Breadcrumb, BreadcrumbItem } from "@/components/Breadcrumb";
 import { Button } from "@/components/Button";
 import { Card, CardBody, CardHeader } from "@/components/Card";
 import { Dialog, DialogBody, DialogContent } from "@/components/Dialog";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/floating/Menu";
+import { Navbar, NavbarLink, NavbarNav } from "@/components/Navbar";
 import { Sidebar, SidebarItem, SidebarNav } from "@/components/Sidebar";
 import { Slider } from "@/components/Slider";
 import { contrasteDelTexto } from "@/test/colores";
+import { esParte } from "@/test/partes";
 import { conReset } from "@/test/reset";
 
 const sinTransiciones = <style>{"* { transition: none !important }"}</style>;
@@ -27,8 +30,8 @@ describe("con reset.css", () => {
   it.each(["dark", "light"])("tema %s: un enlace con las clases del DS se lee con el puntero encima", async (tema) => {
     document.documentElement.dataset["theme"] = tema;
     const clases = [
-      ...["brand", "secondary", "success", "warning", "danger", "info"].map((v) => `ig-btn ig-btn-${v}`),
-      "ig-badge ig-badge-brand",
+      ...["brand", "secondary", "success", "warning", "danger", "info"].map((v) => `ig-btn ig-tone-${v}`),
+      "ig-badge ig-tone-brand",
       "ig-pagination-item ig-pagination-item-active",
     ];
     render(
@@ -160,9 +163,9 @@ describe("sin reset.css", () => {
           <Story />
         </>,
       );
-      const elementos = [
-        ...document.body.querySelectorAll('[class*="ig-"]:not([class*="ig-story"]), .ig-dialog-header :is(h2, h3)'),
-      ];
+      const elementos = [...document.body.querySelectorAll("*")].filter(
+        (el) => esParte(el) || el.matches(".ig-dialog-header :is(h2, h3)"),
+      );
       partes += elementos.length;
       if (caso === "deshabilitadas") {
         // Las estrellas de un `Rating` de solo lectura nunca se deshabilitan.
@@ -224,7 +227,7 @@ it("con una hoja que quita los márgenes a todo, un diálogo sigue en el centro"
 it.each([
   ["con", true],
   ["sin", false],
-] as const)("%s reset.css, una opción de Menu o de Sidebar es igual si es un enlace que si es un botón", (_caso, reset) => {
+] as const)("%s reset.css, lo de un Menu, una Sidebar, una Navbar o un Breadcrumb es igual en un enlace que en un botón", (_caso, reset) => {
   render(
     <>
       {sinTransiciones}
@@ -241,13 +244,28 @@ it.each([
           <SidebarItem>Una opción</SidebarItem>
         </SidebarNav>
       </Sidebar>
+      <Navbar>
+        <NavbarNav>
+          <NavbarLink href="#uno">Una opción</NavbarLink>
+          <NavbarLink asChild>
+            <button type="button">Una opción</button>
+          </NavbarLink>
+        </NavbarNav>
+      </Navbar>
+      <Breadcrumb>
+        <BreadcrumbItem href="#uno">Una opción</BreadcrumbItem>
+        <BreadcrumbItem asChild>
+          <button type="button">Una opción</button>
+        </BreadcrumbItem>
+      </Breadcrumb>
     </>,
   );
   conReset(reset);
-  for (const clase of [".ig-menu-item", ".ig-sidebar-item"]) {
+  for (const clase of [".ig-menu-item", ".ig-sidebar-item", ".ig-navbar-link", ".ig-breadcrumb-item"]) {
     const [enlace, boton] = [...document.querySelectorAll(clase)].map((el) => {
-      const { width, height, backgroundColor, color, fontFamily, fontSize, fontWeight, textAlign } = getComputedStyle(el);
-      return { width, height, backgroundColor, color, fontFamily, fontSize, fontWeight, textAlign };
+      const { width, height, backgroundColor, color, cursor, fontFamily, fontSize, fontWeight, textAlign } =
+        getComputedStyle(el);
+      return { width, height, backgroundColor, color, cursor, fontFamily, fontSize, fontWeight, textAlign };
     });
     expect(boton, clase).toEqual(enlace);
   }
@@ -319,7 +337,7 @@ it.each([
     return { display, width, height, padding, color, cuerpo, fontSize, fontWeight, textAlign, textDecorationLine, textShadow };
   };
   const referencia = aspecto("div");
-  expect(referencia).toMatchObject({ display: "block", textShadow: "none" });
+  expect(referencia).toMatchObject({ display: "flow-root", textShadow: "none" });
   for (const elemento of ["a", "button"]) {
     expect(aspecto(elemento), elemento).toEqual(referencia);
     await userEvent.hover(screen.getByTestId(elemento));

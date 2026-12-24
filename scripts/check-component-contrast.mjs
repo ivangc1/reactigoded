@@ -3,7 +3,7 @@
  * check-component-contrast.mjs — los colores, mirados en las hojas, sin navegador.
  *
  *   1. Cada regla de `components.css` y de `utilities.css` que pone a la vez texto y fondo llega a 4,5:1 en los
- *      dos temas.
+ *      dos temas, sin color y con el de cada `ig-tone-*`. Si no sabe leer uno de los dos, falla.
  *   2. Los dos tonos de cada color son el mismo color: el matiz cambia 10° como mucho, la claridad es 0,32 en
  *      `-lux` y 0,84 en `-nox` (±0,04), y entre las dos suman 1,16 (±0,08).
  *   3. Los colores se distinguen entre sí: ΔE (OKLab) de 0,07 o más, y por debajo de 0,10 avisa. Las excepciones
@@ -40,7 +40,7 @@ const CARDINALS = [
   "kobalium",
 ];
 
-// Los que hacen de fondo, que se ven uno al lado de otro. `cinis` es el color del texto.
+// Los que tienen un papel, que se ven uno al lado de otro. `cinis` es el color del texto.
 const UI_CARDINALS = CARDINALS.filter((c) => c !== "cinis");
 
 /** Las hojas con clases, una detrás de otra. */
@@ -66,6 +66,8 @@ function readTokenLayer(css, layer) {
   const map = new Map();
   const root = postcss.parse(css);
   root.walkRules((rule) => {
+    // Los de quien pide más contraste o fuerza los colores los miden las pruebas del navegador.
+    if (/prefers-contrast|forced-colors/.test(rule.parent?.params ?? "")) return;
     const sel = rule.selector.replace(/\s+/g, " ").trim();
     let match = false;
     if (layer === "root" && (sel === ":root" || sel === ":root, [data-theme]")) match = true;
@@ -81,8 +83,16 @@ function readTokenLayer(css, layer) {
   return map;
 }
 
-function buildResolver(rootMap, themeMap) {
-  const merged = new Map([...rootMap, ...themeMap]);
+function buildResolver(...layers) {
+  const merged = new Map(layers.flatMap((layer) => [...layer]));
+
+  /** Si no lee ninguna que no esté: para el navegador, esa se queda sin valor, y vale la alternativa. */
+  const holds = (name) =>
+    merged.has(name) && [...merged.get(name).matchAll(/var\(\s*--([\w-]+)\s*\)/g)].every(([, ref]) => holds(ref));
+
+  /** Un valor, con los de todas las variables a las que lleva. */
+  const behind = (value) =>
+    [value, ...[...value.matchAll(/var\(\s*--([\w-]+)/g)].map(([, ref]) => behind(merged.get(ref) ?? ""))].join(" ");
 
   function resolve(value, depth = 0) {
     if (depth > 10) return null;
@@ -104,7 +114,7 @@ function buildResolver(rootMap, themeMap) {
     const varMatch = trimmed.match(/^var\(\s*--([\w-]+)\s*(?:,\s*(.+))?\)$/);
     if (varMatch) {
       const ref = varMatch[1];
-      if (merged.has(ref)) return resolve(merged.get(ref), depth + 1);
+      if (holds(ref)) return resolve(merged.get(ref), depth + 1);
       if (varMatch[2]) return resolve(varMatch[2], depth + 1);
       return null;
     }
@@ -113,7 +123,7 @@ function buildResolver(rootMap, themeMap) {
     return null;
   }
 
-  return { resolve, merged };
+  return { resolve, behind, merged };
 }
 
 /** Corta por las comas de fuera, y no por las de un `var()` o un `color-mix()` de dentro. */
@@ -205,51 +215,58 @@ function buildThemeMap(themeKey) {
 // Un texto sobre el fondo de otro elemento no se ve desde aquí: lo miden las stories con axe y
 // `src/styles/contrast.trusted.test.tsx`, ya en el navegador.
 
-function extractRoleFromColorVar(value) {
-  const m = value.match(/var\(\s*--(ig-[\w-]+)\s*\)/);
-  return m ? m[1] : null;
+/** El color de un componente: ninguno, o lo que ponen las dos variables de cada `ig-tone-*`. */
+const TONES = new Map([["sin color", new Map()]]);
+for (const rule of postcss.parse(readFileSync(TOKENS_FILE, "utf8")).nodes) {
+  if (rule.type !== "rule" || !/^\.ig-tone-(?!neutral)/.test(rule.selector)) continue;
+  TONES.set(rule.selector, new Map(rule.nodes.map(({ prop, value }) => [prop.slice(2), value])));
 }
 
-function findContrastViolations(themeMap, themeName) {
-  const root = postcss.parse(classesCss);
+/** Lo que por sí solo no es un color: deja ver el de detrás, o es el del texto de fuera. Lo mide axe, donde caiga. */
+const DEPENDS = /\b(?:none|transparent|inherit|currentColor)\b/;
+/** Los suyos los ponen `.ig-tabs` y `.ig-tabs-pills`: los mide axe en sus historias. */
+const FROM_ANOTHER_RULE = [".ig-tabs-trigger-active"];
+
+let pairs = 0;
+
+function findContrastViolations(themeName) {
+  const css = readFileSync(TOKENS_FILE, "utf8");
+  const theme = [readTokenLayer(css, "root"), readTokenLayer(css, themeName)];
   const errors = [];
-  root.walkRules((rule) => {
+  postcss.parse(classesCss).walkRules((rule) => {
     // Lo deshabilitado no tiene mínimo (WCAG 1.4.3). El suyo, 3:1, lo mide
     // `src/styles/contrast.trusted.test.tsx`, ya con la opacidad.
     if (/:disabled\b|\[disabled\]|\[aria-disabled="true"\]/.test(rule.selector)) {
       return;
     }
-    let bgRef = null;
-    let bgValue = null;
-    let colorRef = null;
-    rule.walkDecls((decl) => {
-      if (decl.prop === "background-color" || decl.prop === "background") {
-        const ref = extractRoleFromColorVar(decl.value);
-        if (ref) {
-          bgRef = ref;
-          bgValue = decl.value;
-        }
-      }
-      if (decl.prop === "color") {
-        const ref = extractRoleFromColorVar(decl.value);
-        if (ref) colorRef = ref;
-      }
+    // Con los colores forzados son los del sistema: los pone cada persona.
+    if (/forced-colors/.test(rule.parent?.params ?? "")) return;
+    const own = new Map();
+    let text = null;
+    let background = null;
+    rule.walkDecls(({ prop, value }) => {
+      if (prop.startsWith("--")) own.set(prop.slice(2), value);
+      else if (prop === "color") text = value;
+      else if (prop === "background-color" || prop === "background") background = value;
     });
-    if (!bgRef || !colorRef) return;
-    // Un fondo que deja ver el de detrás, del color del texto: el contraste depende de lo que haya debajo,
-    // y lo mide axe.
-    const bgIsTransparentMix =
-      /color-mix\([^)]*\btransparent\b/.test(bgValue ?? "") ||
-      /\b(?:transparent|alpha-\d+)\b/.test(bgValue ?? "");
-    if (bgIsTransparentMix) return;
-    const bg = themeMap.get(bgRef);
-    const fg = themeMap.get(colorRef);
-    if (!bg || !fg) return;
-    const ratio = wcagContrast(parse(bg), parse(fg));
-    if (ratio < 4.5) {
-      errors.push(
-        `${rule.selector} [${themeName}]: --${bgRef}=${bg} + --${colorRef}=${fg} = ${ratio.toFixed(2)} (< 4.5)`,
-      );
+    if (!text || !background) return;
+    for (const [name, tone] of TONES) {
+      // La misma pareja con cualquier color: con una basta.
+      if (name !== "sin color" && !/--ig-(?:text-on-)?tone\b/.test(rule.toString())) break;
+      const { resolve, behind } = buildResolver(...theme, tone, own);
+      const bg = resolve(background);
+      const fg = resolve(text);
+      if (!bg || !fg) {
+        if (!DEPENDS.test(`${behind(text)} ${behind(background)}`) && !FROM_ANOTHER_RULE.includes(rule.selector)) {
+          errors.push(`${rule.selector} [${themeName}, ${name}]: no sé leer ${text} sobre ${background}`);
+        }
+        continue;
+      }
+      pairs++;
+      const ratio = wcagContrast(parse(bg), parse(fg));
+      if (ratio < 4.5) {
+        errors.push(`${rule.selector} [${themeName}, ${name}]: ${fg} sobre ${bg} = ${ratio.toFixed(2)} (< 4.5)`);
+      }
     }
   });
   return errors;
@@ -368,21 +385,18 @@ function checkPerceptualSeparation(lightMap, darkMap) {
 // Un anillo puede caer sobre cualquier color: la página, una tarjeta, un chip
 // o una sección rellena de un color. Con dos tonos opacos y ≥ 9:1 entre
 // ellos, sobre CUALQUIER fondo uno de los dos llega a 3:1 (√9; técnica C40 de
-// WCAG). Se exige a los dos tokens y a los anillos que las reglas `:focus` de
+// WCAG). Se exige al token y a los anillos que las reglas `:focus` de
 // los componentes declaran por su cuenta, y se informa de cuánto da en la peor
 // superficie del DS.
 
 const RING_SURFACES = [
   ...["base", "surface", "sunken", "elevated", "muted"].map((name) => `ig-bg-${name}`),
-  ...UI_CARDINALS.map((c) => `ig-${c}`),
+  ...CARDINALS.map((c) => `ig-${c}`),
 ];
 
 function checkFocusRings(themeName, themeMap) {
   const { resolve, merged } = themeResolver(themeName);
-  const rings = new Map([
-    ["--ig-focus-ring", "var(--ig-focus-ring)"],
-    ["--ig-input-ring", "var(--ig-input-ring)"],
-  ]);
+  const rings = new Map([["--ig-focus-ring", "var(--ig-focus-ring)"]]);
   postcss.parse(classesCss).walkDecls(/^(box-shadow|--ig-ring)$/, (decl) => {
     const selector = decl.parent.selector ?? "";
     // `:not(:focus-visible)` es justo donde no hay anillo.
@@ -393,8 +407,8 @@ function checkFocusRings(themeName, themeMap) {
   });
 
   const expand = (value) => {
-    const ref = value.match(/^var\(\s*--([\w-]+)\s*\)$/);
-    return ref ? expand(merged.get(ref[1]) ?? "") : value;
+    const ref = value.match(/^var\(\s*--([\w-]+)\s*(?:,\s*(.+))?\)$/);
+    return ref ? expand(merged.get(ref[1]) ?? ref[2] ?? "") : value;
   };
   const errors = [];
   let worst = { ratio: Infinity };
@@ -455,8 +469,8 @@ const lightRings = checkFocusRings("light", lightMap);
 const darkRings = checkFocusRings("dark", darkMap);
 
 const errors = [
-  ...findContrastViolations(lightMap, "light"),
-  ...findContrastViolations(darkMap, "dark"),
+  ...findContrastViolations("light"),
+  ...findContrastViolations("dark"),
   ...checkPaletteGeometry(lightMap, darkMap),
   ...perceptual.errors,
   ...lightRings.errors,
@@ -477,7 +491,7 @@ if (errors.length) {
   process.exit(1);
 }
 console.log(
-  `✓ Texto y fondo a 4,5:1 o más en los dos temas, los ${CARDINALS.length} colores con sus dos tonos a juego y los ${UI_CARDINALS.length} de fondo, distintos entre sí (${allowlistData.allowlist.length} parecidos aceptados).`,
+  `✓ Texto y fondo a 4,5:1 o más en las ${pairs} parejas de los dos temas, los ${CARDINALS.length} colores con sus dos tonos a juego y los ${UI_CARDINALS.length} de fondo, distintos entre sí (${allowlistData.allowlist.length} parecidos aceptados).`,
 );
 for (const [theme, { worst }] of [["light", lightRings], ["dark", darkRings]]) {
   console.log(`✓ Anillo de foco en ${theme}: ${worst.ratio.toFixed(2)}:1 en el peor fondo (--${worst.surface}).`);

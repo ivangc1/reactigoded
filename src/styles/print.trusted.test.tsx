@@ -7,8 +7,8 @@ import type { ComponentType } from "react";
 import { afterEach, expect, it } from "vitest";
 import { composeStories } from "@storybook/react-vite";
 import { render, screen } from "@testing-library/react";
-import { cdp } from "vitest/browser";
 import { apilar, contraste } from "@/test/colores";
+import { emula } from "@/test/emula";
 import { conReset } from "@/test/reset";
 
 /** Sin `ThemeToggle`, que enseña qué tema está puesto. */
@@ -23,13 +23,10 @@ const sinAnimaciones = <style>{"* { animation: none !important; transition: none
 
 const PARTES = [undefined, "::before", "::after"];
 
-/** Con `""` vuelve a ser la pantalla. */
-const emular = (media: "print" | "") => cdp().send("Emulation.setEmulatedMedia", { media });
-
 afterEach(async () => {
   delete document.documentElement.dataset["theme"];
   conReset(true);
-  await emular("");
+  await emula();
 });
 
 it("la página se queda como está", async () => {
@@ -59,7 +56,7 @@ it("la página se queda como está", async () => {
       }),
     );
   const enPantalla = aspecto();
-  await emular("print");
+  await emula({}, "print");
   expect(aspecto()).toEqual(enPantalla);
 });
 
@@ -77,14 +74,14 @@ it("en una página oscura, los componentes salen con los colores del tema claro"
       unmount();
       return vistos;
     });
-  await emular("print");
+  await emula({}, "print");
   const claro = colores("light");
   expect(claro.flat().length).toBeGreaterThan(5000);
   expect(colores("dark")).toEqual(claro);
 });
 
 it("lo que no se vería sin su fondo sale con él, aunque el navegador no los imprima", async () => {
-  await emular("print");
+  await emula({}, "print");
   const papel = apilar([]);
   const transparente = (color: string) => /[,/] 0\)$/.test(color);
   const sePierde = new Set<string>();
@@ -118,7 +115,7 @@ it("lo que no se vería sin su fondo sale con él, aunque el navegador no los im
 it("no salen los botones, los menús ni la navegación", async () => {
   const deLaPantalla = ["Button", "Breadcrumb", "Navbar", "Pagination", "Sidebar"];
   const modulos = import.meta.glob<Parameters<typeof composeStories>[0]>("../components/*/*.stories.tsx", { eager: true });
-  await emular("print");
+  await emula({}, "print");
   for (const nombre of deLaPantalla) {
     const Story = Object.values<ComponentType>(composeStories(modulos[`../components/${nombre}/${nombre}.stories.tsx`]!))[0]!;
     const { unmount } = render(<Story />);

@@ -52,6 +52,20 @@ it.each([
   expect(getComputedStyle(screen.getByRole("progressbar")).direction).toBe("ltr");
 });
 
+it("la flecha de un desplegable mira el `dir` más cercano", () => {
+  render(
+    <div dir="rtl">
+      <NativeSelect aria-label="uno" />
+      <div dir="ltr">
+        <NativeSelect aria-label="dos" />
+        <NativeSelect aria-label="tres" dir="rtl" />
+      </div>
+    </div>,
+  );
+  const flecha = (name: string) => getComputedStyle(screen.getByRole("combobox", { name })).backgroundPosition;
+  expect(["uno", "dos", "tres"].map(flecha)).toEqual(["8px 50%", "calc(100% - 8px) 50%", "8px 50%"]);
+});
+
 it.each([
   ["ltr", "{ArrowRight}", "{ArrowLeft}"],
   ["rtl", "{ArrowLeft}", "{ArrowRight}"],

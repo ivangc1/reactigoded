@@ -66,7 +66,7 @@ export const FotoQuePuedeFaltar: Story = {
   name: "Foto que puede faltar",
   args: { initials: "X" },
   render: () => (
-    <div className="ig-story-row">
+    <div className="ig-flex ig-flex-wrap ig-items-center ig-gap-3">
       {[demoAvatar, null].map((foto) => (
         <Avatar key={foto} src={foto} alt="Ana Gil" initials="AG" status="online" size="lg" />
       ))}
@@ -77,7 +77,7 @@ export const FotoQuePuedeFaltar: Story = {
 export const Tallas: Story = {
   args: { initials: "X" },
   render: () => (
-    <div className="ig-story-row">
+    <div className="ig-flex ig-flex-wrap ig-items-center ig-gap-3">
       <Avatar size="xs" initials="XS" />
       <Avatar size="sm" initials="SM" />
       <Avatar size="md" initials="MD" />
@@ -92,7 +92,7 @@ export const ConEstado: Story = {
   name: "Con estado",
   args: { initials: "X" },
   render: () => (
-    <div className="ig-story-row">
+    <div className="ig-flex ig-flex-wrap ig-items-center ig-gap-3">
       <Avatar initials="ON" status="online" size="lg" />
       <Avatar initials="BS" status="busy" size="lg" />
       <Avatar initials="AW" status="away" size="lg" />
@@ -147,6 +147,11 @@ export const AllStates: Story = {
           <Avatar initials="AB" size={size} status="busy" />
         </div>
       ))}
+      <div style={{ display: "flex", gap: "0.75rem" }}>
+        {(["brand", "secondary", "success", "warning", "danger", "info"] as const).map((color) => (
+          <Avatar key={color} initials="AB" className={`ig-tone-${color}`} />
+        ))}
+      </div>
       <div>
         <strong>AvatarGroup</strong>
         <div style={{ display: "grid", gap: "0.75rem" }}>

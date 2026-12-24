@@ -19,7 +19,7 @@ export interface NativeSelectProps
   size?: NativeSelectSize | undefined;
   /**
    * `invalid` pinta el borde de error y pone `aria-invalid`; `valid` solo pinta el
-   * suyo. Un `aria-invalid` tuyo pinta también el de error.
+   * suyo. Manda tu `aria-invalid`: `true` pinta también el de error, y `false` lo quita.
    */
   state?: NativeSelectState | undefined;
   ref?: Ref<HTMLSelectElement> | undefined;
@@ -65,7 +65,7 @@ export function NativeSelect({
       className={cn(
         "ig-native-select",
         size !== "md" && `ig-native-select-${size}`,
-        state === "invalid" && "ig-native-select-invalid",
+        state === "invalid" && String(ariaInvalid) !== "false" && "ig-native-select-invalid",
         state === "valid" && "ig-native-select-valid",
         className,
       )}

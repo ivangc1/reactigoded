@@ -19,7 +19,7 @@ export interface InputProps
   size?: InputSize | undefined;
   /**
    * `invalid` pinta el borde de error y pone `aria-invalid`; `valid` solo pinta el
-   * suyo. Un `aria-invalid` tuyo pinta también el de error.
+   * suyo. Manda tu `aria-invalid`: `true` pinta también el de error, y `false` lo quita.
    */
   state?: InputState | undefined;
   ref?: Ref<HTMLInputElement> | undefined;
@@ -64,7 +64,7 @@ export function Input({
       className={cn(
         "ig-input",
         size !== "md" && `ig-input-${size}`,
-        state === "invalid" && "ig-input-invalid",
+        state === "invalid" && String(ariaInvalid) !== "false" && "ig-input-invalid",
         state === "valid" && "ig-input-valid",
         className,
       )}

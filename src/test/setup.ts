@@ -1,7 +1,11 @@
 import "@testing-library/jest-dom/vitest";
 import { afterEach, beforeEach } from "vitest";
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { hasUnsavedTheme } from "@/hooks/useTheme";
+
+// Con el equipo ocupado, un evento, un foco o un repintado pueden tardar segundos. El mismo límite tiene
+// `expect.poll`, en `vitest.config.ts`.
+configure({ asyncUtilTimeout: 20_000 });
 
 // Un `console.error` o un `console.warn` que nadie espera hace fallar la prueba: los avisos de React (`act()`, un
 // valor controlado que deja de estarlo, una `key` que falta…) son casi siempre un fallo de verdad. Solo pasan los

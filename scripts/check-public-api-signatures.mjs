@@ -11,13 +11,16 @@
  * una prop, sí: el gate enseña las líneas, y al guardarlas (`-- --seed`) quedan en el diff del PR,
  * donde se decide si la versión es mayor, menor o de parche.
  *
- * Corre después de `npm run build`: lee `dist/`.
+ * Corre después de `npm run build`: lee `dist/`. Con `--root <dir>`, el de otro paquete: así lo prueba
+ * `src/_audit/public-api-signatures.test.ts`.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+import { SyntaxKind, createScanner } from "typescript/ast";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const { values: opciones } = parseArgs({ options: { root: { type: "string" }, seed: { type: "boolean" } } });
+const root = resolve(opciones.root ?? join(import.meta.dirname, ".."));
 const GUARDADO = "src/_audit/public-api-signatures.txt";
 const SEMBRAR = "npm run test:public-api-signatures -- --seed";
 
@@ -28,15 +31,28 @@ function entradas(valor) {
 }
 
 /**
- * Las líneas con código de un `.d.ts`. Un `//` o un `/*` entre comillas no es un comentario, y qué
- * props desestructura una función es cosa suya: el contrato es el tipo que va detrás.
+ * Las líneas con código de un `.d.ts`. Lo que va entre comillas no se toca, que un espacio de más es otro valor: solo se
+ * pone en una línea, con los saltos escritos `\n`. Qué props desestructura una función es cosa suya: el contrato es el
+ * tipo que va detrás.
  */
 function lineas(codigo) {
-  return codigo
-    .replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|\/\*[\s\S]*?\*\/|\/\/.*/g, (_, texto = "") => texto)
+  const scanner = createScanner(true);
+  scanner.setText(codigo);
+  /** Por cada llave abierta, si es la de un `${`: detrás de la que la cierra sigue el texto. */
+  const llaves = [];
+  let texto = "";
+  for (let trozo = scanner.scan(); trozo !== SyntaxKind.EndOfFile; trozo = scanner.scan()) {
+    if (trozo === SyntaxKind.CloseBraceToken && llaves.pop()) trozo = scanner.reScanTemplateToken(false);
+    if (trozo === SyntaxKind.OpenBraceToken) llaves.push(false);
+    if (trozo === SyntaxKind.TemplateHead || trozo === SyntaxKind.TemplateMiddle) llaves.push(true);
+    const delante = codigo.slice(scanner.getTokenFullStart(), scanner.getTokenStart()).replace(/\/\*[^]*?\*\/|\/\/.*/g, "");
+    if (delante) texto += delante.includes("\n") ? "\n" : " ";
+    texto += scanner.getTokenText().replace(/\r?\n/g, "\\n");
+  }
+  return texto
+    .trim()
     .split("\n")
-    .map((linea) => linea.trim().replace(/\s+/g, " ").replace(/^(export declare function [^(]+\()\{.*?\}(?=: )/, "$1{…}"))
-    .filter(Boolean);
+    .map((linea) => linea.replace(/^(export declare function [^(]+\()\{.*?\}(?=: )/, "$1{…}"));
 }
 
 /** @type {Map<string, string[]>} */
@@ -52,7 +68,7 @@ while (cola.length > 0) {
   }
   const suyas = lineas(readFileSync(ruta, "utf8"));
   ficheros.set(nombre, suyas);
-  for (const [, otro] of suyas.join("\n").matchAll(/(?:from|import\(|^import) ?"(\.[^"]+)"/gm)) {
+  for (const [, , otro] of suyas.join("\n").matchAll(/(?:from|import\(|^import) ?(["'])(\.[^"']+)\1/gm)) {
     cola.push(join(dirname(ruta), otro.replace(/\.js$/, ".d.ts")));
   }
 }
@@ -62,7 +78,7 @@ const hoy = [...ficheros]
   .flatMap(([nombre, suyas]) => [`// ${nombre}`, ...suyas, ""])
   .join("\n");
 
-if (process.argv.includes("--seed")) {
+if (opciones.seed) {
   writeFileSync(join(root, GUARDADO), hoy);
   console.log(`✓ public-api-signatures: guardadas las firmas de ${String(ficheros.size)} ficheros.`);
   process.exit(0);
