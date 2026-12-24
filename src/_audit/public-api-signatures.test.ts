@@ -21,7 +21,7 @@ const PAQUETE = {
     "export declare function Caja({ separa }: CajaProps): null;",
     "",
   ].join("\n"),
-  "dist/Color.d.ts": `export type Color = "azul" | "rojo";\n`,
+  "dist/Color.d.ts": `export type Color = "azul" | "rojo";\nexport type Lema = \`uno\n  dos\n\ntres\`;\nexport type Doble = \`a\${\`b  c // d\` | "}"}e\`;\n`,
 };
 
 /** Guarda las firmas del paquete, cambia algo en un fichero y dice qué opina el control. */
@@ -44,15 +44,19 @@ it.each([
   ["un valor", "dist/Caja.d.ts", '"// A"', '"// B"'],
   ["los espacios de un valor", "dist/Caja.d.ts", '"A  B"', '"A B"'],
   ["un fichero exportado con comillas simples", "dist/Color.d.ts", '"rojo"', '"verde"'],
+  ["la sangría de un valor de varias líneas", "dist/Color.d.ts", "uno\n  dos", "uno\n    dos"],
+  ["una línea vacía de un valor", "dist/Color.d.ts", "dos\n\ntres", "dos\ntres"],
+  ["los espacios de un valor que va dentro de otro", "dist/Color.d.ts", "`b  c", "`b c"],
+  ["lo que va detrás de él", "dist/Color.d.ts", '"}"}e`', '"}"}f`'],
 ] as const)("ve que cambia %s", (_, fichero, esto, porEsto) => {
   const { status, stderr } = trasCambiar(fichero, esto, porEsto);
   expect(status).toBe(1);
-  expect(stderr).toContain(esto);
-  expect(stderr).toContain(porEsto);
+  for (const texto of [esto, porEsto]) expect(stderr).toContain(texto.replaceAll("\n", "\\n"));
 });
 
 it.each([
   ["un comentario", "dist/Caja.d.ts", "/** Una caja. */", "/** Otra cosa. */\n// Y esto."],
+  ["un comentario entre dos palabras", "dist/Caja.d.ts", "Caja({", "Caja(/* Sus\nprops. */{"],
   ["la sangría", "dist/Caja.d.ts", "    separa", "  separa"],
   ["lo que desestructura una función", "dist/Caja.d.ts", "{ separa }", "{ separa = undefined }"],
 ] as const)("no protesta si cambia %s", (_, fichero, esto, porEsto) => {

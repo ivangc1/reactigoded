@@ -17,6 +17,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { SyntaxKind, createScanner } from "typescript/ast";
 
 const { values: opciones } = parseArgs({ options: { root: { type: "string" }, seed: { type: "boolean" } } });
 const root = resolve(opciones.root ?? join(import.meta.dirname, ".."));
@@ -29,20 +30,29 @@ function entradas(valor) {
   return Object.values(valor ?? {}).flatMap(entradas);
 }
 
-const COMILLAS = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`/;
-/** Cambia solo lo que no va entre comillas: ahí, un `//` no es un comentario, y un espacio de más es otro valor. */
-const fueraDeComillas = (codigo, patron, por) =>
-  codigo.replace(new RegExp(`(${COMILLAS.source})|${patron.source}`, "g"), (_, texto = por) => texto);
-
 /**
- * Las líneas con código de un `.d.ts`. Qué props desestructura una función es cosa suya: el contrato
- * es el tipo que va detrás.
+ * Las líneas con código de un `.d.ts`. Lo que va entre comillas no se toca, que un espacio de más es otro valor: solo se
+ * pone en una línea, con los saltos escritos `\n`. Qué props desestructura una función es cosa suya: el contrato es el
+ * tipo que va detrás.
  */
 function lineas(codigo) {
-  return fueraDeComillas(codigo, /\/\*[\s\S]*?\*\/|\/\/.*/, "")
+  const scanner = createScanner(true);
+  scanner.setText(codigo);
+  /** Por cada llave abierta, si es la de un `${`: detrás de la que la cierra sigue el texto. */
+  const llaves = [];
+  let texto = "";
+  for (let trozo = scanner.scan(); trozo !== SyntaxKind.EndOfFile; trozo = scanner.scan()) {
+    if (trozo === SyntaxKind.CloseBraceToken && llaves.pop()) trozo = scanner.reScanTemplateToken(false);
+    if (trozo === SyntaxKind.OpenBraceToken) llaves.push(false);
+    if (trozo === SyntaxKind.TemplateHead || trozo === SyntaxKind.TemplateMiddle) llaves.push(true);
+    const delante = codigo.slice(scanner.getTokenFullStart(), scanner.getTokenStart()).replace(/\/\*[^]*?\*\/|\/\/.*/g, "");
+    if (delante) texto += delante.includes("\n") ? "\n" : " ";
+    texto += scanner.getTokenText().replace(/\r?\n/g, "\\n");
+  }
+  return texto
+    .trim()
     .split("\n")
-    .map((linea) => fueraDeComillas(linea.trim(), /\s+/, " ").replace(/^(export declare function [^(]+\()\{.*?\}(?=: )/, "$1{…}"))
-    .filter(Boolean);
+    .map((linea) => linea.replace(/^(export declare function [^(]+\()\{.*?\}(?=: )/, "$1{…}"));
 }
 
 /** @type {Map<string, string[]>} */
