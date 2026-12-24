@@ -8,6 +8,7 @@ import {
   type ReactElement,
   type ReactNode,
   type Ref,
+  type RefCallback,
   type SyntheticEvent,
 } from "react";
 import { CAN_PASS_FUNCTIONS } from "@/utils/canPassFunctions";
@@ -116,15 +117,45 @@ export function Slot({
 const GLOBAL_ATTRIBUTE = /^(?:aria-.+|data-.+|children|className|dir|id|lang|ref|role|style|tabIndex|title)$/;
 
 /**
- * Al `Link` de un router no se le puede quitar el destino. En el navegador, el clic se lo
- * paran los manejadores del componente; en un Server Component, que no admite funciones,
- * sale en su lugar un `<a>`, y lo que no es un enlace, con `disabled`.
+ * Una ref que deja sin destino al `<a>` que pinta el `Link` de un router, y se lo devuelve al soltarlo. Se lo pone él, y
+ * lo cambia cuando quiere: uno relativo depende de la página en la que estás.
+ */
+function withoutHref(): RefCallback<HTMLElement> {
+  let release: (() => void) | undefined;
+  // Se suelta con `null` y no con una limpieza: React Router no la llama.
+  return (node) => {
+    release?.();
+    release = undefined;
+    // Un componente de clase no da un elemento. Y en el servidor no hay refs.
+    if (typeof MutationObserver === "undefined" || node?.nodeType !== 1) return;
+    let href: string | null = null;
+    const drop = () => {
+      href = node.getAttribute("href") ?? href;
+      node.removeAttribute("href");
+    };
+    drop();
+    const observer = new MutationObserver(drop);
+    observer.observe(node, { attributeFilter: ["href"] });
+    release = () => {
+      observer.disconnect();
+      if (href !== null && !node.hasAttribute("href")) node.setAttribute("href", href);
+    };
+  };
+}
+
+/**
+ * Un enlace sale sin destino. Al `Link` de un router se le quita en la página; en un Server Component, que no admite
+ * funciones, sale en su lugar un `<a>`, y lo que no es un enlace, con `disabled`.
  */
 function block(child: ReactElement, props: Record<string, unknown>, isLink: boolean): ReactElement {
   const isAnchor = child.type === "a";
-  if (!isAnchor && CAN_PASS_FUNCTIONS) return cloneElement(child, props);
+  const role = props.role ?? "link";
+  if (!isAnchor && CAN_PASS_FUNCTIONS) {
+    const ref = composeRefs(props.ref as Ref<HTMLElement> | undefined, withoutHref());
+    return cloneElement(child, isLink ? { ...props, role, ref } : props);
+  }
   const blocked: Record<string, unknown> = isLink
-    ? { ...props, href: undefined, disabled: undefined, role: props.role ?? "link" }
+    ? { ...props, href: undefined, disabled: undefined, role }
     : { ...props, disabled: true };
   if (isAnchor || !isLink) return cloneElement(child, blocked);
   return createElement("a", Object.fromEntries(Object.entries(blocked).filter(([name]) => GLOBAL_ATTRIBUTE.test(name))));

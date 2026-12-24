@@ -30,8 +30,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /**
    * El aspecto del botón se lo lleva el elemento que pongas dentro, y no se
    * pinta ningún `<button>`. Es la forma de que un enlace parezca un botón.
-   * Con `disabled`, un `<a>` sale sin destino, y al `Link` de un router se le para
-   * el clic.
+   * Con `disabled`, un enlace sale sin destino, también el `Link` de un router.
    *
    * @example
    * <Button asChild><a href="/alta">Crear cuenta</a></Button>

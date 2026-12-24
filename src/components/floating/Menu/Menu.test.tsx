@@ -369,10 +369,9 @@ describe("MenuItem deshabilitado", () => {
   });
 
   it.each([
-    ["un `<a>`", "a", false],
-    // Sin destino, el de un router no sabe qué hacer.
-    ["el `Link` de un router", ({ children, ...props }: ComponentProps<"a">) => <a {...props}>{children}</a>, true],
-  ])("asChild con %s deshabilitado: no lo abre ni el botón central del ratón", (_, Link, keepsHref) => {
+    ["un `<a>`", "a"],
+    ["el `Link` de un router", ({ children, ...props }: ComponentProps<"a">) => <a {...props}>{children}</a>],
+  ])("asChild con %s deshabilitado: no lo abre ni el botón central del ratón", (_, Link) => {
     render(
       <Menu defaultOpen>
         <MenuTrigger>Abrir</MenuTrigger>
@@ -385,7 +384,7 @@ describe("MenuItem deshabilitado", () => {
     );
     const item = screen.getByRole("menuitem", { name: "Borrar" });
     expect(item).toHaveAttribute("aria-disabled", "true");
-    expect(item.getAttributeNames().includes("href")).toBe(keepsHref);
+    expect(item).not.toHaveAttribute("href");
     // `false`: el navegador no hace lo suyo, que sería abrirlo en otra pestaña.
     expect(fireEvent(item, new MouseEvent("auxclick", { button: 1, bubbles: true, cancelable: true }))).toBe(false);
   });

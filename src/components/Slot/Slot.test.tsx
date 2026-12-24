@@ -1,9 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { act, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import {
+  Component,
   createRef,
   Suspense,
+  useEffect,
+  useImperativeHandle,
   useRef,
+  useState,
   type ComponentProps,
   type CSSProperties,
   type MouseEvent,
@@ -496,6 +500,9 @@ describe("asChild con `disabled` y un enlace dentro", () => {
     const go = vi.fn();
     render(wrap(<RouterLink go={go} href="/alta" data-testid="dentro">Alta</RouterLink>));
     const link = await screen.findByTestId("dentro");
+    // Con él, el navegador lo ofrecería en el menú contextual, y se podría arrastrar.
+    expect(link).not.toHaveAttribute("href");
+    expect(link).toHaveAttribute("role");
     expect(link).toHaveAttribute("aria-disabled", "true");
     expect(link).toHaveAttribute("tabindex", "-1");
 
@@ -504,6 +511,53 @@ describe("asChild con `disabled` y un enlace dentro", () => {
     // A un `Button` no se le puede pulsar: lo impide su hoja de estilos.
     if (link.classList.contains("ig-btn")) return;
     expect(fireEvent(link, new window.MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 1 }))).toBe(false);
+  });
+
+  type Router = (props: { to: string; ref?: Ref<HTMLAnchorElement> }) => ReactNode;
+  /** El destino, relativo a la página. Cuando cambia, el `Link` se vuelve a pintar él solo. */
+  let goTo: (page: string) => void;
+  const useHref = (to: string) => {
+    const [page, setPage] = useState("/a");
+    useEffect(() => { goTo = setPage; }, []);
+    return `${page}/${to}`;
+  };
+  it.each<[string, Router]>([
+    ["la deja tal cual", ({ to, ...props }) => <a {...props} href={useHref(to)}>Alta</a>],
+    ["se olvida de limpiarla, como React Router", ({ to, ref, ...props }) => (
+      <a {...props} href={useHref(to)} ref={(node) => { if (typeof ref === "function") ref(node); }}>Alta</a>
+    )],
+    ["la da en un efecto", function InEffect({ to, ref, ...props }) {
+      const own = useRef<HTMLAnchorElement>(null);
+      useImperativeHandle(ref, () => own.current as HTMLAnchorElement, []);
+      return <a {...props} href={useHref(to)} ref={own}>Alta</a>;
+    }],
+  ])("al `Link` de un router se le devuelve su destino, el que tenga entonces, si con la ref %s", async (_, Link) => {
+    const button = (to: string, disabled: boolean) => <Button asChild disabled={disabled}><Link to={to} /></Button>;
+    const { rerender } = render(button("alta", false));
+    const link = screen.getByRole("link", { name: "Alta" });
+    expect(link).toHaveAttribute("href", "/a/alta");
+    for (const to of ["alta", "alta", "baja"]) {
+      rerender(button(to, true));
+      expect(link).not.toHaveAttribute("href");
+    }
+    act(() => { goTo("/b"); });
+    await waitFor(() => { expect(link).not.toHaveAttribute("href"); });
+
+    rerender(button("baja", false));
+    expect(link).toHaveAttribute("href", "/b/baja");
+    rerender(button("baja", true));
+    rerender(button("alta", false));
+    expect(link).toHaveAttribute("href", "/b/alta");
+  });
+
+  it("un componente de clase no da un elemento con la ref, y se queda como está", () => {
+    class Old extends Component<{ href: string }> {
+      override render() {
+        return <a {...this.props}>Alta</a>;
+      }
+    }
+    render(<Button asChild disabled><Old href="/alta" /></Button>);
+    expect(screen.getByRole("link", { name: "Alta" })).toHaveAttribute("aria-disabled", "true");
   });
 
   it("el `disabled` que trae el propio elemento es cosa suya", () => {

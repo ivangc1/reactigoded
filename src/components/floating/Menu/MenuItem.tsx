@@ -30,7 +30,7 @@ interface CommonProps {
    * El item no se puede elegir. Recibe el foco, para que quien usa teclado o
    * lector de pantalla sepa que está, pero ni el clic ni Enter ni Espacio
    * hacen nada. Sale como `aria-disabled="true"` y no como el `disabled`
-   * nativo, que no admite foco; un `<a>`, además, pierde su destino.
+   * nativo, que no admite foco; un enlace, además, pierde su destino.
    * `aria-disabled` puesto a mano hace lo mismo. De tus manejadores solo se
    * calla `onClick`: los demás (`onKeyDown`, `onPointerDown`…) se ejecutan.
    */
