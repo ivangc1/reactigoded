@@ -42,6 +42,17 @@ Icon[
 [n-m]a.ts
 h[!]
 h\
+file[[:digit:]].html
+file[![:digit:]].md
+nombre[[:upper:]][[:lower:]_].ts
+w[[:alpha:][:space:]].ts
+w[a-[:digit:]].ts
+v[b-a].ts
+v[[:letra:]].ts
+u?.ts
+r**/s.ts
+/****/p.ts
+MAYUS/
 `;
 
 const FICHEROS = `index.html dist/a.js app/dist/a.js build/a.ts app/build/page.tsx app/build.ts x.log salida/a.ts app/salida/a.ts
@@ -50,7 +61,9 @@ b/c/generado/a.ts b/generado.ts a/z.ts a/b/z.ts a/b/c/z.ts a/b/y.ts z.ts todo/no
 b/importa.gen.ts borra.ts orra.ts con·espacio.ts #raro.ts final.ts x/y/a.ts raiz.ts b/raiz.ts sub/raiz2.ts b/sub/raiz2.ts j.min.js
 min.js lib3/a.ts libx/a.ts node.ts nove.ts noae.ts nobf.ts nocf.ts no/g/a.ts a+b(1).ts aab1.ts c]d.ts cxd.ts cyd.ts e[f.ts e^f.ts ef.ts
 Icon[ Icon h h! ma.ts apps/web/out/a.ts apps/web/b/out/a.ts apps/web/local.ts
-apps/web/b/local.ts apps/web/index.ts apps/web/dist/a.ts apps/web/guarda.log local.ts`
+apps/web/b/local.ts apps/web/index.ts apps/web/dist/a.ts apps/web/guarda.log local.ts
+file1.html filea.html a/file2.html file1.md filea.md nombreAb.ts nombreCD.ts nombreef.ts nombreG_.ts wa.ts w·.ts w1.ts wd].ts
+va.ts vb.ts ué.ts ua.ts r/s.ts p.ts a/b/p.ts mayus/a.ts`
   .split(/\s+/)
   .map((fichero) => fichero.replace("·", " "));
 
