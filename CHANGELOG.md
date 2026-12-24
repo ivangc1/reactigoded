@@ -839,6 +839,10 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   queda en el 99 % hasta llegar a `max`.
 - **`<Progress indeterminate>` con movimiento reducido** se veía como un 30 % parado. Ahora, si la
   barra no se puede mover, y también al imprimir, sale entera y a rayas.
+- **Con menos movimiento, lo que se acaba de mostrar recibe el foco en el acto.** `base.css` deja las
+  transiciones en una duración que no se nota, también en lo que no tiene ninguna, y durante ella
+  contaba el valor de antes: `focus()` no hacía nada en algo recién hecho visible. Ahora cuenta ya el
+  nuevo, y `transitionend` sigue llegando a quien lo espera.
 - **`Spinner` y `SkeletonContainer` llevan dentro el texto de la carga.** Eran zonas de aviso
   vacías, con el mensaje solo en `aria-label`, y `SkeletonContainer` tenía `aria-busy`, que hace
   esperar al lector de pantalla. En tus tests, busca el texto y no el nombre:

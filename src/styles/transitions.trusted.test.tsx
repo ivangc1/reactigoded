@@ -3,14 +3,17 @@
  * el acto.
  */
 import { createElement } from "react";
-import { describe, expect, it } from "vitest";
-import { render, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
 import { Accordion, AccordionItem, AccordionTrigger } from "@/components/Accordion";
 import { Button } from "@/components/Button";
 import { Input } from "@/components/Input";
 import { NativeSelect } from "@/components/NativeSelect";
 import { Step, Stepper } from "@/components/Stepper";
 import { Tabs, TabsList, TabsTrigger } from "@/components/Tabs";
+import { emula } from "@/test/emula";
+
+afterEach(() => emula());
 
 describe.each(["button", "input", "textarea", "select"])("<%s> con reset.css", (etiqueta) => {
   const pinta = () => {
@@ -49,7 +52,12 @@ describe.each(["button", "input", "textarea", "select"])("<%s> con reset.css", (
   });
 });
 
-describe("un componente dentro de algo que se oculta con `visibility`", () => {
+describe.each([
+  ["", "no-preference"],
+  [", con menos movimiento", "reduce"],
+])("un componente dentro de algo que se oculta con `visibility`%s", (_, movimiento) => {
+  beforeEach(() => emula({ "prefers-reduced-motion": movimiento }));
+
   it.each([
     { nombre: "Button", ui: <Button>Uno</Button> },
     { nombre: "Input", ui: <Input aria-label="Uno" /> },
@@ -97,5 +105,39 @@ describe("un componente dentro de algo que se oculta con `visibility`", () => {
 
     caja.style.visibility = "hidden";
     expect(getComputedStyle(el).visibility).toBe("hidden");
+  });
+});
+
+// `igoded-base.css` les deja a todas una duración que no se nota, para quien espere a que acaben.
+describe("para quien pide menos movimiento", () => {
+  beforeEach(() => emula({ "prefers-reduced-motion": "reduce" }));
+
+  it.each(["", "color 5s, visibility 5s", "all 5s cubic-bezier(0.9, 0, 1, 1)"])("con `transition: %s`, todo cambia en el acto", (transition) => {
+    const { container } = render(
+      <div style={{ color: "red", visibility: "hidden" }}>
+        <button type="button" style={{ transition }}>Uno</button>
+      </div>,
+    );
+    const caja = container.firstElementChild as HTMLElement;
+    const el = caja.firstElementChild as HTMLElement;
+    el.getBoundingClientRect();
+
+    caja.style.visibility = "visible";
+    el.focus();
+    expect(el).toHaveFocus();
+    el.style.color = "blue";
+    expect(getComputedStyle(el).color).toBe("rgb(0, 0, 255)");
+    caja.style.visibility = "hidden";
+    expect(getComputedStyle(el).visibility).toBe("hidden");
+  });
+
+  it("quien espera a que acabe una transición se entera", async () => {
+    render(<p style={{ opacity: 1, transition: "opacity 5s" }}>Se va</p>);
+    const el = screen.getByText("Se va");
+    el.getBoundingClientRect();
+    const acaba = new Promise((resolve) => { el.addEventListener("transitionend", resolve); });
+    el.style.opacity = "0";
+    expect(getComputedStyle(el).opacity).toBe("0");
+    expect(await acaba).toMatchObject({ propertyName: "opacity" });
   });
 });

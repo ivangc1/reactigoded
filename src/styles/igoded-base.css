@@ -79,7 +79,8 @@ html {
   display: none !important;
 }
 
-/* Respeto a prefers-reduced-motion (accesibilidad) */
+/* Respeto a prefers-reduced-motion (accesibilidad). Una transición dura algo, para que `transitionend` siga llegando a quien
+   lo espera, y con `step-start` el valor es el último desde el principio: lo que se acaba de mostrar recibe el foco. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -87,6 +88,7 @@ html {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-timing-function: step-start !important;
     scroll-behavior: auto !important;
   }
 }
