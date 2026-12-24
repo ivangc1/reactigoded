@@ -144,7 +144,8 @@ function findState(name: string): State | null {
   return which ? { place: STATE_NAMES.indexOf("only-of-type") + 0.5, selector: `:${kind}${isOfType ? "" : "-child"}(${which})` } : null;
 }
 
-const HOVER = new RegExp(`:hover(?!${LETTER})`, "gu");
+/** En CSS, cualquier letra que no sea de ASCII sigue el nombre: también un emoji. */
+const HOVER = /:hover(?![\w\P{ASCII}-])/gu;
 
 /** Las formas de un estado: una o, si mira el puntero, dos. */
 function whileIn(state: State | null): ReturnType<Family["find"]> {
@@ -324,16 +325,16 @@ const typedCondition: Family = {
 };
 
 /** Las que son justo lo contrario de otra. */
-const OPPOSITES: Record<string, string> = {
-  dark: "light",
-  light: "dark",
-  ltr: "rtl",
-  rtl: "ltr",
-  portrait: "landscape",
-  landscape: "portrait",
-  "motion-safe": "motion-reduce",
-  "motion-reduce": "motion-safe",
-};
+const OPPOSITES = new Map([
+  ["dark", "light"],
+  ["light", "dark"],
+  ["ltr", "rtl"],
+  ["rtl", "ltr"],
+  ["portrait", "landscape"],
+  ["landscape", "portrait"],
+  ["motion-safe", "motion-reduce"],
+  ["motion-reduce", "motion-safe"],
+]);
 
 /** Lo contrario de un ancho: `md` y `max-md`, `@min-[410px]/ficha` y `@max-[410px]/ficha`. */
 const otherSide = (width: string): string =>
@@ -375,7 +376,7 @@ export function createPrefixes({ screens, containers }: Scales) {
   /** Lo contrario de una condición: `not-md:` es `max-md:`, y `not-print:`, lo que no es papel. */
   function unless(name: string): Prefix | null {
     if (name.startsWith("not-")) return null;
-    const opposite = find(OPPOSITES[name] ?? otherSide(name));
+    const opposite = find(OPPOSITES.get(name) ?? otherSide(name));
     if (opposite) return opposite;
     const [{ within: [at = ""] = [], ...others } = {}, more] = find(name)?.variants ?? [];
     if (more || Object.keys(others).length > 0 || !/^@(?:media|supports) /.test(at) || name.startsWith("[")) return null;

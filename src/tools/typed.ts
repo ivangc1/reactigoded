@@ -30,7 +30,8 @@ function isBalanced(css: string): boolean {
 function readTyped(text: string): string | null {
   const css = text.replace(/\\?_/g, (mark) => (mark === "_" ? " " : "_"));
   const rest = css.replace(QUOTED, "");
-  return css.includes("\\") || /[{};"']|\/\*/.test(rest) || !isBalanced(rest) ? null : css.replace(QUOTED, asLetters);
+  // Un carácter de control no se escribe, y más abajo se usan como marcas.
+  return /[\\\p{Cc}]/u.test(css) || /[{};"']|\/\*/.test(rest) || !isBalanced(rest) ? null : css.replace(QUOTED, asLetters);
 }
 
 // ─── Los selectores ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -130,8 +131,16 @@ const PART = `::part${CALLED}(?::(?!(?:empty|root|(?:first|last|only)-(?:child|o
 const SLOTTED = `::slotted${CALLED}(?:(?=::(?:after|before|file-selector-button|marker|placeholder)(?!${LETTER}))${ONE})?`;
 const PSEUDO_ELEMENT = new RegExp(`^(?:${PART}|${SLOTTED}|${ONE})$`, "u");
 
+/** Los que no llevan paréntesis: `:first-child(2)` no es nada. */
+const NEVER_CALLED = new RegExp(
+  `^:(?:${ACTIONS}|(?:first|last|only)-(?:child|of-type)|(?:in|out-of)-range|read-(?:only|write)|(?:user-)?(?:in)?valid|any-link|` +
+    "autofill|checked|default|defined|disabled|empty|enabled|fullscreen|indeterminate|link|modal|open|optional|placeholder-shown|" +
+    "popover-open|required|root|scope|target|visited)$",
+);
+
 /** Si vale lo que lleva dentro `:name()`. */
 function takes(name: string, inside: string): boolean {
+  if (NEVER_CALLED.test(name)) return false;
   const allowed = INSIDES[name];
   // `:part(caja)` lleva dos `:`, y `::not(.a)`, uno.
   if (!allowed) return inside.trim() !== "" && !((name.startsWith("::") ? name.slice(1) : `:${name}`) in INSIDES);

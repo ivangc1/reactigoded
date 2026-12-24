@@ -87,8 +87,11 @@ describe("de una clase, su CSS", () => {
 
   it("con el dedo no hay puntero encima, por muchas veces que se pregunte", () => {
     expect(css("not-[a:hover,b:hover]:ig-uno")).toMatch(/@media not \(hover: hover\) \{\s*\S+:not\(a:hover:not\(\*\),b:hover:not\(\*\)\) \{/);
-    // Este no es `:hover`.
-    expect(css("not-[:hovercard]:ig-uno")).toMatch(/^\S+:not\(:hovercard\) \{/);
+    // Estos no son `:hover`.
+    for (const other of [":hovercard", ":hover😀"]) {
+      expect(css(`not-[${other}]:ig-uno`)).toContain(`:not(${other}) {`);
+      expect(css(`not-[${other}]:ig-uno`)).not.toContain("@media");
+    }
   });
 
   it("da igual que el selector lleve mayúsculas", () => {
@@ -236,6 +239,9 @@ it.each([
   ["[&:part(a)]:"],
   ["[&::not(p)]:"],
   ["[&::url(a)]:"],
+  // O les sobran.
+  ["[&:first-child(2)]:"],
+  ["not-[:hover(p)]:"],
   // No dicen cuáles de los hermanos.
   ["nth-[2+1]:"],
   ["nth-[2nof_p]:"],
@@ -267,6 +273,8 @@ it.each([
   ["[@supports_selector(url(a_b.png))]:"],
   ["[@container_'ficha'(width>1px)]:"],
   ["[@media(hover:'hover')]:"],
+  // `toString` lo tiene cualquier objeto de JavaScript.
+  ["not-toString:"],
   // Rompen la regla o la hoja.
   ["[&>svg}{color:red]:"],
   ["[&>svg/*]:"],
@@ -279,6 +287,11 @@ it.each([
   ["[@import_url(x)]:"],
 ])("no admite `%s`, y lo dice", (prefix) => {
   expect(small.generate([`${prefix}ig-uno`])).toEqual({ css: "", unknown: new Map([[`${prefix}ig-uno`, prefix]]) });
+});
+
+it("ni admite un carácter de control", () => {
+  // Aparte, para que no salga en el nombre de una prueba: un registro con uno deja de ser texto.
+  expect(small.generate(["[@supports_\0]:ig-uno"]).unknown.size).toBe(1);
 });
 
 describe("con varios prefijos", () => {
