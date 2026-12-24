@@ -4,8 +4,7 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 # Variantes
 
-`variant` es el color de un componente. Son los mismos seis en todos, y dicen qué es, no cómo se ve. Los que no la tienen,
-como `Avatar` o `Stepper`, lo cogen de una clase, `<Avatar className="ig-tone-info" />`:
+`variant` es el color de un componente. Son los mismos seis en todos, y dicen qué es, no cómo se ve:
 
 <div className="ig-my-6 ig-grid ig-grid-cols-fill-56 ig-gap-4">
   {[
@@ -26,6 +25,9 @@ como `Avatar` o `Stepper`, lo cogen de una clase, `<Avatar className="ig-tone-in
     </div>
   ))}
 </div>
+
+Los componentes que no tienen `variant`, como `Avatar` o `Stepper`, cogen el color de una clase:
+`<Avatar className="ig-tone-info" />`.
 
 El color solo no basta: hay quien no distingue el verde del rojo. Di también con palabras o con un icono qué ha pasado.
 
