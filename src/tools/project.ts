@@ -37,12 +37,19 @@ export const MANIFEST = join(import.meta.dirname, "../../package.json");
 const sheet = (name: string): string => readFileSync(join(import.meta.dirname, `../styles/igoded-${name}.css`), "utf8");
 
 const cache = new Map<string, { stamp: string; classes: Set<string> }>();
+/**
+ * Hay discos que guardan la hora de dos en dos segundos, y con un reloj que va algo por detrás: hasta entonces, un fichero
+ * puede cambiar sin que se le note.
+ */
+const JUST_SAVED = 3000;
 
 /** Las clases de un fichero. Solo se vuelve a leer si ha cambiado. `null` si no puede: lo tiene cogido otro programa, o es enorme. */
 function classesOf(file: string): Set<string> | null {
   const stats = statSync(file, { throwIfNoEntry: false });
   if (!stats) return new Set();
-  const stamp = `${String(stats.mtimeMs)} ${String(stats.size)}`;
+  const { mtimeMs, ctimeMs, size } = stats;
+  // `mtime` la puede poner cualquiera, y hay programas que dejan la que estaba. `ctime`, solo el sistema.
+  const stamp = [mtimeMs, ctimeMs, size].join(" ");
   const last = cache.get(file);
   if (last?.stamp === stamp) return last.classes;
   let text: string;
@@ -52,7 +59,7 @@ function classesOf(file: string): Set<string> | null {
     return null;
   }
   const classes = findClasses(text);
-  cache.set(file, { stamp, classes });
+  if (Date.now() - Math.max(mtimeMs, ctimeMs) > JUST_SAVED) cache.set(file, { stamp, classes });
   return classes;
 }
 

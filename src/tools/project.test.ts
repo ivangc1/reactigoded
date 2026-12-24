@@ -1,5 +1,6 @@
 // @vitest-environment node
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import fs, { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import postcss from "postcss";
@@ -93,6 +94,47 @@ describe("dónde se buscan", () => {
 
   it("si una carpeta no existe, lo dice", () => {
     expect(() => clases("src/**/*.vue")).toThrow(/No existe .*carpetas o ficheros, no patrones/);
+  });
+
+  describe("si un fichero cambia, y su tamaño y su hora se quedan como estaban, se nota", () => {
+    const index = () => join(base, "index.html");
+    const guarda = (texto: string) => {
+      pon({ "index.html": texto });
+      utimesSync(index(), 0, 0);
+    };
+
+    it("por la hora que pone el sistema, que nadie más puede tocar", () => {
+      // Dentro de una hora: así no cuenta como recién guardado, que se lee siempre.
+      vi.spyOn(Date, "now").mockReturnValue(Date.now() + 3_600_000);
+      guarda("focus:ig-m-3");
+      expect(clases("index.html")).toEqual([3]);
+      const { ctimeMs } = statSync(index());
+      do guarda("focus:ig-m-4");
+      while (statSync(index()).ctimeMs === ctimeMs);
+      expect(clases("index.html")).toEqual([4]);
+    });
+
+    it("y en un disco que la guarda de dos en dos segundos, porque lo recién guardado se lee siempre", () => {
+      const deVerdad = fs.statSync;
+      const hora = Date.now();
+      const aLaMismaHora = (ruta: string) => {
+        const datos = deVerdad(ruta, { throwIfNoEntry: false });
+        return datos && Object.assign(datos, { ctimeMs: hora });
+      };
+      vi.spyOn(fs, "statSync").mockImplementation(aLaMismaHora as typeof fs.statSync);
+      syncBuiltinESMExports();
+      // Lo peor que puede pasar: el reloj de los ficheros va unos milisegundos por detrás de este.
+      vi.spyOn(Date, "now").mockReturnValue(hora + 2010);
+      try {
+        for (const n of [3, 4, 3]) {
+          guarda(`focus:ig-m-${String(n)}`);
+          expect(clases("index.html")).toEqual([n]);
+        }
+      } finally {
+        vi.mocked(fs.statSync).mockRestore();
+        syncBuiltinESMExports();
+      }
+    });
   });
 
   // En Windows, `chmod` no impide leer.
