@@ -10,7 +10,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Indicador de carga circular animado. Aplica `role=\"status\"` y un texto `sr-only` para que los lectores de pantalla anuncien el estado.",
+          "Un aro que gira mientras algo carga. Lleva dentro un texto que no se ve, para que un lector de pantalla lo anuncie: «Cargando…», o el que pongas en `aria-label`.",
       },
     },
   },
@@ -27,7 +27,7 @@ const meta = {
       table: { defaultValue: { summary: "md" } },
     },
     "aria-label": {
-      description: "Texto accesible para lectores de pantalla (`aria-label`).",
+      description: "El texto que se oye.",
       control: "text",
       table: { defaultValue: { summary: "Cargando…" } },
     },
@@ -100,13 +100,7 @@ export const AllStates: Story = {
     const canvas = within(canvasElement);
     const spinners = canvas.queryAllByRole("status");
     await expect(spinners.length).toBe(30);
-    // Anti-regresión: si el spinner pierde `display: inline-block`
-    // (o equivalente) y queda como inline puro, width/height del CSS
-    // no aplican y el span colapsa a 0×0. El border SÍ se renderea
-    // pero produce una línea vertical fina en lugar del círculo. El
-    // role="status" sigue siendo "visible" para Testing Library, así
-    // que el count anterior NO captura este bug. Verificamos que cada
-    // spinner tiene dimensiones reales > 0.
+    // Un `<span>` sin `display: inline-block` se queda en 0 × 0.
     for (const s of spinners) {
       const rect = s.getBoundingClientRect();
       await expect(rect.width).toBeGreaterThan(0);

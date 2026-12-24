@@ -29,8 +29,8 @@ Cada regla de los componentes pesa una sola clase. Una tuya, en una hoja que vay
 `design.css`, le gana siempre: en cualquier parte y también con el puntero encima.
 
 ```css
-.importe {
-  text-align: right; /* <TableCell className="importe"> */
+.fecha {
+  color: var(--ig-text-muted); /* <TableCell className="fecha"> */
 }
 
 .reservar {
@@ -414,7 +414,7 @@ Estados se manejan en el `<input type="checkbox">` nativo (`checked`, `disabled`
 | Estado | `.ig-progress-indeterminate` |
 
 ```html
-<div class="ig-progress ig-progress-success" role="progressbar"
+<div class="ig-progress ig-progress-success" role="progressbar" aria-label="Subida"
      aria-valuemin="0" aria-valuemax="100" aria-valuenow="70">
   <div class="ig-progress-bar" style="--ig-progress-percent: 70%"></div>
 </div>
@@ -424,13 +424,10 @@ Estados se manejan en el `<input type="checkbox">` nativo (`checked`, `disabled`
 </div>
 ```
 
-> **H-03 (beta.24, CSP):** el porcentaje runtime se setea como custom
-> property `--ig-progress-percent`. La regla `.ig-progress-bar` ya
-> consume la variable con `width: var(--ig-progress-percent, 0%)`. El
-> patrón equivalente `style="width: 70%"` también funciona (specificity
-> del inline style gana), pero un CSP con `'unsafe-hashes'` sobre el
-> conjunto finito de valores `--ig-progress-percent` requiere el
-> formato custom-property.
+> **CSP:** el porcentaje va en la variable `--ig-progress-percent`, que es la
+> que lee `.ig-progress-bar`. `style="width: 70%"` también funciona, pero el
+> componente solo pone enteros: una CSP con `'unsafe-hashes'` puede llevar los
+> 101 valores.
 
 ---
 
@@ -523,14 +520,20 @@ Usa el contrato del `Input` para estados:
 | Categoría | Clases |
 |---|---|
 | Wrapper | `.ig-skeleton` |
-| Shapes | `.ig-skeleton-text` · `.ig-skeleton-avatar` · `.ig-skeleton-avatar-lg` · `.ig-skeleton-card` · `.ig-skeleton-image` · `.ig-skeleton-button` · `.ig-skeleton-title` |
-| Grupo | `.ig-skeleton-container` (envoltorio con `aria-busy`/`aria-live` que agrupa varios skeletons como una sola región de carga) |
+| Shapes | `.ig-skeleton-{text,title,avatar,card,image,button}` |
+| Sizes (con `-avatar`) | `.ig-skeleton-avatar-{xs,sm,lg,xl,2xl}`, los de `.ig-avatar` (md sin clase) |
+| Grupo | `.ig-skeleton-container` (`role="status"`, con el texto que se anuncia dentro; no añade caja) |
 
 ```html
-<div class="ig-skeleton ig-skeleton-title"></div>
-<div class="ig-skeleton ig-skeleton-text"></div>
-<div class="ig-skeleton ig-skeleton-avatar"></div>
-<div class="ig-skeleton ig-skeleton-image" style="height: 140px"></div>
+<div class="ig-skeleton-container" role="status">
+  <span class="ig-sr-only">Cargando el perfil…</span>
+  <div class="ig-flex ig-flex-col ig-gap-2">
+    <div class="ig-skeleton ig-skeleton-avatar ig-skeleton-avatar-lg" aria-hidden="true"></div>
+    <div class="ig-skeleton ig-skeleton-title" aria-hidden="true"></div>
+    <div class="ig-skeleton ig-skeleton-text" aria-hidden="true"></div>
+    <div class="ig-skeleton ig-skeleton-image" style="height: 140px" aria-hidden="true"></div>
+  </div>
+</div>
 ```
 
 ---
@@ -563,8 +566,12 @@ Usa el contrato del `Input` para estados:
 | Sizes | `.ig-spinner-{xs,sm,lg,xl}` (md sin clase) |
 
 ```html
-<span class="ig-spinner ig-spinner-brand" role="status" aria-label="Cargando…"></span>
-<span class="ig-spinner ig-spinner-success ig-spinner-lg" role="status" aria-label="Procesando…"></span>
+<span class="ig-spinner ig-spinner-brand" role="status">
+  <span class="ig-sr-only">Cargando…</span>
+</span>
+<span class="ig-spinner ig-spinner-success ig-spinner-lg" role="status">
+  <span class="ig-sr-only">Procesando…</span>
+</span>
 ```
 
 ---
@@ -622,18 +629,21 @@ Usa el contrato del `Input` para estados:
 | Categoría | Clases |
 |---|---|
 | Wrapper | `.ig-table` (sobre `<table>`) |
-| Modifiers | `.ig-table-bordered` · `.ig-table-striped` · `.ig-table-hover` · `.ig-table-compact` · `.ig-table-fixed` · `.ig-table-auto` (ancho de columna automático; es el valor por defecto de `layout`) |
+| Sizes | `.ig-table-sm` |
+| Modifiers | `.ig-table-bordered` · `.ig-table-striped` · `.ig-table-hover` · `.ig-table-fixed` · `.ig-table-auto` (cada columna, según lo que lleva: lo mismo que sin clase) |
+| Rows | la elegida, con `aria-selected="true"` en el `<tr>` |
+| Cells | `.ig-table-cell-center` · `.ig-table-cell-end` (en el `<th>` o el `<td>`, dónde va el texto) |
 | Caption | `.ig-table-caption` · `.ig-table-caption-{top,bottom}` |
-| Scroll | `.ig-table-scroll-region` (contenedor con overflow que el componente añade cuando la tabla desborda) |
+| Scroll | `.ig-table-scroll-region` (la caja que añade `scrollable`, quepa la tabla o no; con `role="region"`, `tabindex="0"` y un nombre) |
 
 ```html
 <table class="ig-table ig-table-bordered ig-table-striped ig-table-hover">
   <caption class="ig-table-caption ig-table-caption-top">Pedidos recientes</caption>
   <thead>
-    <tr><th>ID</th><th>Cliente</th><th>Total</th></tr>
+    <tr><th>ID</th><th>Cliente</th><th class="ig-table-cell-end">Total</th></tr>
   </thead>
   <tbody>
-    <tr><td>#001</td><td>Ana</td><td>€42.00</td></tr>
+    <tr><td>#001</td><td>Ana</td><td class="ig-table-cell-end">42,00 €</td></tr>
   </tbody>
 </table>
 ```
@@ -681,15 +691,14 @@ Usa el contrato del `Input` para estados:
 
 ### ThemeToggle
 
-ThemeToggle reusa internamente el contrato de **Switch** (`.ig-switch`,
-variants, track). No emite clases propias adicionales — la lógica de
-tema vive en `data-theme="light|dark"` aplicado a `<html>`.
+No tiene clases propias: es un **Switch**, y el tema lo pone `data-theme` en
+`<html>`.
 
 ```html
 <label class="ig-switch ig-switch-brand">
   <input type="checkbox" role="switch" checked />
   <span class="ig-switch-track" aria-hidden="true"></span>
-  <span>Dark</span>
+  <span>Tema oscuro</span>
 </label>
 ```
 
@@ -701,17 +710,17 @@ tema vive en `data-theme="light|dark"` aplicado a `<html>`.
 |---|---|
 | Wrapper | `.ig-timeline` |
 | Item | `.ig-timeline-item` |
-| Marker | `.ig-timeline-dot` (sin modificador = default; vacío, o con un número o un icono dentro, y entonces crece) · `.ig-timeline-dot-{brand,secondary,success,warning,danger,info}` |
+| Marker | `.ig-timeline-dot` (sin color, el de `secondary`; vacío, o con un número o un icono dentro, y entonces crece) · `.ig-timeline-dot-{brand,secondary,success,warning,danger,info}` |
 | Slots | `.ig-timeline-content` · `.ig-timeline-title` · `.ig-timeline-description` · `.ig-timeline-date` |
 
 ```html
-<ol class="ig-timeline">
+<ol class="ig-timeline" role="list">
   <li class="ig-timeline-item">
     <span class="ig-timeline-dot ig-timeline-dot-success" aria-hidden="true"></span>
     <div class="ig-timeline-content">
-      <p class="ig-timeline-title">Pedido confirmado</p>
-      <p class="ig-timeline-description">Procesando pago…</p>
-      <time class="ig-timeline-date">Hoy 10:34</time>
+      <div class="ig-timeline-date"><time datetime="2024-12-03T10:34">Hoy 10:34</time></div>
+      <div class="ig-timeline-title"><h3>Pedido confirmado</h3></div>
+      <div class="ig-timeline-description">Procesando el pago…</div>
     </div>
   </li>
 </ol>
@@ -782,15 +791,18 @@ El DS expone strings user-facing (a11y labels y texto visible mínimo) con **def
 | `DialogClose` | "Cerrar" | `aria-label` (HTML estándar) |
 | `Pagination` | "Anterior" / "Siguiente" | `prevLabel`, `nextLabel`; si son un icono, `prevAriaLabel` y `nextAriaLabel` |
 | `Pagination` (por página) | "Página N" | `getPageLabel` |
-| `Progress` | "Cargando" / "X por ciento completado" | `loadingLabel`, `formatLabel` |
+| `Progress` | "Progreso", o "Cargando" con `indeterminate` | `aria-label` (HTML estándar) |
 | `Stepper` (grupo) | "Progreso" | `aria-label` (HTML estándar) |
 | `Stepper` (por paso, antes de su etiqueta) | "Paso N" / "Paso N, completado" | `getStepLabel` |
 | `Toast` | "Cerrar" | `closeLabel` |
 | `ToastProvider` (en todos sus toasts) | "Cerrar" | `closeLabel` |
 | `Avatar` (status) | "en línea" / "sin conexión" / "ocupado" / "ausente" | `statusLabel` |
-| `SkeletonContainer` | "Cargando contenido…" | `label` |
+| `Spinner` | "Cargando…" | `aria-label` (HTML estándar) |
+| `SkeletonContainer` | "Cargando contenido…" | `aria-label` (HTML estándar) |
+| `Table` (caja de `scrollable`) | "Tabla con scroll horizontal" | el `aria-label` o `aria-labelledby` de la tabla, o `scrollAreaLabel` |
 | `Rating` (grupo) | "Puntuación" | `aria-label` (HTML estándar) |
 | `Rating` (por estrella) | "1 estrella" / "N estrellas" | `getStarLabel` |
+| `ThemeToggle` (se ve) | "Tema oscuro" | `children`; con solo un icono, `aria-label` (HTML estándar) |
 
 ### Patrón de uso para apps multiidioma
 
@@ -822,12 +834,14 @@ function MyPager() {
 }
 ```
 
-Para `Progress` con porcentaje dinámico, usa `formatLabel` (recibe el porcentaje redondeado y devuelve el `aria-label`):
+El porcentaje de `Progress` lo dice cada lector de pantalla en su idioma. Si el valor no es un porcentaje, dilo con `formatValue`, que va a `aria-valuetext`:
 
 ```tsx
 <Progress
-  value={percent}
-  formatLabel={(p) => t("progress.format", { percent: p })}
+  value={sent}
+  max={total}
+  aria-label={t("mail.progress")}
+  formatValue={(value, max) => t("mail.sent", { value, max })}
 />
 ```
 

@@ -312,13 +312,13 @@ const cases: SsrCase[] = [
   },
   {
     name: "Skeleton",
-    jsx: () => <Skeleton aria-label="loading" />,
+    jsx: () => <Skeleton />,
     expects: "ig-skeleton",
   },
   {
     name: "SkeletonContainer",
     jsx: () => (
-      <SkeletonContainer label="Cargando">
+      <SkeletonContainer aria-label="Cargando">
         <Skeleton />
         <Skeleton />
       </SkeletonContainer>
@@ -428,7 +428,6 @@ const cases: SsrCase[] = [
   {
     name: "ThemeToggle",
     jsx: () => <ThemeToggle defaultTheme="light" />,
-    // ThemeToggle derive lee `document` solo en effect — server NO toca DOM.
     expects: 'role="switch"',
   },
   {
@@ -525,24 +524,10 @@ describe("SSR — renderToString por componente del DS", () => {
  *     server-renderiza; meterlos en hydrateRoot tests probaría algo
  *     que no es invariante del DS.
  *
- * **ThemeToggle SÍ está incluido, y antes NO lo estaba (SSR-01).** La
- * exclusión anterior decía: «usan `useSyncExternalStore` con server
- * snapshot fijo … el ciclo de hidratación pasaría sin información —
- * añadir es ruido». Las dos premisas eran falsas y esa exclusión es la
- * razón de que el defecto shippeara:
- *   (a) ThemeToggle NO leía el tema por `useSyncExternalStore`: lo leía
- *       directo del DOM dentro de `derive()`, o sea DURANTE el render de
- *       hidratación. Solo el `localStorage` pasaba por el store.
- *   (b) El ciclo daba un mismatch recuperable con el script anti-flash
- *       del propio README: información, no ruido.
- * Los tests CSR de `ThemeToggle.test.tsx` (bloque B-08) no podían
- * cazarlo por construcción: con `render()` React llama `getSnapshot`, no
- * `getServerSnapshot`, así que el defecto era invisible ahí.
- *
- * Estos casos llevan `beforeHydrate` (fijan storage y `<html
- * data-theme>` ENTRE el server render y la hidratación) y `afterSettle`
- * en vez de la aserción genérica de DOM intacto, porque la
- * resincronización post-mount muta el DOM legítimamente.
+ * **ThemeToggle** enseña el tema de la página, que el servidor no conoce. Sus
+ * casos llevan `beforeHydrate` (lo guardado y `<html data-theme>`, que el
+ * navegador ya tiene al hidratar) y `afterSettle` en vez de la aserción
+ * genérica de DOM intacto, porque el interruptor sí puede cambiar.
  */
 type HydrateCase = {
   name: string;
@@ -602,30 +587,23 @@ const HYDRATE_CASES: HydrateCase[] = [
       </Tabs>
     ),
   },
-  // ── SSR-01: los escenarios de hidratación de ThemeToggle ────────────
-  // El invariante compartido es el mismo en todos: el estado del
-  // switch debe coincidir con `<html data-theme>` una vez asentado. Es el
-  // par que se desincronizaba en silencio en producción, con el agravante
-  // de que un `role="switch"` cuyo estado no describe la realidad es un
-  // fallo WCAG 4.1.2 (Name, Role, Value), no solo un detalle visual.
+  // En todos los de ThemeToggle, el interruptor acaba diciendo el tema que se ve.
   {
-    name: "ThemeToggle (anti-flash resolvió light, sin storage)",
+    name: "ThemeToggle (la página ya trae light, sin nada guardado)",
     jsx: () => <ThemeToggle />,
     beforeHydrate: () => {
       resetThemeEnv();
       document.documentElement.setAttribute("data-theme", "light");
     },
-    // La resincronización post-mount cambia el estado y el label: mutación
-    // legítima, comprobada abajo.
     expectDomStable: false,
     afterSettle: (container) => {
-      const input = container.querySelector("input");
       expect(document.documentElement).toHaveAttribute("data-theme", "light");
-      expect(input).toHaveProperty("checked", false);
+      expect(window.localStorage.getItem("theme")).toBeNull();
+      expect(container.querySelector("input")).toHaveProperty("checked", false);
     },
   },
   {
-    name: "ThemeToggle (storage light + anti-flash light)",
+    name: "ThemeToggle (light guardado, y puesto por el script del README)",
     jsx: () => <ThemeToggle />,
     beforeHydrate: () => {
       resetThemeEnv();
@@ -634,28 +612,21 @@ const HYDRATE_CASES: HydrateCase[] = [
     },
     expectDomStable: false,
     afterSettle: (container) => {
-      const input = container.querySelector("input");
-      // ESTE es el assert que caza el fix naive. Mover la lectura a
-      // `useSyncExternalStore` sin re-resolver en el effect elimina el
-      // mismatch (`recoverableErrors` vacío, o sea la métrica del informe
-      // pasa) y a la vez escribe el default sobre la preferencia guardada
-      // del usuario: entra con "light" y sale con "dark" persistido.
       expect(window.localStorage.getItem("theme")).toBe("light");
       expect(document.documentElement).toHaveAttribute("data-theme", "light");
-      expect(input).toHaveProperty("checked", false);
+      expect(container.querySelector("input")).toHaveProperty("checked", false);
     },
   },
   {
-    name: "ThemeToggle (sin script anti-flash ni storage)",
+    // Para happy-dom el sistema es claro.
+    name: "ThemeToggle (nadie ha elegido tema: manda el sistema)",
     jsx: () => <ThemeToggle />,
     beforeHydrate: resetThemeEnv,
     expectDomStable: false,
     afterSettle: (container) => {
-      const input = container.querySelector("input");
-      // Sin señal externa manda el default dark-first del DS, y el servidor
-      // ya había renderizado eso: aquí el DOM no debería cambiar de valor.
-      expect(document.documentElement).toHaveAttribute("data-theme", "dark");
-      expect(input).toHaveProperty("checked", true);
+      expect(document.documentElement).not.toHaveAttribute("data-theme");
+      expect(window.localStorage.getItem("theme")).toBeNull();
+      expect(container.querySelector("input")).toHaveProperty("checked", false);
     },
   },
   {
@@ -699,10 +670,8 @@ describe("SSR — hydrateRoot ciclo server→cliente (H-08)", () => {
     it(`${c.name}: hidrata sin mismatch ni DOM mutation`, async () => {
       // 1. Server render → HTML estático.
       //    Con `document` STUBEADO A undefined: si el componente lee el DOM
-      //    durante el render (que es justo el defecto SSR-01), el pase
-      //    "servidor" leería el mismo DOM que luego prepara `beforeHydrate` y
-      //    el test se autocumpliría — mediría un mismatch que él mismo acaba
-      //    de evitar. El repo ya conocía el truco (72c4e13).
+      //    durante el render, el pase "servidor" leería el mismo DOM que luego
+      //    prepara `beforeHydrate` y no se vería el mismatch.
       vi.stubGlobal("document", undefined);
       let serverHtml: string;
       try {

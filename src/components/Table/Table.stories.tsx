@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 import {
@@ -11,6 +12,7 @@ import {
   TableFoot,
 } from "./index";
 import { Badge } from "@/components/Badge";
+import { Checkbox } from "@/components/Checkbox";
 
 const meta = {
   title: "Componentes/Table",
@@ -19,7 +21,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "`<table class=\"ig-table\">` con variantes booleanas: `striped`, `hover`, `bordered`, `compact`, y `layout` (`auto` o `fixed`). `scrollable` envuelve la tabla en un wrapper con overflow horizontal. Subcomponentes pass-through `TableHead`/`TableBody`/`TableFoot`/`TableRow`/`TableHeaderCell`/`TableCell`/`TableCaption`.",
+          "`<table class=\"ig-table\">` con `striped`, `hover` y `bordered`, que se suman, `size` (`sm` o `md`) y `layout` (`auto` o `fixed`). Con `scrollable`, si no cabe se desplaza a lo ancho dentro de su caja, que se llama como la tabla. Subcomponentes pass-through `TableHead`/`TableBody`/`TableFoot`/`TableRow`/`TableHeaderCell`/`TableCell`/`TableCaption`.",
       },
     },
   },
@@ -27,7 +29,7 @@ const meta = {
     striped: { control: "boolean" },
     hover: { control: "boolean" },
     bordered: { control: "boolean" },
-    compact: { control: "boolean" },
+    size: { control: "select", options: ["sm", "md"] },
     layout: { control: "select", options: [undefined, "auto", "fixed"] },
   },
 } satisfies Meta<typeof Table>;
@@ -89,8 +91,8 @@ export const Bordered: Story = {
   args: { bordered: true },
   render: (args) => <SampleTable {...args} />,
 };
-export const Compact: Story = {
-  args: { compact: true, striped: true },
+export const Small: Story = {
+  args: { size: "sm", striped: true },
   render: (args) => <SampleTable {...args} />,
 };
 
@@ -117,8 +119,86 @@ export const ConCaptionYFooter: Story = {
   ),
 };
 
+export const ConImportes: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: "Los importes se comparan mejor con `align=\"end\"`, en la cabecera y en las celdas de su columna.",
+      },
+    },
+  },
+  render: () => (
+    <Table>
+      <TableHead>
+        <TableRow>
+          <TableHeaderCell>Pedido</TableHeaderCell>
+          <TableHeaderCell align="end">Total</TableHeaderCell>
+        </TableRow>
+      </TableHead>
+      <TableBody>
+        <TableRow>
+          <TableCell>A-1001</TableCell>
+          <TableCell align="end">1.250,00 €</TableCell>
+        </TableRow>
+        <TableRow>
+          <TableCell>A-1002</TableCell>
+          <TableCell align="end">320,00 €</TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
+  ),
+};
+
+const pedidos = ["A-1001", "A-1002", "A-1003"];
+
+const TablaConCasillas = () => {
+  const [elegidos, setElegidos] = useState(["A-1002"]);
+  return (
+    <Table hover>
+      <TableHead>
+        <TableRow>
+          <TableHeaderCell>
+            <span className="ig-sr-only">Elegido</span>
+          </TableHeaderCell>
+          <TableHeaderCell>Pedido</TableHeaderCell>
+        </TableRow>
+      </TableHead>
+      <TableBody>
+        {pedidos.map((pedido) => {
+          const elegido = elegidos.includes(pedido);
+          return (
+            <TableRow key={pedido} aria-selected={elegido}>
+              <TableCell>
+                <Checkbox
+                  aria-label={`Elegir ${pedido}`}
+                  checked={elegido}
+                  onChange={() => {
+                    setElegidos(elegido ? elegidos.filter((otro) => otro !== pedido) : [...elegidos, pedido]);
+                  }}
+                />
+              </TableCell>
+              <TableHeaderCell scope="row">{pedido}</TableHeaderCell>
+            </TableRow>
+          );
+        })}
+      </TableBody>
+    </Table>
+  );
+};
+
+export const FilasElegidas: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: "Una fila con `aria-selected` sale como elegida. Que no lo diga solo el color: aquí, también la casilla.",
+      },
+    },
+  },
+  render: () => <TablaConCasillas />,
+};
+
 export const Scrollable: Story = {
-  args: { scrollable: true, hover: true },
+  args: { scrollable: true, hover: true, "aria-label": "Clientes" },
   render: (args) => (
     <div className="ig-story-stack ig-story-stack--md">
       <Table {...args}>
@@ -171,7 +251,7 @@ export const AllStates: Story = {
           <TableHeaderCell>ID</TableHeaderCell>
           <TableHeaderCell>Cliente</TableHeaderCell>
           <TableHeaderCell>Estado</TableHeaderCell>
-          <TableHeaderCell>Total</TableHeaderCell>
+          <TableHeaderCell align="end">Total</TableHeaderCell>
         </TableRow>
       </TableHead>
       <TableBody>
@@ -181,7 +261,7 @@ export const AllStates: Story = {
           <TableCell>
             <Badge variant="success">OK</Badge>
           </TableCell>
-          <TableCell>1.250 €</TableCell>
+          <TableCell align="end">1.250 €</TableCell>
         </TableRow>
         <TableRow>
           <TableCell>#002</TableCell>
@@ -189,7 +269,7 @@ export const AllStates: Story = {
           <TableCell>
             <Badge variant="warning">Pendiente</Badge>
           </TableCell>
-          <TableCell>320 €</TableCell>
+          <TableCell align="end">320 €</TableCell>
         </TableRow>
         <TableRow>
           <TableCell>#003</TableCell>
@@ -197,13 +277,13 @@ export const AllStates: Story = {
           <TableCell>
             <Badge variant="danger">Cancelado</Badge>
           </TableCell>
-          <TableCell>0 €</TableCell>
+          <TableCell align="end">0 €</TableCell>
         </TableRow>
       </TableBody>
       <TableFoot>
         <TableRow>
           <TableHeaderCell colSpan={3}>Total</TableHeaderCell>
-          <TableHeaderCell>1.570 €</TableHeaderCell>
+          <TableHeaderCell align="end">1.570 €</TableHeaderCell>
         </TableRow>
       </TableFoot>
     </Table>

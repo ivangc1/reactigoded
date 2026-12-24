@@ -7,40 +7,45 @@ import {
 } from "react";
 import { cn } from "@/utils/cn";
 
+export type TableSize = "sm" | "md";
 export type TableLayout = "auto" | "fixed";
 
 export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
   /** Filas alternas con color de fondo. */
   striped?: boolean | undefined;
-  /** Fila destacada al hover. */
+  /** Destaca la fila del puntero. */
   hover?: boolean | undefined;
   /** Bordes en todas las celdas. */
   bordered?: boolean | undefined;
-  /** Padding reducido. */
-  compact?: boolean | undefined;
+  /** `"sm"` deja menos aire en las celdas. Por defecto, `"md"`. */
+  size?: TableSize | undefined;
   /** `table-layout`: `auto` (defecto del navegador) o `fixed`. */
   layout?: TableLayout | undefined;
   /**
-   * Si se proporciona, envuelve la tabla en un `<div>` con scroll horizontal.
-   * Útil para tablas anchas en mobile.
+   * Mete la tabla en una caja que se desplaza a lo ancho si no cabe. Déjalo
+   * siempre puesto, sin mirar la pantalla: al ponerlo o quitarlo la tabla se monta
+   * de nuevo y pierde lo escrito en ella. Si cabe, solo añade una parada de tabulador.
    */
   scrollable?: boolean | undefined;
   /**
-   * Etiqueta accesible del wrapper scrollable. Aplica sólo cuando
-   * `scrollable=true`. Por defecto "Tabla con scroll horizontal".
+   * Cómo llama un lector de pantalla a esa caja. Por defecto, como a la tabla, si
+   * tiene `aria-label` o `aria-labelledby`, o «Tabla con scroll horizontal».
    */
   scrollAreaLabel?: string | undefined;
   ref?: Ref<HTMLTableElement> | undefined;
 }
 
 /**
- * Table — tabla con clases del design system.
+ * Table — tabla de datos. Por dentro lleva `TableCaption`, `TableHead`,
+ * `TableBody`, `TableFoot`, `TableRow`, `TableHeaderCell` y `TableCell`, o las
+ * etiquetas de HTML a secas: el aspecto lo pone la clase de `<table>`.
  *
- * Componer con `TableHead`, `TableBody`, `TableFoot`, `TableRow`,
- * `TableHeaderCell` (`<th>`) y `TableCell` (`<td>`), o usar las etiquetas
- * HTML nativas directamente — todas las variantes se aplican vía clases en
- * `<table>`.
-  *
+ * @example
+ * <Table scrollable aria-labelledby="pedidos">
+ *   <TableCaption id="pedidos">Pedidos</TableCaption>
+ *   …
+ * </Table>
+ *
  * @server-safe
  */
 export function Table({
@@ -48,10 +53,10 @@ export function Table({
   striped,
   hover,
   bordered,
-  compact,
+  size = "md",
   layout,
   scrollable,
-  scrollAreaLabel = "Tabla con scroll horizontal",
+  scrollAreaLabel,
   ref,
   ...rest
 }: TableProps) {
@@ -60,7 +65,7 @@ export function Table({
     striped && "ig-table-striped",
     hover && "ig-table-hover",
     bordered && "ig-table-bordered",
-    compact && "ig-table-compact",
+    size === "sm" && "ig-table-sm",
     layout && `ig-table-${layout}`,
     className,
   );
@@ -71,9 +76,9 @@ export function Table({
     return (
       <div
         role="region"
-        aria-label={scrollAreaLabel}
-        // `tabIndex={0}` es REQUERIDO por axe `scrollable-region-focusable`:
-        // cualquier región scrollable debe ser keyboard-accessible.
+        aria-label={scrollAreaLabel ?? rest["aria-label"] ?? "Tabla con scroll horizontal"}
+        aria-labelledby={scrollAreaLabel ? undefined : rest["aria-labelledby"]}
+        // Para desplazarla también con el teclado.
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
         className="ig-table-scroll-region"
@@ -115,27 +120,61 @@ export function TableFoot({ ref, ...rest }: TableFootProps) {
 export interface TableRowProps extends HTMLAttributes<HTMLTableRowElement> {
   ref?: Ref<HTMLTableRowElement> | undefined;
 }
-/** TableRow — fila `<tr>`. */
+/**
+ * TableRow — fila `<tr>`. Con `aria-selected` sale como elegida; que lo diga
+ * también una casilla, no solo el color.
+ */
 export function TableRow({ ref, ...rest }: TableRowProps) {
   return <tr ref={ref} {...rest} />;
 }
 
+export type TableCellAlign = "start" | "center" | "end";
+
 export interface TableHeaderCellProps
-  extends ThHTMLAttributes<HTMLTableCellElement> {
+  extends Omit<ThHTMLAttributes<HTMLTableCellElement>, "align"> {
+  /** El de las celdas de su columna. Por defecto, `"start"`. */
+  align?: TableCellAlign | undefined;
   ref?: Ref<HTMLTableCellElement> | undefined;
 }
 /** TableHeaderCell — celda `<th>`. Acepta `scope`, `colSpan`, etc. */
-export function TableHeaderCell({ ref, ...rest }: TableHeaderCellProps) {
-  return <th ref={ref} {...rest} />;
+export function TableHeaderCell({
+  align = "start",
+  className,
+  ref,
+  ...rest
+}: TableHeaderCellProps) {
+  return (
+    <th
+      {...rest}
+      ref={ref}
+      className={cn(align !== "start" && `ig-table-cell-${align}`, className) || undefined}
+    />
+  );
 }
 
 export interface TableCellProps
-  extends TdHTMLAttributes<HTMLTableCellElement> {
+  extends Omit<TdHTMLAttributes<HTMLTableCellElement>, "align"> {
+  /**
+   * Dónde va el texto: `"start"`, donde se empieza a leer (por defecto);
+   * `"center"`, o `"end"`, para los importes.
+   */
+  align?: TableCellAlign | undefined;
   ref?: Ref<HTMLTableCellElement> | undefined;
 }
 /** TableCell — celda `<td>`. */
-export function TableCell({ ref, ...rest }: TableCellProps) {
-  return <td ref={ref} {...rest} />;
+export function TableCell({
+  align = "start",
+  className,
+  ref,
+  ...rest
+}: TableCellProps) {
+  return (
+    <td
+      {...rest}
+      ref={ref}
+      className={cn(align !== "start" && `ig-table-cell-${align}`, className) || undefined}
+    />
+  );
 }
 
 export type TableCaptionSide = "top" | "bottom";

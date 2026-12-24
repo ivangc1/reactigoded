@@ -11,64 +11,51 @@ export type ProgressVariant =
 
 export type ProgressSize = "sm" | "md" | "lg";
 
-export interface ProgressProps extends HTMLAttributes<HTMLDivElement> {
-  /** Valor actual (0..max). Ignorado si `indeterminate`. */
+export interface ProgressProps
+  extends Omit<
+    HTMLAttributes<HTMLDivElement>,
+    // Lo que hay dentro es la barra, y su papel y sus números salen de `value` y `max`.
+    "children" | "role" | "aria-valuenow" | "aria-valuemin" | "aria-valuemax"
+  > {
+  /** Cuánto se lleva, de 0 a `max`. No cuenta si es `indeterminate`. */
   value?: number | undefined;
-  /** Valor máximo. Por defecto 100. */
+  /** Cuánto es el total. Por defecto, 100. */
   max?: number | undefined;
-  /** Color del progress bar. */
+  /** El color de la barra. Sin él, el de `secondary`. */
   variant?: ProgressVariant | undefined;
-  /** Altura del track. */
+  /** El alto. Por defecto, `"md"`. */
   size?: ProgressSize | undefined;
-  /** Modo indeterminado: barra animada sin valor concreto. */
+  /** No se sabe cuánto falta: la barra no da ningún valor. */
   indeterminate?: boolean | undefined;
   /**
-   * Etiqueta accesible (aria-label) cuando el componente no recibe
-   * `aria-label` explícito. Default `"Cargando"` (ES intencional —
-   * audience inicial hispanohablante; ver Storybook → *Fundamentos /
-   * CSS API pública* (renderizada desde `docs/CSSAPI.mdx`) sección
-   * "i18n y a11y strings").
-   *
-   * Override para apps en otros idiomas:
-   * ```tsx
-   * <Progress loadingLabel="Loading" indeterminate />
-   * ```
-   *
-   * Si pasas `aria-label` como prop HTML estándar, gana sobre
-   * `loadingLabel` y `formatLabel`.
-   */
-  loadingLabel?: string | undefined;
-  /**
-   * Función opcional para formatear el `aria-label` con el porcentaje
-   * actual. Útil con sistemas i18n con interpolación. No aplica en
-   * `indeterminate` (no hay porcentaje).
+   * El valor, dicho como lo diría una persona, si no es un porcentaje. Es lo que
+   * lee un lector de pantalla (`aria-valuetext`); no se ve.
    *
    * @example
-   * ```tsx
-   * <Progress value={75} formatLabel={(p) => `${p}% done`} />
-   * // i18n:
-   * <Progress
-   *   value={percent}
-   *   formatLabel={(p) => t("progress.format", { percent: p })}
-   * />
-   * ```
+   * (value, max) => `${value} de ${max}`
    */
-  formatLabel?: ((percent: number) => string) | undefined;
+  formatValue?: ((value: number, max: number) => string) | undefined;
   ref?: Ref<HTMLDivElement> | undefined;
 }
 
 /**
- * Progress — barra de progreso lineal.
+ * Progress — una barra que enseña cuánto se lleva de algo o, si no se sabe
+ * cuánto falta, que está en marcha (`indeterminate`).
  *
- * Expone `role="progressbar"` con `aria-valuenow/min/max` (o sin `valuenow`
- * en modo `indeterminate`). El relleno es un `<div>` interno cuya `width`
- * se calcula a partir de `value/max`.
+ * Di qué mide en `aria-label`, o apunta con `aria-labelledby` a un texto que ya
+ * esté en la página: por defecto se llama «Progreso», o «Cargando» si es
+ * `indeterminate`. El porcentaje lo dice ya el lector de pantalla.
  *
  * @example
- * <Progress value={70} variant="success" />
- * <Progress indeterminate aria-label="Subiendo archivo" />
- * <Progress value={3} max={5} size="lg" />
-  *
+ * <Progress value={70} aria-label="Subiendo las fotos" />
+ * <Progress indeterminate aria-label="Conectando" />
+ * <Progress
+ *   value={7}
+ *   max={12}
+ *   aria-label="Correos enviados"
+ *   formatValue={(value, max) => `${value} de ${max}`}
+ * />
+ *
  * @server-safe
  */
 export function Progress({
@@ -77,47 +64,29 @@ export function Progress({
   variant,
   size = "md",
   indeterminate = false,
-  // i18n: ES default deliberado (D12). Override: loadingLabel / formatLabel.
-  loadingLabel = "Cargando",
-  formatLabel,
+  formatValue,
+  "aria-label": ariaLabel = indeterminate ? "Cargando" : "Progreso",
   className,
   ref,
   ...rest
 }: ProgressProps) {
-  // Defensa contra max ≤ 0, NaN, Infinity en `max`. Cae al default 100
-  // sin contaminar la API ARIA con valores que rompen el ratio.
-  // Para `value`: NaN colapsa a 0 (no podemos clampear NaN); ±Infinity
-  // pasa por el clamp normal y se queda en [0, safeMax].
+  // Un máximo o un valor que no lo son no llegan a la barra ni a ARIA.
   const safeMax = Number.isFinite(max) && max > 0 ? max : 100;
   const safeValue = Number.isNaN(value) ? 0 : value;
   const clamped = Math.min(Math.max(safeValue, 0), safeMax);
-  const percent = (clamped / safeMax) * 100;
-  // H-03 (beta.24): cuantizar a entero 0..100 antes de emitir el
-  // custom property. Sin esto, inputs como value=1 max=3 emiten
-  // `33.33333333333333%`, fuera del conjunto finito de 101 valores
-  // que un CSP con `'unsafe-hashes'` puede pre-hashear (codex P2
-  // sobre PR #81). El round es visualmente imperceptible (paso 1%
-  // sobre la barra) y matchea el `aria-label` que ya redondea.
-  const percentInt = Math.round(percent);
-  // 1.0.0-beta.4: aria-label del rest (HTML std). Si no llega, resolver
-  // por prioridad: aria-label > formatLabel(percent) > loadingLabel
-  // (en indeterminate) > fallback español "X por ciento completado"
-  // (determinate sin formatLabel). beta.20: añadido loadingLabel +
-  // formatLabel para i18n.
-  const { "aria-label": ariaLabelOverride, ...divRest } = rest;
-  const resolvedAriaLabel =
-    ariaLabelOverride ??
-    (indeterminate
-      ? loadingLabel
-      : (formatLabel?.(Math.round(percent)) ??
-        `${String(Math.round(percent))} por ciento completado`));
+  // El 100 % es solo para el final: un 99,6 % no sale como terminado.
+  const percent = Math.min(
+    Math.round((clamped / safeMax) * 100),
+    clamped < safeMax ? 99 : 100,
+  );
 
   return (
     <div
-      {...divRest}
+      aria-valuetext={indeterminate ? undefined : formatValue?.(clamped, safeMax)}
+      {...rest}
       ref={ref}
       role="progressbar"
-      aria-label={resolvedAriaLabel}
+      aria-label={ariaLabel}
       aria-valuemin={0}
       aria-valuemax={safeMax}
       aria-valuenow={indeterminate ? undefined : clamped}
@@ -131,29 +100,11 @@ export function Progress({
     >
       <div
         className="ig-progress-bar"
-        // H-03 (beta.24 gate review): el `width` runtime ya no se
-        // emite como propiedad CSS arbitraria en el style attribute.
-        // En su lugar pasamos un único custom property
-        // `--ig-progress-percent` que la regla `.ig-progress-bar` del
-        // stylesheet consume via `width: var(--ig-progress-percent, 0%)`.
-        // Beneficios CSP:
-        //   - El style attribute ya no contiene propiedades
-        //     visuales arbitrarias (`width: …`), solo un canal de
-        //     datos tipado por convención del DS.
-        //   - Auditores CSP modernos (CSP Evaluator, Lighthouse)
-        //     tratan `style="--var: value"` como data passthrough,
-        //     distinto a inline rules.
-        //   - El consumer puede gatear el DS detrás de un CSP que
-        //     restrinja `style-src` con `'unsafe-hashes'` sobre el
-        //     conjunto finito de valores `--ig-progress-percent`
-        //     emitidos. Imposible con `width: 50%` arbitrario.
-        // Patrón canónico Radix/Mantine/MUI Joy para valores dinámicos.
+        // Un solo dato, y entero: una CSP con `'unsafe-hashes'` puede llevar los 101.
         style={
           indeterminate
             ? undefined
-            : ({
-                "--ig-progress-percent": `${String(percentInt)}%`,
-              } as CSSProperties)
+            : ({ "--ig-progress-percent": `${String(percent)}%` } as CSSProperties)
         }
       />
     </div>

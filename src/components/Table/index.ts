@@ -17,6 +17,8 @@ export type {
   TableHeaderCellProps,
   TableCellProps,
   TableCaptionProps,
+  TableCellAlign,
   TableLayout,
+  TableSize,
   TableCaptionSide,
 } from "./Table";

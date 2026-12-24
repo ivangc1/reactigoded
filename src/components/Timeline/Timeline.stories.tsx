@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
+import { Button } from "@/components/Button";
 import { Timeline, TimelineItem } from "./index";
 
 const meta = {
@@ -9,7 +10,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Lista vertical de eventos. `Timeline` actúa como `role=\"list\"` y `TimelineItem` como `role=\"listitem\"`. El item soporta `date` + `title` + `description` o cualquier `children`. Los puntos tienen variantes de color (`brand`, `success`, `warning`, `danger`...).",
+          "Lista de eventos en orden: `Timeline` es una `<ol>` y `TimelineItem`, un `<li>`. Cada evento lleva `date`, `title` y `description`, y debajo sus `children`. El punto es de color `secondary`, o del que diga `dotVariant`.",
       },
     },
   },
@@ -77,20 +78,22 @@ export const ConIconosEnElPunto: Story = {
   ),
 };
 
-export const ContenidoCustom: Story = {
+export const ConContenidoDebajo: Story = {
   render: () => (
     <Timeline aria-label="Versiones">
-      <TimelineItem dotVariant="brand">
-        <div className="ig-timeline-date">v1.2.0 — 20 Ene 2025</div>
-        <div className="ig-timeline-title">Soporte multi-idioma</div>
-        <ul style={{ marginTop: "0.25rem", paddingLeft: "1rem" }}>
+      <TimelineItem date="v1.2.0 — 20 Ene 2025" title="Soporte multi-idioma" dotVariant="brand">
+        <ul>
           <li>EN, ES, FR</li>
           <li>Detección automática</li>
         </ul>
       </TimelineItem>
-      <TimelineItem dotVariant="secondary">
-        <div className="ig-timeline-date">v1.1.0 — 02 Ene 2025</div>
-        <div className="ig-timeline-title">Mejoras de rendimiento</div>
+      <TimelineItem
+        date="v1.1.0 — 02 Ene 2025"
+        title="Mejoras de rendimiento"
+        description="Las listas largas cargan en la mitad de tiempo."
+        dotVariant="secondary"
+      >
+        <Button size="sm">Ver las medidas</Button>
       </TimelineItem>
     </Timeline>
   ),
@@ -99,7 +102,7 @@ export const ContenidoCustom: Story = {
 export const TodasLasVariantes: Story = {
   render: () => (
     <Timeline aria-label="Variantes">
-      <TimelineItem date="default" title="Default" dotVariant="default" />
+      <TimelineItem date="sin dotVariant" title="Como secondary" />
       <TimelineItem date="brand" title="Brand" dotVariant="brand" />
       <TimelineItem date="secondary" title="Secondary" dotVariant="secondary" />
       <TimelineItem date="success" title="Success" dotVariant="success" />
@@ -127,10 +130,9 @@ export const AllStates: Story = {
         <strong>Variantes</strong>
         <Timeline aria-label="Timeline variantes">
           <TimelineItem
-            date="default"
-            title="Default"
-            description="Sin variant semántico"
-            dotVariant="default"
+            date="sin dotVariant"
+            title="Como secondary"
+            description="Sin dotVariant"
           />
           <TimelineItem
             date="brand"
@@ -171,21 +173,11 @@ export const AllStates: Story = {
         </Timeline>
       </div>
       <div>
-        <strong>Con dot custom + children</strong>
-        <Timeline aria-label="Timeline con dot custom">
-          <TimelineItem
-            dotContent="1"
-            dotVariant="brand"
-          >
-            <div className="ig-timeline-date">v1.0.0</div>
-            <div className="ig-timeline-title">Release inicial</div>
-          </TimelineItem>
-          <TimelineItem
-            dotContent="2"
-            dotVariant="success"
-          >
-            <div className="ig-timeline-date">v1.1.0</div>
-            <div className="ig-timeline-title">Mejoras</div>
+        <strong>Con un número en el punto y algo debajo</strong>
+        <Timeline aria-label="Timeline con números">
+          <TimelineItem date="v1.0.0" title="Release inicial" dotContent="1" dotVariant="brand" />
+          <TimelineItem date="v1.1.0" title="Mejoras" dotContent="2" dotVariant="success">
+            <Button size="sm">Ver los cambios</Button>
           </TimelineItem>
         </Timeline>
       </div>

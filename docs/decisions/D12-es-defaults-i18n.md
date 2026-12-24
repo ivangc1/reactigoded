@@ -30,15 +30,18 @@ Si no, defaults ES permanentes. El cambio, si llega, es additive (los overrides 
 | DialogClose | `"Cerrar"` (aria-label) | `aria-label` (HTML std) | ✅ OK |
 | Pagination | `"Anterior"` / `"Siguiente"` | `prevLabel`, `nextLabel` (con un icono, `prevAriaLabel` y `nextAriaLabel`) | ✅ OK |
 | Pagination (por página) | `"Página N"` | `getPageLabel` | ✅ OK |
-| Progress | `"Cargando"` / formato `"X por ciento completado"` | `loadingLabel`, `formatLabel` | ✅ OK |
+| Progress | `"Progreso"`, o `"Cargando"` con `indeterminate` | `aria-label` (HTML std) | ✅ OK (2026-12-23) |
 | Stepper (grupo) | `"Progreso"` | `aria-label` (HTML std) | ✅ OK |
 | Stepper (por paso, antes de su etiqueta) | `"Paso N"`, `"Paso N, completado"` | `getStepLabel` | ✅ OK (2026-12-23) |
 | Toast | `"Cerrar"` (botón close) | `closeLabel` | ✅ OK |
 | ToastProvider (en todos sus toasts) | `"Cerrar"` (botón close) | `closeLabel` | ✅ OK (2026-12-22) |
 | Avatar (status) | `"en línea"` / `"sin conexión"` / `"ocupado"` / `"ausente"` | `statusLabel` | ✅ OK |
-| SkeletonContainer | `"Cargando contenido…"` | `label` | ✅ OK |
+| Spinner | `"Cargando…"` (texto oculto dentro del `role="status"`) | `aria-label` (HTML std) | ✅ OK (2026-12-23) |
+| SkeletonContainer | `"Cargando contenido…"` (texto oculto dentro del `role="status"`) | `aria-label` (HTML std) | ✅ OK (2026-12-23) |
+| Table (caja de `scrollable`) | `"Tabla con scroll horizontal"` | el `aria-label` o `aria-labelledby` de la tabla, o `scrollAreaLabel` | ✅ OK (2026-12-23) |
 | Rating (grupo) | `"Puntuación"` | `aria-label` (HTML std, prop renombrada internamente a `ariaLabelOverride`) | ✅ OK |
 | **Rating (por estrella)** | `"N estrella(s)"` | **`getStarLabel`** (nuevo en este PR) | ✅ Cerrado en D12 |
+| ThemeToggle | `"Tema oscuro"` (se ve, y le da nombre) | `children` (con un icono, `aria-label`) | ✅ OK (2026-12-23) |
 
 **Hueco previo a este PR**: `Rating.tsx:198` — el aria-label *por estrella individual* estaba hardcoded sin override mientras el del grupo sí era overrideable. Inconsistencia interna. Cerrado en este PR con prop `getStarLabel?: (n: number) => string`.
 

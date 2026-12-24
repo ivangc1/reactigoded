@@ -242,13 +242,7 @@ describe("useControllableState", () => {
     expect(onChange2).toHaveBeenCalledWith("b");
   });
 
-  // ─── Transiciones controlled ↔ uncontrolled ──────────────────
-  // Tests del CONTRATO ABSTRACTO del hook. Si pasan, los 9
-  // componentes que wrappean el hook (Accordion, Alert, Menu,
-  // Rating, Sidebar, Slider, Switch, Tabs, ThemeSwitch) respetan
-  // por construcción el contrato de transición — sin necesidad de
-  // duplicar el test 9×.
-
+  // Valen para todos los componentes que lo usan: no hace falta repetirlas en cada uno.
   describe("transiciones controlled ↔ uncontrolled", () => {
     it("uncontrolled → controlled: el value externo gana sobre el state interno (modo clásico)", () => {
       const { result, rerender } = renderHook(
@@ -380,9 +374,8 @@ describe("useControllableState", () => {
     });
   });
 
-  // M-06 (RC1): setValue acepta updater function (prev) => next, mismo
-  // patrón que useState de React.
-  describe("setValue acepta updater function (M-06)", () => {
+  // `(prev) => next`, como en `useState`.
+  describe("setValue acepta updater function", () => {
     it("uncontrolled: updater recibe prev value y actualiza state", () => {
       const { result } = renderHook(() =>
         useControllableState<number>({ defaultValue: 0 }),
@@ -465,9 +458,7 @@ describe("useControllableState", () => {
       expect(onChange).toHaveBeenCalledWith(42);
     });
 
-    // Codex P1 sobre PR #70: dos updaters encadenados en el mismo
-    // tick deben aplicar secuencialmente (cada uno ve el resultado
-    // del anterior, no el committed pre-tick).
+    // Cada uno ve lo que ha dejado el anterior, no el valor pintado.
     it("uncontrolled: updaters encadenados en mismo tick aplican secuencialmente", () => {
       const onChange = vi.fn();
       const { result } = renderHook(() =>
@@ -484,13 +475,8 @@ describe("useControllableState", () => {
       expect(onChange).toHaveBeenNthCalledWith(3, 3);
     });
 
-    // Codex P1 post-audit sobre PR #70: en controlled, dos setValue
-    // chained en mismo tick deben PARTIR DEL MISMO controlled value
-    // (no advance pending). El padre es la fuente de verdad — si
-    // rechaza el commit, no hay re-render, useIsoLayoutEffect no
-    // resincroniza, y siguientes chained leerían pending stale.
-    // Decisión: pending no advance en controlled. Cada setValue parte
-    // del último value committed (que en este test no cambia).
+    // Decide el padre: los dos parten de su valor. Si él lo rechaza no hay render, y
+    // un valor adelantado aquí se quedaría viejo.
     it("controlled: updaters chained NO advance pending (parten del mismo value committed)", () => {
       const onChange = vi.fn();
       const { result } = renderHook(() =>

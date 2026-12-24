@@ -36,7 +36,7 @@ export function App() {
       </Button>
       <AlertDialogContent {...alertDialogProps} />
       <Tooltip {...tooltipProps} />
-      <ThemeToggle aria-label="Cambiar tema" />
+      <ThemeToggle />
       <Toast title="Guardado" />
     </FloatingTreeRoot>
   );

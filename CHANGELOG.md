@@ -23,6 +23,15 @@ versionado [SemVer](https://semver.org/lang/es/).
   `Pagination`, botones de contorno). Llega a 5:1 sobre los fondos del DS.
 - **Token `--ig-focus-ring-width`**: el grosor del anillo de foco de todos los componentes, 2 px (3
   px con `prefers-contrast: more`). Se cambia en `:root`.
+- **Cómo volver al tema del sistema.** Con `localStorage.removeItem("theme")` y quitando
+  `data-theme` de `<html>`, la página, `ThemeToggle` y `useTheme` lo siguen otra vez, en vivo.
+- **`TableCell align` y `TableHeaderCell align`:** `"start"`, `"center"` o `"end"`, para los
+  importes. `align="right"`, el atributo viejo de HTML, compilaba y no hacía nada; ya no compila. En
+  HTML, `ig-table-cell-center` e `ig-table-cell-end`.
+- **Una fila de `Table` con `aria-selected` se ve elegida:** `<TableRow aria-selected={elegida}>`.
+  Que lo diga también una casilla, no solo el color.
+- **El título de un `TimelineItem` puede ser un encabezado:** `title={<h3>Preparado</h3>}` se ve
+  como los demás.
 
 ### Cambiado
 
@@ -158,6 +167,37 @@ versionado [SemVer](https://semver.org/lang/es/).
   oye qué pasos están completados. En HTML, `ig-step` es ahora el paso entero, con su
   `ig-step-active` o `ig-step-complete`, e `ig-step-dot`, su círculo; el paso pinta su línea y
   desaparecen `ig-step-item*`, `ig-step-line*`, `ig-stepper-labeled` e `ig-step-interactive`.
+- **`ThemeToggle` con `theme` solo avisa.** Llama a `onThemeChange` y ya no pone `data-theme` ni
+  escribe en `localStorage`: antes le cambiaba a next-themes su «system» guardado. Si contabas con
+  que cambiara la página, no le pases `theme`, o pásale el de `useTheme()` con su `setTheme`.
+- **`ThemeToggle` sigue el tema del sistema hasta que alguien elige uno.** Antes arrancaba en
+  oscuro: con el sistema en claro, montarlo volteaba la página y lo dejaba guardado. Para lo de
+  antes, `<ThemeToggle defaultTheme="dark" />`; `defaultTheme` ya no se guarda. Si usas el script
+  del README para el `<head>`, cópialo otra vez: ahora solo pone un tema que esté guardado.
+- **`ThemeToggle label` pasa a ser `children`,** como en `Switch`: `<ThemeToggle>Modo
+  noche</ThemeToggle>`. Por defecto dice «Tema oscuro», y no «Dark» o «Light» según el tema; el
+  nombre para un lector de pantalla es ese mismo texto. Con solo un icono: `<ThemeToggle
+  aria-label="Tema oscuro"><Luna /></ThemeToggle>`. Ya no admite una función: si el icono cambia,
+  lee el tema con `useTheme()`.
+- **`Progress formatLabel` pasa a ser `formatValue`,** como en `Slider`: recibe el valor y el
+  máximo, y va a `aria-valuetext`, no al nombre. `<Progress value={7} max={12} aria-label="Enviados"
+  formatValue={(v, max) => `${v} de ${max}`} />`.
+- **`Progress` se llama «Progreso» por defecto,** y ya no «40 por ciento completado»: di qué mide
+  con `aria-label`. El porcentaje lo sigue diciendo el lector de pantalla.
+- **`Skeleton variant` pasa a ser `shape`,** y el tipo `SkeletonVariant`, `SkeletonShape`:
+  `<Skeleton shape="title" />`. `variant` queda para el color, como en los demás. Salen de sus props
+  `children` y `role`, que no hacían nada útil.
+- **El avatar de `Skeleton` tiene los tamaños de `Avatar`:** `<Skeleton shape="avatar" size="lg"
+  />`. `variant="avatar-lg"` medía 64 px y salía cuadrado; lo que mide eso es `size="xl"`. La clase
+  `.ig-skeleton-avatar-lg` mide ahora 48 px, como `.ig-avatar-lg`, y se usa junto a
+  `.ig-skeleton-avatar`.
+- **`Table compact` pasa a ser `size="sm"`,** como en el resto, y la clase `.ig-table-compact`,
+  `.ig-table-sm`.
+- **Los `children` de `TimelineItem` van debajo de `date`, `title` y `description`,** y ya no los
+  sustituyen: `<TimelineItem date="3 dic" title="Enviado"><Button>Seguir el
+  envío</Button></TimelineItem>`.
+- **`Timeline` es una `<ol>` y `TimelineItem`, un `<li>`.** Solo lo nota quien tipa el `ref`:
+  `useRef<HTMLOListElement>` y `useRef<HTMLLIElement>`.
 
 ### Corregido
 
@@ -408,6 +448,29 @@ versionado [SemVer](https://semver.org/lang/es/).
   quedaba con el relleno del contenedor, `ig-center ig-hidden` se seguía viendo e `ig-size-8
   ig-w-full` no llenaba el ancho. `ig-text-fluid-xs` a `ig-text-fluid-2xl` ponen también el alto de
   la línea, como las más grandes y las que no son fluidas.
+- **`useTheme` decía `dark` con la página en claro.** Mientras `<html>` no lleva `data-theme` manda
+  el sistema, y el hook no lo miraba: un botón de tema enseñaba el icono equivocado y su primer clic
+  no hacía nada. Ahora dice el tema que se ve y sigue al sistema en vivo. Además, dos
+  `toggleTheme()` seguidos ya no cuentan como uno.
+- **`ThemeToggle` dentro de un formulario** ya no se mueve al vaciarlo, ni se envía con él. Dejan de
+  estar en sus props `name`, `value`, `defaultValue`, `form`, `required` y `readOnly`, que no hacían
+  nada útil.
+- **`Progress` ya no se llena antes de tiempo.** Con un 99,6 % la barra se veía completa; ahora se
+  queda en el 99 % hasta llegar a `max`.
+- **`<Progress indeterminate>` con movimiento reducido** se veía como un 30 % parado. Ahora, si la
+  barra no se puede mover, y también al imprimir, sale entera y a rayas.
+- **`Spinner` y `SkeletonContainer` llevan dentro el texto de la carga.** Eran zonas de aviso
+  vacías, con el mensaje solo en `aria-label`, y `SkeletonContainer` tenía `aria-busy`, que hace
+  esperar al lector de pantalla. En tus tests, busca el texto y no el nombre:
+  `expect(getByRole("status")).toHaveTextContent("Cargando…")`.
+- **`Table striped hover` destaca la fila del puntero.** Tomaba el mismo color que las rayas.
+- **La cabecera de una fila de `Table` (`scope="row"`) y la del pie llevan el fondo de su fila,** no
+  el de la cabecera de la tabla.
+- **La caja de `Table scrollable` se llama como su tabla,** por su `aria-label` o `aria-labelledby`:
+  dos tablas eran dos zonas con el mismo nombre.
+- **La `<ol class="ig-timeline">` de la documentación ya no pinta los números.**
+- **Una palabra larga se parte si no cabe en `Timeline` ni en `Table layout="fixed"`.** Se salía de
+  la caja o pisaba la celda de al lado.
 
 ### Eliminado
 
@@ -445,6 +508,16 @@ versionado [SemVer](https://semver.org/lang/es/).
   blanco y del negro, `--ig-glass-brand` y las de los otros colores (la clase `ig-glass-brand`
   sigue), `--ig-state-*`, `--ig-theme-transition` y las que solo repetían una palabra de CSS
   (`--ig-ease-in`, `--ig-shadow-none`…). Escribe su valor en tu CSS.
+- **`ThemeToggle attribute`.** El CSS solo mira `data-theme`, y con `attribute="class"` se borraban
+  las clases de `<html>`. En lugar de `attribute={null}`, lleva tú el tema: `<ThemeToggle
+  theme={tema} onThemeChange={setTema} />`.
+- **`Progress loadingLabel`.** Usa `aria-label`: `<Progress indeterminate aria-label="Loading" />`.
+  Salen también de sus props `children`, `role`, `aria-valuenow`, `aria-valuemin` y `aria-valuemax`,
+  que no hacían nada.
+- **`Spinner label` y `SkeletonContainer label`.** Usa `aria-label`: `<Spinner
+  aria-label="Enviando…" />`. Salen también de las props `role` y, en `Spinner`, `children`.
+- **`dotVariant="default"` de `TimelineItem`:** quítalo y el punto se ve igual. Pintaba lo mismo que
+  `secondary`.
 
 ### Interno
 

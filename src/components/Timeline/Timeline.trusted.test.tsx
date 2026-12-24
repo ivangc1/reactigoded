@@ -1,4 +1,4 @@
-/** El punto de Timeline, con y sin contenido, medido en Chromium. */
+/** Timeline con el CSS del navegador: el punto, con y sin contenido, y lo que no hereda del HTML. */
 import { afterEach, expect, it } from "vitest";
 import { cdp } from "vitest/browser";
 import { render } from "@testing-library/react";
@@ -6,7 +6,9 @@ import { contrasteDelTexto } from "@/test/colores";
 import { conReset } from "@/test/reset";
 import { Timeline, TimelineItem, type TimelineDotVariant } from "./index";
 
-const VARIANTES: TimelineDotVariant[] = ["default", "brand", "secondary", "success", "warning", "danger", "info"];
+const VARIANTES: (TimelineDotVariant | undefined)[] = [
+  undefined, "brand", "secondary", "success", "warning", "danger", "info",
+];
 
 afterEach(async () => {
   conReset(true);
@@ -19,7 +21,7 @@ function monta(): { lista: Element; puntos: Element[]; numeros: Element[] } {
   const { container } = render(
     <Timeline>
       {VARIANTES.map((variante, i) => (
-        <TimelineItem key={variante} dotVariant={variante} title={variante} dotContent={<b>{10 + i}</b>} />
+        <TimelineItem key={i} dotVariant={variante} title={variante} dotContent={<b>{10 + i}</b>} />
       ))}
       <TimelineItem title="Vacío" />
     </Timeline>,
@@ -91,4 +93,36 @@ it.each(["dark", "light"])("con colores forzados sobre un fondo %s, también", a
   for (const numero of monta().numeros) {
     expect(contrasteDelTexto(numero), numero.parentElement!.className).toBeGreaterThanOrEqual(4.5);
   }
+});
+
+it.each([
+  ["con", true],
+  ["sin", false],
+] as const)("%s reset.css, no salen los números de la lista, y un encabezado se ve como los demás títulos", (_caso, reset) => {
+  conReset(reset);
+  const { container } = render(
+    <Timeline>
+      <TimelineItem title="Recibido" />
+      <TimelineItem title={<h3>Preparado</h3>} />
+    </Timeline>,
+  );
+  const lista = getComputedStyle(container.firstElementChild!);
+  expect([lista.listStyleType, lista.margin]).toEqual(["none", "0px"]);
+  const [uno, otro] = [...container.querySelectorAll(".ig-timeline-title")].map((titulo) => {
+    const { font, color } = getComputedStyle(titulo.firstElementChild ?? titulo);
+    return { font, color, alto: titulo.getBoundingClientRect().height };
+  });
+  expect(otro).toEqual(uno);
+});
+
+it("una palabra que no cabe se parte", () => {
+  const { container } = render(
+    <div style={{ width: 280 }}>
+      <Timeline>
+        <TimelineItem title={"larguísima".repeat(6)} description={"larguísima".repeat(6)} />
+      </Timeline>
+    </div>,
+  );
+  const { scrollWidth, clientWidth } = container.firstElementChild!;
+  expect(scrollWidth).toBe(clientWidth);
 });

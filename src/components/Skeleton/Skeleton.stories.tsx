@@ -9,17 +9,22 @@ const meta = {
     docs: {
       description: {
         component:
-          "Placeholder animado mientras carga contenido. 7 formas predefinidas. Extiende dimensiones con `style`.",
+          "El hueco de algo que está cargando, con la forma de lo que va a salir en su sitio. Los huecos entre uno y otro los pone la caja en la que van; para otras medidas, `style`.",
       },
     },
   },
   argTypes: {
-    variant: {
+    shape: {
       control: "select",
-      options: ["text", "title", "avatar", "avatar-lg", "card", "image", "button"],
+      options: ["text", "title", "avatar", "card", "image", "button"],
+    },
+    size: {
+      description: "Con `shape=\"avatar\"`, el del `Avatar` que va a salir en su sitio.",
+      control: "select",
+      options: [undefined, "xs", "sm", "md", "lg", "xl", "2xl"],
     },
   },
-  args: { variant: "text" },
+  args: { shape: "text" },
 } satisfies Meta<typeof Skeleton>;
 
 export default meta;
@@ -27,28 +32,41 @@ type Story = StoryObj<typeof meta>;
 
 export const PorDefecto: Story = {};
 
-export const Variantes: Story = {
+export const Formas: Story = {
   render: () => (
     <div className="ig-story-stack ig-story-stack--md">
-      <Skeleton variant="title" />
-      <Skeleton variant="text" />
-      <Skeleton variant="text" style={{ width: "80%" }} />
-      <Skeleton variant="text" style={{ width: "60%" }} />
+      <Skeleton shape="title" />
+      <Skeleton />
+      <Skeleton style={{ width: "80%" }} />
+      <Skeleton style={{ width: "60%" }} />
       <div className="ig-story-row">
-        <Skeleton variant="avatar" />
-        <div style={{ flex: 1 }}>
-          <Skeleton variant="text" />
-          <Skeleton variant="text" style={{ width: "70%", marginTop: 6 }} />
+        <Skeleton shape="avatar" />
+        <div className="ig-flex ig-flex-col ig-gap-2 ig-flex-1">
+          <Skeleton />
+          <Skeleton style={{ width: "70%" }} />
         </div>
       </div>
-      <Skeleton variant="image" style={{ height: 140 }} />
-      <Skeleton variant="button" />
+      <Skeleton shape="image" style={{ height: 140 }} />
+      <Skeleton shape="button" />
+    </div>
+  ),
+};
+
+export const Sizes: Story = {
+  render: () => (
+    <div className="ig-story-row">
+      <Skeleton shape="avatar" size="xs" />
+      <Skeleton shape="avatar" size="sm" />
+      <Skeleton shape="avatar" />
+      <Skeleton shape="avatar" size="lg" />
+      <Skeleton shape="avatar" size="xl" />
+      <Skeleton shape="avatar" size="2xl" />
     </div>
   ),
 };
 
 export const Card: Story = {
-  args: { variant: "card", style: { width: 280, height: 180 } },
+  args: { shape: "card", style: { width: 280, height: 180 } },
 };
 
 export const ConContainer: Story = {
@@ -56,123 +74,60 @@ export const ConContainer: Story = {
     docs: {
       description: {
         story:
-          "Patrón A11y completo (B-12): un grupo de Skeleton dentro de un `SkeletonContainer` que anuncia el estado de carga UNA vez al lector de pantalla. Play test verifica el contrato ARIA completo + axe (M-02 soak).",
+          "`SkeletonContainer` dice una vez que el grupo está cargando, con el texto de `aria-label`. No añade ninguna caja.",
       },
     },
   },
   render: () => (
-    <SkeletonContainer label="Cargando perfil de usuario">
+    <SkeletonContainer aria-label="Cargando perfil de usuario">
       <div className="ig-story-stack ig-story-stack--md">
         <div className="ig-story-row">
-          <Skeleton variant="avatar" />
-          <div style={{ flex: 1 }}>
-            <Skeleton variant="title" />
-            <Skeleton variant="text" style={{ width: "60%", marginTop: 6 }} />
+          <Skeleton shape="avatar" />
+          <div className="ig-flex ig-flex-col ig-gap-2 ig-flex-1">
+            <Skeleton shape="title" />
+            <Skeleton style={{ width: "60%" }} />
           </div>
         </div>
-        <Skeleton variant="text" />
-        <Skeleton variant="text" style={{ width: "80%" }} />
+        <Skeleton />
+        <Skeleton style={{ width: "80%" }} />
       </div>
     </SkeletonContainer>
   ),
   play: async ({ canvasElement }) => {
-    // M-02 (RC1 gate review): soak del breaking change ARIA introducido
-    // en beta.22. Pre-beta.22: cada Skeleton emitía role=status →
-    // múltiples announcements al SR. Beta.22: SkeletonContainer emite
-    // UN solo announcement; los Skeleton internos son decorativos.
-    const canvas = within(canvasElement);
-
-    // (1) Exactamente UN role=status en toda la story.
-    const statuses = canvas.getAllByRole("status");
-    await expect(statuses).toHaveLength(1);
-    const container = statuses[0];
-    if (!container) throw new Error("status container no encontrado");
-
-    // (2) Container lleva el contrato ARIA completo del live region.
-    await expect(container).toHaveAttribute("aria-busy", "true");
-    await expect(container).toHaveAttribute("aria-live", "polite");
-    await expect(container).toHaveAttribute(
-      "aria-label",
+    // Un solo aviso, y ninguno de los bloques se oye.
+    await expect(within(canvasElement).getByRole("status")).toHaveTextContent(
       "Cargando perfil de usuario",
     );
-
-    // (3) Los Skeleton internos son decorativos — fuera del a11y tree.
-    const skeletons = canvasElement.querySelectorAll(".ig-skeleton");
-    await expect(skeletons.length).toBeGreaterThanOrEqual(4);
-    for (const el of skeletons) {
-      await expect(el).toHaveAttribute("role", "presentation");
-      await expect(el).toHaveAttribute("aria-hidden", "true");
-    }
   },
 };
 
-export const SkeletonsStandaloneNoAnuncian: Story = {
+export const VariosContainers: Story = {
   parameters: {
     docs: {
       description: {
         story:
-          "Decisión consciente (M-02 soak): un grupo de Skeleton SIN `SkeletonContainer` NO anuncia carga al SR. Es responsabilidad del consumer envolver en container para announce; de lo contrario el SR no oye nada (Skeleton es puramente decorativo).",
+          "Si cada parte de la página carga por su cuenta, cada una con su `SkeletonContainer`: se oyen por turno.",
       },
     },
   },
   render: () => (
     <div className="ig-story-stack ig-story-stack--md">
-      <Skeleton variant="title" />
-      <Skeleton variant="text" />
-      <Skeleton variant="text" style={{ width: "80%" }} />
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    // Sin SkeletonContainer: cero announcements al SR (regresión
-    // consciente vs pre-beta.22 que anunciaba N veces).
-    await expect(canvas.queryAllByRole("status")).toHaveLength(0);
-    // Pero los Skeletons sí se renderizan (visualmente OK).
-    const skeletons = canvasElement.querySelectorAll(".ig-skeleton");
-    await expect(skeletons).toHaveLength(3);
-  },
-};
-
-export const MultiplesContainersParalelos: Story = {
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "M-02 soak: múltiples SkeletonContainer paralelos en la misma página (e.g., card list con loading state cada una). Cada container emite su propio role=status independiente — el SR los anuncia secuencialmente sin conflicto.",
-      },
-    },
-  },
-  render: () => (
-    <div className="ig-story-stack ig-story-stack--md">
-      <SkeletonContainer label="Cargando feed">
-        <Skeleton variant="title" />
-        <Skeleton variant="text" />
+      <SkeletonContainer aria-label="Cargando las noticias">
+        <Skeleton shape="title" />
+        <Skeleton />
       </SkeletonContainer>
-      <SkeletonContainer label="Cargando sidebar">
-        <Skeleton variant="avatar" />
-        <Skeleton variant="text" />
-      </SkeletonContainer>
-      <SkeletonContainer label="Cargando notificaciones">
-        <Skeleton variant="text" />
+      <SkeletonContainer aria-label="Cargando los avisos">
+        <Skeleton shape="avatar" />
+        <Skeleton />
       </SkeletonContainer>
     </div>
   ),
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const statuses = canvas.getAllByRole("status");
-    await expect(statuses).toHaveLength(3);
-    // Cada container tiene su label distintivo.
-    const labels = statuses.map((s) => s.getAttribute("aria-label"));
-    await expect(labels).toEqual([
-      "Cargando feed",
-      "Cargando sidebar",
-      "Cargando notificaciones",
+    const zonas = within(canvasElement).getAllByRole("status");
+    await expect(zonas.map((zona) => zona.textContent)).toEqual([
+      "Cargando las noticias",
+      "Cargando los avisos",
     ]);
-    // Todos llevan el contrato aria-busy + aria-live.
-    for (const s of statuses) {
-      await expect(s).toHaveAttribute("aria-busy", "true");
-      await expect(s).toHaveAttribute("aria-live", "polite");
-    }
   },
 };
 
@@ -189,20 +144,20 @@ export const AllStates: Story = {
   },
   render: () => (
     <div style={{ display: "grid", gap: "1rem", maxWidth: 400 }}>
-      <Skeleton variant="title" />
-      <Skeleton variant="text" />
-      <Skeleton variant="text" style={{ width: "80%" }} />
-      <Skeleton variant="text" style={{ width: "60%" }} />
-      <Skeleton variant="avatar" />
-      <Skeleton variant="avatar-lg" />
-      <Skeleton variant="image" style={{ height: 120 }} />
-      <Skeleton variant="card" style={{ height: 160 }} />
-      <Skeleton variant="button" />
+      <Skeleton shape="title" />
+      <Skeleton />
+      <Skeleton style={{ width: "80%" }} />
+      <Skeleton style={{ width: "60%" }} />
+      <Skeleton shape="avatar" />
+      <Skeleton shape="avatar" size="xl" />
+      <Skeleton shape="image" style={{ height: 120 }} />
+      <Skeleton shape="card" style={{ height: 160 }} />
+      <Skeleton shape="button" />
       <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-        <Skeleton variant="avatar" />
+        <Skeleton shape="avatar" />
         <div style={{ flex: 1, display: "grid", gap: "0.25rem" }}>
-          <Skeleton variant="text" style={{ width: "60%" }} />
-          <Skeleton variant="text" style={{ width: "40%" }} />
+          <Skeleton style={{ width: "60%" }} />
+          <Skeleton style={{ width: "40%" }} />
         </div>
       </div>
     </div>

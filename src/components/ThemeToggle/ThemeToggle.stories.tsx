@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { ThemeToggle } from "./index";
+import { ThemeToggle, type ThemeToggleProps } from "./index";
 import type { Theme } from "@/hooks/useTheme";
 
 const meta = {
@@ -11,125 +11,79 @@ const meta = {
     docs: {
       description: {
         component:
-          "Toggle de tema light/dark construido sobre `Switch`. Aplica `data-theme=\"light|dark\"` al `<html>` y persiste en `localStorage` bajo `\"theme\"` por defecto. Sigue a `useTheme`, a otras pestañas y a cualquiera que cambie el atributo: manda el último cambio. SSR-safe (en el servidor y al hidratar pinta `defaultTheme`). Soporta modo controlado (`theme`+`onThemeChange`) o uncontrolled (`defaultTheme`).",
+          "Un `Switch` que pasa la página de claro a oscuro. Mientras nadie elija enseña el tema del sistema; al usarlo pone `data-theme` en `<html>` y lo guarda en `localStorage`. Sigue a `useTheme`, a otras pestañas y a tu código: manda el último cambio. Con `theme`, el tema lo llevas tú y el interruptor solo avisa con `onThemeChange`.",
       },
     },
   },
   argTypes: {
     defaultTheme: { control: "radio", options: [undefined, "light", "dark"] },
     storageKey: { control: "text" },
-    attribute: { control: "text" },
-    // `label` es `ReactNode | (theme) => ReactNode`: el docgen de servidor
-    // (Storybook 11) lo clasifica como función y no infiere control. Texto es
-    // el caso editable (el JSON de antes rompía el render con `{}`).
-    label: { control: "text" },
+    children: { control: "text" },
   },
 } satisfies Meta<typeof ThemeToggle>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const PorDefecto: Story = { args: {} };
+/** Con el tema en un estado suyo: ni cambia el de Storybook ni guarda nada. */
+function Suelto({ theme: inicial = "light", ...props }: ThemeToggleProps) {
+  const [theme, setTheme] = useState<Theme>(inicial);
+  return <ThemeToggle {...props} theme={theme} onThemeChange={setTheme} />;
+}
 
-export const SinPersistencia: Story = {
-  args: {
-    storageKey: null,
-    attribute: null,
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "`storageKey={null}` y `attribute={null}` desactivan el efecto sobre el DOM y localStorage; útil para previews aislados.",
-      },
-    },
-  },
-  render: (args) => <ThemeToggle {...args} />,
-};
+/** Un icono que cambia con el tema. */
+function ConIconos() {
+  const [theme, setTheme] = useState<Theme>("light");
+  return (
+    <ThemeToggle aria-label="Tema oscuro" theme={theme} onThemeChange={setTheme}>
+      <span aria-hidden="true">{theme === "dark" ? "🌙" : "☀️"}</span>
+    </ThemeToggle>
+  );
+}
+
+export const PorDefecto: Story = { args: {} };
 
 export const Controlado: Story = {
   parameters: {
     docs: {
       description: {
-        story: "Modo controlado con `theme` y `onThemeChange`.",
+        story:
+          "Con `theme` y `onThemeChange`, el tema es tuyo o de otra librería: el interruptor no cambia la página ni guarda nada.",
       },
     },
   },
-  render: () => {
-    const ControlledExample = () => {
-      const [theme, setTheme] = useState<Theme>("light");
-      return (
-        <div className="ig-story-stack ig-story-stack--full">
-          <ThemeToggle
-            theme={theme}
-            onThemeChange={setTheme}
-            storageKey={null}
-            attribute={null}
-          />
-          <p>
-            Tema actual: <strong>{theme}</strong>
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setTheme("light");
-            }}
-          >
-            Forzar light
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setTheme("dark");
-            }}
-          >
-            Forzar dark
-          </button>
-        </div>
-      );
-    };
-    return <ControlledExample />;
+  render: (args) => <Suelto {...args} />,
+  play: async ({ canvasElement }) => {
+    const pagina = document.documentElement.dataset["theme"];
+    const sw = within(canvasElement).getByRole("switch");
+    await expect(sw).not.toBeChecked();
+    await userEvent.click(sw);
+    await expect(sw).toBeChecked();
+    await expect(document.documentElement.dataset["theme"]).toBe(pagina);
   },
 };
 
-export const LabelCustom: Story = {
-  args: {
-    storageKey: null,
-    attribute: null,
-    label: (theme) => (theme === "dark" ? "🌙 Modo oscuro" : "☀️ Modo claro"),
+export const SoloIcono: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Con solo un icono, el nombre va en `aria-label` y no cambia. El icono sí puede cambiar: aquí el tema lo lleva la story; en tu app, léelo con `useTheme()`.",
+      },
+    },
   },
-  // El arg es una función: un control de texto no puede representarla.
-  argTypes: { label: { control: false } },
+  render: () => <ConIconos />,
 };
 
 export const Variantes: Story = {
   render: () => (
     <div className="ig-story-stack ig-story-stack--full">
-      <ThemeToggle storageKey={null} attribute={null} variant="brand" />
-      <ThemeToggle storageKey={null} attribute={null} variant="success" />
-      <ThemeToggle storageKey={null} attribute={null} variant="warning" />
-      <ThemeToggle storageKey={null} attribute={null} variant="danger" />
+      <Suelto theme="dark" variant="brand" />
+      <Suelto theme="dark" variant="success" />
+      <Suelto theme="dark" variant="warning" />
+      <Suelto theme="dark" variant="danger" />
     </div>
   ),
-};
-
-export const ToggleInteraction: Story = {
-  args: { storageKey: null, attribute: null, defaultTheme: "light" },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Cada pulsación lo enciende o lo apaga (light → dark).",
-      },
-    },
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const sw = canvas.getByRole("switch");
-    await expect(sw).not.toBeChecked();
-    await userEvent.click(sw);
-    await expect(sw).toBeChecked();
-  },
 };
 
 export const AllStates: Story = {
@@ -145,32 +99,10 @@ export const AllStates: Story = {
   },
   render: () => (
     <div style={{ display: "grid", gap: "1rem", maxWidth: 320 }}>
-      <ThemeToggle
-        defaultTheme="dark"
-        storageKey={null}
-        aria-label="ThemeToggle dark default"
-      />
-      <ThemeToggle
-        defaultTheme="light"
-        storageKey={null}
-        aria-label="ThemeToggle light default"
-      />
-      <ThemeToggle
-        defaultTheme="dark"
-        storageKey={null}
-        label={(t) => (t === "dark" ? "🌙 Oscuro" : "☀️ Claro")}
-        aria-label="ThemeToggle label función"
-      />
-      <ThemeToggle
-        defaultTheme="dark"
-        storageKey={null}
-        attribute={null}
-        aria-label="ThemeToggle sin attribute DOM"
-      />
+      <Suelto theme="dark" />
+      <Suelto theme="light" />
+      <Suelto theme="dark" disabled />
+      <Suelto theme="light" disabled />
     </div>
   ),
-  play: async ({ canvasElement }) => {
-    const switches = canvasElement.querySelectorAll('[role="switch"]');
-    await expect(switches.length).toBe(4);
-  },
 };

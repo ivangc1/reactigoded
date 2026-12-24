@@ -29,7 +29,7 @@ arbitrario:
 
 - **Prop name de dominio** (semántico, identifica qué state representa):
   Pagination (`page` 1-based), Stepper (`active` idx), ThemeToggle
-  (`theme` light/dark/system), Sidebar (`collapsed` boolean).
+  (`theme` light/dark), Sidebar (`collapsed` boolean).
   Callback: `on<PropName>Change` con casing matched (`onPageChange`,
   `onActiveChange`, `onThemeChange`, `onCollapsedChange`).
 

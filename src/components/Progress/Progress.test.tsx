@@ -1,213 +1,108 @@
-/* eslint-disable jest-dom/prefer-to-have-value -- `aria-valuenow` es un ATRIBUTO
-   ARIA, no el value de un control de formulario. `toHaveValue()` lee la
-   propiedad `value` del elemento, que en un `<div role="progressbar">` no
-   existe: el autofix de esta regla convirtió estas 5 aserciones y rompió 10
-   tests (medido). La regla se equivoca al tratar `aria-value*` como value de
-   formulario; `toHaveAttribute` es aquí la aserción correcta, no una menos
-   idiomática. No se desactiva en todo el repo — solo en este fichero, que es
-   el único con progressbar. */
-import { describe, it, expect } from "vitest";
 import { createRef } from "react";
+import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { Progress } from "./Progress";
 
+const barra = () => screen.getByRole("progressbar");
+/** El `style` de lo que se rellena. `toHaveStyle` da por buena cualquier variable. */
+const estilo = () => barra().firstElementChild?.getAttribute("style");
+
+/** Lo que le dice de su valor a un lector de pantalla. */
+const valor = () =>
+  Object.fromEntries(
+    ["min", "max", "now", "text"].map((dato) => [dato, barra().getAttribute(`aria-value${dato}`)]),
+  );
+
 describe("Progress", () => {
-  it("renderiza role=progressbar con valuemin/max", () => {
-    render(<Progress value={40} />);
-    const el = screen.getByRole("progressbar");
-    expect(el).toHaveAttribute("aria-valuemin", "0");
-    expect(el).toHaveAttribute("aria-valuemax", "100");
-    expect(el).toHaveAttribute("aria-valuenow", "40");
+  it("da el valor y el máximo tal cual, y a la barra el porcentaje entero", () => {
+    render(<Progress value={1} max={3} />);
+    expect(valor()).toEqual({ min: "0", max: "3", now: "1", text: null });
+    // Solo la variable: con `'unsafe-hashes'`, una CSP admite los 101 valores.
+    expect(estilo()).toBe("--ig-progress-percent: 33%;");
   });
 
-  // H-03 (beta.24): porcentaje runtime se emite como custom property
-  // `--ig-progress-percent` (consumido por la regla `.ig-progress-bar`
-  // del stylesheet via `width: var(--ig-progress-percent, 0%)`), no
-  // como `style="width: …"` arbitrario. Mantiene CSP estricto sin
-  // perder driveability runtime.
-  it("emite porcentaje como --ig-progress-percent en bar interno", () => {
-    render(<Progress value={25} data-testid="p" />);
-    const bar = screen.getByTestId("p").firstChild as HTMLElement;
-    expect(bar).toHaveClass("ig-progress-bar");
-    expect(bar).toHaveStyle("--ig-progress-percent: 25%");
-    // H-03 guard: el style attribute NO contiene `width:` literal.
-    // Inspeccionamos el atributo crudo (vs property access) para
-    // tener un assert insensible al stylesheet (jsdom no aplica
-    // la regla `.ig-progress-bar { width: var(...) }` en tests).
-    expect(bar.getAttribute("style") ?? "").not.toMatch(/\bwidth\s*:/);
+  it("no llena la barra hasta el final: un 99,6 % no sale como terminado", () => {
+    const { rerender } = render(<Progress value={99.6} />);
+    expect(estilo()).toBe("--ig-progress-percent: 99%;");
+    rerender(<Progress value={100} />);
+    expect(estilo()).toBe("--ig-progress-percent: 100%;");
   });
 
-  it("respeta max custom", () => {
-    render(<Progress value={5} max={10} data-testid="p" />);
-    const el = screen.getByRole("progressbar");
-    expect(el).toHaveAttribute("aria-valuemax", "10");
-    expect(el).toHaveAttribute("aria-valuenow", "5");
-    const bar = screen.getByTestId("p").firstChild as HTMLElement;
-    expect(bar).toHaveStyle("--ig-progress-percent: 50%");
+  it.each([
+    { value: 150, max: 100, now: "100", total: "100" },
+    { value: -5, max: 100, now: "0", total: "100" },
+    { value: 50, max: -5, now: "50", total: "100" },
+    { value: 50, max: 0, now: "50", total: "100" },
+    { value: 50, max: Number.NaN, now: "50", total: "100" },
+    { value: 50, max: Number.POSITIVE_INFINITY, now: "50", total: "100" },
+    { value: Number.NaN, max: 100, now: "0", total: "100" },
+    { value: Number.POSITIVE_INFINITY, max: 100, now: "100", total: "100" },
+  ])("value=$value max=$max: dice $now de $total", ({ value, max, now, total }) => {
+    render(<Progress value={value} max={max} />);
+    expect(valor()).toEqual({ min: "0", max: total, now, text: null });
   });
 
-  it("clampa value fuera de rango", () => {
-    render(<Progress value={150} data-testid="p" />);
-    const el = screen.getByRole("progressbar");
-    expect(el).toHaveAttribute("aria-valuenow", "100");
-    const bar = screen.getByTestId("p").firstChild as HTMLElement;
-    expect(bar).toHaveStyle("--ig-progress-percent: 100%");
+  it("`indeterminate` no da ningún valor", () => {
+    render(<Progress indeterminate value={40} formatValue={(value) => `${String(value)} %`} />);
+    expect(valor()).toEqual({ min: "0", max: "100", now: null, text: null });
+    expect(barra()).toHaveClass("ig-progress-indeterminate");
+    expect(estilo()).toBeNull();
   });
 
-  // H-03 codex P2 sobre PR #81: porcentaje runtime se cuantiza a
-  // entero 0..100 antes de emitir. Sin esto, value=1 max=3 emitía
-  // `33.33333333333333%`, fuera del conjunto hashable que un CSP
-  // con `'unsafe-hashes'` puede pre-computar. El round matchea
-  // el `aria-label` que ya redondea.
-  it("cuantiza porcentaje fraccional a entero (codex P2 #81)", () => {
-    render(<Progress value={1} max={3} data-testid="p" />);
-    const bar = screen.getByTestId("p").firstChild as HTMLElement;
-    expect(bar).toHaveStyle("--ig-progress-percent: 33%");
-    // aria-valuenow sigue siendo el raw clamped (no el porcentaje),
-    // así que NO se redondea aquí — sólo se redondea el porcentaje
-    // visual cuando se proyecta al 0..100.
-    const el = screen.getByRole("progressbar");
-    expect(el).toHaveAttribute("aria-valuenow", "1");
-    expect(el).toHaveAttribute("aria-valuemax", "3");
-  });
-
-  // H-03 guard: indeterminate NO emite style attribute (la regla
-  // `.ig-progress-indeterminate .ig-progress-bar { width: 30% !important }`
-  // toma el control en CSS, no en JS).
-  it("indeterminate NO emite --ig-progress-percent inline", () => {
-    render(<Progress indeterminate data-testid="p" />);
-    const bar = screen.getByTestId("p").firstChild as HTMLElement;
-    // Sin style attribute (React omite el attribute cuando style={undefined}).
-    expect(bar).not.toHaveAttribute("style");
-  });
-
-  it("indeterminate omite aria-valuenow y aplica clase", () => {
-    render(<Progress indeterminate data-testid="p" />);
-    const el = screen.getByRole("progressbar");
-    expect(el).not.toHaveAttribute("aria-valuenow");
-    expect(el).toHaveClass("ig-progress-indeterminate");
-    expect(el).toHaveAttribute("aria-label", "Cargando");
-  });
-
-  describe.each([
-    ["brand"],
-    ["secondary"],
-    ["success"],
-    ["warning"],
-    ["danger"],
-    ["info"],
-  ] as const)("variant=%s", (v) => {
-    it(`aplica clase ig-progress-${v}`, () => {
-      render(<Progress value={50} variant={v} data-testid="p" />);
-      expect(screen.getByTestId("p")).toHaveClass(`ig-progress-${v}`);
-    });
-  });
-
-  describe.each(["sm", "lg"] as const)("size=%s", (s) => {
-    it(`aplica clase ig-progress-${s}`, () => {
-      render(<Progress value={50} size={s} data-testid="p" />);
-      expect(screen.getByTestId("p")).toHaveClass(`ig-progress-${s}`);
-    });
-  });
-
-  it("aria-label custom override", () => {
-    render(<Progress value={30} aria-label="Subiendo archivo" />);
-    expect(screen.getByRole("progressbar")).toHaveAttribute(
-      "aria-label",
-      "Subiendo archivo",
+  it("se llama «Progreso», o «Cargando» si es `indeterminate`; `aria-label` y `aria-labelledby` mandan", () => {
+    const { rerender } = render(<Progress value={40} />);
+    expect(barra()).toHaveAccessibleName("Progreso");
+    rerender(<Progress indeterminate />);
+    expect(barra()).toHaveAccessibleName("Cargando");
+    rerender(<Progress value={40} aria-label="Subiendo las fotos" />);
+    expect(barra()).toHaveAccessibleName("Subiendo las fotos");
+    rerender(
+      <>
+        <h2 id="titulo">Copia de seguridad</h2>
+        <Progress value={40} aria-labelledby="titulo" />
+      </>,
     );
+    expect(barra()).toHaveAccessibleName("Copia de seguridad");
   });
 
-  it("loadingLabel override en indeterminate", () => {
-    render(<Progress indeterminate loadingLabel="Loading…" />);
-    expect(screen.getByRole("progressbar")).toHaveAttribute(
-      "aria-label",
-      "Loading…",
+  it("`formatValue` dice el valor, no el nombre; un `aria-valuetext` tuyo gana", () => {
+    const formatValue = (value: number, max: number) => `${String(value)} de ${String(max)}`;
+    const { rerender } = render(
+      <Progress value={7} max={12} aria-label="Correos enviados" formatValue={formatValue} />,
     );
+    expect(barra()).toHaveAccessibleName("Correos enviados");
+    expect(valor()).toMatchObject({ now: "7", text: "7 de 12" });
+    rerender(<Progress value={7} max={12} formatValue={formatValue} aria-valuetext="siete" />);
+    expect(valor()).toMatchObject({ text: "siete" });
   });
 
-  it("formatLabel formatea aria-label en determinate", () => {
-    render(
-      <Progress
-        value={75}
-        loadingLabel="Cargando"
-        formatLabel={(p) => `${String(p)}% done`}
-      />,
-    );
-    expect(screen.getByRole("progressbar")).toHaveAttribute(
-      "aria-label",
-      "75% done",
-    );
+  it.each(["brand", "secondary", "success", "warning", "danger", "info"] as const)(
+    "variant=%s pone su clase",
+    (variant) => {
+      render(<Progress variant={variant} />);
+      expect(barra()).toHaveClass("ig-progress", `ig-progress-${variant}`, { exact: true });
+    },
+  );
+
+  it.each(["sm", "lg"] as const)("size=%s pone su clase", (size) => {
+    render(<Progress size={size} />);
+    expect(barra()).toHaveClass("ig-progress", `ig-progress-${size}`, { exact: true });
   });
 
-  it("aria-label HTML std gana sobre formatLabel y loadingLabel", () => {
-    render(
-      <Progress
-        value={50}
-        aria-label="Override total"
-        loadingLabel="Loading…"
-        formatLabel={(p) => `${String(p)}%`}
-      />,
-    );
-    expect(screen.getByRole("progressbar")).toHaveAttribute(
-      "aria-label",
-      "Override total",
-    );
-  });
-
-  it("formatLabel NO aplica en indeterminate (sin porcentaje)", () => {
-    render(
-      <Progress
-        indeterminate
-        loadingLabel="Loading…"
-        formatLabel={(p) => `${String(p)}% done`}
-      />,
-    );
-    expect(screen.getByRole("progressbar")).toHaveAttribute(
-      "aria-label",
-      "Loading…",
-    );
-  });
-
-  it("forwarda ref", () => {
+  it("entrega el elemento en `ref`", () => {
     const ref = createRef<HTMLDivElement>();
-    render(<Progress ref={ref} value={0} />);
-    expect(ref.current).toBeInstanceOf(HTMLDivElement);
-  });
-
-  describe.each([
-    ["max negativo", -5, 50, 100, 50],
-    ["max=0", 0, 50, 100, 50],
-    ["max=NaN", Number.NaN, 50, 100, 50],
-    ["max=Infinity", Number.POSITIVE_INFINITY, 50, 100, 50],
-    ["value=NaN", 100, Number.NaN, 100, 0],
-    ["value=Infinity", 100, Number.POSITIVE_INFINITY, 100, 100],
-  ] as const)("guard %s", (_label, max, value, expectedMax, expectedNow) => {
-    it("cae a defaults seguros sin romper aria", () => {
-      render(<Progress value={value} max={max} data-testid="p" />);
-      const el = screen.getByRole("progressbar");
-      expect(el).toHaveAttribute("aria-valuemax", String(expectedMax));
-      expect(el).toHaveAttribute("aria-valuenow", String(expectedNow));
-    });
+    render(<Progress ref={ref} />);
+    expect(ref.current).toBe(barra());
   });
 });
 
-describe("Progress — AllStates regression", () => {
-  const VARIANTS = [
-    "brand",
-    "secondary",
-    "success",
-    "warning",
-    "danger",
-    "info",
-  ] as const;
-
-  it("AllStates renderiza variants × valores", async () => {
+describe("Progress — AllStates", () => {
+  it("enseña las variantes y el indeterminado", async () => {
     const { composeStory } = await import("@storybook/react");
     const stories = await import("./Progress.stories");
     const Story = composeStory(stories.AllStates, stories.default);
     const { container } = render(<Story />);
-    for (const v of VARIANTS) {
+    for (const v of ["brand", "secondary", "success", "warning", "danger", "info"]) {
       expect(container.querySelector(`.ig-progress-${v}`)).not.toBeNull();
     }
     expect(container.querySelector(".ig-progress-indeterminate")).not.toBeNull();

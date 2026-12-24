@@ -3,14 +3,16 @@ import { render, screen } from "@testing-library/react";
 import { Timeline, TimelineItem } from "./index";
 
 describe("Timeline", () => {
-  it("renderiza con role=list y aria-label", () => {
+  it("es una lista ordenada con nombre", () => {
     render(
       <Timeline aria-label="Historial">
         <TimelineItem date="X" title="Y" />
       </Timeline>,
     );
-    const list = screen.getByRole("list", { name: "Historial" });
-    expect(list).toHaveClass("ig-timeline");
+    const lista = screen.getByRole("list", { name: "Historial" });
+    expect(lista).toHaveClass("ig-timeline");
+    expect(lista).toHaveAttribute("role", "list");
+    expect([lista.tagName, screen.getByRole("listitem").tagName]).toEqual(["OL", "LI"]);
   });
 
   it("aplica clases ig-timeline a los items y dot al span", () => {
@@ -29,9 +31,7 @@ describe("Timeline", () => {
     expect(first?.querySelector(".ig-timeline-dot")).toHaveClass(
       "ig-timeline-dot-brand",
     );
-    expect(second?.querySelector(".ig-timeline-dot")).not.toHaveClass(
-      "ig-timeline-dot-default",
-    );
+    expect(second?.firstElementChild).toHaveClass("ig-timeline-dot", { exact: true });
   });
 
   it("muestra date/title/description por defecto", () => {
@@ -51,16 +51,14 @@ describe("Timeline", () => {
     );
   });
 
-  it("children sustituyen al contenido por defecto", () => {
+  it("los `children` van debajo, y lo que no se pasa no sale", () => {
     render(
-      <Timeline>
-        <TimelineItem date="ignorado" title="ignorado">
-          <span data-testid="custom">Custom</span>
-        </TimelineItem>
-      </Timeline>,
+      <TimelineItem date="3 dic" title="Enviado" description={false}>
+        <button type="button">Seguir el envío</button>
+      </TimelineItem>,
     );
-    expect(screen.getByTestId("custom")).toBeInTheDocument();
-    expect(screen.queryByText("ignorado")).not.toBeInTheDocument();
+    const partes = [...screen.getByText("Enviado").parentElement!.children];
+    expect(partes.map((parte) => parte.textContent)).toEqual(["3 dic", "Enviado", "Seguir el envío"]);
   });
 
   it("dotContent se renderiza dentro del dot", () => {

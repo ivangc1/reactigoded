@@ -9,6 +9,7 @@ import {
   TableHeaderCell,
   TableCell,
   TableCaption,
+  type TableProps,
 } from "./index";
 
 describe("Table", () => {
@@ -32,7 +33,7 @@ describe("Table", () => {
         striped
         hover
         bordered
-        compact
+        size="sm"
         layout="fixed"
       >
         <TableBody>
@@ -47,34 +48,32 @@ describe("Table", () => {
       "ig-table-striped",
       "ig-table-hover",
       "ig-table-bordered",
-      "ig-table-compact",
+      "ig-table-sm",
       "ig-table-fixed",
     );
   });
 
-  it("scrollable envuelve la tabla en una región focusable con overflow", () => {
+  it("`scrollable` la mete en una caja a la que llega el teclado", () => {
+    render(<Table scrollable />);
+    const caja = screen.getByRole("region");
+    expect(caja).toContainElement(screen.getByRole("table"));
+    expect(caja).toHaveClass("ig-table-scroll-region");
+    expect(caja).toHaveAttribute("tabindex", "0");
+  });
+
+  it.each<[TableProps, string]>([
+    [{}, "Tabla con scroll horizontal"],
+    [{ "aria-label": "Pedidos" }, "Pedidos"],
+    [{ "aria-labelledby": "titulo" }, "Pedidos de mayo"],
+    [{ "aria-labelledby": "titulo", scrollAreaLabel: "Pedidos, a lo ancho" }, "Pedidos, a lo ancho"],
+  ])("con %o, la caja se llama «%s»", (props, nombre) => {
     render(
-      <Table data-testid="t" scrollable>
-        <TableBody>
-          <TableRow>
-            <TableCell>x</TableCell>
-          </TableRow>
-        </TableBody>
-      </Table>,
+      <>
+        <h2 id="titulo">Pedidos de mayo</h2>
+        <Table scrollable {...props} />
+      </>,
     );
-    const table = screen.getByTestId("t");
-    const wrapper = table.parentElement;
-    expect(wrapper?.tagName).toBe("DIV");
-    // M-08: overflow-x ahora vive en la clase `.ig-table-scroll-region`
-    // (extraído del inline style para CSP estricto). El test verifica
-    // la clase; el CSS real se cubre por visual regression / Storybook.
-    expect(wrapper).toHaveClass("ig-table-scroll-region");
-    expect(wrapper).toHaveAttribute("role", "region");
-    expect(wrapper).toHaveAttribute("tabindex", "0");
-    expect(wrapper).toHaveAttribute(
-      "aria-label",
-      "Tabla con scroll horizontal",
-    );
+    expect(screen.getByRole("region")).toHaveAccessibleName(nombre);
   });
 
   it("renderiza thead/tbody/tfoot/caption con etiquetas correctas", () => {
@@ -108,7 +107,7 @@ describe("Table", () => {
     expect(screen.getByText("F").closest("tfoot")).not.toBeNull();
   });
 
-  it("propaga atributos de celda como colSpan/scope", () => {
+  it("propaga atributos de celda como colSpan/scope, sin clases de más", () => {
     render(
       <Table>
         <TableHead>
@@ -118,12 +117,12 @@ describe("Table", () => {
         </TableHead>
         <TableBody>
           <TableRow>
-            <TableCell colSpan={2}>span</TableCell>
+            <TableCell colSpan={2} align="start">span</TableCell>
           </TableRow>
         </TableBody>
       </Table>,
     );
-    expect(screen.getByText("N")).toHaveAttribute("scope", "col");
-    expect(screen.getByText("span")).toHaveAttribute("colspan", "2");
+    expect(screen.getByRole("columnheader").outerHTML).toBe('<th scope="col">N</th>');
+    expect(screen.getByRole("cell").outerHTML).toBe('<td colspan="2">span</td>');
   });
 });
