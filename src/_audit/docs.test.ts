@@ -95,6 +95,18 @@ describe.each([...paginas, ...hojas, ...codigo])("%s", (fichero) => {
   });
 });
 
+it("lo que se importa de `reactigoded` en la documentación, el paquete lo exporta", () => {
+  const { exports } = JSON.parse(lee("package.json")) as { exports: Record<string, unknown> };
+  const exportado = Object.keys(exports)
+    .flatMap((ruta) => (ruta.includes("*") ? STATIC_PREFIXES.map((hoja) => ruta.replace("*", hoja)) : [ruta]))
+    .map((ruta) => ruta.replace(".", "reactigoded"));
+  const importado = [...paginas, ...hojas, ...codigo].flatMap((fichero) =>
+    [...lee(fichero).matchAll(/["'](reactigoded(?:\/[\w./-]+)?)(?:\?\w+)?["']/g)].map(([, ruta = ""]) => ruta),
+  );
+  expect(importado.length).toBeGreaterThan(20);
+  expect(importado.filter((ruta) => !exportado.includes(ruta))).toEqual([]);
+});
+
 describe("DesignTokens.mdx nombra, por su nombre o por su familia,", () => {
   const nombradas = nombra(lee("docs/DesignTokens.mdx"), /--ig-(?:[\w*-]|\{[^}\n]*\})*/g)
     // `--ig-*` y `--ig-{cardinal}` valdrían para cualquiera.
