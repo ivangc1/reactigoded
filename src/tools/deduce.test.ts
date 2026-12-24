@@ -98,6 +98,7 @@ describe.each([
       ...["ig-bg-otro", "ig-text-on-neutral-300", "ig-shadow-acme", "ig-gradient-to-r-acme", "ig-btn-acme"],
       ...["ig-tone-otro", "ig-tone-neutral-300", "ig-tone-text-muted", "ig-tone-tone", "ig-tone-brand/50"],
       ...["ig-bg-brand/135", "ig-bg-brand/1.5", "ig-p-4/50", "ig-text-gradient-brand/50"],
+      ...["ig-p-05", "ig-p-1.50", "ig-w-01/2", "ig-w-1/02", "ig-aspect-03/2", "ig-bg-brand/05", `ig-z-1${"0".repeat(21)}`],
     ];
     expect([...generate(names).unknown.keys()]).toEqual(names);
   });
