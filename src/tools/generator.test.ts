@@ -42,6 +42,12 @@ describe("de una clase, su CSS", () => {
     expect(css("hover:ig-foco")).toContain(".hover\\:ig-foco:hover:focus-visible {");
   });
 
+  it("lo que un elemento dice de sus hijos pesa lo que una clase, con estado o sin él", () => {
+    expect(css("*:ig-uno")).toBe(":is(.\\*\\:ig-uno > *) { color: red; }\n");
+    expect(css("*:focus:ig-uno")).toBe(":where(:is(.\\*\\:focus\\:ig-uno > *):focus):is(*, .\\*\\:focus\\:ig-uno) { color: red; }\n");
+    expect(css("focus:*:ig-marca")).toBe(":where(:is(.focus\\:\\*\\:ig-marca:focus > *)):is(*, .focus\\:\\*\\:ig-marca)::marker { color: red; }\n");
+  });
+
   it("conserva las reglas `@` que ya tenía", () => {
     expect(css("md:ig-ancho")).toBe(
       [

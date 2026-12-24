@@ -3,7 +3,8 @@
  *
  * QUIÉN GANA, si dos se contradicen. Un estado pesa como una clase más, así que `hover:ig-p-2` le gana a `ig-p-4` y a
  * `md:ig-p-4`. Una condición (la pantalla, el tema, el papel) no pesa. Entre dos que pesan lo mismo decide el estado de
- * más abajo en estas listas y, con los mismos estados, la condición de más abajo.
+ * más abajo en estas listas y, con los mismos estados, la condición de más abajo. Lo que un elemento dice de sus hijos
+ * pesa como una clase, tenga los estados que tenga, y va delante de todo: pierde con lo que dicen ellos.
  */
 import { LETTER } from "./letter.ts";
 import { splitOutside } from "./splitOutside.ts";
@@ -25,7 +26,6 @@ export interface Variant {
 }
 
 export interface Prefix {
-  /** Lo que un elemento dice de sus hijos pierde siempre con lo que dicen ellos de sí mismos. */
   kind: "children" | "state" | "condition";
   order: number;
   /** Casi siempre una. Si hay varias, se hace la regla con cada una. */

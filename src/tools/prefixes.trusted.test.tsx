@@ -410,6 +410,26 @@ describe("otros elementos", () => {
     expect(subrayados()).toEqual(["a1", "b1", "b2", "c2", "d1"]);
   });
 
+  it.each(["*:", "**:", "*:first:", "first:*:", "**:first:", "*:not-last:", "*:[&#b]:", "[.menu_&]:*:", "*:dark:", "dark:first:*:md:"])(
+    "lo que un elemento dice de los de dentro con `%s` pierde con lo que dicen ellos",
+    (prefijos) => {
+      const dentroDe = (suyas: string) =>
+        `<div><div class="${prefijos}ig-p-4 ${prefijos}ig-text-tone ${prefijos}ig-tone-danger"><p id="b" class="${suyas}">Uno</p><p></p></div></div>`;
+      document.documentElement.dataset["theme"] = "dark";
+      pon(`<div class="menu">${dentroDe("")}${dentroDe("ig-p-0 ig-tone-success")}</div>`);
+      const vistos = [...document.querySelectorAll("#b")].map((el) => [getComputedStyle(el).padding, getComputedStyle(el).color]);
+      expect(vistos).toEqual([["16px", delSistema("var(--ig-danger)")], ["0px", delSistema("var(--ig-success)")]]);
+    },
+  );
+
+  it("y entre lo que dice de ellos, lo de siempre: gana el estado, también a un componente", () => {
+    pon(
+      `<div class="*:first:ig-p-2 *:ig-p-4 *:md:ig-p-6"><button id="a" class="ig-btn">Uno</button><button id="b" class="ig-btn">Dos</button></div>`,
+      ["ig-btn"],
+    );
+    expect([estilo("a").padding, estilo("b").padding]).toEqual(["8px", "24px"]);
+  });
+
   it("los pseudoelementos", () => {
     pon(`
       <p id="a" data-after="→" class="before:ig-block before:ig-size-4 after:ig-text-danger first-letter:ig-font-bold first-line:ig-underline">Texto</p>

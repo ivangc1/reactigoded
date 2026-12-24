@@ -120,5 +120,9 @@ describe("en su sitio", () => {
     const names = ["ig-flex", "ig-p-13", "ig-px-2", "md:ig-p-4"];
     expect(order(generate(names, { standalone: false }).css)).toEqual(["ig-p-13", "ig-px-2", "md:ig-p-4"]);
     expect(order(generate(["ig-flex", "ig-px-2"], { standalone: false }).css)).toEqual([]);
+    // Lo que un elemento dice de sus hijos va antes que todas, también que las del color, que están en la hoja de los tokens.
+    const alsoOfChildren = ["ig-flex", "ig-tone-danger", "*:ig-p-4"];
+    for (const standalone of [true, false]) expect(order(generate(alsoOfChildren, { standalone }).css)).toEqual(["ig-flex", "ig-tone-danger", "ig-tone-danger"]);
+    expect(order(generate(["ig-flex", "ig-tone-danger"]).css)).toEqual(["ig-flex"]);
   });
 });

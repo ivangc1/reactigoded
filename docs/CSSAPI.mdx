@@ -1290,4 +1290,5 @@ Da igual en qué orden escribas las clases. Si dos se contradicen:
 - entre dos de esas, la que va más abajo en esta lista: `hover:`, `focus:`, `focus-visible:`, `active:`, `disabled:`,
   `aria-*` y `data-*`;
 - entre dos tamaños, el más ajustado: `lg:` a `md:`, y `max-sm:` a `max-md:`;
-- lo que un elemento dice de sus hijos con `*:` pierde con lo que digan ellos.
+- lo que un elemento dice de los de dentro, con `*:` o `**:`, pierde con lo que digan ellos, también si lleva un estado:
+  `*:hover:`.

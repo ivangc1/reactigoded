@@ -75,9 +75,14 @@ function widths(tokens: Map<string, string>, family: string): Record<string, str
 const combine = (prefixes: Prefix[]): Variant[][] =>
   prefixes.reduce<Variant[][]>((all, { variants }) => all.flatMap((chosen) => variants.map((v) => [...chosen, v])), [[]]);
 
-/** El selector de una clase con sus prefijos puestos, y el pseudoelemento, que va siempre al final. */
-function select(name: string, template: string, chosen: Variant[]): string | null {
-  let selector = `.${escapeClass(name)}`;
+/**
+ * El selector de una clase con sus prefijos puestos, y el pseudoelemento, que va siempre al final.
+ *
+ * @param weighsOne  Pesa lo que una clase, tenga los estados que tenga.
+ */
+function select(name: string, template: string, chosen: Variant[], weighsOne: boolean): string | null {
+  const own = `.${escapeClass(name)}`;
+  let selector = own;
   let part = "";
   for (const variant of chosen) {
     // Un pseudoelemento no tiene hijos ni otro pseudoelemento.
@@ -88,6 +93,8 @@ function select(name: string, template: string, chosen: Variant[]): string | nul
     part ||= variant.part ?? "";
   }
   if (part && /::|[\s>+~]/.test(template)) return null;
+  // Cualquiera cumple lo segundo, que es de donde sale el peso.
+  if (weighsOne) selector = `:where(${selector}):is(*, ${own})`;
   return template.replaceAll("&", () => selector) + part;
 }
 
@@ -146,7 +153,7 @@ export function createGenerator(sheets: Sheets, { screens = {}, colors = [] }: O
   function make(name: string): Made[] | string {
     const parts = splitOutside(name, ":");
     const own = parts.pop() ?? "";
-    if (parts.length === 0 && (MARK.test(own) || tones.has(own))) return [];
+    if (parts.length === 0 && MARK.test(own)) return [];
     const rules = rulesOf(own);
     if (!rules) return own;
     const found: Prefix[] = [];
@@ -157,11 +164,14 @@ export function createGenerator(sheets: Sheets, { screens = {}, colors = [] }: O
     }
     const strongestFirst = found.toSorted((a, b) => b.order - a.order);
     const orders = (kind: Prefix["kind"]) => strongestFirst.filter((prefix) => prefix.kind === kind).map(({ order }) => order);
-    const rank = [orders("children").length > 0 ? 0 : 1, ...orders("state"), -1, ...orders("condition")];
+    const isOfChildren = orders("children").length > 0;
+    const rank = [isOfChildren ? 0 : 1, ...orders("state"), -1, ...orders("condition")];
+    // Con más peso, lo que un elemento dice de sus hijos le ganaría a lo que dicen ellos, que va detrás.
+    const weighsOne = isOfChildren && orders("state").length > 0;
     const key = parts.toSorted(compareText).join(":");
     const made = rules.flatMap(({ order, within, template, body }) =>
       combine(found).flatMap((chosen, form): Made[] => {
-        const selector = select(name, template, chosen);
+        const selector = select(name, template, chosen, weighsOne);
         if (selector === null) return [];
         // Lo que envuelve no depende de cómo se hayan escrito los prefijos.
         const around = strongestFirst.flatMap((prefix) => chosen[found.indexOf(prefix)]?.within ?? []);
@@ -192,13 +202,12 @@ export function createGenerator(sheets: Sheets, { screens = {}, colors = [] }: O
         a.order - b.order ||
         compareText(a.name, b.name),
     );
-    if (!standalone) {
-      // Detrás de una que no está allí, las que sí se repiten: si no, `ig-p-13` le ganaría a `ig-px-2`.
-      const first = made.findIndex(({ key, name }) => key === "" && !classes.has(name));
-      const needed = made.filter(({ key, name }, i) => key !== "" || !classes.has(name) || (first !== -1 && i > first));
-      return { css: write(needed), unknown };
-    }
-    const css = write(made);
+    // Las que ya están en una hoja que va delante solo se repiten para seguir detrás de las que pierden con ellas: si no,
+    // `ig-p-13` le ganaría a `ig-px-2`, y el `*:ig-p-4` de un elemento, al `ig-p-0` de su hijo.
+    const isThere = ({ key, name }: Made) => key === "" && (standalone ? tones : classes).has(name);
+    const first = made.findIndex((rule) => rule.rank[0] === 0 || (!standalone && rule.key === "" && !isThere(rule)));
+    const css = write(made.filter((rule, i) => !isThere(rule) || (first !== -1 && i > first)));
+    if (!standalone) return { css, unknown };
     const words = new Set(css.match(/[\w-]+/g));
     const used = (rules: Map<string, string>) => [...rules].filter(([name]) => words.has(name)).map(([, rule]) => `${rule}\n`).join("");
     return { css: used(properties) + css + used(keyframes), unknown };
