@@ -122,6 +122,27 @@ describe("de una clase, su CSS", () => {
     );
   });
 
+  it("en una condición se puede hacer cualquier cuenta", () => {
+    for (const own of [
+      "abs(-900px)",
+      "calc(2/3*60rem)",
+      "calc(1rem*pow(1.25,3))",
+      "calc(1rem*sin(45deg) + 1px)",
+      "calc(100vw - (1rem + 2px))",
+      "calc((1px + 2rem)*2 + 1vw)",
+      "clamp(20rem,50vw,900px)",
+      "hypot(3rem,4rem)",
+      "MAX(20rem,min(50vw,40rem))",
+      "round(up,10vw,1rem)",
+    ]) {
+      for (const at of ["@media", "@container"]) expect(css(`[${at}(width>=${own.replaceAll(" ", "_")})]:ig-uno`)).toContain(`(width>=${own}) {`);
+    }
+    expect(css("[@media(aspect-ratio>=calc(4/3))]:ig-uno")).toContain("(aspect-ratio>=calc(4/3)) {");
+    // Con ese espacio, a Lightning CSS se le atraganta.
+    expect(css("[@media(width>=mod(9px_,_2px))]:ig-uno")).toContain("(width>=mod(9px, 2px)) {");
+    expect(css("[@container_style(--a:b_,c+1)and(width>=calc(1rem+1px))]:ig-uno")).toContain("style(--a:b ,c+1) and (width>=calc(1rem + 1px)) {");
+  });
+
   it("entre comillas, `&`, `:` y `=` son letras: van por su código, para que nadie las tome por parte del selector", () => {
     expect(css("[&[title='a&b::c']]:ig-uno")).toContain(String.raw`ig-uno[title='a\26 b\3a \3a c']) {`);
     expect(css("[&[title=':hover']::before]:ig-uno")).toContain(String.raw`ig-uno[title='\3a hover'])::before {`);
@@ -267,7 +288,21 @@ it.each([
   ["[@container(width>1px),(height>1px)]:"],
   ["[@container_style(--ancho>1px)]:"],
   ["[@container_style(--fondo:url(a.png))]:"],
+  ["[@media(width>=calc(1px/0))]:"],
+  ["[@media(width>=calc(1px/sqrt(4)))]:"],
+  ["[@media(width>=calc(1px*sign(1rem-16px)))]:"],
+  // Con esta, además, se cae sin decir nada.
+  ["[@media(width>=calc((100vw-2rem)-(1em+2px)))]:"],
   // Y estas, en ninguno.
+  ["[@media(width>=abs())]:"],
+  ["[@media(width>=round())]:"],
+  ["[@media(width>=abs(1px,2px))]:"],
+  ["[@media(width>=mod(9px,2))]:"],
+  ["[@media(width>=round(arriba,9px,2px))]:"],
+  ["[@media(width>=sqrt(4))]:"],
+  ["[@media(width>=calc(1px*2px))]:"],
+  ["[@container(width>=sqrt(1px))]:"],
+  ["[@container(aspect-ratio>=abs(1px))]:"],
   ["[@container_style()]:"],
   ["[@container_style(--ancho:1px!)]:"],
   ["[@container_scroll-state(stuck:1)]:"],
@@ -290,6 +325,14 @@ it.each([
   ["[@import_url(x)]:"],
 ])("no admite `%s`, y lo dice", (prefix) => {
   expect(small.generate([`${prefix}ig-uno`])).toEqual({ css: "", unknown: new Map([[`${prefix}ig-uno`, prefix]]) });
+});
+
+it("ni admite miles de paréntesis unos dentro de otros: Lightning CSS se cae", () => {
+  const within = (much: number, before: string, one: string) => `[${before.repeat(much)}${one}${")".repeat(much)}]:ig-uno`;
+  for (const [start, before, one] of [["@media", "(", "color"], ["&", ":not(", "p"]] as const) {
+    expect(small.generate([within(20, before, one).replace("[", `[${start}`)]).unknown.size).toBe(0);
+    expect(small.generate([within(5000, before, one).replace("[", `[${start}`)]).unknown.size).toBe(1);
+  }
 });
 
 it("ni admite un carácter de control", () => {

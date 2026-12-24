@@ -103,10 +103,18 @@ describe("al construir", () => {
       "() (a) (.a) (.a,.b) (a_b) (*) (*.a) (>p) (2n+1) (2n_of_.a) (1,2) ('es',en) ('') (a):hover (a)::before (a)::before:hover",
       (cual, que) => [`[&${cual}${que}]`, `not-[${cual}${que}]`],
     );
-    const nombres = [...condiciones, ...sueltas, ...selectores].map((uno) => `${uno}:ig-m-1`);
+    const cuentas = cruza(
+      "calc min max clamp round mod rem abs sign hypot sqrt exp log pow sin cos tan atan2 otra",
+      "() (,) (1px) (2) (0) (1turn) (50%) (1px,2rem) (2,3) (1px,2) (up,1px,2rem) (up,2,3) (1px,2rem,3vw) (1,2,3) (1px_,2rem_,3vw) (1px+2rem) (1px*2) (1/2) (sqrt(4)) (min(1px,2rem)) (var(--a))",
+      (cual, con) =>
+        ["width>=…", "width>=calc(…*2rem)", "width>=calc(1px/…)", "width>=calc((1vw+2em)-…)", "aspect-ratio>=…", "-webkit-device-pixel-ratio:…"].flatMap((que) =>
+          ["@media", "@container"].map((donde) => `[${donde}(${que.replace("…", cual + con)})]`),
+        ),
+    );
+    const nombres = [...condiciones, ...cuentas, ...sueltas, ...selectores].map((uno) => `${uno}:ig-m-1`);
     pon({ "app.css": "@reactigoded prefixes;", "a.html": nombres.join("\n") });
     const { css, avisos } = await construye({ css: { transformer: "lightningcss" } });
-    for (const trozo of ["@media(width", "@containerficha(", "style(--a:1)", "scroll-state(stuck:top)", "@supportsselector(", ":heading(1,2)", "::part(a", ":lang(es"]) {
+    for (const trozo of ["@media(width", "@containerficha(", "style(--a:1)", "scroll-state(stuck:top)", "round(up,1px,2rem)", "@supportsselector(", ":heading(1,2)", "::part(a", ":lang(es"]) {
       expect(sinEspacios(css)).toContain(trozo);
     }
     expect(avisos.length).toBeGreaterThan(nombres.length / 2);

@@ -16,13 +16,10 @@ const QUOTED = /"[^"]*"|'[^']*'/g;
  */
 const asLetters = (text: string): string => text.replace(/[&:=()]/g, (char) => `\\${char.charCodeAt(0).toString(16)} `);
 
-/** Si cierra todos los paréntesis y corchetes que abre. */
+/** Si cierra todos los paréntesis y corchetes que abre. Con miles, unos dentro de otros, Lightning CSS se cae: aquí caben cien. */
 function isBalanced(css: string): boolean {
   let rest = css;
-  for (let before = ""; before !== rest; ) {
-    before = rest;
-    rest = rest.replace(/\([^()[\]]*\)|\[[^()[\]]*\]/g, "");
-  }
+  for (let level = 0; level < 100; level++) rest = rest.replace(/\([^()[\]]*\)|\[[^()[\]]*\]/g, "");
   return !/[()[\]]/.test(rest);
 }
 
@@ -213,38 +210,45 @@ export function readWhich(text: string, isOfType: boolean): string | null {
 
 // ─── Las condiciones ────────────────────────────────────────────────────────────────────────────────────────────────
 
-const NUMBER = String.raw`[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?`;
+const DIGITS = String.raw`[+-]?(?:\d+(?:\.\d+)?|\.\d+)`;
+const NUMBER = String.raw`${DIGITS}(?:e[+-]?\d+)?`;
 /** `900px`, `40rem`. */
 const LENGTH = `${NUMBER}(?:r?(?:cap|ch|em|ex|ic|lh)|[dls]?v(?:[bhiw]|max|min)|cq(?:[bhiw]|max|min)|cm|in|mm|p[ctx]|q)`;
 
 /** El nombre de un contenedor, pegado a lo que se le pregunta: `ficha(width>400px)`. Los otros dos son funciones. */
 const NAMED = /^(@container (?!(?:scroll-state|style)\()[^\s()]+)(?=\()/i;
-/** El signo de una suma: el de `40rem+1px`, y no el de `min-width` ni el de `2*-1px`. */
-const PLUS = new RegExp(String.raw`(${NAME})|(${LENGTH}|${NUMBER}|\))\s*([+-])\s*`, "giu");
+/** Unos paréntesis, con otros dentro. */
+const NESTED = [1, 2, 3, 4].reduce((inner) => String.raw`\((?:[^()]|${inner})*\)`, String.raw`\([^()]*\)`);
+/** El signo de una suma, como el de `40rem+1px`, o el espacio de delante de una coma. En un nombre, `min-width`, o en `style()`, no. */
+const PLUS = new RegExp(String.raw`(style${NESTED}|${NAME})|(${LENGTH}|${NUMBER}|\))\s*([+-])\s*|\s+,`, "giu");
 
 /**
  * CSS pide un espacio a cada lado de `and`, de `+` y de `-`, y otro detrás del nombre de un contenedor. Entre corchetes es
- * fácil dejárselo: `(width>=600px)and(width<900px)`, `(width<calc(40rem+1px))`, `ficha(width>400px)`.
+ * fácil dejárselo: `(width>=600px)and(width<900px)`, `(width<calc(40rem+1px))`, `ficha(width>400px)`. Y Lightning CSS no
+ * entiende el que CSS admite delante de una coma: `mod(9px , 2px)`.
  */
 function spaceOut(condition: string): string {
   const css = condition
     .replace(/\)(?=and|or)/gi, ") ")
     .replace(/(?<![\w:-])(and|or|not)\(/gi, "$1 (")
     .replace(NAMED, "$1 ");
-  // En esos dos puede ir cualquier cosa.
-  if (/^@supports|\bstyle\(/i.test(css)) return css;
-  return css.replace(PLUS, (whole, name: string | undefined, before: string, sign: string) => (name ? whole : `${before} ${sign} `));
+  // Ahí puede ir cualquier cosa.
+  if (/^@supports/i.test(css)) return css;
+  return css.replace(PLUS, (whole, other: string | undefined, before: string, sign: string | undefined) =>
+    other ? whole : sign ? `${before} ${sign} ` : ",",
+  );
 }
 
 /** Un paréntesis que no lleva otro dentro, solo o de una función: `(width>=900px)`, `calc(1px + 2px)`. */
 const GROUP = new RegExp(String.raw`(${NAME})?\(([^()]*)\)`, "gu");
 const TEXT = "\u0006";
-/** Lo que da una función que puede dar una medida o un número. */
-const ANY = "\u0004";
-/** Lo que da un paréntesis que no pregunta nada, como el de una cuenta. Solo vale dentro de un valor. */
+/** Lo que da una función: un número, una medida, o una suma de medidas, como `calc(1px + 2rem)`. */
+const A_NUMBER = "\u0004";
+const A_LENGTH = "\u0007";
+const A_SUM = "\u0008";
+/** Delante de lo que da un paréntesis que no pregunta nada, como el de una cuenta. Solo vale dentro de un valor. */
 const OPEN = "\u0005";
 /** Lo que se le pregunta a un contenedor de algo que no es su tamaño: `style(--tema:claro)`. */
-const NESTED = [1, 2, 3, 4].reduce((inner) => String.raw`\((?:[^()]|${inner})*\)`, String.raw`\([^()]*\)`);
 const OTHER_QUERY = new RegExp(`(scroll-state|style)(${NESTED})`, "g");
 
 const allOf = (one: string): string => String.raw`(?:(?:not\s+)?${one}|${one}(?:\s+and\s+${one})+|${one}(?:\s+or\s+${one})+)`;
@@ -256,27 +260,50 @@ const CONDITIONS: Record<string, RegExp> = {
   media: listOf(`(?:${SCREEN}|${QUERY})`),
 };
 
-/** Una suma de medidas o de números, multiplicados o divididos por números: `2*3rem + 1px`. */
-function sumOf(one: string): RegExp {
-  const number = `(?:${OPEN}?${NUMBER}|${ANY})`;
-  const product = String.raw`(?:${number}\s*\*\s*)*(?:${OPEN}?${one}|${ANY})(?:\s*[*/]\s*${number})*`;
-  return only(String.raw`${product}(?:\s+[+-]\s+${product})*`);
-}
-const SUM = sumOf(LENGTH);
-const SUM_OF_NUMBERS = sumOf(NUMBER);
+const WRITTEN = `(?:${NUMBER}|e|pi)`;
+const FACTOR = `${OPEN}?(?:${WRITTEN}|${A_NUMBER})`;
+/** Solo se divide entre un número escrito: Lightning CSS para si es cero, y el que sale de otra cuenta podría serlo. */
+const DIVIDED = String.raw`(?:\s*/\s*(?:(?=[+-]?[\d.]{0,20}[1-9])${DIGITS}(?:e[+-]?\d)?|e|pi))*`;
+/** Algo multiplicado o dividido por números: `2/3*60rem`. */
+const times = (one: string): string => String.raw`(?:${FACTOR}${DIVIDED}\s*\*\s*)*${one}${DIVIDED}(?:\s*\*\s*${FACTOR}${DIVIDED})*`;
+const AND = String.raw`\s+[+-]\s+`;
+const ONE_LENGTH = times(`${OPEN}?(?:${LENGTH}|${A_LENGTH})`);
+const ONE_SUM = times(`${OPEN}?${A_SUM}`);
+const IS_LENGTH = only(ONE_LENGTH);
 
-/** Lo que da una función, con un ejemplo: `1px` o `1.0`. Con una que no esté aquí, como `var()`, no se cumpliría nunca. */
+/** Lo que se le da a una función: números escritos, ángulos, medidas o números que salen de otra cuenta. */
+const GIVEN = {
+  n: only(WRITTEN),
+  a: only(`${NUMBER}(?:deg|grad|rad|turn)`),
+  // Una suma puede llevar dentro otra, y no dos: con `(1px + 2rem) + (3vw + 1em)`, Lightning CSS se cae sin decir nada.
+  m: only(`(?:${ONE_SUM}|${ONE_LENGTH}(?:${AND}${ONE_SUM})?)(?:${AND}${ONE_LENGTH})*`),
+  c: only(`${times(FACTOR)}(?:${AND}${times(FACTOR)})*`),
+};
+/**
+ * Cuáles admite cada función, y cuántos. Hay dos cosas que CSS admite y Lightning CSS no siempre: el signo de una medida, y
+ * el mayor o el menor de unos números que salen de otra cuenta.
+ */
+const MATH = new RegExp(
+  "^(?:(?:abs|calc) [cmn]|clamp (?:m{3}|n{3})|(?:cos|sin|tan) [acn]|(?:exp|sign|sqrt) [cn]|hypot (?:m+|[cn]+)|log [cn]{1,2}|" +
+    "(?:max|min) (?:m+|n+)|(?:mod|rem|round) (?:m{2}|[cn]{2})|pow [cn]{2})$",
+);
+
+/** Lo que da una función. Con una que no esté aquí, como `var()`, la condición no se cumpliría nunca. */
 function solve(name: string, inside: string): string {
-  if (/^(?:abs|exp|hypot|log|mod|pow|rem|round|sign|sqrt)$/.test(name)) return ANY;
-  const parts = inside.split(",");
-  if (!/^(?:calc|clamp|max|min)$/.test(name) || parts.length !== ({ calc: 1, clamp: 3 }[name] ?? parts.length)) return WRONG;
-  if (parts.every((part) => SUM.test(part))) return "1px";
-  return parts.every((part) => SUM_OF_NUMBERS.test(part)) ? "1.0" : WRONG;
+  // `round(up, 10vw, 1rem)`: antes de los valores dice hacia dónde.
+  const values = (name === "round" ? inside.replace(/^\s*(?:down|nearest|to-zero|up)\s*,/, "") : inside).split(",");
+  const given = values.map((value) => Object.entries(GIVEN).find(([, kind]) => kind.test(value))?.[0] ?? "?").join("");
+  if (!MATH.test(`${name} ${given}`)) return WRONG;
+  if (!given.includes("m")) return A_NUMBER;
+  // Estas, con un solo valor, dan ese valor.
+  return given === "m" && /^(?:calc|hypot|max|min)$/.test(name) && !IS_LENGTH.test(inside) ? A_SUM : A_LENGTH;
 }
 
-const SIZE = String.raw`${LENGTH}|[+-]?(?:0+(?:\.0+)?|\.0+)|${ANY}`;
+const SIZE = String.raw`${LENGTH}|[${A_LENGTH}${A_SUM}]|[+-]?(?:0+(?:\.0+)?|\.0+)`;
 const POSITIVE = `(?!-)${NUMBER}`;
-const RATIO = String.raw`${POSITIVE}(?:\s*/\s*${POSITIVE})?`;
+/** Un número escrito, o el que da una función. */
+const AMOUNT = `(?:${POSITIVE}|${A_NUMBER})`;
+const RATIO = String.raw`${AMOUNT}(?:\s*/\s*${AMOUNT})?`;
 
 /** Lo que se mide: `width`, `width>=900px`, `900px<=width`, `400px<=width<900px`, `min-width:900px`. */
 function measured(name: string, value: string): string {
@@ -306,7 +333,7 @@ const FEATURES: Record<string, RegExp> = {
     {
       "(?:device-)?(?:height|width)": SIZE,
       "(?:device-)?aspect-ratio": RATIO,
-      "-(?:moz-|webkit-(?:m(?:in|ax)-)?)device-pixel-ratio": POSITIVE,
+      "-(?:moz-|webkit-(?:m(?:in|ax)-)?)device-pixel-ratio": AMOUNT,
       "resolution": `${POSITIVE}(?:dpcm|dpi|dppx|x)`,
       "color(?:-index)?|monochrome|(?:horizontal|vertical)-viewport-segments": String.raw`[+-]?\d+`,
     },
