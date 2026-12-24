@@ -460,7 +460,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   contraste de los demás.
 - **La × de un `Chip` se llama «Eliminar Madrid»**, con el texto del chip, si es una cadena. Los
   tests que la busquen por «Eliminar» tienen que cambiar el nombre. `removeLabel` sigue mandando.
-- **`Badge` y `Chip` no se estiran** dentro de una columna `flex` o `grid`: miden lo que su texto.
+- **`Badge` y `Chip` no se estiran** dentro de un `flex` o un `grid`: miden lo que su texto, también
+  en una columna o al lado de un título grande.
 - **`reset.css` le quita a `<fieldset>` el marco y el relleno del navegador.** Tampoco ensancha ya
   la página en una pantalla estrecha. Si lo usas para agrupar campos, puedes borrar los `ig-m-0
   ig-p-0 ig-border-0` que le pusieras.

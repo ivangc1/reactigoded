@@ -3,7 +3,9 @@ import type { CSSProperties, ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/Accordion";
+import { Badge } from "@/components/Badge";
 import { Card, CardBody, CardHeader } from "@/components/Card";
+import { Chip } from "@/components/Chip";
 
 /** Lo que mide la pieza dentro de una caja de 400 px de ancho con ese estilo. */
 function medida(pieza: ReactNode, caja: CSSProperties = {}) {
@@ -43,6 +45,21 @@ describe("en una columna con scroll, lo que no cabe se desplaza: no se aplasta",
     const suelta = medida(pieza);
     expect(suelta.height).toBeGreaterThan(30);
     expect(medida(pieza, { display: "flex", flexDirection: "column", height: 30, overflowY: "auto" })).toEqual(suelta);
+  });
+});
+
+describe("no se estira en una fila, en una columna ni en una rejilla", () => {
+  it.each([
+    ["Badge", <Badge key="b" data-testid="pieza">Nuevo</Badge>],
+    ["Badge, un punto", <Badge key="p" dot data-testid="pieza">Conectada</Badge>],
+    ["Chip", <Chip key="c" data-testid="pieza">Madrid</Chip>],
+    ["Chip, que se elige", <Chip key="s" selectable data-testid="pieza">Madrid</Chip>],
+    ["la ×", <button key="x" type="button" className="ig-close" aria-label="Cerrar" data-testid="pieza">×</button>],
+  ])("%s", (_, pieza) => {
+    const suelta = medida(pieza);
+    expect(medida(pieza, { display: "flex", height: 200 })).toEqual(suelta);
+    expect(medida(pieza, { display: "flex", flexDirection: "column", height: 200 })).toEqual(suelta);
+    expect(medida(pieza, { display: "grid", height: 200 })).toEqual(suelta);
   });
 });
 

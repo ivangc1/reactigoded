@@ -422,6 +422,8 @@ Dentro de `.ig-alert`, `.ig-toast` y `.ig-chip` se coloca sola.
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  /* Con su propio ancho, en una columna no se estira. */
+  width: max-content;
   min-width: var(--ig-close-size, 1.5rem);
   height: var(--ig-close-size, 1.5rem);
   padding: 0;
@@ -1393,11 +1395,12 @@ MODIFICADORES:
   background-color: var(--ig-tone, var(--ig-text-body));
   color: var(--ig-text-on-tone, var(--ig-bg-base));
   text-align: center;
-  /* En una línea, como `nowrap`, también junto a un título largo o en una tabla. Solo
-     se parte lo que no cabe en el ancho de su caja. */
+  /* En una línea, como `nowrap`, también junto a un título largo o en una tabla, y sin
+     estirarse en una fila ni en una columna. Solo se parte lo que no cabe en su caja. */
   flex-shrink: 0;
   width: max-content;
   max-width: 100%;
+  height: max-content;
   overflow-wrap: anywhere;
 }
 
@@ -3307,11 +3310,12 @@ CUÁNDO USAR:
      varias líneas. */
   border-radius: min(var(--ig-rounded-full), 1.5rem);
   text-align: start;
-  /* En una línea, como `nowrap`, también junto a un título largo o en una tabla. Solo
-     se parte lo que no cabe en el ancho de su caja. */
+  /* En una línea, como `nowrap`, también junto a un título largo o en una tabla, y sin
+     estirarse en una fila ni en una columna. Solo se parte lo que no cabe en su caja. */
   flex-shrink: 0;
   width: max-content;
   max-width: 100%;
+  height: max-content;
   overflow-wrap: anywhere;
   transition: var(--ig-transition-fast), visibility 0s;
 }
