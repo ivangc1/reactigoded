@@ -11,9 +11,9 @@ avisos. Con tema claro y oscuro, y hechos también para quien usa el teclado o u
 
 ## Instalación
 
-<!-- readme-version: 1.0.0-rc.4 -->
+<!-- readme-version: 1.0.0-rc.5 -->
 
-> **Versión `1.0.0-rc.4`.** Se instala con `@rc`: hasta que salga la 1.0.0, `npm install reactigoded` a secas
+> **Versión `1.0.0-rc.5`.** Se instala con `@rc`: hasta que salga la 1.0.0, `npm install reactigoded` a secas
 > trae una beta antigua.
 
 ```bash

@@ -7,6 +7,54 @@ versionado [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.0.0-rc.5] — 2026-12-24 · **la API definitiva**
+
+Antes de que la 1.0.0 fije la API, esta versión la repasa entera. Cambian muchos nombres, para que lo
+mismo se llame igual en todos los componentes; el color de marca se cambia con dos variables; un
+plugin escribe solo las clases con prefijo que usas, y se corrigen fallos de accesibilidad, de
+comportamiento y de aspecto en casi todos los componentes.
+
+**Mira esto al actualizar,** además de los nombres. El detalle, en cada entrada:
+
+- Todo se importa de `reactigoded`, y `clsx` y `@floating-ui/react` vienen con él. En Next.js con
+  webpack, añade la línea de `next.config` que da el README.
+- Si importabas `components.css` suelta y usabas clases como `ig-p-4`, añade `utilities.css`.
+- `styles/state.css` y `styles/state/*.css` ya no están. Las clases con prefijo (`hover:ig-underline`)
+  las escribe el plugin `reactigoded/vite` o `reactigoded/postcss`; en una página sin build, carga la
+  hoja de ese prefijo, como `styles/prefixes/hover.css`.
+- Una clase tuya le gana ahora al DS. Si alguna no te hacía nada, empezará a hacerlo.
+- Una variable que dependa del tema se cambia en `:root, [data-theme]`, y no solo en `:root`.
+- En HTML escrito a mano, los estados sin prefijo (`active`, `selected`, `error`…) ya no hacen nada, y
+  el color de un componente es una clase que vale para todos: `ig-btn ig-tone-danger`, y no
+  `ig-btn-danger`.
+- Un `MenuItem`, una pestaña o un `Button` que carga llevan `aria-disabled="true"` y no `disabled`.
+  Afecta a `toBeDisabled()`, `:disabled` y `[disabled]`.
+- Las cabeceras de `Accordion` son encabezados. Si las envolvías en el tuyo, quítalo o pasa
+  `headingLevel={null}`. Y volver a pulsar la abierta la cierra; con `collapsible={false}`, no.
+- Lo de dentro de un `Dialog` se monta al abrirlo y se quita al cerrarlo; con `keepMounted`, se queda.
+  Si `open` lo llevas tú, con Escape sigue abierto hasta que lo cambias.
+- `ThemeToggle` sigue el tema del sistema hasta que alguien elige uno. Para empezar en oscuro,
+  `defaultTheme="dark"`. Copia otra vez el script del README, si lo usas.
+- `className` y `style` van siempre a la parte de fuera: en `Slider`, a su caja; en `Checkbox`, `Radio`
+  y `Switch`, a la etiqueta.
+- En tus tests cambian roles y nombres accesibles: los toasts ya no son `role="status"`, ni `ErrorText`,
+  `role="alert"`; `Breadcrumb`, `Timeline` y `Stepper` son listas, y `NavbarMenuButton`, `SidebarToggle`
+  y la × de un `Chip` se llaman de otra manera.
+- Cambia el aspecto. Se marcan más los bordes, las líneas y el foco; lo deshabilitado se lee; los
+  diálogos tienen un ancho fijo por talla; un `Button sm` mide 32 px de alto, y una casilla, un `Radio`
+  y un `Slider`, 24; las estrellas de `Rating` van más juntas; `Alert` se pinta también de `brand` y de
+  `secondary`; `info` es un azul más vivo en el tema oscuro; los botones de `DialogTrigger`,
+  `MenuTrigger` y `SidebarToggle` son como un `Button`, y la × de cerrar, la misma en todos; con más
+  contraste, todos los bordes miden 2 px; con `reset.css`, los enlaces se subrayan, y al imprimir sale
+  siempre el tema claro.
+- En una app hecha con Vite 8, o con Next.js y Turbopack, el cristal y el fondo de los diálogos vuelven
+  a salir desenfocados.
+- Los anchos de pantalla se miden en `rem`: cambian con la letra del navegador. A 16 px son los de antes.
+- En una pantalla táctil no se aplican los estilos de `:hover`, tampoco los de `hover:ig-…`.
+
+El paquete lleva 272 ficheros: uno por componente, con sus tipos; los plugins y la orden, y las
+hojas de estilo.
+
 ### Nombres que cambian
 
 Lo que hay que buscar y cambiar al venir de la rc.4. Lo que además cambia de comportamiento está en
