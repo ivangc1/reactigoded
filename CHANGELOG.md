@@ -1137,6 +1137,14 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   Para que una `Card` encoja hasta el hueco que quede y se desplace por dentro, ponle `ig-min-h-0`.
 - **Un `position: sticky` dentro de una `Card` se pega a la página,** y no a la tarjeta, que se iba
   con ella.
+- **Lo que se abre se ve igual se abra desde donde se abra.** Un `Dialog` está en el HTML al lado de
+  su botón: dentro de la celda de una tabla salía con su letra, más pequeña, alineado como ella y, si
+  la celda no parte sus líneas, tampoco él; dentro de un `Alert`, un título o un rótulo en mayúsculas
+  pasaba lo mismo. Con la `Sidebar` plegada, sus botones se quedaban sin relleno; y desde un
+  `AvatarGroup`, un `Breadcrumb` o la cabecera de otro `Dialog`, sus avatares, sus listas o sus
+  títulos cogían el aspecto de los de allí. Un `Dialog`, un `Menu`, un `Tooltip` y un toast llevan
+  ahora la letra del sistema: `--ig-text-base`, `--ig-leading-normal`, `--ig-tracking-normal` y
+  `--ig-text-body`.
 
 ### Eliminado
 

@@ -210,6 +210,25 @@ CÓMO USAR:
   min-width: 0;
 }
 
+/* Lo que se abre por encima de la página no se ve como la celda, el aviso o el título donde está el
+   botón que lo abre. */
+.ig-dialog,
+.ig-menu-content,
+.ig-toast-container,
+.ig-tooltip {
+  font-size: var(--ig-text-base);
+  font-style: normal;
+  font-weight: var(--ig-fw-normal);
+  line-height: var(--ig-leading-normal);
+  letter-spacing: var(--ig-tracking-normal);
+  text-align: start;
+  text-transform: none;
+  white-space: normal;
+  word-break: normal;
+  color: var(--ig-text-body);
+  cursor: auto;
+}
+
 /* Lo que cambia con el puntero encima va siempre en `@media (hover: hover)`. En una pantalla
    táctil, `:hover` se queda en lo último que se tocó, y un botón parecería elegido. */
 
@@ -245,8 +264,9 @@ CÓMO USAR:
   flex-shrink: 0;
 }
 
-/* Aquí la que se desplaza es la tabla. */
-:where(td, th) .ig-btn {
+/* Aquí la que se desplaza es la tabla. No los de un diálogo que se abra desde la celda, salvo que
+   estén en otra tabla. */
+:where(td, th) .ig-btn:where(:not(:is(td, th) .ig-dialog *), :is(td, th) .ig-dialog :is(td, th) *) {
   white-space: nowrap;
 }
 
@@ -1494,7 +1514,6 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
   border: none;
   border-radius: var(--ig-rounded-lg);
   background-color: var(--ig-bg-surface);
-  color: var(--ig-text-body);
   box-shadow: var(--ig-shadow-xl);
   /* Con las partes sueltas se mueve solo el cuerpo; si no, el diálogo entero. */
   overflow: auto;
@@ -1578,7 +1597,8 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
   border-bottom: var(--ig-border-width) solid var(--ig-border-subtle);
 }
 
-.ig-dialog-header :where(h2, h3) {
+/* No los de otro diálogo que se abra desde aquí, salvo los de su cabecera. */
+.ig-dialog-header :where(h2, h3):where(:not(.ig-dialog-header .ig-dialog *), .ig-dialog-header .ig-dialog .ig-dialog-header *) {
   margin: 0;
   font-family: var(--ig-font-heading);
   font-size: var(--ig-text-lg);
@@ -1738,7 +1758,8 @@ ESTADOS:
   isolation: isolate;
 }
 
-:where(.ig-avatar-group) .ig-avatar {
+/* No los de un diálogo que se abra desde el grupo («y 5 más»), salvo que estén en otro grupo. */
+:where(.ig-avatar-group) .ig-avatar:where(:not(.ig-avatar-group .ig-dialog *), .ig-avatar-group .ig-dialog .ig-avatar-group *) {
   border: 2px solid var(--ig-bg-surface);
   margin-inline-end: -0.5rem;
 }
@@ -2448,7 +2469,8 @@ ESTRUCTURA:
   font-size: var(--ig-text-sm);
 }
 
-.ig-breadcrumb :where(ol, li) {
+.ig-breadcrumb > :where(ol),
+.ig-breadcrumb > :where(ol) > :where(li) {
   display: flex;
   align-items: center;
   gap: var(--ig-space-2);
@@ -2457,7 +2479,7 @@ ESTRUCTURA:
   padding: 0;
 }
 
-.ig-breadcrumb :where(ol) {
+.ig-breadcrumb > :where(ol) {
   flex-wrap: wrap;
 }
 
@@ -2719,8 +2741,7 @@ COLOR: ig-tone-success, ig-tone-danger… Sin ninguno, gris.
   margin: 0;
   border: none;
   background: none;
-  /* Está dentro de él, que puede llevar el texto centrado y parte las palabras largas. */
-  text-align: start;
+  /* Está dentro de él, que parte las palabras largas. */
   overflow-wrap: normal;
   box-sizing: border-box;
   display: flex;
@@ -3540,8 +3561,9 @@ CUÁNDO USAR:
   border-top: var(--ig-border-width) solid var(--ig-border-subtle);
 }
 
-/* Plegada, un botón se queda sin sitio para el relleno de sus lados. */
-:where(.ig-sidebar-collapsed) .ig-btn {
+/* Plegada, un botón se queda sin sitio para el relleno de sus lados. No los de un diálogo que se
+   abra desde ella. */
+:where(.ig-sidebar-collapsed) .ig-btn:where(:not(.ig-sidebar-collapsed .ig-dialog *)) {
   padding-inline: 0;
 }
 

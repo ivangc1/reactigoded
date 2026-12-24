@@ -1,11 +1,18 @@
 /**
- * Un componente dentro de otro igual se ve como si estuviera solo: no hereda la
- * orientación, el aspecto ni el color del de fuera.
+ * Un componente dentro de otro se ve como si estuviera solo: no hereda la orientación, el
+ * aspecto, el color ni la letra del de fuera.
  */
 import { afterEach, describe, expect, it } from "vitest";
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { render, screen } from "@testing-library/react";
 import { cdp } from "vitest/browser";
+import { Alert } from "@/components/Alert";
+import { Avatar, AvatarGroup } from "@/components/Avatar";
+import { Breadcrumb, BreadcrumbItem } from "@/components/Breadcrumb";
+import { Button } from "@/components/Button";
+import { Card, CardHeader } from "@/components/Card";
+import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader } from "@/components/Dialog";
+import { Sidebar, SidebarFooter } from "@/components/Sidebar";
 import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@/components/Table";
 import { Tabs, TabsContent, TabsList, TabsTrigger, type TabsProps } from "@/components/Tabs";
 import { Timeline, TimelineItem } from "@/components/Timeline";
@@ -124,4 +131,158 @@ it("los puntos de una cronología no cambian de sitio por los de otra que lleve 
     ];
   };
   expect(sitio("fuera")).toEqual(sitio("sola"));
+});
+
+const seAbre: [string, string, ReactElement][] = [
+  [
+    "un Dialog",
+    ".ig-dialog",
+    <Dialog key="d" defaultOpen>
+      <DialogContent>
+        <DialogHeader>
+          <h2>Borrar la factura</h2>
+        </DialogHeader>
+        <DialogBody>
+          <p>No se puede deshacer. Quien tenga el enlace ya no la verá.</p>
+          <h3>La ven</h3>
+          <ul>
+            <li>
+              <Avatar initials="AR" status="online" /> Ana Ruiz
+            </li>
+          </ul>
+          <AvatarGroup>
+            <Avatar initials="LG" />
+          </AvatarGroup>
+          <Table>
+            <TableBody>
+              <TableRow>
+                <TableCell>
+                  <Button size="sm">Ver el pedido</Button>
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </DialogBody>
+        <DialogFooter>
+          <Button>Cancelar</Button>
+          <Button variant="danger">Borrar</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>,
+  ],
+  [
+    "un menú",
+    ".ig-menu-content",
+    <div key="m" className="ig-menu-content" style={{ position: "fixed", top: 0, left: 0 }}>
+      <p>Ordenar</p>
+      <button type="button" className="ig-menu-item">
+        Por fecha
+      </button>
+    </div>,
+  ],
+  [
+    "una ayuda",
+    ".ig-tooltip",
+    <div key="t" className="ig-tooltip" style={{ position: "fixed", top: 0, left: 0 }}>
+      Se guarda solo
+    </div>,
+  ],
+  [
+    "un aviso",
+    ".ig-toast-container",
+    <div key="a" className="ig-toast-container ig-toast-container-top-right">
+      <div className="ig-toast">Guardado</div>
+    </div>,
+  ],
+];
+
+/** Lo que cambia de `pieza` sola en la página a dentro de lo que devuelve `desde`. */
+const cambiaDesde = (selector: string, pieza: ReactElement, desde: (dentro: ReactNode) => ReactNode) => {
+  const visto = (contenido: ReactNode) => {
+    const { unmount } = render(
+      <>
+        {sinTransiciones}
+        {contenido}
+      </>,
+    );
+    const lineas = aspecto([...document.querySelectorAll(selector)].slice(-1));
+    unmount();
+    return lineas;
+  };
+  // Los bordes de una tabla y la viñeta de una lista se heredan, pero no se ven más que en otra. El `z-index` del
+  // estado de un avatar no sale del diálogo.
+  return diferencias(visto(pieza), visto(desde(pieza))).filter(
+    (linea) => !/ (?:border-collapse|-webkit-border-(?:horizontal|vertical)-spacing|list-style-type): |^\S+-status-\w+ z-index: /.test(linea),
+  );
+};
+
+describe.each<[string, (dentro: ReactNode) => ReactNode]>([
+  [
+    "una celda",
+    (dentro) => (
+      <Table>
+        <TableBody>
+          <TableRow className="ig-cursor-pointer">
+            <TableCell align="end" className="ig-whitespace-nowrap">
+              {dentro}
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    ),
+  ],
+  [
+    "la cabecera de una tabla",
+    (dentro) => (
+      <Table>
+        <TableHead>
+          <TableRow>
+            <TableHeaderCell>{dentro}</TableHeaderCell>
+          </TableRow>
+        </TableHead>
+      </Table>
+    ),
+  ],
+  ["un Alert", (dentro) => <Alert variant="danger">{dentro}</Alert>],
+  [
+    "la cabecera de una Card",
+    (dentro) => (
+      <Card>
+        <CardHeader>{dentro}</CardHeader>
+      </Card>
+    ),
+  ],
+  [
+    "una Sidebar plegada",
+    (dentro) => (
+      <Sidebar collapsed>
+        <SidebarFooter>{dentro}</SidebarFooter>
+      </Sidebar>
+    ),
+  ],
+  ["un AvatarGroup", (dentro) => <AvatarGroup>{dentro}</AvatarGroup>],
+  [
+    "un Breadcrumb",
+    (dentro) => (
+      <Breadcrumb>
+        <BreadcrumbItem>{dentro}</BreadcrumbItem>
+      </Breadcrumb>
+    ),
+  ],
+  ["un rótulo", (dentro) => <div className="ig-uppercase ig-italic ig-tracking-wide ig-break-all ig-text-xl">{dentro}</div>],
+])("lo que se abre desde %s se ve como en cualquier otro sitio", (_, desde) => {
+  it.each(seAbre)("%s", (_nombre, selector, pieza) => {
+    expect(cambiaDesde(selector, pieza, desde)).toEqual([]);
+  });
+});
+
+it("un Dialog que se abre desde la cabecera de otro se ve como en cualquier otro sitio", () => {
+  const cambios = cambiaDesde(".ig-dialog", seAbre[0]![2], (dentro) => (
+    <Dialog defaultOpen>
+      <DialogContent>
+        <DialogHeader>{dentro}</DialogHeader>
+      </DialogContent>
+    </Dialog>
+  ));
+  expect(cambios).toEqual([]);
 });
