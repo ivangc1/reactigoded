@@ -46,7 +46,7 @@ Crear una **family AlertDialog** que reusa la infraestructura completa de Dialog
   2. `closeOnBackdrop={false}` por defecto (override del `true` de DialogContent).
   Acepta exactamente las mismas props que `DialogContent`. El consumer puede sobreescribir cualquiera de las dos defaults (`role="dialog"` o `closeOnBackdrop={true}`) — el wrapper solo cambia el default, no fuerza nada.
 - **`AlertDialogHeader/Body/Footer`** (aliases): cero comportamiento propio, mismo DOM y context-handling que sus equivalentes Dialog.
-- **`AlertDialogClose`** (componente real, **NO alias** — codex P1 sobre PR #87): `DialogClose` aplica siempre `ig-dialog-close` que estiliza el botón como icono X (2rem, sin fondo, color muted). Aliasar `AlertDialogClose` a él rompía el caso 80/20 del footer: `<AlertDialogClose className="ig-btn ig-btn-danger">Confirmar</AlertDialogClose>` mergeaba ambas clases y renderizaba un CTA con styles de icon-close en conflict. `AlertDialogClose` es ahora un `<button>` unstyled que cierra via contexto — el consumer pasa `className="ig-btn ig-btn-*"` y eso es lo único que aplica. Si el consumer necesita el X del header dentro de un AlertDialog, importa `<DialogClose />` directamente (mismo Provider, mismo contexto, sigue funcionando).
+- **`AlertDialogClose`** (alias de `DialogClose` desde la rc.5): antes era un fichero aparte, primero sin estilos y desde la beta.27 con el mismo código que `DialogClose`. Sin nada dentro es la × de la cabecera; para los botones del pie, `asChild` con un `Button`.
 
 ### Razón de aliases (vs wrappers)
 
@@ -84,5 +84,5 @@ No hay migration — D8 es API nueva pura. Consumers que querían un alert dialo
 
 ## Out of scope
 
-- `AlertDialogAction` / `AlertDialogCancel` como sub-componentes específicos al estilo Radix UI. Los `<AlertDialogClose>` con `className="ig-btn ig-btn-danger/secondary"` cubren el caso 80/20 sin añadir API surface. Si hay demanda, se reconsidera 1.1.
+- `AlertDialogAction` / `AlertDialogCancel` como sub-componentes específicos al estilo Radix UI. Un `<AlertDialogClose asChild>` con un `Button` cubre el caso 80/20 sin añadir API surface. Si hay demanda, se reconsidera 1.1.
 - `<AlertDialogTrigger>` con `aria-haspopup="alertdialog"` específico. WAI-ARIA acepta el valor, pero los SR mainstream lo leen igual que `"dialog"`. Mantenemos `"dialog"` para evitar divergence con Dialog.

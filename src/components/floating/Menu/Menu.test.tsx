@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { allowIncidentalConsoleError } from "@/test-utils/allowIncidentalConsoleError";
 import { StrictMode, useRef, useState, type ReactNode } from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { perezoso } from "@/test/perezoso";
 import { Menu } from "./Menu";
 import { MenuTrigger } from "./MenuTrigger";
 import { MenuContent } from "./MenuContent";
@@ -11,44 +12,30 @@ import { MenuLabel } from "./MenuLabel";
 import { MenuGroup, type MenuGroupProps } from "./MenuGroup";
 import { useMenu } from "./MenuContext";
 
-// #28 cat 3 — floating-ui dispara un update de posición async fuera de act;
-// happy-dom no tiene layout (getBoundingClientRect = ceros) y ningún test de
-// este fichero assertea posición (grep confirmado) → suprimimos SOLO ese
-// warning incidental; cualquier otro console.error sigue fallando.
+// Floating UI coloca lo que flota después de pintar, fuera de `act`, y aquí la posición
+// no se mira. Cualquier otro `console.error` falla.
 allowIncidentalConsoleError(
   /An update to .* inside a test was not wrapped in act/,
 );
 
 describe("Menu — uncontrolled", () => {
-  it("D2: aplica data-side/data-align/data-state al MenuContent según placement/direction default", () => {
+  it.each([
+    [undefined, "bottom", "start"],
+    ["top-end", "top", "end"],
+    ["right", "right", "center"],
+  ] as const)("con placement %s sale en %s, alineado en %s", (placement, side, align) => {
     render(
-      <Menu defaultOpen>
+      <Menu defaultOpen placement={placement}>
         <MenuTrigger>x</MenuTrigger>
         <MenuContent>
           <MenuItem>Uno</MenuItem>
         </MenuContent>
       </Menu>,
     );
-    // Default: placement="left" + direction="down" → fuiPlacement="bottom-start".
     const content = screen.getByRole("menu");
-    expect(content).toHaveAttribute("data-side", "bottom");
-    expect(content).toHaveAttribute("data-align", "start");
+    expect(content).toHaveAttribute("data-side", side);
+    expect(content).toHaveAttribute("data-align", align);
     expect(content).toHaveAttribute("data-state", "open");
-  });
-
-  it("D2: placement='right' + direction='up' → data-side='top', data-align='end'", () => {
-    render(
-      <Menu defaultOpen placement="right" direction="up">
-        <MenuTrigger>x</MenuTrigger>
-        <MenuContent>
-          <MenuItem>Uno</MenuItem>
-        </MenuContent>
-      </Menu>,
-    );
-    // fuiPlacement="top-end".
-    const content = screen.getByRole("menu");
-    expect(content).toHaveAttribute("data-side", "top");
-    expect(content).toHaveAttribute("data-align", "end");
   });
 
   it("trigger toggleea y MenuContent se monta/desmonta + aria-expanded", () => {
@@ -62,8 +49,6 @@ describe("Menu — uncontrolled", () => {
     );
     const trigger = screen.getByRole("button", { name: /abrir/i });
     expect(trigger).toHaveAttribute("aria-expanded", "false");
-    // D2: unmount-on-close. Pre-D2 MenuContent siempre en DOM oculto via
-    // CSS. Post-D2: si !open, MenuContent retorna null → no en DOM.
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
 
     fireEvent.click(trigger);
@@ -87,14 +72,8 @@ describe("Menu — uncontrolled", () => {
         <button>Fuera</button>
       </div>,
     );
-    // D2: MenuContent montado cuando open (no más CSS-hidden).
     expect(screen.getByRole("menu")).toBeInTheDocument();
-    // C-03 (RC1): tras migración a FUI, useDismiss usa `pointerdown` por
-    // defecto, no `mousedown`. Comportamiento observable (outside click
-    // cierra) preservado; cambio de evento es detalle de implementación
-    // del primitive.
     fireEvent.pointerDown(screen.getByRole("button", { name: /fuera/i }));
-    // D2: tras close, MenuContent desmontado (no en DOM).
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 
@@ -108,10 +87,6 @@ describe("Menu — uncontrolled", () => {
       </Menu>,
     );
     const trigger = screen.getByRole("button", { name: /abrir/i });
-    // C-03 (RC1): FUI returnFocus de FloatingFocusManager requiere un
-    // caller activo previo. defaultOpen+Escape sin focus inicial deja
-    // body como activeElement; flujo realista del usuario implica foco
-    // en el trigger antes del Escape (click previo o tab).
     trigger.focus();
     fireEvent.keyDown(document, { key: "Escape" });
     expect(trigger).toHaveAttribute("aria-expanded", "false");
@@ -185,54 +160,9 @@ describe("Menu — controlled", () => {
   });
 });
 
-describe("Menu — APG regresión inversa (RC1)", () => {
-  // C-03 (RC1): verifica que click en el trigger ABRE el menu (aria-expanded
-  // true + menu visible). El comportamiento de focus tras click queda a FUI
-  // default — `useListNavigation` con `focusItemOnOpen: 'auto'` puede focar
-  // primer item incluso en click para permitir continuación keyboard
-  // (Radix/ShadCN/MUI varían en este detalle; FUI default es estándar
-  // industria). Lo crítico observable consumer-side es: click abre el menu
-  // y los items quedan navegables.
-  it("APG: click en trigger abre el menu", async () => {
-    render(
-      <Menu>
-        <MenuTrigger>Abrir</MenuTrigger>
-        <MenuContent>
-          <MenuItem>Uno</MenuItem>
-          <MenuItem>Dos</MenuItem>
-        </MenuContent>
-      </Menu>,
-    );
-    const trigger = screen.getByRole("button", { name: /abrir/i });
-    fireEvent.click(trigger);
-    expect(trigger).toHaveAttribute("aria-expanded", "true");
-    const menu = await screen.findByRole("menu");
-    expect(menu).toBeInTheDocument();
-    expect(
-      screen.getByRole("menuitem", { name: /uno/i }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("menuitem", { name: /dos/i }),
-    ).toBeInTheDocument();
-  });
-});
-
 describe("Menu — keyboard", () => {
-  // C-03 (RC1): tests post-migración FUI verifican el contrato
-  // .focus() invocation con spy global sobre HTMLElement.prototype.focus
-  // (lo que screen readers y browser real consumen para detectar el
-  // item activo). Razón documentada en
-  // `docs/decisions/T-108-happy-dom-focus-limitation.md`:
-  //   1. happy-dom no actualiza `document.activeElement` con .focus()
-  //      programático + tabIndex transitorio.
-  //   2. FUI useListNavigation con focusItemOnOpen: 'auto' invoca
-  //      .focus() directamente sin propagar a `activeIndex` via
-  //      onNavigate en el initial focus (solo en navegación subsiguiente).
-  //      Por tanto el roving tabindex basado en activeIndex no se
-  //      actualiza al primer focus.
-  // El contrato observable APG (FUI llamó .focus() en el item correcto)
-  // queda cubierto por el spy. Test e2e futuro verificaría el efecto
-  // DOM real en browser.
+  // happy-dom no siempre dice bien quién tiene el foco: se mira a quién se le pide. El de
+  // verdad se prueba en `Menu.trusted.test.tsx`.
   it("ArrowDown en trigger abre y FUI invoca .focus() en primer item", async () => {
     render(
       <Menu>
@@ -346,7 +276,6 @@ describe("Menu — keyboard", () => {
   });
 
   it("ArrowDown desde trigger enfoca el primer item aunque esté deshabilitado (anchor)", async () => {
-    // Verificación vía spy .focus() (T-108).
     render(
       <Menu>
         <MenuTrigger>Abrir</MenuTrigger>
@@ -381,22 +310,24 @@ describe("Menu — keyboard", () => {
 });
 
 describe("MenuItem — variantes y href", () => {
-  it("aplica ig-menu-item-danger y -active", () => {
+  it("aplica ig-menu-item-danger y -checked", () => {
     render(
       <Menu defaultOpen>
         <MenuTrigger>x</MenuTrigger>
         <MenuContent>
-          <MenuItem danger>Del</MenuItem>
-          <MenuItem active>Sel</MenuItem>
+          <MenuItem variant="danger">Del</MenuItem>
+          <MenuItem variant="neutral">Edi</MenuItem>
+          <MenuItem checked>Sel</MenuItem>
         </MenuContent>
       </Menu>,
     );
     expect(screen.getByRole("menuitem", { name: /del/i })).toHaveClass(
       "ig-menu-item-danger",
     );
+    expect(screen.getByRole("menuitem", { name: /edi/i })).toHaveClass("ig-menu-item", { exact: true });
     expect(
       screen.getByRole("menuitemradio", { name: /sel/i, checked: true }),
-    ).toHaveClass("ig-menu-item-active");
+    ).toHaveClass("ig-menu-item-checked");
   });
 
   it("renderiza <a> cuando recibe href", () => {
@@ -481,8 +412,6 @@ describe("MenuSeparator y MenuLabel", () => {
         </MenuContent>
       </Menu>,
     );
-    // C-03 (RC1): FUI useDismiss usa `pointerdown` (no `mousedown`)
-    // y `keydown` para Escape. Cobertura cleanup verificada con ambos.
     const addedTypes = addSpy.mock.calls.map((c) => c[0]);
     expect(addedTypes).toContain("pointerdown");
     expect(addedTypes).toContain("keydown");
@@ -515,11 +444,11 @@ describe("MenuGroup", () => {
         <>
           <MenuGroup>
             <MenuLabel>Ordenar por</MenuLabel>
-            <MenuItem active>Fecha</MenuItem>
+            <MenuItem checked>Fecha</MenuItem>
           </MenuGroup>
           <MenuGroup>
             <MenuLabel>Ver como</MenuLabel>
-            <MenuItem active>Lista</MenuItem>
+            <MenuItem checked>Lista</MenuItem>
           </MenuGroup>
         </>,
       ),
@@ -581,9 +510,9 @@ describe("MenuGroup", () => {
     expect(grupo()).not.toHaveAttribute("aria-labelledby");
   });
 
-  it("reenvía ref, className y data-* al elemento, y es un grupo aunque le pasen otro rol", () => {
+  it("reenvía ref, className y data-* al elemento", () => {
     const ref = { current: null as HTMLDivElement | null };
-    render(<MenuGroup ref={ref} className="mio" data-testid="g" role="none" />);
+    render(<MenuGroup ref={ref} className="mio" data-testid="g" />);
     expect(screen.getByTestId("g")).toBe(ref.current);
     expect(grupo()).toBe(ref.current);
     expect(ref.current).toHaveClass("mio", { exact: true });
@@ -623,11 +552,8 @@ describe("Menu — className merge", () => {
   });
 });
 
-// H-19 (gate review): WAI-ARIA APG menu-button-links exige que
-// role="menuitem" se active con Space y Enter. Para <a>, Enter
-// dispara click nativo del browser, pero Space NO — antes de este
-// fix, presionar Space en un MenuItem href no hacía nada.
-describe("MenuItem — href + Space (H-19, WAI-ARIA APG)", () => {
+// A un enlace el navegador le hace el clic de Enter, pero no el del espacio.
+describe("MenuItem con href: las teclas que lo eligen", () => {
   it("Space en <a> menuitem activa onClick (sintético)", () => {
     const onClick = vi.fn();
     render(
@@ -664,12 +590,7 @@ describe("MenuItem — href + Space (H-19, WAI-ARIA APG)", () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  it("Space repetido (auto-repeat) dispara onClick UNA sola vez (codex P2)", () => {
-    // Mantener Space presionado emite keydown con e.repeat=true. El
-    // handler debe sintetizar UN solo click — replicando la semántica
-    // nativa de <button> que activa al keyup, no al keydown. Aplica
-    // también con closeOnSelect=false porque el item no se desmonta y
-    // los repeats siguen llegando al mismo nodo.
+  it("mantener pulsado el espacio lo elige una sola vez", () => {
     const onClick = vi.fn();
     render(
       <Menu defaultOpen closeOnSelect={false}>
@@ -683,7 +604,6 @@ describe("MenuItem — href + Space (H-19, WAI-ARIA APG)", () => {
     );
     const item = screen.getByRole("menuitem", { name: /perfil/i });
     item.focus();
-    // Pulsación larga: 1 keydown inicial + 5 repeats.
     fireEvent.keyDown(item, { key: " ", repeat: false });
     for (let i = 0; i < 5; i++) {
       fireEvent.keyDown(item, { key: " ", repeat: true });
@@ -691,11 +611,7 @@ describe("MenuItem — href + Space (H-19, WAI-ARIA APG)", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it("Enter en <a> menuitem sigue funcionando (browser nativo, no synth)", () => {
-    // Enter en <a> dispara click nativo por el browser. happy-dom
-    // simula esto vía fireEvent.keyDown solo si añadimos también
-    // fireEvent.click — el test verifica que NUESTRO handler no rompe
-    // ese flujo (no pre-claims el evento).
+  it("Enter lo elige una sola vez", () => {
     const onClick = vi.fn();
     render(
       <Menu defaultOpen>
@@ -709,18 +625,15 @@ describe("MenuItem — href + Space (H-19, WAI-ARIA APG)", () => {
     );
     const item = screen.getByRole("menuitem", { name: /perfil/i });
     item.focus();
-    // Simulamos Enter: nuestro keydown no llama preventDefault, el
-    // browser activaría click nativo. En happy-dom replicamos con
-    // fireEvent.click (consistente con cómo el resto de tests del
-    // repo verifican activaciones de anchor).
+    // El clic que hace el navegador con Enter, aquí a mano.
     fireEvent.keyDown(item, { key: "Enter" });
     fireEvent.click(item);
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 });
 
-describe("Menu — codex post-D2 fixes", () => {
-  it("P1: container prop ancla el portal a un root distinto de document.body", () => {
+describe("MenuContent", () => {
+  it("con `container` se monta ahí", () => {
     function Harness({ children }: { children: ReactNode }) {
       const ref = useRef<HTMLDivElement>(null);
       return (
@@ -734,16 +647,10 @@ describe("Menu — codex post-D2 fixes", () => {
       );
     }
     render(<Harness><MenuItem>Editar</MenuItem></Harness>);
-    const customRoot = screen.getByTestId("custom-portal-root");
-    const menu = screen.getByRole("menu");
-    // El menu debe ser descendant del custom root, no de document.body.
-    expect(customRoot.contains(menu)).toBe(true);
-    // Y NO debe estar como child directo de document.body (el portal
-    // default lo pondría como direct child de body).
-    expect(menu.parentElement).not.toBe(document.body);
+    expect(screen.getByTestId("custom-portal-root")).toContainElement(screen.getByRole("menu"));
   });
 
-  it("P2: consumer style merge con floatingStyles (custom width sobrevive)", () => {
+  it("tu `style` se suma al de la posición", () => {
     render(
       <Menu defaultOpen>
         <MenuTrigger>x</MenuTrigger>
@@ -753,18 +660,12 @@ describe("Menu — codex post-D2 fixes", () => {
       </Menu>,
     );
     const menu = screen.getByRole("menu");
-    // Consumer styles preservados.
-    expect(menu).toHaveStyle({ width: "300px", maxHeight: "400px" });
-    // FUI positioning también presente (top/left/position via floatingStyles
-    // inline). En jsdom no podemos asertar valor exacto (no layout), pero la
-    // presencia del attribute style con position confirma que floatingStyles
-    // se mergeó sobre el consumer style.
-    expect(menu.getAttribute("style") ?? "").toMatch(/position/);
+    expect(menu).toHaveStyle({ width: "300px", maxHeight: "400px", position: "absolute" });
   });
 });
 
-describe("MenuTrigger — asChild Slot pattern (D14 Bloque D beta.27)", () => {
-  it("default render aplica ig-menu-trigger + tipo button (backwards-compat)", () => {
+describe("MenuTrigger", () => {
+  it("sin asChild es un `<button type=\"button\">` con ig-menu-trigger", () => {
     render(
       <Menu>
         <MenuTrigger>Opciones</MenuTrigger>
@@ -778,7 +679,7 @@ describe("MenuTrigger — asChild Slot pattern (D14 Bloque D beta.27)", () => {
     expect(btn).toHaveAttribute("type", "button");
   });
 
-  it("asChild renderiza el child del consumer SIN aplicar ig-menu-trigger", () => {
+  it("con asChild no lleva ig-menu-trigger: el aspecto es del hijo", () => {
     render(
       <Menu>
         <MenuTrigger asChild>
@@ -794,7 +695,6 @@ describe("MenuTrigger — asChild Slot pattern (D14 Bloque D beta.27)", () => {
     const btn = screen.getByTestId("custom-trigger");
     expect(btn).toHaveClass("ig-btn");
     expect(btn).toHaveClass("ig-btn-brand");
-    // asChild: no aplicamos ig-menu-trigger porque el consumer trae styling.
     expect(btn).not.toHaveClass("ig-menu-trigger");
   });
 
@@ -810,7 +710,6 @@ describe("MenuTrigger — asChild Slot pattern (D14 Bloque D beta.27)", () => {
       </Menu>,
     );
     const btn = screen.getByTestId("custom-trigger");
-    // ARIA inyectada por FUI useRole + el id propio del MenuTrigger.
     expect(btn).toHaveAttribute("aria-haspopup");
     expect(btn).toHaveAttribute("aria-expanded", "true");
     expect(btn).toHaveAttribute("aria-controls");
@@ -837,7 +736,37 @@ describe("MenuTrigger — asChild Slot pattern (D14 Bloque D beta.27)", () => {
     expect(btn).not.toHaveAttribute("aria-controls");
   });
 
-  it("asChild + click abre el menú (FUI handlers propagados al child)", async () => {
+  it.each([
+    ["aria-label", { "aria-label": "Acciones de Boreal" }],
+    ["aria-labelledby", { "aria-labelledby": "fuera" }],
+  ])("el nombre que le das al menú con %s gana al del botón", (_, props) => {
+    render(
+      <>
+        <p id="fuera">Acciones de Boreal</p>
+        <Menu defaultOpen>
+          <MenuTrigger>Más</MenuTrigger>
+          <MenuContent {...props}>
+            <MenuItem>Uno</MenuItem>
+          </MenuContent>
+        </Menu>
+      </>,
+    );
+    expect(screen.getByRole("menu")).toHaveAccessibleName("Acciones de Boreal");
+  });
+
+  it.each([
+    ["solo un icono", 1, <MenuTrigger key="1"><svg /></MenuTrigger>],
+    ["un icono y `aria-label`", 0, <MenuTrigger key="2" aria-label="Más"><svg /></MenuTrigger>],
+    ["un icono con nombre", 0, <MenuTrigger key="3"><img src="data:," alt="Más" /></MenuTrigger>],
+    ["texto", 0, <MenuTrigger key="4">Más</MenuTrigger>],
+  ])("con %s, avisa %d veces de que no tiene nombre", (_, avisos, trigger) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(<Menu>{trigger}</Menu>);
+    expect(warn).toHaveBeenCalledTimes(avisos);
+    warn.mockRestore();
+  });
+
+  it("con asChild, el clic en el hijo abre el menú", async () => {
     render(
       <Menu>
         <MenuTrigger asChild>
@@ -855,7 +784,7 @@ describe("MenuTrigger — asChild Slot pattern (D14 Bloque D beta.27)", () => {
     });
   });
 
-  it("asChild + onClick consumer chaina con FUI (consumer first)", async () => {
+  it("con asChild, el `onClick` del hijo se ejecuta también", async () => {
     const consumerClick = vi.fn();
     render(
       <Menu>
@@ -876,42 +805,37 @@ describe("MenuTrigger — asChild Slot pattern (D14 Bloque D beta.27)", () => {
     });
   });
 
-  it("asChild fuerza triggerId sobre child id propio (codex P2 round 1 sobre #113)", () => {
-    // MenuContent referencia triggerId via aria-labelledby. Si Slot's
-    // default child-wins rule dejara ganar al id del consumer (ej.
-    // <button id='my-custom-id'>), aria-labelledby quedaría apuntando
-    // a un id desconocido → menú sin accessible label.
-    //
-    // Fix: pre-clonar el child con `id: triggerId` ANTES del Slot, así
-    // child.props.id = triggerId siempre, sin importar lo que el
-    // consumer pusiera. Comportamiento consistente con path default
-    // (`<button id={triggerId}>` también overwriteaba en pre-D14).
+  it.each([
+    ["sin nada", <MenuTrigger key="t">Opciones</MenuTrigger>, null],
+    ["con `id`", <MenuTrigger key="t" id="boton">Opciones</MenuTrigger>, "boton"],
+    ["con `id` sin definir", <MenuTrigger key="t" id={undefined}>Opciones</MenuTrigger>, null],
+    [
+      "con un hijo que trae el suyo",
+      <MenuTrigger key="t" asChild><button id="boton">Opciones</button></MenuTrigger>,
+      "boton",
+    ],
+    [
+      "con un hijo que llega de un Server Component",
+      <MenuTrigger key="t" asChild>{perezoso(<button>Opciones</button>)}</MenuTrigger>,
+      null,
+    ],
+  ])("%s, el menú se llama como el botón", (_, trigger, id) => {
     render(
-      <Menu defaultOpen>
-        <MenuTrigger asChild>
-          <button data-testid="custom-trigger" id="my-custom-id">
-            Opciones
-          </button>
-        </MenuTrigger>
-        <MenuContent>
+      <Menu>
+        {trigger}
+        <MenuContent id="menu">
           <MenuItem>Uno</MenuItem>
         </MenuContent>
       </Menu>,
     );
-    const trigger = screen.getByTestId("custom-trigger");
-    // El id del consumer DEBE haber sido sobrescrito por triggerId
-    // (no es "my-custom-id").
-    expect(trigger.getAttribute("id")).not.toBe("my-custom-id");
-    // El triggerId del MenuContext debe estar presente y ser el id real
-    // del trigger — verificamos que aria-labelledby del menu apunta
-    // efectivamente a ESTE elemento.
-    const menu = screen.getByRole("menu");
-    const labelledBy = menu.getAttribute("aria-labelledby");
-    expect(labelledBy).toBe(trigger.getAttribute("id"));
-    expect(labelledBy).toBeTruthy();
+    const boton = screen.getByRole("button", { name: "Opciones" });
+    fireEvent.click(boton);
+    expect(screen.getByRole("menu", { name: "Opciones" })).toHaveAttribute("id", "menu");
+    expect(boton).toHaveAttribute("aria-controls", "menu");
+    if (id !== null) expect(boton).toHaveAttribute("id", id);
   });
 
-  it("asChild forwardea type al child (default 'button' contra submit accidental)", () => {
+  it("con asChild, un `<button>` sin `type` no envía el formulario", () => {
     render(
       <Menu>
         <MenuTrigger asChild>
@@ -929,25 +853,23 @@ describe("MenuTrigger — asChild Slot pattern (D14 Bloque D beta.27)", () => {
   });
 });
 
-// `active` es «la opción elegida» de un grupo (p. ej. un orden): el estado
-// tiene que llegar al árbol de accesibilidad, no solo al color.
-describe("MenuItem active: opción elegida (menuitemradio + aria-checked)", () => {
-  it("active → menuitemradio marcado; active={false} → menuitemradio sin marcar; sin active → menuitem", () => {
+// Que está elegida tiene que llegar al lector de pantalla, y no solo al color.
+describe("MenuItem checked: la opción elegida", () => {
+  it("con checked es un menuitemradio, marcado o no; sin él, un menuitem", () => {
     render(
       <Menu defaultOpen>
         <MenuTrigger>Ordenar</MenuTrigger>
         <MenuContent>
-          <MenuItem active={false}>Más reciente</MenuItem>
-          <MenuItem active>Más antiguo</MenuItem>
+          <MenuItem checked={false}>Más reciente</MenuItem>
+          <MenuItem checked>Más antiguo</MenuItem>
           <MenuItem>Restablecer</MenuItem>
         </MenuContent>
       </Menu>,
     );
     const elegido = screen.getByRole("menuitemradio", { name: "Más antiguo" });
     expect(elegido).toBeChecked();
-    expect(elegido).toHaveClass("ig-menu-item-active");
+    expect(elegido).toHaveClass("ig-menu-item-checked");
     expect(screen.getByRole("menuitemradio", { name: "Más reciente" })).not.toBeChecked();
-    // Sin `active`, sigue siendo un menuitem de acción (getByRole lo exige).
     expect(screen.getByRole("menuitem", { name: "Restablecer" })).toBeInTheDocument();
   });
 
@@ -956,10 +878,10 @@ describe("MenuItem active: opción elegida (menuitemradio + aria-checked)", () =
       <Menu defaultOpen>
         <MenuTrigger>Vista</MenuTrigger>
         <MenuContent>
-          <MenuItem href="#lista" active>
+          <MenuItem href="#lista" checked>
             Lista
           </MenuItem>
-          <MenuItem href="#tabla" active={false}>
+          <MenuItem href="#tabla" checked={false}>
             Tabla
           </MenuItem>
         </MenuContent>
@@ -969,13 +891,38 @@ describe("MenuItem active: opción elegida (menuitemradio + aria-checked)", () =
     expect(screen.getByRole("menuitemradio", { name: "Tabla", checked: false })).toBeInTheDocument();
   });
 
+  it("en un MenuGroup con `multiple` es un menuitemcheckbox, y puede haber varias", () => {
+    render(
+      <Menu defaultOpen>
+        <MenuTrigger>Ver</MenuTrigger>
+        <MenuContent>
+          <MenuGroup multiple>
+            <MenuLabel>Columnas</MenuLabel>
+            <MenuItem checked>Nombre</MenuItem>
+            <MenuItem checked href="#fecha">Fecha</MenuItem>
+            <MenuItem checked={false}>Tamaño</MenuItem>
+            <MenuItem>Las de siempre</MenuItem>
+          </MenuGroup>
+          <MenuItem checked>Compacta</MenuItem>
+        </MenuContent>
+      </Menu>,
+    );
+    const textos = (rol: string, options?: { checked: boolean }) =>
+      screen.getAllByRole(rol, options).map((el) => el.textContent);
+    expect(textos("menuitemcheckbox", { checked: true })).toEqual(["Nombre", "Fecha"]);
+    expect(textos("menuitemcheckbox", { checked: false })).toEqual(["Tamaño"]);
+    expect(textos("menuitem")).toEqual(["Las de siempre"]);
+    expect(textos("menuitemradio")).toEqual(["Compacta"]);
+    expect(screen.getByRole("group", { name: "Columnas" })).not.toHaveAttribute("multiple");
+  });
+
   it("el item elegido sigue siendo activable: onClick y cierre del menú", () => {
     const onClick = vi.fn();
     render(
       <Menu defaultOpen>
         <MenuTrigger>Ordenar</MenuTrigger>
         <MenuContent>
-          <MenuItem active onClick={onClick}>
+          <MenuItem checked onClick={onClick}>
             Más antiguo
           </MenuItem>
         </MenuContent>

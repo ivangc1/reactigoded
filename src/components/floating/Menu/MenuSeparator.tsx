@@ -1,7 +1,8 @@
 import type { HTMLAttributes, Ref } from "react";
 import { cn } from "@/utils/cn";
 
-export interface MenuSeparatorProps extends HTMLAttributes<HTMLDivElement> {
+export interface MenuSeparatorProps
+  extends Omit<HTMLAttributes<HTMLDivElement>, "role"> {
   ref?: Ref<HTMLDivElement> | undefined;
 }
 

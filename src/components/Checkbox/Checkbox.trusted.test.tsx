@@ -35,7 +35,7 @@ describe.each([
 
   it("el puntero lo encuentra: sale su Tooltip y se marca", async () => {
     render(
-      <Tooltip text="Ayuda">
+      <Tooltip content="Ayuda">
         <Casilla>Una opción</Casilla>
       </Tooltip>,
     );

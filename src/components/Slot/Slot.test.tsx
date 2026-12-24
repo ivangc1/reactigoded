@@ -9,6 +9,8 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
+import { Button } from "@/components/Button";
+import { Dialog, DialogTrigger } from "@/components/Dialog";
 import { Slot } from "./Slot";
 import { composeRefs } from "./composeRefs";
 import { composeEventHandlers } from "./composeEventHandlers";
@@ -344,6 +346,36 @@ describe("Slot — aria / data / role inheritance (slot default, child override)
       </Slot>,
     );
     expect(screen.getByTestId("probe")).toHaveAttribute("data-state", "open");
+  });
+});
+
+describe("Slot — `type` es cosa de los botones", () => {
+  it.each([
+    ["un enlace", <a key="hijo" href="/alta">Alta</a>, null],
+    ["un enlace con el suyo", <a key="hijo" href="/a.pdf" type="application/pdf">PDF</a>, "application/pdf"],
+    ["un campo", <input key="hijo" aria-label="Fecha" />, null],
+    ["un botón sin él, que enviaría el formulario", <button key="hijo">Alta</button>, "button"],
+    ["un botón con el suyo", <button key="hijo" type="submit">Alta</button>, "submit"],
+  ])("%s", (_, hijo, type) => {
+    const { container } = render(<Slot type="button">{hijo}</Slot>);
+    expect(container.firstElementChild?.getAttribute("type")).toBe(type);
+  });
+
+  it("llega al botón, y no al enlace, también a través de otro componente", () => {
+    render(
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button>Botón</Button>
+        </DialogTrigger>
+        <DialogTrigger asChild>
+          <Button asChild>
+            <a href="/alta">Enlace</a>
+          </Button>
+        </DialogTrigger>
+      </Dialog>,
+    );
+    expect(screen.getByRole("button", { name: "Botón" })).toHaveAttribute("type", "button");
+    expect(screen.getByRole("link", { name: "Enlace" })).not.toHaveAttribute("type");
   });
 });
 

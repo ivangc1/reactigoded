@@ -56,7 +56,7 @@ it.each(["dark", "light"])("paleta %s: se leen los textos y se distinguen los es
       <style>{"* { transition: none !important }"}</style>
       <Badge variant="brand">Nuevo</Badge>
       <Badge variant="success">Hecho</Badge>
-      <Tooltip text="Envía el formulario">
+      <Tooltip content="Envía el formulario">
         <Button>Enviar</Button>
       </Tooltip>
       <Button disabled>Borrar</Button>
@@ -78,8 +78,8 @@ it.each(["dark", "light"])("paleta %s: se leen los textos y se distinguen los es
       <Menu defaultOpen>
         <MenuTrigger>Orden</MenuTrigger>
         <MenuContent>
-          <MenuItem active>Por fecha</MenuItem>
-          <MenuItem active={false}>Por nombre</MenuItem>
+          <MenuItem checked>Por fecha</MenuItem>
+          <MenuItem checked={false}>Por nombre</MenuItem>
         </MenuContent>
       </Menu>
       <Navbar>

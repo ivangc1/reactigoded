@@ -1,20 +1,4 @@
-// D8 (beta.24): AlertDialog family. Hereda la infraestructura compound
-// de Dialog (D6 beta.24): Provider + Trigger + Header/Body/Footer son
-// aliases directos (re-exports renombrados). Dos componentes tienen
-// comportamiento propio:
-//
-// 1. `AlertDialogContent`: aplica `role="alertdialog"` +
-//    `closeOnBackdrop={false}` por defecto.
-// 2. `AlertDialogClose`: codex P1 sobre PR #87 — NO es alias de
-//    `DialogClose` porque éste aplica `ig-dialog-close` (icono X
-//    compacto). Para footers de AlertDialog (Cancelar/Confirmar) el
-//    consumer pasa `className="ig-btn ig-btn-*"` y necesita que la
-//    base esté limpia. AlertDialogClose es un `<button>` unstyled
-//    que cierra via contexto.
-//
-// Si el consumer necesita el X del header dentro de un AlertDialog,
-// usa `<DialogClose />` directamente — mismo Provider, mismo context,
-// sigue funcionando.
+// Las partes son las de `Dialog` con otro nombre. Solo cambia `AlertDialogContent`.
 
 export { Dialog as AlertDialog } from "@/components/Dialog";
 export type { DialogProps as AlertDialogProps } from "@/components/Dialog";
@@ -34,5 +18,5 @@ export type { DialogBodyProps as AlertDialogBodyProps } from "@/components/Dialo
 export { DialogFooter as AlertDialogFooter } from "@/components/Dialog";
 export type { DialogFooterProps as AlertDialogFooterProps } from "@/components/Dialog";
 
-export { AlertDialogClose } from "./AlertDialogClose";
-export type { AlertDialogCloseProps } from "./AlertDialogClose";
+export { DialogClose as AlertDialogClose } from "@/components/Dialog";
+export type { DialogCloseProps as AlertDialogCloseProps } from "@/components/Dialog";

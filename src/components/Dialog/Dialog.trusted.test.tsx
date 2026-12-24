@@ -1,15 +1,18 @@
 /**
- * Escape sobre diálogos abiertos, con teclado de confianza: a cuál llega y si lo
- * cierra lo decide el navegador, y un Escape sintético no lo dispara.
+ * Dialog en Chromium, con teclado y puntero de confianza. A qué diálogo llega un
+ * Escape y si lo cierra lo decide el navegador, y uno sintético no lo dispara; y
+ * happy-dom no calcula cajas ni desplaza nada.
  */
-import { StrictMode, useState } from "react";
+import { Fragment, StrictMode, Suspense, use, useRef, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { userEvent } from "vitest/browser";
+import { cdp, page, userEvent } from "vitest/browser";
 import {
+  AlertDialog,
   AlertDialogContent,
   type AlertDialogContentProps,
 } from "@/components/AlertDialog";
+import { Button } from "@/components/Button";
 import {
   Dialog,
   DialogBody,
@@ -361,7 +364,7 @@ describe.each(MODOS)("controlado, si el padre no acepta el cierre ($modo)", ({ o
   });
 
   function FichaConCambios({ dentro }: { dentro: boolean }) {
-    const [abierta, setAbierta] = useState(true);
+    const [abierta, setAbierta] = useState(false);
     const [pregunta, setPregunta] = useState(false);
     const aviso = (
       <Cuadro
@@ -386,8 +389,8 @@ describe.each(MODOS)("controlado, si el padre no acepta el cierre ($modo)", ({ o
         <Cuadro
           nombre="Ficha"
           open={abierta}
-          onOpenChange={() => {
-            setPregunta(true);
+          onOpenChange={(open) => {
+            (open ? setAbierta : setPregunta)(true);
           }}
         >
           {dentro && aviso}
@@ -402,6 +405,7 @@ describe.each(MODOS)("controlado, si el padre no acepta el cierre ($modo)", ({ o
     { sitio: "a su lado", dentro: false },
   ])("puede preguntar antes, con la pregunta $sitio", async ({ dentro }) => {
     render(<FichaConCambios dentro={dentro} />, opciones);
+    await pulsar("Abrir Ficha");
     // Varias vueltas: desde la segunda, el navegador cierra sin preguntar.
     for (let i = 0; i < 4; i += 1) {
       await userEvent.keyboard("{Escape}");
@@ -414,6 +418,195 @@ describe.each(MODOS)("controlado, si el padre no acepta el cierre ($modo)", ({ o
     }
     await pulsar("Descartar");
     await esperarAbiertos();
+    // La pregunta se abrió desde la ficha, que ya no está: a lo que abrió la ficha.
+    expect(boton("Abrir Ficha")).toHaveFocus();
+  });
+});
+
+describe("initialFocus", () => {
+  /** `alPasar` salta cuando el primer campo gana el foco o lo pierde. */
+  function ConCodigo({ alPasar, ...props }: CuadroProps & { alPasar?: () => void }) {
+    const codigo = useRef<HTMLInputElement>(null);
+    return (
+      <Cuadro {...props} initialFocus={codigo}>
+        <input aria-label="Nombre" onFocus={alPasar} onBlur={alPasar} />
+        <input aria-label="Código" ref={codigo} />
+      </Cuadro>
+    );
+  }
+
+  it("recibe el foco al abrirse, sin que pase por el primer control", async () => {
+    const alPasar = vi.fn();
+    render(<ConCodigo nombre="Ficha" alPasar={alPasar} />);
+    await pulsar("Abrir Ficha");
+    await esperarAbiertos("Ficha");
+    expect(screen.getByLabelText("Código")).toHaveFocus();
+    expect(alPasar).not.toHaveBeenCalled();
+  });
+
+  it("también si se abre a la vez que el que lo contiene, o si se vuelve a abrir", async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <Cuadro nombre="Lista" defaultOpen>
+        <ConCodigo nombre="Ficha" open onOpenChange={onOpenChange} />
+      </Cuadro>,
+    );
+    await esperarAbiertos("Lista", "Ficha");
+    expect(screen.getByLabelText("Código")).toHaveFocus();
+    // Tantos Escapes como hagan falta para que el navegador cierre sin preguntar.
+    for (let i = 1; i <= 3; i += 1) {
+      await userEvent.keyboard("{Escape}");
+      await vi.waitFor(() => {
+        expect(onOpenChange).toHaveBeenCalledTimes(i);
+      });
+      await esperarAbiertos("Lista", "Ficha");
+    }
+    expect(screen.getByLabelText("Código")).toHaveFocus();
+  });
+});
+
+it("si lo que lo abrió se ha borrado, onClose puede llevar el foco a otro sitio", async () => {
+  function Lista() {
+    const [filas, setFilas] = useState(["Atlas", "Boreal"]);
+    const [fila, setFila] = useState<string | null>(null);
+    const titulo = useRef<HTMLHeadingElement>(null);
+    return (
+      <>
+        <h1 ref={titulo} tabIndex={-1}>Proyectos</h1>
+        {filas.map((f) => (
+          <button key={f} type="button" onClick={() => { setFila(f); }}>Borrar {f}</button>
+        ))}
+        <AlertDialog
+          open={fila !== null}
+          onOpenChange={() => {
+            setFila(null);
+          }}
+        >
+          <AlertDialogContent
+            aria-label="¿Borrar?"
+            onClose={() => {
+              if (document.activeElement === document.body) titulo.current?.focus();
+            }}
+          >
+            <DialogClose />
+            <DialogClose asChild>
+              <button type="button" onClick={() => { setFilas(filas.filter((f) => f !== fila)); }}>
+                Sí, borrar
+              </button>
+            </DialogClose>
+          </AlertDialogContent>
+        </AlertDialog>
+      </>
+    );
+  }
+  render(<Lista />);
+  await pulsar("Borrar Boreal");
+  await userEvent.keyboard("{Escape}");
+  await vi.waitFor(() => {
+    expect(boton("Borrar Boreal")).toHaveFocus();
+  });
+  await pulsar("Borrar Boreal");
+  await pulsar("Sí, borrar");
+  await vi.waitFor(() => {
+    expect(screen.getByRole("heading")).toHaveFocus();
+  });
+});
+
+describe.each(MODOS)("al cerrarse, el foco vuelve a lo que lo abrió ($modo)", ({ opciones }) => {
+  it("también si cerrarlo lo desmonta, con otro dentro o sin él", async () => {
+    function Ficha() {
+      const [abierta, setAbierta] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => { setAbierta(true); }}>Editar</button>
+          {abierta && (
+            <Cuadro nombre="Ficha" open onOpenChange={setAbierta}>
+              <Cuadro nombre="Aviso">
+                <button type="button" onClick={() => { setAbierta(false); }}>Salir de todo</button>
+              </Cuadro>
+            </Cuadro>
+          )}
+        </>
+      );
+    }
+    render(<Ficha />, opciones);
+    const cierres = [
+      () => userEvent.keyboard("{Escape}"),
+      () => pulsar("Cerrar Ficha"),
+      async () => {
+        await pulsar("Abrir Aviso");
+        await pulsar("Salir de todo");
+      },
+    ];
+    for (const cerrar of cierres) {
+      await pulsar("Editar");
+      await esperarAbiertos("Ficha");
+      await cerrar();
+      await vi.waitFor(() => {
+        expect(screen.queryByTestId("Ficha")).not.toBeInTheDocument();
+      });
+      expect(boton("Editar")).toHaveFocus();
+    }
+  });
+
+  it("también si al cerrarse uno se abre el siguiente", async () => {
+    function Pasos() {
+      const [paso, setPaso] = useState(0);
+      return (
+        <>
+          <button type="button" onClick={() => { setPaso(1); }}>Empezar</button>
+          {/* El segundo, delante: su efecto corre antes que el del primero. */}
+          <Cuadro nombre="Segundo" open={paso === 2} onOpenChange={() => { setPaso(0); }} />
+          <Cuadro nombre="Primero" open={paso === 1} onOpenChange={() => { setPaso(2); }} />
+        </>
+      );
+    }
+    render(<Pasos />, opciones);
+    await pulsar("Empezar");
+    await pulsar("Cerrar Primero");
+    await esperarAbiertos("Segundo");
+    await pulsar("Cerrar Segundo");
+    await esperarAbiertos();
+    expect(boton("Empezar")).toHaveFocus();
+  });
+
+  it("si un <Suspense> lo esconde, no tapa la página, y al volver sigue abierto", async () => {
+    const onOpenChange = vi.fn();
+    const onClose = vi.fn();
+    let llegar: (nombre: string) => void = () => {};
+    const datos = new Promise<string>((resolve) => { llegar = resolve; });
+    const Datos = () => use(datos);
+    function Ficha() {
+      const [otra, setOtra] = useState(false);
+      return (
+        <>
+          <button type="button">Ayuda</button>
+          <Suspense>
+            <Cuadro nombre="Ficha" onOpenChange={onOpenChange} onClose={onClose}>
+              <button type="button" onClick={() => { setOtra(true); }}>Otra</button>
+              {otra && <Datos />}
+            </Cuadro>
+          </Suspense>
+        </>
+      );
+    }
+    render(<Ficha />, opciones);
+    await pulsar("Abrir Ficha");
+    await pulsar("Otra");
+    await vi.waitFor(() => {
+      expect(screen.getByTestId("Ficha")).not.toBeVisible();
+    });
+    await pulsar("Ayuda");
+    expect(boton("Ayuda")).toHaveFocus();
+    llegar("Ada");
+    await esperarAbiertos("Ficha");
+    expect(screen.getByRole("dialog", { name: "Ficha" })).toHaveTextContent("Ada");
+    expect(onOpenChange.mock.calls).toEqual([[true]]);
+    expect(onClose).not.toHaveBeenCalled();
+    // Escape sigue siendo suyo.
+    await userEvent.keyboard("{Escape}");
+    await esperarAbiertos();
+    expect(boton("Ayuda")).toHaveFocus();
   });
 });
 
@@ -441,4 +634,204 @@ it("onCancel es solo el del propio diálogo, y su preventDefault() evita el cier
   });
   await esperarAbiertos("Ficha");
   expect(onOpenChange.mock.calls).toEqual([[true]]);
+});
+
+/** Un clic en ese punto de la ventana, haya lo que haya. */
+const pulsarEn = (x: number, y: number) =>
+  userEvent.click(document.body, { position: { x, y }, force: true });
+
+it("pulsar fuera lo cierra; en un hueco de dentro, no", async () => {
+  render(<Cuadro nombre="Ficha" defaultOpen style={{ padding: 24 }} />);
+  await esperarAbiertos("Ficha");
+  const { left, bottom } = screen.getByTestId("Ficha").getBoundingClientRect();
+  await pulsarEn(left + 12, bottom - 12);
+  await esperarAbiertos("Ficha");
+  await pulsarEn(left + 12, bottom + 12);
+  await esperarAbiertos();
+});
+
+it("con loading no se puede pulsar ni enviar nada de dentro, tampoco con el teclado", async () => {
+  const onClick = vi.fn();
+  const onSubmit = vi.fn((e: React.SyntheticEvent) => {
+    e.preventDefault();
+  });
+  const ficha = (loading: boolean) => (
+    <Cuadro nombre="Ficha" open onOpenChange={onClick} loading={loading}>
+      <form onSubmit={onSubmit}>
+        <input aria-label="Nombre" />
+      </form>
+    </Cuadro>
+  );
+  const usarlo = async () => {
+    screen.getByLabelText("Nombre").focus();
+    await userEvent.keyboard("{Enter}");
+    boton("Cerrar Ficha").focus();
+    await userEvent.keyboard("{Enter} ");
+    return [onSubmit.mock.calls.length, onClick.mock.calls.length];
+  };
+  const { rerender } = render(ficha(true));
+  await esperarAbiertos("Ficha");
+  expect(await usarlo()).toEqual([0, 0]);
+  rerender(ficha(false));
+  expect(await usarlo()).toEqual([1, 2]);
+});
+
+it("un diálogo abierto desde dentro de otro con loading sí se puede usar", async () => {
+  render(
+    <Cuadro nombre="Ficha" defaultOpen loading>
+      <Cuadro nombre="Aviso" defaultOpen />
+    </Cuadro>,
+  );
+  await esperarAbiertos("Ficha", "Aviso");
+  await pulsar("Cerrar Aviso");
+  await esperarAbiertos("Ficha");
+});
+
+/** Una rueda de ratón de verdad en ese punto de la ventana del test. */
+async function rueda(x: number, y: number, deltaY: number): Promise<void> {
+  const marco = window.frameElement!.getBoundingClientRect();
+  const escala = marco.width / window.innerWidth;
+  await cdp().send("Input.dispatchMouseEvent", {
+    type: "mouseWheel",
+    x: marco.left + x * escala,
+    y: marco.top + y * escala,
+    deltaX: 0,
+    deltaY,
+  });
+}
+
+/** Si se puede pulsar: en su centro no hay otra cosa, ni está fuera de la ventana. */
+const seToca = (el: Element) => {
+  const { left, top, width, height } = el.getBoundingClientRect();
+  return el.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+};
+
+it("con uno abierto, la página de detrás no se desplaza ni se mueve de sitio", async () => {
+  render(
+    <>
+      <div style={{ height: 4000 }}>Página larga</div>
+      <Cuadro nombre="Ficha" />
+    </>,
+  );
+  const pagina = document.scrollingElement!;
+  const donde = () => ({ alto: pagina.scrollTop, ancho: document.body.getBoundingClientRect().width });
+  boton("Abrir Ficha").focus({ preventScroll: true });
+  pagina.scrollTop = 200;
+  const antes = donde();
+  await userEvent.keyboard("{Enter}");
+  await esperarAbiertos("Ficha");
+  // Sobre el fondo, sobre el diálogo y con el teclado.
+  await rueda(20, 20, 300);
+  await rueda(640, 400, 300);
+  await userEvent.keyboard("{PageDown}");
+  await new Promise((r) => setTimeout(r, 300));
+  expect(donde()).toEqual(antes);
+
+  await userEvent.keyboard("{Escape}");
+  await esperarAbiertos();
+  expect(donde()).toEqual(antes);
+  await rueda(640, 400, 300);
+  await vi.waitFor(() => {
+    expect(pagina.scrollTop).toBe(500);
+  });
+});
+
+describe("caja", () => {
+  afterEach(() => page.viewport(1280, 800));
+
+  it.each([
+    [1280, [384, 512, 768, 1024]],
+    [320, [288, 288, 288, 288]],
+  ])("`size` da el ancho, haya lo que haya dentro (ventana de %i px)", async (ventana, anchos) => {
+    await page.viewport(ventana, 600);
+    const ancho = (size: "sm" | "md" | "lg" | "xl" | "full") => {
+      const { unmount } = render(
+        <Dialog defaultOpen>
+          <DialogContent size={size} aria-label="Ficha">Hola</DialogContent>
+        </Dialog>,
+      );
+      const { width } = screen.getByRole("dialog").getBoundingClientRect();
+      unmount();
+      return width;
+    };
+    expect((["sm", "md", "lg", "xl"] as const).map(ancho)).toEqual(anchos);
+    expect(ancho("full")).toBe(document.body.getBoundingClientRect().width);
+  });
+
+  const condiciones = Array.from({ length: 30 }, (_, i) => <p key={i}>Condición {i + 1}</p>);
+  const pie = (
+    <DialogFooter>
+      <Button>Cancelar</Button>
+      <Button>Guardar</Button>
+    </DialogFooter>
+  );
+
+  it.each([
+    ["un formulario lleva dentro el cuerpo y el pie", 600, true, <form key="f"><DialogBody>{condiciones}</DialogBody>{pie}</form>],
+    ["no hay DialogBody", 600, false, <div key="s">{condiciones}{pie}</div>],
+    ["la ventana es baja", 300, false, <Fragment key="b"><DialogBody>{condiciones}</DialogBody>{pie}</Fragment>],
+  ])("si no cabe y %s, se llega a «Guardar» con la rueda", async (_, alto, fijo, contenido) => {
+    await page.viewport(320, alto);
+    render(
+      <Dialog defaultOpen>
+        <DialogContent>
+          <DialogHeader>
+            <h2>Condiciones</h2>
+            <DialogClose />
+          </DialogHeader>
+          {contenido}
+        </DialogContent>
+      </Dialog>,
+    );
+    // Con el pie fijo está a la vista desde el principio, y la cabecera no se va.
+    expect(seToca(boton("Guardar"))).toBe(fijo);
+    await rueda(160, alto / 2, 3000);
+    await vi.waitFor(() => {
+      expect(seToca(boton("Guardar"))).toBe(true);
+      expect(seToca(screen.getByText("Condición 30"))).toBe(true);
+    });
+    expect(seToca(screen.getByText("Condiciones"))).toBe(fijo);
+  });
+
+  it("la × no se encoge con un título largo, y si lleva texto cabe entero", async () => {
+    await page.viewport(320, 600);
+    render(
+      <Dialog defaultOpen>
+        <DialogContent>
+          <DialogHeader>
+            <h2>Un título que no cabe en una sola línea</h2>
+            <DialogClose />
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose>Volver sin guardar</DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>,
+    );
+    const { width, height } = boton("Cerrar").getBoundingClientRect();
+    expect([width, height]).toEqual([32, 32]);
+    const volver = boton("Volver sin guardar");
+    expect(volver.scrollWidth).toBe(volver.clientWidth);
+  });
+
+  it("en un móvil, los botones del pie que no caben pasan a otra línea", async () => {
+    await page.viewport(320, 600);
+    render(
+      <Dialog defaultOpen>
+        <DialogContent aria-label="Borrador">
+          <DialogFooter>
+            <Button>Cancelar</Button>
+            <Button>Guardar borrador</Button>
+            <Button>Guardar y cerrar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>,
+    );
+    const dialogo = screen.getByRole("dialog").getBoundingClientRect();
+    for (const el of screen.getAllByRole("button")) {
+      const { left, right } = el.getBoundingClientRect();
+      expect.soft(left, el.textContent).toBeGreaterThan(dialogo.left);
+      expect.soft(right, el.textContent).toBeLessThan(dialogo.right);
+    }
+  });
 });

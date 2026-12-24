@@ -258,14 +258,15 @@ describe("ToastProvider — cola y portal", () => {
     );
     const { rerender } = render(app(ref));
     fireEvent.click(screen.getByRole("button", { name: "lanzar" }));
-    const donde = () => screen.getByText("Portal").closest(".ig-toast-container")?.parentElement;
-    expect(donde()).toBe(ref.current);
+    const region = () => screen.getByText("Portal").closest(".ig-toast-container");
+    expect(region()?.parentElement).toBe(ref.current);
     rerender(app(null));
-    expect(donde()).toBe(document.body);
+    // En `body` va en un nodo propio, que se muda si se abre un `Dialog`.
+    expect(region()?.parentElement?.parentElement).toBe(document.body);
     rerender(app(ref.current));
-    expect(donde()).toBe(ref.current);
+    expect(region()?.parentElement).toBe(ref.current);
     rerender(app());
-    expect(donde()).toBe(document.body);
+    expect(region()?.parentElement?.parentElement).toBe(document.body);
   });
 });
 
@@ -332,7 +333,7 @@ describe("ToastProvider — quién anuncia los toasts", () => {
     expect(contenedor()).toHaveAttribute("aria-live", "polite");
     render(app, { container, hydrate: true });
     const region = contenedor();
-    expect(region?.parentElement).toBe(document.body);
+    expect(region?.parentElement?.parentElement).toBe(document.body);
     expect(region).toHaveAttribute("aria-live", "polite");
     expect(lanzar()?.parentElement).toBe(region);
   });

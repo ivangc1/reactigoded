@@ -1,284 +1,188 @@
 "use client";
 
 import { useMergeRefs } from "@floating-ui/react";
-import type {
-  AnchorHTMLAttributes,
-  ButtonHTMLAttributes,
-  KeyboardEvent,
-  MouseEvent,
-  ReactNode,
-  Ref,
+import {
+  useContext,
+  type AnchorHTMLAttributes,
+  type ButtonHTMLAttributes,
+  type ElementType,
+  type KeyboardEvent,
+  type MouseEvent,
+  type Ref,
 } from "react";
 import { cn } from "@/utils/cn";
-import { useMenu } from "./MenuContext";
+import { Slot } from "@/components/Slot";
+import { MenuGroupContext, useMenu } from "./MenuContext";
+
+export type MenuItemVariant = "neutral" | "danger";
 
 interface CommonProps {
-  /** Marca el item como acción destructiva (color malum). */
-  danger?: boolean | undefined;
+  /** Con `"danger"` va en rojo, para borrar y compañía. Por defecto `"neutral"`. */
+  variant?: MenuItemVariant | undefined;
   /**
-   * Marca el item como la opción elegida de un grupo de opciones
-   * excluyentes (un orden, una vista…). Con `active` definido (`true` o
-   * `false`) el item es `role="menuitemradio"` con `aria-checked`: pásalo a
-   * todas las opciones del grupo, y mételas en un `MenuGroup`. Sin `active`
-   * es un `menuitem` de acción.
+   * Si está elegida, cuando el item no hace algo sino que es una opción: por qué
+   * ordenar, cómo ver la lista… Dáselo a todas, `true` a la elegida y `false` a las
+   * demás, y mételas en un `MenuGroup`; con `multiple` en él puede haber varias. El
+   * lector de pantalla dice cuáles lo están.
    */
-  active?: boolean | undefined;
+  checked?: boolean | undefined;
   /**
    * El item no se puede elegir. Recibe el foco, para que quien usa teclado o
    * lector de pantalla sepa que está, pero ni el clic ni Enter ni Espacio
    * hacen nada. Sale como `aria-disabled="true"` y no como el `disabled`
-   * nativo, que no admite foco; un enlace pierde además su `href`.
+   * nativo, que no admite foco; con `href`, además lo pierde.
    * `aria-disabled` puesto a mano hace lo mismo. De tus manejadores solo se
    * calla `onClick`: los demás (`onKeyDown`, `onPointerDown`…) se ejecutan.
    */
   disabled?: boolean | undefined;
+  /**
+   * Al elegirlo, con el ratón o con el teclado. Después se cierra el menú: para que
+   * siga abierto, `e.preventDefault()`, que en un enlace anula también la navegación.
+   */
+  onClick?: ((e: MouseEvent<HTMLElement>) => void) | undefined;
+  onKeyDown?: ((e: KeyboardEvent<HTMLElement>) => void) | undefined;
 }
 
-// Callbacks consumer-facing tipados con HTMLElement (no element-specific).
-// Razón (C-03 RC1): los handlers internos del MenuItem no aprovechan API
-// anchor/button-specific. Auditar el repo + consumers reveló 0 accesos a
-// e.currentTarget.{href,disabled,form,target,...} desde callbacks del
-// consumer. Alinear consumer-facing con la firma que el componente
-// realmente necesita evita 4 casts `as unknown as` en el bridge interno.
-// Si un consumer necesitase API anchor-specific, narrowing manual:
-//   onClick={(e) => { if (e.currentTarget instanceof HTMLAnchorElement) ... }}
-type ItemMouseHandler = (e: MouseEvent<HTMLElement>) => void;
-type ItemKeyboardHandler = (e: KeyboardEvent<HTMLElement>) => void;
+/** Los de arriba, los que pone el item y `onSelect`, que es de los campos de texto. */
+type Propias = keyof CommonProps | "role" | "tabIndex" | "onSelect";
 
-type ButtonItemProps = CommonProps &
-  Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onClick" | "onKeyDown"> & {
-    href?: undefined;
-    onClick?: ItemMouseHandler | undefined;
-    onKeyDown?: ItemKeyboardHandler | undefined;
-    ref?: Ref<HTMLButtonElement> | undefined;
-  };
+interface ButtonItemProps
+  extends CommonProps,
+    Omit<ButtonHTMLAttributes<HTMLButtonElement>, Propias> {
+  /**
+   * El item es el elemento que pongas dentro. Para los enlaces de tu router:
+   * `<MenuItem asChild><Link to="/ajustes">Ajustes</Link></MenuItem>`.
+   */
+  asChild?: boolean | undefined;
+  href?: undefined;
+  ref?: Ref<HTMLButtonElement> | undefined;
+}
 
-type AnchorItemProps = CommonProps &
-  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "onClick" | "onKeyDown"> & {
-    href: string;
-    onClick?: ItemMouseHandler | undefined;
-    onKeyDown?: ItemKeyboardHandler | undefined;
-    ref?: Ref<HTMLAnchorElement> | undefined;
-  };
+interface AnchorItemProps
+  extends CommonProps,
+    Omit<AnchorHTMLAttributes<HTMLAnchorElement>, Propias> {
+  /** Con él, el item es un enlace. Para los de tu router, `asChild`. */
+  href: string;
+  asChild?: false | undefined;
+  ref?: Ref<HTMLAnchorElement> | undefined;
+}
 
 export type MenuItemProps = ButtonItemProps | AnchorItemProps;
 
 /**
- * Helper interno — extrae texto plano de children para typeahead matching.
+ * MenuItem — algo que hacer o que elegir en un menú: un `<button>`, un enlace si
+ * lleva `href`, o el elemento que pongas dentro con `asChild`. Al elegirlo se cierra
+ * el menú, salvo que `Menu` lleve `closeOnSelect={false}`.
+ *
+ * Es `role="menuitem"`. Con `checked`, `"menuitemradio"`, o `"menuitemcheckbox"` en un
+ * `MenuGroup` con `multiple`, y `aria-checked`.
+ *
+ * @example
+ * <MenuItem onClick={editar}>Editar</MenuItem>
+ *
+ * @example
+ * <MenuItem asChild>
+ *   <Link to="/ajustes">Ajustes</Link>
+ * </MenuItem>
  */
-function extractLabel(children: ReactNode): string {
-  if (typeof children === "string") return children;
-  if (typeof children === "number") return String(children);
-  if (Array.isArray(children)) return children.map(extractLabel).join(" ");
-  if (
-    children !== null &&
-    typeof children === "object" &&
-    "props" in children &&
-    typeof children.props === "object" &&
-    children.props !== null &&
-    "children" in children.props
-  ) {
-    return extractLabel(children.props.children as ReactNode);
-  }
-  return "";
-}
-
-/**
- * MenuItem — entrada del menú con `role="menuitem"`.
- *
- * Si recibe `href` renderiza un `<a>`, si no un `<button>`. Cierra el menu
- * al activarse cuando `Menu.closeOnSelect` está activo (por defecto).
- *
- * **C-03 (RC1)**: navegación delegada a `useListNavigation` + `useTypeahead`
- * de Floating UI sobre el primitive layer.
- *
- * **A11y APG menu**:
- * - `role="menuitem"`; con `active` definido, `role="menuitemradio"` +
- *   `aria-checked={active}` (la opción elegida de un grupo excluyente, no
- *   solo un color: el estado llega al lector de pantalla).
- * - Deshabilitado (`disabled` o `aria-disabled`): recibe el foco y no se
- *   activa.
- * - Roving tabindex: `tabIndex={-1}` para todos.
- *
- * **H-19**: `<a>` sintetiza click en Space (Enter ya dispara click nativo).
- *
- * **Tipo de callbacks**: `onClick`/`onKeyDown` tipan `MouseEvent<HTMLElement>`
- * / `KeyboardEvent<HTMLElement>` (no element-specific). Razón: alineación
- * con la firma genuinamente común de ambos branches (`<a>` y `<button>`).
- * Audit pre-RC1 verificó 0 consumers accediendo a `e.currentTarget.{href,
- * disabled,...}` desde callbacks de MenuItem. Si un consumer hipotético lo
- * necesita: narrowing manual con `instanceof`.
- */
-export function MenuItem({ ref, disabled, ...props }: MenuItemProps) {
-  const { setOpen, closeOnSelect, listRef, labelsRef, getItemProps } =
+export function MenuItem({
+  asChild = false,
+  variant = "neutral",
+  checked,
+  disabled = false,
+  href,
+  type,
+  onClick,
+  onKeyDown,
+  className,
+  ref,
+  ...rest
+}: MenuItemProps) {
+  const { setOpen, closeOnSelect, listRef, typingRef, getItemProps } =
     useMenu();
-  // Discriminator preservado tras destructure: `"href" in props` con
-  // typeof string detecta la rama AnchorItemProps.
-  const isAnchor = "href" in props && typeof props.href === "string";
+  const multiple = useContext(MenuGroupContext)?.multiple === true;
 
   const registerItem = (node: HTMLElement | null) => {
     if (node === null) return undefined;
-    // Mount o re-mount: ¿ya registrado en algún slot?
-    let idx = listRef.current.indexOf(node);
-    if (idx === -1) {
-      // Buscar slot reciclado (null tras unmount previo) o append.
-      idx = listRef.current.indexOf(null);
-      if (idx === -1) {
-        idx = listRef.current.length;
-      }
-      listRef.current[idx] = node;
-      labelsRef.current[idx] = extractLabel(props.children).trim() || null;
-    }
-    // Unmount/detach: liberar el slot para que otro item lo recicle y FUI no
-    // lea un nodo que ya no está (Codex P1 review sobre PR #63). Se busca por
-    // el nodo y no por `idx`, que caduca: Menu recoloca la lista.
+    // En el primer hueco que haya dejado otro, o al final.
+    const free = listRef.current.indexOf(null);
+    listRef.current[free === -1 ? listRef.current.length : free] = node;
     return () => {
+      // Puede estar en otro puesto: `Menu` ordena la lista.
       const slot = listRef.current.indexOf(node);
-      if (slot === -1) return;
-      listRef.current[slot] = null;
-      labelsRef.current[slot] = null;
+      if (slot !== -1) listRef.current[slot] = null;
     };
   };
-
-  // useMergeRefs SIEMPRE al mismo orden (Rules of Hooks). El `ref` viene
-  // del parameter destructure — el linter `react-hooks/refs` NO lo flagea
-  // como leak porque no es acceso a `props.ref`.
   const refMerged = useMergeRefs([
     registerItem,
     (ref ?? null) as Ref<HTMLElement>,
   ]);
 
-  const close = () => {
-    if (!closeOnSelect) return;
-    setOpen(false);
-  };
-
-  const ariaDisabled = disabled === true || props["aria-disabled"];
+  const ariaDisabled = disabled || rest["aria-disabled"];
   const isDisabled = ariaDisabled === true || ariaDisabled === "true";
 
-  // `active` definido → opción de un grupo excluyente (menuitemradio);
-  // `aria-current` no vale: ARIA lo reserva para «el actual de un conjunto»
-  // (página, paso), no para una selección.
-  const esOpcion = props.active !== undefined;
-  const rolDeItem = esOpcion ? "menuitemradio" : "menuitem";
-  const ariaChecked = esOpcion ? props.active === true : undefined;
-
-  // tabIndex={-1} hardcoded — APG menu pattern: Tab NO navega items
-  // del menu (solo arrows + typeahead). El foco entra al primer/último
-  // item via `.focus()` programático invocado por useListNavigation con
-  // focusItemOnOpen: 'auto'. `tabIndex={-1}` permite `.focus()`
-  // programático sin participar del Tab order del documento.
-
-  // Handlers internos con firma genérica Element (alineada con la firma
-  // de getItemProps de FUI). Cero casts.
   const handleClick = (e: MouseEvent<HTMLElement>) => {
-    if (isDisabled) {
-      // Como en un botón `disabled` nativo: ni envía su formulario ni le llega
-      // a quien escuche por encima.
-      e.preventDefault();
-      e.stopPropagation();
+    onClick?.(e);
+    if (closeOnSelect && !e.defaultPrevented) setOpen(false);
+  };
+
+  // Como en un botón `disabled` nativo: ni envía su formulario ni le llega a nadie.
+  const block = (e: MouseEvent<HTMLElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  // El espacio pulsa un botón, pero no un enlace. Si se está escribiendo el nombre
+  // de un item, es parte de él.
+  const handleKeyDown = (e: KeyboardEvent<HTMLElement>) => {
+    onKeyDown?.(e);
+    if (
+      e.key !== " " ||
+      e.defaultPrevented ||
+      e.currentTarget instanceof HTMLButtonElement ||
+      typingRef.current
+    ) {
       return;
     }
-    props.onClick?.(e);
-    if (!e.defaultPrevented) close();
+    e.preventDefault();
+    if (!e.repeat) e.currentTarget.click();
   };
 
-  const handleKeyDownButton = (e: KeyboardEvent<HTMLElement>) => {
-    props.onKeyDown?.(e);
-  };
-
-  const handleKeyDownAnchor = (e: KeyboardEvent<HTMLElement>) => {
-    props.onKeyDown?.(e);
-    if (e.defaultPrevented) return;
-    // H-19: Space en <a> sintetiza click. e.repeat ignora keydown
-    // repetidos. preventDefault siempre evita scroll. instanceof
-    // HTMLElement es narrowing real (type guard), no afirmación —
-    // garantiza que `.click()` existe en el target.
-    if (e.key === " ") {
-      e.preventDefault();
-      if (e.repeat) return;
-      if (e.currentTarget instanceof HTMLElement) {
-        e.currentTarget.click();
-      }
-    }
-  };
-
-  if (isAnchor) {
-    const anchorProps = props as Omit<AnchorItemProps, "ref">;
-    const {
-      onClick: _omitClick,
-      onKeyDown: _omitKey,
-      href,
-      children,
-      className,
-      danger,
-      active,
-      ...anchorRest
-    } = anchorProps;
-
-    return (
-      <a
-        {...getItemProps({
-          ...anchorRest,
-          onClick: handleClick,
-          onKeyDown: handleKeyDownAnchor,
-        })}
-        ref={refMerged}
-        // Sin `href` no hay enlace que seguir: tampoco con el botón central.
-        href={isDisabled ? undefined : href}
-        role={rolDeItem}
-        aria-checked={ariaChecked}
-        aria-disabled={ariaDisabled}
-        tabIndex={-1}
-        className={cn(
-          "ig-menu-item",
-          danger && "ig-menu-item-danger",
-          active && "ig-menu-item-active",
-          className,
-        )}
-      >
-        {children}
-      </a>
-    );
-  }
-
-  const buttonProps = props as Omit<ButtonItemProps, "ref">;
-  const {
-    onClick: _omitClick,
-    onKeyDown: _omitKey,
-    children,
-    className,
-    danger,
-    active,
-    type = "button",
-    ...buttonRest
-  } = buttonProps;
+  const Root: ElementType = asChild
+    ? Slot
+    : typeof href === "string"
+      ? "a"
+      : "button";
 
   return (
-    <button
+    <Root
       {...getItemProps({
-        ...buttonRest,
+        ...rest,
         onClick: handleClick,
-        onKeyDown: handleKeyDownButton,
+        onKeyDown: handleKeyDown,
       })}
       ref={refMerged}
-      type={type}
-      role={rolDeItem}
-      aria-checked={ariaChecked}
+      type={Root === "button" ? (type ?? "button") : type}
+      // Sin `href` no hay enlace que seguir: tampoco con el botón central.
+      href={isDisabled ? undefined : href}
+      onClickCapture={isDisabled ? block : rest.onClickCapture}
+      role={
+        checked === undefined
+          ? "menuitem"
+          : multiple
+            ? "menuitemcheckbox"
+            : "menuitemradio"
+      }
+      aria-checked={checked}
       aria-disabled={ariaDisabled}
+      // Al menú se entra con las flechas: Tab lo pasa de largo.
       tabIndex={-1}
       className={cn(
         "ig-menu-item",
-        danger && "ig-menu-item-danger",
-        active && "ig-menu-item-active",
+        variant === "danger" && "ig-menu-item-danger",
+        checked === true && "ig-menu-item-checked",
         className,
       )}
-    >
-      {children}
-    </button>
+    />
   );
 }
-
-// Re-exporta tipos individuales por si el consumer necesita tipar
-// específicamente (poco común — usar MenuItemProps).
-export type { ButtonItemProps, AnchorItemProps };

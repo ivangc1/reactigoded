@@ -10,14 +10,15 @@
  * exacto (`userEvent` y `expect.poll` lo adelantan 50 ms en cada intento): los
  * tiempos llevan margen de sobra, y los exactos están en `Toast.test.tsx`.
  */
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 import { cdp, page, userEvent } from "vitest/browser";
-import { Dialog, DialogContent } from "@/components/Dialog";
+import { AlertDialog, AlertDialogClose, AlertDialogContent } from "@/components/AlertDialog";
+import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/Dialog";
 import { contrasteDelTexto } from "@/test/colores";
 import { Toast } from "./Toast";
-import { ToastProvider } from "./ToastProvider";
+import { ToastProvider, type ToastPosition } from "./ToastProvider";
 import { useToast, type ToastOptions } from "./ToastContext";
 
 beforeEach(() => {
@@ -27,6 +28,15 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
 });
+
+const POSICIONES: ToastPosition[] = [
+  "top-right",
+  "top-left",
+  "bottom-right",
+  "bottom-left",
+  "top-center",
+  "bottom-center",
+];
 
 /** Un campo, un botón que lanza toasts y otro botón después. */
 function Lanzador({ opciones = [{}] }: { opciones?: ToastOptions[] }) {
@@ -49,6 +59,18 @@ function Lanzador({ opciones = [{}] }: { opciones?: ToastOptions[] }) {
       <button type="button">Siguiente</button>
     </>
   );
+}
+
+/** Lanza uno al montarse. */
+function Avisa() {
+  const { toast } = useToast();
+  const lanzado = useRef(false);
+  useEffect(() => {
+    if (lanzado.current) return;
+    lanzado.current = true;
+    toast({ title: "Aviso 1" });
+  }, [toast]);
+  return null;
 }
 
 const boton = (name: string) => screen.getByRole("button", { name });
@@ -267,7 +289,7 @@ describe("ToastProvider: ningún toast fuera de la ventana", () => {
     await esperarToasts(cuantos);
   };
 
-  it.each(["top-right", "top-left", "bottom-right", "bottom-left", "top-center", "bottom-center"] as const)(
+  it.each(POSICIONES)(
     "%s: a 320 px caben, también con una palabra larga; con sitio, uno corto mide 300 px",
     async (position) => {
       const largo = "informe_trimestral_definitivo_version_final_corregido_2026.pdf";
@@ -317,27 +339,6 @@ describe("ToastProvider: ningún toast fuera de la ventana", () => {
   );
 });
 
-it("con un `Dialog` abierto y la ref de `DialogContent` en `container`, sale por encima", async () => {
-  function Ficha() {
-    const dialogRef = useRef<HTMLDialogElement>(null);
-    return (
-      <Dialog defaultOpen>
-        <DialogContent ref={dialogRef} aria-label="Ficha">
-          <ToastProvider container={dialogRef} defaultDuration={0}>
-            <Lanzador />
-          </ToastProvider>
-        </DialogContent>
-      </Dialog>
-    );
-  }
-  render(<Ficha />);
-  await userEvent.click(boton("Lanzar"));
-  await esperarToasts(1);
-  // Si algo lo tapara o lo cortara, el clic no llegaría.
-  await userEvent.click(cerrares()[0]!);
-  await esperarToasts(0);
-});
-
 /** Las regiones vivas de esta página, tal como las recibe un lector de pantalla. */
 async function regionesVivas(): Promise<string[]> {
   // Los tests corren en un iframe: hay que pedir el árbol del suyo.
@@ -376,4 +377,260 @@ it.each(["dark", "light"])("tema %s: la «×» se ve en reposo", (tema) => {
   );
   expect(contrasteDelTexto(screen.getByRole("button"))).toBeGreaterThanOrEqual(4.5);
   document.documentElement.removeAttribute("data-theme");
+});
+
+describe.each([
+  ["mudando el nodo", true],
+  ["donde no hay `moveBefore`, como en Safari", false],
+])("ToastProvider con un `Dialog` abierto, %s", (_, moveBefore) => {
+  beforeEach(() => {
+    if (moveBefore) return;
+    const { prototype } = Element;
+    const original = Object.getOwnPropertyDescriptor(prototype, "moveBefore")!;
+    Reflect.deleteProperty(prototype, "moveBefore");
+    return () => {
+      Object.defineProperty(prototype, "moveBefore", original);
+    };
+  });
+
+  const region = () => document.querySelector<HTMLElement>(".ig-toast-container")!;
+  const aviso = () => screen.getByText("Aviso 1").closest<HTMLElement>(".ig-toast")!;
+  const encimaDe = () => region().closest("dialog")?.getAttribute("aria-label") ?? null;
+
+  /** Una ficha que se abre, y dentro lo que le pongas y un botón que la cierra. */
+  function Ficha({ children }: { children?: ReactNode }) {
+    return (
+      <Dialog>
+        <DialogTrigger>Abrir</DialogTrigger>
+        <DialogContent aria-label="Ficha">
+          {children}
+          <DialogClose>Listo</DialogClose>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
+  it("salen por encima, se oyen y se pueden pulsar, y el diálogo sigue abierto", async () => {
+    render(
+      <ToastProvider defaultDuration={0}>
+        <Ficha>
+          <Lanzador />
+        </Ficha>
+      </ToastProvider>,
+    );
+    await userEvent.click(boton("Abrir"));
+    await userEvent.click(boton("Lanzar"));
+    await esperarToasts(1);
+    expect(await regionesVivas()).toEqual(["group polite"]);
+    // Si algo lo tapara o lo cortara, los clics no llegarían. Y no son en el fondo, que cierra.
+    await userEvent.click(screen.getByText("Aviso 1"));
+    await userEvent.click(cerrares()[0]!);
+    await esperarToasts(0);
+    expect(screen.getByRole("dialog", { name: "Ficha" })).toBeVisible();
+  });
+
+  it("los que ya había son los mismos al abrirlo y al cerrarlo, y no entran otra vez", async () => {
+    render(
+      <ToastProvider defaultDuration={0}>
+        <Lanzador />
+        <Ficha />
+      </ToastProvider>,
+    );
+    await userEvent.click(boton("Lanzar"));
+    await esperarToasts(1);
+    const antes = aviso();
+    await Promise.all(antes.getAnimations().map(({ finished }) => finished));
+    const entrando = vi.fn();
+    antes.addEventListener("animationstart", entrando);
+
+    await userEvent.click(boton("Abrir"));
+    expect(encimaDe()).toBe("Ficha");
+    expect(aviso()).toBe(antes);
+    await userEvent.click(boton("Listo"));
+    expect(encimaDe()).toBeNull();
+    expect(aviso()).toBe(antes);
+    if (moveBefore) expect(entrando).not.toHaveBeenCalled();
+  });
+
+  it("con un diálogo encima de otro, van en el de arriba, y vuelven al de abajo", async () => {
+    function Borrar() {
+      const [abierto, setAbierto] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => { setAbierto(true); }}>
+            Borrar
+          </button>
+          <AlertDialog open={abierto} onOpenChange={setAbierto}>
+            <AlertDialogContent aria-label="¿Borrar?">
+              <Lanzador />
+              <AlertDialogClose>No</AlertDialogClose>
+            </AlertDialogContent>
+          </AlertDialog>
+        </>
+      );
+    }
+    render(
+      <ToastProvider defaultDuration={0}>
+        <Ficha>
+          <Borrar />
+        </Ficha>
+      </ToastProvider>,
+    );
+    await userEvent.click(boton("Abrir"));
+    await userEvent.click(boton("Borrar"));
+    expect(encimaDe()).toBe("¿Borrar?");
+    await userEvent.click(boton("Lanzar"));
+    await esperarToasts(1);
+    await userEvent.click(boton("No"));
+    expect(encimaDe()).toBe("Ficha");
+    await userEvent.click(cerrares()[0]!);
+    await esperarToasts(0);
+  });
+
+  it("el botón de un toast que abre un diálogo recupera el foco al cerrarlo", async () => {
+    function App() {
+      const [abierto, setAbierto] = useState(false);
+      return (
+        <>
+          <Lanzador
+            opciones={[
+              { message: <button type="button" onClick={() => { setAbierto(true); }}>Ver</button> },
+            ]}
+          />
+          <Dialog open={abierto} onOpenChange={setAbierto}>
+            <DialogContent aria-label="Ficha">
+              <DialogClose />
+            </DialogContent>
+          </Dialog>
+        </>
+      );
+    }
+    render(
+      <ToastProvider>
+        <App />
+      </ToastProvider>,
+    );
+    await userEvent.click(boton("Lanzar"));
+    await esperarToasts(1);
+    // Con el puntero encima y el foco dentro, se para; en el diálogo, corre.
+    await userEvent.click(boton("Ver"));
+    expect(encimaDe()).toBe("Ficha");
+    await userEvent.hover(screen.getByRole("dialog"));
+    await esperarCuentasAtras(1);
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(encimaDe).toBeNull();
+    expect(boton("Ver")).toHaveFocus();
+    await esperarCuentasAtras(0);
+  });
+
+  it("si el diálogo desaparece de golpe, los toasts se quedan", async () => {
+    const app = (conFicha: boolean) => (
+      <ToastProvider defaultDuration={0}>
+        {conFicha && (
+          <Dialog defaultOpen>
+            <DialogContent aria-label="Ficha">
+              <Lanzador />
+            </DialogContent>
+          </Dialog>
+        )}
+      </ToastProvider>
+    );
+    const { rerender, unmount } = render(app(true));
+    await userEvent.click(boton("Lanzar"));
+    await esperarToasts(1);
+    rerender(app(false));
+    expect(encimaDe()).toBeNull();
+    expect(region()).not.toHaveAttribute("popover");
+    await userEvent.click(cerrares()[0]!);
+    await esperarToasts(0);
+    unmount();
+    expect(document.querySelector(".ig-toast-container")).toBeNull();
+  });
+});
+
+describe("ToastProvider: el aspecto encima de un `Dialog`", () => {
+  // El navegador deja seleccionar el texto de un diálogo aunque el de la página no se pueda, y
+  // `overlay` dice que está en la capa de arriba.
+  const aparte = new Set(["user-select", "overlay"]);
+  const estilosDe = (el: Element) => {
+    const estilo = getComputedStyle(el);
+    return Object.fromEntries(
+      [...estilo].filter((p) => !aparte.has(p)).map((p) => [p, estilo.getPropertyValue(p)]),
+    );
+  };
+  const aspecto = () => {
+    const region = document.querySelector(".ig-toast-container")!;
+    const { backgroundColor, borderWidth } = getComputedStyle(region);
+    const toast = document.querySelector(".ig-toast")!;
+    return {
+      region: { backgroundColor, borderWidth },
+      sitio: [region, toast].map((el) => el.getBoundingClientRect().toJSON() as object),
+      toast: [toast, ...toast.querySelectorAll("*")].map(estilosDe),
+    };
+  };
+
+  it("es el de siempre, y el diálogo no los recorta, ni los atenúa, ni los para mientras carga", async () => {
+    const app = (abierto: boolean, position?: ToastPosition) => (
+      <ToastProvider defaultDuration={0} position={position}>
+        <style>{"*, ::before, ::after { animation: none !important; transition: none !important }"}</style>
+        <Lanzador opciones={[{ variant: "success", message: "Ya está" }]} />
+        <Dialog open={abierto}>
+          <DialogContent
+            aria-label="Ficha"
+            loading
+            style={{ textAlign: "center", color: "red", transform: "translateX(2rem)", overflow: "hidden" }}
+          />
+        </Dialog>
+      </ToastProvider>
+    );
+    const { rerender } = render(app(false));
+    await userEvent.click(boton("Lanzar"));
+    await esperarToasts(1);
+    for (const position of POSICIONES) {
+      rerender(app(false, position));
+      const antes = aspecto();
+      rerender(app(true, position));
+      expect(document.querySelector("dialog .ig-toast-container:popover-open")).toBeInTheDocument();
+      expect(aspecto(), position).toEqual(antes);
+    }
+    await userEvent.click(cerrares()[0]!);
+    await esperarToasts(0);
+  });
+
+  it("también con el `ToastProvider` dentro de un diálogo que carga", async () => {
+    render(
+      <Dialog defaultOpen>
+        <DialogContent aria-label="Ficha" loading>
+          <ToastProvider defaultDuration={0}>
+            <Avisa />
+          </ToastProvider>
+        </DialogContent>
+      </Dialog>,
+    );
+    await esperarToasts(1);
+    await userEvent.click(cerrares()[0]!);
+    await esperarToasts(0);
+  });
+
+  it("con un `container` tuyo, no se mueven de ahí", async () => {
+    function App() {
+      const ref = useRef<HTMLDivElement>(null);
+      return (
+        <>
+          <div ref={ref} data-testid="sitio" />
+          <ToastProvider container={ref} defaultDuration={0}>
+            <Avisa />
+            <Dialog defaultOpen>
+              <DialogContent aria-label="Ficha" />
+            </Dialog>
+          </ToastProvider>
+        </>
+      );
+    }
+    render(<App />);
+    await esperarToasts(1);
+    const region = document.querySelector(".ig-toast-container");
+    expect(region?.parentElement).toBe(screen.getByTestId("sitio"));
+    expect(region).not.toHaveAttribute("popover");
+  });
 });

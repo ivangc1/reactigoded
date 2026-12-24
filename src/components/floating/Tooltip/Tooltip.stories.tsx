@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { Tooltip } from "./Tooltip";
@@ -10,6 +10,7 @@ import {
   DialogClose,
   DialogFooter,
   DialogHeader,
+  DialogTrigger,
 } from "@/components/Dialog";
 import {
   Tabs,
@@ -25,12 +26,12 @@ const meta = {
     docs: {
       description: {
         component:
-          "Tooltip flotante con `@floating-ui/react`: posiciona el contenedor con `autoUpdate` + middlewares `flip` / `offset` / `shift`, monta en `<FloatingPortal>` y orquesta apertura por hover/focus + dismiss (Esc) vía `useInteractions`. El puntero puede pasar del trigger a la burbuja sin que se cierre, y con el foco del teclado en el trigger sigue abierta aunque el puntero se vaya (WCAG 1.4.13); su contenido va `inert`. Para a11y siempre inyecta `aria-describedby` apuntando a un `<span role=\"tooltip\">` sr-only adyacente al trigger — la descripción queda accesible al SR incluso antes de abrir el portal visual.",
+          "Una ayuda breve al pasar el puntero por un elemento o al enfocarlo, que se va con Escape. Si no cabe donde se pide, sale por el otro lado. El puntero puede ir del elemento a la burbuja sin que se cierre, y con el foco del teclado sigue abierta aunque el puntero se vaya. El lector de pantalla la lee como descripción del elemento, con la burbuja a la vista o sin ella.",
       },
     },
   },
   argTypes: {
-    text: { control: "text" },
+    content: { control: "text" },
     placement: {
       control: "select",
       options: [
@@ -51,7 +52,7 @@ const meta = {
     variant: {
       control: "select",
       options: [
-        undefined,
+        "neutral",
         "brand",
         "secondary",
         "success",
@@ -62,13 +63,12 @@ const meta = {
     },
   },
   args: {
-    text: "Texto del tooltip",
+    content: "Texto del tooltip",
     placement: "top",
+    variant: "neutral",
     children: <Button>Hover me</Button>,
   },
-  // El tooltip flota fuera del trigger; necesita espacio en todos los lados
-  // para no recortarse contra el borde del iframe. `ig-story-frame` aporta
-  // padding generoso + min-height + un marco discreto.
+  // Con sitio alrededor, para que salga por el lado que se pide.
   decorators: [
     (Story) => (
       <div className="ig-story-frame">
@@ -94,7 +94,7 @@ export const Placements: Story = {
     docs: {
       description: {
         story:
-          "Los 12 placements de Floating UI: 4 sides (`top`, `right`, `bottom`, `left`) × 3 alignments (base, `-start`, `-end`). El `-start`/`-end` controla el offset de la flecha respecto al anchor.",
+          "Los cuatro lados y, en cada uno, centrada (`top`) o alineada con el principio (`top-start`) o el final (`top-end`) de lo que envuelve. Si ahí no cabe, sale por el otro lado.",
       },
     },
   },
@@ -109,26 +109,26 @@ export const Placements: Story = {
     <div className="ig-story-stack ig-story-stack--md">
       <div className="ig-story-row ig-story-row--gap-lg">
         {(["top-start", "top", "top-end"] as const).map((p) => (
-          <Tooltip key={p} text={p} placement={p}>
+          <Tooltip key={p} content={p} placement={p}>
             <Button variant="secondary">{p}</Button>
           </Tooltip>
         ))}
       </div>
       <div className="ig-story-row ig-story-row--gap-lg">
         {(["left-start", "left", "left-end"] as const).map((p) => (
-          <Tooltip key={p} text={p} placement={p}>
+          <Tooltip key={p} content={p} placement={p}>
             <Button variant="secondary">{p}</Button>
           </Tooltip>
         ))}
         {(["right-start", "right", "right-end"] as const).map((p) => (
-          <Tooltip key={p} text={p} placement={p}>
+          <Tooltip key={p} content={p} placement={p}>
             <Button variant="secondary">{p}</Button>
           </Tooltip>
         ))}
       </div>
       <div className="ig-story-row ig-story-row--gap-lg">
         {(["bottom-start", "bottom", "bottom-end"] as const).map((p) => (
-          <Tooltip key={p} text={p} placement={p}>
+          <Tooltip key={p} content={p} placement={p}>
             <Button variant="secondary">{p}</Button>
           </Tooltip>
         ))}
@@ -140,13 +140,16 @@ export const Placements: Story = {
 export const Variantes: Story = {
   render: () => (
     <div className="ig-story-row">
-      <Tooltip text="Brand" variant="brand">
+      <Tooltip content="Neutral">
+        <Button variant="secondary">neutral</Button>
+      </Tooltip>
+      <Tooltip content="Brand" variant="brand">
         <Button>brand</Button>
       </Tooltip>
-      <Tooltip text="Success" variant="success">
+      <Tooltip content="Success" variant="success">
         <Button variant="success">success</Button>
       </Tooltip>
-      <Tooltip text="Danger" variant="danger">
+      <Tooltip content="Danger" variant="danger">
         <Button variant="danger">danger</Button>
       </Tooltip>
     </div>
@@ -154,12 +157,12 @@ export const Variantes: Story = {
 };
 
 export const A11yInteraction: Story = {
-  args: { text: "Eliminar elemento", placement: "top" },
+  args: { content: "Eliminar elemento", placement: "top" },
   parameters: {
     docs: {
       description: {
         story:
-          "El child recibe `aria-describedby` apuntando al `<span role=\"tooltip\">` sr-only. Verifica enlace para SR sin necesidad de hover.",
+          "La ayuda es la descripción (`aria-describedby`) del botón, también cuando no se ve. No le da nombre: un botón de solo icono necesita además su `aria-label`.",
       },
     },
   },
@@ -171,27 +174,12 @@ export const A11yInteraction: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const btn = canvas.getByRole("button", { name: "Eliminar" });
-    // (1) aria-describedby siempre presente: el sr-only role="tooltip"
-    //     vive en el DOM aunque el portal visual no esté montado.
-    const describedBy = btn.getAttribute("aria-describedby");
-    await expect(describedBy).toBeTruthy();
-    const srOnly = canvas.getByRole("tooltip", { hidden: true });
-    await expect(srOnly.id).toBe(describedBy);
-    await expect(srOnly).toHaveTextContent("Eliminar elemento");
-
-    // (2) Hover monta el portal en document.body (no en canvasElement).
+    await expect(btn).toHaveAccessibleDescription("Eliminar elemento");
     await userEvent.hover(btn);
-    const portalTooltip = document.body.querySelector(".ig-tooltip");
-    await expect(portalTooltip).not.toBeNull();
-    await expect(portalTooltip).toHaveTextContent("Eliminar elemento");
-
-    // (3) Escape cierra el portal (useDismiss bubbles.escapeKey true).
+    await expect(document.querySelector(".ig-tooltip")).toHaveTextContent("Eliminar elemento");
     await userEvent.keyboard("{Escape}");
-    await expect(document.body.querySelector(".ig-tooltip")).toBeNull();
-
-    // (4) El sr-only persiste tras cerrar — sigue siendo el referente
-    //     estable de aria-describedby.
-    await expect(canvas.getByRole("tooltip", { hidden: true })).toBeInTheDocument();
+    await expect(document.querySelector(".ig-tooltip")).toBeNull();
+    await expect(btn).toHaveAccessibleDescription("Eliminar elemento");
   },
 };
 
@@ -200,7 +188,7 @@ export const WithCustomContainer: Story = {
     docs: {
       description: {
         story:
-          "Caso del roadmap RC1 (H-04 gate review): Tooltip dentro de un `<dialog>` con `showModal()`. Sin la prop `container` el `<FloatingPortal>` se monta en `document.body` y el tooltip queda detrás del backdrop top-layer del dialog. Pasar el elemento del dialog como `container` ancla el portal al top-layer y el tooltip aparece visible. Patrón canónico para Tooltip en Dialog, y blueprint para futuros `<Popover>`/`<HoverCard>` que tendrán la misma prop.",
+          "En un `<dialog>` tuyo, que no es el `Dialog` del DS, pásale en `container` la ref del `<dialog>`: colgada de `document.body`, la burbuja quedaría detrás de él. También sirve para un shadow root.",
       },
     },
   },
@@ -214,24 +202,11 @@ export const WithCustomContainer: Story = {
   render: () => {
     function DemoDialog() {
       const dialogRef = useRef<HTMLDialogElement>(null);
-      const [open, setOpen] = useState(false);
-      // Re-render para que el container apunte al dialog real tras el
-      // primer mount (el ref se asigna en el mismo paint).
-      const [, force] = useState(0);
-      useEffect(() => {
-        force(1);
-      }, []);
-      const openDialog = () => {
-        setOpen(true);
-        dialogRef.current?.showModal();
-      };
-      const closeDialog = () => {
-        setOpen(false);
-        dialogRef.current?.close();
-      };
       return (
         <>
-          <Button onClick={openDialog}>Abrir dialog</Button>
+          <Button onClick={() => dialogRef.current?.showModal()}>
+            Abrir dialog
+          </Button>
           <dialog
             ref={dialogRef}
             style={{
@@ -243,27 +218,22 @@ export const WithCustomContainer: Story = {
             }}
           >
             <p>
-              Este Tooltip recibe <code>container={"{dialogRef.current}"}</code>.
-              Su portal se ancla al top-layer del dialog y queda visible.
+              Este Tooltip recibe <code>{"container={dialogRef}"}</code>.
             </p>
             <div style={{ display: "flex", gap: "0.5rem" }}>
               <Tooltip
-                text="Visible aunque el dialog cubra body"
-                placement="top"
-                container={dialogRef.current}
+                content="Se ve por encima del dialog"
+                container={dialogRef}
               >
                 <Button>Hover me</Button>
               </Tooltip>
-              <Button variant="secondary" onClick={closeDialog}>
+              <Button
+                variant="secondary"
+                onClick={() => dialogRef.current?.close()}
+              >
                 Cerrar
               </Button>
             </div>
-            <p
-              aria-hidden
-              style={{ marginTop: "1rem", fontSize: 12, opacity: 0.7 }}
-            >
-              {open ? "(open)" : ""}
-            </p>
           </dialog>
         </>
       );
@@ -277,7 +247,7 @@ export const TooltipDentroDeModal: Story = {
     docs: {
       description: {
         story:
-          "Patrón canónico documentado en `docs/decisions/C-02-modal-tooltip-portal.md`: cuando un `<Tooltip>` vive dentro de un `<Dialog>`, el consumer DEBE pasar `container={dialogRef}` para que el portal del tooltip se ancle al top-layer del dialog. Sin esto, el portal va a `document.body` y el tooltip queda *detrás* del backdrop, invisible. Decisión consciente RC1: mantenemos esto manual para preservar la opción de migrar a context interno post-RC1 sin breaking change. Ver C-02 para criterios de re-evaluación.",
+          "Dentro de un `Dialog` no hay que hacer nada: la burbuja se monta en el propio diálogo y se ve por encima, sin recortes.",
       },
     },
   },
@@ -288,105 +258,46 @@ export const TooltipDentroDeModal: Story = {
       </div>
     ),
   ],
-  render: () => {
-    function DemoModal() {
-      const dialogRef = useRef<HTMLDialogElement>(null);
-      const [open, setOpen] = useState(false);
-      // Re-render para que `container` apunte al dialog real tras
-      // el primer mount (el ref se asigna en el mismo paint).
-      const [, force] = useState(0);
-      useEffect(() => {
-        if (open) force((n) => n + 1);
-      }, [open]);
-      return (
-        <>
-          <Button
-            onClick={() => {
-              setOpen(true);
-            }}
-          >
-            Abrir Dialog
-          </Button>
-          {/* D6 (beta.24): Dialog compound — Provider + DialogContent.
-              El ref del <dialog> se forwardea via DialogContent (no
-              via Dialog Provider, que solo renderiza contexto). */}
-          <Dialog
-            open={open}
-            onOpenChange={() => {
-              setOpen(false);
-            }}
-          >
-            <DialogContent ref={dialogRef} size="md">
-              <DialogHeader>
-                Confirmar acción
-                <DialogClose />
-              </DialogHeader>
-              <DialogBody>
-                <p>
-                  El Tooltip de abajo recibe{" "}
-                  <code>{"container={dialogRef.current}"}</code>. Su
-                  portal se monta dentro del top-layer del{" "}
-                  <code>{"<dialog>"}</code> y aparece visible por encima
-                  del backdrop. Hover o focus en el botón.
-                </p>
-                <Tooltip
-                  text="Esta acción no se puede deshacer"
-                  placement="top"
-                  container={dialogRef.current}
-                >
-                  <Button variant="danger">Eliminar permanente</Button>
-                </Tooltip>
-              </DialogBody>
-              <DialogFooter>
-                <DialogClose asChild>
-                  <Button variant="secondary">Cancelar</Button>
-                </DialogClose>
-                <DialogClose asChild>
-                  <Button>Aceptar</Button>
-                </DialogClose>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </>
-      );
-    }
-    return <DemoModal />;
-  },
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Abrir Dialog</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          Confirmar acción
+          <DialogClose />
+        </DialogHeader>
+        <DialogBody>
+          <Tooltip content="Esta acción no se puede deshacer">
+            <Button variant="danger">Eliminar permanente</Button>
+          </Tooltip>
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="secondary">Cancelar</Button>
+          </DialogClose>
+          <DialogClose asChild>
+            <Button>Aceptar</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
   play: async ({ canvasElement }) => {
-    // H-08 (RC1): play test cruzado real Tooltip-en-Dialog.
-    const canvas = within(canvasElement);
-    const openBtn = canvas.getByRole("button", { name: "Abrir Dialog" });
-
-    // (1) Abrir el Dialog — sin esto el Tooltip child no está en DOM.
-    await userEvent.click(openBtn);
-
-    // (2) El Dialog usa <dialog> nativo con top-layer; queryAll en
-    //     document.body (no canvasElement) porque dialog se eleva.
-    const dangerBtn = await within(document.body).findByRole("button", {
+    await userEvent.click(
+      within(canvasElement).getByRole("button", { name: "Abrir Dialog" }),
+    );
+    const boton = await within(document.body).findByRole("button", {
       name: "Eliminar permanente",
     });
-
-    // (3) Hover el botón danger → Tooltip portal debe montar dentro
-    //     del <dialog> (top-layer), NO en document.body. Codex P2: si
-    //     `container={dialogRef.current}` regresiona, FloatingPortal
-    //     cae a document.body y el tooltip queda detrás del backdrop;
-    //     un assert solo sobre document.body lo dejaría pasar. Verify
-    //     literal del descendant chain con dialog.querySelector.
-    await userEvent.hover(dangerBtn);
-    const dialogEl = document.body.querySelector("dialog");
-    if (!dialogEl) throw new Error("Dialog element no encontrado");
-    const tooltipInDialog = dialogEl.querySelector(".ig-tooltip");
-    await expect(tooltipInDialog).not.toBeNull();
-    await expect(tooltipInDialog).toHaveTextContent(
-      "Esta acción no se puede deshacer",
-    );
-
-    // (4) Escape cierra el tooltip. Que el Dialog siga abierto no se puede
-    //     ver aquí: este Escape es sintético y nunca dispara la petición de
-    //     cierre del <dialog>. Lo comprueba, con teclado real,
-    //     floating/primitives/useLayerDismiss.trusted.test.tsx.
+    await userEvent.hover(boton);
+    const burbuja = () => boton.closest("dialog")?.querySelector(".ig-tooltip");
+    await expect(burbuja()).toHaveTextContent("Esta acción no se puede deshacer");
+    // Que el Dialog siga abierto lo comprueba, con teclado de verdad,
+    // floating/primitives/useLayerDismiss.trusted.test.tsx.
     await userEvent.keyboard("{Escape}");
-    await expect(dialogEl.querySelector(".ig-tooltip")).toBeNull();
+    await expect(burbuja()).toBeNull();
   },
 };
 
@@ -395,7 +306,7 @@ export const TooltipDentroDeTabs: Story = {
     docs: {
       description: {
         story:
-          "Story cruzada H-08 (RC1 gate review): Tooltip envolviendo un control dentro de un `TabsContent`. Verifica que el portal funciona correctamente cuando el panel activo cambia: el Tooltip del panel inactivo NO debe aparecer en `document.body` (su content no se renderiza), y el del panel activo SÍ. Patrón usado para iconos de ayuda en formularios tab-eados.",
+          "Al cambiar de pestaña, la ayuda de lo que ya no está se va con ello.",
       },
     },
   },
@@ -414,24 +325,20 @@ export const TooltipDentroDeTabs: Story = {
       </TabsList>
       <TabsContent value="general">
         <p>Ajustes generales del perfil.</p>
-        <Tooltip text="Tu nombre completo público" placement="right">
+        <Tooltip content="Tu nombre completo público" placement="right">
           <Button variant="secondary">Editar nombre</Button>
         </Tooltip>
       </TabsContent>
       <TabsContent value="avanzado">
         <p>Ajustes avanzados (solo expertos).</p>
-        <Tooltip text="Acción irreversible — elimina cuenta" placement="right">
+        <Tooltip content="Acción irreversible — elimina cuenta" placement="right">
           <Button variant="danger">Eliminar cuenta</Button>
         </Tooltip>
       </TabsContent>
     </Tabs>
   ),
   play: async ({ canvasElement }) => {
-    // H-08 (RC1): play test cruzado real Tooltip-en-Tabs.
     const canvas = within(canvasElement);
-
-    // (1) Panel "general" activo por defecto: hover sobre su tooltip
-    //     trigger monta el portal.
     const editBtn = canvas.getByRole("button", { name: "Editar nombre" });
     await userEvent.hover(editBtn);
     await expect(document.body.querySelector(".ig-tooltip")).not.toBeNull();
@@ -440,16 +347,12 @@ export const TooltipDentroDeTabs: Story = {
     ).toHaveTextContent("Tu nombre completo público");
     await userEvent.unhover(editBtn);
 
-    // (2) Cambiar a panel "avanzado" — el botón "Editar nombre" sale
-    //     del DOM (TabsContent keepMounted=false por defecto).
     const avanzadoTab = canvas.getByRole("tab", { name: "Avanzado" });
     await userEvent.click(avanzadoTab);
     await expect(
       canvas.queryByRole("button", { name: "Editar nombre" }),
     ).not.toBeInTheDocument();
 
-    // (3) Hover sobre el botón danger del nuevo panel monta su
-    //     tooltip propio (sin restos del anterior en document.body).
     const dangerBtn = canvas.getByRole("button", { name: "Eliminar cuenta" });
     await userEvent.hover(dangerBtn);
     const portalTooltip = document.body.querySelector(".ig-tooltip");
@@ -458,7 +361,6 @@ export const TooltipDentroDeTabs: Story = {
       "Acción irreversible — elimina cuenta",
     );
 
-    // (4) Escape cierra el tooltip.
     await userEvent.keyboard("{Escape}");
     await expect(document.body.querySelector(".ig-tooltip")).toBeNull();
   },
@@ -485,16 +387,16 @@ export const AllStates: Story = {
   render: () => (
     <div style={{ display: "grid", gap: "2rem" }}>
       <div className="ig-story-row ig-story-row--gap-lg">
-        <Tooltip text="Top" placement="top">
+        <Tooltip content="Top" placement="top">
           <Button variant="secondary">top</Button>
         </Tooltip>
-        <Tooltip text="Bottom" placement="bottom">
+        <Tooltip content="Bottom" placement="bottom">
           <Button variant="secondary">bottom</Button>
         </Tooltip>
-        <Tooltip text="Left" placement="left">
+        <Tooltip content="Left" placement="left">
           <Button variant="secondary">left</Button>
         </Tooltip>
-        <Tooltip text="Right" placement="right">
+        <Tooltip content="Right" placement="right">
           <Button variant="secondary">right</Button>
         </Tooltip>
       </div>
@@ -502,7 +404,7 @@ export const AllStates: Story = {
         {(
           ["brand", "secondary", "success", "warning", "danger", "info"] as const
         ).map((v) => (
-          <Tooltip key={v} text={v} variant={v} placement="top">
+          <Tooltip key={v} content={v} variant={v} placement="top">
             <Button variant={v}>{v}</Button>
           </Tooltip>
         ))}
@@ -510,29 +412,10 @@ export const AllStates: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
-    // H-08 (RC1): play test reescrito para no ser placebo (counting spans).
-    // (1) Sr-only persistentes: una instancia por Tooltip — referentes
-    //     estables de aria-describedby.
-    const srOnlies = canvasElement.querySelectorAll(
-      '.ig-sr-only[role="tooltip"]',
-    );
-    await expect(srOnlies.length).toBeGreaterThanOrEqual(10);
-
-    // (2) Hover real sobre uno de los botones — verifica que el portal
-    //     monta en document.body con la clase + texto correctos.
-    const canvas = within(canvasElement);
-    const topBtn = canvas.getByRole("button", { name: "top" });
+    const topBtn = within(canvasElement).getByRole("button", { name: "top" });
     await userEvent.hover(topBtn);
-    const portalTooltip = document.body.querySelector(
-      ".ig-tooltip",
-    );
-    await expect(portalTooltip).not.toBeNull();
-    await expect(portalTooltip).toHaveTextContent("Top");
-
-    // (3) Unhover desmonta el portal.
+    await expect(document.querySelector(".ig-tooltip")).toHaveTextContent("Top");
     await userEvent.unhover(topBtn);
-    await expect(
-      document.body.querySelector(".ig-tooltip"),
-    ).toBeNull();
+    await expect(document.querySelector(".ig-tooltip")).toBeNull();
   },
 };

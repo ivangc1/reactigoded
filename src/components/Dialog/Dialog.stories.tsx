@@ -9,6 +9,7 @@ import { DialogBody } from "./DialogBody";
 import { DialogFooter } from "./DialogFooter";
 import { DialogClose } from "./DialogClose";
 import { Button } from "@/components/Button";
+import { Textarea } from "@/components/Textarea";
 
 const meta = {
   title: "Componentes/Dialog",
@@ -17,7 +18,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Dialog compound (D6 beta.24, D14 Bloque B beta.27) — `<Dialog>` es el Provider del estado, `<DialogContent>` es el `<dialog>` HTML nativo con focus-trap/ESC/top-layer del browser, `<DialogTrigger>` abre el modal sin necesidad de useState consumer en uncontrolled. Compón con `DialogHeader`, `DialogBody`, `DialogFooter`, `DialogClose`. Slot pattern (D14): `<DialogTrigger asChild>` y `<DialogClose asChild>` permiten usar cualquier elemento del consumer (típicamente `<Button>` del DS) como trigger/close, propagando aria props + handlers sin wrapper. `DialogAction` ELIMINADO en beta.27 — patrón canónico ahora es `<DialogClose asChild><Button>...</Button></DialogClose>`.",
+          "Una ventana que tapa la página hasta que se cierra. La abre `DialogTrigger` y la cierran `DialogClose`, Escape o pulsar fuera; mientras, lo de detrás no se puede tocar ni desplazar. `DialogContent` es el `<dialog>` del navegador: el foco entra al abrirlo y, al cerrarlo, vuelve a lo que lo abrió. Compón con `DialogHeader`, `DialogBody` y `DialogFooter`. Con `asChild`, `DialogTrigger` y `DialogClose` son el botón que pongas dentro.",
       },
     },
   },
@@ -32,13 +33,12 @@ export const PorDefecto: Story = {
     docs: {
       description: {
         story:
-          "Modo uncontrolled (D6): `DialogTrigger` abre, `DialogClose` cierra, todo via contexto. Cero useState consumer.",
+          "Se lleva solo: `DialogTrigger` lo abre y `DialogClose` lo cierra, sin escribir ningún estado.",
       },
     },
   },
   render: () => (
     <Dialog defaultOpen={false}>
-      {/* Slot pattern (D14): DialogTrigger asChild + Button del DS */}
       <DialogTrigger asChild>
         <Button variant="brand">Abrir modal</Button>
       </DialogTrigger>
@@ -53,7 +53,6 @@ export const PorDefecto: Story = {
           </p>
         </DialogBody>
         <DialogFooter>
-          {/* Slot pattern (D14): reemplaza el viejo DialogAction */}
           <DialogClose asChild>
             <Button variant="secondary">Cancelar</Button>
           </DialogClose>
@@ -106,14 +105,14 @@ export const BackdropBlur: Story = {
     docs: {
       description: {
         story:
-          "El `backdrop` se aplica como prop de `DialogContent`. Aquí `blur`: detrás del modal hay un blur de 8px.",
+          "`backdrop` cambia el fondo que tapa la página. Con `\"blur\"`, se ve desenfocada.",
       },
     },
   },
   render: () => (
     <Dialog defaultOpen={false}>
-      <DialogTrigger className="ig-btn ig-btn-brand">
-        Dialog con backdrop blur
+      <DialogTrigger asChild>
+        <Button>Dialog con backdrop blur</Button>
       </DialogTrigger>
       <DialogContent backdrop="blur">
         <DialogHeader>
@@ -128,12 +127,47 @@ export const BackdropBlur: Story = {
   ),
 };
 
+export const ConservaLoEscrito: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Lo de dentro se monta al abrir y se quita al cerrar: cada vez se empieza de cero. Con `keepMounted` en `DialogContent` se queda montado, y al volver a abrir sigue lo escrito.",
+      },
+    },
+  },
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="brand">Escribir un comentario</Button>
+      </DialogTrigger>
+      <DialogContent keepMounted>
+        <DialogHeader>
+          <h2>Comentario</h2>
+          <DialogClose />
+        </DialogHeader>
+        <DialogBody>
+          <Textarea aria-label="Comentario" />
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Escribir un comentario" }));
+    await userEvent.type(await canvas.findByRole("textbox"), "A medias");
+    await userEvent.click(canvas.getByRole("button", { name: "Cerrar" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Escribir un comentario" }));
+    await expect(await canvas.findByRole("textbox")).toHaveValue("A medias");
+  },
+};
+
 export const Loading: Story = {
   parameters: {
     docs: {
       description: {
         story:
-          "`loading={true}` en `DialogContent` aplica `ig-dialog-loading` + `aria-busy=\"true\"`. Útil mientras procesa un envío de formulario.",
+          "Mientras guarda, `loading` lo atenúa y no deja pulsar ni enviar nada de dentro, tampoco con el teclado.",
       },
     },
   },
@@ -143,12 +177,12 @@ export const Loading: Story = {
       return (
         <Dialog defaultOpen={false}>
           <DialogTrigger
-            className="ig-btn ig-btn-brand"
+            asChild
             onClick={() => {
               setLoading(false);
             }}
           >
-            Abrir modal con loading
+            <Button>Abrir modal con loading</Button>
           </DialogTrigger>
           <DialogContent loading={loading}>
             <DialogHeader>
@@ -187,14 +221,14 @@ export const NoCloseOnBackdrop: Story = {
     docs: {
       description: {
         story:
-          "`closeOnBackdrop={false}` + `closeOnEsc={false}` en `DialogContent` bloquean cierre por click fuera y ESC. Solo el botón cierra.",
+          "Con `closeOnBackdrop={false}` y `closeOnEsc={false}` no lo cierran ni pulsar fuera ni Escape: solo el botón.",
       },
     },
   },
   render: () => (
     <Dialog defaultOpen={false}>
-      <DialogTrigger className="ig-btn ig-btn-brand">
-        Dialog "obligatorio"
+      <DialogTrigger asChild>
+        <Button>Dialog "obligatorio"</Button>
       </DialogTrigger>
       <DialogContent closeOnBackdrop={false} closeOnEsc={false}>
         <DialogHeader>
@@ -217,14 +251,6 @@ export const NoCloseOnBackdrop: Story = {
 };
 
 export const OpenInteraction: Story = {
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Click en `DialogTrigger` llama a `dialog.showModal()` via contexto y el dialog gana atributo `open`. Play test valida el ciclo completo en uncontrolled.",
-      },
-    },
-  },
   render: () => (
     <Dialog defaultOpen={false}>
       <DialogTrigger>Abrir</DialogTrigger>

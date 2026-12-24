@@ -2,46 +2,41 @@
 
 import { useEffect } from "react";
 import { useDismiss, type ElementProps, type UseDismissProps } from "@floating-ui/react";
+import { usedPresses } from "@/utils/usedPresses";
 
 type DismissContext = Parameters<typeof useDismiss>[0];
 
-/** Payload del evento `openchange` que emite el contexto de Floating UI. */
-function esCierrePorEscape(data: unknown): data is { event: Event } {
+/** Lo que manda Floating UI en `openchange`, si es un cierre por ese motivo. */
+function esCierrePor(
+  motivo: "escape-key" | "outside-press",
+  data: unknown,
+): data is { event: Event } {
   if (typeof data !== "object" || data === null) return false;
   const { open, reason, event } = data as Record<string, unknown>;
-  return open === false && reason === "escape-key" && event instanceof Event;
+  return open === false && reason === motivo && event instanceof Event;
 }
 
 /**
- * useLayerDismiss — `useDismiss` de Floating UI para una capa flotante del DS
- * (`Menu`, `Tooltip` y los futuros `Popover`/`Combobox`): cierra con Escape y
- * con click fuera igual que `useDismiss`, y además **consume el Escape que
- * cierra la capa**.
+ * useLayerDismiss — `useDismiss` de Floating UI para `Menu` y `Tooltip`: cierra con
+ * Escape y al pulsar fuera, y además **esa tecla o esa pulsación no sirve para nada
+ * más**.
  *
- * Floating UI cierra la capa en el `keydown` de Escape, pero no llama a
- * `preventDefault()`. Si la capa vive dentro de un `<dialog>` modal (`Dialog`,
- * `AlertDialog`), el navegador ejecuta después la acción por defecto de esa
- * misma tecla, que es la petición de cierre del diálogo: un solo Escape
- * cerraba el menú (o el tooltip) **y** el diálogo. Cancelar ese `keydown`
- * cancela también la petición de cierre, así que cada Escape cierra solo la
- * capa de arriba y el siguiente llega al diálogo (patrón WAI-ARIA APG: Escape
- * cierra el menú y devuelve el foco a su botón; en un tooltip, lo oculta y el
- * foco no se mueve).
+ * Dentro de un `Dialog` hace falta: el Escape que cierra el menú es también el que
+ * le pide al navegador que cierre el diálogo, y el clic fuera del menú cae en el
+ * fondo del diálogo. Con uno se cerraban los dos. Al Escape se le hace
+ * `preventDefault()`, que cancela lo del navegador; la pulsación se apunta en
+ * `usedPresses`, que mira `DialogContent`.
  *
- * Se apoya en el canal `openchange` del contexto, que recibe el evento nativo
- * y el motivo de todo cambio de apertura: consume exactamente los Escapes que
- * Floating UI usa para cerrar, también los que llegan por el `onKeyDown` del
- * trigger y los de un cierre en cascada de `<FloatingTreeRoot>`. Un Escape
- * que no cierra nada (capa cerrada, composición IME en curso) no se toca.
+ * Sale de `openchange`, que trae el evento nativo y el motivo de cada cambio: se
+ * gastan justo los que cierran algo. Un Escape que no cierra nada (cerrado, o a
+ * media composición de un carácter) no se toca.
  *
- * Toda capa flotante del DS cierra con este hook, nunca con `useDismiss`
- * directo; `useLayerDismiss.test.tsx` lo comprueba sobre `src/components`.
+ * Todo lo que flota se cierra con esto y nunca con `useDismiss` directo;
+ * `useLayerDismiss.test.tsx` lo comprueba sobre `src/components`.
  *
- * @example interno de un componente flotante del DS
- * ```tsx
- * const dismiss = useLayerDismiss(context, { bubbles: { escapeKey: true } });
+ * @example
+ * const dismiss = useLayerDismiss(context);
  * const { getReferenceProps, getFloatingProps } = useInteractions([dismiss]);
- * ```
  *
  * @internal
  */
@@ -51,14 +46,15 @@ export function useLayerDismiss(
 ): ElementProps {
   const { events } = context;
   useEffect(() => {
-    const consumirEscape = (data: unknown) => {
-      if (esCierrePorEscape(data) && data.event.cancelable) {
+    const gastar = (data: unknown) => {
+      if (esCierrePor("escape-key", data) && data.event.cancelable) {
         data.event.preventDefault();
       }
+      if (esCierrePor("outside-press", data)) usedPresses.add(data.event);
     };
-    events.on("openchange", consumirEscape);
+    events.on("openchange", gastar);
     return () => {
-      events.off("openchange", consumirEscape);
+      events.off("openchange", gastar);
     };
   }, [events]);
   return useDismiss(context, props);

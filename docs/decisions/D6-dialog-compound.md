@@ -156,9 +156,19 @@ Si el compound necesita sync de `open` por prop externa que cambia (no por inter
 - `DialogHeader.tsx`: sin cambios funcionales (el contexto extendido sigue exponiendo `headerId`/`setHeaderId`).
 - `index.ts`: nuevos exports (`DialogContent`, `DialogTrigger`, `DialogContentProps`, `DialogContentSize`, `DialogContentBackdrop`).
 
+## En rc.5 (2026-12-23)
+
+- **Lo de dentro se monta al abrir y se quita al cerrar**, como en `Menu` y `Tooltip`. Antes estaba siempre
+  montado: los campos de tres diálogos cerrados estaban en la página, sus efectos corrían, y tras «Descartar
+  los cambios» seguía escrito lo descartado. `keepMounted` en `DialogContent` lo deja montado (se llama así
+  en Base UI, MUI y Mantine).
+- **`initialFocus` elige lo que recibe el foco al abrir.** `autoFocus` no puede: React enfoca al montar, con el
+  diálogo aún cerrado. Se pone como atributo `autofocus` mientras se abre, y no con `focus()` después: así el
+  primer control no gana el foco para perderlo, que hace saltar las validaciones al salir de un campo.
+
 ## Out of scope
 
 - `asChild` (Radix-style polymorphism): evaluado para 1.1, no para 1.0. Complejidad de tipos (`Slot`) no justificada en RC1.
 - `AlertDialog`: B2-PR3 (D8) sobre esta base. Hereda Provider + Content + Trigger + `role="alertdialog"`.
-- Scroll lock del body: el browser ya lo hace con `<dialog>` top-layer; no cambia.
-- C-02 (Tooltip dentro de Dialog): el patrón `container={dialogRef.current}` manual queda igual; el ref se forwardea via DialogContent en lugar de Dialog Provider.
+- Scroll lock del body: se dio por hecho que lo hacía el navegador, y no. Desde rc.5 lo hace la hoja de estilos, con `overflow: hidden` en la raíz mientras hay un `.ig-dialog` modal.
+- C-02 (Tooltip dentro de Dialog): el patrón `container={dialogRef.current}` manual quedaba igual. Desde rc.5 no hace falta: ver C-02.

@@ -3,11 +3,24 @@
  * estilos que happy-dom no tiene.
  */
 import { act, render, screen } from "@testing-library/react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useState,
+  type AnchorHTMLAttributes,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cdp, userEvent } from "vitest/browser";
+import { cdp, page, userEvent } from "vitest/browser";
 import { Button } from "@/components/Button";
-import { Dialog, DialogContent } from "@/components/Dialog";
+import {
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogTrigger,
+} from "@/components/Dialog";
+import { Navbar, NavbarActions } from "@/components/Navbar";
 import { contrasteDelTexto, delSistema } from "@/test/colores";
 import {
   Menu,
@@ -90,6 +103,47 @@ async function abreYBajaHasta(foco: string): Promise<void> {
     await userEvent.keyboard("{ArrowDown}");
   }
 }
+
+describe("Menu: buscar por la letra", () => {
+  const Trans = ({ id }: { id: string }) => ({ editar: "Editar", borrar: "Borrar" })[id];
+
+  it("encuentra el texto que pinta un componente", async () => {
+    render(
+      <Menu>
+        <MenuTrigger>Abrir</MenuTrigger>
+        <MenuContent>
+          <MenuItem><Trans id="editar" /></MenuItem>
+          <MenuItem><Trans id="borrar" /></MenuItem>
+        </MenuContent>
+      </Menu>,
+    );
+    await recorre([
+      ["{ArrowDown}", "Editar"],
+      ["b", "Borrar"],
+    ]);
+  });
+
+  it.each<[string, MenuItemProps]>([
+    ["en un botón", {}],
+    ["en un enlace", { href: "#seguido" }],
+  ])("%s, el espacio de «mi l» es parte del nombre", async (_, props) => {
+    render(
+      <Menu>
+        <MenuTrigger>Abrir</MenuTrigger>
+        <MenuContent>
+          <MenuItem {...props}>Mi lista</MenuItem>
+          <MenuItem {...props}>Mi perfil</MenuItem>
+        </MenuContent>
+      </Menu>,
+    );
+    await recorre([
+      ["{ArrowDown}", "Mi lista"],
+      ["m", "Mi perfil"],
+      ["i l", "Mi lista"],
+    ]);
+    expect(location.hash).toBe("");
+  });
+});
 
 // Quien tiene el foco no cambia, pero su puesto en la lista sí, y Floating UI
 // solo recoloca su índice cuando un item RECIBE el foco. La primera flecha (o
@@ -261,24 +315,20 @@ describe("Menu: salir con Tab", () => {
   });
 
   it("dentro de un Dialog y con `asChild`, cierra el menú y no el diálogo", async () => {
-    function EnDialogo() {
-      const ref = useRef<HTMLDialogElement>(null);
-      return (
-        <Dialog defaultOpen>
-          <DialogContent ref={ref} aria-label="Ficha">
-            <Menu>
-              <MenuTrigger asChild>
-                <Button>Abrir</Button>
-              </MenuTrigger>
-              <MenuContent container={ref}>
-                <MenuItem>Ana</MenuItem>
-              </MenuContent>
-            </Menu>
-          </DialogContent>
-        </Dialog>
-      );
-    }
-    render(<EnDialogo />);
+    render(
+      <Dialog defaultOpen>
+        <DialogContent aria-label="Ficha">
+          <Menu>
+            <MenuTrigger asChild>
+              <Button>Abrir</Button>
+            </MenuTrigger>
+            <MenuContent>
+              <MenuItem>Ana</MenuItem>
+            </MenuContent>
+          </Menu>
+        </DialogContent>
+      </Dialog>,
+    );
     await abreYBajaHasta("Ana");
     await atras();
     await seCierra();
@@ -331,12 +381,271 @@ describe("Menu: salir con Tab", () => {
     expect(screen.getByRole("button", { name: "No" })).toHaveFocus();
   });
 
+  it.each([
+    ["Tab", false, "Después"],
+    ["Shift+Tab", true, "Antes"],
+  ])("abierto con el ratón, %s va del botón al control de al lado y lo cierra", async (_, shift, destino) => {
+    render(<Entre />);
+    await userEvent.click(boton());
+    await screen.findByRole("menu");
+    await userEvent.tab({ shift });
+    await seCierra();
+    expect(screen.getByRole("button", { name: destino })).toHaveFocus();
+  });
+
   it("Tab lleva al siguiente control y lo cierra", async () => {
     render(<Entre />);
     await abreYBajaHasta("Ana");
     await userEvent.tab();
     await seCierra();
     expect(screen.getByRole("button", { name: "Después" })).toHaveFocus();
+  });
+});
+
+it.each([
+  ["en la página", (menu: ReactNode) => menu],
+  ["en un Dialog", (menu: ReactNode) => (
+    <Dialog defaultOpen><DialogContent aria-label="Ficha">{menu}</DialogContent></Dialog>
+  )],
+])("%s, lo que no cabe en la ventana salta de línea o se desplaza por dentro", async (_, donde) => {
+  await page.viewport(320, 400);
+  const correo = "nombre.apellido.apellido@departamento.empresa.example.com";
+  const items = Array.from({ length: 40 }, (_, i) => `n${String(i + 1)}`);
+  render(donde(<MenuCon items={[correo, ...items].join(" ")} />));
+  await recorre([["{ArrowDown}", correo], ["{End}", "n40"]]);
+  const menu = screen.getByRole("menu");
+  const { top, right, bottom } = menu.getBoundingClientRect();
+  expect(top).toBeGreaterThan(boton().getBoundingClientRect().bottom);
+  expect(bottom).toBeLessThan(400);
+  expect(right).toBeLessThan(document.documentElement.clientWidth);
+  expect(menu.scrollWidth).toBe(menu.clientWidth);
+  expect(item("n40").getBoundingClientRect().bottom).toBeLessThan(bottom);
+  await page.viewport(1280, 800);
+});
+
+it("abierto desde una Navbar fija, se ve por encima de ella", async () => {
+  render(
+    <Navbar position="sticky">
+      <NavbarActions>
+        <Menu defaultOpen>
+          <MenuTrigger>Abrir</MenuTrigger>
+          <MenuContent>
+            <MenuItem>Perfil</MenuItem>
+          </MenuContent>
+        </Menu>
+      </NavbarActions>
+    </Navbar>,
+  );
+  const menu = await screen.findByRole("menu");
+  await vi.waitFor(() => {
+    const { left, top } = menu.getBoundingClientRect();
+    expect(top).toBeGreaterThan(boton().getBoundingClientRect().bottom);
+    expect(top).toBeLessThan(screen.getByRole("banner").getBoundingClientRect().bottom);
+    expect(menu).toContainElement(document.elementFromPoint(left + 20, top + 2) as HTMLElement);
+  });
+});
+
+// Colgado de `body`, el menú queda detrás del diálogo; y con `absolute`, o si el
+// diálogo se mueve al aparecer, el diálogo lo recorta.
+describe("Menu: dentro de un Dialog más pequeño que él", () => {
+  const OCHO = ["Ver", "Editar", "Duplicar", "Mover", "Compartir", "Descargar", "Archivar", "Borrar"];
+
+  // A media aparición: si no, la mitad de las veces ya habría terminado.
+  const aMedias = ".ig-dialog { animation-play-state: paused !important; animation-delay: -100ms !important }";
+
+  const ficha = (elegir: () => void, abiertos: boolean) => (
+    <Dialog defaultOpen={abiertos}>
+      <DialogTrigger>Ficha</DialogTrigger>
+      <DialogContent size="sm" aria-label="Ficha">
+        <DialogBody>
+          <Menu defaultOpen={abiertos}>
+            <MenuTrigger>Abrir</MenuTrigger>
+            <MenuContent>
+              {OCHO.map((n) => <MenuItem key={n} onClick={elegir}>{n}</MenuItem>)}
+            </MenuContent>
+          </Menu>
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
+  );
+
+  const seTocan = () =>
+    screen.getAllByRole("menuitem").filter((el) => {
+      const { left, top, width, height } = el.getBoundingClientRect();
+      return document.elementFromPoint(left + width / 2, top + height / 2) === el;
+    });
+
+  it.each([
+    ["abiertos los dos de entrada", true, false],
+    ["abierto con el botón, en un diálogo dentro de otro", false, true],
+  ])("%s, todos sus items se pueden tocar", async (_, abiertos, dentroDeOtro) => {
+    const elegir = vi.fn();
+    render(
+      <>
+        <style>{aMedias}</style>
+        {dentroDeOtro ? (
+          <Dialog defaultOpen>
+            <DialogContent aria-label="Lista">{ficha(elegir, abiertos)}</DialogContent>
+          </Dialog>
+        ) : (
+          ficha(elegir, abiertos)
+        )}
+      </>,
+    );
+    if (!abiertos) {
+      await userEvent.click(screen.getByRole("button", { name: "Ficha" }));
+      await userEvent.click(boton());
+    }
+    await vi.waitFor(() => {
+      expect(seTocan()).toHaveLength(8);
+    });
+    await userEvent.click(item("Borrar"));
+    expect(elegir).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Ficha" })).toBeInTheDocument();
+  });
+});
+
+describe("Menu: al elegir, el foco no se pierde", () => {
+  /** Lo que hace `autoFocus`. */
+  const enfocar = (campo: HTMLInputElement | null) => campo?.focus();
+
+  function Archivo() {
+    const [borrar, setBorrar] = useState(false);
+    const [renombrar, setRenombrar] = useState(false);
+    return (
+      <>
+        {renombrar && <input ref={enfocar} aria-label="Nombre" />}
+        <Menu>
+          <MenuTrigger>Abrir</MenuTrigger>
+          <MenuContent>
+            <MenuItem onClick={() => { setRenombrar(true); }}>Renombrar</MenuItem>
+            <MenuItem onClick={() => { setBorrar(true); }}>Borrar</MenuItem>
+          </MenuContent>
+        </Menu>
+        <Dialog open={borrar} onOpenChange={setBorrar}>
+          <DialogContent aria-label="¿Borrarlo?">
+            <DialogClose />
+          </DialogContent>
+        </Dialog>
+      </>
+    );
+  }
+
+  it.each([
+    ["ratón", async () => {
+      await userEvent.click(boton());
+      await userEvent.click(item("Borrar"));
+    }],
+    ["teclado", async () => {
+      boton().focus();
+      await userEvent.keyboard("{ArrowUp}");
+      await vi.waitFor(() => { expect(item("Borrar")).toHaveFocus(); });
+      await userEvent.keyboard("{Enter}");
+    }],
+  ])("al cerrar el Dialog que ha abierto, vuelve al botón del menú (con %s)", async (_, elegir) => {
+    render(<Archivo />);
+    await elegir();
+    await vi.waitFor(() => {
+      expect(screen.getByRole("button", { name: "Cerrar" })).toHaveFocus();
+    });
+    await userEvent.keyboard("{Escape}");
+    await vi.waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+    expect(boton()).toHaveFocus();
+  });
+
+  it("si monta un campo que se enfoca solo, se lo queda", async () => {
+    render(<Archivo />);
+    await userEvent.click(boton());
+    await userEvent.click(item("Renombrar"));
+    // FUI lo devolvía en un microtask.
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.getByRole("textbox")).toHaveFocus();
+  });
+});
+
+describe("MenuItem con asChild", () => {
+  const ir = vi.fn();
+  afterEach(() => {
+    ir.mockClear();
+  });
+
+  /** Como el `Link` de un router: cambia de página sin cargarla. */
+  function Link({
+    to,
+    onClick,
+    children,
+    ...rest
+  }: AnchorHTMLAttributes<HTMLAnchorElement> & { to: string }) {
+    return (
+      <a
+        {...rest}
+        href={to}
+        onClick={(e) => {
+          onClick?.(e);
+          if (e.defaultPrevented) return;
+          e.preventDefault();
+          ir(to);
+        }}
+      >
+        {children}
+      </a>
+    );
+  }
+
+  const elegir: [string, () => Promise<void>][] = [
+    ["el ratón", () => userEvent.click(item("Ajustes"), { force: true })],
+    ["Enter", () => userEvent.keyboard("{Enter}")],
+    ["Espacio", () => userEvent.keyboard(" ")],
+  ];
+
+  async function abreCon(ajustes: ReactElement) {
+    render(
+      <Menu>
+        <MenuTrigger>Abrir</MenuTrigger>
+        <MenuContent>{ajustes}</MenuContent>
+      </Menu>,
+    );
+    boton().focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await tieneElFoco("Ajustes");
+  }
+
+  it.each(elegir)("con %s se sigue el enlace del router, y el menú se cierra", async (_, elige) => {
+    await abreCon(
+      <MenuItem asChild className="mia">
+        <Link to="/ajustes" className="suya">Ajustes</Link>
+      </MenuItem>,
+    );
+    expect(item("Ajustes")).toHaveClass("ig-menu-item mia suya", { exact: true });
+    await elige();
+    expect(ir).toHaveBeenCalledExactlyOnceWith("/ajustes");
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(boton()).toHaveFocus();
+  });
+
+  it.each(elegir)("deshabilitado, con %s no pasa nada", async (_, elige) => {
+    await abreCon(
+      <MenuItem asChild disabled>
+        <Link to="/ajustes" onClick={ir}>Ajustes</Link>
+      </MenuItem>,
+    );
+    await elige();
+    expect(ir).not.toHaveBeenCalled();
+    expect(item("Ajustes")).toHaveFocus();
+  });
+
+  it("un botón propio se pulsa una sola vez con el espacio", async () => {
+    await abreCon(
+      <MenuItem asChild>
+        <button onClick={ir}>Ajustes</button>
+      </MenuItem>,
+    );
+    await userEvent.keyboard(" ");
+    expect(ir).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 });
 
@@ -462,8 +771,8 @@ describe("Menu: items deshabilitados", () => {
         <MenuContent>
           {formas.flatMap(([forma, props]) => [
             <MenuItem key={forma} {...props}>{forma}</MenuItem>,
-            <MenuItem key={`${forma} danger`} {...props} danger>{forma}</MenuItem>,
-            <MenuItem key={`${forma} active`} {...props} active>{forma}</MenuItem>,
+            <MenuItem key={`${forma} danger`} {...props} variant="danger">{forma}</MenuItem>,
+            <MenuItem key={`${forma} checked`} {...props} checked>{forma}</MenuItem>,
           ])}
         </MenuContent>
       </Menu>,
@@ -527,8 +836,8 @@ describe("Menu: items deshabilitados", () => {
           <MenuItem disabled>
             Borrar <kbd>Supr</kbd>
           </MenuItem>
-          <MenuItem disabled danger href="#x">Vaciar</MenuItem>
-          <MenuItem disabled active>
+          <MenuItem disabled variant="danger" href="#x">Vaciar</MenuItem>
+          <MenuItem disabled checked>
             Por fecha <kbd>F</kbd>
           </MenuItem>
         </MenuContent>
@@ -540,7 +849,7 @@ describe("Menu: items deshabilitados", () => {
     const items = [...document.querySelectorAll(".ig-menu-item")];
     // En el elegido, al revés: el gris es el relleno.
     expect(
-      items.map((el) => getComputedStyle(el)[el.matches(".ig-menu-item-active") ? "backgroundColor" : "color"]),
+      items.map((el) => getComputedStyle(el)[el.matches(".ig-menu-item-checked") ? "backgroundColor" : "color"]),
     ).toEqual(items.map(() => delSistema("GrayText")));
     for (const el of document.querySelectorAll(".ig-menu-item, .ig-menu-item *")) {
       const { opacity, color, webkitTextFillColor } = getComputedStyle(el);

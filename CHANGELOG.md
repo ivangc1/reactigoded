@@ -52,8 +52,7 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Tabs` y `Accordion` admiten un `value` de tu propio tipo:** con `useState<"perfil" | "pagos">`,
   `onValueChange={setTab}` compila sin un `as`. Con `defaultValue`, `<Tabs<Seccion>
   defaultValue="perfil">`.
-- **`container` de `ToastProvider` admite una `RefObject`**, como `Tooltip` y `MenuContent`: para
-  que se vean con un `Dialog` abierto, pon un `ToastProvider` dentro con la ref de `DialogContent`.
+- **`container` de `ToastProvider` admite una `RefObject`**, como `Tooltip` y `MenuContent`.
 - **`variant="neutral"` en `Badge`**, para lo que no lleva color, como «Borrador». En CSS son
   `.ig-badge` y `.ig-badge-outline`, sin más clase.
 - **`Chip onSelectedChange`**, con `selectable`: recibe si hay que elegirlo o dejarlo. `<Chip
@@ -73,6 +72,23 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Avatar` admite una foto que puede faltar.** `<Avatar src={usuario.foto} alt={usuario.nombre}
   initials="AG" />` vale con `null` y `undefined`: salen las iniciales, y se lee el nombre.
 - **El tipo `AvatarShape`.**
+- **`keepMounted` en `DialogContent` y `AlertDialogContent`** deja montado lo de dentro con el
+  diálogo cerrado.
+- **`initialFocus` en `DialogContent` y `AlertDialogContent`**: la ref de lo que recibe el foco al
+  abrirse, en vez del primer control. `autoFocus` no vale para eso, porque React enfoca con el
+  diálogo aún cerrado.
+- **`--ig-menu-max-height`** en `.ig-menu-content`: el alto que queda libre en la ventana.
+- **`multiple` en `MenuGroup`**: varias de sus opciones pueden tener `checked` a la vez
+  (`role="menuitemcheckbox"`). Con `closeOnSelect={false}` en `Menu`, el menú sigue abierto mientras
+  se marcan.
+- **`asChild` en `MenuItem`**: `<MenuItem asChild><Link to="/ajustes">Ajustes</Link></MenuItem>`.
+  Navega tu router, y el menú se cierra. También deshabilitado: no navega.
+- **`variant="neutral"` en `Tooltip`**: el color por defecto, ya con nombre, como en los demás
+  componentes.
+- **Avisos de desarrollo**: un diálogo sin nombre, o que se llama también como sus botones, y un
+  `MenuTrigger` con solo un icono.
+- **El README explica `asChild`**: para qué sirve, qué se puede poner dentro y cuál de los dos
+  `onClick` va primero.
 
 ### Cambiado
 
@@ -325,6 +341,40 @@ versionado [SemVer](https://semver.org/lang/es/).
   `ig-avatar-square`. Se ven igual que antes.
 - **Un `Button` no se encoge en una fila.** Si le dabas `width: 100%` al lado de otro elemento,
   ahora se sale: usa `block`, y se reparten el ancho.
+- **El `Dialog` aparece con un fundido**, sin crecer ni bajar, para no recortar mientras tanto lo
+  que flota dentro.
+- **`size` de `Dialog` da el ancho**: 24, 32, 48 o 64rem, sin pasar del 90 % de la ventana y haya lo
+  que haya dentro. Antes era un máximo y la caja medía lo que su contenido; para eso, `style={{
+  width: "fit-content" }}`.
+- **Lo de dentro de un `Dialog` o un `AlertDialog` se monta al abrirlo y se quita al cerrarlo**:
+  cada vez se empieza de cero. Antes estaba siempre montado, y al volver a abrir seguía lo escrito.
+  Para que siga, `keepMounted`; si reiniciabas el formulario a mano al cerrar, ya no hace falta.
+- **`placement` de `Menu` dice por dónde se abre y con qué borde del botón se alinea**, con los
+  mismos doce valores que en `Tooltip`; por defecto, `"bottom-start"`. Migra: `placement="left"` →
+  quítalo; `placement="right"` → `"bottom-end"`; `direction="up"` → `placement="top-start"`;
+  `direction="up"` y `placement="right"` → `"top-end"`. **Cuidado**: `"left"` y `"right"` siguen
+  compilando, y ahora abren al lado del botón.
+- **`active` de `MenuItem` se llama `checked`**, con el mismo comportamiento: `<MenuItem
+  active={orden === "fecha"}>` → `<MenuItem checked={orden === "fecha"}>`. Su clase,
+  `ig-menu-item-active`, es `ig-menu-item-checked`.
+- **`<MenuItem danger>` es `<MenuItem variant="danger">`**. Por defecto, `"neutral"`. El tipo es
+  `MenuItemVariant`.
+- **Los tipos de `Menu` ya no aceptan lo que no hacía nada**: `role` en `MenuContent`, `MenuGroup`,
+  `MenuSeparator` y `MenuItem`, y en este también `tabIndex` y `onSelect`. Para saber cuándo se
+  elige una opción, `onClick`.
+- **`text` de `Tooltip` se llama `content`**: `<Tooltip text="Eliminar">` → `<Tooltip
+  content="Eliminar">`.
+- **`role="tooltip"` va en la burbuja, que solo está mientras se ve.** Si en tus pruebas buscabas
+  con `getByRole("tooltip")` una ayuda cerrada, mira la descripción del botón:
+  `toHaveAccessibleDescription("…")`.
+- **`children` de `Tooltip` admite cualquier `ReactElement`**: ya compila pasarle el que recibe un
+  componente tuyo.
+- **`Tooltip` solo acepta sus props.** Antes compilaba cualquiera, también las mal escritas. Si le
+  ponías `ref`, `onClick` o `className`, ponlos en su hijo. `data-*` y `aria-*` siguen valiendo, y
+  `<DialogClose asChild><Tooltip>…` también.
+- **La ayuda del editor de `Dialog`, `Menu`, `Tooltip` y sus partes** es corta y dice lo que hacen
+  hoy, con ejemplos que se pueden copiar. En `Tooltip` ya no sale el consejo de envolver un botón
+  deshabilitado: sobre un `Button` con `disabled` la ayuda no sale en ningún navegador.
 
 ### Corregido
 
@@ -730,6 +780,67 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Un `Tooltip` en cada `Avatar` de un `AvatarGroup` no los descoloca.**
 - **Un texto largo no se sale de un `Button`, ni una palabra larga se corta en una `Card`.** Se
   parten. El botón, solo si no cabe en el ancho que tiene.
+- **`Menu` y `Tooltip` dentro de un `Dialog`** funcionan sin pasar `container`: salen por encima,
+  enteros, y se pueden pulsar. Si les pasabas `container={dialogRef}`, puedes quitarlo.
+- **Un `Dialog` más alto que la ventana** deja llegar a todo: con un `<form>` que lleva dentro el
+  cuerpo y el pie, sin `DialogBody` y en ventanas bajas, el final quedaba cortado.
+- **Los botones de `DialogFooter`** que no caben pasan a otra línea. En un móvil, el primero se
+  salía por la izquierda.
+- **Con un `Dialog` abierto, la página de detrás no se desplaza** con la rueda ni con el teclado. Si
+  tu `body` lleva `overflow-x: hidden` y tienes algo con `position: sticky`, cámbialo por
+  `overflow-x: clip`.
+- **Al cerrar un `Dialog`, el foco vuelve a lo que lo abrió** también si lo abrió una opción de un
+  `Menu`, si cerrarlo lo desmonta (`{abierto && <Dialog open>}`), si se cierran dos a la vez o si al
+  cerrarse uno se abre otro. Antes se perdía.
+- **Un `Menu` no le quita el foco a un campo que se enfoca al montarse**: en «Renombrar», el campo
+  se queda con él.
+- **Un `Dialog` dentro de un `<Suspense>` que vuelve a esperar** ya no se queda abierto sin verse:
+  se cierra y, al llegar los datos, sale otra vez, sin llamar a `onOpenChange` ni a `onClose`.
+- **Con un `Menu` abierto dentro de un `Dialog`, pulsar fuera cierra solo el menú.** El diálogo se
+  cierra con el clic siguiente, como ya pasaba con Escape. Antes se cerraban los dos.
+- **Pulsar en un hueco de dentro de un `Dialog`** (su relleno, el margen entre dos párrafos) **ya no
+  lo cierra.**
+- **`loading` en `DialogContent` para también el teclado**: Enter en un campo volvía a enviar el
+  formulario, y Enter o Espacio pulsaban cualquier botón de dentro.
+- **Un `Dialog` abierto desde dentro de otro con `loading` se puede usar con el ratón.**
+- **`<DialogClose>Cancelar</DialogClose>` se llama «Cancelar» y se ve entero**, y lo mismo
+  `AlertDialogClose`. Se llamaba «Cerrar» para un lector de pantalla y salía cortado, en los 32 px
+  de la ×. Para los botones del pie sigue siendo mejor `asChild` con un `Button`.
+- **La × de `DialogClose` no se encoge** al lado de un título que no cabe en una línea.
+- **Un `Menu` abierto desde una `Navbar` fija se ve entero, por encima de ella.** Va en la capa
+  `--ig-z-popover`; antes, en `--ig-z-dropdown`.
+- **Un `Menu` con más opciones de las que caben en la ventana se desplaza por dentro**, en vez de
+  hacer crecer la página. Con menos alto, basta un `max-height` tuyo en `MenuContent`. En un móvil,
+  las opciones largas saltan de línea.
+- **El `id` de `MenuTrigger`, el del botón que lleve dentro con `asChild` y el de `MenuContent` se
+  respetan.** Antes se cambiaban por uno propio.
+- **`MenuTrigger asChild` con un botón que llega de un Server Component**: el menú se llama siempre
+  como él.
+- **Ir a una opción de `Menu` tecleando su nombre** funciona también cuando el texto lo pone un
+  componente (`<Trans/>`), y cuando lleva espacios y la opción es un enlace.
+- **`Tooltip` con un componente en `content`** (`<Trans/>`) dejaba sin descripción a lo que
+  envuelve. Ahora el lector de pantalla oye lo mismo que se ve.
+- **La ayuda de un `Tooltip` cerrado ya no se lee suelta detrás de su botón, ni se copia con él.**
+  En el HTML va en un `<span hidden>`; antes, con la clase `ig-sr-only`.
+- **Un `Tooltip` largo se lee entero, también en un móvil**: va en varias líneas, de hasta 20rem.
+  Uno corto no cambia.
+- **`Tooltip` con un botón que llega de un Server Component** podía tirar la página: `Cannot read
+  properties of undefined (reading 'ref')`.
+- **`aria-label` en `DialogContent` y `MenuContent`** no hacía nada: ganaban el título de la
+  cabecera y el nombre del botón. Ahora gana el tuyo.
+- **`Dialog` y `AlertDialog` se pueden probar en jsdom**, el entorno habitual de Jest y Vitest:
+  abrirlos lanzaba `showModal is not a function`. Si rellenabas `showModal` a mano, ya no hace
+  falta.
+- **Las clases de `Dialog`, `Menu` y `Tooltip` en la documentación** son las que hay: la tabla del
+  README citaba algunas que ya no existen, y los ejemplos de HTML usaban etiquetas que los
+  componentes no pintan.
+- **Los toasts se ven y se pueden pulsar con un `Dialog` abierto.** Quedaban detrás del diálogo, y
+  un lector de pantalla no los anunciaba. Los que ya había pasan al diálogo y vuelven a la página al
+  cerrarlo, sin perder el foco ni empezar de nuevo su cuenta atrás. Si le das un `container`, se
+  quedan en él.
+- **Con `asChild`, un enlace o un campo ya no recibe el `type="button"` del componente.** En un
+  enlace no era HTML válido, y `<MenuTrigger asChild><input /></MenuTrigger>` convertía el campo en
+  un botón. Un `<button>` lo sigue recibiendo, para no enviar el formulario.
 
 ### Eliminado
 
@@ -807,6 +918,12 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`children` en el tipo de `Avatar`.** Se aceptaba y no se pintaba.
 - **`<CardImage top>` y la clase `ig-card-image-top`.** Quítalos: la imagen que va la primera se ve
   igual.
+- **`direction` de `Menu`, y los tipos `MenuAlign` y `MenuDirection`.** El de `placement` es
+  `MenuPlacement`.
+- **`FloatingTreeRoot`** y su tipo `FloatingTreeRootProps`: no cambiaban nada. Quita el envoltorio
+  de la raíz de tu app y deja lo de dentro.
+- **El aviso de «más de un `DialogHeader`»**, que saltaba al cambiar de cabecera, y el de un título
+  que es un componente cuando no hay botones a su lado.
 
 ### Interno
 

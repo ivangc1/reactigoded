@@ -9,16 +9,18 @@
  * aunque el puntero no pueda.
  */
 import type { ReactNode } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
+import { Dialog, DialogContent, DialogTrigger } from "@/components/Dialog";
+import { arbolDe } from "@/test/accesibilidad";
 import { contrasteDelTexto } from "@/test/colores";
 import { Tooltip } from "./Tooltip";
 
-function Ejemplo({ text }: { text: ReactNode }) {
+function Ejemplo({ content }: { content: ReactNode }) {
   return (
     <div style={{ padding: 120 }}>
-      <Tooltip text={text}>
+      <Tooltip content={content}>
         <button type="button">Eliminar</button>
       </Tooltip>
       <button type="button">Otro</button>
@@ -32,10 +34,9 @@ const burbuja = () => document.querySelector<HTMLElement>(".ig-tooltip");
 /** La burbuja, ya colocada encima del botón «Eliminar». */
 async function burbujaColocada(): Promise<HTMLElement> {
   await vi.waitFor(() => {
-    expect(burbuja()?.getBoundingClientRect().bottom).toBeCloseTo(
-      boton("Eliminar").getBoundingClientRect().top - 8,
-      0,
-    );
+    const abajo = boton("Eliminar").getBoundingClientRect().top - 8;
+    // Va en un píxel entero, y el botón puede no estarlo.
+    expect(Math.abs((burbuja()?.getBoundingClientRect().bottom ?? NaN) - abajo)).toBeLessThan(1);
   });
   return burbuja()!;
 }
@@ -59,7 +60,7 @@ const pausa = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 describe("Tooltip: contenido al pasar el puntero o al recibir el foco", () => {
   it("el puntero pasa del botón a la burbuja, sin prisa, y no se cierra hasta que sale de ella", async () => {
-    render(<Ejemplo text="Borra el archivo sin pasar por la papelera" />);
+    render(<Ejemplo content="Borra el archivo sin pasar por la papelera" />);
     await userEvent.hover(boton("Eliminar"));
     const globo = await burbujaColocada();
     const { x, y } = centro(boton("Eliminar"));
@@ -83,7 +84,7 @@ describe("Tooltip: contenido al pasar el puntero o al recibir el foco", () => {
   });
 
   it("Escape la quita con el puntero encima", async () => {
-    render(<Ejemplo text="Borra el archivo sin pasar por la papelera" />);
+    render(<Ejemplo content="Borra el archivo sin pasar por la papelera" />);
     await userEvent.hover(boton("Eliminar"));
     await apuntar(centro(await burbujaColocada()));
     expect(burbuja()).not.toBeNull();
@@ -92,7 +93,7 @@ describe("Tooltip: contenido al pasar el puntero o al recibir el foco", () => {
   });
 
   it("con el foco en el botón, sigue aunque el puntero pase por encima y se vaya", async () => {
-    render(<Ejemplo text="Borra el archivo sin pasar por la papelera" />);
+    render(<Ejemplo content="Borra el archivo sin pasar por la papelera" />);
     await apuntar(FUERA);
     await userEvent.tab();
     expect(boton("Eliminar")).toHaveFocus();
@@ -108,7 +109,7 @@ describe("Tooltip: contenido al pasar el puntero o al recibir el foco", () => {
   it("su contenido sigue sin recibir el foco ni el puntero", async () => {
     render(
       <Ejemplo
-        text={
+        content={
           <>
             Ver <button type="button">ayuda</button>
           </>
@@ -125,6 +126,36 @@ describe("Tooltip: contenido al pasar el puntero o al recibir el foco", () => {
   });
 });
 
+describe("en un móvil", () => {
+  beforeEach(() => page.viewport(320, 480));
+  afterEach(() => page.viewport(1280, 800));
+
+  it.each([
+    ["una frase", "Se borra para siempre, con todos sus comentarios y sin pasar por la papelera"],
+    ["una palabra larga", "https://ejemplo.es/proyectos/boreal/informes/trimestrales/2026/tercero"],
+  ])("%s cabe entera, en varias líneas", async (_, content) => {
+    render(<Ejemplo content={content} />);
+    await userEvent.tab();
+    const globo = await burbujaColocada();
+    const { left, right } = globo.getBoundingClientRect();
+    expect(left).toBeGreaterThanOrEqual(0);
+    expect(right).toBeLessThanOrEqual(document.documentElement.clientWidth);
+    expect(globo.scrollWidth).toBeLessThanOrEqual(globo.clientWidth);
+  });
+});
+
+it("cerrada, la ayuda no se lee suelta detrás del botón, ni se copia con él", async () => {
+  const { container } = render(<Ejemplo content="Se borra para siempre" />);
+  const arbol = await arbolDe(container);
+  expect(arbol.filter((nodo) => !nodo.startsWith("generic"))).toEqual([
+    'button "Eliminar" focusable describedby',
+    'button "Otro" focusable',
+  ]);
+  const seleccion = getSelection()!;
+  seleccion.selectAllChildren(container);
+  expect(seleccion.toString()).not.toContain("Se borra");
+});
+
 it("aparece en su sitio: su animación se suma a la posición, no la sustituye", async () => {
   render(
     <>
@@ -132,7 +163,7 @@ it("aparece en su sitio: su animación se suma a la posición, no la sustituye",
       <style>
         {".ig-tooltip { animation-play-state: paused !important; animation-delay: -75ms !important }"}
       </style>
-      <Ejemplo text="Borra el archivo sin pasar por la papelera" />
+      <Ejemplo content="Borra el archivo sin pasar por la papelera" />
     </>,
   );
   await userEvent.hover(boton("Eliminar"));
@@ -148,6 +179,38 @@ it("aparece en su sitio: su animación se suma a la posición, no la sustituye",
   });
 });
 
+// Colgada de `body`, la burbuja queda detrás del diálogo; y con `absolute`, o si el
+// diálogo se mueve al aparecer, el diálogo la recorta.
+it("dentro de un Dialog más estrecho que ella se ve entera, también mientras aparece", async () => {
+  render(
+    <>
+      {/* Parado a la mitad. */}
+      <style>
+        {".ig-dialog { animation-play-state: paused !important; animation-delay: -100ms !important }"}
+      </style>
+      <Dialog>
+        <DialogTrigger>Abrir</DialogTrigger>
+        <DialogContent style={{ width: 120 }} aria-label="Ficha">
+          <Tooltip content="Borra el archivo sin pasar por la papelera">
+            <button type="button">Eliminar</button>
+          </Tooltip>
+        </DialogContent>
+      </Dialog>
+    </>,
+  );
+  boton("Abrir").focus();
+  // El diálogo da el foco a su primer botón, y con él sale la burbuja.
+  await userEvent.keyboard("{Enter}");
+  const globo = await burbujaColocada();
+  const { left, right, top, bottom } = globo.getBoundingClientRect();
+  const dialogo = screen.getByRole("dialog").getBoundingClientRect();
+  expect(left).toBeLessThan(dialogo.left);
+  expect(right).toBeGreaterThan(dialogo.right);
+  const alto = (top + bottom) / 2;
+  expect(document.elementFromPoint(left + 4, alto)).toBe(globo);
+  expect(document.elementFromPoint(right - 4, alto)).toBe(globo);
+});
+
 describe("Tooltip: el texto se lee sobre el fondo de cada variante", () => {
   afterEach(() => {
     delete document.documentElement.dataset["theme"];
@@ -156,9 +219,9 @@ describe("Tooltip: el texto se lee sobre el fondo de cada variante", () => {
   it.each(["dark", "light"])("tema %s", async (tema) => {
     document.documentElement.dataset["theme"] = tema;
     const contrastes: Record<string, number> = {};
-    for (const variant of [undefined, "brand", "secondary", "success", "warning", "danger", "info"] as const) {
+    for (const variant of ["neutral", "brand", "secondary", "success", "warning", "danger", "info"] as const) {
       const { unmount } = render(
-        <Tooltip text="Se borra para siempre" variant={variant}>
+        <Tooltip content="Se borra para siempre" variant={variant}>
           <button type="button">Eliminar</button>
         </Tooltip>,
       );
@@ -167,7 +230,7 @@ describe("Tooltip: el texto se lee sobre el fondo de cada variante", () => {
         expect(burbuja()).toBeInTheDocument();
       });
       await Promise.all(burbuja()!.getAnimations().map((a) => a.finished));
-      contrastes[variant ?? "neutra"] = contrasteDelTexto(burbuja()!);
+      contrastes[variant] = contrasteDelTexto(burbuja()!);
       unmount();
     }
     expect(Object.entries(contrastes).filter(([, contraste]) => contraste < 4.5)).toEqual([]);

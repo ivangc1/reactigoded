@@ -5,7 +5,10 @@ export interface DialogFooterProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement> | undefined;
 }
 
-/** DialogFooter — pie del modal con acciones alineadas a la derecha.  *
+/**
+ * DialogFooter — el pie, con los botones al final. Sigue a la vista aunque el contenido
+ * se desplace.
+ *
  * @server-safe
  */
 export function DialogFooter({

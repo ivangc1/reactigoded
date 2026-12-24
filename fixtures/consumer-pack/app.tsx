@@ -17,7 +17,6 @@ import {
   Accordion,
   AlertDialogContent,
   Button,
-  FloatingTreeRoot,
   Tabs,
   ThemeToggle,
   Toast,
@@ -39,7 +38,7 @@ const alertDialogProps: AlertDialogContentProps = {
 };
 
 const tooltipProps: TooltipProps = {
-  text: "Ayuda",
+  content: "Ayuda",
   children: <button type="button">?</button>,
 };
 
@@ -62,7 +61,7 @@ export function App() {
   const { theme, setTheme } = useTheme();
 
   return (
-    <FloatingTreeRoot>
+    <>
       <Button {...buttonProps} onClick={() => setTheme("light")}>
         {theme}
       </Button>
@@ -70,6 +69,6 @@ export function App() {
       <Tooltip {...tooltipProps} />
       <ThemeToggle />
       <Toast title="Guardado" />
-    </FloatingTreeRoot>
+    </>
   );
 }

@@ -1765,12 +1765,11 @@ MODIFICADORES:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-78. DIALOG / MODAL (ELEMENTO NATIVO)
+78. DIALOG (ELEMENTO NATIVO)
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Estilos para el elemento <dialog> nativo de HTML, base del componente
-React `<Dialog>`. La variante legacy con `<div class="ig-modal">` se eliminó
-porque <dialog> es semántico y accesible por defecto (foco-trap, ESC, top-layer).
+React `<Dialog>`.
 
 VENTAJAS DE <dialog>:
 - Accesibilidad incorporada (traps focus, role="dialog")
@@ -1804,15 +1803,27 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
   position: fixed;
   /* Lo centra. Es lo que ya dice el navegador, pero cualquier `* { margin: 0 }` lo quita. */
   margin: auto;
+  width: 100%;
   max-width: min(90vw, 32rem);
-  max-height: min(90vh, 85vh);
+  max-height: 85dvh;
   padding: 0;
   border: none;
   border-radius: var(--ig-rounded-lg);
   background-color: var(--ig-bg-surface);
   color: var(--ig-text-body);
   box-shadow: var(--ig-shadow-xl);
-  overflow: hidden;
+  /* Con las partes sueltas se mueve solo el cuerpo; si no, el diálogo entero. */
+  overflow: auto;
+  /* Lo hereda, y puede abrirse desde dentro de uno con `ig-dialog-loading`. */
+  pointer-events: auto;
+}
+
+/* Lo que envuelva al cuerpo (un formulario, casi siempre) no lo cambia: cabecera y pie, fijos. */
+:where(.ig-dialog > :has(> .ig-dialog-body)) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
 }
 
 /* Centrado y animación cuando está abierto con showModal() */
@@ -1822,15 +1833,17 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
   animation: ig-dialog-show 0.2s ease-out;
 }
 
+/* Sin `transform`: mientras dura, recortaría el menú o la ayuda que se abran dentro. */
 @keyframes ig-dialog-show {
   from {
     opacity: 0;
-    transform: scale(0.95) translateY(-10px);
   }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
+}
+
+/* La página de detrás no se desplaza. No da un salto: `igoded-base.css` guarda siempre
+   el hueco de la barra. */
+:root:where(:has(.ig-dialog:modal)) {
+  overflow: hidden;
 }
 
 /* Backdrop nativo */
@@ -1854,7 +1867,7 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
   background-color: rgb(255 255 255 / 0.75);
 }
 
-/* Sin backdrop (para dialogs no-modales) */
+/* Fondo transparente: el diálogo sigue siendo modal */
 .ig-dialog-backdrop-none::backdrop {
   background-color: transparent;
   backdrop-filter: none;
@@ -1865,10 +1878,9 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
 .ig-dialog-lg { max-width: min(90vw, 48rem); }
 .ig-dialog-xl { max-width: min(90vw, 64rem); }
 .ig-dialog-full {
-  max-width: 100vw;
-  max-height: 100vh;
-  width: 100vw;
-  height: 100vh;
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
   border-radius: 0;
 }
 
@@ -1896,8 +1908,18 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
   overflow-y: auto;
 }
 
+/* En una ventana baja (un móvil tumbado, mucho zoom) la cabecera y el pie, fijos, no
+   le dejarían sitio: se desplaza el diálogo entero. */
+@media (max-height: 30rem) {
+  .ig-dialog-body {
+    flex: none;
+    overflow-y: visible;
+  }
+}
+
 .ig-dialog-footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: var(--ig-space-3);
@@ -1911,9 +1933,9 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 2rem;
+  min-width: 2rem;
   height: 2rem;
-  padding: 0;
+  padding: 0 0.375rem;
   background: none;
   border: none;
   border-radius: var(--ig-rounded-md);
@@ -1924,6 +1946,13 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
   font-weight: var(--ig-fw-semibold);
   line-height: 1;
   transition: var(--ig-transition-fast), visibility 0s;
+}
+
+/* Sin `aria-label` se llama como lo que lleva escrito: no es la ×. */
+.ig-dialog-close:where(:not([aria-label])) {
+  padding: 0 var(--ig-space-4);
+  color: inherit;
+  font-size: var(--ig-text-sm);
 }
 
 .ig-dialog-close:where(:hover) {
@@ -2330,9 +2359,9 @@ scroll/resize).
 
 ESTRUCTURA:
 <button aria-describedby="t1">×</button>
-<span id="t1" role="tooltip" class="ig-sr-only">Eliminar</span>
+<span id="t1" hidden>Eliminar</span>
 <!-- Al final de la página, mientras está abierto -->
-<span class="ig-tooltip ig-tooltip-brand" data-side="top" data-align="center">
+<span class="ig-tooltip ig-tooltip-brand" role="tooltip" aria-labelledby="t1" data-side="top" data-align="center">
   <span inert style="display: contents">Eliminar</span>
 </span>
 
@@ -2351,7 +2380,10 @@ ha quedado, que no siempre es donde se pidió.
   color: var(--ig-tooltip-text);
   font-size: var(--ig-text-xs);
   font-weight: var(--ig-fw-medium);
-  white-space: nowrap;
+  /* En varias líneas si no cabe en una; en un móvil, a lo ancho. */
+  width: max-content;
+  max-width: min(20rem, calc(100% - 1rem));
+  overflow-wrap: anywhere;
   border-radius: var(--ig-tooltip-radius);
   z-index: var(--ig-z-tooltip);
   /* Suavizado de aparición. Floating UI no inyecta animation; el
@@ -2693,55 +2725,32 @@ NOTA: Necesitas JS para abrir/cerrar items (togglear ig-accordion-item-open).
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-86. DROPDOWN
+86. MENU
 ═══════════════════════════════════════════════════════════════════════════════
 
-QUÉ ES: Menú desplegable que aparece al hacer click.
-Diferente del tooltip: el dropdown permite seleccionar opciones.
-
-POR QUÉ USARLO: Los dropdowns compactan muchas opciones en poco espacio.
-Solo se muestran cuando el usuario las necesita.
-
-DIFERENCIA CON TOOLTIP:
-- Tooltip: hover, solo muestra información
-- Menu: click, permite seleccionar opciones
+QUÉ ES: Un botón que despliega una lista de acciones (editar, duplicar, borrar) o de
+opciones entre las que elegir (ver como lista o como tabla).
 
 ESTRUCTURA:
 <div class="ig-menu">
-  <button class="ig-menu-trigger">Opciones ▼</button>
-  <div class="ig-menu-content">
-    <a class="ig-menu-item" href="#">Editar</a>
-    <a class="ig-menu-item" href="#">Duplicar</a>
-    <div class="ig-menu-separator"></div>
-    <a class="ig-menu-item ig-menu-item-danger" href="#">Eliminar</a>
+  <button class="ig-menu-trigger">Opciones</button>
+  <div class="ig-menu-content" role="menu">
+    <button class="ig-menu-item" role="menuitem">Editar</button>
+    <button class="ig-menu-item" role="menuitem">Duplicar</button>
+    <div class="ig-menu-separator" role="separator"></div>
+    <button class="ig-menu-item ig-menu-item-danger" role="menuitem">Eliminar</button>
   </div>
 </div>
 
-CÓMO USAR (post-D2 beta.24, full FUI portal):
-1. Contenedor ig-menu envuelve trigger.
-2. Trigger (botón) con ig-menu-trigger.
-3. <MenuContent> renderiza en portal (document.body) con positioning
-   automático via Floating UI flip+shift+offset middleware. No CSS
-   modifier classes para placement.
-4. Items con ig-menu-item.
-5. JS-driven visibility — unmount-on-close (MenuContent retorna null si
-   !open). NO CSS :focus-within fallback pre-D2 (eliminado).
+CÓMO SE COLOCA: el componente pinta `ig-menu-content` solo mientras está abierto, al
+final de la página (o del diálogo en el que esté), y le pone el sitio en línea. Para tu
+CSS lleva `data-state="open"` y el lado y la alineación con los que ha quedado:
+`data-side="top|bottom|left|right"` y `data-align="start|center|end"`.
 
-POSICIONES (post-D2): atributos en MenuContent expuestos para CSS hooks:
-- data-side="top|bottom|left|right" (side resuelto post-flip).
-- data-align="start|end|center" (align resuelto post-shift).
-- data-state="open" (solo cuando montado).
-
-ESTADOS:
-- ig-menu-item-active: item actualmente seleccionado.
-- ig-menu-item-danger: acciones destructivas (eliminar, etc.).
-- [aria-disabled="true"]: item deshabilitado; recibe el foco, no se activa.
-
-CUÁNDO USAR:
-- Menús de acciones (•••)
-- Selección de opciones
-- Menús de navegación con submenús
-- Cualquier lista de acciones contextual
+LOS ITEMS:
+- `ig-menu-item-checked`: la opción elegida.
+- `ig-menu-item-danger`: borrar y compañía.
+- `aria-disabled="true"`: deshabilitado. Recibe el foco, pero no se activa.
 */
 
 .ig-menu {
@@ -2749,29 +2758,16 @@ CUÁNDO USAR:
   display: inline-block;
 }
 
-/*
- * D2 (RC1 gate review beta.24): MenuContent renderizado en FloatingPortal
- * (document.body) con positioning inline via floatingStyles. Reglas
- * pre-D2 sobre `.ig-menu .ig-menu-content` asumían adjacency parent→child
- * que el portal rompe — top/left vienen de inline style FUI; CSS solo
- * provee visual base (color, padding, shadow, border, radius).
- *
- * Modifier classes ELIMINADAS:
- *   - .ig-menu-right .ig-menu-content (positioning right-aligned).
- *   - .ig-menu-up .ig-menu-content (positioning up-opening).
- *   - .ig-menu.ig-menu-open .ig-menu-content (CSS-driven visibility).
- *   - .ig-menu:focus-within .ig-menu-content (JS-less fallback).
- *
- * Reemplazo: positioning automático via FUI flip+shift+offset
- * middleware. Visibility via unmount-on-close (MenuContent retorna null
- * si !open). Consumer puede hookear placement via attribute selectors:
- *   .ig-menu-content[data-side="top"] { transform-origin: bottom center; }
- *   .ig-menu-content[data-align="end"] { border-top-right-radius: 0; }
- *   .ig-menu-content[data-state="open"] { animation: fade-in 150ms; }
- */
 .ig-menu-content {
-  z-index: var(--ig-z-dropdown);
+  /* Por encima de una cabecera fija, que es donde suele ir el botón. */
+  z-index: var(--ig-z-popover);
   min-width: 180px;
+  max-width: calc(100% - 0.5rem);
+  /* Lo que queda libre en la ventana, que mide `Menu`: lo que no cabe se desplaza. */
+  max-height: var(--ig-menu-max-height, none);
+  overflow-y: auto;
+  scroll-padding: var(--ig-space-1);
+  overflow-wrap: anywhere;
   padding: var(--ig-space-1);
   background-color: var(--ig-menu-bg);
   border: 1px solid var(--ig-menu-border);
@@ -2801,8 +2797,8 @@ CUÁNDO USAR:
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-/* Estado activo (item seleccionado) */
-.ig-menu-item-active {
+/* La opción elegida */
+.ig-menu-item-checked {
   background-color: color-mix(in srgb, var(--ig-secondary) 15%, transparent);
   color: var(--ig-secondary);
 }
@@ -2847,7 +2843,7 @@ CUÁNDO USAR:
   color: var(--ig-text-body);
 }
 
-.ig-menu-item-active:where(a:hover[aria-disabled="true"]) {
+.ig-menu-item-checked:where(a:hover[aria-disabled="true"]) {
   color: var(--ig-secondary);
 }
 
@@ -3179,6 +3175,13 @@ VARIANTES (6 colores; sin ninguno, gris):
 
 .ig-toast-container {
   position: fixed;
+  /* Encima de un diálogo es un `popover`, y el navegador le da sitio, marco y fondo. */
+  inset: auto;
+  margin: 0;
+  border: none;
+  background: none;
+  /* Está dentro de él, que puede llevar el texto centrado. */
+  text-align: start;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -3230,6 +3233,7 @@ VARIANTES (6 colores; sin ninguno, gris):
   border-radius: var(--ig-rounded-lg);
   box-shadow: var(--ig-shadow-lg);
   border-inline-start: 4px solid var(--ig-border-default);
+  color: var(--ig-text-body);
   animation: var(--ig-anim-slide-up);
 }
 
@@ -4683,7 +4687,7 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
   .ig-pagination .ig-pagination-item-active,
   .ig-step-active .ig-step-dot,
   .ig-chip-selected,
-  .ig-menu-item-active,
+  .ig-menu-item-checked,
   .ig-menu-item:hover:not(:disabled, [aria-disabled="true"]),
   .ig-sidebar-item-active,
   .ig-sidebar-item:hover,
@@ -4701,7 +4705,7 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
   }
 
   /* Elegido y deshabilitado: el gris pasa a ser el relleno. */
-  .ig-menu-item-active[aria-disabled="true"] {
+  .ig-menu-item-checked[aria-disabled="true"] {
     background-color: GrayText;
     color: Canvas;
   }

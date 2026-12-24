@@ -18,18 +18,19 @@ const meta = {
     docs: {
       description: {
         component:
-          "Menú desplegable accesible. Compón con `MenuTrigger`, `MenuContent`, `MenuItem`, `MenuGroup`, `MenuLabel`, `MenuSeparator`. Cierra con ESC, al hacer click fuera y al salir con Tab o Shift+Tab; navegación con ↑/↓/Home/End/Enter siguiendo el patrón WAI-ARIA menu button. Slot pattern (D14 Bloque D beta.27): `<MenuTrigger asChild>` permite usar cualquier elemento como trigger (e.g., `<Button>` del DS) propagando aria + handlers sin wrapper.",
+          "Un botón que abre una lista de cosas que hacer, o de opciones entre las que elegir. Con el teclado: ↑ y ↓ la recorren, Inicio y Fin van a los extremos, una letra lleva al que empieza por ella, y Enter o Espacio lo eligen. Se cierra al elegir, con Escape, al salir con Tab y al pulsar fuera. Compón con `MenuTrigger`, `MenuContent`, `MenuItem`, `MenuGroup`, `MenuLabel` y `MenuSeparator`. Con `asChild`, `MenuTrigger` y `MenuItem` son el elemento que pongas dentro: un `Button`, el `Link` de tu router…",
       },
     },
   },
   argTypes: {
-    placement: { control: "select", options: ["left", "right"] },
-    direction: { control: "select", options: ["down", "up"] },
+    placement: {
+      control: "select",
+      options: ["bottom-start", "bottom", "bottom-end", "top-start", "top", "top-end"],
+    },
     closeOnSelect: { control: "boolean" },
   },
   args: {
-    placement: "left",
-    direction: "down",
+    placement: "bottom-start",
     closeOnSelect: true,
   },
 } satisfies Meta<typeof Menu>;
@@ -61,7 +62,7 @@ export const ConDivisorYDanger: Story = {
           <MenuItem>Editar</MenuItem>
           <MenuItem>Duplicar</MenuItem>
           <MenuSeparator />
-          <MenuItem danger>Eliminar</MenuItem>
+          <MenuItem variant="danger">Eliminar</MenuItem>
         </MenuContent>
       </Menu>
     </div>
@@ -94,7 +95,7 @@ export const ConHeader: Story = {
             <MenuItem>Facturación</MenuItem>
           </MenuGroup>
           <MenuSeparator />
-          <MenuItem danger>Cerrar sesión</MenuItem>
+          <MenuItem variant="danger">Cerrar sesión</MenuItem>
         </MenuContent>
       </Menu>
     </div>
@@ -102,7 +103,7 @@ export const ConHeader: Story = {
 };
 
 export const AlineadoDerecha: Story = {
-  args: { placement: "right" },
+  args: { placement: "bottom-end" },
   render: (args) => (
     <div style={{ minHeight: 240, display: "flex", justifyContent: "flex-end" }}>
       <Menu {...args}>
@@ -118,7 +119,7 @@ export const AlineadoDerecha: Story = {
 };
 
 export const AbreHaciaArriba: Story = {
-  args: { direction: "up" },
+  args: { placement: "top-start" },
   render: (args) => (
     <div style={{ minHeight: 280, display: "flex", alignItems: "flex-end" }}>
       <Menu {...args}>
@@ -133,12 +134,12 @@ export const AbreHaciaArriba: Story = {
   ),
 };
 
-export const ItemActivo: Story = {
+export const OpcionElegida: Story = {
   parameters: {
     docs: {
       description: {
         story:
-          "`active` marca la opción elegida de un grupo excluyente (aquí, el orden). Con `active` definido el item es `role=\"menuitemradio\"` con `aria-checked`, y el lector anuncia cuál está marcada: pásalo a todas las opciones, `true` a la elegida y `false` al resto, y mételas en un `MenuGroup`. Sin `active`, el item es un `menuitem` de acción.",
+          "Con `checked`, el item no hace algo sino que es una opción: `role=\"menuitemradio\"` con `aria-checked`, y el lector de pantalla dice cuál está elegida. Dáselo a todas, `true` a la elegida y `false` a las demás, y mételas en un `MenuGroup`. Sin `checked`, es un `menuitem`.",
       },
     },
   },
@@ -155,7 +156,7 @@ export const ItemActivo: Story = {
               {opciones.map((opcion) => (
                 <MenuItem
                   key={opcion}
-                  active={orden === opcion}
+                  checked={orden === opcion}
                   onClick={() => {
                     setOrden(opcion);
                   }}
@@ -176,20 +177,56 @@ export const ItemActivo: Story = {
   },
 };
 
-export const Interaction: Story = {
+export const VariasOpciones: Story = {
+  args: { closeOnSelect: false },
   parameters: {
     docs: {
       description: {
         story:
-          "Click en el trigger abre el menú (`aria-expanded=\"true\"`); ↓ mueve foco al primer item.",
+          "Con `multiple` en el `MenuGroup` puede haber varias opciones con `checked`: salen como `role=\"menuitemcheckbox\"`. `closeOnSelect={false}` deja el menú abierto para marcar unas cuantas.",
       },
     },
+  },
+  render: (args) => {
+    function Demo() {
+      const columnas = ["Nombre", "Fecha", "Tamaño"] as const;
+      const [visibles, setVisibles] = useState<readonly string[]>(["Nombre", "Fecha"]);
+      return (
+        <Menu {...args}>
+          <MenuTrigger>Columnas ▼</MenuTrigger>
+          <MenuContent>
+            <MenuGroup multiple>
+              <MenuLabel>Columnas visibles</MenuLabel>
+              {columnas.map((columna) => (
+                <MenuItem
+                  key={columna}
+                  checked={visibles.includes(columna)}
+                  onClick={() => {
+                    setVisibles((v) =>
+                      v.includes(columna) ? v.filter((c) => c !== columna) : [...v, columna],
+                    );
+                  }}
+                >
+                  {columna}
+                </MenuItem>
+              ))}
+            </MenuGroup>
+          </MenuContent>
+        </Menu>
+      );
+    }
+    return (
+      <div style={{ minHeight: 240 }}>
+        <Demo />
+      </div>
+    );
+  },
+};
+
+export const Interaction: Story = {
+  parameters: {
     a11y: {
-      // D2 (RC1 gate review beta.24): Floating UI FloatingFocusManager inyecta
-      // focus-guard spans con tabindex=0 + aria-hidden=true para trap inicial
-      // y tab cycling. Patrón canónico FUI/Radix — axe flag-ea como
-      // aria-hidden-focus pero es comportamiento intencional documentado.
-      // Suppression scoped al pattern específico, no global.
+      // Los guardas de foco de Floating UI: axe los toma por controles escondidos.
       config: {
         rules: [{ id: "aria-hidden-focus", enabled: false }],
       },
@@ -212,14 +249,36 @@ export const Interaction: Story = {
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
     await userEvent.click(trigger);
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
-    // Tras abrir, el menu debe estar accesible (aria-controls apunta al
-    // `#menuId` que ahora tiene contenido visible).
     const menuId = trigger.getAttribute("aria-controls");
     await expect(menuId).toBeTruthy();
     const menu = document.getElementById(menuId ?? "");
     await expect(menu).not.toBeNull();
     await expect(menu?.textContent ?? "").toContain("Editar");
   },
+};
+
+export const Enlaces: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Con `href`, el item es un enlace. Para los de tu router, `asChild` y su componente dentro: `<MenuItem asChild><Link to=\"/ajustes\">Ajustes</Link></MenuItem>`. Se siguen con el ratón, Enter o Espacio, y el menú se cierra.",
+      },
+    },
+  },
+  render: (args) => (
+    <div style={{ minHeight: 160 }}>
+      <Menu {...args}>
+        <MenuTrigger>Ir a ▼</MenuTrigger>
+        <MenuContent>
+          <MenuItem href="#perfil">Perfil</MenuItem>
+          <MenuItem asChild>
+            <a href="#ajustes">Ajustes</a>
+          </MenuItem>
+        </MenuContent>
+      </Menu>
+    </div>
+  ),
 };
 
 export const ItemDisabled: Story = {
@@ -240,7 +299,7 @@ export const ItemDisabled: Story = {
           <MenuItem disabled>Duplicar (deshabilitado)</MenuItem>
           <MenuItem>Compartir</MenuItem>
           <MenuSeparator />
-          <MenuItem danger>Eliminar</MenuItem>
+          <MenuItem variant="danger">Eliminar</MenuItem>
         </MenuContent>
       </Menu>
     </div>
@@ -252,7 +311,7 @@ export const HoverItemAndDanger: Story = {
     docs: {
       description: {
         story:
-          "Hover programático sobre item normal e item danger para que axe evalúe contraste en hover. Estados hover sub-perceptibles eran zona ciega — fondo claro + texto poco contrastante en hover puede degradar bajo umbral WCAG sin que axe lo capture en snapshot estática. Cierra capa 2.3 del debt doc.",
+          "Con el puntero encima cambia el fondo del item, y el texto se tiene que leer igual, también el de los que van en rojo.",
       },
     },
     chromatic: {
@@ -262,7 +321,7 @@ export const HoverItemAndDanger: Story = {
       },
     },
     a11y: {
-      // D2: ver Interaction story para razón. FUI focus guards canon.
+      // Los guardas de foco de Floating UI: axe los toma por controles escondidos.
       config: {
         rules: [{ id: "aria-hidden-focus", enabled: false }],
       },
@@ -274,15 +333,14 @@ export const HoverItemAndDanger: Story = {
       <MenuContent>
         <MenuItem>Editar</MenuItem>
         <MenuItem data-testid="hover-item">Duplicar</MenuItem>
-        <MenuItem danger data-testid="hover-danger">
+        <MenuItem variant="danger" data-testid="hover-danger">
           Eliminar
         </MenuItem>
       </MenuContent>
     </Menu>
   ),
   play: async () => {
-    // D2 post-portal: MenuContent + items viven en document.body (portal),
-    // NO en canvasElement. Query global via within(document.body).
+    // El menú se monta en `body`, fuera de la story.
     const root = within(document.body);
     const item = root.getByTestId("hover-item");
     await userEvent.hover(item);
@@ -304,7 +362,7 @@ export const AllStates: Story = {
       },
     },
     a11y: {
-      // D2: ver Interaction story para razón. FUI focus guards canon.
+      // Los guardas de foco de Floating UI: axe los toma por controles escondidos.
       config: {
         rules: [{ id: "aria-hidden-focus", enabled: false }],
       },
@@ -337,18 +395,18 @@ export const AllStates: Story = {
             <MenuGroup>
               <MenuLabel>Cuenta</MenuLabel>
               <MenuItem>Perfil</MenuItem>
-              <MenuItem active>Ajustes (active)</MenuItem>
+              <MenuItem checked>Ajustes (checked)</MenuItem>
               <MenuItem disabled>Bloqueado</MenuItem>
             </MenuGroup>
             <MenuSeparator />
-            <MenuItem danger>Cerrar sesión</MenuItem>
+            <MenuItem variant="danger">Cerrar sesión</MenuItem>
           </MenuContent>
         </Menu>
       </div>
       <div>
-        <strong>Placement right</strong>
-        <Menu defaultOpen placement="right">
-          <MenuTrigger>Right ▼</MenuTrigger>
+        <strong>Alineado con el final</strong>
+        <Menu defaultOpen placement="bottom-end">
+          <MenuTrigger>Opciones del documento ▼</MenuTrigger>
           <MenuContent>
             <MenuItem>Uno</MenuItem>
             <MenuItem>Dos</MenuItem>
@@ -356,9 +414,9 @@ export const AllStates: Story = {
         </Menu>
       </div>
       <div>
-        <strong>Direction up</strong>
-        <Menu defaultOpen direction="up">
-          <MenuTrigger>Up ▼</MenuTrigger>
+        <strong>Hacia arriba</strong>
+        <Menu defaultOpen placement="top-start">
+          <MenuTrigger>Exportar ▲</MenuTrigger>
           <MenuContent>
             <MenuItem>Uno</MenuItem>
             <MenuItem>Dos</MenuItem>
@@ -368,12 +426,9 @@ export const AllStates: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
-    // 4 wrappers .ig-menu siguen en canvas (containers del trigger).
     const dropdowns = canvasElement.querySelectorAll(".ig-menu");
     await expect(dropdowns.length).toBe(4);
-    // D2 post-portal: MenuContent (role=menu) vive en document.body.
-    // 3 de los 4 Menus son defaultOpen → 3 role=menu en portal global.
-    // Pre-D2 contábamos `.ig-menu-open` en canvas; clase eliminada por D2.
+    // Se montan en `body`, y solo los abiertos.
     const opens = document.body.querySelectorAll('[role="menu"]');
     await expect(opens.length).toBe(3);
   },

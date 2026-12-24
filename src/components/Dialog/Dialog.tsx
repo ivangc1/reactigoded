@@ -11,77 +11,44 @@ import { useControllableState } from "@/hooks/useControllableState";
 import { DialogContext, type DialogContextValue } from "./DialogContext";
 
 export interface DialogProps {
-  /**
-   * Estado abierto/cerrado en **modo controlled**. Tu app gestiona el
-   * estado y debe actualizarlo en respuesta a `onOpenChange`.
-   *
-   * **D6 (beta.24)**: `open` ahora es opcional. Patrón controlled/
-   * uncontrolled DS-wide:
-   *
-   *   - Pasas `open` → controlled.
-   *   - Omites `open` (y opcionalmente pasas `defaultOpen`) → uncontrolled.
-   *     El Dialog gestiona su estado interno; `DialogTrigger` y `DialogClose`
-   *     llaman al setter del provider sin necesidad de useState externo.
-   */
+  /** Si está abierto, cuando lo lleva tu app. Sin él, se lleva solo. */
   open?: boolean | undefined;
-  /**
-   * Valor inicial en **modo uncontrolled** (cuando `open` es undefined).
-   * Por defecto `false` (cerrado). Ignorado en modo controlled.
-   */
+  /** Si empieza abierto, cuando se lleva solo. Por defecto `false`. */
   defaultOpen?: boolean | undefined;
   /**
-   * Callback cuando el estado cambia. Dispara en ambos modos:
-   * - Controlled: único mecanismo para que el consumer actualice `open`. Si no
-   *   lo cambia, el diálogo sigue abierto, también con Escape: así se pregunta
-   *   antes de cerrar.
-   * - Uncontrolled: actúa como observer.
+   * Avisa al abrirse y al cerrarse. Si llevas `open`, cámbialo aquí; si no lo cambias,
+   * el diálogo sigue abierto, también con Escape: así se pregunta antes de cerrar.
    */
   onOpenChange?: ((open: boolean) => void) | undefined;
   children: ReactNode;
 }
 
 /**
- * Dialog — Provider para el patrón compound canónico (D6 beta.24).
+ * Dialog — una ventana que tapa la página hasta que se cierra. No pinta nada: lleva si
+ * está abierta y junta sus partes, el `DialogTrigger` que la abre y el `DialogContent`,
+ * que es la ventana.
  *
- * Renderiza solo un contexto; no produce DOM por sí mismo. El modal real
- * vive en `<DialogContent>` (el `<dialog>` HTML nativo) y opcionalmente
- * un `<DialogTrigger>` para abrir desde la UI.
- *
- * Pre-D6 `Dialog` era el `<dialog>` mismo. Migración mecánica: envolver
- * los children actuales en `<DialogContent>`:
- *
- * ```diff
- * - <Dialog open={x} onOpenChange={fn}>
- * -   <DialogHeader />
- * -   <DialogBody>...</DialogBody>
- * - </Dialog>
- * + <Dialog open={x} onOpenChange={fn}>
- * +   <DialogContent>
- * +     <DialogHeader />
- * +     <DialogBody>...</DialogBody>
- * +   </DialogContent>
- * + </Dialog>
- * ```
+ * Para confirmar algo que no se puede deshacer, `AlertDialog`.
  *
  * @example
- * // Uncontrolled (nuevo en D6):
- * <Dialog defaultOpen={false}>
- *   <DialogTrigger>Abrir</DialogTrigger>
+ * <Dialog>
+ *   <DialogTrigger asChild>
+ *     <Button>Editar</Button>
+ *   </DialogTrigger>
  *   <DialogContent>
- *     <DialogHeader>Confirmar <DialogClose /></DialogHeader>
- *     <DialogBody>¿Seguro?</DialogBody>
- *     <DialogFooter><Button>Aceptar</Button></DialogFooter>
+ *     <DialogHeader>
+ *       <h2>Editar el perfil</h2>
+ *       <DialogClose />
+ *     </DialogHeader>
+ *     <DialogBody>…</DialogBody>
  *   </DialogContent>
  * </Dialog>
  *
  * @example
- * // Controlled:
+ * // Desde tu código, sin botón que lo abra:
  * const [open, setOpen] = useState(false);
  * <Dialog open={open} onOpenChange={setOpen}>
- *   <DialogContent>
- *     <DialogHeader>Confirmar <DialogClose /></DialogHeader>
- *     ...
- *   </DialogContent>
+ *   <DialogContent>…</DialogContent>
  * </Dialog>
  */
 export function Dialog({
@@ -99,14 +66,7 @@ export function Dialog({
   });
 
   const contentId = useId();
-  const [headerId, setHeaderId] = useState<string | null>(null);
-  const setHeaderIdStable = useCallback((id: string | null) => {
-    setHeaderId(id);
-  }, []);
   const [titleIds, setTitleIds] = useState<string | null>(null);
-  const setTitleIdsStable = useCallback((ids: string | null) => {
-    setTitleIds(ids);
-  }, []);
   const [bodyIds, setBodyIds] = useState<readonly string[]>([]);
   const addBody = useCallback((id: string) => {
     setBodyIds((ids) => [...ids, id]);
@@ -120,24 +80,12 @@ export function Dialog({
       open: openValue,
       setOpen,
       contentId,
-      headerId,
-      setHeaderId: setHeaderIdStable,
       titleIds,
-      setTitleIds: setTitleIdsStable,
+      setTitleIds,
       bodyIds,
       addBody,
     }),
-    [
-      openValue,
-      setOpen,
-      contentId,
-      headerId,
-      setHeaderIdStable,
-      titleIds,
-      setTitleIdsStable,
-      bodyIds,
-      addBody,
-    ],
+    [openValue, setOpen, contentId, titleIds, bodyIds, addBody],
   );
 
   return <DialogContext.Provider value={ctx}>{children}</DialogContext.Provider>;

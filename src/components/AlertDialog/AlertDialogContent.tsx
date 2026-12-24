@@ -1,94 +1,70 @@
 "use client";
 
-import type { Ref } from "react";
 import { DialogContent, type DialogContentProps } from "@/components/Dialog";
-// Deep import deliberado: ver la nota de AlertDialogClose.tsx.
+// Directo al fichero: el contexto no se exporta en `index.ts`.
 import { useDialogContextRequired } from "@/components/Dialog/DialogContext";
 
-export interface AlertDialogContentProps extends DialogContentProps {
-  ref?: Ref<HTMLDialogElement> | undefined;
-}
+export type AlertDialogContentProps = DialogContentProps;
 
 /**
- * AlertDialogContent — el `<dialog>` HTML nativo con `role="alertdialog"`.
+ * AlertDialogContent — un diálogo que pide una decisión: borrar algo, salir sin
+ * guardar. Es un `DialogContent`, con sus mismas props y tres diferencias:
  *
- * Diferencias DS-wide respecto a `<DialogContent>`:
+ * - Lleva `role="alertdialog"`: el lector de pantalla avisa de que es importante.
+ * - Pulsar fuera no lo cierra, porque hay que elegir. `closeOnBackdrop` lo cambia.
+ *   Escape sí lo cierra, como «Cancelar».
+ * - Al abrirse se lee también el mensaje: su descripción (`aria-describedby`) es el
+ *   `<AlertDialogBody>`, vaya donde vaya dentro del contenido. La tuya gana.
  *
- * 1. **`role="alertdialog"`** (vs `role="dialog"` automático del `<dialog>`).
- *    WAI-ARIA APG: `alertdialog` indica que el modal demanda atención
- *    del usuario y NO debe cerrarse sin decisión consciente. Browsers
- *    aplican `role="dialog"` por defecto al `<dialog>`; lo
- *    sobreescribimos explícitamente.
+ * El foco va al primer botón: pon «Cancelar» delante, o pásalo en `initialFocus`,
+ * para que un Enter de más no borre nada.
  *
- * 2. **`closeOnBackdrop={false}` por defecto** (vs `true` en
- *    `DialogContent`). Un AlertDialog típico ("¿Borrar permanentemente?")
- *    requiere un click consciente en Cancel/Confirm. Permitir cerrar por
- *    click outside ablanda la intención del role. El consumer puede
- *    sobreescribir pasando `closeOnBackdrop={true}` si su caso es más
- *    suave (ej. notice no destructivo).
- *
- * 3. **`aria-describedby` al mensaje.** El `<AlertDialogBody>`, vaya donde
- *    vaya dentro del contenido, es la descripción del alertdialog (recibe un
- *    `id` si no trae uno): el lector anuncia el mensaje junto al título al
- *    abrir, como pide el patrón APG. Un `aria-describedby` propio gana.
- *    `DialogContent` no lo hace: el cuerpo de un diálogo general puede ser un
- *    formulario entero.
- *
- * `closeOnEsc` sigue `true` por defecto — ESC es ergonómico universal
- * y los SR lo anuncian como cancel implícito; no contraviene el
- * carácter consciente del role.
- *
- * Composición: igual que DialogContent — `<AlertDialogHeader>`,
- * `<AlertDialogBody>`, `<AlertDialogFooter>` (todos aliases de los
- * componentes equivalentes de Dialog) más `<AlertDialogClose>`.
- *
- * Debe usarse dentro de `<AlertDialog>` (que es alias del Provider
- * `<Dialog>`).
+ * Al cerrarse, el foco vuelve a lo que lo abrió. Si ya no está, porque era de la fila
+ * que se acaba de borrar, se pierde: llévalo a otro sitio en `onClose` (segundo
+ * ejemplo).
  *
  * @example
- * <AlertDialog defaultOpen={false}>
- *   <AlertDialogTrigger className="ig-btn ig-btn-danger">
- *     Borrar permanentemente
+ * <AlertDialog>
+ *   <AlertDialogTrigger asChild>
+ *     <Button variant="danger">Borrar</Button>
  *   </AlertDialogTrigger>
  *   <AlertDialogContent>
  *     <AlertDialogHeader>
- *       <h2>Confirmar borrado</h2>
+ *       <h2>¿Borrar el informe?</h2>
  *     </AlertDialogHeader>
- *     <AlertDialogBody>
- *       Esta acción es irreversible. ¿Continuar?
- *     </AlertDialogBody>
+ *     <AlertDialogBody>No se puede deshacer.</AlertDialogBody>
  *     <AlertDialogFooter>
  *       <AlertDialogClose asChild>
  *         <Button variant="secondary">Cancelar</Button>
  *       </AlertDialogClose>
  *       <AlertDialogClose asChild>
- *         <Button variant="danger">Sí, borrar</Button>
+ *         <Button variant="danger" onClick={borrar}>Sí, borrar</Button>
  *       </AlertDialogClose>
  *     </AlertDialogFooter>
  *   </AlertDialogContent>
  * </AlertDialog>
+ *
+ * @example
+ * // `titulo` es el `<h1 ref={titulo} tabIndex={-1}>` de la lista.
+ * <AlertDialogContent
+ *   onClose={() => {
+ *     if (document.activeElement === document.body) titulo.current?.focus();
+ *   }}
+ * >
  */
 export function AlertDialogContent({
   closeOnBackdrop = false,
   role = "alertdialog",
-  ref,
-  "aria-describedby": describedByProp,
+  "aria-describedby": describedBy,
   ...rest
 }: AlertDialogContentProps) {
   const { bodyIds } = useDialogContextRequired();
-  const describedBy =
-    describedByProp ?? (bodyIds.length > 0 ? bodyIds.join(" ") : undefined);
-
-  // `exactOptionalPropertyTypes`: spreadeamos `ref` y `aria-describedby`
-  // solo si están definidos para no pasar `undefined` a props que el target
-  // tipa sin `| undefined`.
   return (
     <DialogContent
       {...rest}
       closeOnBackdrop={closeOnBackdrop}
       role={role}
-      {...(describedBy !== undefined ? { "aria-describedby": describedBy } : {})}
-      {...(ref ? { ref } : {})}
+      aria-describedby={describedBy ?? (bodyIds.join(" ") || undefined)}
     />
   );
 }

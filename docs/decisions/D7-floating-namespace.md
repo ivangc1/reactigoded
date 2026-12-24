@@ -1,7 +1,8 @@
 # D7 — `floating/` namespace reorganization (Menu file move + barrel agrupado + `useFloatingNode` internal)
 
 **Fecha**: 2026-05-17
-**Estado**: ✅ DONE en beta.24 (B1-PR3).
+**Estado**: ✅ DONE en beta.24 (B1-PR3). En rc.5 (2026-12-23) desaparecen `FloatingTreeRoot` y
+`useFloatingNode` (D7.4; ver H-01): `floating/index.ts` exporta solo `Tooltip` y `Menu`.
 **Origen**: gate review § H-04 + sesión Bloque 0 sprint D7 (8 sub-decisiones).
 
 ## Sub-decisiones implementadas

@@ -27,7 +27,7 @@ export function MenuLabel({
 }: MenuLabelProps) {
   const fallbackId = useId();
   const id = idProp ?? fallbackId;
-  const setLabelIds = useContext(MenuGroupContext);
+  const setLabelIds = useContext(MenuGroupContext)?.setLabelIds;
 
   useEffect(() => {
     if (!setLabelIds) return;

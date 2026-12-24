@@ -7,16 +7,6 @@
       "reason": "Emitida en `<a>` y `<button>` por if/else mutuamente excluyente (link vs button mode). En runtime solo se renderea uno; no es scope-leak."
     },
     {
-      "class": "ig-menu-item-active",
-      "file": "src/components/floating/Menu/MenuItem.tsx",
-      "reason": "Emitida en `<a>` y `<button>` por if/else mutuamente excluyente. En runtime solo se renderea uno; no es scope-leak. Renombrado en cascada: ig-dropdown-item-active → ig-options-menu-item-active (PR #58, B-01 original) → ig-menu-item-active (PR #63, B-01 redefinido + C-03)."
-    },
-    {
-      "class": "ig-menu-item-danger",
-      "file": "src/components/floating/Menu/MenuItem.tsx",
-      "reason": "Mismo patrón que ig-menu-item-active: ramas exclusivas link/button del mismo componente. Renombrado en cascada (mismos PRs)."
-    },
-    {
       "class": "ig-navbar-logo",
       "file": "src/components/Navbar/NavbarLogo.tsx",
       "reason": "Falso positivo del filtro de modificadores: `-brand` se interpreta como variant semántica (rojo brand color) pero aquí es slot del logo del Navbar. Las 2 ocurrencias son por modes link/no-link del componente."

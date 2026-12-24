@@ -302,11 +302,12 @@ Los estados son los del `<input>`: `checked`, `disabled`, `.indeterminate` y, co
 | Wrapper | `.ig-menu` |
 | Trigger | `.ig-menu-trigger` (sobre `<button>`) |
 | Menu | `.ig-menu-content` (`role="menu"`) |
-| Item | `.ig-menu-item` (`role="menuitem"`) · `.ig-menu-item-active` (opción elegida: `role="menuitemradio"` + `aria-checked="true"`) · `.ig-menu-item-danger` · `[aria-disabled="true"]` (deshabilitado; sin el atributo `disabled`, que no admite foco) |
+| Item | `.ig-menu-item` (`role="menuitem"`) · `.ig-menu-item-checked` (opción elegida: `role="menuitemradio"`, o `"menuitemcheckbox"` si pueden ser varias, y `aria-checked="true"`) · `.ig-menu-item-danger` · `[aria-disabled="true"]` (deshabilitado; sin el atributo `disabled`, que no admite foco) |
 | Grupo | sin clase: `role="group"`, con el nombre de su etiqueta (`aria-labelledby`) |
 | Slots | `.ig-menu-label` · `.ig-menu-separator` |
 | Estado | `[data-state="open"]` en `.ig-menu-content`; cerrado, no está en el DOM |
 | Posición | `[data-side]` (`top`, `bottom`…) · `[data-align]` (`start`, `center`, `end`) en `.ig-menu-content`; el sitio lo pone el componente con estilos en línea |
+| Alto máximo | `--ig-menu-max-height` en `.ig-menu-content`: lo que queda libre en la ventana, y lo que no cabe se desplaza. Con menos basta un `max-height` tuyo |
 
 ```html
 <div class="ig-menu">
@@ -314,10 +315,10 @@ Los estados son los del `<input>`: `checked`, `disabled`, `.indeterminate` y, co
   <div class="ig-menu-content" role="menu">
     <div role="group" aria-labelledby="vista">
       <div class="ig-menu-label" id="vista">Ver como</div>
-      <button class="ig-menu-item ig-menu-item-active" role="menuitemradio" aria-checked="true">Lista</button>
+      <button class="ig-menu-item ig-menu-item-checked" role="menuitemradio" aria-checked="true">Lista</button>
       <button class="ig-menu-item" role="menuitemradio" aria-checked="false">Tabla</button>
     </div>
-    <hr class="ig-menu-separator" />
+    <div class="ig-menu-separator" role="separator"></div>
     <button class="ig-menu-item ig-menu-item-danger" role="menuitem">Cerrar sesión</button>
   </div>
 </div>
@@ -374,17 +375,21 @@ un `.ig-input-addon`.
 
 ```html
 <dialog class="ig-dialog ig-dialog-backdrop-blur" open>
-  <header class="ig-dialog-header">
+  <div class="ig-dialog-header">
     Confirmar
     <button class="ig-dialog-close" aria-label="Cerrar">×</button>
-  </header>
+  </div>
   <div class="ig-dialog-body">¿Seguro que quieres continuar?</div>
-  <footer class="ig-dialog-footer">
+  <div class="ig-dialog-footer">
     <button class="ig-btn ig-btn-secondary">Cancelar</button>
     <button class="ig-btn ig-btn-brand">Aceptar</button>
-  </footer>
+  </div>
 </dialog>
 ```
+
+Mientras hay uno abierto con `showModal()`, la página de detrás no se desplaza: la raíz lleva
+`overflow: hidden`. Si tu `body` tiene `overflow-x: hidden`, cámbialo por `overflow-x: clip`: con
+`hidden`, lo que lleve `position: sticky` se suelta mientras tanto.
 
 ---
 
@@ -802,6 +807,8 @@ No tiene clases propias: es un **Switch**, y el tema lo pone `data-theme` en
 > El contenedor es la región viva que anuncia los toasts: ponlo en la página desde el principio, aunque esté vacío. Dentro, los `danger` y `warning` llevan `role="alert"` y los demás ningún rol. Fuera, un toast suelto lleva `role="status"` y `aria-live="polite"`, o solo `role="alert"`.
 >
 > Si no caben todos, el contenedor se desplaza. `ToastProvider` deja a la vista el último que entra; sin React, hazlo tú.
+>
+> Un `<dialog>` abierto con `showModal()` tapa lo que no lleva dentro. `ToastProvider` pasa los toasts al `Dialog` que se abre; sin React, mete tú el contenedor en el `<dialog>`, con `popover="manual"` y `showPopover()` para que no lo recorte.
 
 ---
 
@@ -809,18 +816,18 @@ No tiene clases propias: es un **Switch**, y el tema lo pone `data-theme` en
 
 | Categoría | Clases |
 |---|---|
-| Burbuja | `.ig-tooltip` (en un portal, solo mientras está abierta) |
+| Burbuja | `.ig-tooltip` con `role="tooltip"` (en un portal, solo mientras está abierta) |
 | Dónde ha quedado | `data-side="top\|right\|bottom\|left"` y `data-align="start\|center\|end"`, en la burbuja |
 | Variants | `.ig-tooltip-{brand,secondary,success,warning,danger,info}` |
 | Contenido | `<span inert style="display: contents">` dentro de la burbuja: ni foco ni puntero |
-| SR | `<span class="ig-sr-only" role="tooltip">…</span>`, siempre en el DOM, para lectores de pantalla |
+| Descripción | `<span hidden>…</span>`, siempre en el DOM: la lee el lector de pantalla por `aria-describedby`, y da nombre a la burbuja |
 
 ```html
 <button aria-describedby="tt-1" aria-label="Eliminar">×</button>
-<span id="tt-1" role="tooltip" class="ig-sr-only">Eliminar</span>
+<span id="tt-1" hidden>Eliminar</span>
 
 <!-- En el portal, mientras está abierta -->
-<span class="ig-tooltip ig-tooltip-brand" data-side="top" data-align="center">
+<span class="ig-tooltip ig-tooltip-brand" role="tooltip" aria-labelledby="tt-1" data-side="top" data-align="center">
   <span inert style="display: contents">Eliminar</span>
 </span>
 ```
@@ -839,7 +846,7 @@ El DS expone strings user-facing (a11y labels y texto visible mínimo) con **def
 |---|---|---|
 | `Alert` | "Cerrar" | `closeLabel` |
 | `Chip` | "Eliminar" y el texto del chip | `removeLabel` |
-| `DialogClose` | "Cerrar" | `aria-label` (HTML estándar) |
+| `DialogClose`, `AlertDialogClose` | "Cerrar", si no llevan texto | `aria-label` (HTML estándar) |
 | `Pagination` (el `<nav>`) | "Paginación" | `aria-label` (HTML estándar) |
 | `Pagination` | "Anterior" / "Siguiente" | `prevLabel`, `nextLabel` (se oyen también con `prevIcon` y `nextIcon`) |
 | `Pagination` (por página) | "Página N" | `getPageLabel` |

@@ -1,17 +1,15 @@
-import { describe, it, expect, vi } from "vitest";
-import { createRef } from "react";
+import { describe, it, expect, onTestFinished, vi } from "vitest";
+import { createRef, useLayoutEffect, type ReactNode } from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Dialog } from "./Dialog";
-import { DialogContent } from "./DialogContent";
+import { DialogContent, type DialogContentProps } from "./DialogContent";
 import { DialogTrigger } from "./DialogTrigger";
 import { DialogHeader } from "./DialogHeader";
 import { DialogBody } from "./DialogBody";
 import { DialogFooter } from "./DialogFooter";
 import { DialogClose } from "./DialogClose";
 
-// D6 (beta.24): Dialog ahora es el Provider; el `<dialog>` real es
-// DialogContent. Todos los tests usan el patrón compound canónico.
 describe("DialogContent", () => {
   it("aplica ig-dialog y por defecto no añade clase de tamaño cuando size=md", () => {
     render(
@@ -151,11 +149,8 @@ describe("DialogContent", () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
-  // H-02 (RC1 gate review): drag-out parity tracking. Mantenido en
-  // DialogContent post-D6 refactor (la lógica del backdrop click vive
-  // ahí ahora, no en el Provider).
-  describe("H-02 drag-out parity", () => {
-    it("pointerdown en contenido + pointerup en backdrop NO cierra (drag-out)", () => {
+  describe("pulsar y soltar", () => {
+    it("empezar dentro y soltar en el fondo no lo cierra: es seleccionar un texto", () => {
       const onOpenChange = vi.fn();
       render(
         <Dialog open onOpenChange={onOpenChange}>
@@ -172,7 +167,7 @@ describe("DialogContent", () => {
       expect(onOpenChange).not.toHaveBeenCalled();
     });
 
-    it("backdrop click puro (pointerdown + click ambos en dialog) sigue cerrando", () => {
+    it("empezar y soltar en el fondo, sí", () => {
       const onOpenChange = vi.fn();
       render(
         <Dialog open onOpenChange={onOpenChange}>
@@ -187,11 +182,6 @@ describe("DialogContent", () => {
       expect(onOpenChange).toHaveBeenCalledWith(false);
     });
 
-    // Codex P2 sobre PR #72: consumer puede pasar onPointerDown/onClick;
-    // los wrappers internos los chainean.
-    // Codex P2 sobre PR #86: el handler interno onClose del wrapper
-    // shadowea el del consumer si no se chainea. Patrón paralelo a
-    // onPointerDown/onClick: consumer primero, luego nuestra lógica.
     it("chain consumer onClose sin shadowearlo", () => {
       const consumerOnClose = vi.fn();
       const onOpenChange = vi.fn();
@@ -263,7 +253,7 @@ describe("DialogContent", () => {
       expect(onOpenChange).not.toHaveBeenCalled();
     });
 
-    it("pointerdownTargetRef se resetea entre interacciones", () => {
+    it("lo que se pulsó antes no cuenta para el clic siguiente", () => {
       const onOpenChange = vi.fn();
       render(
         <Dialog open onOpenChange={onOpenChange}>
@@ -274,12 +264,12 @@ describe("DialogContent", () => {
       );
       const dialog = screen.getByTestId("m");
       const body = screen.getByText("texto");
-      // Drag-out (no cierra).
+      // De dentro al fondo: no lo cierra.
       fireEvent.pointerDown(body);
       fireEvent.pointerUp(dialog);
       fireEvent.click(dialog, { target: dialog });
       expect(onOpenChange).not.toHaveBeenCalled();
-      // Backdrop click puro tras reset.
+      // En el fondo de principio a fin: sí.
       fireEvent.pointerDown(dialog);
       fireEvent.click(dialog, { target: dialog });
       expect(onOpenChange).toHaveBeenCalledWith(false);
@@ -326,9 +316,11 @@ describe("DialogContent", () => {
       </Dialog>,
     );
     const boton = screen.getByText("Cerrar el de dentro");
+    const interior = boton.closest("dialog");
+    expect(interior).toHaveAttribute("open");
     await user.click(boton);
     await waitFor(() => {
-      expect(boton.closest("dialog")).not.toHaveAttribute("open");
+      expect(interior).not.toHaveAttribute("open");
     });
     expect(screen.getByTestId("fuera")).toHaveAttribute("open");
     expect(onOpenChange).not.toHaveBeenCalled();
@@ -429,8 +421,7 @@ describe("DialogContent", () => {
   });
 });
 
-// D6 (beta.24): nueva API. Tests específicos del Provider + compound.
-describe("Dialog (Provider compound) — D6", () => {
+describe("Dialog", () => {
   it("uncontrolled: defaultOpen=false arranca cerrado", () => {
     render(
       <Dialog defaultOpen={false}>
@@ -471,6 +462,37 @@ describe("Dialog (Provider compound) — D6", () => {
     await user.click(screen.getByRole("button", { name: "Abrir" }));
     expect(spy).toHaveBeenCalledOnce();
     spy.mockRestore();
+  });
+
+  it("en jsdom, que no tiene `showModal` ni `close`, se abre y se cierra igual", async () => {
+    const { showModal, close } = Object.getOwnPropertyDescriptors(
+      HTMLDialogElement.prototype,
+    );
+    onTestFinished(() => {
+      Object.defineProperties(HTMLDialogElement.prototype, { showModal, close });
+    });
+    Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal");
+    Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
+
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(
+      <Dialog>
+        <DialogTrigger>Editar</DialogTrigger>
+        <DialogContent onClose={onClose}>
+          <DialogHeader>
+            Perfil <DialogClose />
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>,
+    );
+    const boton = screen.getByRole("button", { name: "Editar" });
+    await user.click(boton);
+    expect(screen.getByRole("dialog", { name: "Perfil" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Cerrar" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(boton).toHaveFocus();
   });
 
   it("DialogTrigger anuncia aria-haspopup=dialog + aria-controls", () => {
@@ -590,6 +612,17 @@ describe("Dialog subcomponents", () => {
     expect(btn).toHaveClass("ig-dialog-close");
   });
 
+  it.each([
+    ["un aspa", "Cerrar", "X"],
+    ["un icono", "Cerrar", <svg key="i" aria-hidden="true" />],
+    ["texto", "Cancelar", "Cancelar"],
+    ["texto a trozos", "Volver a Ada", ["Volver a ", "Ada"]],
+    ["texto dentro de algo", "Cancelar", <b key="t">Cancelar</b>],
+  ])("DialogClose con %s se llama «%s»", (_, nombre, dentro) => {
+    render(<DialogClose>{dentro}</DialogClose>);
+    expect(screen.getByRole("button")).toHaveAccessibleName(nombre);
+  });
+
   it("DialogClose permite override de children y aria-label", () => {
     render(<DialogClose aria-label="Close">X</DialogClose>);
     const btn = screen.getByRole("button", { name: /close/i });
@@ -643,9 +676,47 @@ describe("Dialog subcomponents", () => {
     expect(screen.getByTestId("m")).not.toHaveAttribute("aria-busy");
   });
 
+  it("lo de dentro se monta al abrir y se quita al cerrar; con keepMounted, se queda", () => {
+    const dialogo = (open: boolean, keepMounted: boolean) => (
+      <Dialog open={open} onOpenChange={vi.fn()}>
+        <DialogContent keepMounted={keepMounted}>
+          <DialogBody>Cuerpo</DialogBody>
+        </DialogContent>
+      </Dialog>
+    );
+    const { rerender } = render(dialogo(false, false));
+    expect(screen.queryByText("Cuerpo")).not.toBeInTheDocument();
+    rerender(dialogo(true, false));
+    expect(screen.getByText("Cuerpo")).toBeInTheDocument();
+    rerender(dialogo(false, false));
+    expect(screen.queryByText("Cuerpo")).not.toBeInTheDocument();
+    rerender(dialogo(false, true));
+    expect(screen.getByText("Cuerpo")).toBeInTheDocument();
+  });
+
+  it("al cerrarse, no se llega a ver la caja abierta y vacía", () => {
+    const ref = createRef<HTMLDialogElement>();
+    const antesDePintar: (boolean | undefined)[] = [];
+    function Ficha({ open }: { open: boolean }) {
+      useLayoutEffect(() => {
+        antesDePintar.push(ref.current?.open);
+      });
+      return (
+        <Dialog open={open} onOpenChange={vi.fn()}>
+          <DialogContent ref={ref}>x</DialogContent>
+        </Dialog>
+      );
+    }
+    const { rerender } = render(<Ficha open />);
+    expect(ref.current).toHaveAttribute("open");
+    antesDePintar.length = 0;
+    rerender(<Ficha open={false} />);
+    expect(antesDePintar).toEqual([false]);
+  });
+
   it("DialogHeader registra su id en el dialog vía aria-labelledby", () => {
     render(
-      <Dialog open={false} onOpenChange={vi.fn()}>
+      <Dialog open onOpenChange={vi.fn()}>
         <DialogContent data-testid="m">
           <DialogHeader>
             <h2>Título</h2>
@@ -662,29 +733,26 @@ describe("Dialog subcomponents", () => {
     expect(header).toHaveClass("ig-dialog-header");
   });
 
-  it("aria-labelledby pasado por el consumer prevalece sobre el del header", () => {
+  it.each([
+    ["aria-label", { "aria-label": "Editar el perfil de Ada" }],
+    ["aria-labelledby", { "aria-labelledby": "fuera" }],
+  ])("el nombre que le das con %s gana al de la cabecera", (_, props) => {
     render(
-      <Dialog open={false} onOpenChange={vi.fn()}>
-        <DialogContent aria-labelledby="custom-id" data-testid="m">
-          <DialogHeader>
-            <h2>Otro título</h2>
-          </DialogHeader>
-        </DialogContent>
-      </Dialog>,
+      <>
+        <p id="fuera">Editar el perfil de Ada</p>
+        <Dialog defaultOpen>
+          <DialogContent {...props}>
+            <DialogHeader>Editar</DialogHeader>
+          </DialogContent>
+        </Dialog>
+      </>,
     );
-    expect(screen.getByTestId("m")).toHaveAttribute(
-      "aria-labelledby",
-      "custom-id",
+    expect(screen.getByRole("dialog")).toHaveAccessibleName(
+      "Editar el perfil de Ada",
     );
   });
 
   it("DialogClose asChild cierra vía contexto sin aplicar ig-dialog-close (footer CTA)", async () => {
-    // D14 Bloque B: el patrón canónico para CTAs del footer reemplaza
-    // el viejo `<DialogAction>` (eliminado) por
-    // `<DialogClose asChild><Button>...</Button></DialogClose>`. Slot
-    // pattern: el child del consumer es el elemento renderizado,
-    // DialogClose solo inyecta el onClick handler + aria-label default.
-    // No se aplica `ig-dialog-close` (consumer trae su propio styling).
     const user = userEvent.setup();
     const closeSpy = vi.spyOn(HTMLDialogElement.prototype, "close");
     render(
@@ -706,9 +774,6 @@ describe("Dialog subcomponents", () => {
   });
 
   it("DialogClose asChild con className consumer NO añade ig-dialog-close", () => {
-    // D14 Bloque B: el className que el consumer pase a DialogClose se
-    // mergea con el del child via Slot (cn(slot, child)). Pero NO se
-    // añade `ig-dialog-close` porque el path asChild lo skipea.
     render(
       <Dialog defaultOpen>
         <DialogContent>
@@ -755,9 +820,7 @@ describe("Dialog subcomponents", () => {
   });
 
   it("DialogClose asChild forwardea type al child (default 'button' contra submit accidental)", () => {
-    // Codex P2 round 1 sobre #111: el wrapper default `type="button"` debe
-    // viajar al child via Slot para que un native `<button>` sin type en
-    // un <form> no defaultee a submit. Slot merge: child wins on collision.
+    // Un `<button>` sin `type` dentro de un formulario lo enviaría.
     render(
       <Dialog defaultOpen>
         <DialogContent>
@@ -903,26 +966,64 @@ describe("nombre accesible del Dialog: el título de DialogHeader, sin sus contr
     expect(cabecera.children).toHaveLength(0);
   });
 
-  it("cabecera solo con componentes: cae a la cabecera entera y avisa en desarrollo", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    function Titulo() {
-      return <span>Título propio</span>;
+  describe("avisa si el nombre falta o no es el título", () => {
+    const Titulo = () => <span>Editar</span>;
+    function avisos(contenido: ReactNode, props?: DialogContentProps) {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      render(
+        <Dialog defaultOpen>
+          <DialogContent {...props}>{contenido}</DialogContent>
+        </Dialog>,
+      );
+      const dichos = warn.mock.calls.map(([texto]) => String(texto));
+      warn.mockRestore();
+      return dichos;
     }
-    render(
-      <Dialog defaultOpen>
-        <DialogContent>
-          <DialogHeader data-testid="cabecera">
-            <Titulo />
+
+    it.each([
+      ["sin cabecera", <p key="1">Hola</p>, "<DialogContent> no tiene nombre"],
+      [
+        "con un título que es un componente, y un botón",
+        <DialogHeader key="2">
+          <Titulo />
+          <DialogClose />
+        </DialogHeader>,
+        "<DialogHeader> no distingue el título",
+      ],
+      [
+        "con el título y el botón en un <div>",
+        <DialogHeader key="3">
+          <div>
+            <h2>Editar</h2>
             <DialogClose />
-          </DialogHeader>
-        </DialogContent>
-      </Dialog>,
-    );
-    expect(screen.getByRole("dialog")).toHaveAttribute(
-      "aria-labelledby",
-      screen.getByTestId("cabecera").id,
-    );
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining("<DialogHeader>"));
-    warn.mockRestore();
+          </div>
+        </DialogHeader>,
+        "<DialogHeader> no distingue el título",
+      ],
+    ])("%s, sí", (_, contenido, texto) => {
+      const dichos = avisos(contenido);
+      expect(dichos).toHaveLength(1);
+      expect(dichos[0]).toContain(texto);
+    });
+
+    it("con un título que es un componente, sin botones, no", () => {
+      const cabecera = (
+        <DialogHeader>
+          <Titulo />
+        </DialogHeader>
+      );
+      expect(avisos(cabecera)).toEqual([]);
+      expect(screen.getByRole("dialog")).toHaveAccessibleName("Editar");
+    });
+
+    it("con un `aria-label`, no, lleve lo que lleve", () => {
+      const cabecera = (
+        <DialogHeader>
+          <Titulo />
+          <DialogClose />
+        </DialogHeader>
+      );
+      expect(avisos(cabecera, { "aria-label": "Editar" })).toEqual([]);
+    });
   });
 });

@@ -7,12 +7,18 @@ import {
   useRef,
   useState,
   type DialogHTMLAttributes,
+  type MouseEvent,
   type Ref,
+  type RefObject,
+  type SyntheticEvent,
 } from "react";
 import { cn } from "@/utils/cn";
+import { lacksName } from "@/utils/lacksName";
+import { usedPresses } from "@/utils/usedPresses";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { composeRefs } from "@/components/Slot";
-import { useDialogContextRequired } from "./DialogContext";
+import { DialogElementContext, useDialogContextRequired } from "./DialogContext";
+import { closeDialog, isClosedByBrowser, openDialog } from "./openDialogs";
 
 export type DialogContentSize = "sm" | "md" | "lg" | "xl" | "full";
 export type DialogContentBackdrop =
@@ -24,11 +30,18 @@ export type DialogContentBackdrop =
 
 export interface DialogContentProps
   extends Omit<DialogHTMLAttributes<HTMLDialogElement>, "open" | "id"> {
-  /** Tamaño del modal. Por defecto `"md"`. */
+  /**
+   * Ancho del diálogo: 24rem (`"sm"`), 32 (`"md"`), 48 (`"lg"`) o 64 (`"xl"`), sin
+   * pasar del 90 % de la ventana; `"full"` la ocupa entera. Por defecto `"md"`.
+   */
   size?: DialogContentSize | undefined;
-  /** Estilo del backdrop. Por defecto `"default"`. */
+  /**
+   * El fondo que tapa la página: `"default"` la oscurece, `"dark"` más, `"light"` la
+   * aclara, `"blur"` la desenfoca y `"none"` no la tapa, aunque sigue sin poderse
+   * tocar. Por defecto `"default"`.
+   */
   backdrop?: DialogContentBackdrop | undefined;
-  /** Cerrar al hacer click fuera del contenido. Por defecto `true`. */
+  /** Cerrar al pulsar fuera. Por defecto `true`. */
   closeOnBackdrop?: boolean | undefined;
   /**
    * Cerrar con Escape. Por defecto `true`. Con `false`, Escape no lo cierra por
@@ -38,69 +51,88 @@ export interface DialogContentProps
    * respuesta.
    */
   closeOnEsc?: boolean | undefined;
-  /** Estado de carga (aplica `ig-dialog-loading`). */
+  /**
+   * Está trabajando: se atenúa, y no se puede pulsar ni enviar nada de dentro,
+   * tampoco con el teclado. Pulsar fuera no lo cierra; Escape sí, y para impedirlo
+   * tienes `closeOnEsc={false}` mientras dure. Por defecto `false`.
+   */
   loading?: boolean | undefined;
+  /**
+   * Deja montado lo de dentro con el diálogo cerrado: al volver a abrirlo, sigue lo
+   * que se había escrito. Por defecto `false`: se monta al abrir y se quita al
+   * cerrar.
+   */
+  keepMounted?: boolean | undefined;
+  /**
+   * Lo que recibe el foco al abrirse. Por defecto, el primer control.
+   *
+   * `autoFocus` no sirve aquí: React enfoca al montar, y el diálogo aún no se ha
+   * abierto.
+   */
+  initialFocus?: RefObject<HTMLElement | null> | undefined;
   ref?: Ref<HTMLDialogElement> | undefined;
 }
 
-/** Los diálogos abiertos, de abajo arriba, con el `closedby` que pide cada uno. */
-const openDialogs = new Map<
-  HTMLDialogElement,
-  DialogContentProps["closedby"]
->();
-
-/**
- * Apunta uno recién abierto. Si lleva dentro otros ya abiertos, los pone encima:
- * cuando se abren a la vez, el efecto del de dentro corre antes que el del que lo
- * contiene, y el navegador lo deja debajo, tapado y sin responder.
- */
-function addToTop(
-  dialog: HTMLDialogElement,
-  closedby: DialogContentProps["closedby"],
-): void {
-  const inside = [...openDialogs].filter(([other]) => dialog.contains(other));
-  openDialogs.set(dialog, closedby);
-  for (const [inner, own] of inside) {
-    // Solo así cambia de sitio. Su aviso de cierre no cuenta (ver `onClose`).
-    inner.close();
-    inner.showModal();
-    openDialogs.delete(inner);
-    openDialogs.set(inner, own);
-  }
+/** En el fondo: el destino es el `<dialog>`, y fuera de su caja. Dentro es un hueco. */
+function isOnBackdrop(e: MouseEvent<HTMLDialogElement>): boolean {
+  if (e.target !== e.currentTarget) return false;
+  const { left, right, top, bottom } = e.currentTarget.getBoundingClientRect();
+  return (
+    e.clientX <= left || e.clientX >= right || e.clientY <= top || e.clientY >= bottom
+  );
 }
 
 /**
- * Escape es cosa del de encima: los demás llevan `closedby="none"`. Sin eso,
- * Chromium trata juntos los que se abren sin una pulsación de por medio: un solo
- * Escape los cierra todos o, si el de encima no se deja, cierra el siguiente. No
- * se cancela la tecla porque en el navegador hace más cosas: vacía un campo de
- * búsqueda o cierra un popover nativo.
+ * Lo que para `loading`. El ratón no llega (`pointer-events: none`), pero Enter y
+ * Espacio también son clics, y Enter en un campo envía el formulario. Lo de otro
+ * diálogo abierto encima, desde dentro de este, es cosa suya, y los toasts también.
  */
-function syncClosedBy(): void {
-  const top = [...openDialogs.keys()].at(-1);
-  for (const [dialog, own] of openDialogs) {
-    const closedby = dialog === top ? own : "none";
-    if (closedby) dialog.setAttribute("closedby", closedby);
-    else dialog.removeAttribute("closedby");
+function block(e: SyntheticEvent<HTMLDialogElement>): void {
+  if ((e.target as Element).closest("dialog, .ig-toast-container") !== e.currentTarget) return;
+  e.preventDefault();
+  e.stopPropagation();
+}
+
+/** Qué le pasa al nombre del diálogo, para avisar en desarrollo. */
+function nameProblem(dialog: HTMLDialogElement): string | undefined {
+  if (lacksName(dialog)) {
+    return "<DialogContent> no tiene nombre: pon el título en un <DialogHeader>, o dale un `aria-label`.";
   }
+  const labelledby = dialog.getAttribute("aria-labelledby");
+  const header = [...dialog.querySelectorAll(".ig-dialog-header")].find(
+    (el) => el.id === labelledby,
+  );
+  return header?.querySelector("a[href], button, input, select, textarea, summary")
+    ? "<DialogHeader> no distingue el título de los botones, y el diálogo se llama como todo junto: pon el título en un <h2> directamente dentro, o dale un `aria-label` a <DialogContent>."
+    : undefined;
 }
 
 /**
- * DialogContent — el `<dialog>` HTML nativo gestionado por el Provider
- * `Dialog`. Sale en top-layer (sobre cualquier z-index/overflow ancestro),
- * aplica `role="dialog"` + `aria-modal` automáticos del browser, y reusa
- * el focus trap + restauración nativos.
+ * DialogContent — la ventana. Es el `<dialog>` del navegador, abierto como modal:
+ * tapa la página, que no se puede tocar ni desplazar, y se cierra con Escape o al
+ * pulsar fuera.
  *
- * Debe usarse dentro de `<Dialog>`. Si necesitas componer header / body /
- * footer, mete `<DialogHeader>` / `<DialogBody>` / `<DialogFooter>` como
- * children de este componente.
+ * Al abrirse, el foco va al primer control (o a `initialFocus`) y no sale del
+ * diálogo; al cerrarse, vuelve a lo que lo abrió. Su nombre es el título del
+ * `<DialogHeader>`. Si no lleva cabecera, o quieres otro, ponle un `aria-label`.
+ *
+ * Va dentro de `<Dialog>`. Si no cabe en la ventana se desplaza el `<DialogBody>`, y
+ * la cabecera y el pie se quedan a la vista.
  *
  * @example
- * <Dialog defaultOpen>
- *   <DialogTrigger>Abrir</DialogTrigger>
- *   <DialogContent size="md">
- *     <DialogHeader>Título <DialogClose /></DialogHeader>
- *     <DialogBody>Contenido</DialogBody>
+ * <Dialog>
+ *   <DialogTrigger asChild>
+ *     <Button>Editar</Button>
+ *   </DialogTrigger>
+ *   <DialogContent size="lg">
+ *     <DialogHeader>
+ *       <h2>Editar el perfil</h2>
+ *       <DialogClose />
+ *     </DialogHeader>
+ *     <DialogBody>…</DialogBody>
+ *     <DialogFooter>
+ *       <Button>Guardar</Button>
+ *     </DialogFooter>
  *   </DialogContent>
  * </Dialog>
  */
@@ -110,50 +142,67 @@ export function DialogContent({
   closeOnBackdrop = true,
   closeOnEsc = true,
   loading = false,
+  keepMounted = false,
+  initialFocus,
   className,
   children,
   ref,
-  // Codex P2 sobre PR #72 (DialogContent hereda esos handlers de
-  // PR antiguo) + codex P2 sobre PR #86 (mismo motivo para onClose):
-  // extraer handlers que el consumer pueda pasar para chainearlos
-  // en lugar de shadowear silenciosamente. El consumer puede usar
-  // onClose para analytics, cleanup, etc — nuestro wrapper interno
-  // lo invoca PRIMERO y luego ejecuta su lógica de sync de state.
+  // Primero corre el de la app. `preventDefault()` en `onClick` u `onCancel` evita el
+  // cierre.
   onPointerDown: consumerOnPointerDown,
   onClick: consumerOnClick,
+  onClickCapture: consumerOnClickCapture,
+  onSubmitCapture: consumerOnSubmitCapture,
   onCancel: consumerOnCancel,
   onClose: consumerOnClose,
   ...rest
 }: DialogContentProps) {
-  const { open, setOpen, contentId, headerId, titleIds } =
-    useDialogContextRequired();
+  const { open, setOpen, contentId, titleIds } = useDialogContextRequired();
   const innerRef = useRef<HTMLDialogElement>(null);
+  // Un estado y no la ref: lo que flota dentro tiene que enterarse de que llega.
+  const [element, setElement] = useState<HTMLDialogElement | null>(null);
 
-  // Al abrirse es cuando el lector de pantalla lee el nombre y la descripción.
-  // Si se monta ya abierto, el título y el mensaje se apuntan en un layout effect
-  // y el `<dialog>` no los lleva hasta el render siguiente: se espera a él.
+  // Al abrirse es cuando el lector de pantalla lee el nombre y la descripción. Los
+  // apuntan el título y el mensaje al montarse, en un layout effect, y el `<dialog>`
+  // no los lleva hasta el render siguiente: se espera a él.
   const [named, setNamed] = useState(false);
-  useIsoLayoutEffect(() => {
-    setNamed(true);
-  }, []);
   const show = open && named;
+  useIsoLayoutEffect(() => {
+    setNamed(open);
+    // Si un `<Suspense>` lo esconde, al volver corre otra vez esto y se abre.
+    return () => {
+      setNamed(false);
+    };
+  }, [open]);
+  useIsoLayoutEffect(() => {
+    const dialog = innerRef.current;
+    setElement(dialog);
+    // Al quitarlo sin cerrarlo, el navegador no devuelve el foco; y escondido por
+    // un `<Suspense>`, seguiría tapando la página.
+    return () => {
+      if (dialog) closeDialog(dialog);
+    };
+  }, []);
 
-  // H-02 (RC1 gate review): drag-out parity tracking. Sin este ref,
-  // un mousedown dentro del contenido + mouseup sobre el backdrop
-  // disparaba un `click` event con `target === currentTarget` (el
-  // <dialog>) — el handler de backdrop lo interpretaba como click
-  // legítimo en backdrop y cerraba el modal, abandonando la selección
-  // del usuario. Fix: registrar el target del pointerdown; solo
-  // considerar backdrop click si AMBOS pointerdown y click tienen
-  // target=dialog (no si pointerdown empezó en contenido).
-  const pointerdownTargetRef = useRef<EventTarget | null>(null);
+  // Si la última pulsación empezó en el fondo. `null` si no ha habido: un `click()`
+  // hecho desde código también vale.
+  const pressedBackdropRef = useRef<boolean | null>(null);
 
-  // Sincroniza estado del Provider con el estado nativo del <dialog>.
+  // closeOnEsc=false: `closedby="none"` y, para Safari, que no lo tiene, cancelar
+  // el evento `cancel` que precede al cierre (en `onCancel`).
+  const closedby = closeOnEsc ? rest.closedby : "none";
+
+  // Abrirse va en un efecto y cerrarse en un layout effect, que corre antes: lo que
+  // lo abre (un menú, otro diálogo) se cierra y deja el foco en su sitio, y es ahí
+  // adonde vuelve al cerrarse este. Además es antes de pintar: lo de dentro ya se ha
+  // quitado, y se vería la caja vacía.
   useEffect(() => {
     const dialog = innerRef.current;
-    if (!dialog) return;
-    if (show && !dialog.open) dialog.showModal();
-    else if (!show && dialog.open) dialog.close();
+    if (dialog && show) openDialog(dialog, { closedby, initialFocus });
+  }, [show, closedby, initialFocus]);
+  useIsoLayoutEffect(() => {
+    const dialog = innerRef.current;
+    if (dialog && !show) closeDialog(dialog);
   }, [show]);
 
   // Si se insiste con Escape, Chromium cierra sin dejar cancelarlo. Si `open`
@@ -166,29 +215,19 @@ export function DialogContent({
     if (!closedByBrowserRef.current) return;
     closedByBrowserRef.current = false;
     const dialog = innerRef.current;
-    if (open && dialog && !dialog.open) dialog.showModal();
+    if (dialog && open) openDialog(dialog, { closedby, initialFocus });
   });
 
-  // closeOnEsc=false: `closedby="none"` y, para Safari, que no lo tiene, cancelar
-  // el evento `cancel` que precede al cierre (en `onCancel`).
-  const closedby = closeOnEsc ? rest.closedby : "none";
+  const warnedRef = useRef(false);
   useEffect(() => {
+    if (!import.meta.env.DEV) return;
     const dialog = innerRef.current;
-    if (!dialog) return;
-    if (!show) openDialogs.delete(dialog);
-    // Si ya estaba, conserva su sitio.
-    else if (openDialogs.has(dialog)) openDialogs.set(dialog, closedby);
-    else addToTop(dialog, closedby);
-    syncClosedBy();
-  }, [show, closedby]);
-  useEffect(() => {
-    const dialog = innerRef.current;
-    if (!dialog) return;
-    return () => {
-      openDialogs.delete(dialog);
-      syncClosedBy();
-    };
-  }, []);
+    if (warnedRef.current || !show || !dialog) return;
+    const problem = nameProblem(dialog);
+    if (problem === undefined) return;
+    warnedRef.current = true;
+    console.warn(`[reactigoded] ${problem}`);
+  }, [show]);
 
   const setRefs = useCallback(
     (node: HTMLDialogElement | null) => composeRefs(innerRef, ref)?.(node),
@@ -197,11 +236,8 @@ export function DialogContent({
 
   const backdropClass = backdrop === "default" ? undefined : `ig-dialog-backdrop-${backdrop}`;
 
-  const ariaLabelledByFromConsumer = rest["aria-labelledby"];
-
   return (
-    // `<dialog>` es interactivo nativo; el onClick detecta clicks en el
-    // backdrop (target === currentTarget). jsx-a11y no lo entiende.
+    // El `onClick` es solo para el fondo; con el teclado está Escape.
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events,jsx-a11y/no-noninteractive-element-interactions
     <dialog
       {...rest}
@@ -215,10 +251,9 @@ export function DialogContent({
         loading && "ig-dialog-loading",
         className,
       )}
-      // Nombre accesible: el del consumer; si no, el título que separa
-      // DialogHeader de sus controles; si no, la cabecera entera.
       aria-labelledby={
-        ariaLabelledByFromConsumer ?? titleIds ?? headerId ?? undefined
+        rest["aria-labelledby"] ??
+        (rest["aria-label"] ? undefined : (titleIds ?? undefined))
       }
       aria-busy={loading || undefined}
       onCancel={(e) => {
@@ -234,52 +269,50 @@ export function DialogContent({
         if (closeOnEsc) setOpen(false);
       }}
       onClose={(e) => {
+        const dialog = e.currentTarget;
         // React hace subir `onClose` por el árbol, aunque el `close` nativo no
         // burbujee: si se ha cerrado un diálogo que está dentro, no es cosa de
         // este.
-        if (e.target !== e.currentTarget) return;
+        if (e.target !== dialog) return;
         // El aviso llega después del cierre, a veces bastante. Si el diálogo ya
         // está abierto otra vez, habla de algo que ya no es verdad.
-        if (e.currentTarget.open) return;
+        if (dialog.open) return;
+        const closedByBrowser = isClosedByBrowser(dialog);
+        // Nadie ha pedido cerrarlo: lo tiene escondido un `<Suspense>`.
+        if (open && !closedByBrowser) return;
         consumerOnClose?.(e);
         // Si lo ha cerrado el estado, el estado ya lo sabe.
-        if (!open) return;
-        // Lo ha cerrado el navegador (Escape, `close()` a mano, un `<form
-        // method="dialog">`): notifica al provider para que actualice el state
-        // interno o dispare onOpenChange en controlled.
+        if (!closedByBrowser) return;
         closedByBrowserRef.current = true;
         setOpen(false);
         rerender();
       }}
       onPointerDown={(e) => {
-        // Codex P2 sobre PR #72: chain consumer handler primero —
-        // permite que el consumer haga preventDefault si quiere
-        // bloquear el tracking de drag (raro, pero respeta su API).
         consumerOnPointerDown?.(e);
-        pointerdownTargetRef.current = e.target;
+        pressedBackdropRef.current =
+          isOnBackdrop(e) && !usedPresses.has(e.nativeEvent);
       }}
       onClick={(e) => {
-        // Chain consumer handler primero (mismo motivo que pointerdown).
         consumerOnClick?.(e);
-        const pointerdownTarget = pointerdownTargetRef.current;
-        // Reset para el siguiente interacción independientemente
-        // de si cerramos o no.
-        pointerdownTargetRef.current = null;
-        // Si el consumer canceló el evento, no cerramos.
-        if (e.defaultPrevented) return;
-        if (!closeOnBackdrop) return;
-        // H-02: cerrar SOLO si el pointerdown empezó en el backdrop
-        // (target=dialog) o nunca se registró (click programático).
-        if (
-          e.target === e.currentTarget &&
-          (pointerdownTarget === null ||
-            pointerdownTarget === e.currentTarget)
-        ) {
-          setOpen(false);
-        }
+        // Seleccionar un texto arrastrando y soltar fuera acaba en un clic en el
+        // fondo. Solo cuenta el que también ha empezado ahí.
+        const pressedBackdrop = pressedBackdropRef.current ?? true;
+        pressedBackdropRef.current = null;
+        if (e.defaultPrevented || !closeOnBackdrop) return;
+        if (pressedBackdrop && isOnBackdrop(e)) setOpen(false);
+      }}
+      onClickCapture={(e) => {
+        consumerOnClickCapture?.(e);
+        if (loading) block(e);
+      }}
+      onSubmitCapture={(e) => {
+        consumerOnSubmitCapture?.(e);
+        if (loading) block(e);
       }}
     >
-      {children}
+      <DialogElementContext.Provider value={element}>
+        {open || keepMounted ? children : null}
+      </DialogElementContext.Provider>
     </dialog>
   );
 }

@@ -4,9 +4,7 @@ import {
   Children,
   cloneElement,
   isValidElement,
-  useEffect,
   useId,
-  useRef,
   type HTMLAttributes,
   type ReactElement,
   type ReactNode,
@@ -56,16 +54,15 @@ function esControl(nodo: ReactNode): boolean {
 interface Titulo {
   /** Children a renderizar: los originales, o con ids/`<span>` añadidos. */
   contenido: ReactNode;
-  /** IDREF(s) del título; `null` si la cabecera entera sirve de nombre. */
-  ids: string | null;
-  /** Hay controles pero ningún título reconocible: se usa la cabecera entera. */
-  sinTitulo: boolean;
+  /** Los ids del título: los suyos, o el de la cabecera entera. */
+  ids: string;
 }
 
 /**
  * Separa el título de los controles entre los hijos DIRECTOS de la cabecera.
  *
- * - Sin controles: la cabecera entera es el título y nada cambia.
+ * - Sin controles, o si no se encuentra el título: la cabecera entera es el
+ *   título y nada cambia.
  * - Con un `h1`–`h6`: el título son los encabezados (con el `id` que traigan
  *   o uno generado).
  * - Si no: el texto suelto (cada tramo seguido, dentro de un `<span>` con id,
@@ -74,7 +71,7 @@ interface Titulo {
  */
 function separarTitulo(children: ReactNode, baseId: string): Titulo {
   const hijos = Children.toArray(children);
-  if (!hijos.some(esControl)) return { contenido: children, ids: null, sinTitulo: false };
+  if (!hijos.some(esControl)) return { contenido: children, ids: baseId };
 
   const hayEncabezado = hijos.some((h) => esIntrinseco(h) && ENCABEZADOS.has(h.type));
   const ids: string[] = [];
@@ -120,38 +117,22 @@ function separarTitulo(children: ReactNode, baseId: string): Titulo {
   }
   cerrarTramo();
 
-  if (ids.length === 0) return { contenido: children, ids: null, sinTitulo: true };
-  return { contenido, ids: ids.join(" "), sinTitulo: false };
+  if (ids.length === 0) return { contenido: children, ids: baseId };
+  return { contenido, ids: ids.join(" ") };
 }
 
 /**
- * DialogHeader — cabecera del modal. Suele contener título + `DialogClose`.
+ * DialogHeader — la cabecera: el título y, si quieres, un `<DialogClose />`. El diálogo
+ * se llama como el título, sin lo que digan los botones.
  *
- * Registra en el `Dialog` padre el **título** como `aria-labelledby`, de modo
- * que el nombre accesible del diálogo es el título y no la cabecera entera
- * (con `<DialogClose />` dentro, el nombre era «Título Cerrar»):
- *
- * - si la cabecera solo tiene título (texto, `<h2>`…), es la cabecera;
- * - si tiene controles (`DialogClose`, un botón, un `Tooltip`…), son sus
- *   hijos directos `h1`–`h6`, o, si no hay, su texto suelto (envuelto en un
- *   `<span>` con id) y sus elementos HTML no interactivos.
- *
- * Si con controles no encuentra título (p. ej. solo componentes), usa la
- * cabecera entera y avisa en desarrollo: pon el título como texto o en un
- * `<h2>`. Si el consumer pasa `id` propio, ese tiene prioridad. Si pasa
- * `aria-labelledby` directamente a `DialogContent`, ese gana sobre todo lo
- * anterior.
- *
- * @example
- * <DialogHeader>Confirmar acción <DialogClose /></DialogHeader>
- * // → dialog "Confirmar acción"
+ * El título es el `<h2>` (o cualquier `h1`–`h6`) que pongas directamente dentro. Si no
+ * hay, el texto suelto y los elementos que no se pulsan.
  *
  * @example
  * <DialogHeader>
- *   <h2>Confirmar acción</h2>
+ *   <h2>Editar el perfil</h2>
  *   <DialogClose />
  * </DialogHeader>
- * // → dialog "Confirmar acción" (aria-labelledby apunta al h2)
  */
 export function DialogHeader({
   className,
@@ -163,54 +144,16 @@ export function DialogHeader({
   const fallbackId = useId();
   const id = idProp ?? fallbackId;
   const ctx = useDialogContextOptional();
-  const setHeaderId = ctx?.setHeaderId;
-  const currentHeaderId = ctx?.headerId;
   const setTitleIds = ctx?.setTitleIds;
-  const { contenido, ids: titleIds, sinTitulo } = separarTitulo(children, id);
+  const { contenido, ids: titleIds } = separarTitulo(children, id);
 
   // De layout, para que el diálogo ya tenga nombre cuando se abre.
   useIsoLayoutEffect(() => {
-    if (!setHeaderId) return;
-    if (
-      import.meta.env.DEV &&
-      currentHeaderId &&
-      currentHeaderId !== id
-    ) {
-      console.warn(
-        "[reactigoded] <Dialog> tiene más de un <DialogHeader>. Solo uno puede registrar aria-labelledby a la vez; el último monta gana y los anteriores quedan huérfanos. Asegúrate de tener un único header por Dialog.",
-      );
-    }
-    setHeaderId(id);
+    setTitleIds?.(titleIds);
     return () => {
-      setHeaderId(null);
-    };
-    // currentHeaderId se lee solo en mount para detectar duplicados;
-    // re-correr el effect en cada cambio de headerId provocaría
-    // bucles cuando hay un único header (el setHeaderId de este
-    // mismo header lo cambia).
-  }, [id, setHeaderId]);
-
-  // El título separado de los controles (ver `separarTitulo`). `null` deja
-  // que el dialog use la cabecera entera (`headerId`).
-  useIsoLayoutEffect(() => {
-    if (!setTitleIds) return;
-    setTitleIds(titleIds);
-    return () => {
-      setTitleIds(null);
+      setTitleIds?.(null);
     };
   }, [titleIds, setTitleIds]);
-
-  const warnedRef = useRef(false);
-  useEffect(() => {
-    if (!import.meta.env.DEV) return;
-    if (warnedRef.current) return;
-    if (sinTitulo) {
-      warnedRef.current = true;
-      console.warn(
-        "[reactigoded] <DialogHeader> tiene controles pero ningún título reconocible entre sus hijos directos (texto, h1–h6 u otro elemento HTML no interactivo): el diálogo toma como nombre accesible la cabecera entera, controles incluidos. Pon el título como texto o en un <h2>, o pasa aria-labelledby a <DialogContent>.",
-      );
-    }
-  }, [sinTitulo]);
 
   return (
     <div

@@ -3,81 +3,52 @@
 import { createContext, useContext } from "react";
 
 /**
- * Valor del Dialog context. Compartido entre `Dialog` (provider) y todos
- * los subcomponentes (`DialogContent`, `DialogTrigger`, `DialogHeader`,
- * `DialogBody`, `DialogClose`, `AlertDialogContent`, `AlertDialogClose`).
+ * Lo que `Dialog` reparte a sus partes. No se exporta: su forma puede cambiar.
  *
- * **NO exportado al consumer**: el barrel `Dialog/index.ts` y el root
- * `src/index.ts` lo omiten deliberadamente. El context es detalle de
- * implementación — el consumer no necesita acoplarse a la forma exacta
- * del valor para usar `<Dialog>` y sus subcomponentes.
- *
- * @internal Beta.27 (#162): marcado `@internal` junto con el resto del
- *   módulo para que `stripInternal: true` borre el `.d.ts` publicado
- *   completo y el consumer no pueda hacer deep-import de tipos vía
- *   `node_modules/reactigoded/dist/components/Dialog/DialogContext.d.ts`.
- *   El `.js` runtime sigue intacto porque `stripInternal` solo afecta
- *   al `.d.ts` emitido.
+ * @internal
  */
 export interface DialogContextValue {
-  /** Estado abierto/cerrado del Dialog. */
   open: boolean;
-  /**
-   * Actualiza el estado de apertura. En modo uncontrolled actualiza el
-   * state interno; en controlled dispara `onOpenChange`. Acepta `options.silent`
-   * para sincronizaciones prop-driven que no son interacción del usuario
-   * (D5 pattern, ver Stepper.tsx).
-   */
-  setOpen: (open: boolean, options?: { silent?: boolean | undefined }) => void;
-  /**
-   * ID del `<dialog>` (DialogContent), usado por `DialogTrigger` como
-   * `aria-controls` y por `aria-haspopup="dialog"` para anunciar la
-   * relación al SR. Estable durante la vida del Dialog provider.
-   */
+  /** Cambia `open` y avisa en `onOpenChange`. */
+  setOpen: (open: boolean) => void;
+  /** El id del `<dialog>`, para el `aria-controls` del `DialogTrigger`. */
   contentId: string;
-  /**
-   * ID del DialogHeader registrado. Detecta un segundo header y, si el header
-   * no registra título (`titleIds`), nombra el dialog vía `aria-labelledby`.
-   */
-  headerId: string | null;
-  /** Registra/limpia el id del header. Lo invoca DialogHeader al montar. */
-  setHeaderId: (id: string | null) => void;
-  /**
-   * IDREF(s) del título que DialogHeader separa de sus controles (el `h1`–`h6`
-   * hijo directo, o el texto y los elementos no interactivos), para el
-   * `aria-labelledby` del dialog. `null` cuando la cabecera entera es el
-   * título (no tiene controles) o no hay header.
-   */
+  /** Los ids del título, para el `aria-labelledby`. `null` si no hay `DialogHeader`. */
   titleIds: string | null;
-  /** Registra/limpia `titleIds`. Lo invoca DialogHeader. */
+  /** Lo apunta `DialogHeader`. */
   setTitleIds: (ids: string | null) => void;
-  /** IDs de los `DialogBody` montados: el mensaje de un `AlertDialogContent`. */
+  /** Los ids de los `DialogBody`: el mensaje de un `AlertDialogContent`. */
   bodyIds: readonly string[];
-  /** Apunta un `DialogBody` y devuelve cómo borrarlo. Lo invoca DialogBody. */
+  /** Apunta un `DialogBody` y devuelve cómo borrarlo. */
   addBody: (id: string) => () => void;
 }
 
-/**
- * React Context que comparte `DialogContextValue` entre `Dialog` y sus
- * subcomponentes. Detalle de implementación, no API pública.
- *
- * @internal Ver `DialogContextValue` para la justificación del marker.
- */
+/** @internal */
 export const DialogContext = createContext<DialogContextValue | null>(null);
 
 /**
- * Hook interno usado por subcomponentes del Dialog. Devuelve `null` cuando se
- * usa fuera de Dialog (los subcomponentes son tolerantes, no obligan a Dialog).
+ * El `<dialog>` de alrededor, para lo que flota dentro (`Menu`, `Tooltip`):
+ * colgado de `body` quedaría detrás del diálogo y no se podría tocar.
+ * `undefined` fuera de un diálogo; `null`, dentro, hasta que el `<dialog>` está
+ * montado.
  *
- * @internal Ver `DialogContextValue` para la justificación del marker.
+ * @internal
+ */
+export const DialogElementContext = createContext<
+  HTMLDialogElement | null | undefined
+>(undefined);
+
+/**
+ * El `Dialog` de alrededor, para las partes que también valen fuera de uno.
+ *
+ * @internal
  */
 export function useDialogContextOptional(): DialogContextValue | null {
   return useContext(DialogContext);
 }
 
 /**
- * Hook que requiere el Provider — usado por DialogContent y DialogTrigger
- * que no tienen sentido fuera de `<Dialog>`. Lanza error si se usa fuera.
+ * El `Dialog` de alrededor. Lanza un error si no lo hay.
  *
  * @internal
  */
