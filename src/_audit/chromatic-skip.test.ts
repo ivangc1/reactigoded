@@ -2,7 +2,7 @@
  * chromatic-skip.test.ts — un PR que no cambia nada que se vea puede no gastar capturas de Chromatic.
  *
  * Con la etiqueta `chromatic-skip` y el motivo escrito en el PR, `scripts/chromatic-skip.mjs` se las salta y los
- * checks quedan en verde; sin motivo, falla; sin etiqueta, se hacen como siempre.
+ * checks quedan en verde; sin motivo, falla. Sin etiqueta, las de lo que cambia, y en el PR de una versión, todas.
  */
 import { describe, it, expect } from "vitest";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -55,6 +55,17 @@ describe("la decisión", () => {
     const d = decidir({ evento: "pull_request", pr: pr([ETIQUETA], "Cambia cosas.") });
     expect(d.skip).toBe(false);
     expect(d.error).toMatch(/no trae la línea «chromatic-skip: <motivo>»/);
+  });
+
+  it("PR de una versión, desde `release/…`: build completo, salvo con la etiqueta y el motivo", () => {
+    const deRama = (rama: string, etiquetas: string[] = [], cuerpo = "") =>
+      decidir({ evento: "pull_request", pr: pr(etiquetas, cuerpo), rama });
+    expect(deRama("release/rc5")).toMatchObject({ skip: false, completo: true });
+    expect(deRama("fix/release/rc5").completo).toBeFalsy();
+    expect(deRama("release/1.0.0", [ETIQUETA], "chromatic-skip: solo la versión")).toMatchObject({ skip: true });
+    expect(deRama("release/1.0.0", [ETIQUETA]).error).toMatch(/no trae la línea/);
+    // El del merge compara con el que se acaba de aceptar.
+    expect(decidir({ evento: "push", pr: pr([]), rama: "" }).completo).toBeFalsy();
   });
 
   it("push a main del merge de un PR etiquetado: --skip (el motivo se exigió en el PR)", () => {
@@ -136,13 +147,19 @@ describe("CLI", () => {
     const r = correr({ GITHUB_EVENT_NAME: "pull_request", PR_NUMBER: "1", GITHUB_API_URL: "http://127.0.0.1:9" });
     expect(r.status).toBe(0);
     expect(r.stdout).toMatch(/::warning::chromatic-skip: no se pudo leer el PR/);
-    expect(r.output).toBe("skip=false\n");
+    expect(r.output).toBe("skip=false\ncompleto=false\n");
+  });
+
+  it("el de una versión es completo aunque la API no responda", () => {
+    const r = correr({ GITHUB_EVENT_NAME: "pull_request", GITHUB_HEAD_REF: "release/rc5", PR_NUMBER: "1", GITHUB_API_URL: "http://127.0.0.1:9" });
+    expect(r.status).toBe(0);
+    expect(r.output).toBe("skip=false\ncompleto=true\n");
   });
 
   it("un evento sin PR no consulta nada y construye normal", () => {
     const r = correr({ GITHUB_EVENT_NAME: "workflow_dispatch", PR_NUMBER: "" });
     expect(r.status).toBe(0);
-    expect(r.output).toBe("skip=false\n");
+    expect(r.output).toBe("skip=false\ncompleto=false\n");
   });
 });
 
@@ -162,7 +179,8 @@ describe("cableado en chromatic.yml", () => {
   const pasos = job?.steps ?? [];
   const indice = (criterio: (p: Paso) => boolean): number => pasos.findIndex(criterio);
   const decision = pasos[indice((p) => p.id === "camino")];
-  const normal = pasos[indice((p) => p.run === "npx chromatic --exit-once-uploaded --only-changed")];
+  const construye = (p: Paso) => p.run?.startsWith("npx chromatic --exit-once-uploaded ") === true;
+  const normal = pasos[indice(construye)];
   const salto = pasos[indice((p) => p.run === "npx chromatic --skip")];
 
   it("el job sigue llamándose `Run Chromatic` (check requerido)", () => {
@@ -179,7 +197,10 @@ describe("cableado en chromatic.yml", () => {
     expect(job?.if).toBeUndefined();
   });
 
-  it("el camino normal es el de siempre (TurboSnap) y solo se salta con la decisión", () => {
+  it("fotografía lo que cambia, o todo si lo dice la decisión, y solo con ella se salta", () => {
+    expect(normal?.run).toBe(
+      "npx chromatic --exit-once-uploaded ${{ steps.camino.outputs.completo == 'true' && '--no-only-changed' || '--only-changed' }}",
+    );
     expect(normal?.if).toBe("steps.camino.outputs.skip != 'true'");
     expect(salto?.if).toBe("steps.camino.outputs.skip == 'true'");
   });
@@ -188,7 +209,7 @@ describe("cableado en chromatic.yml", () => {
     const i = indice((p) => p.id === "camino");
     expect(i).toBeGreaterThanOrEqual(0);
     expect(i).toBeLessThan(indice((p) => p.run === "npx chromatic --skip"));
-    expect(i).toBeLessThan(indice((p) => p.run === "npx chromatic --exit-once-uploaded --only-changed"));
+    expect(i).toBeLessThan(indice(construye));
     expect(decision?.run).toBe("node scripts/chromatic-skip.mjs");
     expect(Object.keys(decision?.env ?? {})).not.toContain("CHROMATIC_PROJECT_TOKEN");
   });

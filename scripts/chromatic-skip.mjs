@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * chromatic-skip.mjs — ¿este build de Chromatic corre (TurboSnap) o se salta
- * con `chromatic --skip`? Política de cuota del plan gratuito (decisión del
- * dueño, 2026-12-21).
+ * chromatic-skip.mjs — ¿este build de Chromatic fotografía lo que cambia
+ * (TurboSnap), todo, o se salta con `chromatic --skip`? Política de cuota del
+ * plan gratuito (decisión del dueño, 2026-12-21).
  *
  * ─── Por qué existe ─────────────────────────────────────────────────────
- * 5.000 snapshots/mes y ~560 por build completo dan ~8 builds completos al
+ * 5.000 snapshots/mes y ~600 por build completo dan ~8 builds completos al
  * mes, y `UI Tests` es un check REQUERIDO: si la cuota se agota, se queda en
  * `pending` y bloquea todos los PRs (chromatic.yml lo cuenta entero). Un PR
  * sin cambio visual (workflows, scripts de release, docs) no tiene nada que
@@ -20,6 +20,9 @@
  * • push a main de un merge cuyo PR llevaba la etiqueta: se salta también (el
  *   motivo ya se exigió en el PR). Sin eso, el merge de un PR saltado que toca
  *   package.json gastaría el build completo que el PR se ahorró.
+ * • pull_request desde una rama `release/…`, sin la etiqueta: build completo.
+ *   Es la referencia de la versión siguiente, y TurboSnap solo ve lo que cambia
+ *   en el código. Basta la rama: no hay otra etiqueta que olvidar.
  * • Todo lo demás: el camino normal, sin cambios.
  * • Etiquetas y cuerpo se leen de la API AL EJECUTAR, no del payload del
  *   evento: un «Re-run job» reutiliza el payload original, y así un motivo
@@ -28,8 +31,9 @@
  *   dispara con eventos de etiqueta (un job saltado por `if:` contaría como
  *   éxito del check requerido), así que se aplica al relanzar el job o con el
  *   siguiente push.
- * • Si la consulta a la API falla, se construye normal (::warning::). El error
- *   cae del lado caro (cuota), nunca del lado peligroso (saltarse sin querer).
+ * • Si la consulta a la API falla, se construye (::warning::). El error cae del
+ *   lado caro (cuota), nunca del lado peligroso (saltarse sin querer). La rama
+ *   no sale de la API, así que el de una versión sigue siendo completo.
  *
  * ─── Qué hace `--skip` (chromatic 18.19.1 y 19.0.3, leído en su dist) ───
  * `--skip [branch]`: «Skip Chromatic tests, but mark the commit as passing.
@@ -46,9 +50,10 @@
  * ─── Contrato ───────────────────────────────────────────────────────────
  * • Invoker: paso «Decidir el camino» de chromatic.yml.
  * • Entrada (entorno): GITHUB_EVENT_NAME, GITHUB_REPOSITORY, GITHUB_SHA,
- *   GITHUB_API_URL, GH_TOKEN y PR_NUMBER (vacío fuera de un PR).
- * • Salida: `skip=true|false` en GITHUB_OUTPUT. Exit 1 solo si hay etiqueta y
- *   falta el motivo.
+ *   GITHUB_HEAD_REF, GITHUB_API_URL, GH_TOKEN y PR_NUMBER (los del PR, vacíos
+ *   fuera de uno).
+ * • Salida: `skip=true|false` y `completo=true|false` en GITHUB_OUTPUT. Exit 1
+ *   solo si hay etiqueta y falta el motivo.
  */
 import { appendFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -71,11 +76,12 @@ export function motivoDeSkip(cuerpo) {
 
 /**
  * La decisión, pura. `pr` es el PR del evento (pull_request) o el PR mergeado
- * del commit (push); `null` si no hay ninguno.
+ * del commit (push); `null` si no hay ninguno. `rama`, la del PR.
  */
-export function decidir({ evento, pr }) {
+export function decidir({ evento, pr, rama = "" }) {
   const etiquetado = Boolean(pr?.etiquetas?.includes(ETIQUETA));
   if (evento === "pull_request") {
+    if (!etiquetado && rama.startsWith("release/")) return { skip: false, completo: true, razon: `PR de una versión (${rama})` };
     if (!etiquetado) return { skip: false, razon: "PR sin la etiqueta chromatic-skip" };
     const motivo = motivoDeSkip(pr?.cuerpo);
     if (!motivo) {
@@ -133,13 +139,13 @@ async function main(env) {
         "se construye normal.",
     );
   }
-  const d = decidir({ evento, pr });
+  const d = decidir({ evento, pr, rama: env.GITHUB_HEAD_REF });
   if (d.error) {
     console.error(`::error::chromatic-skip: ${d.error}`);
     return 1;
   }
-  console.log(`chromatic: ${d.skip ? "--skip" : "build normal (TurboSnap)"} — ${d.razon}`);
-  if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `skip=${String(d.skip)}\n`);
+  console.log(`chromatic: ${d.skip ? "--skip" : d.completo ? "build completo" : "build normal (TurboSnap)"} — ${d.razon}`);
+  if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `skip=${String(d.skip)}\ncompleto=${String(d.completo ?? false)}\n`);
   return 0;
 }
 

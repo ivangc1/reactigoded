@@ -16,6 +16,8 @@ export interface PrLeido {
 
 export interface Decision {
   skip: boolean;
+  /** Todas las stories, y no solo aquellas a las que llega el cambio. */
+  completo?: boolean;
   razon?: string;
   /** Etiqueta sin motivo escrito: el job falla con este mensaje. */
   error?: string;
@@ -25,7 +27,7 @@ export interface Decision {
 export declare function motivoDeSkip(cuerpo: unknown): string | null;
 
 /** La decisión, pura. */
-export declare function decidir(args: { evento: string; pr: PrLeido | null }): Decision;
+export declare function decidir(args: { evento: string; pr: PrLeido | null; rama?: string }): Decision;
 
 /** Lee de la API el PR del evento (pull_request) o el PR mergeado del commit (push). */
 export declare function leerPr(

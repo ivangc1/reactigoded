@@ -1238,6 +1238,10 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   igual dos veces en el servidor, también los que usan `useId`.
 - **Los ejemplos del catálogo solo usan clases que se publican.** Se colocaban con unas propias de
   Storybook, y el código copiado de un ejemplo no se veía igual en tu página.
+- **Las pruebas de navegador dan lo mismo en cualquier equipo**, también en uno con las animaciones
+  quitadas. Su Chromium arranca siempre así, y lo que se pide en cada una se simula.
+- **El PR de una versión, desde una rama `release/…`, fotografía todas las stories en Chromatic.** En
+  los demás, solo aquellas a las que llega el cambio.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 
