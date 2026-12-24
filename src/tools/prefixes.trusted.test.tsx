@@ -503,7 +503,8 @@ describe("otros elementos", () => {
     const nombres = sitios.flatMap(([prefijo]) => trozos.map((uno) => `${prefijo(uno)}:ig-flex`));
     // Se entienden, pero hablarían de cualquier `<p>` de la página o, un `:has()` dentro de otro, de ninguno.
     const noSalen = new Set(["[p,&]:ig-flex", "[&_,p]:ig-flex", "has-[:is(:has(p))]:ig-flex"]);
-    const valen = sitios.flatMap(([, selector]) => trozos.map((uno) => seEntiende(selector(uno.replaceAll("_", " ")))));
+    // `OF` sale en minúsculas: en mayúsculas, Chrome no lo entiende.
+    const valen = sitios.flatMap(([, selector]) => trozos.map((uno) => seEntiende(selector(uno.replaceAll("_", " ").replace(" OF ", " of ")))));
     const { unknown } = generate(new Set(nombres), { standalone: false });
     expect(nombres.filter((nombre) => !unknown.has(nombre))).toEqual(nombres.filter((nombre, i) => valen[i] && !noSalen.has(nombre)));
   });

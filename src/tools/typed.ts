@@ -168,6 +168,8 @@ function reduce(css: string): string {
   return rest;
 }
 
+/** El de `:nth-child(2n of p)`. */
+const OF_WHICH = new RegExp(String.raw`(?<=:nth-(?:last-)?child\([^()"'[]*\s)of(?!${LETTER})`, "giu");
 const LANGUAGE = String.raw`(?:${NAME}|"[\w*-]+"|'[\w*-]+')`;
 const LANGUAGES = new RegExp(String.raw`:lang\(\s*(${LANGUAGE}(?:\s*,\s*${LANGUAGE})*)\s*\)`, "gu");
 
@@ -178,6 +180,8 @@ const inCss = (text: string): string =>
     .replace(UNQUOTED, (_, start: string, value: string, end: string) => `${start}"${asLetters(value)}"${end}`)
     // `:NOT(.a)` es `:not(.a)`. Uno que empieza por `--` es de quien lo inventa.
     .replace(/:(?!--)[a-z-]+/gi, (name) => name.toLowerCase())
+    // En mayúsculas, Chrome no lo entiende.
+    .replace(OF_WHICH, "of")
     // Hay cuatro pseudoelementos que también se escriben con un solo `:`.
     .replace(/(?<!:):(?=(?:before|after|first-line|first-letter)(?![\w-]))/g, "::")
     // `:lang(es, "en")`: Chrome solo admite un idioma, y sin comillas. Lightning CSS hace lo mismo.
@@ -203,16 +207,10 @@ export function readSelector(text: string, { isRelative = false } = {}): string 
   return !css.includes("&") && (isRelative ? RELATIVE : SELECTORS).test(reduce(css)) ? css : null;
 }
 
-/** El de `data-[lado=derecha]:`: `[data-lado="derecha"]`. */
-export function readAttribute(text: string): string | null {
-  const css = inCss(`[${text}]`);
-  return reduce(css) === DONE ? css : null;
-}
-
-/** El de `nth-[2n+1]:`. */
-export function readWhich(text: string, isOfType: boolean): string | null {
+/** El de `data-[lado=derecha]:`, `[data-lado="derecha"]`, o el de `nth-[2n+1]:`, `:nth-child(2n+1)`: una sola cosa. */
+export function readSimple(text: string): string | null {
   const css = inCss(text);
-  return !css.includes("&") && takes(isOfType ? ":nth-of-type" : ":nth-child", reduce(css)) ? css : null;
+  return [DONE, HAS].includes(reduce(css)) ? css : null;
 }
 
 // ─── Las condiciones ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -306,7 +304,7 @@ function solve(name: string, inside: string): string {
   return given === "m" && /^(?:calc|hypot|max|min)$/.test(name) && !IS_LENGTH.test(inside) ? A_SUM : A_LENGTH;
 }
 
-const SIZE = String.raw`${LENGTH}|[${A_LENGTH}${A_SUM}]|[+-]?(?:0+(?:\.0+)?|\.0+)`;
+const SIZE = String.raw`${LENGTH}|[${A_LENGTH}${A_SUM}]|[+-]?(?:0+(?:\.0+)?|\.0+)(?:e[+-]?\d{1,2})?`;
 const POSITIVE = `(?!-)${NUMBER}`;
 /** Un número escrito, o el que da una función. */
 const AMOUNT = `(?:${POSITIVE}|${A_NUMBER})`;

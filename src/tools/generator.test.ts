@@ -102,6 +102,9 @@ describe("de una clase, su CSS", () => {
     expect(css("[&:BEFORE]:ig-uno")).toMatch(/^\S+::before \{/);
     expect(css("[&::part(Uno)]:ig-uno")).toContain("::part(Uno) {");
     expect(css("[&:dir(RTL)]:ig-uno")).toContain(":dir(RTL)) {");
+    // Con `OF`, Chrome no lo entendería.
+    for (const name of ["[&:nth-child(2n_OF_P)]:ig-uno", "nth-[2n_OF_P]:ig-uno"]) expect(css(name)).toContain(":nth-child(2n of P)");
+    expect(css("nth-last-[2_of_[title='uno_OF_dos']]:ig-uno")).toContain(":nth-last-child(2 of [title='uno OF dos'])");
     // Este nombre no es de CSS: es de quien se lo ha inventado.
     expect(css("[&:--Abierta]:ig-uno")).toContain(":--Abierta) {");
   });
@@ -138,6 +141,8 @@ describe("de una clase, su CSS", () => {
       for (const at of ["@media", "@container"]) expect(css(`[${at}(width>=${own.replaceAll(" ", "_")})]:ig-uno`)).toContain(`(width>=${own}) {`);
     }
     expect(css("[@media(aspect-ratio>=calc(4/3))]:ig-uno")).toContain("(aspect-ratio>=calc(4/3)) {");
+    // Un cero no necesita unidad, se escriba como se escriba.
+    for (const zero of ["0", "-0.0", ".0e1", "0e0"]) expect(css(`[@media(width>=${zero})]:ig-uno`)).toContain(`(width>=${zero}) {`);
     // Con ese espacio, a Lightning CSS se le atraganta.
     expect(css("[@media(width>=mod(9px_,_2px))]:ig-uno")).toContain("(width>=mod(9px, 2px)) {");
     expect(css("[@container_style(--a:b_,c+1)and(width>=calc(1rem+1px))]:ig-uno")).toContain("style(--a:b ,c+1) and (width>=calc(1rem + 1px)) {");
@@ -283,7 +288,6 @@ it.each([
   ["nth-[2+1]:"],
   ["nth-[2nof_p]:"],
   ["nth-of-type-[2n_of_p]:"],
-  ["[&:nth-child(2n_OF_p)]:"],
   // No se cumplirían nunca, y el navegador no lo dice.
   ["[@media(width=>900px)]:"],
   ["[@media(min-width:900)]:"],

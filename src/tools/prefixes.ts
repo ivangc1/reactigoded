@@ -7,7 +7,7 @@
  * pesa como una clase, tenga los estados que tenga, y va delante de todo: pierde con lo que dicen ellos.
  */
 import { LETTER, RESERVED } from "./letter.ts";
-import { readAttribute, readCondition, readOwnSelector, readSelector, readWhich } from "./typed.ts";
+import { readCondition, readOwnSelector, readSelector, readSimple } from "./typed.ts";
 
 /** Lo que un prefijo le hace a la regla de la clase. */
 export interface Variant {
@@ -127,7 +127,7 @@ function findState(name: string): State | null {
 
   const [, kind = "", typed, rest = ""] = WITH_VALUE.exec(name) ?? [];
   if (kind === "aria" || kind === "data") {
-    const selector = typed || kind === "data" ? readAttribute(`${kind}-${typed ?? rest}`) : null;
+    const selector = typed || kind === "data" ? readSimple(`[${kind}-${typed ?? rest}]`) : null;
     return selector ? { place: STATE_NAMES.length, selector } : null;
   }
   if (kind === "has" || kind === "not") {
@@ -138,9 +138,9 @@ function findState(name: string): State | null {
     return { place: kind === "has" ? HAS + inner.place / 1000 : inner.place, selector: `:${kind}(${inner.selector})` };
   }
   if (!kind) return null;
-  const isOfType = kind.endsWith("of-type");
-  const which = typed ? readWhich(typed, isOfType) : /^\d+$/.exec(rest)?.[0];
-  return which ? { place: STATE_NAMES.indexOf("only-of-type") + 0.5, selector: `:${kind}${isOfType ? "" : "-child"}(${which})` } : null;
+  const which = typed ?? /^\d+$/.exec(rest)?.[0];
+  const selector = which && readSimple(`:${kind}${kind.endsWith("of-type") ? "" : "-child"}(${which})`);
+  return selector ? { place: STATE_NAMES.indexOf("only-of-type") + 0.5, selector } : null;
 }
 
 /** En CSS, cualquier letra que no sea de ASCII sigue el nombre: también un emoji. */
