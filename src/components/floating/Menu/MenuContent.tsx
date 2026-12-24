@@ -8,6 +8,7 @@ import {
 } from "@floating-ui/react";
 import type { HTMLAttributes, KeyboardEvent, Ref, RefObject } from "react";
 import { cn } from "@/utils/cn";
+import { placementData } from "../primitives/placement";
 import { useMenu } from "./MenuContext";
 
 export interface MenuContentProps extends HTMLAttributes<HTMLDivElement> {
@@ -28,30 +29,6 @@ export interface MenuContentProps extends HTMLAttributes<HTMLDivElement> {
    * ambos).
    */
   container?: HTMLElement | RefObject<HTMLElement | null> | null | undefined;
-}
-
-/**
- * Parse FUI placement string ("top-start", "bottom-end", "left", etc.)
- * into separate side + align values for `data-*` attributes. Patrón
- * Radix `data-side`/`data-align` split sobre composite `data-placement`
- * porque consumers reaccionan a side OR align independientemente
- * (animation origin keys on side, edge styling keys on align).
- */
-function parseSide(placement: string): "top" | "bottom" | "left" | "right" {
-  const side = placement.split("-")[0];
-  if (side === "top" || side === "bottom" || side === "left" || side === "right") {
-    return side;
-  }
-  return "bottom"; // fallback defensivo, FUI siempre devuelve uno de los 4
-}
-
-function parseAlign(placement: string): "start" | "end" | "center" {
-  const parts = placement.split("-");
-  const align = parts[1];
-  if (align === "start" || align === "end") {
-    return align;
-  }
-  return "center"; // placements sin sufijo ("top", "bottom") son center
 }
 
 /**
@@ -128,9 +105,6 @@ export function MenuContent({
     return null;
   }
 
-  const side = parseSide(context.placement);
-  const align = parseAlign(context.placement);
-
   // Codex P2 post-D2: merge consumer style con floatingStyles. Pre-fix
   // `style={floatingStyles}` sobreescribía silenciosamente el style del
   // consumer (width/maxHeight/CSS vars custom). Pattern Radix: consumer
@@ -170,8 +144,7 @@ export function MenuContent({
         id={menuId}
         role="menu"
         aria-labelledby={triggerId}
-        data-side={side}
-        data-align={align}
+        {...placementData(context.placement)}
         data-state="open"
         style={mergedStyle}
         className={cn("ig-menu-content", className)}

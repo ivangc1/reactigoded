@@ -543,7 +543,7 @@ Comprobados en Chromium, salvo el 4 y el 5, que se ven leyendo el código.
 2. **`--ig-transition-fast` ya lleva la propiedad (`all 150ms ease`), y cinco reglas
    le ponen otra delante.** El navegador descarta la declaración entera: la
    burbuja de `Tooltip` no aparece con su fundido (`animation: ig-tooltip-fade-in
-   var(--ig-transition-fast) ease-out`) y no hay transición en `.ig-star` ni en
+   var(--ig-transition-fast) ease-out`) y no hay transición en `.ig-rating-star` ni en
    los `a`, `button`, `input`, `textarea` y `select` de `reset.css`. *Acción*: un
    token solo con la duración y la curva. Al arreglarlo empiezan a moverse cosas
    que hoy no se mueven, así que hay que volver a mirar las capturas.
@@ -599,36 +599,3 @@ Esa máquina no tiene otro navegador ni un lector de pantalla.
 - **`ErrorText` lleva `role="alert"` y `aria-live="polite"`**, que se contradicen. En `Alert` y `Toast`
   se quitó el `aria-live`; aquí eso haría que cada error interrumpiera. *Acción*: elegir después de
   oírlo.
-
----
-
-## `Stepper`: dos teclas seguidas con un padre que tarda
-
-**De dónde sale**: el arreglo de las flechas de `Rating` en la `rc.5`. Ya pasaba en la `rc.4`.
-
-**Qué pasa**: en modo controlado, si el padre tarda en cambiar `active` (guarda en un servidor, o usa
-`startTransition`) y se pulsan dos teclas distintas antes de que responda, como flecha derecha y Fin,
-el paso activo acaba en el último y el foco se queda en el primero al que se movió. Y una tecla que
-lleva al paso que ya está activo no mueve el foco.
-
-**Por qué no se arregla ahora**: `Stepper` espera al valor nuevo para mover el foco, a propósito: si el
-padre rechaza el paso, el foco no debe irse a él. `Rating` mueve el foco con la tecla, como los radios
-nativos, pero un paso no es un radio. Hay que decidir cuál de los dos comportamientos es el suyo.
-
-*Acción*: decidirlo. Si se queda como está, basta con no olvidar el destino pendiente mientras el foco
-siga dentro del `Stepper`.
-
----
-
-## Lo que `reset.css` todavía cambia en los componentes
-
-**De dónde sale**: en la `rc.5` los componentes dejaron de depender de `reset.css` y al revés. Un test
-compara fondo, borde, cursor, letra, opacidad y subrayado de todas las stories con y sin él
-(`src/styles/reset.trusted.test.tsx`). Quedan diferencias que ese test no mira.
-
-- Los enlaces del DS llevan un halo al pasar por encima (`text-shadow` de `a:hover`).
-- `Pagination` va en peso 600 y `NavbarMenuButton` en 14 px y 600, que son los del `button` del reset.
-- Las estrellas de `Rating` cambian de relleno, y las tablas, las listas y `p.ig-helper` de margen.
-
-**Por qué no se tocan**: se ven bien con y sin él. *Acción*: ninguna, salvo que alguien lo eche en
-falta; entonces la clase tiene que decir su valor.

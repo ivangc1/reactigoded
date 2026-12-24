@@ -6,14 +6,13 @@ IGODED BASE — globales mínimos del DS (a11y + scrollbar + selección)
 QUÉ CONTIENE:
 - `*, *::before, *::after { box-sizing: border-box }` — necesario para que
   los componentes con padding+border calculen su tamaño correctamente.
-- Comportamientos `html`: `scroll-behavior`, `scrollbar-gutter`, `accent-color`,
-  `caret-color`. Son configuración del sistema, no opinión visual sobre el
-  contenido HTML.
+- Comportamientos `html`: `scrollbar-gutter`, `accent-color`, `caret-color`. Son
+  configuración del sistema, no opinión visual sobre el contenido HTML.
 - Scrollbar tematizada (`::-webkit-scrollbar*`) — solo Chromium/WebKit.
-- `::selection` / `::-moz-selection` — color de selección coherente con tema.
+- `::selection` — color de selección coherente con tema.
 - `@media (prefers-reduced-motion: reduce)` — animation/transition a 0.01ms
   como **garantía a11y, no opcional**. Dialog `<dialog>` tiene su propio
-  override en `igoded-design.css`.
+  override en `igoded-components.css`.
 - `@media (forced-colors: active)` — contorno de foco con el alto contraste de
   Windows, que quita las sombras. Los componentes tienen su propio bloque en
   `igoded-components.css`.
@@ -21,11 +20,12 @@ QUÉ CONTIENE:
 QUÉ NO CONTIENE:
 - Tokens (`--ig-*`), tampoco los de `prefers-contrast: more` →
   `igoded-tokens.css`.
-- Componentes / utilities (`.ig-*`) → `igoded-components.css`.
+- Componentes (`.ig-btn`…) → `igoded-components.css`.
+- Clases que hacen una sola cosa (`ig-flex`…) → `igoded-utilities.css`.
 - Reset de HTML nativo (`h1`, `p`, `button`…) → `igoded-reset.css`.
-- Utilities pseudo-class → `igoded-state-css.css`.
+- Las mismas según el estado (`hover:ig-flex`) → `state.css`, que se genera.
 
-REQUIERE: `igoded-tokens.css` (depende de `--ig-axis`, `--ig-scrollbar-*`,
+REQUIERE: `igoded-tokens.css` (depende de `--ig-secondary`, `--ig-scrollbar-*`,
 `--ig-selection-*`, `--ig-rounded-full`).
 
 USO:
@@ -39,10 +39,9 @@ USO:
 
 /* Comportamiento base del documento */
 html {
-  scroll-behavior: smooth;
   scrollbar-gutter: stable;
-  accent-color: var(--ig-axis);
-  caret-color: var(--ig-axis);
+  accent-color: var(--ig-secondary);
+  caret-color: var(--ig-secondary);
 }
 
 /* Scrollbar personalizada (solo WebKit: Chrome, Safari, Edge) */
@@ -66,11 +65,6 @@ html {
 
 /* Colores de selección de texto */
 ::selection {
-  background: var(--ig-selection-bg);
-  color: var(--ig-selection-text);
-}
-
-::-moz-selection {
   background: var(--ig-selection-bg);
   color: var(--ig-selection-text);
 }

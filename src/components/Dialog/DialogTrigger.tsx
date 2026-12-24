@@ -40,7 +40,8 @@ export interface DialogTriggerProps
  * Dos modos de render:
  *
  * - **Default** (`asChild=false`): renderiza un `<button>` plano que envuelve
- *   los children. Su clase, `ig-dialog-trigger`, solo le da el anillo de foco.
+ *   los children. Su clase, `ig-dialog-trigger`, le da el aspecto de un botón
+ *   neutro.
  *
  * - **Slot pattern** (`asChild=true`, D14): clona el child del consumer y
  *   le aplica los aria props + onClick handler. El child es renderizado

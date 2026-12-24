@@ -17,8 +17,8 @@ versionado [SemVer](https://semver.org/lang/es/).
   patrón APG. Una `MenuLabel` fuera de un grupo sale como antes.
 - **`headingLevel` en `Accordion`**: el nivel del encabezado que envuelve cada cabecera, de 1 a 6 (3
   por defecto). Con `null` no hay encabezado: dentro de una navegación, o si ya lo pones tú.
-- **Clase `ig-dialog-trigger`** en `DialogTrigger` y `AlertDialogTrigger` sin `asChild`: solo les da
-  el anillo de foco. **Contrato DOM:** afecta a quien compare instantáneas del DOM.
+- **Clase `ig-dialog-trigger`** en `DialogTrigger` y `AlertDialogTrigger` sin `asChild`: les da el
+  aspecto de un botón neutro. **Contrato DOM:** afecta a quien compare instantáneas del DOM.
 - **Token `--ig-border-control`**: el borde de lo que se usa (campos, casillas, `Chip`,
   `Pagination`, botones de contorno). Llega a 5:1 sobre los fondos del DS.
 - **Token `--ig-focus-ring-width`**: el grosor del anillo de foco de todos los componentes, 2 px (3
@@ -81,6 +81,83 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`npm install reactigoded` lo trae todo.** `clsx` y `@floating-ui/react` ya no se instalan a
   mano: pasan de `peerDependencies` a `dependencies`. Si los tenías solo por esto, puedes quitarlos
   de tu `package.json`. React lo sigue poniendo tu app.
+- **Las clases que hacen una sola cosa (`ig-flex`, `ig-p-4`…) tienen su propia hoja, y ahora sí
+  hacen efecto en un componente.** `reactigoded/styles/utilities.css` va en `design.css` detrás de
+  los componentes: `<Button className="ig-p-8 ig-rounded-none">` cambia el relleno y las esquinas, y
+  antes no hacía nada. El anillo del foco se mantiene. Quien ya tiene sus propias utilidades
+  (Tailwind…) puede importar solo `tokens.css`, `base.css` y `components.css`: 17 KB con gzip en vez
+  de 36. **Si importabas `components.css` suelta y usabas estas clases, añade `utilities.css`
+  detrás.**
+- **Las clases con estado (`hover:ig-underline`, `peer-checked:ig-flex`…) salen ahora de las clases
+  sueltas, y no falta ninguna.** Se escribían a mano: faltaban 229, 90 tenían mal el nombre
+  (`hover:ig-w-half`; la clase es `ig-w-1/2`) y `hover:ig-space-x-4` movía la caja en vez de separar
+  a sus hijos. Cada estado es un fichero con su nombre, `reactigoded/styles/state/hover.css`, de
+  unos 20 KB con gzip, y `state.css` los importa todos. Si se dan dos estados a la vez, gana la hoja
+  que va después.
+  **Contrato:** `first-child.css`, `last-child.css` y `only-child.css` se llaman `first.css`,
+  `last.css` y `only.css`; `nth-child.css` se divide en `odd.css` y `even.css`, y `other.css`, en
+  `open.css` y los de `ig-group` e `ig-peer`. Salen las versiones con estado de las clases de
+  componentes (`hover:ig-spinner-brand`) y las de `ig-ring-offset-*`, que no tenían clase.
+- **Cambiar el color de marca cambia todo lo que lo lleva.** Cambiar `--ig-brand` no hacía nada:
+  los componentes leían el color de la paleta. Ahora ellos, las clases sueltas y sus estados leen
+  los seis colores por su papel. Tu marca son dos tonos, uno para cada tema (`--ig-vitreus-lux` y
+  `--ig-vitreus-nox`); la receta está en el README y en Design Tokens, también para sacarlos de un
+  solo color o para cambiar un trozo de la página. Los tonos de la paleta y las esquinas
+  (`--ig-rounded*`) pasan a ser nombres estables.
+  Si no cambias nada, los componentes se ven igual. De las clases sueltas, `ig-gradient-{color}` va
+  del color a transparente (en el tema claro no se veía ningún degradado), `ig-text-gradient-{color}`
+  se lee en los dos temas y `ig-filter-{color}` tiñe del color que dice.
+- **Una clase tuya le gana siempre al DS.** Cada regla de `components.css` pesa una sola clase, así
+  que basta con que tu hoja vaya detrás. Antes no podías cambiar desde `className` el color, el
+  fondo o el relleno de las celdas de `Table`, las pestañas, el título de `DialogHeader`, el botón
+  con el puntero encima y otras 58 partes.
+  Pesan más el anillo de foco, lo que está cerrado (`Dialog`, `TabsContent`, `AccordionContent`) y
+  los modos de colores forzados, más contraste e impresión. Detalle en [CSS API
+  pública](docs/CSSAPI.mdx#tu-css-encima).
+  De paso, un botón deshabilitado ya no cambia con el puntero encima, el addon de un campo no gana
+  un borde doble con más contraste y `<Divider variant="brand" dashed />` sale discontinuo.
+- **Cada componente se ve igual con `reset.css` y sin él, también con el puntero encima, pulsado o
+  deshabilitado.** Su clase dice ya todo lo que le ponían el navegador o esa hoja: el peso, el
+  tamaño y el interlineado de la letra, el relleno, las esquinas y los márgenes. Vale también contra
+  otras hojas: con `* { margin: 0 }`, un diálogo sigue en el centro. `reset.css` queda para el resto
+  de la página. **Cambio visual:** las estrellas de `Rating` van más juntas (32 px cada una, no 56);
+  la raya de la pestaña elegida y las cabeceras de `Accordion` tienen las esquinas rectas; un `Chip`
+  que se elige mide de alto lo mismo que los demás; `Helper`, `ErrorText`, `Table` y `Slider` no
+  dejan margen alrededor: el hueco lo pone quien los coloca. `DialogTrigger` y `MenuTrigger` sin
+  `asChild` dejan de ser el botón gris del navegador, y solo `Button` se encoge un poco al pulsarlo.
+- **`design.css` ya no cambia tu página, solo sus componentes.** Al imprimir ponía todo en negro y
+  sin fondo, escondía cualquier `<nav>` y añadía su dirección a cada enlace; con `prefers-contrast:
+  more` subrayaba todos los enlaces, y en pantalla suavizaba cualquier desplazamiento, también el de
+  un router al cambiar de página. La dirección de los enlaces en papel y el subrayado con más
+  contraste pasan a `reset.css`. Si quieres el desplazamiento suave: `html { scroll-behavior:
+  smooth; }`. **Al imprimir, los componentes salen con los colores del tema claro,** también en una
+  página oscura, y conservan su fondo los que no se entienden sin él: `Avatar`, `Badge`, `Checkbox`,
+  `Chip`, `Divider`, `Progress`, `Radio`, `Slider`, `Stepper`, `Switch`, `Timeline` y la pestaña
+  elegida. Tampoco salen ya los botones de cerrar ni los `Tooltip`.
+- **Cada clase CSS lleva el nombre de su componente.** Si solo usas React no cambia nada; en HTML
+  escrito a mano o en tu CSS, cambia estas: `ig-card-{color}-filled` → `ig-card-filled-{color}` ·
+  `ig-star` → `ig-rating-star` · `ig-caption-{top,bottom}` → `ig-table-caption-{top,bottom}` ·
+  `ig-error` → `ig-error-text` · `ig-helper` → `ig-helper-text` · `ig-pagination-active` →
+  `ig-pagination-item-active` · `ig-breadcrumb-current` → `ig-breadcrumb-item-active` ·
+  `ig-navbar-menu-btn` → `ig-navbar-menu-button` · `ig-dialog-no-backdrop` →
+  `ig-dialog-backdrop-none` · `ig-toast-{top,bottom}-…` → `ig-toast-container-{top,bottom}-…` ·
+  `ig-input-{invalid,valid}` en un textarea o un select → `ig-textarea-…`, `ig-native-select-…`.
+  `ig-avatar-md` e `ig-dialog-md` desaparecen: la talla normal no lleva clase. `ig-textarea-auto` e
+  `ig-breadcrumb-item-active` se suman a su clase base en vez de sustituirla. Las de `Stepper`, más
+  abajo.
+- **`Divider`: `orientation="vertical"` en vez de `vertical`**, como en `Tabs`, y
+  `variant="neutral"` en vez de `"default"`, como en `Alert` y `Toast`. En HTML, las clases se
+  suman: `ig-divider ig-divider-vertical`, `ig-divider ig-divider-with-text`.
+- **`Stepper` es una lista, y cada paso que se puede pulsar, un `<button>`.** La etiqueta va dentro
+  del paso y se ve siempre: `<Step label="Datos" />` → `<Step>Datos</Step>`, y `labeled` desaparece.
+  A cada paso se llega con Tab y se elige con Intro, con Espacio o con un clic, también en la
+  etiqueta; un `<fieldset disabled>` los bloquea. Las flechas ya no hacen nada: cada pulsación
+  cambiaba de paso y nada avisaba de que existían. Con `active` igual al número de pasos salen todos
+  completados. `getStepLabel` ya no recibe `label`: la etiqueta se lee aparte. **Contrato
+  DOM/ARIA:** es un `<ol>` con sus `<li>`, y eso reciben los `ref`; también cuando solo informa se
+  oye qué pasos están completados. En HTML, `ig-step` es ahora el paso entero, con su
+  `ig-step-active` o `ig-step-complete`, e `ig-step-dot`, su círculo; el paso pinta su línea y
+  desaparecen `ig-step-item*`, `ig-step-line*`, `ig-stepper-labeled` e `ig-step-interactive`.
 
 ### Corregido
 
@@ -149,7 +226,7 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **`Tabs` podía empezar en una pestaña deshabilitada.** Sin `value` ni `defaultValue`, o con un
   `defaultValue` que no existe, se selecciona la primera que no lo esté; si lo están todas, la
   primera.
-- **`Rating`, `Tabs`, `Accordion` y `Stepper` se quedaban con atajos del navegador.** Con el foco en
+- **`Rating`, `Tabs` y `Accordion` se quedaban con atajos del navegador.** Con el foco en
   uno de ellos, Alt+← no volvía a la página anterior ni Ctrl+Fin iba al final. Ahora dejan pasar las
   flechas, Inicio y Fin que lleven Alt, Ctrl o Meta.
 - **Se ejecuta la limpieza que devuelve tu `ref` (React 19).** En `Checkbox`, `Switch`, `Input`,
@@ -285,6 +362,52 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **Los avisos de desarrollo llegan a tu app.** Los que promete la ayuda (`[reactigoded] …`, por
   ejemplo un `value` sin `onValueChange` o un campo sin nombre) se perdían al construir la librería.
   Ahora salen en desarrollo y en los tests; en producción no viajan.
+- `data-theme` vale en cualquier elemento, no solo en `<html>`: un trozo de la página con otro tema
+  se ve entero con ese tema. Antes 166 tokens se quedaban con los colores de fuera y el texto de una
+  `Card` clara dentro de una página oscura no llegaba a leerse (1,3:1). Si cambias un color que
+  depende del tema (`--ig-brand`, `--ig-card-bg`…), decláralo en `:root, [data-theme]` para que
+  llegue también a esos trozos.
+- **Con `dir="rtl"` los componentes se reflejan enteros.** Antes la barra de color de `Alert` y
+  `Card`, la flecha de `NativeSelect`, las esquinas de `InputGroup`, la línea de `Stepper` y el
+  tirador de `Switch`, entre otros, se quedaban en el lado de siempre. La posición de los toasts no
+  cambia: `top-right` es arriba a la derecha.
+- **Con `reset.css`, cambiar `--ig-text-base` contaba dos veces.** Un 12,5 % más de letra salía un
+  26 % más, y crecían también los rellenos y los huecos, porque la hoja lo ponía en `html` y
+  cambiaba el valor de `rem`. Ahora va en `body`.
+- `TableCaption` tiene su clase, `ig-table-caption`: el título sale alineado con la tabla, con aire
+  y en su color. Antes salía centrado, pegado a la cabecera y con el color de la página.
+- **`Divider dashed` solo era discontinuo en horizontal.** En vertical se quedaba en un punto, y con
+  texto pintaba una línea de más y dejaba continuas las de los lados. Además, `<Divider>{hay &&
+  "o"}</Divider>` sin nada que pintar es una línea entera, y el vertical admite
+  `role="presentation"` si solo es un adorno.
+- **Clases sueltas que no hacían lo que dicen.** `ig-transition-all` no duraba nada si no llevaba al
+  lado otra con la duración: ahora 150 ms, como las de su familia. `ig-space-x-*` e `ig-divide-x-*`
+  separan por el lado en el que empieza el texto, también con `dir="rtl"`. Un degradado `ig-from-*
+  ig-to-*` se quedaba en el primer color hasta la mitad; ahora cambia desde el principio.
+- **Con `dir="rtl"`, las flechas de `Tabs` y `Rating` iban al revés**: la de la izquierda
+  volvía atrás aunque el siguiente estuviera a la izquierda. Ahora van hacia donde señalan.
+- **`Stepper` contaba como uno solo los pasos de un Fragment** y no daba su número a uno que fuera
+  dentro de un componente tuyo. En una pantalla de 320 px, además, se salía o pegaba las etiquetas
+  unas a otras.
+- **Dos clases sueltas de una misma familia se suman.** Con `ig-rotate-3 ig-scale-95`, `ig-blur-sm
+  ig-grayscale`, `ig-ring-2 ig-ring-danger` o `ig-glass-brand ig-glass-heavy` solo valía la última
+  de la hoja. Ahora van juntas las de girar, escalar, mover e inclinar; los filtros, también
+  `ig-backdrop-*`; el anillo, el halo y la sombra; el color y la intensidad del cristal; las cifras;
+  los gestos táctiles, y la línea entre columnas. **Contrato:** `ig-rotate-*`, `ig-scale-*` e
+  `ig-translate-*` usan las propiedades `rotate`, `scale` y `translate` en vez de `transform`: si
+  las animas con CSS tuyo, nombra esas. `ig-gradient-*` ya no borra el color de `ig-bg-*`. El
+  relieve con color (`ig-neuo-brand ig-neuo-raised`) lleva la misma sombra que el normal: la suya
+  deslumbraba en el tema oscuro.
+- **`ig-border` no pintaba nada.** Las clases de ancho no decían que la línea fuera continua, y sin
+  eso no se ve; con `ig-border-dashed` detrás, `ig-border-t` salía por los cuatro lados y con otro
+  grosor. Ahora cada una pinta su lado y solo ese. Lo mismo entre los hijos: `ig-divide-dashed` e
+  `ig-divide-danger` cambian la línea que los separa y ya no sus propios bordes. Sin un ancho al
+  lado, `ig-border-dashed` no pinta nada, salvo en un componente que ya tiene borde.
+- **Entre dos clases sueltas gana siempre la más concreta**, la que decide menos cosas, estén en el
+  orden que estén en `className`. Antes dependía de su sitio en la hoja: `ig-container ig-px-8` se
+  quedaba con el relleno del contenedor, `ig-center ig-hidden` se seguía viendo e `ig-size-8
+  ig-w-full` no llenaba el ancho. `ig-text-fluid-xs` a `ig-text-fluid-2xl` ponen también el alto de
+  la línea, como las más grandes y las que no son fluidas.
 
 ### Eliminado
 
@@ -297,6 +420,31 @@ versionado [SemVer](https://semver.org/lang/es/).
   usarlos. Para juntar clases, `clsx`.
 - **`Switch indeterminate`** (y, con él, `ThemeToggle indeterminate`): un interruptor no puede estar «en
   parte» y con esa prop dejaba de anunciarse como interruptor. Usa `<Checkbox indeterminate>`.
+- **`reactigoded/styles/all.css`**, que juntaba `design.css`, `reset.css` y todos los estados, más
+  de 800 KB con gzip. Importa las hojas que uses.
+- **Los efectos con el nombre de la paleta**, que estaban repetidos. Usa el del papel:
+  `--ig-glow-brand` por `--ig-glow-vitreus`, y lo mismo con `--ig-gradient-*`,
+  `--ig-filter-*` y las clases `ig-filter-*`. Salen también las transparencias
+  (`--ig-vitreus-alpha-20`), que son `color-mix(in srgb, var(--ig-brand) 20%, transparent)`, y
+  `--ig-gradient-vitreus-axis` y los otros dos de dos colores, que son clases
+  (`ig-gradient-brand-secondary`).
+- Los nombres de estado sin `ig-` que el CSS aceptaba además de los suyos: `.active`, `.selected`,
+  `.filled`, `.error`, `.success` y `.disabled`. No estaban en la documentación, y chocaban con las
+  clases de la aplicación. En HTML a mano usa `ig-tabs-trigger-active`, `ig-chip-selected`,
+  `ig-input-invalid`…
+- Las clases `ig-tooltip-place-*`, que decían dónde se pidió el tooltip y no dónde quedaba. La
+  burbuja lleva ahora `data-side` y `data-align`, como el menú, con la posición final. También se
+  van los atributos `data-tooltip-content` y `data-toast-container`, que no hacían nada: usa
+  `.ig-tooltip` y `.ig-toast-container`.
+- Las clases sueltas `ig-space-{x,y}-reverse` e `ig-divide-{x,y}-reverse`, que solo valían para una
+  medida (con el orden invertido, `ig-gap-*`), e `ig-contain-intrinsic-auto`, que ningún navegador
+  entendía.
+- **Las variables que no leía nadie**, 78 de 488: las de fusión (`--ig-blend-*`), las de contenedor
+  (`--ig-cq-*`, que en `@container` no pueden funcionar), los segundos nombres del espaciado
+  (`--ig-space-md` es `--ig-space-4`), las capas con número (`--ig-z-10`), las transparencias del
+  blanco y del negro, `--ig-glass-brand` y las de los otros colores (la clase `ig-glass-brand`
+  sigue), `--ig-state-*`, `--ig-theme-transition` y las que solo repetían una palabra de CSS
+  (`--ig-ease-in`, `--ig-shadow-none`…). Escribe su valor en tu CSS.
 
 ### Interno
 
@@ -305,6 +453,10 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **El paquete ya no lleva seis `.d.ts` internos** (los contextos de `Accordion`, `Dialog`, `Menu`,
   `Sidebar` y `Tabs`, y `useFloatingNode`), que `exports` no dejaba importar. `npm run build` deja
   solo los que se alcanzan desde `exports`, sin una lista a mano.
+- **La CI prueba toda la tabla de TypeScript del README.** `test:consumer-pack` tipa el paquete
+  instalado también con `Node16` y desde CommonJS (`import type`, `import … = require()` y el
+  atributo `resolution-mode`), y después lo carga con `require()` en Node. Antes esas filas se
+  habían mirado una vez, a mano.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

@@ -84,7 +84,7 @@ describe("Navbar", () => {
   it("NavbarMenuButton expone aria-expanded y aria-controls", () => {
     render(<NavbarMenuButton expanded controlsId="menu" />);
     const btn = screen.getByRole("button", { name: "Abrir menú" });
-    expect(btn).toHaveClass("ig-navbar-menu-btn");
+    expect(btn).toHaveClass("ig-navbar-menu-button");
     expect(btn).toHaveAttribute("aria-expanded", "true");
     expect(btn).toHaveAttribute("aria-controls", "menu");
   });

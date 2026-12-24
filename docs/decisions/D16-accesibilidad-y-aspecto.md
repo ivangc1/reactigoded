@@ -16,13 +16,13 @@ están, ni una auditoría las cuente como descuido.
 | Un `Dialog` controlado solo se cierra si el padre cambia `open`, también con Escape | Permite preguntar antes de cerrar. Antes la página y React acababan diciendo cosas distintas | Dejar que cierre el navegador y avisar después |
 | Con `ThemeToggle` y `useTheme` a la vez manda el último cambio, y `ThemeToggle` lo guarda | Es lo que ve el usuario. El tema guardado solo decide al arrancar la página | Que el guardado gane siempre: el interruptor dice una cosa y la página otra. Que guarde `useTheme`: escribiría en `localStorage` sin que nadie lo pida |
 | Los toasts de `ToastProvider` se anuncian desde su contenedor, que lleva `aria-live` y ningún rol | Un lector de pantalla solo anuncia bien lo que cambia en una región que ya conocía (técnica ARIA22 del W3C) | `role="status"` en el contenedor: se cuela en los `getByRole("status")` de la app |
-| En `Rating` el foco se mueve con la tecla; en `Stepper`, cuando el padre acepta el paso | `Rating` es un grupo de radios y hace lo que los nativos. Un paso puede estar bloqueado | Una sola regla para los dos. Lo que falta en `Stepper`, en el backlog |
+| En `Rating` las flechas mueven el foco y eligen; en `Stepper` cada paso es un botón y se llega con Tab ([D5](D5-stepper-defaultactive.md)) | `Rating` es un grupo de radios y hace lo que los nativos. `Stepper` es una lista de botones, como `Pagination` | Flechas en los dos: nada dice que un botón las tenga, y cada una cambiaba de paso |
 
 ## Aspecto
 
 | Decisión | Por qué | Descartado |
 |---|---|---|
-| Los componentes no necesitan `reset.css`, y ninguna regla de `reset.css` le gana a una clase | Es opcional y el README recomienda no cargarlo. Sus estados van en `:where()`, que no suma especificidad | Decir que hace falta. Subir la especificidad de cada componente: también ganaría a las clases de quien lo usa |
+| La clase de cada parte dice todo su aspecto: se ve igual con `reset.css` y sin él, y ninguna regla de `reset.css` le gana a una clase | Es opcional, y sobra si la página ya tiene otro. Sus estados van en `:where()`, que no suma especificidad | Decir que hace falta. Subir la especificidad de cada componente: también ganaría a las clases de quien lo usa |
 | El anillo de foco sale de una sola regla, después de los componentes, y es sombra y contorno a la vez | Así no lo tapa la sombra de ningún componente y, si quien usa el DS pone la suya, queda el contorno | Una regla por componente: es como estaba, y faltaba en varias. Solo contorno: no puede tener dos tonos |
 | Los bordes van en dos escalones, los dos a 3:1 o más sobre los cinco fondos: `--ig-border-subtle` y `-default`, lo que separa; `--ig-border-control` y `-strong`, a 5:1, lo que se usa | El borde de un campo o de una casilla vacía es lo único que deja reconocerlos (WCAG 1.4.11). A las líneas que separan no se les pide, pero en el tema oscuro una tarjeta tiene casi el color del fondo | Dejar suaves las que separan: la tarjeta y las filas de una tabla no se ven. Todo en un escalón: los campos no destacan |
 | Lo deshabilitado también llega a 3:1. Lo que tiene color propio lo conserva, atenuado al 65 %; lo neutro va en gris y sin atenuar | WCAG lo exime, pero quien no puede usar algo necesita leer qué es. Atenuar no sirve para lo neutro: el texto secundario se quedaría en 2,8:1 | Atenuarlo todo al 50 %, como estaba: los bordes se quedaban en 1,8:1 y los textos en 2,4:1. Todo en gris: en un botón se pierde qué variante es |
@@ -48,4 +48,3 @@ están, ni una auditoría las cuente como descuido.
 
 - Safari publica `closedby` → sobra cancelar `cancel` en `DialogContent`.
 - Alguien oye los toasts con un lector de pantalla y no se anuncian una sola vez → la fila de `ToastProvider`.
-- Se decide qué hace `Stepper` con un padre que tarda → la fila de `Rating` y `Stepper`.

@@ -155,14 +155,14 @@ describe("EOPT widening runtime invariant — undefined routes to uncontrolled",
     expect(screen.getByLabelText<HTMLInputElement>("Volumen").value).toBe("50");
   });
 
-  it("Stepper: active={undefined} → uncontrolled (defaults a 0, renderiza role group)", () => {
+  it("Stepper: active={undefined} → uncontrolled (empieza en el primero y se puede pulsar)", () => {
     render(
       <Stepper active={undefined}>
         <Step />
         <Step />
       </Stepper>,
     );
-    expect(screen.getByRole("group", { name: "Progreso" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { current: "step" })).toHaveAccessibleName("Paso 1");
   });
 
   it("Tabs: value={undefined} → uncontrolled (click cambia interna)", async () => {

@@ -290,7 +290,7 @@ export function Pagination({
             type="button"
             className={cn(
               "ig-pagination-item",
-              isActive && "ig-pagination-active",
+              isActive && "ig-pagination-item-active",
             )}
             aria-current={isActive ? "page" : undefined}
             aria-label={getPageLabel(p)}

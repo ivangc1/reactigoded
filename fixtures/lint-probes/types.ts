@@ -76,6 +76,6 @@ export function neg3(props: { a: string; b: number }): { b: number } {
   return resto;
 }
 
-// [DIR] directiva sin uso → error (options.reportUnusedDisableDirectives: "error"): es lo que obliga a retirar las de Stepper.tsx
+// [DIR] directiva sin uso → error (options.reportUnusedDisableDirectives: "error"): es lo que obliga a retirar las que sobran
 // oxlint-disable-next-line typescript/no-explicit-any -- sonda: no hay nada que suprimir en la línea siguiente
 export const sinNadaQueSuprimir: number = 1;

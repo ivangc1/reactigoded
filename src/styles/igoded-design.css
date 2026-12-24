@@ -1,6 +1,6 @@
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-IGODED DESIGN CSS — punto de entrada único para tokens + base + components
+IGODED DESIGN CSS — punto de entrada único: tokens + base + components + utilities
 ═══════════════════════════════════════════════════════════════════════════════
 
 Autor:    Iván Goded
@@ -16,9 +16,11 @@ tokens.css       → variables --ig-* + keyframes + @font-face
 base.css         → globales mínimos: box-sizing + html scroll + scrollbars
                    + ::selection + prefers-reduced-motion / contrast /
                    forced-colors. Garantías a11y + scrollbar tematizada.
-components.css   → utilities + componentes (clases `.ig-*`).
+components.css   → componentes (`.ig-btn`, `.ig-card`…).
+utilities.css    → clases que hacen una sola cosa (`ig-flex`, `ig-p-4`…). Va la
+                   última: en un componente, gana la utilidad.
 ↓
-design.css       → este archivo. Solo @import de los 3.
+design.css       → este archivo. Solo @import de los 4.
 ```
 
 Otros archivos del paquete (opt-in independiente):
@@ -27,9 +29,9 @@ Otros archivos del paquete (opt-in independiente):
 reset.css        → estilos por defecto para HTML nativo (h1-h6, p, a,
                    button, input, table…). No lo importes si usas Tailwind
                    preflight, Bootstrap reboot u otro reset.
-state.css        → utilities pseudo-class (hover:ig-bg-brand, focus:…).
-                   ~7.1 MB sin gzip.
-all.css          → atajo: design + reset + state vía @import.
+state/hover.css  → las clases de `utilities.css` según el estado
+                   (`hover:ig-underline`). Un fichero por estado; `state.css`
+                   los trae todos.
 ```
 
 CONSUMER POR ESCENARIO:
@@ -37,6 +39,7 @@ CONSUMER POR ESCENARIO:
 | Escenario                                    | Imports                              |
 |----------------------------------------------|--------------------------------------|
 | Uso normal del DS                            | `design.css`                         |
+| Solo los componentes, con otras utilidades   | `tokens.css` + `base.css` + `components.css` |
 | DS + estilos para HTML nativo                | `design.css` + `reset.css`           |
 | Solo tokens (CSS vars), construyo encima     | `tokens.css`                         |
 | Tokens + a11y baseline, mis propios componentes | `tokens.css` + `base.css`         |
@@ -53,3 +56,4 @@ VARIANTES SEMÁNTICAS (7 cardinales OKLCH):
 @import "./igoded-tokens.css";
 @import "./igoded-base.css";
 @import "./igoded-components.css";
+@import "./igoded-utilities.css";

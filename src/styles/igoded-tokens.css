@@ -3,28 +3,21 @@
 IGODED TOKENS — variables CSS del design system
 ═══════════════════════════════════════════════════════════════════════════════
 
-SISTEMA DE TOKENS EN TRES TIERS
+LOS COLORES, EN TRES CAPAS
 
-  Tier 1 — Primitivos:    --ig-{cardinal}-{lux|nox}, --ig-fundus-{lux|nox}
-                          Hex literales con geometría OKLCH validada.
-                          NO usar directamente en componentes — son
-                          detalles de implementación de la paleta dual.
+  1 — Paleta:      --ig-{cardinal}-{lux|nox}. Dos tonos por color, uno para cada tema.
+                   Aquí se cambia un color: el de tu marca, por ejemplo.
+                   --ig-{cardinal} es el tono del tema activo.
 
-  Tier 2 — Semánticos:    --ig-{cardinal} (alias adaptativo según tema)
-                          --ig-{role}: brand, secondary, success, warning,
-                              danger, info
-                          --ig-text-on-{cardinal} (texto legible sobre el
-                              cardinal en cualquier tema)
-                          --ig-bg-{base|surface|sunken|elevated|muted}
-                          --ig-text-{heading|body|muted|disabled}
-                          --ig-border-{subtle|default|strong}
-                          ESTO es lo que usan los componentes.
+  2 — Papeles:     --ig-{role}: brand, secondary, success, warning, danger, info
+                   --ig-text-on-{role}: el texto que se lee encima
+                   --ig-bg-{base|surface|sunken|elevated|muted}
+                   --ig-text-{heading|body|muted|disabled}
+                   --ig-border-{subtle|default|strong|control}
+                   ESTO es lo que leen los componentes, y lo que usar en tu CSS.
 
-  Tier 3 — Escalas:       --ig-neutral-{50..950} (universal, NO adaptativa)
-                          --ig-{cardinal}-alpha-{10|20|30|50|70}
-                          --ig-{cardinal}-glow, --ig-glass-*, etc.
-                          Para uso ad-hoc por consumers que necesiten
-                          opacidades o niveles concretos.
+  3 — Escalas:     --ig-neutral-{50..950}
+                   --ig-glow-{role}, --ig-glass-{role}, --ig-gradient-{role}…
 
 GUARDRAILS DE CI
 
@@ -49,7 +42,8 @@ QUÉ NO CONTIENE — **cero selectores globales**:
 - Globales `html` / scrollbars / `::selection` / prefers-* → `igoded-base.css`.
 - Clases de componentes (`.ig-btn`, `.ig-card`, ...) → `igoded-components.css`.
 - Reset de HTML nativo (`h1`, `p`, `button`, `input`, `table`...) → `igoded-reset.css`.
-- Utilities pseudo-class (`hover:ig-bg-brand`) → `igoded-state-css.css`.
+- Clases que hacen una sola cosa (`ig-flex`, `ig-p-4`…) → `igoded-utilities.css`.
+- Las mismas según el estado (`hover:ig-bg-brand`) → `state.css`, que se genera.
 
 TAMAÑO: ~98 KB sin gzip. Útil si construyes tu propia capa de componentes
 sobre los tokens del DS sin querer cargar el resto del paquete.
@@ -63,7 +57,7 @@ USO:
   import "reactigoded/styles/base.css";
 
   // DS completo:
-  import "reactigoded/styles/design.css";   // tokens + base + components
+  import "reactigoded/styles/design.css";   // tokens + base + components + utilities
 */
 
 /*
@@ -127,12 +121,18 @@ LOS 7 CARDINALES:
 CÓMO FUNCIONAN EN LOS MODOS:
 - Modo light: usa variantes -lux (colores oscuros sobre fondo claro)
 - Modo dark: usa variantes -nox (colores claros sobre fondo oscuro)
-- Las variables adaptativas (--ig-vitreus, --ig-axis, etc.) cambian solas
+- `--ig-vitreus`, sin sufijo, es el tono del modo activo
+- Al imprimir: el modo light, también con `data-theme="dark"`
 
-CÓMO USAR:
-- var(--ig-vitreus): el color de identidad del modo actual (cambia solo)
-- var(--ig-vitreus-lux): siempre el vitreus oscuro (para modo light)
-- var(--ig-vitreus-nox): siempre el vitreus claro (para modo dark)
+CÓMO USAR: en tu CSS, por su papel (`--ig-brand`, `--ig-success`…, sección 8). La paleta es
+donde se cambia un color. Tu marca, en los dos modos:
+
+  :root {
+    --ig-vitreus-lux: #5b21b6;
+    --ig-vitreus-nox: #c4b5fd;
+  }
+
+La receta entera está en docs/DesignTokens.mdx.
 
 CUÁNDO USAR CADA UNO:
 - Vitreus: títulos H1, logo, hero sections, elementos de marca
@@ -222,8 +222,9 @@ ESPECIFICACIONES TÉCNICAS:
   --ig-kobalium: var(--ig-kobalium-nox);
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: light), print {
   :root {
+    color-scheme: light;
     --ig-fundus: var(--ig-fundus-lux);
     --ig-vitreus: var(--ig-vitreus-lux);
     --ig-axis: var(--ig-axis-lux);
@@ -247,113 +248,18 @@ ESPECIFICACIONES TÉCNICAS:
   --ig-kobalium: var(--ig-kobalium-lux);
 }
 
-[data-theme="dark"] {
-  color-scheme: dark;
-  --ig-fundus: var(--ig-fundus-nox);
-  --ig-vitreus: var(--ig-vitreus-nox);
-  --ig-axis: var(--ig-axis-nox);
-  --ig-cinis: var(--ig-cinis-nox);
-  --ig-rutilus: var(--ig-rutilus-nox);
-  --ig-laurus: var(--ig-laurus-nox);
-  --ig-malum: var(--ig-malum-nox);
-  --ig-kobalium: var(--ig-kobalium-nox);
-}
-
-
-/*
-═══════════════════════════════════════════════════════════════════════════════
-4. TRANSPARENCIAS CON COLOR-MIX (CSS MODERNO)
-═══════════════════════════════════════════════════════════════════════════════
-
-QUÉ ES: Sistema moderno para crear colores con transparencia usando color-mix().
-
-POR QUÉ COLOR-MIX:
-- No necesitas mantener valores RGB duplicados
-- Funciona directamente con cualquier variable de color
-- El color se adapta automáticamente al modo (dark/light)
-- Más legible y mantenible
-
-SINTAXIS:
-color-mix(in srgb, <color> <porcentaje>, transparent)
-
-EJEMPLOS:
-background: color-mix(in srgb, var(--ig-vitreus) 50%, transparent);
-border: 1px solid color-mix(in srgb, var(--ig-axis) 30%, transparent);
-box-shadow: 0 0 20px color-mix(in srgb, var(--ig-laurus) 50%, transparent);
-
-MEZCLAR DOS COLORES:
-background: color-mix(in srgb, var(--ig-vitreus) 50%, var(--ig-axis));
-
-SOPORTE: Chrome 111+, Firefox 113+, Safari 16.2+, Edge 111+
-
-VARIABLES PREDEFINIDAS:
-Abajo tienes variables listas para usar con opacidades comunes (10%, 20%, 30%, 50%, 70%).
-Úsalas directamente o como referencia para crear las tuyas.
-*/
-
-:root {
-  /* ═══ VITREUS (Marca) con transparencias ═══ */
-  --ig-vitreus-alpha-10: color-mix(in srgb, var(--ig-vitreus) 10%, transparent);
-  --ig-vitreus-alpha-20: color-mix(in srgb, var(--ig-vitreus) 20%, transparent);
-  --ig-vitreus-alpha-30: color-mix(in srgb, var(--ig-vitreus) 30%, transparent);
-  --ig-vitreus-alpha-50: color-mix(in srgb, var(--ig-vitreus) 50%, transparent);
-  --ig-vitreus-alpha-70: color-mix(in srgb, var(--ig-vitreus) 70%, transparent);
-
-  /* ═══ AXIS (Interacción) con transparencias ═══ */
-  --ig-axis-alpha-10: color-mix(in srgb, var(--ig-axis) 10%, transparent);
-  --ig-axis-alpha-20: color-mix(in srgb, var(--ig-axis) 20%, transparent);
-  --ig-axis-alpha-30: color-mix(in srgb, var(--ig-axis) 30%, transparent);
-  --ig-axis-alpha-50: color-mix(in srgb, var(--ig-axis) 50%, transparent);
-  --ig-axis-alpha-70: color-mix(in srgb, var(--ig-axis) 70%, transparent);
-
-  /* ═══ CINIS (Texto) con transparencias ═══ */
-  --ig-cinis-alpha-10: color-mix(in srgb, var(--ig-cinis) 10%, transparent);
-  --ig-cinis-alpha-20: color-mix(in srgb, var(--ig-cinis) 20%, transparent);
-  --ig-cinis-alpha-30: color-mix(in srgb, var(--ig-cinis) 30%, transparent);
-  --ig-cinis-alpha-50: color-mix(in srgb, var(--ig-cinis) 50%, transparent);
-  --ig-cinis-alpha-70: color-mix(in srgb, var(--ig-cinis) 70%, transparent);
-
-  /* ═══ RUTILUS (Warning) con transparencias ═══ */
-  --ig-rutilus-alpha-10: color-mix(in srgb, var(--ig-rutilus) 10%, transparent);
-  --ig-rutilus-alpha-20: color-mix(in srgb, var(--ig-rutilus) 20%, transparent);
-  --ig-rutilus-alpha-30: color-mix(in srgb, var(--ig-rutilus) 30%, transparent);
-  --ig-rutilus-alpha-50: color-mix(in srgb, var(--ig-rutilus) 50%, transparent);
-  --ig-rutilus-alpha-70: color-mix(in srgb, var(--ig-rutilus) 70%, transparent);
-
-  /* ═══ LAURUS (Success) con transparencias ═══ */
-  --ig-laurus-alpha-10: color-mix(in srgb, var(--ig-laurus) 10%, transparent);
-  --ig-laurus-alpha-20: color-mix(in srgb, var(--ig-laurus) 20%, transparent);
-  --ig-laurus-alpha-30: color-mix(in srgb, var(--ig-laurus) 30%, transparent);
-  --ig-laurus-alpha-50: color-mix(in srgb, var(--ig-laurus) 50%, transparent);
-  --ig-laurus-alpha-70: color-mix(in srgb, var(--ig-laurus) 70%, transparent);
-
-  /* ═══ MALUM (Danger) con transparencias ═══ */
-  --ig-malum-alpha-10: color-mix(in srgb, var(--ig-malum) 10%, transparent);
-  --ig-malum-alpha-20: color-mix(in srgb, var(--ig-malum) 20%, transparent);
-  --ig-malum-alpha-30: color-mix(in srgb, var(--ig-malum) 30%, transparent);
-  --ig-malum-alpha-50: color-mix(in srgb, var(--ig-malum) 50%, transparent);
-  --ig-malum-alpha-70: color-mix(in srgb, var(--ig-malum) 70%, transparent);
-
-  /* ═══ KOBALIUM (Info) con transparencias ═══ */
-  --ig-kobalium-alpha-10: color-mix(in srgb, var(--ig-kobalium) 10%, transparent);
-  --ig-kobalium-alpha-20: color-mix(in srgb, var(--ig-kobalium) 20%, transparent);
-  --ig-kobalium-alpha-30: color-mix(in srgb, var(--ig-kobalium) 30%, transparent);
-  --ig-kobalium-alpha-50: color-mix(in srgb, var(--ig-kobalium) 50%, transparent);
-  --ig-kobalium-alpha-70: color-mix(in srgb, var(--ig-kobalium) 70%, transparent);
-
-  /* ═══ Negro y blanco con transparencias (overlays, sombras) ═══ */
-  --ig-black-alpha-10: color-mix(in srgb, black 10%, transparent);
-  --ig-black-alpha-20: color-mix(in srgb, black 20%, transparent);
-  --ig-black-alpha-30: color-mix(in srgb, black 30%, transparent);
-  --ig-black-alpha-50: color-mix(in srgb, black 50%, transparent);
-  --ig-black-alpha-70: color-mix(in srgb, black 70%, transparent);
-  --ig-black-alpha-80: color-mix(in srgb, black 80%, transparent);
-  --ig-white-alpha-10: color-mix(in srgb, white 10%, transparent);
-  --ig-white-alpha-20: color-mix(in srgb, white 20%, transparent);
-  --ig-white-alpha-30: color-mix(in srgb, white 30%, transparent);
-  --ig-white-alpha-50: color-mix(in srgb, white 50%, transparent);
-  --ig-white-alpha-70: color-mix(in srgb, white 70%, transparent);
-  --ig-white-alpha-80: color-mix(in srgb, white 80%, transparent);
+@media not print {
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --ig-fundus: var(--ig-fundus-nox);
+    --ig-vitreus: var(--ig-vitreus-nox);
+    --ig-axis: var(--ig-axis-nox);
+    --ig-cinis: var(--ig-cinis-nox);
+    --ig-rutilus: var(--ig-rutilus-nox);
+    --ig-laurus: var(--ig-laurus-nox);
+    --ig-malum: var(--ig-malum-nox);
+    --ig-kobalium: var(--ig-kobalium-nox);
+  }
 }
 
 
@@ -405,7 +311,7 @@ CUÁNDO USAR:
   --ig-bg-muted:    color-mix(in oklch, var(--ig-fundus-nox), var(--ig-axis-nox) 4%);
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: light), print {
   :root {
     --ig-bg-base:     var(--ig-fundus-lux);
     /* En light el fundus-lux ya es casi blanco (#faf9fc); mezclar con
@@ -428,12 +334,14 @@ CUÁNDO USAR:
   --ig-bg-muted:    color-mix(in oklch, var(--ig-fundus-lux), var(--ig-axis-lux) 8%);
 }
 
-[data-theme="dark"] {
-  --ig-bg-base:     var(--ig-fundus-nox);
-  --ig-bg-surface:  color-mix(in oklch, var(--ig-fundus-nox), white 5%);
-  --ig-bg-sunken:   color-mix(in oklch, var(--ig-fundus-nox), black 20%);
-  --ig-bg-elevated: color-mix(in oklch, var(--ig-fundus-nox), white 8%);
-  --ig-bg-muted:    color-mix(in oklch, var(--ig-fundus-nox), var(--ig-axis-nox) 4%);
+@media not print {
+  [data-theme="dark"] {
+    --ig-bg-base:     var(--ig-fundus-nox);
+    --ig-bg-surface:  color-mix(in oklch, var(--ig-fundus-nox), white 5%);
+    --ig-bg-sunken:   color-mix(in oklch, var(--ig-fundus-nox), black 20%);
+    --ig-bg-elevated: color-mix(in oklch, var(--ig-fundus-nox), white 8%);
+    --ig-bg-muted:    color-mix(in oklch, var(--ig-fundus-nox), var(--ig-axis-nox) 4%);
+  }
 }
 
 
@@ -445,21 +353,19 @@ CUÁNDO USAR:
 QUÉ ES: Colores para diferentes tipos de texto según su importancia.
 
 JERARQUÍA (de más importante a menos):
-- heading: títulos, lo más destacado (usa Vitreus por defecto)
-- body: texto normal de párrafos (usa Cinis)
+- heading: títulos, lo más destacado (el color de la marca)
+- body: texto normal de párrafos (cinis)
 - muted: texto secundario, menos importante
 - disabled: texto deshabilitado; apagado, pero se lee (3:1 como mínimo)
 
 COLORES SOBRE FONDOS DE COLOR:
-- on-vitreus: texto que va encima de fondos Vitreus
-- on-axis: texto que va encima de fondos Axis
-- on-laurus/rutilus/malum: texto sobre fondos semánticos
+- on-brand, on-secondary, on-success…: el texto que va encima de cada color
 
 CÓMO USAR:
 h1 { color: var(--ig-text-heading); }
 p { color: var(--ig-text-body); }
 .caption { color: var(--ig-text-muted); }
-.btn-vitreus { color: var(--ig-text-on-vitreus); }
+.mi-cinta { background: var(--ig-brand); color: var(--ig-text-on-brand); }
 
 CUÁNDO USAR:
 - heading: h1-h6, títulos de cards, nombres importantes
@@ -470,7 +376,7 @@ CUÁNDO USAR:
 
 :root {
   /* Textos principales - modo oscuro */
-  --ig-text-heading: var(--ig-vitreus);
+  --ig-text-heading: var(--ig-brand);
   --ig-text-body: var(--ig-cinis);
   /* WCAG AA: 5.31 sobre bg-muted #152020 (era 4.42 con #708888) */
   --ig-text-muted: #7e9696;
@@ -489,9 +395,9 @@ CUÁNDO USAR:
   --ig-text-on-kobalium: var(--ig-fundus-nox);
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: light), print {
   :root {
-    --ig-text-heading: var(--ig-vitreus);
+    --ig-text-heading: var(--ig-brand);
     --ig-text-body: var(--ig-cinis);
     /* WCAG AA ≥ 4.5 sobre bg-muted (color-mix de fundus+axis al 8% =
        #eae6f1 en light tras la nueva paleta dual). #5e5667 da 5.06. */
@@ -508,7 +414,7 @@ CUÁNDO USAR:
 }
 
 [data-theme="light"] {
-  --ig-text-heading: var(--ig-vitreus);
+  --ig-text-heading: var(--ig-brand);
   --ig-text-body: var(--ig-cinis);
   /* WCAG AA ≥ 4.5 sobre bg-muted (color-mix de fundus+axis al 8% =
      #eae6f1 en light tras la nueva paleta dual). #5e5667 da 5.06. */
@@ -522,18 +428,20 @@ CUÁNDO USAR:
   --ig-text-on-kobalium: var(--ig-fundus-lux);
 }
 
-[data-theme="dark"] {
-  --ig-text-heading: var(--ig-vitreus);
-  --ig-text-body: var(--ig-cinis);
-  /* WCAG AA: 5.31 sobre bg-muted #152020 (era 4.42 con #708888) */
-  --ig-text-muted: #7e9696;
-  --ig-text-disabled: var(--ig-neutral-500);
-  --ig-text-on-vitreus: var(--ig-fundus-nox);
-  --ig-text-on-axis: var(--ig-fundus-nox);
-  --ig-text-on-rutilus: var(--ig-fundus-nox);
-  --ig-text-on-laurus: var(--ig-fundus-nox);
-  --ig-text-on-malum: var(--ig-fundus-nox);
-  --ig-text-on-kobalium: var(--ig-fundus-nox);
+@media not print {
+  [data-theme="dark"] {
+    --ig-text-heading: var(--ig-brand);
+    --ig-text-body: var(--ig-cinis);
+    /* WCAG AA: 5.31 sobre bg-muted #152020 (era 4.42 con #708888) */
+    --ig-text-muted: #7e9696;
+    --ig-text-disabled: var(--ig-neutral-500);
+    --ig-text-on-vitreus: var(--ig-fundus-nox);
+    --ig-text-on-axis: var(--ig-fundus-nox);
+    --ig-text-on-rutilus: var(--ig-fundus-nox);
+    --ig-text-on-laurus: var(--ig-fundus-nox);
+    --ig-text-on-malum: var(--ig-fundus-nox);
+    --ig-text-on-kobalium: var(--ig-fundus-nox);
+  }
 }
 
 
@@ -568,7 +476,7 @@ CUÁNDO USAR:
   --ig-border-control: var(--ig-neutral-400);
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: light), print {
   :root {
     --ig-border-strong: var(--ig-neutral-600);
     --ig-border-control: var(--ig-neutral-600);
@@ -582,42 +490,44 @@ CUÁNDO USAR:
   --ig-border-control: var(--ig-neutral-600);
 }
 
-[data-theme="dark"] {
-  --ig-border-subtle: var(--ig-neutral-500);
-  --ig-border-default: var(--ig-neutral-500);
-  --ig-border-strong: var(--ig-neutral-400);
-  --ig-border-control: var(--ig-neutral-400);
+@media not print {
+  [data-theme="dark"] {
+    --ig-border-subtle: var(--ig-neutral-500);
+    --ig-border-default: var(--ig-neutral-500);
+    --ig-border-strong: var(--ig-neutral-400);
+    --ig-border-control: var(--ig-neutral-400);
+  }
 }
 
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-8. ALIASES SEMÁNTICOS (RETROCOMPATIBILIDAD)
+8. COLORES POR SU PAPEL
 ═══════════════════════════════════════════════════════════════════════════════
 
-QUÉ ES: Variables de conveniencia que apuntan a los colores cardinales.
-Permiten usar nombres familiares (success, warning, danger, info) mientras
-internamente usan el nuevo sistema (laurus, rutilus, malum, axis).
+QUÉ ES: Los seis colores que leen los componentes. Cada uno sale de la paleta:
 
-MAPEO:
-- brand → vitreus (la marca, identidad)
-- secondary → axis (interacción, secundario)
-- success → laurus (el laurel de la victoria)
-- warning → rutilus (el resplandor de aviso)
-- danger → malum (el fruto del error)
-- info → kobalium (azul cobalto propio, distinto de axis/violet desde 1.0.0-beta.3; renombrado de cyaneus + reasignado a H≈260° en beta.7)
+- brand → vitreus: la marca y los títulos
+- secondary → axis: enlaces, foco, selección, pestañas, pasos…
+- success → laurus
+- warning → rutilus
+- danger → malum
+- info → kobalium
 
-CUÁNDO USAR:
-Puedes usar cualquiera de los dos sistemas:
-- var(--ig-success) o var(--ig-laurus) → mismo color
-- var(--ig-danger) o var(--ig-malum) → mismo color
+Se pueden cambiar aquí también, con su texto de encima:
 
-NOTA: Los colores base están definidos en la sección 2.
-Estas variables son solo aliases para familiaridad.
+  :root, [data-theme] {
+    --ig-brand: #5b21b6;
+    --ig-text-on-brand: white;
+  }
+
+Así el color es el mismo en los dos temas. Para uno por tema, cambia la paleta (sección 2):
+es lo único que mueve también lo que usa los dos tonos a la vez, `Progress` con variante y
+los degradados con dirección.
 */
 
-:root {
-  /* Aliases semánticos → colores cardinales */
+:root,
+[data-theme] {
   --ig-brand: var(--ig-vitreus);
   --ig-secondary: var(--ig-axis);
   --ig-success: var(--ig-laurus);
@@ -625,15 +535,8 @@ Estas variables son solo aliases para familiaridad.
   --ig-danger: var(--ig-malum);
   --ig-info: var(--ig-kobalium);
 
-  /* Texto sobre colores semánticos. Cada uno hereda el `text-on-<cardinal>`
-     que cambia automáticamente entre claro y oscuro según el tema:
-     en dark, los cardinales son claros (variantes -nox) y el texto encima
-     es oscuro (fundus-nox); en light, los cardinales son oscuros (-lux) y
-     el texto es claro (fundus-lux). Garantiza WCAG AA en cualquier tema.
-
-     Nota: --ig-text-on-info hereda de --ig-text-on-kobalium (info → kobalium
-     desde 1.0.0-beta.3, NO de --ig-text-on-axis). No hay --ig-text-on-cinis
-     porque cinis se usa solo como color de texto-body, nunca como background. */
+  /* El texto de encima: oscuro en el tema oscuro, donde los colores son claros, y claro en
+     el claro. `cinis` no lleva, porque es el color del texto y nunca un fondo. */
   --ig-text-on-brand: var(--ig-text-on-vitreus);
   --ig-text-on-secondary: var(--ig-text-on-axis);
   --ig-text-on-success: var(--ig-text-on-laurus);
@@ -685,7 +588,7 @@ los fondos semánticos (bg-base, bg-surface, etc.).
   --ig-neutral-950: #080c0c;
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: light), print {
   :root {
     /* Modo claro: tintados con toque violeta sutil */
     --ig-neutral-50: #faf8fc;
@@ -716,18 +619,20 @@ los fondos semánticos (bg-base, bg-surface, etc.).
   --ig-neutral-950: #0a0810;
 }
 
-[data-theme="dark"] {
-  --ig-neutral-50: #f0f5f5;
-  --ig-neutral-100: #e0eaea;
-  --ig-neutral-200: #c0d5d5;
-  --ig-neutral-300: #98b8b8;
-  --ig-neutral-400: #709898;
-  --ig-neutral-500: #507878;
-  --ig-neutral-600: #3a5858;
-  --ig-neutral-700: #2a4040;
-  --ig-neutral-800: #1a2828;
-  --ig-neutral-900: #101818;
-  --ig-neutral-950: #080c0c;
+@media not print {
+  [data-theme="dark"] {
+    --ig-neutral-50: #f0f5f5;
+    --ig-neutral-100: #e0eaea;
+    --ig-neutral-200: #c0d5d5;
+    --ig-neutral-300: #98b8b8;
+    --ig-neutral-400: #709898;
+    --ig-neutral-500: #507878;
+    --ig-neutral-600: #3a5858;
+    --ig-neutral-700: #2a4040;
+    --ig-neutral-800: #1a2828;
+    --ig-neutral-900: #101818;
+    --ig-neutral-950: #080c0c;
+  }
 }
 
 
@@ -854,8 +759,6 @@ UNIDAD BASE: --ig-space-unit: 0.25rem (4px por defecto)
 Cambiar este valor escala todo el espaciado proporcionalmente.
 
 LA ESCALA (multiplicadores de la unidad base):
-- 0: 0
-- px: 1px (para bordes y ajustes finos)
 - 0.5: 0.5x unidad (2px)
 - 1: 1x unidad (4px)
 - 2: 2x unidad (8px)
@@ -871,7 +774,7 @@ ESCALAR ESPACIADO: Cambia --ig-space-unit y todo escala proporcionalmente.
 CÓMO USAR:
 padding: var(--ig-space-4);
 gap: var(--ig-space-2);
-margin-bottom: var(--ig-space-md);
+margin-bottom: var(--ig-space-6);
 
 CUÁNDO USAR: Siempre que necesites espaciado consistente.
 Usa múltiplos de 4 (space-1, space-2, space-4, space-8) para ritmo visual.
@@ -882,8 +785,6 @@ Usa múltiplos de 4 (space-1, space-2, space-4, space-8) para ritmo visual.
   --ig-space-unit: 0.25rem;
 
   /* Espaciados proporcionales a la unidad base */
-  --ig-space-0: 0;
-  --ig-space-px: 1px;
   --ig-space-0-5: calc(var(--ig-space-unit) * 0.5);
   --ig-space-1: var(--ig-space-unit);
   --ig-space-1-5: calc(var(--ig-space-unit) * 1.5);
@@ -917,16 +818,6 @@ Usa múltiplos de 4 (space-1, space-2, space-4, space-8) para ritmo visual.
   --ig-space-72: calc(var(--ig-space-unit) * 72);
   --ig-space-80: calc(var(--ig-space-unit) * 80);
   --ig-space-96: calc(var(--ig-space-unit) * 96);
-
-  /* Espaciado semántico - alias para usar con nombres descriptivos */
-  --ig-space-2xs: var(--ig-space-0-5);  /* 2px - micro espaciado */
-  --ig-space-xs: var(--ig-space-1);      /* 4px - muy pequeño */
-  --ig-space-sm: var(--ig-space-2);      /* 8px - pequeño */
-  --ig-space-md: var(--ig-space-4);      /* 16px - medio (default) */
-  --ig-space-lg: var(--ig-space-6);      /* 24px - grande */
-  --ig-space-xl: var(--ig-space-8);      /* 32px - extra grande */
-  --ig-space-2xl: var(--ig-space-12);    /* 48px - enorme */
-  --ig-space-3xl: var(--ig-space-16);    /* 64px - máximo */
 }
 
 
@@ -975,11 +866,11 @@ CÓMO USAR:
 
 QUÉ ES: Box-shadows para dar sensación de elevación/profundidad.
 
-POR QUÉ TINTADAS: Las sombras están tintadas con el accent del modo.
+POR QUÉ TINTADAS: Las sombras llevan el color de la marca en el modo oscuro y el
+secundario en el claro.
 Las sombras negras puras se ven "sucias", las tintadas se integran mejor.
 
 LA ESCALA:
-- none: sin sombra
 - sm: elevación mínima (inputs, elementos que apenas flotan)
 - base: elevación estándar
 - md: elevación media (cards, botones)
@@ -996,89 +887,89 @@ CÓMO USAR:
 */
 
 :root {
-  --ig-shadow-none: none;
-
-  /* Modo oscuro: tintadas con Vitreus (teal) */
+  /* Modo oscuro: con el color de la marca */
   --ig-shadow-sm:
-    0 1px 2px color-mix(in srgb, var(--ig-vitreus) 15%, transparent),
-    0 1px 3px color-mix(in srgb, var(--ig-vitreus) 25%, transparent);
+    0 1px 2px color-mix(in srgb, var(--ig-brand) 15%, transparent),
+    0 1px 3px color-mix(in srgb, var(--ig-brand) 25%, transparent);
   --ig-shadow:
-    0 1px 3px color-mix(in srgb, var(--ig-vitreus) 20%, transparent),
-    0 1px 2px color-mix(in srgb, var(--ig-vitreus) 25%, transparent);
+    0 1px 3px color-mix(in srgb, var(--ig-brand) 20%, transparent),
+    0 1px 2px color-mix(in srgb, var(--ig-brand) 25%, transparent);
   --ig-shadow-md:
-    0 4px 6px color-mix(in srgb, var(--ig-vitreus) 20%, transparent),
-    0 2px 4px color-mix(in srgb, var(--ig-vitreus) 25%, transparent);
+    0 4px 6px color-mix(in srgb, var(--ig-brand) 20%, transparent),
+    0 2px 4px color-mix(in srgb, var(--ig-brand) 25%, transparent);
   --ig-shadow-lg:
-    0 10px 15px color-mix(in srgb, var(--ig-vitreus) 25%, transparent),
-    0 4px 6px color-mix(in srgb, var(--ig-vitreus) 20%, transparent);
+    0 10px 15px color-mix(in srgb, var(--ig-brand) 25%, transparent),
+    0 4px 6px color-mix(in srgb, var(--ig-brand) 20%, transparent);
   --ig-shadow-xl:
-    0 20px 25px color-mix(in srgb, var(--ig-vitreus) 30%, transparent),
-    0 8px 10px color-mix(in srgb, var(--ig-vitreus) 25%, transparent);
-  --ig-shadow-2xl: 0 25px 50px color-mix(in srgb, var(--ig-vitreus) 35%, transparent);
-  --ig-shadow-inner: inset 0 2px 4px color-mix(in srgb, var(--ig-vitreus) 20%, transparent);
+    0 20px 25px color-mix(in srgb, var(--ig-brand) 30%, transparent),
+    0 8px 10px color-mix(in srgb, var(--ig-brand) 25%, transparent);
+  --ig-shadow-2xl: 0 25px 50px color-mix(in srgb, var(--ig-brand) 35%, transparent);
+  --ig-shadow-inner: inset 0 2px 4px color-mix(in srgb, var(--ig-brand) 20%, transparent);
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: light), print {
   :root {
     /* Modo claro: tintadas con Axis (indigo) */
     --ig-shadow-sm:
-      0 1px 2px color-mix(in srgb, var(--ig-axis) 8%, transparent),
-      0 1px 3px color-mix(in srgb, var(--ig-axis) 15%, transparent);
+      0 1px 2px color-mix(in srgb, var(--ig-secondary) 8%, transparent),
+      0 1px 3px color-mix(in srgb, var(--ig-secondary) 15%, transparent);
     --ig-shadow:
-      0 1px 3px color-mix(in srgb, var(--ig-axis) 10%, transparent),
-      0 1px 2px color-mix(in srgb, var(--ig-axis) 15%, transparent);
+      0 1px 3px color-mix(in srgb, var(--ig-secondary) 10%, transparent),
+      0 1px 2px color-mix(in srgb, var(--ig-secondary) 15%, transparent);
     --ig-shadow-md:
-      0 4px 6px color-mix(in srgb, var(--ig-axis) 12%, transparent),
-      0 2px 4px color-mix(in srgb, var(--ig-axis) 15%, transparent);
+      0 4px 6px color-mix(in srgb, var(--ig-secondary) 12%, transparent),
+      0 2px 4px color-mix(in srgb, var(--ig-secondary) 15%, transparent);
     --ig-shadow-lg:
-      0 10px 15px color-mix(in srgb, var(--ig-axis) 15%, transparent),
-      0 4px 6px color-mix(in srgb, var(--ig-axis) 12%, transparent);
+      0 10px 15px color-mix(in srgb, var(--ig-secondary) 15%, transparent),
+      0 4px 6px color-mix(in srgb, var(--ig-secondary) 12%, transparent);
     --ig-shadow-xl:
-      0 20px 25px color-mix(in srgb, var(--ig-axis) 18%, transparent),
-      0 8px 10px color-mix(in srgb, var(--ig-axis) 15%, transparent);
-    --ig-shadow-2xl: 0 25px 50px color-mix(in srgb, var(--ig-axis) 20%, transparent);
-    --ig-shadow-inner: inset 0 2px 4px color-mix(in srgb, var(--ig-axis) 10%, transparent);
+      0 20px 25px color-mix(in srgb, var(--ig-secondary) 18%, transparent),
+      0 8px 10px color-mix(in srgb, var(--ig-secondary) 15%, transparent);
+    --ig-shadow-2xl: 0 25px 50px color-mix(in srgb, var(--ig-secondary) 20%, transparent);
+    --ig-shadow-inner: inset 0 2px 4px color-mix(in srgb, var(--ig-secondary) 10%, transparent);
   }
 }
 
 [data-theme="light"] {
   --ig-shadow-sm:
-    0 1px 2px color-mix(in srgb, var(--ig-axis) 8%, transparent),
-    0 1px 3px color-mix(in srgb, var(--ig-axis) 15%, transparent);
+    0 1px 2px color-mix(in srgb, var(--ig-secondary) 8%, transparent),
+    0 1px 3px color-mix(in srgb, var(--ig-secondary) 15%, transparent);
   --ig-shadow:
-    0 1px 3px color-mix(in srgb, var(--ig-axis) 10%, transparent),
-    0 1px 2px color-mix(in srgb, var(--ig-axis) 15%, transparent);
+    0 1px 3px color-mix(in srgb, var(--ig-secondary) 10%, transparent),
+    0 1px 2px color-mix(in srgb, var(--ig-secondary) 15%, transparent);
   --ig-shadow-md:
-    0 4px 6px color-mix(in srgb, var(--ig-axis) 12%, transparent),
-    0 2px 4px color-mix(in srgb, var(--ig-axis) 15%, transparent);
+    0 4px 6px color-mix(in srgb, var(--ig-secondary) 12%, transparent),
+    0 2px 4px color-mix(in srgb, var(--ig-secondary) 15%, transparent);
   --ig-shadow-lg:
-    0 10px 15px color-mix(in srgb, var(--ig-axis) 15%, transparent),
-    0 4px 6px color-mix(in srgb, var(--ig-axis) 12%, transparent);
+    0 10px 15px color-mix(in srgb, var(--ig-secondary) 15%, transparent),
+    0 4px 6px color-mix(in srgb, var(--ig-secondary) 12%, transparent);
   --ig-shadow-xl:
-    0 20px 25px color-mix(in srgb, var(--ig-axis) 18%, transparent),
-    0 8px 10px color-mix(in srgb, var(--ig-axis) 15%, transparent);
-  --ig-shadow-2xl: 0 25px 50px color-mix(in srgb, var(--ig-axis) 20%, transparent);
-  --ig-shadow-inner: inset 0 2px 4px color-mix(in srgb, var(--ig-axis) 10%, transparent);
+    0 20px 25px color-mix(in srgb, var(--ig-secondary) 18%, transparent),
+    0 8px 10px color-mix(in srgb, var(--ig-secondary) 15%, transparent);
+  --ig-shadow-2xl: 0 25px 50px color-mix(in srgb, var(--ig-secondary) 20%, transparent);
+  --ig-shadow-inner: inset 0 2px 4px color-mix(in srgb, var(--ig-secondary) 10%, transparent);
 }
 
-[data-theme="dark"] {
-  --ig-shadow-sm:
-    0 1px 2px color-mix(in srgb, var(--ig-vitreus) 15%, transparent),
-    0 1px 3px color-mix(in srgb, var(--ig-vitreus) 25%, transparent);
-  --ig-shadow:
-    0 1px 3px color-mix(in srgb, var(--ig-vitreus) 20%, transparent),
-    0 1px 2px color-mix(in srgb, var(--ig-vitreus) 25%, transparent);
-  --ig-shadow-md:
-    0 4px 6px color-mix(in srgb, var(--ig-vitreus) 20%, transparent),
-    0 2px 4px color-mix(in srgb, var(--ig-vitreus) 25%, transparent);
-  --ig-shadow-lg:
-    0 10px 15px color-mix(in srgb, var(--ig-vitreus) 25%, transparent),
-    0 4px 6px color-mix(in srgb, var(--ig-vitreus) 20%, transparent);
-  --ig-shadow-xl:
-    0 20px 25px color-mix(in srgb, var(--ig-vitreus) 30%, transparent),
-    0 8px 10px color-mix(in srgb, var(--ig-vitreus) 25%, transparent);
-  --ig-shadow-2xl: 0 25px 50px color-mix(in srgb, var(--ig-vitreus) 35%, transparent);
-  --ig-shadow-inner: inset 0 2px 4px color-mix(in srgb, var(--ig-vitreus) 20%, transparent);
+@media not print {
+  [data-theme="dark"] {
+    --ig-shadow-sm:
+      0 1px 2px color-mix(in srgb, var(--ig-brand) 15%, transparent),
+      0 1px 3px color-mix(in srgb, var(--ig-brand) 25%, transparent);
+    --ig-shadow:
+      0 1px 3px color-mix(in srgb, var(--ig-brand) 20%, transparent),
+      0 1px 2px color-mix(in srgb, var(--ig-brand) 25%, transparent);
+    --ig-shadow-md:
+      0 4px 6px color-mix(in srgb, var(--ig-brand) 20%, transparent),
+      0 2px 4px color-mix(in srgb, var(--ig-brand) 25%, transparent);
+    --ig-shadow-lg:
+      0 10px 15px color-mix(in srgb, var(--ig-brand) 25%, transparent),
+      0 4px 6px color-mix(in srgb, var(--ig-brand) 20%, transparent);
+    --ig-shadow-xl:
+      0 20px 25px color-mix(in srgb, var(--ig-brand) 30%, transparent),
+      0 8px 10px color-mix(in srgb, var(--ig-brand) 25%, transparent);
+    --ig-shadow-2xl: 0 25px 50px color-mix(in srgb, var(--ig-brand) 35%, transparent);
+    --ig-shadow-inner: inset 0 2px 4px color-mix(in srgb, var(--ig-brand) 20%, transparent);
+  }
 }
 
 
@@ -1095,14 +986,12 @@ INTENSIDADES:
 - base: estándar, para elementos destacados
 - lg: intenso, para CTAs principales (usar con moderación)
 
-COLORES DISPONIBLES:
-- vitreus, axis: los colores principales del sistema
-- laurus, rutilus, malum: glows semánticos
+COLORES: `brand`, `secondary`, `success`, `warning`, `danger` e `info`.
 
 CÓMO USAR:
-.btn:hover { box-shadow: var(--ig-glow-vitreus); }
-.cta-hero { box-shadow: var(--ig-glow-axis-lg); }
-.success-badge { box-shadow: var(--ig-glow-laurus-sm); }
+.btn:hover { box-shadow: var(--ig-glow-brand); }
+.cta-hero { box-shadow: var(--ig-glow-secondary-lg); }
+.success-badge { box-shadow: var(--ig-glow-success-sm); }
 
 CUÁNDO USAR:
 - Hover de botones importantes
@@ -1111,89 +1000,67 @@ CUÁNDO USAR:
 - Con moderación: mucho glow cansa la vista
 */
 
-:root {
-  /* Glows VITREUS (marca) */
-  --ig-glow-vitreus-sm:
-    0 0 10px color-mix(in srgb, var(--ig-vitreus) 30%, transparent),
-    0 0 20px color-mix(in srgb, var(--ig-vitreus) 15%, transparent);
-  --ig-glow-vitreus:
-    0 0 20px color-mix(in srgb, var(--ig-vitreus) 40%, transparent),
-    0 0 40px color-mix(in srgb, var(--ig-vitreus) 20%, transparent);
-  --ig-glow-vitreus-lg:
-    0 0 30px color-mix(in srgb, var(--ig-vitreus) 60%, transparent),
-    0 0 60px color-mix(in srgb, var(--ig-vitreus) 30%, transparent);
+:root,
+[data-theme] {
+  --ig-glow-brand-sm:
+    0 0 10px color-mix(in srgb, var(--ig-brand) 30%, transparent),
+    0 0 20px color-mix(in srgb, var(--ig-brand) 15%, transparent);
+  --ig-glow-brand:
+    0 0 20px color-mix(in srgb, var(--ig-brand) 40%, transparent),
+    0 0 40px color-mix(in srgb, var(--ig-brand) 20%, transparent);
+  --ig-glow-brand-lg:
+    0 0 30px color-mix(in srgb, var(--ig-brand) 60%, transparent),
+    0 0 60px color-mix(in srgb, var(--ig-brand) 30%, transparent);
 
-  /* Glows AXIS (interacción) */
-  --ig-glow-axis-sm:
-    0 0 10px color-mix(in srgb, var(--ig-axis) 30%, transparent),
-    0 0 20px color-mix(in srgb, var(--ig-axis) 15%, transparent);
-  --ig-glow-axis:
-    0 0 20px color-mix(in srgb, var(--ig-axis) 40%, transparent),
-    0 0 40px color-mix(in srgb, var(--ig-axis) 20%, transparent);
-  --ig-glow-axis-lg:
-    0 0 30px color-mix(in srgb, var(--ig-axis) 60%, transparent),
-    0 0 60px color-mix(in srgb, var(--ig-axis) 30%, transparent);
+  --ig-glow-secondary-sm:
+    0 0 10px color-mix(in srgb, var(--ig-secondary) 30%, transparent),
+    0 0 20px color-mix(in srgb, var(--ig-secondary) 15%, transparent);
+  --ig-glow-secondary:
+    0 0 20px color-mix(in srgb, var(--ig-secondary) 40%, transparent),
+    0 0 40px color-mix(in srgb, var(--ig-secondary) 20%, transparent);
+  --ig-glow-secondary-lg:
+    0 0 30px color-mix(in srgb, var(--ig-secondary) 60%, transparent),
+    0 0 60px color-mix(in srgb, var(--ig-secondary) 30%, transparent);
 
-  /* Glows LAURUS (success) */
-  --ig-glow-laurus-sm:
-    0 0 10px color-mix(in srgb, var(--ig-laurus) 30%, transparent),
-    0 0 20px color-mix(in srgb, var(--ig-laurus) 15%, transparent);
-  --ig-glow-laurus:
-    0 0 20px color-mix(in srgb, var(--ig-laurus) 40%, transparent),
-    0 0 40px color-mix(in srgb, var(--ig-laurus) 20%, transparent);
-  --ig-glow-laurus-lg:
-    0 0 30px color-mix(in srgb, var(--ig-laurus) 60%, transparent),
-    0 0 60px color-mix(in srgb, var(--ig-laurus) 30%, transparent);
+  --ig-glow-success-sm:
+    0 0 10px color-mix(in srgb, var(--ig-success) 30%, transparent),
+    0 0 20px color-mix(in srgb, var(--ig-success) 15%, transparent);
+  --ig-glow-success:
+    0 0 20px color-mix(in srgb, var(--ig-success) 40%, transparent),
+    0 0 40px color-mix(in srgb, var(--ig-success) 20%, transparent);
+  --ig-glow-success-lg:
+    0 0 30px color-mix(in srgb, var(--ig-success) 60%, transparent),
+    0 0 60px color-mix(in srgb, var(--ig-success) 30%, transparent);
 
-  /* Glows RUTILUS (warning) */
-  --ig-glow-rutilus-sm:
-    0 0 10px color-mix(in srgb, var(--ig-rutilus) 30%, transparent),
-    0 0 20px color-mix(in srgb, var(--ig-rutilus) 15%, transparent);
-  --ig-glow-rutilus:
-    0 0 20px color-mix(in srgb, var(--ig-rutilus) 40%, transparent),
-    0 0 40px color-mix(in srgb, var(--ig-rutilus) 20%, transparent);
-  --ig-glow-rutilus-lg:
-    0 0 30px color-mix(in srgb, var(--ig-rutilus) 60%, transparent),
-    0 0 60px color-mix(in srgb, var(--ig-rutilus) 30%, transparent);
+  --ig-glow-warning-sm:
+    0 0 10px color-mix(in srgb, var(--ig-warning) 30%, transparent),
+    0 0 20px color-mix(in srgb, var(--ig-warning) 15%, transparent);
+  --ig-glow-warning:
+    0 0 20px color-mix(in srgb, var(--ig-warning) 40%, transparent),
+    0 0 40px color-mix(in srgb, var(--ig-warning) 20%, transparent);
+  --ig-glow-warning-lg:
+    0 0 30px color-mix(in srgb, var(--ig-warning) 60%, transparent),
+    0 0 60px color-mix(in srgb, var(--ig-warning) 30%, transparent);
 
-  /* Glows MALUM (danger) */
-  --ig-glow-malum-sm:
-    0 0 10px color-mix(in srgb, var(--ig-malum) 30%, transparent),
-    0 0 20px color-mix(in srgb, var(--ig-malum) 15%, transparent);
-  --ig-glow-malum:
-    0 0 20px color-mix(in srgb, var(--ig-malum) 40%, transparent),
-    0 0 40px color-mix(in srgb, var(--ig-malum) 20%, transparent);
-  --ig-glow-malum-lg:
-    0 0 30px color-mix(in srgb, var(--ig-malum) 60%, transparent),
-    0 0 60px color-mix(in srgb, var(--ig-malum) 30%, transparent);
+  --ig-glow-danger-sm:
+    0 0 10px color-mix(in srgb, var(--ig-danger) 30%, transparent),
+    0 0 20px color-mix(in srgb, var(--ig-danger) 15%, transparent);
+  --ig-glow-danger:
+    0 0 20px color-mix(in srgb, var(--ig-danger) 40%, transparent),
+    0 0 40px color-mix(in srgb, var(--ig-danger) 20%, transparent);
+  --ig-glow-danger-lg:
+    0 0 30px color-mix(in srgb, var(--ig-danger) 60%, transparent),
+    0 0 60px color-mix(in srgb, var(--ig-danger) 30%, transparent);
 
-  /* Aliases semánticos */
-  --ig-glow-success-sm: var(--ig-glow-laurus-sm);
-  --ig-glow-success: var(--ig-glow-laurus);
-  --ig-glow-success-lg: var(--ig-glow-laurus-lg);
-  --ig-glow-warning-sm: var(--ig-glow-rutilus-sm);
-  --ig-glow-warning: var(--ig-glow-rutilus);
-  --ig-glow-warning-lg: var(--ig-glow-rutilus-lg);
-  --ig-glow-danger-sm: var(--ig-glow-malum-sm);
-  --ig-glow-danger: var(--ig-glow-malum);
-  --ig-glow-danger-lg: var(--ig-glow-malum-lg);
   --ig-glow-info-sm:
-    0 0 10px color-mix(in srgb, var(--ig-kobalium) 30%, transparent),
-    0 0 20px color-mix(in srgb, var(--ig-kobalium) 15%, transparent);
+    0 0 10px color-mix(in srgb, var(--ig-info) 30%, transparent),
+    0 0 20px color-mix(in srgb, var(--ig-info) 15%, transparent);
   --ig-glow-info:
-    0 0 20px color-mix(in srgb, var(--ig-kobalium) 40%, transparent),
-    0 0 40px color-mix(in srgb, var(--ig-kobalium) 20%, transparent);
+    0 0 20px color-mix(in srgb, var(--ig-info) 40%, transparent),
+    0 0 40px color-mix(in srgb, var(--ig-info) 20%, transparent);
   --ig-glow-info-lg:
-    0 0 30px color-mix(in srgb, var(--ig-kobalium) 60%, transparent),
-    0 0 60px color-mix(in srgb, var(--ig-kobalium) 30%, transparent);
-
-  /* Aliases adicionales para brand y secondary */
-  --ig-glow-brand-sm: var(--ig-glow-vitreus-sm);
-  --ig-glow-brand: var(--ig-glow-vitreus);
-  --ig-glow-brand-lg: var(--ig-glow-vitreus-lg);
-  --ig-glow-secondary-sm: var(--ig-glow-axis-sm);
-  --ig-glow-secondary: var(--ig-glow-axis);
-  --ig-glow-secondary-lg: var(--ig-glow-axis-lg);
+    0 0 30px color-mix(in srgb, var(--ig-info) 60%, transparent),
+    0 0 60px color-mix(in srgb, var(--ig-info) 30%, transparent);
 }
 
 
@@ -1210,10 +1077,7 @@ CÓMO FUNCIONA: Combina 3 cosas:
 2. Blur del fondo (backdrop-filter: blur)
 3. Borde sutil para definir el límite
 
-VARIANTES DISPONIBLES:
-- dark/light: neutros
-- vitreus/axis: con tinte de cada cardinal
-- laurus/rutilus/malum: con tinte semántico
+VARIANTES: dark y light. Con color, las clases: `ig-glass-brand`…
 
 CÓMO USAR:
 .modal {
@@ -1223,7 +1087,7 @@ CÓMO USAR:
   border: 1px solid var(--ig-glass-border);
 }
 
-O usa las clases utilitarias directamente: class="ig-glass"
+O la clase, que ya lleva las tres: class="ig-glass"
 
 CUÁNDO USAR:
 - Modales y overlays sobre contenido visual
@@ -1237,31 +1101,18 @@ CUÁNDO USAR:
   /* Configuración base del glass */
   --ig-glass-blur: 12px;
   --ig-glass-border: color-mix(in srgb, white 40%, transparent);
-
-  /* Fondos glass neutros */
-  --ig-glass-dark: color-mix(in srgb, var(--ig-bg-base) 70%, transparent);
   --ig-glass-light: color-mix(in srgb, white 15%, transparent);
+}
 
-  /* Glass con tinte de cada color */
-  --ig-glass-vitreus: color-mix(in srgb, var(--ig-vitreus) 15%, transparent);
-  --ig-glass-axis: color-mix(in srgb, var(--ig-axis) 15%, transparent);
-  --ig-glass-laurus: color-mix(in srgb, var(--ig-laurus) 15%, transparent);
-  --ig-glass-rutilus: color-mix(in srgb, var(--ig-rutilus) 15%, transparent);
-  --ig-glass-malum: color-mix(in srgb, var(--ig-malum) 15%, transparent);
-
-  /* Aliases semánticos de glass */
-  --ig-glass-brand: var(--ig-glass-vitreus);
-  --ig-glass-secondary: var(--ig-glass-axis);
-  --ig-glass-success: var(--ig-glass-laurus);
-  --ig-glass-warning: var(--ig-glass-rutilus);
-  --ig-glass-danger: var(--ig-glass-malum);
-  --ig-glass-info: color-mix(in srgb, var(--ig-kobalium) 15%, transparent);
+:root,
+[data-theme] {
+  --ig-glass-dark: color-mix(in srgb, var(--ig-bg-base) 70%, transparent);
 
   /* Glass adaptativo - modo oscuro */
   --ig-glass-bg: var(--ig-glass-dark);
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: light), print {
   :root {
     --ig-glass-bg: var(--ig-glass-light);
     --ig-glass-border: color-mix(in srgb, black 45%, transparent);
@@ -1273,9 +1124,11 @@ CUÁNDO USAR:
   --ig-glass-border: color-mix(in srgb, black 45%, transparent);
 }
 
-[data-theme="dark"] {
-  --ig-glass-bg: var(--ig-glass-dark);
-  --ig-glass-border: color-mix(in srgb, white 40%, transparent);
+@media not print {
+  [data-theme="dark"] {
+    --ig-glass-bg: var(--ig-glass-dark);
+    --ig-glass-border: color-mix(in srgb, white 40%, transparent);
+  }
 }
 
 
@@ -1293,7 +1146,6 @@ CÓMO FUNCIONA: Combina dos sombras:
 El fondo del elemento debe ser igual al del contenedor.
 
 ESTADOS:
-- flat: elemento al mismo nivel que el fondo
 - raised: elemento que sobresale (el más común)
 - pressed: elemento hundido (para estados activos/presionados)
 
@@ -1312,10 +1164,9 @@ CUÁNDO USAR:
 :root {
   /* Modo oscuro */
   --ig-neuo-bg: #152020;
-  --ig-neuo-shadow-dark: var(--ig-black-alpha-50);
+  --ig-neuo-shadow-dark: color-mix(in srgb, black 50%, transparent);
   --ig-neuo-shadow-light: color-mix(in srgb, #283c3c 50%, transparent);
 
-  --ig-neuo-flat: none;
   --ig-neuo-raised:
     6px 6px 12px var(--ig-neuo-shadow-dark),
     -6px -6px 12px var(--ig-neuo-shadow-light);
@@ -1324,11 +1175,11 @@ CUÁNDO USAR:
     inset -4px -4px 8px var(--ig-neuo-shadow-light);
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: light), print {
   :root {
     --ig-neuo-bg: #e8e0f0;
     --ig-neuo-shadow-dark: color-mix(in srgb, #b4aac8 50%, transparent);
-    --ig-neuo-shadow-light: var(--ig-white-alpha-80);
+    --ig-neuo-shadow-light: color-mix(in srgb, white 80%, transparent);
 
     --ig-neuo-raised:
       6px 6px 12px var(--ig-neuo-shadow-dark),
@@ -1342,7 +1193,7 @@ CUÁNDO USAR:
 [data-theme="light"] {
   --ig-neuo-bg: #e8e0f0;
   --ig-neuo-shadow-dark: color-mix(in srgb, #b4aac8 50%, transparent);
-  --ig-neuo-shadow-light: var(--ig-white-alpha-80);
+  --ig-neuo-shadow-light: color-mix(in srgb, white 80%, transparent);
 
   --ig-neuo-raised:
     6px 6px 12px var(--ig-neuo-shadow-dark),
@@ -1352,17 +1203,19 @@ CUÁNDO USAR:
     inset -4px -4px 8px var(--ig-neuo-shadow-light);
 }
 
-[data-theme="dark"] {
-  --ig-neuo-bg: #152020;
-  --ig-neuo-shadow-dark: var(--ig-black-alpha-50);
-  --ig-neuo-shadow-light: color-mix(in srgb, #283c3c 50%, transparent);
+@media not print {
+  [data-theme="dark"] {
+    --ig-neuo-bg: #152020;
+    --ig-neuo-shadow-dark: color-mix(in srgb, black 50%, transparent);
+    --ig-neuo-shadow-light: color-mix(in srgb, #283c3c 50%, transparent);
 
-  --ig-neuo-raised:
-    6px 6px 12px var(--ig-neuo-shadow-dark),
-    -6px -6px 12px var(--ig-neuo-shadow-light);
-  --ig-neuo-pressed:
-    inset 4px 4px 8px var(--ig-neuo-shadow-dark),
-    inset -4px -4px 8px var(--ig-neuo-shadow-light);
+    --ig-neuo-raised:
+      6px 6px 12px var(--ig-neuo-shadow-dark),
+      -6px -6px 12px var(--ig-neuo-shadow-light);
+    --ig-neuo-pressed:
+      inset 4px 4px 8px var(--ig-neuo-shadow-dark),
+      inset -4px -4px 8px var(--ig-neuo-shadow-light);
+  }
 }
 
 
@@ -1374,14 +1227,15 @@ CUÁNDO USAR:
 QUÉ ES: Transiciones de color para fondos llamativos.
 
 GRADIENTES DISPONIBLES:
-- Individuales (vitreus, axis, laurus, rutilus, malum): de su color a transparente
-- Combinados (vitreus-axis): entre dos colores
-- Igoded: el gradiente "firma" que usa los colores principales
+- Individuales (brand, secondary, success, warning, danger, info): del color a transparente
+- Igoded: el gradiente "firma", de tres colores de la paleta
+
+Entre dos colores: `linear-gradient(135deg, var(--ig-brand), var(--ig-secondary))`, o una clase
+(`ig-gradient-brand-secondary`).
 
 CÓMO USAR:
 .hero { background: var(--ig-gradient-igoded); }
-.card { background: var(--ig-gradient-vitreus); }
-.btn { background: var(--ig-gradient-vitreus-axis); }
+.card { background: var(--ig-gradient-brand); }
 
 CUÁNDO USAR:
 - Backgrounds de landing pages
@@ -1389,60 +1243,51 @@ CUÁNDO USAR:
 - Elementos decorativos
 */
 
-:root {
+:root,
+[data-theme] {
   /* Gradientes individuales (hacia transparente) */
-  --ig-gradient-vitreus: linear-gradient(135deg, var(--ig-vitreus), color-mix(in srgb, var(--ig-vitreus) 30%, transparent));
-  --ig-gradient-axis: linear-gradient(135deg, var(--ig-axis), color-mix(in srgb, var(--ig-axis) 30%, transparent));
-  --ig-gradient-laurus: linear-gradient(135deg, var(--ig-laurus), color-mix(in srgb, var(--ig-laurus) 30%, transparent));
-  --ig-gradient-rutilus: linear-gradient(135deg, var(--ig-rutilus), color-mix(in srgb, var(--ig-rutilus) 30%, transparent));
-  --ig-gradient-malum: linear-gradient(135deg, var(--ig-malum), color-mix(in srgb, var(--ig-malum) 30%, transparent));
-
-  /* Gradientes combinados */
-  --ig-gradient-vitreus-axis: linear-gradient(135deg, var(--ig-vitreus), var(--ig-axis));
-  --ig-gradient-vitreus-laurus: linear-gradient(135deg, var(--ig-vitreus), var(--ig-laurus));
-  --ig-gradient-axis-rutilus: linear-gradient(135deg, var(--ig-axis), var(--ig-rutilus));
+  --ig-gradient-brand: linear-gradient(135deg, var(--ig-brand), color-mix(in srgb, var(--ig-brand) 30%, transparent));
+  --ig-gradient-secondary: linear-gradient(135deg, var(--ig-secondary), color-mix(in srgb, var(--ig-secondary) 30%, transparent));
+  --ig-gradient-success: linear-gradient(135deg, var(--ig-success), color-mix(in srgb, var(--ig-success) 30%, transparent));
+  --ig-gradient-warning: linear-gradient(135deg, var(--ig-warning), color-mix(in srgb, var(--ig-warning) 30%, transparent));
+  --ig-gradient-danger: linear-gradient(135deg, var(--ig-danger), color-mix(in srgb, var(--ig-danger) 30%, transparent));
+  --ig-gradient-info: linear-gradient(135deg, var(--ig-info), color-mix(in srgb, var(--ig-info) 30%, transparent));
 
   /* Gradiente Igoded (firma del sistema) */
   --ig-gradient-igoded: linear-gradient(135deg, var(--ig-vitreus), var(--ig-axis), var(--ig-laurus));
-
-  /* Aliases semánticos */
-  --ig-gradient-brand: var(--ig-gradient-vitreus);
-  --ig-gradient-secondary: var(--ig-gradient-axis);
-  --ig-gradient-success: var(--ig-gradient-laurus);
-  --ig-gradient-warning: var(--ig-gradient-rutilus);
-  --ig-gradient-danger: var(--ig-gradient-malum);
-  --ig-gradient-info: linear-gradient(135deg, var(--ig-kobalium), color-mix(in srgb, var(--ig-kobalium) 30%, transparent));
 }
 
 /* Links - modo oscuro por defecto */
 :root {
-  --ig-link-color: var(--ig-axis);
-  --ig-link-color-hover: var(--ig-vitreus-nox);
-  --ig-link-glow: 0 0 8px color-mix(in srgb, var(--ig-vitreus) 60%, transparent);
+  --ig-link-color: var(--ig-secondary);
+  --ig-link-color-hover: var(--ig-brand);
+  --ig-link-glow: 0 0 8px color-mix(in srgb, var(--ig-brand) 60%, transparent);
   --ig-link-color-visited: #b8879a;
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: light), print {
   :root {
-    --ig-link-color: var(--ig-axis);
-    --ig-link-color-hover: var(--ig-axis-lux);
-    --ig-link-glow: 0 0 8px color-mix(in srgb, var(--ig-axis) 40%, transparent);
+    --ig-link-color: var(--ig-secondary);
+    --ig-link-color-hover: var(--ig-secondary);
+    --ig-link-glow: 0 0 8px color-mix(in srgb, var(--ig-secondary) 40%, transparent);
     --ig-link-color-visited: #6b5b8a;
   }
 }
 
 [data-theme="light"] {
-  --ig-link-color: var(--ig-axis);
-  --ig-link-color-hover: var(--ig-axis-lux);
-  --ig-link-glow: 0 0 8px color-mix(in srgb, var(--ig-axis) 40%, transparent);
+  --ig-link-color: var(--ig-secondary);
+  --ig-link-color-hover: var(--ig-secondary);
+  --ig-link-glow: 0 0 8px color-mix(in srgb, var(--ig-secondary) 40%, transparent);
   --ig-link-color-visited: #6b5b8a;
 }
 
-[data-theme="dark"] {
-  --ig-link-color: var(--ig-axis);
-  --ig-link-color-hover: var(--ig-vitreus-nox);
-  --ig-link-glow: 0 0 8px color-mix(in srgb, var(--ig-vitreus) 60%, transparent);
-  --ig-link-color-visited: #b8879a;
+@media not print {
+  [data-theme="dark"] {
+    --ig-link-color: var(--ig-secondary);
+    --ig-link-color-hover: var(--ig-brand);
+    --ig-link-glow: 0 0 8px color-mix(in srgb, var(--ig-brand) 60%, transparent);
+    --ig-link-color-visited: #b8879a;
+  }
 }
 
 
@@ -1461,11 +1306,8 @@ DURACIONES:
 - 700-1000: muy lento (animaciones decorativas)
 
 CURVAS (cómo acelera/desacelera):
-- linear: velocidad constante
 - ease: empieza lento, acelera, termina lento (la más natural)
-- ease-in: empieza lento, acelera (algo que "sale")
 - ease-out: empieza rápido, frena (algo que "llega")
-- ease-in-out: combinación de ambos
 
 TRANSICIONES PREARMADAS (ya llevan la propiedad: con otra delante o dentro de
 `animation`, el navegador descarta la declaración entera). Las que son `all`
@@ -1494,23 +1336,15 @@ CÓMO USAR:
   --ig-duration-1000: 1000ms;
 
   /* Curvas de aceleración */
-  --ig-ease-linear: linear;
   --ig-ease: ease;
-  --ig-ease-in: ease-in;
   --ig-ease-out: ease-out;
-  --ig-ease-in-out: ease-in-out;
-  --ig-ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
 
   /* Transiciones prearmadas */
-  --ig-transition-none: none;
   --ig-transition-fast: all 150ms ease;
   --ig-transition-normal: all 300ms ease;
   --ig-transition-slow: all 500ms ease;
   --ig-transition-slower: all 700ms ease;
   --ig-transition-colors: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
-  --ig-transition-opacity: opacity 150ms ease;
-  --ig-transition-shadow: box-shadow 150ms ease;
-  --ig-transition-transform: transform 150ms ease;
 }
 
 
@@ -1522,13 +1356,7 @@ CÓMO USAR:
 QUÉ ES: Variables para controlar qué elemento queda "encima" de cuál.
 Cuanto mayor el número, más arriba en la pila.
 
-ESCALA NUMÉRICA:
-- 0: nivel base
-- 10: elementos ligeramente elevados
-- 20-40: elementos intermedios
-- 50: elementos muy elevados
-
-ESCALA SEMÁNTICA (más fácil de recordar):
+LA ESCALA:
 - dropdown: menús desplegables
 - sticky: headers/footers fijos
 - fixed: elementos fixed normales
@@ -1545,16 +1373,6 @@ CÓMO USAR:
 */
 
 :root {
-  /* Escala numérica */
-  --ig-z-0: 0;
-  --ig-z-10: 10;
-  --ig-z-20: 20;
-  --ig-z-30: 30;
-  --ig-z-40: 40;
-  --ig-z-50: 50;
-  --ig-z-auto: auto;
-
-  /* Escala semántica */
   --ig-z-dropdown: 1000;
   --ig-z-sticky: 1020;
   --ig-z-fixed: 1030;
@@ -1581,11 +1399,8 @@ LOS BREAKPOINTS (igual que Tailwind):
 - xl: 1280px (laptops, desktops)
 - 2xl: 1536px (desktops grandes)
 
-CÓMO USAR EN TU CSS:
-  Usa @media (min-width: 768px) con tus selectores
-
-CÓMO USAR CON CLASES (más adelante en el archivo):
-class="ig-hidden md:ig-block"  ← oculto en móvil, visible desde tablet
+CÓMO USAR: como ancho (`max-width: var(--ig-screen-md)`, o la clase `ig-max-w-screen-md`).
+Una variable no vale en `@media`: ahí va la medida, `@media (min-width: 768px)`.
 
 CUÁNDO USAR:
 - sm: ajustes para móviles grandes
@@ -1601,61 +1416,6 @@ CUÁNDO USAR:
   --ig-screen-lg: 1024px;
   --ig-screen-xl: 1280px;
   --ig-screen-2xl: 1536px;
-}
-
-
-/*
-═══════════════════════════════════════════════════════════════════════════════
-20b. CONTAINER QUERIES
-═══════════════════════════════════════════════════════════════════════════════
-
-QUÉ ES: Responsive design basado en el tamaño del CONTENEDOR, no del viewport.
-Permite crear componentes verdaderamente modulares que se adaptan a donde estén.
-
-DIFERENCIA CON MEDIA QUERIES:
-- Media queries: "si la pantalla es > 768px"
-- Container queries: "si MI contenedor es > 400px"
-
-SOPORTE: Chrome 105+, Firefox 110+, Safari 16+
-
-PASOS PARA USAR:
-1. Marca el contenedor con ig-container (o nombrado)
-2. Usa las clases @sm:, @md:, @lg: en los hijos
-
-TAMAÑOS DE CONTAINER:
-- @xs: 320px (muy pequeño)
-- @sm: 384px (pequeño)
-- @md: 448px (mediano)
-- @lg: 512px (grande)
-- @xl: 576px (extra grande)
-- @2xl: 672px (máximo)
-
-CÓMO USAR:
-<div class="ig-container">
-  <div class="ig-grid ig-grid-cols-1 @md:ig-grid-cols-2 @lg:ig-grid-cols-3">
-    <!-- Cambia columnas según el ancho del contenedor padre -->
-  </div>
-</div>
-
-CONTENEDORES NOMBRADOS (para queries específicas):
-<aside class="ig-@container/sidebar">
-  <div class="@sm:ig-hidden">Se oculta cuando el contenedor > 384px</div>
-</aside>
-
-CUÁNDO USAR:
-- Componentes que se usan en diferentes contextos (sidebar, main, modal)
-- Cards que deben adaptarse a su contenedor
-- Cualquier componente reutilizable
-*/
-
-:root {
-  /* Breakpoints de container queries */
-  --ig-cq-xs: 320px;
-  --ig-cq-sm: 384px;
-  --ig-cq-md: 448px;
-  --ig-cq-lg: 512px;
-  --ig-cq-xl: 576px;
-  --ig-cq-2xl: 672px;
 }
 
 
@@ -1711,8 +1471,6 @@ Evitan que el texto se estire demasiado en pantallas grandes.
 TAMAÑOS:
 - xs a 7xl: de más estrecho a más ancho
 - prose: ancho óptimo para lectura (65 caracteres aprox)
-- full: 100% del contenedor padre
-- screen: 100vw (todo el ancho de la ventana)
 
 CÓMO USAR:
 - var(--ig-container-lg) para contenedores generales
@@ -1734,51 +1492,6 @@ CÓMO USAR:
   --ig-container-6xl: 72rem;   /* 1152px */
   --ig-container-7xl: 80rem;   /* 1280px */
   --ig-container-prose: 65ch;  /* ~65 caracteres, ideal para lectura */
-  --ig-container-full: 100%;
-  --ig-container-screen: 100vw;
-}
-
-
-/*
-═══════════════════════════════════════════════════════════════════════════════
-23. BLEND MODES
-═══════════════════════════════════════════════════════════════════════════════
-
-QUÉ ES: Modos de fusión que controlan cómo un elemento se mezcla con lo de detrás.
-Es como los modos de Photoshop (multiply, screen, overlay, etc).
-
-CATEGORÍAS:
-- Oscurecen (multiply, darken, color-burn): el resultado es más oscuro
-- Aclaran (screen, lighten, color-dodge): el resultado es más claro
-- Contraste (overlay, hard-light, soft-light): aumentan el contraste
-- Diferencia (difference, exclusion): efectos tipo negativo
-- Componente (hue, saturation, color, luminosity): mezclan componentes del color
-
-CÓMO USAR:
-- var(--ig-blend-multiply) para overlays oscuros
-- var(--ig-blend-screen) para efectos de luz
-- var(--ig-blend-overlay) para texturas y contraste
-- var(--ig-blend-soft-light) para efectos sutiles
-- var(--ig-blend-difference) para efectos artísticos
-*/
-
-:root {
-  --ig-blend-normal: normal;
-  --ig-blend-multiply: multiply;
-  --ig-blend-screen: screen;
-  --ig-blend-overlay: overlay;
-  --ig-blend-darken: darken;
-  --ig-blend-lighten: lighten;
-  --ig-blend-color-dodge: color-dodge;
-  --ig-blend-color-burn: color-burn;
-  --ig-blend-hard-light: hard-light;
-  --ig-blend-soft-light: soft-light;
-  --ig-blend-difference: difference;
-  --ig-blend-exclusion: exclusion;
-  --ig-blend-hue: hue;
-  --ig-blend-saturation: saturation;
-  --ig-blend-color: color;
-  --ig-blend-luminosity: luminosity;
 }
 
 
@@ -1802,8 +1515,9 @@ FILTROS ESTÉTICOS:
 - vivid: colores saturados
 - warm/cool: temperatura de color
 
-FILTROS IGODED:
-- filter-vitreus/axis/laurus/rutilus/malum: tiñen la imagen con ese color
+FILTROS DE COLOR:
+- filter-brand/secondary/success/warning/danger/info: tiñen la imagen. Un filtro no puede
+  leer un color: si cambias el de la marca, cambia también los grados de `--ig-filter-brand`.
 
 CÓMO USAR:
 img:disabled { filter: var(--ig-filter-disabled); }
@@ -1822,7 +1536,6 @@ CUÁNDO USAR:
   --ig-filter-loading: opacity(0.3);
 
   /* Filtros estéticos */
-  --ig-filter-none: none;
   --ig-filter-bw: grayscale(100%);
   --ig-filter-muted: saturate(0.5);
   --ig-filter-vintage: sepia(0.3) contrast(1.1);
@@ -1833,12 +1546,13 @@ CUÁNDO USAR:
   --ig-filter-faded: contrast(0.9) brightness(1.1) saturate(0.8);
   --ig-filter-bright: brightness(1.2);
 
-  /* Filtros que tiñen con colores Igoded */
-  --ig-filter-vitreus: sepia(1) saturate(2) hue-rotate(130deg);  /* teal */
-  --ig-filter-axis: sepia(1) saturate(2) hue-rotate(220deg);     /* indigo */
-  --ig-filter-laurus: sepia(1) saturate(2) hue-rotate(80deg);    /* verde */
-  --ig-filter-rutilus: sepia(1) saturate(2) hue-rotate(20deg);   /* copper */
-  --ig-filter-malum: sepia(1) saturate(2) hue-rotate(320deg);    /* rojo */
+  /* Filtros que tiñen: los grados llevan el sepia al matiz de cada color */
+  --ig-filter-brand: sepia(1) saturate(2) hue-rotate(140deg);
+  --ig-filter-secondary: sepia(1) saturate(2) hue-rotate(220deg);
+  --ig-filter-success: sepia(1) saturate(2) hue-rotate(65deg);
+  --ig-filter-warning: sepia(1) saturate(2) hue-rotate(340deg);
+  --ig-filter-danger: sepia(1) saturate(2) hue-rotate(300deg);
+  --ig-filter-info: sepia(1) saturate(2) hue-rotate(180deg);
 }
 
 
@@ -1878,8 +1592,6 @@ CÓMO USAR:
 */
 
 :root {
-  --ig-clip-none: none;
-
   /* Formas básicas */
   --ig-clip-circle: circle(50% at 50% 50%);
   --ig-clip-ellipse: ellipse(50% 40% at 50% 50%);
@@ -1916,29 +1628,14 @@ CÓMO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-26. ESTADOS INTERACTIVOS
+26. DESHABILITADO
 ═══════════════════════════════════════════════════════════════════════════════
 
-QUÉ ES: Filtros predefinidos para estados de interacción (hover, active, disabled).
-Son atajos para no tener que escribir los filtros cada vez.
-
-ESTADOS:
-- hover: elemento cuando el ratón está encima (más brillante)
-- active: elemento mientras se hace clic (ligeramente más oscuro)
-- disabled: elemento deshabilitado (gris y transparente)
-- disabled-opacity: cuánto queda de lo deshabilitado que conserva su color, como un
-  botón. Con menos, hay textos que bajan de 3:1
-
-CÓMO USAR:
-- filter: var(--ig-state-hover) para btn:hover
-- filter: var(--ig-state-active) para btn:active
-- filter: var(--ig-state-disabled) para btn:disabled
+Lo que queda de lo deshabilitado que conserva su color, como un botón. Con menos, hay textos
+que bajan de 3:1.
 */
 
 :root {
-  --ig-state-hover: brightness(1.1);
-  --ig-state-active: brightness(0.95);
-  --ig-state-disabled: var(--ig-filter-disabled);
   --ig-disabled-opacity: 65%;
 }
 
@@ -1984,7 +1681,8 @@ input:focus {
 CUÁNDO USAR: En todos los campos de formulario (input, textarea, select).
 */
 
-:root {
+:root,
+[data-theme] {
   /* Fondos - modo oscuro */
   --ig-input-bg: var(--ig-bg-surface);
   --ig-input-bg-disabled: var(--ig-bg-muted);
@@ -1996,9 +1694,9 @@ CUÁNDO USAR: En todos los campos de formulario (input, textarea, select).
 
   /* Bordes */
   --ig-input-border: var(--ig-border-control);
-  --ig-input-border-focus: var(--ig-axis);
-  --ig-input-border-valid: var(--ig-laurus);
-  --ig-input-border-invalid: var(--ig-malum);
+  --ig-input-border-focus: var(--ig-secondary);
+  --ig-input-border-valid: var(--ig-success);
+  --ig-input-border-invalid: var(--ig-danger);
 
   /* Focus ring */
   --ig-input-ring: var(--ig-focus-ring);
@@ -2020,7 +1718,7 @@ VARIABLES:
 
 POR QUÉ DOS TONOS: la separación va pintada con el fondo de la página, no
 transparente. Los dos tonos son opacos y tienen ≥ 9:1 entre sí, así que sobre
-cualquier color (también el de un botón, un chip o una sección del mismo axis)
+cualquier color (también el de un botón, un chip o una sección del mismo color)
 al menos uno llega a 3:1 (WCAG 1.4.11, técnica C40). Lo mide `test:contrast`.
 
 CÓMO USAR:
@@ -2033,87 +1731,16 @@ Es un requisito de accesibilidad (WCAG).
 */
 
 :root {
-  --ig-focus-ring:
-    0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
-    0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-axis);
   --ig-focus-ring-offset: 2px;
   --ig-focus-ring-width: 2px;
 }
 
-
-/*
-═══════════════════════════════════════════════════════════════════════════════
-28b. CARET-COLOR (COLOR DEL CURSOR DE TEXTO)
-═══════════════════════════════════════════════════════════════════════════════
-
-QUÉ ES: El color del cursor parpadeante en inputs y textareas.
-Por defecto hereda el color del texto, pero puedes personalizarlo.
-
-CUÁNDO USAR:
-- Para que el cursor destaque sobre fondos oscuros
-- Para dar feedback visual (ej: rojo si hay error)
-- Para mantener consistencia con tu marca
-
-COLORES: brand, secondary, success, warning, danger, info
-BÁSICOS: transparent, current, auto, white, black
-
-CÓMO USAR:
-<input class="ig-caret-secondary" placeholder="Escribe aquí..." />
-<textarea class="ig-caret-brand"></textarea>
-<input class="ig-caret-danger" /> <!-- input con error -->
-*/
-
-.ig-caret-transparent { caret-color: transparent; }
-.ig-caret-current { caret-color: currentColor; }
-.ig-caret-auto { caret-color: auto; }
-.ig-caret-brand { caret-color: var(--ig-vitreus); }
-.ig-caret-secondary { caret-color: var(--ig-axis); }
-.ig-caret-success { caret-color: var(--ig-laurus); }
-.ig-caret-warning { caret-color: var(--ig-rutilus); }
-.ig-caret-danger { caret-color: var(--ig-malum); }
-.ig-caret-info { caret-color: var(--ig-kobalium); }
-.ig-caret-white { caret-color: #ffffff; }
-.ig-caret-black { caret-color: #000000; }
-
-
-/*
-═══════════════════════════════════════════════════════════════════════════════
-27c. ACCENT-COLOR (COLOR DE CONTROLES NATIVOS)
-═══════════════════════════════════════════════════════════════════════════════
-
-QUÉ ES: El color de los controles nativos del navegador:
-- Checkboxes ✓
-- Radio buttons ●
-- Range sliders
-- Progress bars
-
-CUÁNDO USAR:
-- Cuando uses inputs nativos (sin librerías de UI)
-- Para mantener consistencia con tu paleta
-- Para evitar el azul por defecto del navegador
-
-COLORES: brand, secondary, success, warning, danger, info
-BÁSICOS: auto, white, black
-
-CÓMO USAR:
-<input type="checkbox" class="ig-accent-brand" />
-<input type="radio" class="ig-accent-success" />
-<input type="range" class="ig-accent-warning" />
-<progress class="ig-accent-danger" value="70" max="100"></progress>
-
-NOTA: accent-color tiene buen soporte (Chrome 93+, Firefox 92+, Safari 15.4+).
-En navegadores antiguos, simplemente se ignora y usa el color por defecto.
-*/
-
-.ig-accent-auto { accent-color: auto; }
-.ig-accent-brand { accent-color: var(--ig-vitreus); }
-.ig-accent-secondary { accent-color: var(--ig-axis); }
-.ig-accent-success { accent-color: var(--ig-laurus); }
-.ig-accent-warning { accent-color: var(--ig-rutilus); }
-.ig-accent-danger { accent-color: var(--ig-malum); }
-.ig-accent-info { accent-color: var(--ig-kobalium); }
-.ig-accent-white { accent-color: #ffffff; }
-.ig-accent-black { accent-color: #000000; }
+:root,
+[data-theme] {
+  --ig-focus-ring:
+    0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
+    0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-secondary);
+}
 
 
 /*
@@ -2136,12 +1763,16 @@ Cambia las variables para personalizar.
 
 :root {
   --ig-scrollbar-w: 8px;
+}
+
+:root,
+[data-theme] {
   --ig-scrollbar-track: var(--ig-bg-muted);
   --ig-scrollbar-thumb: var(--ig-neutral-600);
   --ig-scrollbar-thumb-hover: var(--ig-neutral-500);
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: light), print {
   :root {
     --ig-scrollbar-thumb: var(--ig-neutral-400);
     --ig-scrollbar-thumb-hover: var(--ig-neutral-500);
@@ -2153,9 +1784,11 @@ Cambia las variables para personalizar.
   --ig-scrollbar-thumb-hover: var(--ig-neutral-500);
 }
 
-[data-theme="dark"] {
-  --ig-scrollbar-thumb: var(--ig-neutral-600);
-  --ig-scrollbar-thumb-hover: var(--ig-neutral-500);
+@media not print {
+  [data-theme="dark"] {
+    --ig-scrollbar-thumb: var(--ig-neutral-600);
+    --ig-scrollbar-thumb-hover: var(--ig-neutral-500);
+  }
 }
 
 
@@ -2178,8 +1811,9 @@ CÓMO USAR: Se aplica automáticamente. Cambia las variables para personalizar.
 Los links se aplican en el reset CSS opcional (sección 100).
 */
 
-:root {
-  --ig-selection-bg: var(--ig-axis-alpha-30);
+:root,
+[data-theme] {
+  --ig-selection-bg: color-mix(in srgb, var(--ig-secondary) 30%, transparent);
   --ig-selection-text: var(--ig-text-heading);
 }
 
@@ -2197,7 +1831,6 @@ Por ejemplo, cambiar el padding de los alerts sin cambiar el de los modales.
 
 COMPONENTES CON VARIABLES:
 - Alert: padding, gap, radius, colores por tipo
-- Dialog: backdrop, fondo, radius, anchos
 - Tooltip: fondo, texto, radius, padding
 - Tabs: colores de fondo, texto, borde activo, gap
 - Card: fondo, borde, radius, padding
@@ -2219,54 +1852,19 @@ Ejemplo: --ig-alert-padding o --ig-tooltip-bg.
   --ig-alert-radius: var(--ig-rounded-lg);
   --ig-alert-icon-size: 1.25rem;
 
-  /* Alert Success */
-  --ig-alert-success-bg: var(--ig-laurus-alpha-20);
-  --ig-alert-success-border: var(--ig-laurus);
-  --ig-alert-success-text: var(--ig-laurus);
-
-  /* Alert Warning */
-  --ig-alert-warning-bg: var(--ig-rutilus-alpha-20);
-  --ig-alert-warning-border: var(--ig-rutilus);
-  --ig-alert-warning-text: var(--ig-rutilus);
-
-  /* Alert Danger */
-  --ig-alert-danger-bg: var(--ig-malum-alpha-20);
-  --ig-alert-danger-border: var(--ig-malum);
-  --ig-alert-danger-text: var(--ig-malum);
-
-  /* Alert Info — desde beta.3 usa kobalium (azul cobalto propio, antes
-     "cyaneus") en vez de axis para no colisionar visualmente con secondary. */
-  --ig-alert-info-bg: var(--ig-kobalium-alpha-20);
-  --ig-alert-info-border: var(--ig-kobalium);
-  --ig-alert-info-text: var(--ig-kobalium);
-
-  /* DIALOG — el componente Dialog (renombrado desde Modal en RC1) usa
-     el elemento HTML `<dialog>` nativo (sección 78b del CSS) con las
-     clases `.ig-dialog-*` y tokens `--ig-bg-elevated` + `--ig-rounded-xl`
-     directamente. Tokens legacy `--ig-modal-*` y clases `.ig-modal-*`
-     fueron eliminados pre-RC1 (test anti-regresión en styles.test.ts).
-     Los tokens `--ig-z-modal` y `--ig-z-modal-backdrop` se mantienen
-     como utilities z-index genéricas (no se renombran a `--ig-z-dialog-*`
-     para preservar compatibilidad con consumers que los usen en
-     custom CSS). */
+  /* DIALOG no tiene tokens propios: usa `--ig-bg-elevated` y `--ig-rounded-xl`.
+     `--ig-z-modal` y `--ig-z-modal-backdrop` son para lo que hagas tú. */
 
   /* === TOOLTIP === */
-  --ig-tooltip-bg: var(--ig-neutral-900);
-  --ig-tooltip-text: var(--ig-neutral-100);
   --ig-tooltip-radius: var(--ig-rounded-md);
   --ig-tooltip-padding: var(--ig-space-1) var(--ig-space-2);
 
   /* === TABS === */
   --ig-tab-bg: transparent;
   --ig-tab-bg-active: transparent;
-  --ig-tab-text: var(--ig-text-muted);
-  --ig-tab-text-active: var(--ig-axis);
-  --ig-tab-border-active: var(--ig-axis);
   --ig-tabs-gap: var(--ig-space-1);
 
   /* === CARD === */
-  --ig-card-bg: var(--ig-bg-surface);
-  --ig-card-border: var(--ig-border-default);
   --ig-card-radius: var(--ig-rounded-lg);
   --ig-card-padding: var(--ig-space-4);
 
@@ -2279,91 +1877,135 @@ Ejemplo: --ig-alert-padding o --ig-tooltip-bg.
   --ig-avatar-2xl: 5rem;
 
   /* === SPINNER === */
-  --ig-spinner-color: var(--ig-axis);
-  --ig-spinner-track: var(--ig-neutral-700);
   --ig-spinner-w: 3px;
 
   /* === PROGRESS === */
-  /* Oscura en los dos temas, con un relleno vivo: así se ve hasta dónde llega. */
-  --ig-progress-track: var(--ig-neutral-700);
+  /* Un relleno vivo sobre una pista oscura en los dos temas: así se ve hasta dónde llega. */
   --ig-progress-fill: var(--ig-axis-nox);
   --ig-progress-h: 0.5rem;
+
+  /* === SWITCH === */
+  --ig-switch-w: 2.75rem;
+  --ig-switch-h: 1.5rem;
+  --ig-switch-thumb: 1.25rem;
+
+  /* === STEPPER === */
+  --ig-stepper-dot-size: 2rem;
+
+  /* === RATING === */
+  --ig-rating-size: 1.5rem;
+  --ig-rating-gap: var(--ig-space-1);
+
+  /* === SLIDER === */
+  --ig-slider-track-h: 6px;
+  --ig-slider-thumb-size: 18px;
+
+  /* === CHIP === */
+  --ig-chip-radius: var(--ig-rounded-full);
+  --ig-chip-padding: var(--ig-space-1) var(--ig-space-3);
+
+  /* === SIDEBAR === */
+  --ig-sidebar-w: 280px;
+  --ig-sidebar-w-collapsed: 64px;
+
+  /* === NAVBAR === */
+  --ig-navbar-h: 64px;
+
+  /* === MENU === */
+  --ig-menu-radius: var(--ig-rounded-lg);
+
+  /* === TIMELINE === */
+  --ig-timeline-line-w: 2px;
+  --ig-timeline-dot-size: 12px;
+}
+
+/* Lo que cambia con el tema. */
+:root,
+[data-theme] {
+  /* === ALERT === */
+  --ig-alert-success-bg: color-mix(in srgb, var(--ig-success) 20%, transparent);
+  --ig-alert-success-border: var(--ig-success);
+  --ig-alert-success-text: var(--ig-success);
+  --ig-alert-warning-bg: color-mix(in srgb, var(--ig-warning) 20%, transparent);
+  --ig-alert-warning-border: var(--ig-warning);
+  --ig-alert-warning-text: var(--ig-warning);
+  --ig-alert-danger-bg: color-mix(in srgb, var(--ig-danger) 20%, transparent);
+  --ig-alert-danger-border: var(--ig-danger);
+  --ig-alert-danger-text: var(--ig-danger);
+  --ig-alert-info-bg: color-mix(in srgb, var(--ig-info) 20%, transparent);
+  --ig-alert-info-border: var(--ig-info);
+  --ig-alert-info-text: var(--ig-info);
+
+  /* === TOOLTIP === */
+  --ig-tooltip-bg: var(--ig-neutral-900);
+  --ig-tooltip-text: var(--ig-neutral-100);
+
+  /* === TABS === */
+  --ig-tab-text: var(--ig-text-muted);
+  --ig-tab-text-active: var(--ig-secondary);
+  --ig-tab-border-active: var(--ig-secondary);
+
+  /* === CARD === */
+  --ig-card-bg: var(--ig-bg-surface);
+  --ig-card-border: var(--ig-border-default);
+
+  /* === SPINNER === */
+  --ig-spinner-color: var(--ig-secondary);
+  --ig-spinner-track: var(--ig-neutral-700);
+
+  /* === PROGRESS === */
+  --ig-progress-track: var(--ig-neutral-700);
 
   /* === SKELETON === */
   --ig-skeleton-base: var(--ig-neutral-800);
   --ig-skeleton-shine: var(--ig-neutral-700);
 
   /* === SWITCH === */
-  --ig-switch-w: 2.75rem;
-  --ig-switch-h: 1.5rem;
-  --ig-switch-thumb: 1.25rem;
   /* No lleva borde: su pista es lo que lo deja ver. Como la del slider. */
   --ig-switch-bg: var(--ig-neutral-500);
-  --ig-switch-bg-on: var(--ig-axis);
+  --ig-switch-bg-on: var(--ig-secondary);
 
   /* === STEPPER === */
   --ig-stepper-line: var(--ig-border-default);
-  --ig-stepper-line-complete: var(--ig-laurus);
-  --ig-stepper-dot-size: 2rem;
+  --ig-stepper-line-complete: var(--ig-success);
   --ig-stepper-dot-bg: var(--ig-bg-muted);
-  --ig-stepper-dot-bg-active: var(--ig-axis);
-  --ig-stepper-dot-bg-complete: var(--ig-laurus);
+  --ig-stepper-dot-bg-active: var(--ig-secondary);
+  --ig-stepper-dot-bg-complete: var(--ig-success);
 
-  /* === RATING ===
-   * `--ig-rating-empty` se eliminó en beta.25: no había consumers que
-   * lo overrideen y la asimetría con `--ig-rating-filled` (que SÍ es
-   * customizable porque apunta al cardinal `rutilus`) era ruido en la
-   * surface API. El color empty consume la capa semántica de foreground
-   * atenuado (`var(--ig-text-muted)` en `.ig-star`) — pasa WCAG 1.4.11
-   * ≥3:1 vs `--ig-bg-base` en ambos temas (light 6.67:1, dark 5.90:1).
-   */
-  --ig-rating-filled: var(--ig-rutilus);
-  --ig-rating-size: 1.5rem;
-  --ig-rating-gap: var(--ig-space-1);
+  /* === RATING === */
+  /* La estrella vacía no tiene token: usa `--ig-text-muted`. */
+  --ig-rating-filled: var(--ig-warning);
 
   /* === SLIDER === */
   --ig-slider-track: var(--ig-neutral-500);
-  --ig-slider-track-h: 6px;
-  --ig-slider-fill: var(--ig-axis);
-  --ig-slider-thumb-size: 18px;
-  --ig-slider-thumb-bg: var(--ig-axis);
+  --ig-slider-thumb-bg: var(--ig-secondary);
 
   /* === CHIP === */
   --ig-chip-bg: var(--ig-bg-elevated);
   --ig-chip-text: var(--ig-text-body);
   --ig-chip-border: var(--ig-border-control);
-  --ig-chip-radius: var(--ig-rounded-full);
-  --ig-chip-padding: var(--ig-space-1) var(--ig-space-3);
 
   /* === SIDEBAR === */
   --ig-sidebar-bg: var(--ig-bg-base);
-  --ig-sidebar-w: 280px;
-  --ig-sidebar-w-collapsed: 64px;
   --ig-sidebar-border: var(--ig-border-subtle);
   --ig-sidebar-item-hover: var(--ig-bg-elevated);
-  --ig-sidebar-item-active: var(--ig-axis);
 
   /* === NAVBAR === */
   --ig-navbar-bg: var(--ig-bg-base);
-  --ig-navbar-h: 64px;
   --ig-navbar-border: var(--ig-border-subtle);
-  --ig-navbar-shadow: var(--ig-shadow-sm);
 
-  /* === DROPDOWN === */
+  /* === MENU === */
   --ig-menu-bg: var(--ig-bg-elevated);
   --ig-menu-border: var(--ig-border-subtle);
-  --ig-menu-radius: var(--ig-rounded-lg);
   --ig-menu-shadow: var(--ig-shadow-lg);
   --ig-menu-item-hover: var(--ig-bg-muted);
 
   /* === TIMELINE === */
   --ig-timeline-line: var(--ig-border-default);
-  --ig-timeline-line-w: 2px;
-  --ig-timeline-dot-size: 12px;
-  --ig-timeline-dot-bg: var(--ig-axis);
+  --ig-timeline-dot-bg: var(--ig-secondary);
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: light), print {
   :root {
     --ig-tooltip-bg: var(--ig-neutral-800);
     --ig-tooltip-text: var(--ig-neutral-50);
@@ -2383,14 +2025,16 @@ Ejemplo: --ig-alert-padding o --ig-tooltip-bg.
   --ig-switch-bg: var(--ig-neutral-500);
 }
 
-[data-theme="dark"] {
-  --ig-tooltip-bg: var(--ig-neutral-900);
-  --ig-tooltip-text: var(--ig-neutral-100);
-  --ig-spinner-track: var(--ig-neutral-700);
-  --ig-progress-track: var(--ig-neutral-700);
-  --ig-skeleton-base: var(--ig-neutral-800);
-  --ig-skeleton-shine: var(--ig-neutral-700);
-  --ig-switch-bg: var(--ig-neutral-500);
+@media not print {
+  [data-theme="dark"] {
+    --ig-tooltip-bg: var(--ig-neutral-900);
+    --ig-tooltip-text: var(--ig-neutral-100);
+    --ig-spinner-track: var(--ig-neutral-700);
+    --ig-progress-track: var(--ig-neutral-700);
+    --ig-skeleton-base: var(--ig-neutral-800);
+    --ig-skeleton-shine: var(--ig-neutral-700);
+    --ig-switch-bg: var(--ig-neutral-500);
+  }
 }
 
 
@@ -2624,33 +2268,6 @@ CÓMO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-N. TRANSICIÓN DE TEMA
-═══════════════════════════════════════════════════════════════════════════════
-
-QUÉ ES: token compartido para suavizar el cambio entre dark/light cuando un
-consumer alterna `data-theme`. Los componentes pueden engancharlo:
-
-  .ig-card { transition: var(--ig-theme-transition), <otras transiciones>; }
-
-Si el usuario tiene `prefers-reduced-motion: reduce` activado, el token cae a
-`none` para respetar la preferencia y el cambio es instantáneo.
-*/
-:root {
-  --ig-theme-transition: background-color 200ms ease,
-    color 200ms ease,
-    border-color 200ms ease,
-    box-shadow 200ms ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --ig-theme-transition: none;
-  }
-}
-
-
-/*
-═══════════════════════════════════════════════════════════════════════════════
 O. MÁS CONTRASTE (prefers-contrast: more)
 ═══════════════════════════════════════════════════════════════════════════════
 
@@ -2729,9 +2346,6 @@ REFERENCIA: WCAG 2.2 + CSS Color Adjustment Module Level 1.
     --ig-text-on-vitreus: Canvas;
     --ig-text-on-axis: Canvas;
     --ig-text-on-kobalium: Canvas;
-    --ig-text-on-brand: Canvas;
-    --ig-text-on-secondary: Canvas;
-    --ig-text-on-info: Canvas;
 
     /* Estados (success/warning/danger) → CanvasText con texto en Canvas. */
     --ig-laurus: CanvasText;
@@ -2740,8 +2354,5 @@ REFERENCIA: WCAG 2.2 + CSS Color Adjustment Module Level 1.
     --ig-text-on-laurus: Canvas;
     --ig-text-on-rutilus: Canvas;
     --ig-text-on-malum: Canvas;
-
-    /* Sin transiciones — el SO renderiza la paleta forzada. */
-    --ig-theme-transition: none;
   }
 }

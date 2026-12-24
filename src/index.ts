@@ -3,19 +3,20 @@
  *
  * Arquitectura CSS modular (estable desde `1.0.0-beta.3`):
  *
- *   tokens.css       solo variables --ig-* + keyframes + @font-face
- *                    (cero selectores globales, ~98 KB).
+ *   tokens.css       solo variables --ig-* + keyframes.
  *   base.css         globales mínimos: box-sizing + html + scrollbars +
  *                    ::selection + prefers-reduced-motion / contrast /
  *                    forced-colors. Garantías a11y. Requiere tokens.
- *   components.css   utilities + componentes (clases .ig-*). Requiere
+ *   components.css   los componentes (.ig-btn, .ig-card…). Requiere
  *                    tokens + base.
- *   design.css       meta: @import de tokens + base + components.
+ *   utilities.css    clases que hacen una sola cosa (ig-flex, ig-p-4…). Va
+ *                    detrás de components. Ningún componente la necesita.
+ *   design.css       meta: @import de tokens + base + components + utilities.
  *
  *   reset.css        estilos por defecto para HTML nativo (h1-h6, p, a,
  *                    button, input, table…). Opt-in.
- *   state.css        utilities pseudo-class (hover:, focus:). ~6.5 MB sin gzip / ~700 KB gzipped. Opt-in.
- *   all.css          atajo: design + reset + state.
+ *   state/hover.css  las clases de utilities según el estado (hover:ig-underline).
+ *                    Un fichero por estado; state.css los trae todos. Opt-in.
  *
  * USO POR ESCENARIO:
  *

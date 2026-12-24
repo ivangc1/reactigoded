@@ -195,12 +195,7 @@ export function DialogContent({
     [ref],
   );
 
-  const backdropClass =
-    backdrop === "default"
-      ? undefined
-      : backdrop === "none"
-        ? "ig-dialog-no-backdrop"
-        : `ig-dialog-backdrop-${backdrop}`;
+  const backdropClass = backdrop === "default" ? undefined : `ig-dialog-backdrop-${backdrop}`;
 
   const ariaLabelledByFromConsumer = rest["aria-labelledby"];
 

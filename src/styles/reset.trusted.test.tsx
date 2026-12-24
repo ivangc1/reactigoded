@@ -7,7 +7,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { composeStories } from "@storybook/react-vite";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "vitest/browser";
+import { Button } from "@/components/Button";
 import { Card, CardBody, CardHeader } from "@/components/Card";
+import { Dialog, DialogBody, DialogContent } from "@/components/Dialog";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/floating/Menu";
 import { Sidebar, SidebarItem, SidebarNav } from "@/components/Sidebar";
 import { Slider } from "@/components/Slider";
@@ -27,7 +29,7 @@ describe("con reset.css", () => {
     const clases = [
       ...["brand", "secondary", "success", "warning", "danger", "info"].map((v) => `ig-btn ig-btn-${v}`),
       "ig-badge ig-badge-brand",
-      "ig-pagination-item ig-pagination-active",
+      "ig-pagination-item ig-pagination-item-active",
     ];
     render(
       <>
@@ -56,40 +58,90 @@ describe("con reset.css", () => {
   });
 });
 
-/** Lo que el navegador le pone a un `<button>` y su clase tiene que decidir. */
+it("con `--ig-text-base` más grande, la letra crece eso una vez, y el relleno no cambia", () => {
+  render(
+    <>
+      <style>{":root { --ig-text-base: 1.125rem }"}</style>
+      {sinTransiciones}
+      <p>Texto</p>
+      <Button>Guardar</Button>
+    </>,
+  );
+  expect(getComputedStyle(screen.getByText("Texto")).fontSize).toBe("18px");
+  const { fontSize, paddingLeft } = getComputedStyle(screen.getByRole("button"));
+  expect([parseFloat(fontSize) / 18, paddingLeft]).toEqual([expect.closeTo(0.875, 2), "16px"]);
+});
+
+/** Lo que `reset.css` o el navegador le ponen a un botón, un enlace o un párrafo, y su clase tiene que decidir. */
 const ASPECTO = [
   "backgroundColor",
+  "borderTopLeftRadius",
   "borderTopStyle",
   "borderTopWidth",
   "cursor",
+  "filter",
   "fontFamily",
+  "fontSize",
+  "fontWeight",
+  "lineHeight",
+  "marginBottom",
+  "marginLeft",
+  "marginRight",
+  "marginTop",
   "opacity",
+  "paddingBottom",
+  "paddingLeft",
+  "paddingRight",
+  "paddingTop",
   "textDecorationLine",
+  "textShadow",
+  "transform",
 ] as const;
 
 const stories = Object.values(
   import.meta.glob<Parameters<typeof composeStories>[0]>("../components/**/*.stories.tsx", { eager: true }),
 ).flatMap((modulo) => Object.values<ComponentType>(composeStories(modulo)));
 
+/** Pone a toda la página en ese estado: cambia `:hover` por algo que siempre se cumple y pesa lo mismo. */
+const siempre = (estados: string[]): (() => void) => {
+  const hojas = [...document.querySelectorAll<HTMLStyleElement>('style[data-vite-dev-id*="/src/styles/"]')];
+  const textos = hojas.map((hoja) => hoja.textContent);
+  for (const hoja of hojas) {
+    for (const estado of estados) {
+      hoja.textContent = hoja.textContent.replaceAll(new RegExp(`:${estado}(?![\\w-])`, "g"), ":not(.nada)");
+    }
+  }
+  return () => {
+    hojas.forEach((hoja, i) => {
+      hoja.textContent = textos[i]!;
+    });
+  };
+};
+
 describe("sin reset.css", () => {
-  it.each(["en reposo", "deshabilitadas"])("las partes de todas las stories, %s, conservan su aspecto", (estado) => {
+  it.each([
+    ["en reposo", []],
+    ["con el puntero encima", ["hover"]],
+    ["pulsadas", ["hover", "active"]],
+    ["deshabilitadas", []],
+  ])("las partes de todas las stories, %s, conservan su aspecto", (caso, estados) => {
+    const comoAntes = siempre(estados);
     const cambian = new Set<string>();
     let partes = 0;
     for (const Story of stories) {
       const { unmount } = render(
         <>
           {sinTransiciones}
-          {/* Lo pone reset.css; sin él, la página que use el DS. */}
-          <style>{"html { font-family: var(--ig-font-base) }"}</style>
+          {/* Lo de la página, que cada parte hereda. Lo pone reset.css; sin él, quien use el DS. */}
+          <style>{"html { font-family: var(--ig-font-base); line-height: var(--ig-leading-normal) }"}</style>
           <Story />
         </>,
       );
-      // El botón que abre un diálogo o un menú sin `asChild` es uno cualquiera.
       const elementos = [
-        ...document.body.querySelectorAll('[class*="ig-"]:not([class*="ig-story"], .ig-dialog-trigger, .ig-menu-trigger)'),
+        ...document.body.querySelectorAll('[class*="ig-"]:not([class*="ig-story"]), .ig-dialog-header :is(h2, h3)'),
       ];
       partes += elementos.length;
-      if (estado === "deshabilitadas") {
+      if (caso === "deshabilitadas") {
         // Las estrellas de un `Rating` de solo lectura nunca se deshabilitan.
         const controles = "button:not([aria-readonly] *), input, select, textarea";
         for (const el of document.querySelectorAll<HTMLButtonElement>(controles)) {
@@ -108,7 +160,8 @@ describe("sin reset.css", () => {
       conReset(true);
       elementos.forEach((el, i) => {
         ASPECTO.forEach((propiedad, j) => {
-          if (propiedad === "fontFamily" && !el.textContent) return;
+          // Un `Slider` no tiene texto.
+          if (propiedad.startsWith("font") && el.matches("[type='range']")) return;
           if (con[i]![j] !== sin[i]![j]) {
             cambian.add(`${el.className} · ${propiedad}: ${con[i]![j]!} → ${sin[i]![j]!}`);
           }
@@ -116,9 +169,30 @@ describe("sin reset.css", () => {
       });
       unmount();
     }
+    comoAntes();
     expect(partes).toBeGreaterThan(1000);
     expect([...cambian]).toEqual([]);
   });
+});
+
+it("con una hoja que quita los márgenes a todo, un diálogo sigue en el centro", () => {
+  const abierto = (hoja: string) => (
+    <>
+      <style>{`dialog { animation: none !important } ${hoja}`}</style>
+      <Dialog defaultOpen>
+        <DialogContent aria-label="Aviso">
+          <DialogBody>Contenido</DialogBody>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+  const sitio = () => screen.getByRole("dialog").getBoundingClientRect().toJSON() as DOMRect;
+  const { rerender } = render(abierto(""));
+  const centro = sitio();
+  expect(centro.left).toBeGreaterThan(100);
+  expect(centro.top).toBeGreaterThan(100);
+  rerender(abierto("* { margin: 0 }"));
+  expect(sitio()).toEqual(centro);
 });
 
 it.each([

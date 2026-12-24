@@ -4,6 +4,7 @@ import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import { playwright } from "@vitest/browser-playwright";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
+import { estados } from "./scripts/lib/estados.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -58,6 +59,7 @@ export default defineConfig({
       {
         plugins: [
           storybookTest({ configDir: resolve(__dirname, ".storybook") }),
+          estados(),
         ],
         resolve: { alias: { "@": resolve(__dirname, "./src") } },
         test: {
@@ -87,7 +89,7 @@ export default defineConfig({
       // trata como entrada del usuario. El canario de
       // `src/__tests__/trusted-input.trusted.test.tsx` lo demuestra.
       {
-        plugins: [react()],
+        plugins: [react(), estados()],
         resolve: { alias: { "@": resolve(__dirname, "./src") } },
         // Pre-empaquetar de entrada las dependencias que montan los tests: si
         // Vite las descubre a mitad de ejecución, recarga la página del test y

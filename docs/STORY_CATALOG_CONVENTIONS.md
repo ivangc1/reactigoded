@@ -171,7 +171,7 @@ Convenciones validadas en producción a través de:
 
 - `verify:storybook` (axe-core en cada story).
 - `verify:scope-leaks` (heurística estática componente-level).
-- `verify:contrast` (WCAG ≥ 4.5 vs reglas de `igoded-components.css`).
+- `verify:contrast` (WCAG ≥ 4.5 vs reglas de `igoded-components.css` e `igoded-utilities.css`).
 
 Si escribes una story que rompe alguna regla, el gate CI lo captura.
 Este archivo existe para que no llegues a ese punto.

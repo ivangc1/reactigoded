@@ -23,7 +23,7 @@ describe("NativeSelect", () => {
       </NativeSelect>,
     );
     const sel = screen.getByLabelText("plan");
-    expect(sel).toHaveClass("ig-input-invalid");
+    expect(sel).toHaveClass("ig-native-select-invalid");
     expect(sel).toHaveAttribute("aria-invalid", "true");
   });
 

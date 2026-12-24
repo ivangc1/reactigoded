@@ -11,7 +11,7 @@ import { Avatar, AvatarGroup } from "@/components/Avatar";
 import { Badge } from "@/components/Badge";
 import { Breadcrumb, BreadcrumbItem } from "@/components/Breadcrumb";
 import { Button } from "@/components/Button";
-import { Card } from "@/components/Card";
+import { Card, CardDivider } from "@/components/Card";
 import { Checkbox } from "@/components/Checkbox";
 import { Chip } from "@/components/Chip";
 import { Divider } from "@/components/Divider";
@@ -150,11 +150,14 @@ it("los separadores se ven, también en una tarjeta de cristal o de color", asyn
     <>
       <Divider />
       <Card glass><Divider /></Card>
-      <Card variant="brand" appearance="filled"><Divider /></Card>
+      <Card variant="brand" appearance="filled"><CardDivider /></Card>
     </>,
   );
-  const colores = screen.getAllByRole("separator").map((el) => getComputedStyle(el).backgroundColor);
-  expect(colores).toEqual(Array(3).fill(delSistema("CanvasText")));
+  // Los dos primeros son un borde; el de la tarjeta, un fondo.
+  const [suelto, enCristal, deTarjeta] = screen.getAllByRole("separator").map((el) => getComputedStyle(el));
+  expect([suelto?.borderTopColor, enCristal?.borderTopColor, deTarjeta?.backgroundColor]).toEqual(
+    Array(3).fill(delSistema("CanvasText")),
+  );
 });
 
 it("el gris del sistema queda para lo deshabilitado y los textos de ejemplo", async () => {

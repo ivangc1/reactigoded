@@ -322,7 +322,8 @@ try {
   for (const dir of ["servidor", "cliente", "todo"]) mkdirSync(join(app, dir), { recursive: true });
   writeFileSync(
     join(app, "layout.tsx"),
-    `import "reactigoded/styles/all.css";
+    `import "reactigoded/styles/design.css";
+import "reactigoded/styles/reset.css";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

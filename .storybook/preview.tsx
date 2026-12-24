@@ -3,13 +3,13 @@ import { withThemeByDataAttribute } from "@storybook/addon-themes";
 
 // Orden de imports CSS:
 //   1. design.css → @import interno de tokens (--ig-*) + base (a11y/scrollbar/
-//                   selection/box-sizing) + components (clases .ig-*).
+//                   selection/box-sizing) + components (.ig-btn…) + utilities
+//                   (ig-flex…).
 //   2. reset.css  → estilos por defecto para HTML nativo (h1-h6, p, a, table…).
 //                   Lo importamos aquí para que las demos del catálogo se vean
 //                   "como un consumer con reset opt-in". Documentado en README.
-//   3. state.css  → NO se importa por defecto (~6.5 MB sin gzip / ~700 KB gzipped, solo necesario si
-//                   las demos usan utilities pseudo-class como `hover:ig-bg-brand`
-//                   directamente en HTML, lo cual ningún componente hace).
+//   3. state/*.css → no se cargan: ningún componente las usa. La única demo que las
+//                   necesita (Cookbook/CSS-Only HTML Prototyping) importa las suyas.
 import "../src/styles/igoded-design.css";
 import "../src/styles/igoded-reset.css";
 // fonts.css carga Google Fonts (Electrolize/Saira/JetBrains Mono). Es opt-in

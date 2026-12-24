@@ -4,6 +4,16 @@
 **Estado**: A+ aplicado (conservar + justify + plan triggered)
 **Origen**: gate review § IV.2 (H-07) + § VI (C-05) + § IV.5 (D-03)
 
+## Actualización en rc.5 (2026-12-23)
+
+La decisión sigue: `state.css` se conserva. Cambia de dónde sale. Era un fichero de 7,4 MB en el
+repo que se mantenía a mano, y se había separado de las utilidades: le faltaban 229, 98 de sus
+nombres no eran de ninguna (`hover:ig-w-half`; la utilidad es `ig-w-1/2`), otros 64 eran de
+componentes, y las que separan a los hijos (`hover:ig-space-x-4`) movían al padre. Ahora `scripts/lib/estados.mjs` lo genera de
+`igoded-utilities.css`, con un fichero por prefijo y el mismo nombre que él (`first.css`,
+`peer-checked.css`), y `state.css` los importa todos en orden. En el paquete viajaba dos veces; ahora,
+una. `styles/all.css`, que lo sumaba a `design.css` y `reset.css`, desaparece.
+
 ## Decisión RC1
 
 Conservar `state.css` en el paquete principal con su subpath wildcard actual (`./styles/state/*.css`). Añadir story canónica en Storybook que justifica el caso de uso (CSS-only HTML prototyping) y doc explícita en `CSSAPI.mdx` sobre cuándo importarlo y cuándo no.
@@ -59,7 +69,7 @@ Coste alto pero mantenimiento mucho menor (deja que el motor de Tailwind genere 
 
 ## Gate ejecutable (D9 beta.24)
 
-`scripts/check-state-css-exclusion.mjs` + `npm run test:state-css-exclusion`, encadenado en `verify:unit` post-build. Verifica que ninguna utility con prefijo de `state.css` (`hover:ig-`, `focus:ig-`, `disabled:ig-`…: los lee de los fragmentos) aparezca en el JavaScript publicado.
+`scripts/check-state-css-exclusion.mjs` + `npm run test:state-css-exclusion`, encadenado en `verify:unit` post-build. Verifica que ninguna utility con prefijo de `state.css` (`hover:ig-`, `focus:ig-`, `disabled:ig-`…: los de `scripts/lib/estados.mjs`) aparezca en el JavaScript publicado.
 
 Razón del gate: si un componente del DS empieza accidentalmente a referenciar utilities de `state.css` (713 KB gz standalone) por error, el bundle React crece silenciosamente y el TTI del consumer típico se rompe. El gate caza esto pre-publish.
 

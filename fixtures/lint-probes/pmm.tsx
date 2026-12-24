@@ -2,12 +2,12 @@
 // de React Compiler en Oxlint 1.98 (variantes R1–R7). eslint-plugin-react-hooks 7.1.1 calla en
 // los 7. Oxlint dispara en R1, R2 y R4 —un `.length` guardado en una const aparte, de un
 // array derivado en render (`.filter`), con una llamada a método posterior sobre ese
-// array— y calla en R3, R5, R6 y R7. Es el mismo patrón que Stepper.tsx (3 directivas
-// oxlint-disable-next-line). Si R1/R2/R4 dejan de disparar, Oxlint lo ha corregido: quita
-// esas 3 directivas y vuelve a sembrar (el check lo dice al fallar).
+// array— y calla en R3, R5, R6 y R7. En src no lo pisa nada: si te sale ahí, no hace falta
+// memorizar esa cuenta. Si R1/R2/R4 dejan de disparar, Oxlint lo ha corregido: vuelve a
+// sembrar (el check lo dice al fallar).
 import { Children, cloneElement, isValidElement, useMemo, type ReactElement, type ReactNode } from "react";
 
-// R1: la forma exacta de Stepper: Children.toArray().filter(isValidElement), count = .length,
+// R1: la forma completa: Children.toArray().filter(isValidElement), count = .length,
 // memo con dep count, y luego steps.map(cloneElement) en el JSX.
 export function R1Full({ children, active }: { children?: ReactNode; active: number }) {
   const steps = Children.toArray(children).filter(isValidElement);

@@ -79,8 +79,8 @@ además una app Next.js App Router (`test:next-consumer`).
 |---|---|
 | `Bundler` (Vite, webpack, Next.js…) | ✅ en CI |
 | `NodeNext` (ESM) | ✅ en CI |
-| `Node16` (ESM) | ✅ comprobado a mano |
-| CommonJS (`.cts`) + `NodeNext` | ✅ comprobado a mano: `import type` e `import … = require()` |
+| `Node16` (ESM) | ✅ en CI |
+| CommonJS (`.cts`) + `NodeNext` | ✅ en CI: `import type` e `import … = require()` |
 | CommonJS (`.cts`) + `Node16` | ⚠️ solo `import type` con `resolution-mode` (abajo) |
 | `Node10` / `node` | ❌ el paquete solo declara `exports` (`TS2307`); TS 7 ya no acepta la opción |
 
@@ -118,12 +118,16 @@ import "reactigoded/styles/tokens.css";     // ~41 KB
 // scrollbar tematizada. Requiere tokens.css.
 import "reactigoded/styles/base.css";       // ~1 KB
 
-// Solo clases .ig-* (utilities + componentes). Cero globales. Requiere
-// tokens.css + base.css.
-import "reactigoded/styles/components.css"; // ~188 KB
+// Los componentes (.ig-btn, .ig-card…). Requiere tokens.css + base.css.
+import "reactigoded/styles/components.css"; // ~68 KB
 
-// Atajo: tokens + base + components vía @import. Lo habitual.
-import "reactigoded/styles/design.css";     // ~230 KB en total, 35 KB con gzip
+// Clases que hacen una sola cosa (ig-flex, ig-p-4…). Va detrás de
+// components.css: `<Button className="ig-rounded-none">` pierde las esquinas
+// redondeadas. Ningún componente la necesita.
+import "reactigoded/styles/utilities.css";  // ~126 KB
+
+// Atajo: tokens + base + components + utilities vía @import. Lo habitual.
+import "reactigoded/styles/design.css";     // ~237 KB en total, 36 KB con gzip
 
 // Estilos por defecto para HTML nativo (h1-h6, p, a, button, input, table,
 // code, blockquote…). NO lo importes si ya usas Tailwind preflight,
@@ -137,16 +141,15 @@ import "reactigoded/styles/reset.css";      // ~3.5 KB
 // o @fontsource/* para mejor LCP, privacidad y CSP.
 import "reactigoded/styles/fonts.css";      // ~2 KB (solo @import a Google Fonts)
 
-// Utilities pseudo-class (hover:ig-bg-brand, focus:..., etc.) — solo si
-// usas las utilities directamente en HTML.
-import "reactigoded/styles/state.css";      // ~6.5 MB sin gzip / ~700 KB gzipped
-
-// Atajo final: design + reset + state vía @import (sin duplicar bytes).
-import "reactigoded/styles/all.css";
+// Las mismas clases según el estado (hover:ig-underline, peer-checked:ig-flex…),
+// para HTML sin React: los componentes ya llevan sus estados. Un fichero por
+// estado, de unos 20 KB con gzip. Importa solo los que uses.
+import "reactigoded/styles/state/hover.css";
+import "reactigoded/styles/state.css";      // todos: ~810 KB con gzip
 ```
 
 > **TypeScript: los imports de CSS traen sus tipos.** Cada subpath CSS (las 8
-> entradas de arriba y los fragmentos `state/*.css`) declara en `exports` la
+> entradas de arriba y cada `state/*.css`) declara en `exports` la
 > condición `types`, que apunta a un mismo stub sin bindings
 > (`dist/styles/css-side-effect.d.ts`, solo `export {}`). Así, `import
 > "reactigoded/styles/design.css"` tipa con `tsc` a secas, sin declarar
@@ -170,37 +173,55 @@ import "reactigoded/styles/all.css";
 
 | Caso de uso                                       | Imports                                    |
 |---------------------------------------------------|--------------------------------------------|
-| Uso normal del DS                                 | `design.css`                               |
-| DS + tipografías oficiales Google Fonts           | `design.css` + `fonts.css`                 |
-| DS + estilos para HTML nativo                     | `design.css` + `reset.css`                 |
-| DS completo con HTML nativo y utilities pseudo    | `all.css` (+ `fonts.css` aparte si quieres)|
+| App nueva                                         | `design.css` + `reset.css`                 |
+| Ya usas Tailwind, Bootstrap u otro reset          | `design.css`                               |
+| Solo los componentes: ya tienes tus utilidades (Tailwind…) | `tokens.css` + `base.css` + `components.css` |
+| Con las tipografías del DS, desde Google Fonts    | lo anterior + `fonts.css`                  |
+| HTML sin React, con estados (`hover:`, `peer-*:`…) | `design.css` + los `state/*.css` que uses |
 | Solo tokens, construyo encima                     | `tokens.css`                               |
 | Tokens + a11y baseline, mis componentes           | `tokens.css` + `base.css`                  |
-| Tema custom, mismas clases del DS                 | `design.css` + override `:root`            |
+| Tu marca, mismas clases del DS                    | `design.css` + [dos variables](#tu-marca)  |
 
 > El `<dialog>` de `<Dialog>` / `<AlertDialog>` y los componentes con flex/transition usan
 > `var(--ig-*)` definidos en `design.css`. **Si solo importas `state.css` o
 > `reset.css`, los componentes no tendrán estilo.**
 
-> El `reset.css` se separó del `design.css` en `1.0.0-beta.1` (antes estaba
-> activo dentro de `design.css`). Si actualizas desde una beta anterior y
-> notas que tu HTML nativo perdió estilos, importa `reset.css`. Los
-> componentes no lo necesitan, y sus reglas pierden contra cualquier clase,
-> tuya o del DS.
+Los componentes se ven igual con `reset.css` y sin él: es para el resto de la página. Si no lo
+cargas, ni otro que haga lo mismo, la página sale en Times New Roman, y los textos dentro de un
+componente la heredan. Con esto basta:
 
-> ⚠️ **Breaking visual desde `1.0.0-beta.5`**: el `reset.css` ya no estiliza
-> `<button>` con la marca. Antes daba a todo `<button>` `background: vitreus`
-> + `color: text-on-vitreus`; ahora salen `background: transparent`,
-> `color: inherit`, `border: 0`, `padding: 0`, `cursor: pointer`. Si tu app
-> dependía de que cualquier `<button>` nativo apareciera con look brand
-> "gratis", ahora los verás transparentes. **Migración**: añade la clase
-> base `.ig-btn` + la variante (`.ig-btn-brand`, `.ig-btn-secondary`,
-> `.ig-btn-success`, `.ig-btn-warning`, `.ig-btn-danger`, `.ig-btn-info`,
-> `.ig-btn-outline-*`, `.ig-btn-ghost-*`, `.ig-btn-link`) a esos
-> elementos — usa preferentemente el componente `<Button variant="…">`
-> de la librería, esas clases son la API CSS pública subyacente.
-> **Razón**: combinaciones bg/color heredadas rompían contraste cuando
-> un wrapper aplicaba sus propios colores.
+```css
+html {
+  font-family: var(--ig-font-base);
+  line-height: var(--ig-leading-normal);
+  color: var(--ig-text-body);
+  background-color: var(--ig-bg-base);
+}
+
+body {
+  margin: 0;
+}
+```
+
+### Tu marca
+
+Son dos tonos, uno para cada tema. Van en una hoja tuya, detrás de `design.css`:
+
+```css
+:root {
+  --ig-vitreus-lux: #5b21b6; /* tema claro */
+  --ig-vitreus-nox: #c4b5fd; /* tema oscuro */
+}
+```
+
+Cómo sacarlos de un solo color, los demás colores, la letra y las esquinas:
+[Design Tokens](docs/DesignTokens.mdx#tu-marca).
+
+### Tu CSS encima
+
+Una clase tuya, en una hoja que vaya detrás de `design.css`, le gana siempre a las del DS:
+cada una de sus reglas pesa una sola clase. Lo que pesa más, y por qué, está en
+[CSS API pública](docs/CSSAPI.mdx#tu-css-encima).
 
 ### Globales aplicados por `base.css` (incluido en `design.css`)
 
@@ -213,9 +234,9 @@ infraestructura del sistema (no como opinión visual sobre tu HTML):
 | Selector / @-rule | Qué hace |
 |---|---|
 | `*, *::before, *::after { box-sizing: border-box }` | Necesario para que padding+border de los componentes calcule el tamaño correcto. |
-| `html { scroll-behavior, scrollbar-gutter, accent-color, caret-color }` | Suaviza scroll, reserva gutter de scrollbar, fija color de focus en checkboxes/radios nativos y caret de inputs. |
+| `html { scrollbar-gutter, accent-color, caret-color }` | Reserva el hueco de la barra de desplazamiento, y da color a los controles nativos y al cursor de los campos. |
 | `::-webkit-scrollbar*` | Scrollbar tematizada (solo Chrome/Edge/Safari). |
-| `::selection`, `::-moz-selection` | Color de selección de texto coherente con la marca. |
+| `::selection` | El texto seleccionado, en `--ig-secondary` al 30 %. |
 | `@media (prefers-reduced-motion: reduce)` | Reduce animation/transition a `0.01ms` para usuarios con sensibilidad al movimiento. **Garantía a11y, no opcional.** |
 | `@media (forced-colors: active)` | Contorno de foco con el alto contraste de Windows. Los componentes llevan su propio bloque en `components.css`. |
 
@@ -314,7 +335,7 @@ tablas detalladas y ejemplos HTML por los 32 componentes](https://igoded.es/?pat
 | `Skeleton`              | `.ig-skeleton`            | `-avatar`, `-avatar-lg`, `-text`, `-rect`, `-circle`                                    |
 | `Slider`                | `.ig-slider`              | `-group`, `-value`                                                                      |
 | `Spinner`               | `.ig-spinner`             | variants color, sizes                                                                   |
-| `Stepper`               | `.ig-stepper`             | `-labeled`                                                                              |
+| `Stepper`               | `.ig-stepper`             | `.ig-step`, `-active`, `-complete`                                                      |
 | `Switch` / `ThemeToggle`| `.ig-switch`              | variants color, sizes                                                                   |
 | `Table`                 | `.ig-table`               | `-bordered`, `-auto`, `-row`, `-header-cell`, `-cell`, `-caption`                       |
 | `Tabs`                  | `.ig-tabs`                | variants color, `-list`, `-trigger`, `-content`, `-pills`, `-vertical`                  |
@@ -578,8 +599,8 @@ mismo que `test:storybook`). En CI corre en las cuatro celdas de la matriz
 (ubuntu y windows).
 
 **`test:contrast` vs `test:storybook`** — son guardrails complementarios,
-no redundantes. `test:contrast` parsea `igoded-components.css` con postcss
-y valida cada regla que declara `color` + `background[-color]` en el mismo
+no redundantes. `test:contrast` parsea `igoded-components.css` e
+`igoded-utilities.css` con postcss y valida cada regla que declara `color` + `background[-color]` en el mismo
 bloque, contra los 14 hex de los pares cardinales en ambos temas; también exige
 que el anillo de foco llegue a 3:1 sobre cualquier fondo. Es rápido
 y atrapa la mayoría de regresiones, pero **no cubre**: alphas/tinted con
@@ -596,10 +617,9 @@ src/
 ├── components/         # 32 carpetas (1 por componente raíz)
 ├── hooks/              # useTheme
 ├── utils/              # cn (wrapper de clsx)
-├── styles/             # igoded-{tokens,base,components,design,reset,state-css}.css
+├── styles/             # igoded-{tokens,base,components,utilities,design,fonts,reset}.css
 └── index.ts            # entry del paquete
-scripts/
-└── strip-orphan-css.mjs  # limpia utilities de state-css apuntando a tokens eliminados
+scripts/                # guardas del CI y lo que `npm run build` genera (estados, tipos)
 ```
 
 ## Decisiones técnicas

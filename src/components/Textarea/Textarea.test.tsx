@@ -11,17 +11,16 @@ describe("Textarea", () => {
     expect(el).toHaveClass("ig-textarea");
   });
 
-  it("auto=true sustituye la clase base por `ig-textarea-auto`", () => {
+  it("auto suma `ig-textarea-auto` a la clase base", () => {
     render(<Textarea auto aria-label="bio" />);
     const el = screen.getByLabelText("bio");
-    expect(el).toHaveClass("ig-textarea-auto");
-    expect(el).not.toHaveClass("ig-textarea");
+    expect(el).toHaveClass("ig-textarea", "ig-textarea-auto");
   });
 
   it("state=error aplica clase y aria-invalid", () => {
     render(<Textarea state="invalid" aria-label="bio" />);
     const el = screen.getByLabelText("bio");
-    expect(el).toHaveClass("ig-input-invalid");
+    expect(el).toHaveClass("ig-textarea-invalid");
     expect(el).toHaveAttribute("aria-invalid", "true");
   });
 

@@ -99,7 +99,7 @@ describe("Table", () => {
       </Table>,
     );
     expect(screen.getByText("titulo").tagName).toBe("CAPTION");
-    expect(screen.getByText("titulo")).toHaveClass("ig-caption-top");
+    expect(screen.getByText("titulo")).toHaveClass("ig-table-caption-top");
     expect(screen.getByText("H").tagName).toBe("TH");
     expect(screen.getByText("D").tagName).toBe("TD");
     expect(screen.getByText("F").tagName).toBe("TD");

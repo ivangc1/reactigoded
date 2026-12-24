@@ -170,12 +170,8 @@ jobs:
         run: npm run test:dist-dts
 
       - name: state.css exclusion gate (H-07/D9)
-        # Verifica que dist/index.js no arrastra utilities pseudo-class
-        # del state.css (713 KB gzip standalone). Si un componente del
-        # DS empieza a referenciar clases con prefijo `hover:ig-`,
-        # `focus:ig-`, etc., este gate lo caza pre-publish. Antes de
-        # beta.25 el script existía en verify:unit pero NO en CI; el
-        # cruce de gate reviews (Codex + Claude) lo cazó.
+        # `state.css` es opcional: un componente que emitiera `hover:ig-…` se
+        # vería a medias sin ella.
         run: npm run test:state-css-exclusion
 
       - name: Public API freeze gate (§5.13)

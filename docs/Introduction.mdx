@@ -69,17 +69,18 @@ npm link reactigoded
 
 ```tsx
 // _app.tsx, layout.tsx, main.tsx… una sola vez.
-// Mínimo necesario para que los componentes se vean (incluye tokens + base
-// + components vía @import interno):
+// Lo habitual: tokens + base + components + utilities vía @import interno.
+// Los componentes se ven sin la última (`ig-flex`, `ig-p-4`…):
 import "reactigoded/styles/design.css";
 
-// Opcional: estilos por defecto para HTML nativo (h1-h6, p, a, table…).
-// NO lo importes si ya usas Tailwind preflight, Bootstrap reboot u otro reset.
+// Para una app nueva: la letra y el fondo de la página, y el HTML nativo (h1-h6, p, a,
+// table…). Los componentes se ven igual sin él: no lo importes si ya usas Tailwind,
+// Bootstrap u otro reset.
 import "reactigoded/styles/reset.css";
 
-// Opcional: utilities pseudo-class (`hover:ig-bg-brand`, `focus:…`, etc.).
-// ~6.5 MB sin gzip / ~700 KB gzipped — solo si usas las utilities directamente en HTML.
-import "reactigoded/styles/state.css";
+// Opcional: las clases de `utilities.css` según el estado (`hover:ig-underline`…), para
+// HTML sin React. Un fichero por estado, de unos 20 KB con gzip:
+// import "reactigoded/styles/state/hover.css";
 
 // Tipografías Google Fonts oficiales del DS (Electrolize / Saira /
 // JetBrains Mono). Opt-in desde 1.0.0-beta.3 — antes el `tokens.css` las
@@ -90,9 +91,7 @@ import "reactigoded/styles/state.css";
 // import "reactigoded/styles/tokens.css";
 // import "reactigoded/styles/base.css";
 // import "reactigoded/styles/components.css";
-
-// Atajo: design + reset + state vía @import (sin duplicar bytes).
-// import "reactigoded/styles/all.css";
+// import "reactigoded/styles/utilities.css";
 ```
 
 ### 2. Usa los componentes
@@ -113,7 +112,7 @@ export function MiVista() {
 
 ### 3. Cambio de tema
 
-El tema se controla con el atributo `data-theme` en `<html>`. El componente
+El tema se controla con el atributo `data-theme` (`light` o `dark`) en `<html>`. El componente
 `<ThemeToggle />` lo cambia y lo guarda. Para hacer tu propio botón tienes el
 hook `useTheme`, que no guarda nada; se pueden usar los dos a la vez:
 
@@ -129,6 +128,21 @@ export function MiBotonDeTema() {
   );
 }
 ```
+
+`data-theme` vale en cualquier otro elemento, para que un trozo de la página lleve otro
+tema. Dale también el fondo y el color del texto:
+
+```tsx
+<section
+  data-theme="dark"
+  style={{ background: "var(--ig-bg-base)", color: "var(--ig-text-body)" }}
+>
+  <Card>Oscura en los dos temas</Card>
+</section>
+```
+
+`Tooltip`, `Menu` y los toasts se pintan en `<body>`, con el tema de la página. Su prop
+`container` los deja dentro del trozo.
 
 ---
 

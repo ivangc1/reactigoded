@@ -34,7 +34,11 @@ export function BreadcrumbItem(props: BreadcrumbItemProps) {
         {...rest}
         ref={ref}
         aria-current="page"
-        className={cn("ig-breadcrumb-current", className)}
+        className={cn(
+          "ig-breadcrumb-item",
+          "ig-breadcrumb-item-active",
+          className,
+        )}
       >
         {children}
       </span>

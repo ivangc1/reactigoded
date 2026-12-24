@@ -239,9 +239,9 @@ export const WithCustomContainer: Story = {
             style={{
               padding: "2rem",
               borderRadius: 8,
-              border: "1px solid var(--ig-fundus, #ccc)",
-              background: "var(--ig-fundus, #fff)",
-              color: "var(--ig-cinis-7, #111)",
+              border: "1px solid var(--ig-border-default)",
+              background: "var(--ig-bg-elevated)",
+              color: "var(--ig-text-body)",
             }}
           >
             <p>
@@ -526,7 +526,7 @@ export const AllStates: Story = {
     const topBtn = canvas.getByRole("button", { name: "top" });
     await userEvent.hover(topBtn);
     const portalTooltip = document.body.querySelector(
-      ".ig-tooltip.ig-tooltip-place-top",
+      ".ig-tooltip",
     );
     await expect(portalTooltip).not.toBeNull();
     await expect(portalTooltip).toHaveTextContent("Top");
@@ -534,7 +534,7 @@ export const AllStates: Story = {
     // (3) Unhover desmonta el portal.
     await userEvent.unhover(topBtn);
     await expect(
-      document.body.querySelector(".ig-tooltip.ig-tooltip-place-top"),
+      document.body.querySelector(".ig-tooltip"),
     ).toBeNull();
   },
 };

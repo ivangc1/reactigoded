@@ -38,7 +38,7 @@ const estilos = (
     /* Lo pone reset.css; sin él, la página que use el DS. */
     html { background: var(--ig-bg-base) }
     /* Solo sale en pantallas estrechas. */
-    .ig-navbar-menu-btn { display: flex !important }
+    .ig-navbar-menu-button { display: flex !important }
   `}</style>
 );
 
@@ -126,8 +126,8 @@ it.each([
       <Card as="a" href="#ficha" interactive aria-label="Ficha">…</Card>
       <Card role="button" elevated interactive onClick={() => {}}>Tarjeta que es un botón</Card>
       <Stepper>
-        <Step />
-        <Step />
+        <Step>Datos</Step>
+        <Step>Pago</Step>
       </Stepper>
       {/* La tarjeta recorta lo que se sale de ella. */}
       <Card>
@@ -145,7 +145,7 @@ it.each([
   );
 
   const vistos: Record<string, string[]> = {};
-  for (let i = 0; i < 19; i++) {
+  for (let i = 0; i < 20; i++) {
     await userEvent.tab();
     const control = document.activeElement!;
     vistos[control.getAttribute("aria-label") ?? control.textContent] = defectos();
@@ -166,7 +166,8 @@ it.each([
     "Quitar filtro": [],
     Ficha: [],
     "Tarjeta que es un botón": [],
-    "Paso 1": [],
+    "1 Datos": [],
+    "2 Pago": [],
     "Tabla ancha": [],
     "Pestaña en una tarjeta": [],
     "Panel en una tarjeta": [],
@@ -181,14 +182,6 @@ it.each([
 it.each([
   ["una tarjeta que es un botón", <Card key="t" role="button" interactive onClick={() => {}} style={{ boxShadow: "0 1px 4px #0003" }}>Ficha</Card>],
   ["un botón", <Button key="b" style={{ boxShadow: "0 1px 4px #0003" }}>Guardar</Button>],
-  [
-    "la píldora activa en HTML, con `.active`",
-    <div key="p" className="ig-tabs ig-tabs-pills">
-      <div className="ig-tabs-list">
-        <button className="ig-tabs-trigger active">Una</button>
-      </div>
-    </div>,
-  ],
 ])("una sombra propia no borra el foco: %s", async (_caso, ui) => {
   render(
     <>
@@ -197,7 +190,7 @@ it.each([
     </>,
   );
   await userEvent.tab();
-  expect(getComputedStyle(document.activeElement!).boxShadow).toMatch(/0px 1px 4px|0px 1px 2px/);
+  expect(getComputedStyle(document.activeElement!).boxShadow).toContain("0px 1px 4px");
   expect(defectos({ sombraPropia: true })).toEqual([]);
 });
 

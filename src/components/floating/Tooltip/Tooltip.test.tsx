@@ -85,8 +85,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
         <button>×</button>
       </Tooltip>,
     );
-    // El portal con clase ig-tooltip-place-X NO está montado al inicio.
-    expect(document.querySelector(".ig-tooltip-place-top")).toBeNull();
+    expect(document.querySelector(".ig-tooltip")).toBeNull();
   });
 
   it("portal monta el tooltip flotante al hover (open=true)", async () => {
@@ -98,8 +97,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
     );
     const btn = screen.getByRole("button");
     await user.hover(btn);
-    // Tras hover, el portal monta con clase de placement.
-    const portal = document.querySelector(".ig-tooltip-place-top");
+    const portal = document.querySelector(".ig-tooltip");
     expect(portal).not.toBeNull();
     expect(portal).toHaveTextContent("Eliminar");
   });
@@ -113,7 +111,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
     );
     await user.tab();
     expect(screen.getByRole("button")).toHaveFocus();
-    const portal = document.querySelector(".ig-tooltip-place-top");
+    const portal = document.querySelector(".ig-tooltip");
     expect(portal).not.toBeNull();
   });
 
@@ -129,38 +127,28 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
     );
     const btn = screen.getByRole("button", { name: /×/i });
     await user.hover(btn);
-    expect(document.querySelector(".ig-tooltip-place-top")).not.toBeNull();
+    expect(document.querySelector(".ig-tooltip")).not.toBeNull();
     await user.unhover(btn);
-    expect(document.querySelector(".ig-tooltip-place-top")).toBeNull();
+    expect(document.querySelector(".ig-tooltip")).toBeNull();
   });
 
-  // M-04 (RC1): los 12 placements de Floating UI (4 sides × 3 alignments).
-  describe.each([
-    "top",
-    "top-start",
-    "top-end",
-    "right",
-    "right-start",
-    "right-end",
-    "bottom",
-    "bottom-start",
-    "bottom-end",
-    "left",
-    "left-start",
-    "left-end",
-  ] as const)("placement=%s", (p) => {
-    it(`portal aplica clase ig-tooltip-place-${p} al abrir`, async () => {
-      const user = userEvent.setup();
-      render(
-        <Tooltip text="x" placement={p}>
-          <button>x</button>
-        </Tooltip>,
-      );
-      await user.hover(screen.getByRole("button"));
-      expect(
-        document.querySelector(`.ig-tooltip-place-${p}`),
-      ).not.toBeNull();
-    });
+  it.each([
+    ["top", "top", "center"],
+    ["top-start", "top", "start"],
+    ["right-end", "right", "end"],
+    ["bottom", "bottom", "center"],
+    ["left-start", "left", "start"],
+  ] as const)("placement=%s: la burbuja dice su lado y su alineación", async (p, side, align) => {
+    const user = userEvent.setup();
+    render(
+      <Tooltip text="x" placement={p}>
+        <button>x</button>
+      </Tooltip>,
+    );
+    await user.hover(screen.getByRole("button"));
+    const burbuja = document.querySelector(".ig-tooltip");
+    expect(burbuja).toHaveAttribute("data-side", side);
+    expect(burbuja).toHaveAttribute("data-align", align);
   });
 
   describe.each([
@@ -214,9 +202,9 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
       </Tooltip>,
     );
     await user.hover(screen.getByRole("button"));
-    expect(document.querySelector(".ig-tooltip-place-top")).not.toBeNull();
+    expect(document.querySelector(".ig-tooltip")).not.toBeNull();
     await user.keyboard("{Escape}");
-    expect(document.querySelector(".ig-tooltip-place-top")).toBeNull();
+    expect(document.querySelector(".ig-tooltip")).toBeNull();
   });
 
   // L-01: tooltip hover/focus-only no debe cerrar al hacer pointerdown
@@ -237,7 +225,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
     );
     await user.tab();
     expect(screen.getByRole("button")).toHaveFocus();
-    expect(document.querySelector(".ig-tooltip-place-top")).not.toBeNull();
+    expect(document.querySelector(".ig-tooltip")).not.toBeNull();
     // fireEvent (no userEvent.pointer) para disparar pointerdown SIN mover
     // el mouse físicamente y sin tocar el focus del button. Con
     // outsidePress=true, FUI capturaría este pointerdown global y cerraría
@@ -245,7 +233,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
     fireEvent.pointerDown(screen.getByTestId("outside"));
     fireEvent.mouseDown(screen.getByTestId("outside"));
     expect(screen.getByRole("button")).toHaveFocus();
-    expect(document.querySelector(".ig-tooltip-place-top")).not.toBeNull();
+    expect(document.querySelector(".ig-tooltip")).not.toBeNull();
   });
 
   // Anti-regresión: codex review post-RC1 marcó P1 — el cloneElement
@@ -408,33 +396,6 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
       expect(matches.length).toBeGreaterThanOrEqual(1);
     });
 
-    it("data-tooltip-content NO se setea cuando text NO es string", async () => {
-      // Para text string, el atributo es útil (debugging, e2e selectors).
-      // Para ReactNode arbitrario sería '[object Object]' — inútil.
-      const user = userEvent.setup();
-      render(
-        <Tooltip text={<em>rich</em>}>
-          <button>x</button>
-        </Tooltip>,
-      );
-      await user.hover(screen.getByRole("button"));
-      const portal = document.querySelector(".ig-tooltip-place-top");
-      expect(portal).not.toBeNull();
-      expect(portal?.hasAttribute("data-tooltip-content")).toBe(false);
-    });
-
-    it("data-tooltip-content SÍ se setea cuando text es string (regresión)", async () => {
-      const user = userEvent.setup();
-      render(
-        <Tooltip text="hola">
-          <button>x</button>
-        </Tooltip>,
-      );
-      await user.hover(screen.getByRole("button"));
-      const portal = document.querySelector(".ig-tooltip-place-top");
-      expect(portal?.getAttribute("data-tooltip-content")).toBe("hola");
-    });
-
     // Codex P1 sobre #52 (C-01): el SR-only span persistente está
     // siempre montado, visually hidden pero NO removed from tab order.
     // Sin protección, un text={<button>X</button>} crearía focus
@@ -466,7 +427,7 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
         </Tooltip>,
       );
       await user.hover(screen.getByRole("button", { name: "x" }));
-      const portal = document.querySelector(".ig-tooltip-place-top");
+      const portal = document.querySelector(".ig-tooltip");
       expect(portal).not.toBeNull();
       expect(portal?.hasAttribute("inert")).toBe(false);
       // El button trap existe en el portal pero está neutralizado.
@@ -566,9 +527,9 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
         </Tooltip>,
       );
       await user.hover(screen.getByRole("button"));
-      expect(document.querySelector(".ig-tooltip-place-top")).not.toBeNull();
+      expect(document.querySelector(".ig-tooltip")).not.toBeNull();
       await user.keyboard("{Escape}");
-      expect(document.querySelector(".ig-tooltip-place-top")).toBeNull();
+      expect(document.querySelector(".ig-tooltip")).toBeNull();
     });
 
     it("funciona dentro de FloatingTreeRoot (cierra con Escape)", async () => {
@@ -581,9 +542,9 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
         </FloatingTreeRoot>,
       );
       await user.hover(screen.getByRole("button"));
-      expect(document.querySelector(".ig-tooltip-place-top")).not.toBeNull();
+      expect(document.querySelector(".ig-tooltip")).not.toBeNull();
       await user.keyboard("{Escape}");
-      expect(document.querySelector(".ig-tooltip-place-top")).toBeNull();
+      expect(document.querySelector(".ig-tooltip")).toBeNull();
     });
 
     it("aria-describedby sigue conectando al sr-only span dentro de tree", () => {
@@ -648,10 +609,10 @@ describe("Tooltip — Floating UI (post-RC1)", () => {
       );
 
       await user.hover(screen.getByRole("button"));
-      expect(document.querySelector(".ig-tooltip-place-top")).not.toBeNull();
+      expect(document.querySelector(".ig-tooltip")).not.toBeNull();
       await user.keyboard("{Escape}");
       // Tooltip se cierra.
-      expect(document.querySelector(".ig-tooltip-place-top")).toBeNull();
+      expect(document.querySelector(".ig-tooltip")).toBeNull();
       // Ancestor también se cerró en cascada (recibió bubble dismiss
       // por estar registrado como FloatingNode padre del Tooltip).
       expect(onAncestorClose).toHaveBeenCalled();

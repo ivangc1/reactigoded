@@ -10,13 +10,41 @@ Hugo, templates server-side, otros frameworks).
 
 ## Convenciones
 
-- Todos los selectores empiezan por `.ig-*`.
-- Variants semánticas: `brand`, `secondary`, `success`, `warning`, `danger`, `info`.
-- Sizes: `sm`, `md` (default, sin clase modificadora), `lg`. Algunos componentes añaden `xs` y `xl`.
-- Modificadores se concatenan: `<button class="ig-btn ig-btn-brand ig-btn-sm">…</button>`.
-- Estados (`:hover`, `:focus-visible`, `:disabled`) los aplica el navegador o el consumer.
-- El anillo de foco viene con la clase de cada parte que lo recibe, también sin `reset.css`.
-- Algunas clases de variant se construyen dinámicamente — se documentan los patrones (`ig-btn-{variant}`) en lugar de listar las 6 explícitamente.
+- Cada clase dice de qué componente es, luego la parte y luego cómo está:
+  `ig-{componente}-{parte}-{modificador}`. `ig-card-filled-brand` es una `Card` rellena del color
+  de marca, e `ig-tabs-trigger-active` la pestaña elegida. El botón es `ig-btn`.
+- El modificador se suma a la clase que modifica, no la sustituye:
+  `<button class="ig-btn ig-btn-brand ig-btn-sm">…</button>`.
+- Colores: `brand`, `secondary`, `success`, `warning`, `danger`, `info`. Sin ninguno, neutro.
+- Tallas: `sm` y `lg`; algunos componentes tienen también `xs`, `xl` o `2xl`. La normal no lleva clase.
+- `:hover`, `:focus-visible` y `:disabled` salen solos. Lo demás lo dice una clase
+  (`ig-pagination-item-active`), y el atributo ARIA que toque lo pones tú.
+- Con `dir="rtl"` todo se refleja, menos la posición de los toasts: `ig-toast-container-top-right` es siempre arriba a la derecha.
+- Al imprimir salen con el tema claro, también en una página oscura, y sin lo que solo sirve en pantalla: botones, menús, navegación, diálogos y toasts.
+- La clase de cada parte dice todo su aspecto, anillo de foco incluido: se ve igual con `reset.css` y sin él.
+
+## Tu CSS encima
+
+Cada regla de los componentes pesa una sola clase. Una tuya, en una hoja que vaya detrás de
+`design.css`, le gana siempre: en cualquier parte y también con el puntero encima.
+
+```css
+.importe {
+  text-align: right; /* <TableCell className="importe"> */
+}
+
+.reservar {
+  background: #1d4ed8; /* <Button className="reservar">: tampoco cambia al pasar por encima */
+}
+```
+
+Pesan más, para que no los quites sin querer:
+
+- el anillo de foco: se cambia con `--ig-focus-ring-width`, `--ig-focus-ring-offset` y
+  `--ig-focus-ring`;
+- lo que está cerrado (un diálogo, una pestaña, una sección de acordeón): tu `display` vale
+  cuando se abre;
+- los modos que pide cada cual: colores forzados, más contraste e impresión.
 
 ## Componentes (32)
 
@@ -77,7 +105,7 @@ Hugo, templates server-side, otros frameworks).
 | Status | `.ig-avatar-status` · `.ig-avatar-status-{online,offline,busy,away}` |
 
 ```html
-<span class="ig-avatar ig-avatar-md ig-avatar-rounded">
+<span class="ig-avatar ig-avatar-rounded">
   <img src="/me.jpg" alt="Iván" />
   <span class="ig-avatar-status ig-avatar-status-online" role="img" aria-label="Estado: en línea"></span>
 </span>
@@ -115,18 +143,16 @@ Hugo, templates server-side, otros frameworks).
 |---|---|
 | Wrapper | `.ig-breadcrumb` (sobre `<nav>`) |
 | Item | `.ig-breadcrumb-item` |
-| Current | `.ig-breadcrumb-current` (último, con `aria-current="page"`) |
+| Donde estás | `.ig-breadcrumb-item-active` (el último, con `aria-current="page"`) |
 | Separator | `.ig-breadcrumb-separator` |
 
 ```html
 <nav class="ig-breadcrumb" aria-label="Migas de pan">
-  <ol>
-    <li class="ig-breadcrumb-item"><a href="/">Inicio</a></li>
-    <li class="ig-breadcrumb-separator" aria-hidden="true">/</li>
-    <li class="ig-breadcrumb-item"><a href="/cat">Categoría</a></li>
-    <li class="ig-breadcrumb-separator" aria-hidden="true">/</li>
-    <li class="ig-breadcrumb-current" aria-current="page">Producto</li>
-  </ol>
+  <a class="ig-breadcrumb-item" href="/">Inicio</a>
+  <span class="ig-breadcrumb-separator" aria-hidden="true">/</span>
+  <a class="ig-breadcrumb-item" href="/cat">Categoría</a>
+  <span class="ig-breadcrumb-separator" aria-hidden="true">/</span>
+  <span class="ig-breadcrumb-item ig-breadcrumb-item-active" aria-current="page">Producto</span>
 </nav>
 ```
 
@@ -159,7 +185,7 @@ Hugo, templates server-side, otros frameworks).
 | Categoría | Clases |
 |---|---|
 | Wrapper | `.ig-card` |
-| Variants | `.ig-card-{variant}` (outline) · `.ig-card-{variant}-filled` |
+| Variants | `.ig-card-{variant}` (outline) · `.ig-card-filled-{variant}` |
 | Modifiers | `.ig-card-bordered` · `.ig-card-elevated` · `.ig-card-glass` · `.ig-card-interactive` |
 | Slots | `.ig-card-header` · `.ig-card-body` · `.ig-card-footer` · `.ig-card-image` (`.ig-card-image-top` para top-anchor) · `.ig-card-divider` |
 
@@ -227,15 +253,15 @@ Estados se manejan en el `<input type="checkbox">` nativo (`checked`, `disabled`
 
 | Categoría | Clases |
 |---|---|
-| Wrapper | `.ig-divider` (sobre `<hr>`) o `.ig-divider-with-text` (sobre `<div>`) |
+| Línea | `.ig-divider` |
+| Forma | `.ig-divider-vertical` · `.ig-divider-with-text` · `.ig-divider-dashed` |
 | Variants | `.ig-divider-{brand,secondary,success,warning,danger,info}` |
-| Modifiers | `.ig-divider-dashed` · `.ig-divider-vertical` |
 
 ```html
 <hr class="ig-divider" />
 <hr class="ig-divider ig-divider-brand ig-divider-dashed" />
-<div class="ig-divider-with-text" role="separator">OR</div>
-<span class="ig-divider ig-divider-vertical" aria-hidden="true"></span>
+<span class="ig-divider ig-divider-vertical" role="separator" aria-orientation="vertical"></span>
+<div class="ig-divider ig-divider-with-text">o</div>
 ```
 
 ---
@@ -277,13 +303,13 @@ Estados se manejan en el `<input type="checkbox">` nativo (`checked`, `disabled`
 | Input | `.ig-input` |
 | States | `.ig-input-invalid` · `.ig-input-valid` |
 | Sizes | `.ig-input-{sm,lg}` |
-| Helpers | `.ig-label` · `.ig-label-required` · `.ig-label-required-mark` · `.ig-helper` · `.ig-error` |
+| Helpers | `.ig-label` · `.ig-label-required` · `.ig-label-required-mark` · `.ig-helper-text` · `.ig-error-text` |
 | Group | `.ig-input-group` · `.ig-input-addon` |
 
 ```html
 <label class="ig-label ig-label-required" for="email">Email</label>
 <input id="email" class="ig-input ig-input-invalid" type="email" aria-invalid="true" />
-<p class="ig-error">Formato inválido.</p>
+<p class="ig-error-text">Formato inválido.</p>
 
 <div class="ig-input-group">
   <span class="ig-input-addon">$</span>
@@ -300,12 +326,12 @@ Estados se manejan en el `<input type="checkbox">` nativo (`checked`, `disabled`
 |---|---|
 | Wrapper | `.ig-dialog` (sobre `<dialog>`) |
 | Sizes | `.ig-dialog-{sm,md,lg,xl,full}` |
-| Backdrop | `.ig-dialog-backdrop-{blur,dark,light}` · `.ig-dialog-no-backdrop` |
+| Backdrop | `.ig-dialog-backdrop-{blur,dark,light}` · `.ig-dialog-backdrop-none` |
 | Slots | `.ig-dialog-trigger` · `.ig-dialog-header` · `.ig-dialog-body` · `.ig-dialog-footer` · `.ig-dialog-close` |
 | Estado | `.ig-dialog-loading` |
 
 ```html
-<dialog class="ig-dialog ig-dialog-md ig-dialog-backdrop-blur" open>
+<dialog class="ig-dialog ig-dialog-backdrop-blur" open>
   <header class="ig-dialog-header">
     Confirmar
     <button class="ig-dialog-close" aria-label="Cerrar">×</button>
@@ -327,7 +353,7 @@ Estados se manejan en el `<input type="checkbox">` nativo (`checked`, `disabled`
 | Wrapper | `.ig-navbar` (sobre `<header>`) |
 | Position | `.ig-navbar-sticky` · `.ig-navbar-fixed` |
 | Modifier | `.ig-navbar-glass` |
-| Slots | `.ig-navbar-logo` · `.ig-navbar-nav` · `.ig-navbar-actions` · `.ig-navbar-menu-btn` |
+| Slots | `.ig-navbar-logo` · `.ig-navbar-nav` · `.ig-navbar-actions` · `.ig-navbar-menu-button` |
 | Link | `.ig-navbar-link` · `.ig-navbar-link-active` |
 
 ```html
@@ -353,7 +379,7 @@ Estados se manejan en el `<input type="checkbox">` nativo (`checked`, `disabled`
 | Wrapper | `.ig-pagination` (sobre `<nav>`) |
 | Variants | `.ig-pagination-{brand,secondary,success,warning,danger,info}` |
 | Item | `.ig-pagination-item` |
-| Active | `.ig-pagination-active` |
+| Active | `.ig-pagination-item-active` |
 | Ellipsis | `.ig-pagination-ellipsis` |
 | Prev/Next | `.ig-pagination-prev` · `.ig-pagination-next` |
 
@@ -361,7 +387,7 @@ Estados se manejan en el `<input type="checkbox">` nativo (`checked`, `disabled`
 <nav class="ig-pagination ig-pagination-brand" aria-label="Paginación">
   <button class="ig-pagination-item">‹</button>
   <button class="ig-pagination-item">1</button>
-  <button class="ig-pagination-item ig-pagination-active" aria-current="page">2</button>
+  <button class="ig-pagination-item ig-pagination-item-active" aria-current="page">2</button>
   <span class="ig-pagination-ellipsis" aria-hidden="true">…</span>
   <button class="ig-pagination-item">10</button>
   <button class="ig-pagination-item">›</button>
@@ -433,13 +459,13 @@ Estados se manejan en el `<input type="checkbox">` nativo (`checked`, `disabled`
 | Wrapper | `.ig-rating` (`role="radiogroup"`) |
 | Sizes | `.ig-rating-{sm,lg,xl}` |
 | Modifier | `.ig-rating-readonly` (con `aria-readonly="true"`) |
-| Star | `.ig-star` · `.ig-star-filled` |
+| Star | `.ig-rating-star` · `.ig-rating-star-filled` |
 
 ```html
 <div class="ig-rating" role="radiogroup" aria-label="Puntuación">
-  <button class="ig-star ig-star-filled" role="radio" aria-checked="true">★</button>
-  <button class="ig-star ig-star-filled" role="radio" aria-checked="false">★</button>
-  <button class="ig-star" role="radio" aria-checked="false">★</button>
+  <button class="ig-rating-star ig-rating-star-filled" role="radio" aria-checked="true">★</button>
+  <button class="ig-rating-star ig-rating-star-filled" role="radio" aria-checked="false">★</button>
+  <button class="ig-rating-star" role="radio" aria-checked="false">★</button>
 </div>
 ```
 
@@ -547,35 +573,28 @@ Usa el contrato del `Input` para estados:
 
 | Categoría | Clases |
 |---|---|
-| Wrapper | `.ig-stepper` · `.ig-stepper-labeled` (con label debajo) |
-| Step | `.ig-step` · `.ig-step-active` · `.ig-step-complete` · `.ig-step-interactive` (hook de keyboard-nav: emitido por JS, sin regla CSS propia) |
-| Slots | `.ig-step-item` · `.ig-step-label` |
-| Connector | `.ig-step-line` · `.ig-step-line-complete` |
+| Lista | `.ig-stepper` |
+| Paso | `.ig-step` · `.ig-step-active` (el actual) · `.ig-step-complete` (ya hecho: pinta también la línea hasta el siguiente) |
+| Partes del paso | `.ig-step-dot` (el círculo) · `.ig-step-label` · `.ig-step-button` (los envuelve cuando el paso se puede pulsar) |
 
-> **Modo interactive**: cuando el componente recibe `onActiveChange`,
-> cada `.ig-step` añade `.ig-step-interactive` y se vuelve focuseable
-> (`role="button"` + roving tabIndex). `.ig-step-interactive` es un **hook**:
-> el DS lo emite pero no lo estiliza — existe para que lo apuntes desde tu CSS. Soporta ArrowLeft/Right/Up/Down
-> + Home/End + Enter/Space. Sin `onActiveChange` el Stepper es
-> presentational (no focus, no keyboard).
+> Con una etiqueta en algún paso, todos van en el centro de su columna. Sin ninguna, los
+> círculos van de lado a lado.
 
 ```html
-<div class="ig-stepper-labeled" role="group" aria-label="Progreso">
-  <div class="ig-step-item">
-    <div class="ig-step ig-step-complete">1</div>
-    <div class="ig-step-label">Carrito</div>
-  </div>
-  <span class="ig-step-line ig-step-line-complete" aria-hidden="true"></span>
-  <div class="ig-step-item">
-    <div class="ig-step ig-step-active" aria-current="step">2</div>
-    <div class="ig-step-label">Pago</div>
-  </div>
-  <span class="ig-step-line" aria-hidden="true"></span>
-  <div class="ig-step-item">
-    <div class="ig-step">3</div>
-    <div class="ig-step-label">Confirmación</div>
-  </div>
-</div>
+<ol class="ig-stepper" role="list" aria-label="Progreso">
+  <li class="ig-step ig-step-complete">
+    <span class="ig-step-dot" role="img" aria-label="Paso 1, completado">✓</span>
+    <span class="ig-step-label">Carrito</span>
+  </li>
+  <li class="ig-step ig-step-active">
+    <span class="ig-step-dot" role="img" aria-label="Paso 2" aria-current="step">2</span>
+    <span class="ig-step-label">Pago</span>
+  </li>
+  <li class="ig-step">
+    <span class="ig-step-dot" role="img" aria-label="Paso 3">3</span>
+    <span class="ig-step-label">Confirmación</span>
+  </li>
+</ol>
 ```
 
 ---
@@ -604,12 +623,12 @@ Usa el contrato del `Input` para estados:
 |---|---|
 | Wrapper | `.ig-table` (sobre `<table>`) |
 | Modifiers | `.ig-table-bordered` · `.ig-table-striped` · `.ig-table-hover` · `.ig-table-compact` · `.ig-table-fixed` · `.ig-table-auto` (ancho de columna automático; es el valor por defecto de `layout`) |
-| Caption | `.ig-caption-top` (caption arriba) · `.ig-caption-bottom` (caption abajo; es el valor por defecto de `captionSide`) |
+| Caption | `.ig-table-caption` · `.ig-table-caption-{top,bottom}` |
 | Scroll | `.ig-table-scroll-region` (contenedor con overflow que el componente añade cuando la tabla desborda) |
 
 ```html
 <table class="ig-table ig-table-bordered ig-table-striped ig-table-hover">
-  <caption class="ig-caption-top">Pedidos recientes</caption>
+  <caption class="ig-table-caption ig-table-caption-top">Pedidos recientes</caption>
   <thead>
     <tr><th>ID</th><th>Cliente</th><th>Total</th></tr>
   </thead>
@@ -705,12 +724,12 @@ tema vive en `data-theme="light|dark"` aplicado a `<html>`.
 | Categoría | Clases |
 |---|---|
 | Container | `.ig-toast-container` |
-| Placement | `.ig-toast-{top-left,top-right,top-center,bottom-left,bottom-right,bottom-center}` |
+| Placement | `.ig-toast-container-{top,bottom}-{left,center,right}` |
 | Toast | `.ig-toast` · `.ig-toast-{brand,secondary,success,warning,danger,info}` |
 | Slots | `.ig-toast-icon` · `.ig-toast-content` · `.ig-toast-title` · `.ig-toast-message` · `.ig-toast-close` |
 
 ```html
-<div class="ig-toast-container ig-toast-bottom-right" aria-live="polite">
+<div class="ig-toast-container ig-toast-container-bottom-right" aria-live="polite">
   <div class="ig-toast ig-toast-success">
     <span class="ig-toast-icon" aria-hidden="true">✓</span>
     <div class="ig-toast-content">
@@ -731,20 +750,17 @@ tema vive en `data-theme="light|dark"` aplicado a `<html>`.
 | Categoría | Clases |
 |---|---|
 | Burbuja | `.ig-tooltip` (en un portal, solo mientras está abierta) |
-| Placement | `.ig-tooltip-place-{top,right,bottom,left}`, también con `-start` y `-end` |
+| Dónde ha quedado | `data-side="top\|right\|bottom\|left"` y `data-align="start\|center\|end"`, en la burbuja |
 | Variants | `.ig-tooltip-{brand,secondary,success,warning,danger,info}` |
-| Atributo | `data-tooltip-content="..."` en la burbuja, si `text` es un string |
 | Contenido | `<span inert style="display: contents">` dentro de la burbuja: ni foco ni puntero |
 | SR | `<span class="ig-sr-only" role="tooltip">…</span>`, siempre en el DOM, para lectores de pantalla |
-
-> **Migración pre-1.0.0**: las clases pasaron de `ig-tooltip-{placement}` y `ig-tooltip-{variant}` a prefijos únicos `ig-tooltip-place-*` y `ig-tooltip-*` para evitar colisión semántica.
 
 ```html
 <button aria-describedby="tt-1" aria-label="Eliminar">×</button>
 <span id="tt-1" role="tooltip" class="ig-sr-only">Eliminar</span>
 
 <!-- En el portal, mientras está abierta -->
-<span class="ig-tooltip ig-tooltip-place-top ig-tooltip-brand" data-tooltip-content="Eliminar">
+<span class="ig-tooltip ig-tooltip-brand" data-side="top" data-align="center">
   <span inert style="display: contents">Eliminar</span>
 </span>
 ```
@@ -768,7 +784,7 @@ El DS expone strings user-facing (a11y labels y texto visible mínimo) con **def
 | `Pagination` (por página) | "Página N" | `getPageLabel` |
 | `Progress` | "Cargando" / "X por ciento completado" | `loadingLabel`, `formatLabel` |
 | `Stepper` (grupo) | "Progreso" | `aria-label` (HTML estándar) |
-| `Stepper` (por paso, modo interactivo) | "Paso N" / "Paso N: etiqueta", con ", completado" en los anteriores al activo | `getStepLabel` |
+| `Stepper` (por paso, antes de su etiqueta) | "Paso N" / "Paso N, completado" | `getStepLabel` |
 | `Toast` | "Cerrar" | `closeLabel` |
 | `ToastProvider` (en todos sus toasts) | "Cerrar" | `closeLabel` |
 | `Avatar` (status) | "en línea" / "sin conexión" / "ocupado" / "ausente" | `statusLabel` |
@@ -823,8 +839,8 @@ Para `Progress` con porcentaje dinámico, usa `formatLabel` (recibe el porcentaj
 
 - Los slots compound (`-header`, `-body`, `-footer`, etc.) están pensados para reflejar la jerarquía semántica nativa del HTML; no son obligatorios si construyes un layout custom encima.
 - Los componentes con múltiples sub-clases (Sidebar, Card, Dialog, Menu, Tabs, Navbar, Stepper, Toast, Timeline, Input compound, Table) requieren la composición completa para funcionar visualmente — usar solo la clase wrapper sin los slots produce resultados parciales.
-- Estados del navegador (`:hover`, `:focus-visible`, `:disabled`) los aplica el navegador automáticamente cuando los elementos son interactivos. La librería utility-pseudo (`state.css`, opt-in) permite forzar estados desde HTML estático sin depender del estado real del DOM.
-- **Estabilidad del vocabulario utility (1.0):** las clases utility atómicas (`ig-bg-*`, `ig-text-*`, `ig-border-*`, `ig-font-*`, `ig-flex`, `ig-gap-*`, spacing, `ig-gradient-*`, `ig-glow-*`, `ig-ring-*`, `ig-fill-*`, `ig-stroke-*`, `ig-filter-*` …) y sus variantes de estado (`hover:ig-*`, `focus:ig-*`, … de `state.css`) son **opt-in y experimentales**. Su vocabulario **puede evolucionar sin bump major hasta que se declare estable en el CHANGELOG**. El contrato congelado de 1.0 es **exactamente** lo que lista `src/_audit/public-api-names.json` (clases de componente, data-attributes de estado, tokens Tier-2); las utilities quedan fuera de ese freeze **por declaración explícita**, no por omisión. Aplica al nombre de la clase con y sin prefijo de estado.
+- Estados del navegador (`:hover`, `:focus-visible`, `:disabled`) los aplica el navegador automáticamente cuando los elementos son interactivos. En HTML sin React, las clases de «Estados» (`hover:ig-underline`, al final de esta página) hacen lo mismo con las utilidades.
+- **Qué no cambia sin una versión mayor:** lo que enumera `src/_audit/public-api-names.json`: las clases de los componentes, los atributos `data-*`, los tokens que se cambian a propósito y los exports. Las clases de `utilities.css`, con sus estados, están fuera: pueden cambiar en una versión menor hasta que el CHANGELOG diga lo contrario.
 
 ---
 
@@ -842,7 +858,7 @@ calibrados entre sí en WCAG.
 - `<p>`, `<blockquote>` (color: body / muted)
 
 Si envuelves elementos del reset en un wrapper con `bg` distinto al
-root (`<section style="background: var(--ig-vitreus)">`), el
+root (`<section style="background: var(--ig-brand)">`), el
 contraste puede degradar bajo WCAG sin que axe lo capture (axe
 analiza pares bg/color del MISMO elemento, no `bg` heredado).
 
@@ -855,7 +871,7 @@ analiza pares bg/color del MISMO elemento, no `bg` heredado).
   nativo dentro:
 
 ```html
-<section style="background: var(--ig-vitreus); color: var(--ig-text-on-vitreus);">
+<section style="background: var(--ig-brand); color: var(--ig-text-on-brand);">
   <h2>Título sobre fondo brand</h2>
   <p>Texto sobre fondo brand</p>
 </section>
@@ -873,84 +889,79 @@ intencionalmente — el color del botón viene del padre o de la clase
 
 ---
 
-## State CSS — fragmentos por pseudo-class (post-RC1)
+## Clases sueltas: `utilities.css`
 
-`state.css` (~700 KB gzipped) es el archivo monolítico con TODAS las
-utility-pseudo (`hover`, `focus`, `active`, `disabled`, `focus-within`,
-`first-child`, `nth-child`, etc.). En post-RC1 se fragmentó por
-pseudo-class para que consumers que solo usen un subset puedan
-importar **únicamente lo que necesiten**.
+Las que hacen una sola cosa: `ig-flex`, `ig-p-4`, `ig-text-muted`… Van detrás de los
+componentes, así que también valen en su `className`:
 
-### Cuándo usar `state.css` (H-07 RC1)
-
-**Caso de uso intencionado**:
-
-- **HTML estático utility-first sin React**: micro-apps, landing
-  pages, demos one-off, prototipos rápidos, dashboards estáticos.
-  El consumer escribe HTML directamente y aplica clases como
-  `hover:ig-bg-axis`, `focus:ig-outline-2`, `peer-checked:ig-text-laurus`.
-  Sin build pipeline, sin Tailwind, sin React.
-- **Apps React + Tailwind donde Tailwind no cubre algún pseudo-class
-  exótico** (`peer-checked`, `group-hover` con CSS-only). Importar
-  solo el fragmento necesario evita 700 KB.
-
-**Caso de NO uso**:
-
-- Apps React medianas/grandes que ya usan los componentes del DS:
-  los componentes traen sus propios estados de hover/focus/disabled
-  por dentro. No necesitas `state.css`.
-- Apps con Tailwind ya configurado: usa Tailwind utilities
-  directamente. `state.css` y Tailwind utility-pseudo se solapan en
-  funcionalidad.
-
-**Story canónica**: `Cookbook/CSS-Only HTML Prototyping` (Storybook).
-Demuestra `hover:`, `focus:`, `disabled:`, `peer-checked:`, `group-hover:`
-funcionando en HTML estático sin React.
-
-**Patrón de import recomendado** — granular vs bundle:
-
-```ts
-// Granular (50 KB gz cada uno):
-import "reactigoded/styles/state/hover.css";
-import "reactigoded/styles/state/focus.css";
-
-// Bundle completo (700 KB gz, solo si usas la mayoría):
-import "reactigoded/styles/state.css";
+```tsx
+<Button className="ig-w-full ig-shadow-lg">Reservar</Button>
 ```
 
-Ver `docs/decisions/H-07-state-css-and-future.md` para el plan
-post-RC1 (paquete separado o Tailwind preset según demand real).
+Las de una misma familia se suman si dicen cosas distintas:
+
+| Familia | Por ejemplo |
+|---|---|
+| Girar, escalar, mover e inclinar | `ig-rotate-3 ig-scale-95 ig-translate-x-2` |
+| Filtros, también los de lo que hay detrás (`ig-backdrop-*`) | `ig-grayscale ig-blur-sm` |
+| Anillo (grosor, color, hacia dentro), halo y sombra | `ig-ring-2 ig-ring-danger ig-shadow-md` |
+| Color e intensidad del cristal | `ig-glass-brand ig-glass-heavy` |
+| Línea entre columnas (grosor, color, trazo) | `ig-column-rule-2 ig-column-rule-dashed` |
+| Cifras | `ig-tabular-nums ig-slashed-zero` |
+| Gestos táctiles | `ig-touch-pan-x ig-touch-pinch-zoom` |
+
+Si dos se contradicen gana la más concreta, la que decide menos cosas, y da igual en qué orden
+las escribas:
+
+```html
+<div class="ig-container ig-px-8">…</div>    <!-- el contenedor, con 32 px a los lados -->
+<div class="ig-p-4 ig-px-8 ig-ps-0">…</div>  <!-- 16 px, 32 a los lados y 0 al empezar la línea -->
+<div class="ig-size-8 ig-w-full">…</div>     <!-- 32 px de alto y todo el ancho -->
+```
+
+`ig-rotate-*`, `ig-scale-*` e `ig-translate-*` son las propiedades `rotate`, `scale` y
+`translate` de CSS: para animarlas con CSS tuyo, nombra esas y no `transform`.
 
 ---
 
+## Estados: `state.css`
 
-```ts
-// Antes (todo o nada):
-import "reactigoded/styles/state.css"; // ~700 KB gzipped
+Cada clase de `utilities.css` tiene una versión por estado, que solo hace efecto en él:
 
-// Ahora (granular):
-import "reactigoded/styles/state/hover.css";    // ~30 KB gzipped
-import "reactigoded/styles/state/focus.css";    // ~50 KB gzipped
-import "reactigoded/styles/state/disabled.css"; // ~32 KB gzipped
+```html
+<a class="ig-group" href="/salas">
+  Ver las salas <span class="group-hover:ig-underline">disponibles</span>
+</a>
+<button class="ig-btn ig-btn-brand hover:ig-shadow-lg">Reservar</button>
 ```
 
-`reactigoded/styles/state.css` sigue funcionando como meta (backward
-compat 100%): si lo importas tienes todas las pseudo. Los fragmentos
-son **opcional** para consumers que quieren controlar el bundle.
+Son para HTML sin React ni build. Los componentes ya llevan sus estados, y Tailwind tiene
+los suyos. La story `Cookbook/CSS-Only HTML Prototyping` es una página entera hecha así.
 
-### Fragmentos disponibles
+| Prefijo | Cuándo |
+|---|---|
+| `hover:`, `focus:`, `focus-visible:`, `focus-within:`, `active:`, `disabled:` | El elemento está en ese estado |
+| `checked:`, `indeterminate:`, `default:`, `required:`, `optional:`, `valid:`, `invalid:`, `in-range:`, `out-of-range:`, `placeholder-shown:`, `autofill:`, `read-only:`, `read-write:` | Es un campo y está en ese estado |
+| `first:`, `last:`, `only:`, `odd:`, `even:`, `first-of-type:`, `last-of-type:`, `only-of-type:` | Ocupa ese lugar entre sus hermanos |
+| `empty:`, `target:`, `open:` | Está vacío, es el destino del `#` de la dirección o lleva el atributo `open` |
+| `group-hover:`, `group-focus:`, `group-focus-within:`, `group-active:` | Un antepasado con `ig-group` está en ese estado |
+| `peer-hover:`, `peer-focus:`, `peer-checked:`, `peer-disabled:`, `peer-required:`, `peer-valid:`, `peer-invalid:` | Un hermano anterior con `ig-peer` está en ese estado |
 
-Generados automáticamente por `scripts/build-state-css-fragments.mjs`
-en cada `npm run build`. Lista actual (28 fragmentos):
+Cada prefijo es un fichero con su nombre, de unos 20 KB con gzip. Importa solo los que uses:
 
-`hover`, `focus`, `focus-within`, `active`, `disabled`, `checked`,
-`indeterminate`, `required`, `optional`, `invalid`, `valid`,
-`placeholder-shown`, `read-only`, `read-write`, `empty`, `target`,
-`first-child`, `last-child`, `first-of-type`, `last-of-type`,
-`nth-child`, `only-child`, `in-range`, `out-of-range`, `default`,
-`group-hover` (helper igoded), y `other` (cualquier regla sin
-pseudo conocido).
+```ts
+import "reactigoded/styles/design.css";
+import "reactigoded/styles/state/group-hover.css";
+import "reactigoded/styles/state/hover.css";
+```
 
-> **No editar a mano**: cada fragmento se sobreescribe en cada build.
-> Para modificar reglas, editar `igoded-state-css.css` y re-correr
-> `npm run build`.
+`reactigoded/styles/state.css` los importa todos: unos 810 KB. Todas las reglas pesan lo
+mismo, así que con dos estados a la vez gana la hoja que va después. En `state.css`, primero
+los de `ig-group` e `ig-peer` y al final `hover`, `focus`, `focus-visible`, `active` y
+`disabled`.
+
+Las clases que ya cambian con la pantalla o al imprimir (`ig-container`, `ig-print-only`…) no
+tienen versión con estado.
+
+> Se generan de `igoded-utilities.css` en cada `npm run build` (`scripts/lib/estados.mjs`). Una
+> clase nueva tiene sus estados sin hacer nada más.

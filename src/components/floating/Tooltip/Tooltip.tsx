@@ -76,6 +76,7 @@ import {
   useMergeRefs,
 } from "@floating-ui/react";
 import { cn } from "@/utils/cn";
+import { placementData } from "../primitives/placement";
 import { useFloatingNode } from "../primitives/useFloatingNode";
 import { useLayerDismiss } from "../primitives/useLayerDismiss";
 
@@ -113,11 +114,6 @@ function getChildTypeName(type: unknown): string {
 // es como si no estuviera. Lo lleva el span del contenido de la burbuja.
 const DISPLAY_CONTENTS: CSSProperties = { display: "contents" };
 
-// M-04 (RC1): los 12 placements de Floating UI. 4 sides × 3 alignments
-// (base, -start, -end). Floating UI ya posiciona vía inline styles —
-// la clase `ig-tooltip-place-${placement}` queda como hook informativo
-// para consumers que quieran reglas CSS dirigidas (no añadimos reglas
-// concretas en el DS porque rompería el contrato "vacías en CSS").
 export type TooltipPlacement =
   | "top"
   | "top-start"
@@ -296,7 +292,7 @@ export interface TooltipProps {
  *
  * **Migración desde CSS-only (pre-1.0.0-rc.1)**: la API pública
  * (props text/placement/variant) NO cambia. Las clases
- * `ig-tooltip-place-*` y `ig-tooltip-*` ahora se aplican al
+ * `ig-tooltip-*` ahora se aplican al
  * elemento del portal en lugar del wrapper. Si tenías reglas CSS
  * dirigidas al wrapper `.ig-tooltip-wrapper` o ref / className en el
  * `<Tooltip>`, ese wrapper ya no existe: aplica los estilos directo
@@ -574,11 +570,6 @@ export function Tooltip({
   // tab target. Para contenido interactivo usar Popover. Va en un span propio
   // y no en la burbuja, que entonces no recibiría el puntero; por lo mismo se
   // quita el `tabIndex={-1}` que pone Floating UI: un clic la enfocaría.
-  //
-  // C-01: `data-tooltip-content` solo se setea cuando text es string
-  // (serializable como atributo HTML). Para ReactNode el atributo
-  // sería '[object Object]', inútil. Spread condicional respeta
-  // exactOptionalPropertyTypes.
   const portal = isOpen && (
     <FloatingPortal {...(container ? { root: container } : {})}>
       <span
@@ -586,12 +577,9 @@ export function Tooltip({
         style={floatingStyles}
         className={cn(
           "ig-tooltip",
-          `ig-tooltip-place-${placement}`,
           variant && `ig-tooltip-${variant}`,
         )}
-        {...(typeof text === "string"
-          ? { "data-tooltip-content": text }
-          : {})}
+        {...placementData(context.placement)}
         {...getFloatingProps({ tabIndex: undefined })}
       >
         <span inert style={DISPLAY_CONTENTS}>

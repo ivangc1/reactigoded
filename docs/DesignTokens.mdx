@@ -4,10 +4,82 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 # Design Tokens
 
-Toda la consistencia visual del DS sale de variables CSS `--ig-*`. Cambiar
-una variable en `:root` cambia la apariencia en todos los componentes que
-la usan — es el punto canónico para customización por aplicación
-consumidora.
+Toda la consistencia visual del DS sale de variables CSS `--ig-*`. Cambiar una en `:root`
+cambia todo lo que la usa: es donde se adapta el DS a tu aplicación.
+
+## Tu marca
+
+La marca son dos tonos: uno oscuro para el tema claro y uno claro para el oscuro. Ponlos en una
+hoja tuya, importada detrás de `design.css`:
+
+```css
+:root {
+  --ig-vitreus-lux: #5b21b6; /* tema claro */
+  --ig-vitreus-nox: #c4b5fd; /* tema oscuro */
+}
+```
+
+Cambia todo lo que la lleva, en los dos temas: botones, títulos, bordes, brillos y
+degradados. Cada tono tiene que llegar a 4,5:1 sobre el fondo de su tema (`#faf9fc` y `#0c1515`);
+con eso también se lee el texto que va encima.
+
+Si tienes un solo color, los dos salen de él, y pasan de 10:1 sea cual sea:
+
+```css
+:root {
+  --mi-marca: #7c3aed;
+  --ig-vitreus-lux: oklch(from var(--mi-marca) 0.32 min(c, 0.12) h);
+  --ig-vitreus-nox: oklch(from var(--mi-marca) 0.84 min(c, 0.12) h);
+}
+```
+
+Los demás colores se cambian igual:
+
+| Papel | Dónde sale | Tonos |
+|---|---|---|
+| `brand` | Títulos, y todo lo que lleva `variant="brand"`: botones, casillas, interruptores e insignias, si no pides otra | `--ig-vitreus-{lux\|nox}` |
+| `secondary` | Enlaces, foco, texto seleccionado, pestañas, páginas, pasos: lo que no lleva variante | `--ig-axis-{lux\|nox}` |
+| `success` | Lo que ha ido bien, y los campos válidos | `--ig-laurus-{lux\|nox}` |
+| `warning` | Avisos, y las estrellas de `Rating` | `--ig-rutilus-{lux\|nox}` |
+| `danger` | Errores, y los campos no válidos | `--ig-malum-{lux\|nox}` |
+| `info` | Información | `--ig-kobalium-{lux\|nox}` |
+
+### En un trozo de la página
+
+Los mismos tonos valen en cualquier elemento que lleve `data-theme`:
+
+```html
+<section data-theme="light" style="--ig-vitreus-lux: #9d174d; --ig-vitreus-nox: #fbcfe8">…</section>
+```
+
+### El mismo color en los dos temas
+
+Cambia el papel, con el texto que va encima, y comprueba que se ve en los dos:
+
+```css
+:root,
+[data-theme] {
+  --ig-brand: #6d28d9;
+  --ig-text-on-brand: white;
+}
+```
+
+Lo que usa los dos tonos a la vez se queda con los de la paleta: `Progress` con variante y los
+degradados con dirección (`ig-gradient-to-r-brand`…).
+
+### Letra, esquinas y espaciado
+
+```css
+:root {
+  --ig-font-base: "Inter", system-ui, sans-serif;
+  --ig-font-heading: "Inter", system-ui, sans-serif;
+  --ig-rounded-md: 0.75rem; /* botones, campos, opciones */
+  --ig-rounded-lg: 1rem; /* tarjetas, diálogos, menús, avisos */
+  --ig-space-unit: 0.3rem; /* todo el espaciado, en proporción */
+}
+```
+
+Para un solo componente, usa su clase: `.mi-vista .ig-btn { border-radius: 999px; }`.
 
 ## Colores semánticos
 
@@ -66,7 +138,7 @@ Las variantes son las que aparecen en `Button`, `Badge`, `Spinner`, `Alert`…
 ## Espaciado
 
 Todos los espaciados son múltiplos de `--ig-space-unit` (por defecto
-`0.25rem` = 4px). Disponibles: `0, 0-5, 1, 1-5, 2, 2-5, 3, 3-5, 4, 5, 6, 7,
+`0.25rem` = 4px). Disponibles: `0-5, 1, 1-5, 2, 2-5, 3, 3-5, 4, 5, 6, 7,
 8, 9, 10, 11, 12, 14, 16, 20, 24, 28, 32, 36, 40`. Visualización completa
 en **Fundamentos/Espaciado**.
 
@@ -82,33 +154,18 @@ en **Fundamentos/Espaciado**.
   ))}
 </div>
 
-## Tres tiers de tokens
+## Las capas del color
 
-Los tres tiers organizan el **sistema de color**, no el conjunto entero de tokens. Conviene
-decirlo con números, porque la redacción anterior daba a entender lo segundo: de los **556**
-custom properties que shippea el paquete, los patrones de esta sección cubren **117**. Los
-**439** restantes son otras capas —espaciado, tipografía, animación, efectos, z-index,
-contenedores, y los tokens por componente— y quedan fuera del freeze por declaración, igual
-que Tier-1 y Tier-3. Ver *Lo que estos tiers NO cubren*, más abajo.
-
-- **Tier 1 — Primitivos**: `--ig-{cardinal}-{lux|nox}`, `--ig-fundus-{lux|nox}`.
-  Son hex literales con geometría OKLCH validada. **No usar directamente
-  en componentes** — son detalle de implementación de la paleta dual.
-- **Tier 2 — Semánticos**: `--ig-{cardinal}` (alias adaptativo según tema),
-  `--ig-{role}` (`brand`, `secondary`, `success`, `warning`, `danger`, `info`),
-  `--ig-text-on-{cardinal|role}` (cada cardinal o rol usado como **fondo** tiene su texto legible encima; `cinis` no lleva — es color de texto, no fondo), `--ig-bg-{base|surface|sunken|elevated|muted}`,
-  `--ig-text-{heading|body|muted|disabled}`, `--ig-border-{subtle|default|strong|control}`.
-  Esto es lo que usan los componentes y lo que se debe usar en aplicaciones.
-
-**Freeze de API pública 1.0 (§5.13):** los tokens **Tier-2** de esta lista están congelados en `src/_audit/public-api-names.json` — renombrarlos exige bump **MAJOR** + entrada en CHANGELOG. **Tier-1** (primitivos `-lux`/`-nox`) y **Tier-3** (escalas: `-alpha-*`, `-glow`, `--ig-neutral-*`, tamaños de texto) quedan **fuera del freeze por declaración**, no por silencio: una escala conserva la libertad de perder o añadir un escalón sin major, y se estabiliza con un minor cuando se declare en el CHANGELOG. Los tokens de **componente** (`--ig-card-*`, `--ig-input-*`, …) son una capa aparte, aún sin clasificar — tampoco congelados.
-- **Tier 3 — Escalas**: `--ig-neutral-{50..950}` (cambia de tinte con el tema, **no de
-  orden**), `--ig-{cardinal}-alpha-{10|20|30|50|70}`, `--ig-glow-{cardinal|role}`
-  con sus variantes `-sm` y `-lg`, `--ig-glass-*`. Para uso ad-hoc por consumers
-  que necesiten opacidades o niveles concretos.
-
-  > Hasta el gate 1.0.0 esta línea decía `--ig-{cardinal}-glow`, que **no existe**:
-  > el patrón real es `--ig-glow-{cardinal}`, con el segmento invertido. Ese patrón
-  > documentado matcheaba **0** de los 33 tokens `--ig-glow-*` que se publican.
+- **Paleta**: `--ig-{cardinal}-{lux|nox}`, dos tonos por color. Es donde se cambia un color. Los
+  valores que trae cumplen una geometría OKLCH que se comprueba en CI. `--ig-{cardinal}`, sin sufijo, es el
+  tono del tema activo.
+- **Papeles**: `--ig-{role}` (`brand`, `secondary`, `success`, `warning`, `danger`, `info`) y
+  `--ig-text-on-{role}`, el texto que se lee encima; `--ig-bg-{base|surface|sunken|elevated|muted}`,
+  `--ig-text-{heading|body|muted|disabled}` y `--ig-border-{subtle|default|strong|control}`. Es lo
+  que leen los componentes y lo que usar en tu CSS.
+- **Escalas**: `--ig-neutral-{50..950}`, y los efectos de cada papel: `--ig-glow-{role}` (con `-sm` y
+  `-lg`) y `--ig-gradient-{role}`. Una transparencia se hace con `color-mix()`:
+  `color-mix(in srgb, var(--ig-brand) 20%, transparent)`.
 
 `--ig-neutral-*` tira a teal en el tema oscuro y a violeta en el claro, pero no
 se invierte: el 100 es claro y el 900 oscuro en los dos. Si necesitas un gris que
@@ -119,37 +176,28 @@ y `default` separan tarjetas, tablas y secciones. `control` es el de lo que se u
 (campos, casillas, botones de contorno) y llega a 5:1, para que destaque entre las
 líneas que solo separan; `strong` es igual de fuerte.
 
-### Lo que estos tiers NO cubren
+## Qué nombres son estables
 
-Los tres tiers son el vocabulario del **color**. El paquete publica 556 custom properties en
-71 familias, y las 439 que caen fuera de los patrones de arriba no son un descuido: son otras
-capas del sistema. Se enumeran aquí para que la exclusión sea **declarada y no derivada del
-silencio** — un token que nadie nombra acaba siendo contrato de facto en cuanto un consumer lo
-usa:
+Desde la 1.0, renombrar uno de estos pide una versión mayor. Están en
+`src/_audit/public-api-names.json`:
 
-| Capa | Familias | Tokens |
-|---|---|---|
-| Espaciado y layout | `--ig-space-*`, `--ig-container-*`, `--ig-z-*`, `--ig-rounded-*` | 81 |
-| Tipografía | `--ig-text-*` (tamaños), `--ig-font-*`, `--ig-leading-*`, `--ig-tracking-*` | 42 |
-| Movimiento | `--ig-anim-*`, `--ig-duration-*`, `--ig-transition-*`, `--ig-ease-*` | 42 |
-| Efectos | `--ig-glow-*`, `--ig-filter-*`, `--ig-blend-*`, `--ig-clip-*`, `--ig-gradient-*`, `--ig-ring-*`, `--ig-shadow-*` | 115 |
-| Por componente | `--ig-card-*`, `--ig-input-*`, `--ig-alert-*`, … | 97 |
-| Resto | `--ig-aspect-*`, `--ig-black-alpha-*`, `--ig-white-alpha-*` y familias menores | 62 |
+- la paleta y los papeles de arriba;
+- lo que se cambia para adaptar el DS: `--ig-font-{base|heading|mono}`, `--ig-rounded*`,
+  `--ig-space-unit` y `--ig-focus-ring-width` (el grosor del anillo de foco: 2 px, y 3 con
+  `prefers-contrast: more`);
+- `--ig-progress-percent`, que escribe `Progress` y lee el CSS.
 
-La tabla **suma 439 exactos**: es una partición, no una muestra. Si mañana no sumara, es que
-apareció una capa nueva que nadie declaró — que es justo lo que esta sección existe para
-impedir.
+Los demás pueden cambiar de nombre en una versión menor, avisado en el CHANGELOG. Si construyes
+sobre ellos, copia el valor a una variable tuya:
 
-**Ninguna de estas capas está congelada**, con tres excepciones nombradas en el freeze: los
-cuatro tokens de theming (`--ig-space-unit`, `--ig-font-{base,heading,mono}`), que la propia
-doc enseña a sobrescribir; `--ig-focus-ring-width`, el grosor del anillo de foco de todos los
-componentes (2 px, y 3 con `prefers-contrast: more`); y `--ig-progress-percent`, que es una
-custom property que el componente **escribe** y el CSS lee. Las tres están en
-`src/_audit/public-api-names.json` con su categoría.
-
-Que no estén congeladas significa exactamente esto: **pueden cambiar de nombre en una minor**.
-Si construyes sobre ellas, ánclalas tú —copia el valor a un token propio— en vez de
-referenciarlas directamente.
+| Capa | Familias |
+|---|---|
+| Escalas de color | `--ig-neutral-*` |
+| Espaciado y layout | `--ig-space-*`, `--ig-container-*`, `--ig-screen-*`, `--ig-z-*`, `--ig-aspect-*` |
+| Tipografía | `--ig-text-*` (tamaños), `--ig-leading-*`, `--ig-tracking-*`, `--ig-fw-*` |
+| Movimiento | `--ig-anim-*`, `--ig-duration-*`, `--ig-transition-*`, `--ig-ease-*` |
+| Efectos | `--ig-shadow-*`, `--ig-glow-*`, `--ig-glass-*`, `--ig-gradient-*`, `--ig-neuo-*`, `--ig-filter-*`, `--ig-clip-*` |
+| Por componente | `--ig-card-*`, `--ig-input-*`, `--ig-alert-*`… |
 
 ## Tipografía
 
@@ -171,23 +219,3 @@ referenciarlas directamente.
     </pre>
   </div>
 </div>
-
-## Cómo customizar
-
-Override en tu `:root` para reemplazar valores globalmente:
-
-```css
-:root {
-  --ig-brand: #5b21b6;       /* tu morado de marca */
-  --ig-space-unit: 0.3rem;   /* escalar todo el spacing */
-  --ig-font-base: "Inter", system-ui, sans-serif;
-}
-```
-
-Si solo quieres tocar un componente concreto, override por scope CSS:
-
-```css
-.mi-vista .ig-btn {
-  --ig-btn-radius: 999px;
-}
-```

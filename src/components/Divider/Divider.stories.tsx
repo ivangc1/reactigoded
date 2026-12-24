@@ -9,17 +9,17 @@ const meta = {
     docs: {
       description: {
         component:
-          "Línea separadora horizontal (`<hr>`) o vertical (`<span>`). Con `children` se convierte en separador con texto centrado.",
+          "Línea que separa: horizontal (`<hr>`) o vertical (`<span role=\"separator\">`). Con `children`, lleva un texto en medio.",
       },
     },
   },
   argTypes: {
-    vertical: { control: "boolean" },
+    orientation: { control: "inline-radio", options: ["horizontal", "vertical"] },
     dashed: { control: "boolean" },
     variant: {
       control: "select",
       options: [
-        "default",
+        "neutral",
         "brand",
         "secondary",
         "success",
@@ -29,7 +29,7 @@ const meta = {
       ],
     },
   },
-  args: { variant: "default", vertical: false, dashed: false },
+  args: { variant: "neutral", dashed: false },
 } satisfies Meta<typeof Divider>;
 
 export default meta;
@@ -41,7 +41,7 @@ export const Variantes: Story = {
   render: () => (
     <div className="ig-story-stack ig-story-stack--md">
       {(
-        ["default", "brand", "secondary", "success", "warning", "danger", "info"] as const
+        ["neutral", "brand", "secondary", "success", "warning", "danger", "info"] as const
       ).map((v) => (
         <div key={v}>
           <span className="ig-story-label">{v}</span>
@@ -60,9 +60,9 @@ export const Vertical: Story = {
   render: () => (
     <div className="ig-story-row" style={{ height: "3.75rem" }}>
       <span>Izquierda</span>
-      <Divider vertical />
+      <Divider orientation="vertical" />
       <span>Centro</span>
-      <Divider vertical dashed />
+      <Divider orientation="vertical" dashed />
       <span>Derecha</span>
     </div>
   ),
@@ -106,6 +106,7 @@ export const AllStates: Story = {
         <Divider>OR</Divider>
         <Divider variant="brand">SECTION</Divider>
         <Divider variant="success">SAVED</Divider>
+        <Divider dashed>OR</Divider>
       </div>
       <div
         style={{
@@ -117,10 +118,12 @@ export const AllStates: Story = {
       >
         <strong>vertical</strong>
         <span>A</span>
-        <Divider vertical />
+        <Divider orientation="vertical" />
         <span>B</span>
-        <Divider vertical variant="brand" />
+        <Divider orientation="vertical" variant="brand" />
         <span>C</span>
+        <Divider orientation="vertical" dashed />
+        <span>D</span>
       </div>
     </div>
   ),

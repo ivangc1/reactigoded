@@ -151,7 +151,7 @@ export function Avatar(props: AvatarProps) {
       ref={ref}
       className={cn(
         "ig-avatar",
-        size && `ig-avatar-${size}`,
+        size && size !== "md" && `ig-avatar-${size}`,
         rounded && "ig-avatar-rounded",
         className,
       )}

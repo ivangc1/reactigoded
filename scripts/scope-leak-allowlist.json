@@ -2,11 +2,6 @@
   "$schema": "Allowlist de scope-leak findings considerados intencionales o seguros tras audit. Cada entrada documenta la razón. Revisar al editar el componente correspondiente.",
   "entries": [
     {
-      "class": "ig-step-active",
-      "file": "src/components/Stepper/Step.tsx",
-      "reason": "Emitida en wrapper (.ig-step-item) + dot (.ig-step) en modo `labeled`. Fix beta.20: regla CSS principal usa compound `.ig-step.ig-step-active` que limita el color al dot. La regla suelta restante está en `@media (forced-colors: active)` con `Highlight` system color, intencional para ambos elementos."
-    },
-    {
       "class": "ig-sidebar-item-active",
       "file": "src/components/Sidebar/SidebarItem.tsx",
       "reason": "Emitida en `<a>` y `<button>` por if/else mutuamente excluyente (link vs button mode). En runtime solo se renderea uno; no es scope-leak."
@@ -20,11 +15,6 @@
       "class": "ig-menu-item-danger",
       "file": "src/components/floating/Menu/MenuItem.tsx",
       "reason": "Mismo patrón que ig-menu-item-active: ramas exclusivas link/button del mismo componente. Renombrado en cascada (mismos PRs)."
-    },
-    {
-      "class": "ig-divider-dashed",
-      "file": "src/components/Divider/Divider.tsx",
-      "reason": "Style modifier (border-style: dashed). 3 líneas en Divider.tsx corresponden a las 3 variantes de orientación del componente (horizontal sin texto, horizontal con texto, vertical) que aplican la clase de manera consistente — todas en branches mutuamente excluyentes."
     },
     {
       "class": "ig-navbar-logo",

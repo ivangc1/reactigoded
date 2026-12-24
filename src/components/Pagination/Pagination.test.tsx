@@ -23,7 +23,7 @@ describe("Pagination", () => {
     );
     const active = screen.getByRole("button", { name: "Página 2" });
     expect(active).toHaveAttribute("aria-current", "page");
-    expect(active).toHaveClass("ig-pagination-active");
+    expect(active).toHaveClass("ig-pagination-item-active");
   });
 
   it("dispara onPageChange al pulsar otra página", async () => {

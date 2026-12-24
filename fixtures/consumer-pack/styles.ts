@@ -5,9 +5,9 @@
 import "reactigoded/styles/tokens.css";
 import "reactigoded/styles/base.css";
 import "reactigoded/styles/components.css";
+import "reactigoded/styles/utilities.css";
 import "reactigoded/styles/design.css";
 import "reactigoded/styles/fonts.css";
 import "reactigoded/styles/reset.css";
 import "reactigoded/styles/state.css";
 import "reactigoded/styles/state/hover.css";
-import "reactigoded/styles/all.css";

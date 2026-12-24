@@ -18,7 +18,7 @@
  *       (c) `.d.ts` paths resueltos desde `node_modules/reactigoded/`
  *           bajo NodeNext (sin trampolín de `paths` que enmascare
  *           extensiones relative ESM).
- *       (d) Condición `types` de los 9 subpaths CSS (`styles.ts`: imports de
+ *       (d) Condición `types` de los subpaths CSS (`styles.ts`: imports de
  *           efecto de todos, wildcard `state/*.css` incluido, SIN
  *           `declare module "*.css"`). Desde TS 6 `noUncheckedSideEffectImports`
  *           vale `true` por defecto: si un export CSS pierde su `types` o el
@@ -44,7 +44,7 @@
  *
  * Una CELDA = un sandbox limpio con UN `typescript` instalado con su nombre
  * real, como lo tendría un consumer, y las dos configs de `CONFIGS`
- * (Bundler y NodeNext):
+ * (Bundler, NodeNext y Node16) y un `require()` en marcha:
  *   • `ts-<versión>` — una por versión de la lista, con lo que fija el lockfile
  *     del repo.
  *   • `suelo` — los SUELOS de `peerDependencies` y `dependencies` (react/react-dom
@@ -135,8 +135,13 @@ const FIXTURE_FILES = [
   // Subpaths CSS sin `declare module "*.css"`: cubre la condición `types`
   // de cada export CSS (punto (d) de la cabecera).
   "styles.ts",
+  // Desde CommonJS: los tipos con NodeNext y con Node16, y el paquete en marcha.
+  "commonjs.cts",
+  "commonjs-node16.cts",
+  "commonjs.cjs",
   "tsconfig.bundler.json",
   "tsconfig.nodenext.json",
+  "tsconfig.node16.json",
 ];
 
 /**
@@ -147,10 +152,14 @@ const FIXTURE_FILES = [
  * NodeNext — emula consumer ESM estricto con `type:module`. Cazas:
  * specifiers relative sin extensión en `.d.ts` publicados (TS2834 — Codex
  * catch del cruce beta.25, 259 errores reproducidos pre-fix).
+ *
+ * Node16 — como NodeNext, pero sin `require()` de un paquete ESM. Con las tres
+ * se cubre la tabla de la sección «TypeScript» del README.
  */
 const CONFIGS = [
   { id: "bundler", tsconfig: "tsconfig.bundler.json" },
   { id: "nodenext", tsconfig: "tsconfig.nodenext.json" },
+  { id: "node16", tsconfig: "tsconfig.node16.json" },
 ];
 
 /**
@@ -225,7 +234,7 @@ function compararVersiones(a, b) {
 const seg = (ms) => `${(ms / 1000).toFixed(1)}s`;
 
 /**
- * Una celda: sandbox limpio → install → `tsc --version` → Bundler + NodeNext.
+ * Una celda: sandbox limpio → install → `tsc --version` → un `tsc` por config → `require()`.
  * Nunca lanza: registra filas (también la del fallo de instalación) y borra
  * su sandbox, para que una celda rota no impida medir las demás.
  */
@@ -312,6 +321,18 @@ function correrCelda(celda, tarballPath, filas) {
         detalle: ok ? "" : r.error ? r.error.message : `exit ${String(r.status)}`,
       });
     }
+
+    const t = Date.now();
+    const r = spawnSync(process.execPath, ["commonjs.cjs"], { cwd: sandbox, stdio: "inherit", env: CHILD_ENV });
+    const ok = r.status === 0;
+    filas.push({
+      celda: celda.id,
+      ts: visto,
+      config: "require()",
+      ok,
+      ms: Date.now() - t,
+      detalle: ok ? "" : r.error ? r.error.message : `exit ${String(r.status)}`,
+    });
   } catch (err) {
     filas.push({
       celda: celda.id,
@@ -405,7 +426,7 @@ try {
     );
   }
   console.log(
-    `\n✓ consumer-pack gate passed: tarball install + tsc ${CONFIGS.map((c) => c.id).join(" + ")} × ` +
+    `\n✓ consumer-pack gate passed: tarball install + tsc ${CONFIGS.map((c) => c.id).join(" + ")} + require() × ` +
       `${celdas.map((c) => c.id).join(", ")} (${seg(Date.now() - inicio)})`,
   );
 } catch (err) {
