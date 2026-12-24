@@ -85,13 +85,13 @@ dieciséis hojas, cada una con las de `utilities.css` y un prefijo. Los demás d
 
 | CSS | Real | Presupuesto |
 |---|---|---|
-| `components.css` | 12,6 KB | 15 KB |
-| `utilities.css` | 27,7 KB | 31 KB |
-| `prefixes/hover.css`, como la de cualquier otro prefijo | 28,1 KB | 32 KB |
+| `components.css` | 10,8 KB | 15 KB |
+| `utilities.css` | 28,3 KB | 31 KB |
+| `prefixes/hover.css`, como la de cualquier otro prefijo | 29 KB | 32 KB |
 | `reset.css` | 1,3 KB | 1,6 KB |
 
 `reset.css` sube de 1,2 a 1,6 KB: ha ido creciendo con arreglos (alto contraste, impresión, `<fieldset>`)
-y se había quedado sin margen. `utilities.css` pasa de 20,5 a 27,7 KB porque todas las familias que se
+y se había quedado sin margen. `utilities.css` pasa de 20,5 a 28,3 KB porque todas las familias que se
 parecen llevan ya los mismos pasos. Es la hoja entera, para una página sin build; con uno,
 `@reactigoded utilities;` escribe solo las clases que se usan.
 

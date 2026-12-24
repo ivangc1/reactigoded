@@ -217,8 +217,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   reactigoded prefixes src -o prefijos.css`. Con `@reactigoded utilities;` en lugar de
   `utilities.css` salen también las que no llevan prefijo, solo las tuyas: unos 25 KB menos. Cómo se
   ponen, y todos los prefijos, está en [CSS API pública](docs/CSSAPI.mdx).
-- **Casi 1.200 clases sueltas más: ninguna familia se queda a medias.** Había `ig-pt-6` y no
-  `ig-pr-6`; `ig-bg-brand` y no `ig-decoration-brand`; `ig--mt-4` y no `ig--mx-4`. Las que se
+- **Casi 1.200 clases sueltas más: ninguna familia se queda a medias.** Había `ig-pt-10` y no
+  `ig-pr-10`; `ig-bg-brand` y no `ig-decoration-brand`; `ig--mt-4` y no `ig--mx-4`. Las que se
   parecen llevan ya los mismos pasos, y los que llegan a cada una están en
   [Espaciado](docs/Spacing.mdx). Entre las nuevas del todo: `ig-grid-cols-fill-64` (las columnas que
   quepan, sin `md:`), `ig-text-on-brand` (el color del texto encima de ese fondo), `ig-bg-danger/10`
@@ -326,15 +326,15 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   hacen efecto en un componente.** `reactigoded/styles/utilities.css` va en `design.css` detrás de
   los componentes: `<Button className="ig-p-8 ig-rounded-none">` cambia el relleno y las esquinas, y
   antes no hacía nada. El anillo del foco se mantiene. Quien ya tiene sus propias utilidades
-  (Tailwind…) puede importar solo `tokens.css`, `base.css` y `components.css`: 18 KB con gzip en vez
-  de 46. **Si importabas `components.css` suelta y usabas estas clases, añade `utilities.css`
+  (Tailwind…) puede importar solo `tokens.css`, `base.css` y `components.css`: 16 KB con gzip en vez
+  de 44. **Si importabas `components.css` suelta y usabas estas clases, añade `utilities.css`
   detrás.**
 - **Las clases con prefijo (`hover:ig-underline`, `peer-checked:ig-flex`…) se generan de las clases
   sueltas, y no falta ninguna.** Se escribían a mano: faltaban 229, 90 tenían mal el nombre
   (`hover:ig-w-half`; la clase es `ig-w-1/2`) y `hover:ig-space-x-4` movía la caja en vez de separar
   a sus hijos. Para una página sin build quedan dieciséis hojas hechas en
   `reactigoded/styles/prefixes/`, una por prefijo y con todas las clases, también del tamaño de la
-  pantalla (`md.css`) y del tema (`dark.css`). Cada una pesa unos 28 KB con gzip; la de `dark`, el
+  pantalla (`md.css`) y del tema (`dark.css`). Cada una pesa unos 29 KB con gzip; la de `dark`, el
   doble. El orden en que se cargan está en [CSS API pública](docs/CSSAPI.mdx). **Contrato:**
   desaparecen `styles/state.css` y `styles/state/*.css`, las versiones con prefijo de las clases de
   componentes (`hover:ig-spinner-brand`) y las de `ig-ring-offset-*`, que no tenían clase.
@@ -554,8 +554,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   cambia nada, y en una escritura vertical siguen al texto.
 - **Las variables de un componente hacen efecto en toda la página, en un trozo o en uno solo**, con
   `style`, y le ganan a la talla y a la variante: `<Avatar size="lg" style={{ "--ig-avatar-size":
-  "6rem" }} />`. Antes, muchas solo funcionaban en `:root`. Quedan 41, las que hacen falta para
-  llegar a donde no llega una clase, y son nombres estables.
+  "6rem" }} />`. Antes, muchas solo funcionaban en `:root`. Son las que hacen falta para
+  llegar a donde no llega una clase, y sus nombres son estables.
 - **Un papel cambiado en un componente llega a todas sus partes.** Con `--ig-secondary` en un
   `Stepper`, un `Timeline`, un `Slider` o unas pestañas cambiaba el texto y no el relleno. Lo mismo
   con las esquinas y el espaciado: `--ig-rounded-lg: 0` en un trozo de la página no llegaba a `Card`
@@ -749,7 +749,7 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
     cambiaba.
   - Un botón cargando se atenúa al 80 %, y el contenido de un diálogo cargando, al 70 %.
 - **La barra de `Breadcrumb` y la «×» de `Alert` se ven mejor.** Daban 1,9:1 y 3:1 en el peor caso.
-  Ahora, 3,2:1 y 4,4:1.
+  Ahora, 3,2:1 y 4,1:1.
 - **Con el alto contraste de Windows, un campo con error lleva una línea más.** Solo se distinguía
   por el color del borde, y ahí todos son iguales. También las casillas, los radios y `Rating`.
 - **Con el alto contraste de Windows, el texto secundario ya no parece deshabilitado.** Las fechas,
@@ -1150,10 +1150,12 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   contenedor (`--ig-cq-*`, que en `@container` no pueden funcionar), los segundos nombres del
   espaciado (`--ig-space-md` es `--ig-space-4`), las capas con número (`--ig-z-10`), las
   transparencias del blanco y del negro, `--ig-glass-brand` y las de los otros colores (la clase
-  `ig-glass-brand` sigue), `--ig-state-*`, `--ig-theme-transition`, `--ig-slider-fill` y las que
-  solo repetían una palabra de CSS o un cero (`--ig-ease-linear`, `--ig-shadow-none`,
-  `--ig-rounded-none`…). Escribe su valor en tu CSS. Tampoco están las de los colores de `Alert`
-  (`--ig-alert-info-bg`…): cambia el del papel (`--ig-info`) o el de la clase.
+  `ig-glass-brand` sigue), `--ig-transition-opacity`, `-shadow` y `-transform` (siguen sus clases),
+  `--ig-ease-bounce`, `--ig-state-*`, `--ig-theme-transition`, `--ig-navbar-shadow`,
+  `--ig-slider-fill` y las que solo repetían una palabra de CSS o un valor de una línea
+  (`--ig-ease-linear`, `--ig-rounded-none`, `--ig-container-full`…). Escribe su valor en tu CSS.
+  Tampoco están las de los colores de `Alert` (`--ig-alert-info-bg`…): cambia el del papel
+  (`--ig-info`) o el de la clase.
 - **`ThemeToggle attribute`.** El CSS solo mira `data-theme`, y con `attribute="class"` se borraban
   las clases de `<html>`. En lugar de `attribute={null}`, lleva tú el tema: `<ThemeToggle
   theme={tema} onThemeChange={setTema} />`.
