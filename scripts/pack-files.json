@@ -259,6 +259,7 @@
     "dist/tools/vite.d.ts",
     "dist/tools/vite.js",
     "dist/utils/arrowKey.js",
+    "dist/utils/canPassFunctions.js",
     "dist/utils/cn.js",
     "dist/utils/flattenChildren.js",
     "dist/utils/hasContent.js",

@@ -244,8 +244,8 @@ Pesan más, para que no los quites sin querer:
 
 > Las mismas clases valen para un enlace. En React, `<Button asChild>`:
 > `<Button asChild><a href="/alta">Crear cuenta</a></Button>`. Un enlace no tiene
-> `disabled`: con `aria-disabled="true"` se ve deshabilitado y no se puede pulsar
-> con el ratón, y con `tabindex="-1"` el tabulador lo salta.
+> `disabled`: cámbiale el `href` por `role="link"` y `aria-disabled="true"`. Se ve
+> deshabilitado, no lleva a ningún sitio y el tabulador lo salta.
 
 ---
 

@@ -190,7 +190,6 @@ export { BreadcrumbItem } from "./BreadcrumbItem.js";
 export type { BreadcrumbItemProps } from "./BreadcrumbItem.js";
 
 // dist/components/Button/Button.d.ts
-import * as React from "react";
 import type { ButtonHTMLAttributes, Ref } from "react";
 export type ButtonVariant = "neutral" | "brand" | "secondary" | "success" | "warning" | "danger" | "info";
 export type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl";
@@ -205,7 +204,7 @@ block?: boolean | undefined;
 type?: ButtonHTMLAttributes<HTMLButtonElement>["type"];
 ref?: Ref<HTMLButtonElement> | undefined;
 }
-export declare function Button({…}: ButtonProps): React.JSX.Element;
+export declare function Button({…}: ButtonProps): import("react").JSX.Element;
 
 // dist/components/Button/IconButton.d.ts
 import type { ReactNode, Ref } from "react";

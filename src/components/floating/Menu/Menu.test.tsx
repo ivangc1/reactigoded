@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { allowIncidentalConsoleError } from "@/test-utils/allowIncidentalConsoleError";
-import { StrictMode, useRef, useState, type ReactNode } from "react";
+import { StrictMode, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { perezoso } from "@/test/perezoso";
 import { Menu } from "./Menu";
@@ -366,6 +366,28 @@ describe("MenuItem deshabilitado", () => {
     expect(fireEvent.click(item)).toBe(false);
     expect(onClick).not.toHaveBeenCalled();
     expect(item).toBeInTheDocument();
+  });
+
+  it.each([
+    ["un `<a>`", "a", false],
+    // Sin destino, el de un router no sabe qué hacer.
+    ["el `Link` de un router", ({ children, ...props }: ComponentProps<"a">) => <a {...props}>{children}</a>, true],
+  ])("asChild con %s deshabilitado: no lo abre ni el botón central del ratón", (_, Link, keepsHref) => {
+    render(
+      <Menu defaultOpen>
+        <MenuTrigger>Abrir</MenuTrigger>
+        <MenuContent>
+          <MenuItem asChild disabled>
+            <Link href="/borrar">Borrar</Link>
+          </MenuItem>
+        </MenuContent>
+      </Menu>,
+    );
+    const item = screen.getByRole("menuitem", { name: "Borrar" });
+    expect(item).toHaveAttribute("aria-disabled", "true");
+    expect(item.getAttributeNames().includes("href")).toBe(keepsHref);
+    // `false`: el navegador no hace lo suyo, que sería abrirlo en otra pestaña.
+    expect(fireEvent(item, new MouseEvent("auxclick", { button: 1, bubbles: true, cancelable: true }))).toBe(false);
   });
 
   it("disabled={false} no deja rastro y aria-disabled={false} se respeta: los dos se activan", () => {

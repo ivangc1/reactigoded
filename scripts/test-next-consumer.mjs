@@ -27,6 +27,8 @@
  *   (6) Con la configuración de PostCSS y la hoja del README, el CSS de la página
  *       lleva las clases con prefijo que nombra la app. También las de un fichero
  *       que no estaba en el build anterior, que ha dejado su caché.
+ *   (7) Un `Link` de Next dentro de `<Button asChild disabled>`, en el servidor, sale
+ *       sin destino: allí no se le puede pasar una función que pare el clic.
  * Y con uno de los dos, porque no depende del bundler:
  *   (4) `<Accordion type="nope">` → FALLA con TS2322: sin esta sonda, (1)
  *       pasaría igual con el typecheck de Next apagado. Además, la versión que
@@ -342,7 +344,7 @@ try {
   configura("export default {};");
 
   const app = join(sandbox, "app");
-  for (const dir of ["servidor", "cliente", "todo", "dialogo"]) mkdirSync(join(app, dir), { recursive: true });
+  for (const dir of ["servidor", "cliente", "todo", "dialogo", "apagado"]) mkdirSync(join(app, dir), { recursive: true });
   // (6)
   writeFileSync(join(sandbox, "postcss.config.mjs"), delReadme("reactigoded/postcss"));
   writeFileSync(join(app, "globals.css"), delReadme("@reactigoded prefixes;"));
@@ -416,6 +418,18 @@ export default function Page() {
       </DialogContent>
     </Dialog>
   );
+}
+`,
+  );
+
+  // (7)
+  writeFileSync(
+    join(app, "apagado", "page.tsx"),
+    `import Link from "next/link";
+import { Button } from "reactigoded";
+
+export default function Page() {
+  return <Button asChild disabled><Link href="/servidor">Pagar</Link></Button>;
 }
 `,
   );
@@ -534,6 +548,18 @@ export default function Page() {
         fallos.push(`${donde}: no encuentro ${DE_CLIENTE.join(", ")} en el JS de \`/servidor\`: la medida no vale.`);
       } else {
         console.log("  ✓ una página con solo componentes de servidor no carga los de cliente");
+      }
+
+      const apagado = /<a\b[^>]*>Pagar<\/a>/.exec(htmlDe(sandbox, "apagado"))?.[0] ?? "";
+      const sinDestino = apagado.includes('role="link"') && !apagado.includes("href=");
+      filas.push({ ts, celda: `Link apagado ${bundler}`, ms: 0, ok: sinDestino });
+      if (sinDestino) {
+        console.log("  ✓ un `Link` deshabilitado en el servidor no lleva a ningún sitio");
+      } else {
+        fallos.push(
+          `${donde}: un \`Link\` dentro de \`<Button asChild disabled>\`, en un Server Component, ` +
+            `se puede seguir: ${apagado || "no sale en la página"}.`,
+        );
       }
 
       if (bundler === "turbopack") soloDialog(ts, bundler);

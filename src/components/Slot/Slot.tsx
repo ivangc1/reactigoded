@@ -1,6 +1,7 @@
 import {
   Children,
   cloneElement,
+  createElement,
   Fragment,
   isValidElement,
   type CSSProperties,
@@ -9,6 +10,7 @@ import {
   type Ref,
   type SyntheticEvent,
 } from "react";
+import { CAN_PASS_FUNCTIONS } from "@/utils/canPassFunctions";
 import { cn } from "@/utils/cn";
 import { composeRefs } from "./composeRefs";
 import { composeEventHandlers } from "./composeEventHandlers";
@@ -30,6 +32,11 @@ export interface SlotProps {
    * `<span>`). Recibe lo que el elemento llevaba dentro.
    */
   wrapChildren?: ((inner: ReactNode) => ReactNode) | undefined;
+  /**
+   * El elemento no se puede usar. Un enlace sale sin destino, que es como se escribe
+   * en HTML uno deshabilitado: así no lo abre ni el botón central del ratón.
+   */
+  blocked?: boolean | undefined;
   [key: string]: unknown;
 }
 
@@ -66,6 +73,7 @@ export interface SlotProps {
 export function Slot({
   children,
   wrapChildren,
+  blocked = false,
   ...slotProps
 }: SlotProps): ReactElement | null {
   // `toArray` abre también los nodos perezosos: es como llegan a veces los hijos
@@ -88,14 +96,34 @@ export function Slot({
     }
     return null;
   }
-  return mergeAndClone(child, slotProps, wrapChildren);
+  const props = mergeProps(child, slotProps, wrapChildren);
+  return blocked ? block(child, props) : cloneElement(child, props);
 }
 
-function mergeAndClone(
+/** Lo que vale en cualquier etiqueta. Lo demás que recibe el `Link` de un router solo lo entiende él. */
+const GLOBAL_ATTRIBUTE = /^(?:aria-.+|data-.+|children|className|dir|id|lang|ref|role|style|tabIndex|title)$/;
+
+/**
+ * Al `Link` de un router no se le puede quitar el destino. En el navegador, el clic se lo
+ * paran los manejadores del componente; en un Server Component, que no admite funciones,
+ * sale en su lugar un `<a>`, y lo que no es un enlace, con `disabled`.
+ */
+function block(child: ReactElement, props: Record<string, unknown>): ReactElement {
+  const isAnchor = child.type === "a";
+  if (!isAnchor && CAN_PASS_FUNCTIONS) return cloneElement(child, props);
+  const isLink = isAnchor || props.href !== undefined || props.to !== undefined;
+  const blocked: Record<string, unknown> = isLink
+    ? { ...props, href: undefined, role: props.role ?? "link" }
+    : { ...props, disabled: true };
+  if (isAnchor || !isLink) return cloneElement(child, blocked);
+  return createElement("a", Object.fromEntries(Object.entries(blocked).filter(([name]) => GLOBAL_ATTRIBUTE.test(name))));
+}
+
+function mergeProps(
   child: ReactElement,
   slotProps: Record<string, unknown>,
   wrapChildren: SlotProps["wrapChildren"],
-): ReactElement {
+): Record<string, unknown> {
   const childProps = (child.props ?? {}) as Record<string, unknown>;
   const merged: Record<string, unknown> = { ...slotProps };
   // En un enlace no vale, y convertiría un campo de texto en un botón.
@@ -140,7 +168,7 @@ function mergeAndClone(
       wrapChildren(inner as ReactNode),
     );
   }
-  return cloneElement(child, merged);
+  return merged;
 }
 
 /**

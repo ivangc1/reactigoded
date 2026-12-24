@@ -1,5 +1,5 @@
-import * as React from "react";
 import type { ButtonHTMLAttributes, MouseEvent, Ref } from "react";
+import { CAN_PASS_FUNCTIONS } from "@/utils/canPassFunctions";
 import { cn } from "@/utils/cn";
 import { Slot } from "@/components/Slot";
 
@@ -30,6 +30,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /**
    * El aspecto del botón se lo lleva el elemento que pongas dentro, y no se
    * pinta ningún `<button>`. Es la forma de que un enlace parezca un botón.
+   * Con `disabled`, un `<a>` sale sin destino, y al `Link` de un router se le para
+   * el clic.
    *
    * @example
    * <Button asChild><a href="/alta">Crear cuenta</a></Button>
@@ -53,9 +55,6 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** Ref al `<button>`. */
   ref?: Ref<HTMLButtonElement> | undefined;
 }
-
-// En un Server Component no se pueden pasar funciones, y a su React le falta `useState`.
-const CAN_PASS_FUNCTIONS = "useState" in React;
 
 /** El clic no llega a nadie: ni sigue el enlace ni lo oye quien lo escucha. */
 function swallow(event: MouseEvent) {
@@ -116,7 +115,12 @@ export function Button({
   };
 
   return asChild ? (
-    <Slot {...props} {...(disabled === true && { tabIndex: -1 })}>
+    <Slot
+      {...props}
+      {...(disabled === true && { tabIndex: -1 })}
+      // Mientras carga conserva el destino, y con él el foco: basta con parar el clic, donde se puede.
+      blocked={disabled === true || (loading && !CAN_PASS_FUNCTIONS)}
+    >
       {children}
     </Slot>
   ) : (

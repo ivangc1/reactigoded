@@ -191,7 +191,7 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   lleva el elemento que pongas dentro, por ejemplo el de tu router: `<SidebarItem asChild
   icon={…}><Link href="/clientes">Clientes</Link></SidebarItem>`. Vale también un `<button>`: el que
   abre un menú desde la `Navbar` se ve como sus enlaces. Con `disabled`, el enlace se anuncia
-  deshabilitado y no se puede seguir. Con `NavLink` de React Router sobra `active`: ya sabe si es la
+  deshabilitado y pulsarlo no hace nada. Con `NavLink` de React Router sobra `active`: ya sabe si es la
   página en la que estás. Qué se puede poner dentro, y cuál de los dos `onClick` va primero, está en
   el README.
 - **`variant="neutral"` en todo lo que tiene color**: en `Badge`, `Card`, `Chip`, `MenuItem` y
