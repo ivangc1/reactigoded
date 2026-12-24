@@ -16,7 +16,8 @@ export interface NavbarLinkProps
 
 /**
  * NavbarLink — un enlace de `NavbarNav`. El de la página en la que estás lleva
- * `active`. Un `aria-current` tuyo también lo resalta, y gana al de `active`.
+ * `active`. Un `aria-current` tuyo también lo resalta, y gana al de `active`: con
+ * `false` no se resalta.
  *
  * @server-safe
  *
@@ -58,7 +59,7 @@ export function NavbarLink({
     "aria-current": ariaCurrent,
     className: cn(
       "ig-navbar-link",
-      active && "ig-navbar-link-active",
+      active && String(ariaCurrent) !== "false" && "ig-navbar-link-active",
       className,
     ),
   };

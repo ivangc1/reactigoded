@@ -1044,7 +1044,7 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   un botón. Un `<button>` lo lleva siempre, para no enviar el formulario: si tiene que enviarlo,
   ponle `type="submit"`.
 - **El `aria-current` que escribías en `NavbarLink` y `SidebarItem` se perdía.** Ahora llega al
-  enlace y gana al de `active`.
+  enlace y gana al de `active`: con `false`, el enlace ni se anuncia ni se ve como el de la página.
 - **Un enlace con las clases de `Navbar`, `Sidebar` o `Breadcrumb` y `aria-current` se ve como la
   página en la que estás**, sin añadir la clase `-active`.
 - **Con la `Sidebar` plegada, un `SidebarItem` con algo más que texto se quedaba sin nombre para un
