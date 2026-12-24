@@ -37,6 +37,8 @@ describe("las clases que nombra un texto", () => {
     ["Con `ig-flex`, `ig-grid`. Y md:ig-p-4.", ["ig-flex", "ig-grid", "md:ig-p-4"]],
     [`<p class="[&[href^='/']]:ig-m-0 group-hover/menú:ig-flex">`, ["[&[href^='/']]:ig-m-0", "group-hover/menú:ig-flex"]],
     [`<p class="ig-group/เมนู group-hover/menu\u0301:ig-flex @md/मेनू:ig-grid">`, ["ig-group/เมนู", "group-hover/menu\u0301:ig-flex", "@md/मेनू:ig-grid"]],
+    // Acaban en lo que en persa separa dos letras: no se ve, pero sin él sería otro nombre.
+    [`"ig-@container/می\u200C @md/می\u200C:ig-flex ig-peer/a\u200D"`, ["ig-@container/می\u200C", "@md/می\u200C:ig-flex", "ig-peer/a\u200D"]],
     [`<p class="[&amp;&gt;svg]:ig-size-4 [&amp;[data-x=&quot;a&quot;]]:ig-flex">`, ["[&>svg]:ig-size-4", `[&[data-x="a"]]:ig-flex`]],
     [`<p class="[&#38;[data-x&#x3D;&#34;a&#34;]]:ig-flex data-[x=&#039;a&apos;]:ig-grid">`, [`[&[data-x="a"]]:ig-flex`, "data-[x='a']:ig-grid"]],
     [`<p class="[&nada;&#1114112;]:ig-flex">`, ["[&nada;&#1114112;]:ig-flex"]],
