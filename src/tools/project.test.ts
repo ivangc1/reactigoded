@@ -378,8 +378,12 @@ describe("la orden", () => {
       expect(hay()).toBe("a{}");
       pon({ "web/b.html": "focus:ig-m-2" });
       await expect.poll(hay).toMatch(/ig-m-1[^]*ig-m-2/);
+      // Con otro CSS se empieza de cero: una vez no es insistir, aunque sea con lo mismo.
+      const nuevo = hay();
+      pon({ "css/clases.css": "a{}" });
+      await expect.poll(hay).toBe(nuevo);
       expect(textos.err.match(/⚠ Otro/g)).toHaveLength(1);
-      expect(textos.err.match(/✓/g)).toHaveLength(6);
+      expect(textos.err.match(/✓/g)).toHaveLength(7);
     } finally {
       para?.();
     }

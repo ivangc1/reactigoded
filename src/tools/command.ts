@@ -111,7 +111,10 @@ export function run(args: string[]): (() => void) | undefined {
     if (problems !== warned) process.stderr.write(problems);
     warned = problems;
     if (!output) return void process.stdout.write(css);
-    if (css === written && existsSync(output)) {
+    if (css !== written) {
+      // Lo que otro ponía en lugar del CSS de antes ya no dice que insista.
+      theirs = undefined;
+    } else if (existsSync(output)) {
       const there = readFileSync(output, "utf8");
       if (there === css) return;
       const now = Date.now();
