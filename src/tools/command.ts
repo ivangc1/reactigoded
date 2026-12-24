@@ -15,7 +15,7 @@ const HELP = `Escribe el CSS de las clases de reactigoded que usa un proyecto.
   utilities       Todas las clases sueltas, con prefijo y sin él. Van en lugar de utilities.css.
 
   -o, --output    El fichero que se escribe. Si falta, el CSS sale por la pantalla.
-  -w, --watch     Sigue mirando, y lo vuelve a escribir si cambia algo.
+  -w, --watch     Sigue mirando, y lo vuelve a escribir si cambia algo o si lo borras.
       --screen    Otro ancho de pantalla: con --screen tablet=56rem, tablet:ig-flex.
       --color     Otro color: con --color acme, ig-bg-acme usa el --ig-acme de tu CSS.
   -h, --help      Esta ayuda.
@@ -83,6 +83,9 @@ export function run(args: string[]): (() => void) | undefined {
   });
   const output = values.output && resolve(values.output);
   let written: string | undefined;
+  /** Lo que otro programa había puesto en su lugar, y hasta cuándo, si lo vuelve a poner, es que insiste. */
+  let theirs: string | undefined;
+  let until = 0;
   let warned = "";
   const build = (): void => {
     const { css, files, warnings } = project.build(kind);
@@ -90,12 +93,23 @@ export function run(args: string[]): (() => void) | undefined {
     const problems = warnings.map((warning) => `⚠ ${warning}\n`).join("");
     if (problems !== warned) process.stderr.write(problems);
     warned = problems;
-    if (!output) process.stdout.write(css);
-    else if (css !== written) {
-      mkdirSync(dirname(output), { recursive: true });
-      writeFileSync(output, css);
-      process.stderr.write(`✓ ${String(values.output)} (${(css.length / 1000).toFixed(1).replace(".", ",")} kB)\n`);
+    if (!output) return void process.stdout.write(css);
+    if (css === written && existsSync(output)) {
+      const there = readFileSync(output, "utf8");
+      if (there === css) return;
+      const now = Date.now();
+      if (there === theirs && now < until) {
+        // Como un formateador. Si no se le dejara, no acabarían nunca.
+        if (until !== Infinity) process.stderr.write(`⚠ Otro programa cambia ${String(values.output)} cada vez que se escribe. Se queda como lo deja.\n`);
+        until = Infinity;
+        return;
+      }
+      theirs = there;
+      until = now + 60_000;
     }
+    mkdirSync(dirname(output), { recursive: true });
+    writeFileSync(output, css);
+    process.stderr.write(`✓ ${String(values.output)} (${(css.length / 1000).toFixed(1).replace(".", ",")} kB)\n`);
     written = css;
   };
   // La primera vez, si algo falla, se para.

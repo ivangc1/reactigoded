@@ -1,5 +1,5 @@
 // @vitest-environment node
-import fs, { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
+import fs, { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
@@ -281,6 +281,40 @@ describe("la orden", () => {
       pon({ "web/otra/b.html": "focus:ig-m-3" });
       await expect.poll(clases).toEqual(["ig-m-3"]);
       expect(textos.err.match(/✖/g)).toHaveLength(1);
+    } finally {
+      para?.();
+    }
+  });
+
+  it("con `--watch` lo vuelve a escribir si lo borran o lo cambian, pero no se pelea con un programa que insiste", async () => {
+    pon({ "web/a.html": "focus:ig-m-1" });
+    const textos = salida();
+    const fichero = join(base, "css/clases.css");
+    const hay = () => (existsSync(fichero) ? readFileSync(fichero, "utf8") : "");
+    const para = run(["prefixes", join(base, "web"), "-o", fichero, "--watch"]);
+    try {
+      const suyo = hay();
+      expect(suyo).toContain("ig-m-1");
+      rmSync(fichero);
+      await expect.poll(hay).toBe(suyo);
+      rmSync(dirname(fichero), { recursive: true });
+      await expect.poll(hay).toBe(suyo);
+      const ahora = vi.spyOn(Date, "now");
+      for (const hora of [1, 2]) {
+        ahora.mockReturnValue(hora * 3_600_000);
+        pon({ "css/clases.css": "a{}" });
+        await expect.poll(hay).toBe(suyo);
+      }
+      // Y otra vez enseguida, como haría un formateador. Se dice una vez, y se espera a que cambie algo.
+      pon({ "css/clases.css": "a{}" });
+      await expect.poll(() => textos.err).toMatch(/⚠ Otro programa cambia .*clases\.css/);
+      pon({ "web/b.html": "hovr:ig-flex" });
+      await expect.poll(() => textos.err).toContain("hovr:");
+      expect(hay()).toBe("a{}");
+      pon({ "web/b.html": "focus:ig-m-2" });
+      await expect.poll(hay).toMatch(/ig-m-1[^]*ig-m-2/);
+      expect(textos.err.match(/⚠ Otro/g)).toHaveLength(1);
+      expect(textos.err.match(/✓/g)).toHaveLength(6);
     } finally {
       para?.();
     }
