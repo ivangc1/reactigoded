@@ -57,25 +57,41 @@ function list(entries: Record<string, Variant | Variant[]>): Family {
   };
 }
 
+const QUOTED = /"[^"\\]*"|'[^'\\]*'/g;
+
+/**
+ * Lo que en CSS va entre comillas, con `&` y `:` por su código. Ahí son letras como las demás, y así nada de lo que viene
+ * detrás las toma por parte del selector.
+ */
+const asLetters = (text: string): string => text.replace(/[&:]/g, (char) => `\\${char.charCodeAt(0).toString(16)} `);
+
+/** Lo que queda fuera de paréntesis y de corchetes. */
+function outside(css: string): string {
+  let rest = css;
+  for (let before = ""; before !== rest; ) {
+    before = rest;
+    rest = rest.replace(/\([^()[\]]*\)|\[[^()[\]]*\]/g, "");
+  }
+  return rest;
+}
+
 /**
  * Lo que va entre corchetes. `_` es un espacio, y `\_`, un guion bajo. `null` si abre o cierra algo de más: rompería la
  * hoja.
  */
 function readTyped(text: string): string | null {
   const css = text.replace(/\\?_/g, (mark) => (mark === "_" ? " " : "_"));
-  let rest = css.replace(/"[^"\\]*"|'[^'\\]*'/g, "");
-  if (/[{};"'\\]|\/\*/.test(rest)) return null;
-  for (let before = ""; before !== rest; ) {
-    before = rest;
-    rest = rest.replace(/\([^()[\]]*\)|\[[^()[\]]*\]/g, "");
-  }
-  return /[()[\]]/.test(rest) ? null : css;
+  const rest = css.replace(QUOTED, "");
+  return /[{};"'\\]|\/\*/.test(rest) || /[()[\]]/.test(outside(rest)) ? null : css.replace(QUOTED, asLetters);
 }
 
-/** Un selector entre corchetes que no dice nada de la clase: `not-[.activo]:`, `group-[.activo]:`. */
+/** Hay cuatro pseudoelementos que también se escriben con un solo `:`. */
+const withBothColons = (css: string): string => css.replace(/(?<!:):(?=(?:before|after|first-line|first-letter)(?![\w-]))/g, "::");
+
+/** Un selector entre corchetes que no dice nada de la clase: `not-[.activo]:`, `group-[.activo]:`. Ahí no vale un pseudoelemento. */
 function readSelector(text: string): string | null {
-  const css = readTyped(text);
-  return css && !/&|^@/.test(css) ? css : null;
+  const css = withBothColons(readTyped(text) ?? "");
+  return css && !/&|::|^@/.test(css) ? css : null;
 }
 
 // ─── Los estados ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -136,6 +152,8 @@ const HAS = STATE_NAMES.indexOf("inert") + 0.5;
 
 /** Los que llevan algo detrás: `nth-3:`, `data-activo:`, `aria-[sort=ascending]:`, `has-checked:`, `not-[.activo]:`. */
 const WITH_VALUE = new RegExp(String.raw`^(nth(?:-last)?(?:-of-type)?|aria|data|has|not)-(?:\[(.+)\]|(${LETTER}.*))$`, "u");
+/** Cuáles de los hermanos: `2n+1`, `odd` o, solo entre los que cumplen algo, `2n of .activo`. */
+const WHICH = /^(?:odd|even|[+-]?(?:\d+|\d*n(?:\s*[+-]\s*\d+)?))( of .+)?$/;
 /** `state=open`, `sort="ascending"` o solo `activo`. */
 const ATTRIBUTE = new RegExp(String.raw`^(${LETTER}+)(?:([~|^$*]?=)(["']?)([^"']+)\3)?$`, "u");
 
@@ -149,23 +167,24 @@ function findState(name: string): State | null {
   if (own) return { place: STATE_NAMES.indexOf(name), selector: own };
 
   const [, kind = "", typed, rest = ""] = WITH_VALUE.exec(name) ?? [];
+  if (kind === "aria" || kind === "data") {
+    // `[data-n=3]` no vale en CSS: `[data-n="3"]`, sí.
+    const [, attribute, is = "", , text = ""] = ATTRIBUTE.exec((typed ? readTyped(typed) : kind === "data" && rest) || "") ?? [];
+    return attribute ? { place: STATE_NAMES.length, selector: `[${kind}-${attribute}${is && `${is}"${asLetters(text)}"`}]` } : null;
+  }
+
   const value = typed && readSelector(typed);
   if (value === null) return null;
-
   if (kind === "has" || kind === "not") {
     const inner = value ? { place: 0, selector: value } : findState(rest);
     // CSS no admite un `:has()` dentro de otro.
     if (!inner || (kind === "has" && inner.selector.includes(":has("))) return null;
     return { place: kind === "has" ? HAS + inner.place / 1000 : inner.place, selector: `:${kind}(${inner.selector})` };
   }
-  if (kind === "aria" || kind === "data") {
-    // `[data-n=3]` no vale en CSS: `[data-n="3"]`, sí.
-    const [, attribute, is = "", , text = ""] = ATTRIBUTE.exec(value ?? (kind === "data" ? rest : "")) ?? [];
-    return attribute ? { place: STATE_NAMES.length, selector: `[${kind}-${attribute}${is && `${is}"${text}"`}]` } : null;
-  }
-  if (!kind || !(value ?? /^\d+$/.test(rest))) return null;
-  const child = kind.endsWith("of-type") ? "" : "-child";
-  return { place: STATE_NAMES.indexOf("only-of-type") + 0.5, selector: `:${kind}${child}(${value ?? rest})` };
+  const [which, of] = WHICH.exec(value ?? (/^\d+$/.test(rest) ? rest : "")) ?? [];
+  const isOfType = kind.endsWith("of-type");
+  if (!kind || !which || (isOfType && of)) return null;
+  return { place: STATE_NAMES.indexOf("only-of-type") + 0.5, selector: `:${kind}${isOfType ? "" : "-child"}(${which})` };
 }
 
 /** Las formas de un estado: una o, si mira el puntero, dos. */
@@ -225,12 +244,17 @@ const negated: FindState = (name) => {
 const typedSelector: Family = {
   names: [],
   find(name) {
-    const css = readTyped(/^\[([^@].*)\]$/.exec(name)?.[1] ?? "") ?? "";
+    const css = withBothColons(readTyped(/^\[([^@].*)\]$/.exec(name)?.[1] ?? "") ?? "");
+    const [, before = css, part = ""] = /^(.*?)(::.*)$/.exec(css) ?? [];
+    const selectors = splitOutside(before, ",");
     // En `[&>b,p]:`, el segundo sería cualquier `<p>` de la página.
-    if (!splitOutside(css, ",").every((selector) => selector.includes("&"))) return null;
-    const [, move = css, part] = /^(.*?)(::.*)$/.exec(css) ?? [];
-    if (part && splitOutside(css, ",").length > 1) return null;
-    return [0, { ...(move !== "&" && { move }), ...(part && { part }) }];
+    if (!selectors.every((selector) => selector.includes("&"))) return null;
+    if (!part) return [0, { ...(css !== "&" && { move: css }) }];
+    // Un pseudoelemento va el último, y es de un solo selector.
+    if (selectors.length > 1 || /[^\w:-]/.test(outside(part))) return null;
+    // `& ::before` es el de cualquiera de dentro: `& *::before`.
+    const move = before.replace(/(?<=[\s>+~])$/, "*");
+    return [0, { ...(move !== "&" && { move }), part }];
   },
 };
 

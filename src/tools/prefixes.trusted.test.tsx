@@ -458,6 +458,20 @@ describe("otros elementos", () => {
       <b id="i" data-lado="izquierda" class="[&[data-lado=izquierda]]:ig-underline"></b>`);
     expect(subrayados()).toEqual(["a", "b", "e", "f", "h", "i"]);
   });
+
+  it("los que llevan un `&` o un `:` entre comillas", () => {
+    pon(`
+      <b id="a" data-ruta="a&b" class="[&[data-ruta='a&b']]:ig-underline"></b><b id="b" data-ruta="a" class="[&[data-ruta='a&b']]:ig-underline"></b>
+      <b id="c" data-ruta="a::b" class="[&[data-ruta='a::b']]:ig-underline"></b><b id="d" data-ruta="a&b" class="data-[ruta=a&b]:ig-underline"></b>
+      <a id="e" href="https://ejemplo.es/?a=1&b=2" class="[&[href^='https:'][href*='&b=']]:ig-underline ig-no-underline"></a>
+      <div data-ruta="a&b"><b id="f" class="in-data-[ruta='a&b']:ig-underline"></b></div>`);
+    expect(subrayados()).toEqual(["a", "c", "d", "e", "f"]);
+  });
+
+  it("un pseudoelemento, con uno o dos `:`, suyo o de cualquiera de dentro", () => {
+    pon(`<p id="a" class="[&:before]:ig-pl-2 [&::after]:ig-pl-3 [&_::before]:ig-pl-4"><b id="b"></b></p>`);
+    expect([estilo("a", "::before"), estilo("a", "::after"), estilo("b", "::before")].map(({ paddingLeft }) => paddingLeft)).toEqual(["8px", "12px", "16px"]);
+  });
 });
 
 it("las que no están en la hoja, con prefijo y sin él", () => {
