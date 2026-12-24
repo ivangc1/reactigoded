@@ -13,8 +13,20 @@ const SHEET = /\.(?:css|less|pcss|postcss|sass|scss|sss|styl|stylus)(?:$|\?)/;
 const PLAIN = /\.(?:p|post)?css(?:$|\?)/;
 /** `?raw` y `?url` piden el fichero, y no el CSS. */
 const NOT_CSS = /[?&](?:raw|url)\b/;
-/** De una hoja, los comentarios, que se quedan como están, los `@import` y nuestra regla. */
-const PARTS = /\/\*[^]*?\*\/|@import\b|@reactigoded\b([^;{}]*);?/g;
+const COMMENT = String.raw`/\*[^]*?(?:\*/|$)`;
+/** De una hoja, los `@import` y nuestra regla. Y delante, para no buscar en ello, lo que puede llevar dentro una arroba. */
+const PARTS = new RegExp(
+  [
+    COMMENT,
+    String.raw`"(?:\\(?:\r\n|[^])|[^"\\\n\r\f])*"?`,
+    String.raw`'(?:\\(?:\r\n|[^])|[^'\\\n\r\f])*'?`,
+    String.raw`(?<![\w-])url\((?:\\[^]|[^\\)"'])*\)?`,
+    String.raw`\\[^]`,
+    String.raw`@import(?![\w-])`,
+    String.raw`@reactigoded(?![\w-])((?:${COMMENT}|[^;{}])*);?`,
+  ].join("|"),
+  "gi",
+);
 
 /** Lo que devuelve va sin los tipos de Vite, que es de la app: con pnpm, desde aquí no se encuentra. */
 function reactigoded(options: Options = {}): { name: string }[] {
@@ -30,12 +42,12 @@ function reactigoded(options: Options = {}): { name: string }[] {
       let isDone = false;
       const css = code.replace(PARTS, (text, kind: string | undefined, at: number) => {
         if (kind === undefined) {
-          if (isOwn && isDone && text === "@import") this.error(MISPLACED, at);
+          if (isOwn && isDone && text.toLowerCase() === "@import") this.error(MISPLACED, at);
           return text;
         }
         isDone = true;
         try {
-          const { css, files, folders, warnings } = project.build(kind.trim());
+          const { css, files, folders, warnings } = project.build(kind.replace(new RegExp(COMMENT, "g"), "").trim());
           for (const path of [...files, ...folders]) this.addWatchFile(path);
           for (const warning of warnings) this.warn(warning, at);
           // En una línea, para que lo que va detrás siga en la suya.

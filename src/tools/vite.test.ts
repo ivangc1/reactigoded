@@ -65,6 +65,26 @@ describe("al construir", () => {
     expect(avisos).toEqual([]);
   });
 
+  it.each([
+    ["una cadena", String.raw`a::before { content: "@reactigoded prefixes;" } a::after { content: '\'@import "' }`],
+    ["una cadena de dos líneas", 'a::before { content: "/* \\\r\n @reactigoded prefixes;" }'],
+    ["una dirección", "a { background: url(https://ejemplo.es/@reactigoded/@import/logo.svg) } a { background: URL( 'https://ejemplo.es/@import' ) }"],
+    ["el nombre de una clase", String.raw`.\@import, .\@reactigoded, .\" { color: red }`],
+    ["una regla que empieza igual", "@reactigoded-otra { a { color: red } }"],
+    ["un comentario", "/* @reactigoded prefixes; \" */ a { color: red } /* @import */"],
+  ])("lo que hay en %s no es la regla ni un `@import`", async (_, hoja) => {
+    pon({ "app.css": `${hoja}\n@reactigoded prefixes;\n${hoja}`, "a.html": "focus:ig-m-1" });
+    const { css } = await construye();
+    expect(css.match(/ig-m-1:focus/g)).toHaveLength(1);
+    const conPostcss = await construye({ plugins: [], css: { postcss: { plugins: [postcssPlugin({ content: base })] } } });
+    expect(sinEspacios(css)).toBe(sinEspacios(conPostcss.css));
+  });
+
+  it("la regla puede llevar un comentario", async () => {
+    pon({ "app.css": "@reactigoded /* solo; las */ prefixes /* con prefijo */;", "a.html": "focus:ig-m-1" });
+    expect((await construye()).css).toMatch(/^\.focus\\:ig-m-1:focus \{[^{}]*\}\s*$/);
+  });
+
   it("busca en la carpeta de Vite, y admite las opciones del de PostCSS", async () => {
     pon({ "app.css": "@reactigoded prefixes;", "src/a.js": "tablet:ig-bg-acme focus:ig-m-1", "b.js": "focus:ig-m-2" });
     const { css } = await construye({}, { content: "src", screens: { tablet: "56rem" }, colors: ["acme"] });
