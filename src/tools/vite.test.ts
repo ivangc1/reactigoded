@@ -85,6 +85,21 @@ describe("al construir", () => {
     expect((await construye()).css).toMatch(/^\.focus\\:ig-m-1:focus \{[^{}]*\}\s*$/);
   });
 
+  it("ningún selector de los que admiten los corchetes para la compilación: Lightning CSS los entiende todos", async () => {
+    const cruza = (unos: string, otros: string, junta: (uno: string, otro: string) => string[]) =>
+      unos.split(" ").flatMap((uno) => otros.split(" ").flatMap((otro) => junta(uno, otro)));
+    const selectores = cruza(
+      ":is :not :has :lang :dir :state :host :heading :nth-child :nth-of-type :active-view-transition-type ::part ::slotted ::cue ::highlight ::picker ::scroll-button ::view-transition-group :otra ::otra",
+      "() (a) (.a) (.a,.b) (a_b) (*) (*.a) (>p) (2n+1) (2n_of_.a) (1,2) ('es',en) ('') (a):hover (a)::before (a)::before:hover",
+      (cual, que) => [`[&${cual}${que}]`, `not-[${cual}${que}]`],
+    );
+    const nombres = selectores.map((uno) => `${uno}:ig-m-1`);
+    pon({ "app.css": "@reactigoded prefixes;", "a.html": nombres.join("\n") });
+    const { css, avisos } = await construye({ css: { transformer: "lightningcss" } });
+    for (const trozo of [":heading(1,2)", "::part(a", ":lang(es"]) expect(sinEspacios(css)).toContain(trozo);
+    expect(avisos.length).toBeGreaterThan(nombres.length / 2);
+  });
+
   it("busca en la carpeta de Vite, y admite las opciones del de PostCSS", async () => {
     pon({ "app.css": "@reactigoded prefixes;", "src/a.js": "tablet:ig-bg-acme focus:ig-m-1", "b.js": "focus:ig-m-2" });
     const { css } = await construye({}, { content: "src", screens: { tablet: "56rem" }, colors: ["acme"] });

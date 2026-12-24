@@ -469,11 +469,21 @@ describe("otros elementos", () => {
     expect(subrayados()).toEqual(["a", "c", "d", "e", "f", "g"]);
   });
 
+  it("el idioma, aunque sean varios o vayan entre comillas", () => {
+    pon(`
+      <b id="a" lang="es" class="[&:lang(es,en)]:ig-underline"></b><b id="b" lang="en-GB" class="[&:lang('es','en')]:ig-underline"></b>
+      <b id="c" lang="fr" class="[&:lang(es,'en')]:ig-underline"></b><b id="d" lang="fr" class="not-[:lang('es','en')]:ig-underline"></b>
+      <p lang="en"><b id="e" class="[:lang('en')>&]:ig-underline"></b></p>`);
+    expect(subrayados()).toEqual(["a", "b", "d", "e"]);
+  });
+
   it("con un selector que el navegador no entiende, avisa: dentro de un `:is()`, no se notaría", () => {
     const trozos = `.a #id p * mi-caja .-a .menú .🎉 .a.b p.a:hover [data-x] [data-x='3'] [data-x|="a"] [type='a'_i] .a_p .a>p .a_+_p
+      P:HOVER:Not(.a) :nth-child(2N+1) :nth-child(ODD) *|p |p [*|a] :state(a) :STATE(--a)
+      :not :is :has :lang :nth-child :hover() :first-child() :dir(a_b) :state() :state(a_b) :nth-child(2n_OF_.a) svg|a
       :nth-child(2n+1) :nth-child(-n_+_3) :nth-child(2n_of_.a,p) :nth-child(2n_of.a) :nth-of-type(odd) :not(.a,p) :is(p:hover) :where(:not(.a)) :has(p) :has(>p,+p) :is(:has(p)) :lang(es) :dir(rtl)
       .1a .-1 #1 3 10% .a/b ! $ = ? < | . # : :: - >> >>p p>> , p, ,p () [] [=a] [data-x=] [data-x='a'b] [data-x=='a'] [data-x='a'_s] [1x] [a_b] [data-x]p
-      :not() :not(>p) :not(p,) :not(p::before) :nth-child() :nth-child(x) :nth-child(2+1) :nth-child(2nof_p) :nth-of-type(2n_of_p) :has() :has(p>) :has(:has(p)) :not(p)p :lang() :lang(!) :lang("es")`.split(/\s+/);
+      :not() :not(>p) :not(p,) :not(p::before) :nth-child() :nth-child(x) :nth-child(2+1) :nth-child(2nof_p) :nth-of-type(2n_of_p) :has() :has(p>) :has(:has(p)) :not(p)p :not(:hover)p :is(:hover,:focus) :lang() :lang(!)`.split(/\s+/);
     const sitios: [prefijo: (trozo: string) => string, selector: (trozo: string) => string][] = [
       [(uno) => `[${uno}&]`, (uno) => `${uno}.x`],
       [(uno) => `[&_${uno}]`, (uno) => `.x ${uno}`],
@@ -494,6 +504,20 @@ describe("otros elementos", () => {
     // Se entienden, pero hablarían de cualquier `<p>` de la página o, un `:has()` dentro de otro, de ninguno.
     const noSalen = new Set(["[p,&]:ig-flex", "[&_,p]:ig-flex", "has-[:is(:has(p))]:ig-flex"]);
     const valen = sitios.flatMap(([, selector]) => trozos.map((uno) => seEntiende(selector(uno.replaceAll("_", " ")))));
+    const { unknown } = generate(new Set(nombres), { standalone: false });
+    expect(nombres.filter((nombre) => !unknown.has(nombre))).toEqual(nombres.filter((nombre, i) => valen[i] && !noSalen.has(nombre)));
+  });
+
+  it("detrás de un pseudoelemento, solo admite lo que puede ir", () => {
+    const trozos = `::before ::before::marker ::before:hover ::before::after ::after:not(.a) ::marker ::marker:hover ::placeholder:focus ::selection:hover
+      ::first-letter::before ::first-letter:state(a) ::highlight(a) ::highlight ::highlight(a_b) ::part(a) ::part(a_b) ::part(a,b) ::part ::part(a):hover ::part(a):not(.a) ::part(a):not(:hover) ::part(a):is(:hover,:focus) ::part(a):checked ::part(a):first-child ::part(a)::before
+      ::part(a)::before:hover ::slotted(p) ::slotted(p):hover ::slotted(p)::before ::slotted(p_b) ::file-selector-button:hover ::file-selector-button:not(:focus) ::file-selector-button:checked
+      ::details-content:hover ::-webkit-scrollbar-thumb:hover ::-webkit-scrollbar-button:vertical:start ::-webkit-scrollbar:focus :horizontal ::column::scroll-marker ::scroll-marker:target-current ::view-transition ::view-transition:only-child ::view-transition-group(a) ::view-transition-group(*.a):only-child
+      ::view-transition-group(a_b) ::view-transition-group ::view-transition(a) ::scroll-button(*):disabled ::picker(select) ::cue ::cue(b) :part(a) :slotted(p) ::not(p) ::lang(es)`.split(/\s+/);
+    const nombres = trozos.map((uno) => `[&${uno}]:ig-flex`);
+    const valen = trozos.map((uno) => CSS.supports(`selector(p${uno.replaceAll("_", " ")})`));
+    // Estos dos valen, pero Lightning CSS no los entiende, y pararía la compilación.
+    const noSalen = new Set(["[&::before::marker]:ig-flex", "[&:horizontal]:ig-flex"]);
     const { unknown } = generate(new Set(nombres), { standalone: false });
     expect(nombres.filter((nombre) => !unknown.has(nombre))).toEqual(nombres.filter((nombre, i) => valen[i] && !noSalen.has(nombre)));
   });

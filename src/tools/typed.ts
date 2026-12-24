@@ -6,7 +6,7 @@
  * Una condición mal escrita, tampoco: no se cumple nunca. Por eso se miran aquí enteros, y el que no vale da un aviso. Lo
  * único que se les pasa es un nombre que no existe, `:hovr` o `(min-anchura:900px)`: cada año hay nuevos.
  */
-const QUOTED = /"[^"\\]*"|'[^'\\]*'/g;
+const QUOTED = /"[^"]*"|'[^']*'/g;
 
 /**
  * Lo que en CSS va entre comillas, con `&`, `:`, `=` y los paréntesis por su código. Ahí son letras como las demás, y así
@@ -25,10 +25,10 @@ function isBalanced(css: string): boolean {
 }
 
 /** `_` es un espacio, y `\_`, un guion bajo. `null` si abre o cierra algo de más: rompería la hoja. */
-export function readTyped(text: string): string | null {
+function readTyped(text: string): string | null {
   const css = text.replace(/\\?_/g, (mark) => (mark === "_" ? " " : "_"));
   const rest = css.replace(QUOTED, "");
-  return /[{};"'\\]|\/\*/.test(rest) || !isBalanced(rest) ? null : css.replace(QUOTED, asLetters);
+  return css.includes("\\") || /[{};"']|\/\*/.test(rest) || !isBalanced(rest) ? null : css.replace(QUOTED, asLetters);
 }
 
 // ─── Los selectores ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -36,69 +36,146 @@ export function readTyped(text: string): string | null {
 /** Una letra de un nombre. En CSS vale cualquiera que no sea de ASCII. */
 const LETTER = String.raw`[\w\P{ASCII}-]`;
 const NAME = String.raw`(?:--|-?[a-zA-Z_\P{ASCII}])${LETTER}*`;
-const ATTRIBUTE = new RegExp(String.raw`\[\s*${NAME}\s*(?:[~|^$*]?=\s*(?:"[^"]*"|'[^']*')\s*[iI]?\s*)?\]`, "gu");
+/** `*|a`: de cualquier espacio de nombres. De uno solo, `svg|a`, haría falta un `@namespace`. */
+const SPACE = String.raw`(?:\*?\|)?`;
+const ATTRIBUTE = new RegExp(String.raw`\[\s*${SPACE}${NAME}\s*(?:[~|^$*]?=\s*(?:"[^"]*"|'[^']*')\s*[iI]?\s*)?\]`, "gu");
 /** Un valor sin comillas: `[data-n=3]`, `[type=button i]`. */
 const UNQUOTED = /(\[[^"'=[\]]*=\s*)([^\s"'=[\]][^"'[\]]*?)((?:\s+[iI])?\s*\])/g;
 /** `:not(.activo)`, `::part(caja)`: algo que no lleva dentro otro igual. */
-const CALL = new RegExp(String.raw`(::?)(${NAME})\(([^()]*)\)`, "gu");
+const CALL = new RegExp(String.raw`(::?)(${NAME})\(([^()]*)\)(?!${LETTER})`, "gu");
 /** Lo que ya se ha mirado y está bien, y si es un `:has()`. */
 const DONE = "\0";
 const HAS = "\u0001";
+const WRONG = "\u0002";
+/** Detrás del nombre de un pseudoelemento, que llevaba paréntesis. */
+const CALLED = "\u0003";
 
-const SIMPLE = String.raw`(?:[.#:]${NAME}|[${DONE}${HAS}]|&(?!${LETTER}))`;
-const COMPOUND = String.raw`(?:(?:${NAME}|\*)${SIMPLE}*|${SIMPLE}+)`;
+/** Los de las barras de desplazamiento, que en un elemento no dicen nada. */
+const OF_BAR = "corner-present|decrement|double-button|end|horizontal|increment|no-button|single-button|start|vertical|window-inactive";
+const SIMPLE = String.raw`(?:(?:[.#]|:(?!(?:${OF_BAR})(?!${LETTER})))${NAME}|[${DONE}${HAS}]|&(?!${LETTER}))`;
+const COMPOUND = String.raw`(?:${SPACE}(?:${NAME}|\*)${SIMPLE}*|${SIMPLE}+)`;
 const COMPLEX = String.raw`${COMPOUND}(?:(?:\s*[>+~]\s*|\s+)${COMPOUND})*`;
-const listOf = (one: string): RegExp => new RegExp(String.raw`^\s*${one}(?:\s*,\s*${one})*\s*$`, "u");
+const only = (one: string, flags = "u"): RegExp => new RegExp(String.raw`^\s*${one}\s*$`, flags);
+const listOf = (one: string): RegExp => only(String.raw`${one}(?:\s*,\s*${one})*`);
 const SELECTORS = listOf(COMPLEX);
 /** Los de dentro de `:has()`, que pueden empezar por `>`. */
 const RELATIVE = listOf(String.raw`(?:[>+~]\s*)?${COMPLEX}`);
-/** `:lang(es)`, `::part(caja fondo)`, `::scroll-button(*)`. */
-const WORDS = new RegExp(String.raw`^\s*(?:\*|${NAME}(?:[\s.]+${NAME})*)\s*$`, "u");
-/** Detrás de estos no va nada: `::before:hover` no lo entiende ningún navegador. */
-const LAST = String.raw`(?:before|after|marker|placeholder|selection|backdrop|first-line|first-letter)(?!${LETTER})`;
-const PSEUDO_ELEMENT = new RegExp(String.raw`^::(?:${LAST}|(?!${LAST})${NAME}(?:::?${NAME}|${DONE})*)$`, "u");
+/** Las cajas de una transición: `*`, `portada`, `*.ficha`. */
+const TRANSITION = only(String.raw`(?:(?:\*|${NAME})(?:\.${NAME})*|(?:\.${NAME})+)`);
+/** Uno de cada tantos hermanos: `2n+1`, `odd`, `3`. */
+const STEP = only(String.raw`(?:odd|even|[+-]?(?:\d+|\d*n(?:\s*[+-]\s*\d+)?))`, "iu");
+/** `2n of .activo`: cuentan solo los que lo cumplen. */
+const OF = new RegExp(String.raw`^(.*\s)of(?!${LETTER})(.*)$`, "u");
 
-/** Cuáles de los hermanos: `2n+1`, `odd` o, solo entre los que cumplen algo, `2n of .activo`. */
-const WHICH = new RegExp(String.raw`^\s*(?:odd|even|[+-]?(?:\d+|\d*n(?:\s*[+-]\s*\d+)?))\s*(?:\sof(?!${LETTER})(.+))?$`, "u");
+/** Lo que va entre los paréntesis de cada uno. Del que no esté aquí no se sabe nada, y le vale todo menos nada. */
+const INSIDES: Record<string, RegExp> = {
+  ":active-view-transition-type": listOf(NAME),
+  ":dir": only("(?:ltr|rtl)", "iu"),
+  ":has": RELATIVE,
+  ":heading": listOf(String.raw`[+-]?\d+`),
+  ":host": only(COMPOUND),
+  ":host-context": only(COMPOUND),
+  ":is": SELECTORS,
+  ":lang": only(String.raw`(?:${NAME}|\\\*(?:-${LETTER}+)?)`),
+  ":not": SELECTORS,
+  ":nth-child": STEP,
+  ":nth-last-child": STEP,
+  ":nth-last-of-type": STEP,
+  ":nth-of-type": STEP,
+  ":state": only(NAME),
+  // `url(…)` no es una función: es una dirección.
+  ":url": /(?!)/,
+  ":where": SELECTORS,
+  "::cue": only(COMPOUND),
+  "::cue-region": only(COMPOUND),
+  "::highlight": only(NAME),
+  "::part": only(String.raw`${NAME}(?:\s+${NAME})*`),
+  "::picker": only(NAME),
+  "::scroll-button": only(String.raw`(?:\*|${NAME})`),
+  "::slotted": only(COMPOUND),
+  "::view-transition-group": TRANSITION,
+  "::view-transition-group-children": TRANSITION,
+  "::view-transition-image-pair": TRANSITION,
+  "::view-transition-new": TRANSITION,
+  "::view-transition-old": TRANSITION,
+};
+/** De esos, los que también valen sin nada. */
+const ALONE = [":heading", ":host", "::cue", "::cue-region"];
+/** Uno sin paréntesis. */
+const BARE = new RegExp(String.raw`::?${NAME}(?!\(|${LETTER})`, "gu");
+/** `:not(:hover, :focus)`: solo estados. */
+const ONLY_STATES = listOf(`(?::${NAME})+`);
 
-function isWhich(css: string, isOfType: boolean): boolean {
-  const [which, of] = WHICH.exec(css) ?? [];
-  return which !== undefined && (of === undefined || (!isOfType && SELECTORS.test(of)));
-}
+/** Lo que hace quien mira: es lo que va detrás de un pseudoelemento, y de casi ninguno va nada más. */
+const ACTIONS = "active|focus(?:-visible|-within)?|hover";
+const states = (names = ACTIONS): string => `(?::(?:${names})(?!${LETTER}))*`;
+/** Los que son de otra manera, y lo que va detrás de cada uno. */
+const BEHIND: Record<string, string> = {
+  // Nada: `::before:hover` no lo entiende ningún navegador.
+  "after|backdrop|before|checkmark|first-letter|first-line|grammar-error|marker|picker-icon|placeholder": "",
+  [`search-text|selection|spelling-error|target-text|view-transition|(?:cue|cue-region|highlight)${CALLED}`]: "",
+  "-webkit-scrollbar(?:-[a-z-]+)?": states(`active|disabled|enabled|hover|${OF_BAR}`),
+  "column": `(?:::scroll-marker${states(`${ACTIONS}|target-current`)})?`,
+  "scroll-marker": states(`${ACTIONS}|target-current`),
+  [`scroll-button${CALLED}`]: states(`${ACTIONS}|disabled|enabled`),
+  [`view-transition-[a-z-]+${CALLED}`]: states("only-child"),
+};
+const OTHERWISE = Object.entries(BEHIND).map(([names, what]) => `(?:${names})(?!${LETTER}|${CALLED})${what}`);
+const ANY_OTHER = `(?!(?:${Object.keys(BEHIND).join("|")}|part|slotted)(?!${LETTER}))${NAME}${CALLED}?${states()}`;
+const ONE = `::(?:${[...OTHERWISE, ANY_OTHER].join("|")})`;
+/** `::part(caja)` es un elemento entero: vale cualquier estado, menos los que dicen cuál es entre sus hermanos, y otro detrás. */
+const PART = `::part${CALLED}(?::(?!(?:empty|root|(?:first|last|only)-(?:child|of-type)|${OF_BAR})(?!${LETTER}))${NAME})*(?:${ONE})?`;
+const SLOTTED = `::slotted${CALLED}(?:(?=::(?:after|before|file-selector-button|marker|placeholder)(?!${LETTER}))${ONE})?`;
+const PSEUDO_ELEMENT = new RegExp(`^(?:${PART}|${SLOTTED}|${ONE})$`, "u");
 
 /** Si vale lo que lleva dentro `:name()`. */
 function takes(name: string, inside: string): boolean {
-  if (name.startsWith("nth-")) return isWhich(inside, name.endsWith("of-type"));
+  const allowed = INSIDES[name];
+  // `:part(caja)` lleva dos `:`, y `::not(.a)`, uno.
+  if (!allowed) return inside.trim() !== "" && !((name.startsWith("::") ? name.slice(1) : `:${name}`) in INSIDES);
   // CSS no admite un `:has()` dentro de otro.
-  if (name === "has") return RELATIVE.test(inside) && !inside.includes(HAS);
-  if (/^(?:is|not|where|host|host-context|slotted)$/.test(name)) return SELECTORS.test(inside);
-  return WORDS.test(inside);
+  if (name === ":has" && inside.includes(HAS)) return false;
+  const [, step = inside, of] = (name.endsWith("-child") && OF.exec(inside)) || [];
+  return allowed.test(step) && (of === undefined || SELECTORS.test(of));
 }
 
 /** Quita, de dentro afuera, lo que va entre corchetes o paréntesis y está bien. Lo que está mal se queda, y así no vale. */
 function reduce(css: string): string {
-  let rest = css.replace(ATTRIBUTE, DONE);
+  let rest = css.replace(ATTRIBUTE, DONE).replace(BARE, (name) => (name in INSIDES && !ALONE.includes(name) ? WRONG : name));
   for (let before = ""; before !== rest; ) {
     before = rest;
     rest = rest.replace(CALL, (call: string, colons: string, name: string, inside: string) => {
-      if (!takes(name, inside)) return call;
-      if (colons === "::") return `::${name}${DONE}`;
+      if (!takes(colons + name, inside)) return call;
+      if (colons === "::") return `::${name}${CALLED}`;
+      // Detrás de un pseudoelemento importa cuáles son.
+      if (/^(?:is|not|where)$/.test(name) && ONLY_STATES.test(inside)) return inside.replace(/[\s,]/g, "");
       return name === "has" || inside.includes(HAS) ? HAS : DONE;
     });
   }
   return rest;
 }
 
-/** Pone las comillas que faltan en los atributos: `[data-n=3]` no vale en CSS, y `[data-n="3"]`, sí. */
-const quote = (css: string): string =>
-  css.replace(UNQUOTED, (_, start: string, value: string, end: string) => `${start}"${asLetters(value)}"${end}`);
+const LANGUAGE = String.raw`(?:${NAME}|"[\w*-]+"|'[\w*-]+')`;
+const LANGUAGES = new RegExp(String.raw`:lang\(\s*(${LANGUAGE}(?:\s*,\s*${LANGUAGE})*)\s*\)`, "gu");
 
-/** Hay cuatro pseudoelementos que también se escriben con un solo `:`. */
-const withBothColons = (css: string): string => css.replace(/(?<!:):(?=(?:before|after|first-line|first-letter)(?![\w-]))/g, "::");
+/** Lo escrito, como lo entiende un navegador. */
+const inCss = (text: string): string =>
+  (readTyped(text) ?? "")
+    // `[data-n=3]` no vale en CSS, y `[data-n="3"]`, sí.
+    .replace(UNQUOTED, (_, start: string, value: string, end: string) => `${start}"${asLetters(value)}"${end}`)
+    // `:NOT(.a)` es `:not(.a)`. Uno que empieza por `--` es de quien lo inventa.
+    .replace(/:(?!--)[a-z-]+/gi, (name) => name.toLowerCase())
+    // Hay cuatro pseudoelementos que también se escriben con un solo `:`.
+    .replace(/(?<!:):(?=(?:before|after|first-line|first-letter)(?![\w-]))/g, "::")
+    // `:lang(es, "en")`: Chrome solo admite un idioma, y sin comillas. Lightning CSS hace lo mismo.
+    .replace(LANGUAGES, (_, all: string) => {
+      const each = all.split(",").map((one) => `:lang(${one.trim().replace(/["']/g, "").replace("*", String.raw`\*`)})`);
+      return each.length > 1 ? `:is(${each.join(", ")})` : each.join("");
+    });
 
 /** El de `[&>svg]:`, con `&` donde va la clase, y el pseudoelemento aparte: va el último. */
 export function readOwnSelector(text: string): { selector: string; part: string } | null {
-  const css = withBothColons(quote(readTyped(text) ?? ""));
+  const css = inCss(text);
   const [, before = css, part = ""] = /^(.*?)(::.*)$/.exec(css) ?? [];
   // `& ::before` es el de cualquiera de dentro: `& *::before`.
   const selector = part ? before.replace(/(?<=[\s>+~])$/, "*") : before;
@@ -107,20 +184,20 @@ export function readOwnSelector(text: string): { selector: string; part: string 
 
 /** El de `not-[.activo]:` o `group-[.activo]:`, que no habla de la clase. Ahí no vale un pseudoelemento. */
 export function readSelector(text: string, { isRelative = false } = {}): string | null {
-  const css = withBothColons(quote(readTyped(text) ?? ""));
+  const css = inCss(text);
   return !css.includes("&") && (isRelative ? RELATIVE : SELECTORS).test(reduce(css)) ? css : null;
 }
 
 /** El de `data-[lado=derecha]:`: `[data-lado="derecha"]`. */
 export function readAttribute(text: string): string | null {
-  const css = quote(readTyped(`[${text}]`) ?? "");
+  const css = inCss(`[${text}]`);
   return reduce(css) === DONE ? css : null;
 }
 
 /** El de `nth-[2n+1]:`. */
 export function readWhich(text: string, isOfType: boolean): string | null {
-  const css = quote(readTyped(text) ?? "");
-  return !css.includes("&") && isWhich(reduce(css), isOfType) ? css : null;
+  const css = inCss(text);
+  return !css.includes("&") && takes(isOfType ? ":nth-of-type" : ":nth-child", reduce(css)) ? css : null;
 }
 
 // ─── Las condiciones ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -141,8 +218,6 @@ const spaceOut = (condition: string): string =>
 
 /** Un paréntesis que no lleva otro dentro, solo o de una función: `(width>=900px)`, `calc(1px+2px)`. */
 const GROUP = new RegExp(String.raw`(${NAME})?\(([^()]*)\)`, "gu");
-const CALLED = "\u0002";
-const WRONG = "\u0003";
 
 const allOf = (one: string): string => String.raw`(?:(?:not\s+)?${one}|${one}(?:\s+and\s+${one})+|${one}(?:\s+or\s+${one})+)`;
 const ANY = allOf(`[${DONE}${CALLED}]`);

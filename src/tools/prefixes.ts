@@ -144,15 +144,17 @@ function findState(name: string): State | null {
   return which ? { place: STATE_NAMES.indexOf("only-of-type") + 0.5, selector: `:${kind}${isOfType ? "" : "-child"}(${which})` } : null;
 }
 
+const HOVER = new RegExp(`:hover(?!${LETTER})`, "gu");
+
 /** Las formas de un estado: una o, si mira el puntero, dos. */
 function whileIn(state: State | null): ReturnType<Family["find"]> {
   if (!state) return null;
   const { place, selector } = state;
-  if (!selector.includes(":hover")) return [place, { when: selector }];
   // En una pantalla táctil, `:hover` se queda en lo último que se tocó: allí nada tiene el puntero encima.
+  const never = selector.replace(HOVER, "$&:not(*)");
+  if (never === selector) return [place, { when: selector }];
   const withPointer = { within: ["@media (hover: hover)"], when: selector };
   if (!selector.includes(":not(")) return [place, withPointer];
-  const never = selector.replace(":hover", ":hover:not(*)");
   return [place, withPointer, { within: ["@media not (hover: hover)"], when: never }];
 }
 

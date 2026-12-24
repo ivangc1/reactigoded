@@ -77,6 +77,29 @@ describe("de una clase, su CSS", () => {
     expect(css("[&[type=button_i]]:ig-uno")).toContain('[type="button" i]) {');
   });
 
+  it("escribe de otra forma lo que CSS admite y algún navegador no: varios idiomas, o entre comillas", () => {
+    expect(css("[&:lang(es,'en-GB')]:ig-uno")).toMatch(/^:is\(\S+:is\(:lang\(es\), :lang\(en-GB\)\)\) \{/);
+    expect(css("[&:lang(_'*-MX'_)]:ig-uno")).toContain(String.raw`:lang(\*-MX)) {`);
+    expect(css("not-[:lang('es')]:ig-uno")).toContain(":not(:lang(es))");
+    // Y estos, tal cual: les falta poco para llegar a Chrome.
+    for (const own of [":heading(1,2)", ":current(p)"]) expect(css(`[&${own}]:ig-uno`)).toContain(`${own}) {`);
+  });
+
+  it("con el dedo no hay puntero encima, por muchas veces que se pregunte", () => {
+    expect(css("not-[a:hover,b:hover]:ig-uno")).toMatch(/@media not \(hover: hover\) \{\s*\S+:not\(a:hover:not\(\*\),b:hover:not\(\*\)\) \{/);
+    // Este no es `:hover`.
+    expect(css("not-[:hovercard]:ig-uno")).toMatch(/^\S+:not\(:hovercard\) \{/);
+  });
+
+  it("da igual que el selector lleve mayúsculas", () => {
+    expect(css("[&:NOT(.Abierta):Hover]:ig-uno")).toContain(":not(.Abierta):hover) {");
+    expect(css("[&:BEFORE]:ig-uno")).toMatch(/^\S+::before \{/);
+    expect(css("[&::part(Uno)]:ig-uno")).toContain("::part(Uno) {");
+    expect(css("[&:dir(RTL)]:ig-uno")).toContain(":dir(RTL)) {");
+    // Este nombre no es de CSS: es de quien se lo ha inventado.
+    expect(css("[&:--Abierta]:ig-uno")).toContain(":--Abierta) {");
+  });
+
   it("en una condición pone los espacios que pide CSS", () => {
     expect(css("[@media(hover)and(not(width<900px))]:ig-uno")).toContain("@media(hover) and (not (width<900px)) {");
     expect(css("[@container_ficha(width>=400px)]:ig-uno")).toContain("@container ficha (width>=400px) {");
@@ -171,10 +194,29 @@ it.each([
   ["[&,p&::before]:"],
   ["not-[::before]:"],
   ["has-[p:before]:"],
+  ["[&::before::after]:"],
+  ["[&::marker:hover]:"],
+  ["[&::slotted(p):hover]:"],
+  ["[&::before(p)]:"],
+  ["[&_:is(:hover)p]:"],
+  // Les falta algo entre los paréntesis, o no es lo que piden.
+  ["[&:not]:"],
+  ["[&:hover()]:"],
+  ["[&:not(:is)]:"],
+  ["[&:dir(derecha)]:"],
+  ["[&:host(.a,.b)]:"],
+  ["[&:heading(h1)]:"],
+  ["[&:lang('')]:"],
+  ["[&::part(a,b)]:"],
+  ["[&::cue(b,i)]:"],
+  ["[&:part(a)]:"],
+  ["[&::not(p)]:"],
+  ["[&::url(a)]:"],
   // No dicen cuáles de los hermanos.
   ["nth-[2+1]:"],
   ["nth-[2nof_p]:"],
   ["nth-of-type-[2n_of_p]:"],
+  ["[&:nth-child(2n_OF_p)]:"],
   // No se cumplirían nunca, y el navegador no lo dice.
   ["[@media(width=>900px)]:"],
   ["[@media(min-width:900)]:"],
