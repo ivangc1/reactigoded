@@ -1022,6 +1022,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   `Step` y los demás, y para el texto de `Checkbox`, `Radio` y `Switch`; un `0` sí sale, con el aspecto
   de su parte. `DialogClose`, `NavbarMenuButton` y `SidebarToggle` se quedan entonces con su icono, y un
   `Tooltip` con el `content` así no sale.
+- **Un icono o una negrita no se pegan al texto** en `Badge`, `InputAddon` y los botones de
+  `Pagination`: `<Badge>Stock <b>3</b></Badge>` se leía «Stock3».
 - **`<Badge dot>{n} avisos</Badge>`** se lee: antes solo se leían los hijos si eran una sola cadena.
   Los tests que lo busquen por `role="img"` tienen que buscar el texto.
 - **`size` cambia el punto de `Badge`**: 6, 8 o 12 px. Antes medía siempre 8.

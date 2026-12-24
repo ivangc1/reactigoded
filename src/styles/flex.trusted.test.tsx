@@ -4,8 +4,11 @@ import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/Accordion";
 import { Badge } from "@/components/Badge";
+import { Button } from "@/components/Button";
 import { Card, CardBody, CardHeader } from "@/components/Card";
 import { Chip } from "@/components/Chip";
+import { InputAddon } from "@/components/Input";
+import { Pagination } from "@/components/Pagination";
 
 /** Lo que mide la pieza dentro de una caja de 400 px de ancho con ese estilo. */
 function medida(pieza: ReactNode, caja: CSSProperties = {}) {
@@ -60,6 +63,25 @@ describe("no se estira en una fila, en una columna ni en una rejilla", () => {
     expect(medida(pieza, { display: "flex", height: 200 })).toEqual(suelta);
     expect(medida(pieza, { display: "flex", flexDirection: "column", height: 200 })).toEqual(suelta);
     expect(medida(pieza, { display: "grid", height: 200 })).toEqual(suelta);
+  });
+});
+
+// En un flex, el espacio entre un texto y lo que lleva al lado no cuenta: sin `gap`, sería «Stock3».
+describe("un icono o una negrita no se pegan al texto", () => {
+  const frase = <>Stock <b>3</b></>;
+  it.each([
+    ["Badge", <Badge key="b">{frase}</Badge>],
+    ["Button", <Button key="t">{frase}</Button>],
+    ["Chip", <Chip key="c">{frase}</Chip>],
+    ["InputAddon", <InputAddon key="i">{frase}</InputAddon>],
+    ["Pagination", <Pagination key="p" totalPages={2} nextIcon={frase} />],
+  ])("%s", (_, pieza) => {
+    const { container } = render(pieza);
+    const negrita = screen.getByText("3", { selector: "b" });
+    const antes = document.createRange();
+    antes.setStart(container, 0);
+    antes.setEndBefore(negrita);
+    expect(negrita.getBoundingClientRect().left - antes.getBoundingClientRect().right).toBeGreaterThanOrEqual(4);
   });
 });
 
