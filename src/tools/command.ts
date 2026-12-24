@@ -1,11 +1,11 @@
 /**
  * La orden `reactigoded`: escribe en un fichero el CSS de las clases que nombra un proyecto. Para quien no usa PostCSS.
  */
-import { existsSync, globSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { type Dirent, existsSync, globSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import process from "node:process";
 import { parseArgs } from "node:util";
-import { createProject, isKind, MANIFEST } from "./project.ts";
+import { createProject, isKind, isSource, MANIFEST } from "./project.ts";
 
 const HELP = `Escribe el CSS de las clases de reactigoded que usa un proyecto.
 
@@ -21,7 +21,7 @@ const HELP = `Escribe el CSS de las clases de reactigoded que usa un proyecto.
   -h, --help      Esta ayuda.
   -v, --version   La versión de reactigoded.
 
-Sin carpetas ni ficheros, busca en todo el proyecto.
+Sin carpetas ni ficheros, busca en todo el proyecto. También vale un patrón, entre comillas: "web/*.html".
 `;
 
 const OPTIONS = {
@@ -35,10 +35,21 @@ const OPTIONS = {
 
 const version = (): string => (JSON.parse(readFileSync(MANIFEST, "utf8")) as { version: string }).version;
 
-/** En Linux y macOS, la consola cambia `*.html` por los ficheros que hay. En Windows, no. */
-function expand(place: string): string[] {
-  const found = existsSync(place) ? [] : globSync(place);
-  return found.length > 0 ? found : [place];
+/**
+ * Un sitio en el que buscar. `*.html` llega así en Windows, y entre comillas en los demás: sin ellas, la consola lo cambia
+ * por los ficheros que hay. Lo que ya existe no es un patrón, aunque lo parezca: `[id].html`.
+ * @returns  Lo que hay en él, cada vez que se mira.
+ */
+function finder(place: string): () => string[] {
+  if (existsSync(place)) return () => (existsSync(place) ? [place] : []);
+  // En lo que se instala y en lo que no es código, solo si se nombra: `node_modules/ui/*.js`, `*.css`.
+  const exclude = ({ name }: Dirent): boolean => name === "node_modules" && !place.includes(name);
+  const isAsked = (entry: Dirent): boolean => entry.isDirectory() || isSource(entry.name) || !isSource(place);
+  return () =>
+    globSync(place, { withFileTypes: true, exclude })
+      // Node solo mira `exclude` antes de entrar: con `*` también da `node_modules`.
+      .filter((entry) => !exclude(entry) && isAsked(entry))
+      .map((entry) => join(entry.parentPath, entry.name));
 }
 
 /**
@@ -77,20 +88,26 @@ export function run(args: string[]): (() => void) | undefined {
   if (values.watch && !values.output) throw new Error("Con `--watch` hace falta `--output`.");
 
   const project = createProject({
-    ...(places.length > 0 && { content: places.flatMap(expand) }),
     screens: Object.fromEntries((values.screen ?? []).map((text) => text.split("=", 2) as [string, string])),
     colors: values.color ?? [],
   });
+  const finders = places.map((place) => ({ place, find: finder(place) }));
   const output = values.output && resolve(values.output);
+  let isFirst = true;
   let written: string | undefined;
   /** Lo que otro programa había puesto en su lugar, y hasta cuándo, si lo vuelve a poner, es que insiste. */
   let theirs: string | undefined;
   let until = 0;
   let warned = "";
   const build = (): void => {
-    const { css, files, warnings } = project.build(kind);
+    const found = finders.map(({ place, find }) => ({ place, paths: find() }));
+    const missing = found.filter(({ paths }) => paths.length === 0).map(({ place }) => `No existe ${resolve(place)}.`);
+    // Al empezar, será una errata. Después, es que lo han borrado, y se sigue con lo demás.
+    if (isFirst && missing[0]) throw new Error(missing[0]);
+    isFirst = false;
+    const { css, files, warnings } = project.build(kind, places.length > 0 ? found.flatMap(({ paths }) => paths) : undefined);
     if (output && files.includes(output)) throw new Error(`${output} es uno de los ficheros en los que se busca.`);
-    const problems = warnings.map((warning) => `⚠ ${warning}\n`).join("");
+    const problems = [...missing, ...warnings].map((warning) => `⚠ ${warning}\n`).join("");
     if (problems !== warned) process.stderr.write(problems);
     warned = problems;
     if (!output) return void process.stdout.write(css);

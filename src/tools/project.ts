@@ -2,7 +2,7 @@
  * El proyecto de quien usa la librería: las clases que nombran sus ficheros y el CSS que sale de ellas. Lo comparten los
  * plugins de Vite y de PostCSS y la orden `reactigoded`.
  */
-import { type Dirent, readdirSync, readFileSync, statSync } from "node:fs";
+import { type Dirent, existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import process from "node:process";
 import { findClasses } from "./findClasses.ts";
@@ -83,8 +83,8 @@ export function createProject({ content = ".", screens = {}, colors = [] }: Opti
   }
   let generator: ReturnType<typeof createGenerator> | undefined;
 
-  /** Los ficheros y las carpetas de `content`. */
-  function look(): { files: string[]; folders: string[] } {
+  /** Los ficheros y las carpetas que hay en esos sitios. */
+  function look(places: string[]): { files: string[]; folders: string[] } {
     const files = new Set<string>();
     const folders: string[] = [];
 
@@ -108,11 +108,9 @@ export function createProject({ content = ".", screens = {}, colors = [] }: Opti
       return isWhole;
     };
 
-    for (const place of [content].flat()) {
+    for (const place of places) {
       const path = resolve(base, place);
-      const stats = statSync(path, { throwIfNoEntry: false });
-      if (!stats) throw new Error(`No existe ${path}. Aquí van carpetas o ficheros, no patrones.`);
-      if (!stats.isDirectory()) files.add(path);
+      if (!statSync(path, { throwIfNoEntry: false })?.isDirectory()) files.add(path);
       else if (visit(path, rulesAbove(path))) folders.push(path);
     }
     return { files: [...files], folders };
@@ -132,10 +130,19 @@ export function createProject({ content = ".", screens = {}, colors = [] }: Opti
     return `No existe \`${wrong}\`. Si el nombre se junta al ejecutar, como en \`ig-p-\${n}\`, escríbelo entero.`;
   }
 
-  function build(kind: string): Built {
+  /** Los de `content`, que tienen que estar. */
+  const ownPlaces = (): string[] =>
+    [content].flat().map((place) => {
+      const path = resolve(base, place);
+      if (!existsSync(path)) throw new Error(`No existe ${path}. Aquí van carpetas o ficheros, no patrones.`);
+      return path;
+    });
+
+  /** @param places  Dónde buscar esta vez, en lugar de en `content`. */
+  function build(kind: string, places = ownPlaces()): Built {
     if (!isKind(kind)) throw new Error("Es `@reactigoded prefixes;` o `@reactigoded utilities;`.");
     generator ??= createGenerator({ utilities: sheet("utilities"), tokens: sheet("tokens") }, { screens, colors });
-    const { files, folders } = look();
+    const { files, folders } = look(places);
     const where = new Map<string, string>();
     const unread: string[] = [];
     for (const file of files) {

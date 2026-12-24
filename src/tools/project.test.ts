@@ -266,13 +266,31 @@ describe("la orden", () => {
   });
 
   it("entiende `*.html` aunque la consola no lo cambie por los ficheros", () => {
-    pon({ "a.html": "focus:ig-m-1", "b.html": "focus:ig-m-2", "c.txt": "focus:ig-m-3" });
-    const textos = salida();
-    run(["prefixes", join(base, "*.html").replaceAll("\\", "/")]);
-    expect(textos.out.match(/ig-m-\d/g)).toEqual(["ig-m-1", "ig-m-2"]);
+    pon({
+      "a.html": "focus:ig-m-1",
+      "b.html": "focus:ig-m-2",
+      "c.txt": "focus:ig-m-3",
+      "node_modules/x/d.html": "focus:ig-m-4",
+      "[ab].html": "focus:ig-m-5",
+      "e.css": "focus:ig-m-6",
+    });
+    const clases = (sitio: string) => {
+      const textos = salida();
+      run(["prefixes", join(base, sitio)]);
+      return textos.out.match(/ig-m-\d/g);
+    };
+    expect(clases("*.html")).toEqual(["ig-m-1", "ig-m-2", "ig-m-5"]);
+    // En lo que se instala y en lo que no es código, solo si se nombra.
+    expect(clases("*")).toEqual(["ig-m-1", "ig-m-2", "ig-m-3", "ig-m-5"]);
+    expect(clases("**/{b,d}.html")).toEqual(["ig-m-2"]);
+    expect(clases("node_modules/*/*.html")).toEqual(["ig-m-4"]);
+    for (const sitio of ["e.css", "*.css"]) expect(clases(sitio)).toEqual(["ig-m-6"]);
+    // Este es un fichero, aunque parezca un patrón.
+    expect(clases("[ab].html")).toEqual(["ig-m-5"]);
+    expect(() => clases("*.vue")).toThrow(/^No existe .*\*\.vue\.$/);
   });
 
-  it("con `--watch` lo vuelve a escribir si cambia un fichero o aparece otro, y si algo falla sigue", async () => {
+  it("con `--watch` lo vuelve a escribir si cambia un fichero o aparece otro, y si borran la carpeta avisa y sigue", async () => {
     pon({ "web/a.html": "focus:ig-m-1" });
     const textos = salida();
     const clases = () => readFileSync(join(base, "clases.css"), "utf8").match(/ig-m-\d/g);
@@ -284,9 +302,48 @@ describe("la orden", () => {
       pon({ "web/otra/b.html": "focus:ig-m-1" });
       await expect.poll(clases).toEqual(["ig-m-1", "ig-m-2", "ig-m-4"]);
       rmSync(join(base, "web"), { recursive: true });
-      await expect.poll(() => textos.err).toMatch(/\n✖ No existe .*web/);
+      await expect.poll(clases).toBeNull();
+      expect(textos.err).toMatch(/\n⚠ No existe .*web\.\n/);
       pon({ "web/otra/b.html": "focus:ig-m-3" });
       await expect.poll(clases).toEqual(["ig-m-3"]);
+      expect(textos.err.match(/⚠|✖/g)).toEqual(["⚠"]);
+    } finally {
+      para?.();
+    }
+  });
+
+  it("con `--watch`, un patrón es lo que hay en cada momento, menos la hoja que se escribe", async () => {
+    pon({ "web/a.html": "focus:ig-m-1" });
+    const textos = salida();
+    const hoja = join(base, "web/clases.css");
+    const clases = () => readFileSync(hoja, "utf8").match(/ig-m-\d/g);
+    const para = run(["prefixes", join(base, "web/*"), "-o", hoja, "--watch"]);
+    try {
+      expect(clases()).toEqual(["ig-m-1"]);
+      pon({ "web/b.html": "focus:ig-m-2", "web/otra/c.html": "focus:ig-m-3" });
+      await expect.poll(clases).toEqual(["ig-m-1", "ig-m-2", "ig-m-3"]);
+      rmSync(join(base, "web/a.html"));
+      await expect.poll(clases).toEqual(["ig-m-2", "ig-m-3"]);
+      expect(textos.err).not.toMatch(/⚠|✖/);
+    } finally {
+      para?.();
+    }
+  });
+
+  it("con `--watch`, si algo falla lo dice una vez, y sigue", async () => {
+    pon({ "web/a.html": "focus:ig-m-1" });
+    const textos = salida();
+    const hoja = join(base, "css/clases.css");
+    const para = run(["prefixes", join(base, "web"), "-o", hoja, "--watch"]);
+    try {
+      // Un fichero, donde estaba la carpeta.
+      rmSync(join(base, "css"), { recursive: true });
+      pon({ css: "" });
+      await expect.poll(() => textos.err).toContain("✖ ");
+      pon({ "web/a.html": "hovr:ig-flex" });
+      await expect.poll(() => textos.err).toContain("hovr:");
+      rmSync(join(base, "css"));
+      await expect.poll(() => existsSync(hoja)).toBe(true);
       expect(textos.err.match(/✖/g)).toHaveLength(1);
     } finally {
       para?.();
