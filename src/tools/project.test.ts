@@ -37,7 +37,12 @@ describe("las clases que nombra un texto", () => {
     ["Con `ig-flex`, `ig-grid`. Y md:ig-p-4.", ["ig-flex", "ig-grid", "md:ig-p-4"]],
     [`<p class="[&[href^='/']]:ig-m-0 group-hover/menú:ig-flex">`, ["[&[href^='/']]:ig-m-0", "group-hover/menú:ig-flex"]],
     [`<p class="[&amp;&gt;svg]:ig-size-4 [&amp;[data-x=&quot;a&quot;]]:ig-flex">`, ["[&>svg]:ig-size-4", `[&[data-x="a"]]:ig-flex`]],
+    [`<p class="[&#38;[data-x&#x3D;&#34;a&#34;]]:ig-flex data-[x=&#039;a&apos;]:ig-grid">`, [`[&[data-x="a"]]:ig-flex`, "data-[x='a']:ig-grid"]],
+    [`<p class="[&nada;&#1114112;]:ig-flex">`, ["[&nada;&#1114112;]:ig-flex"]],
     [String.raw`["a\nig-flex","ig-grid\n\tmd:ig-p-4"]`, ["ig-flex", "ig-grid", "md:ig-p-4"]],
+    [String.raw`{"html":"<p class=\"[\u0026\u003Esvg]:ig-size-4 md:ig-w-1\/2\">\r\nig-flex"}`, ["[&>svg]:ig-size-4", "md:ig-w-1/2", "ig-flex"]],
+    [String.raw`'[&[data-x=\'a\\_b\']]:ig-flex' + "group-hover/men\xFA:ig-grid\u{20}ig-block"`, [String.raw`[&[data-x='a\_b']]:ig-flex`, "group-hover/menú:ig-grid", "ig-block"]],
+    [String.raw`"{\"a\":\"<p class=\\\"md:ig-flex\\\">\\nig-grid [\\u0026amp;_p]:ig-m-0\"}"`, ["md:ig-flex", "ig-grid", "[&_p]:ig-m-0"]],
     ["ig--mt-2 big-flex año-ig-1 --ig-brand var(--ig-text) ig-", ["ig--mt-2"]],
     [`"md:[&_.ig-btn]:ig-p-0 [&_[href*='/ig-a']]:ig-m-0"`, ["ig-btn", "md:[&_.ig-btn]:ig-p-0", "ig-a", "[&_[href*='/ig-a']]:ig-m-0"]],
   ])("%s", (texto, clases) => {
@@ -52,7 +57,7 @@ describe("las clases que nombra un texto", () => {
 
   it("en una sola línea muy larga no se atasca: tarda lo que le toca por su tamaño", () => {
     const tarda = (veces: number) => {
-      const trozos = ["a:", "ig-a:", "b/ig-a:", "[", "ig-", "[a:", "]:ig-a", "']:ig-a", "[.ig-a]:"];
+      const trozos = ["a:", "ig-a:", "b/ig-a:", "[", "ig-", "[a:", "]:ig-a", "']:ig-a", "[.ig-a]:", "\\", "&amp;", "&", "amp;"];
       const texto = trozos.map((trozo) => `${trozo.repeat(veces)}ig-flex`).join(" ");
       const pruebas = Array.from({ length: 5 }, () => {
         const desde = performance.now();
