@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { Input } from "./Input";
 import { Label } from "./Label";
-import { Helper } from "./Helper";
+import { HelperText } from "./HelperText";
 import { ErrorText } from "./ErrorText";
 import { InputGroup } from "./InputGroup";
 import { InputAddon } from "./InputAddon";
@@ -15,7 +15,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "`<input>` estilizado con tamaños y estados de validación. Combina con `Label`, `Helper`, `ErrorText`, `InputGroup` e `InputAddon` para formularios completos.",
+          "`<input>` estilizado con tamaños y estados de validación. Combina con `Label`, `HelperText`, `ErrorText`, `InputGroup` e `InputAddon` para formularios completos.",
       },
     },
   },
@@ -24,7 +24,7 @@ const meta = {
     state: { control: "select", options: ["default", "invalid", "valid"] },
     type: {
       control: "select",
-      options: ["text", "email", "password", "number", "search", "tel", "url"],
+      options: ["text", "email", "password", "number", "search", "tel", "url", "date", "file", "color"],
     },
     disabled: { control: "boolean" },
   },
@@ -60,6 +60,10 @@ export const Deshabilitado: Story = {
   args: { disabled: true, defaultValue: "No editable" },
 };
 
+export const DeColor: Story = {
+  args: { type: "color", "aria-label": "Color de fondo", defaultValue: "#ff8800" },
+};
+
 export const TypeInteraction: Story = {
   args: { placeholder: "Escribe algo" },
   parameters: {
@@ -88,12 +92,13 @@ export const FormularioCompleto: Story = {
         <Input
           id="email"
           type="email"
+          required
           placeholder="tu@email.com"
           aria-describedby="email-helper"
         />
-        <Helper id="email-helper">
+        <HelperText id="email-helper">
           Nunca compartiremos tu email con nadie.
-        </Helper>
+        </HelperText>
       </div>
       <div>
         <Label htmlFor="pwd" required>
@@ -102,6 +107,7 @@ export const FormularioCompleto: Story = {
         <Input
           id="pwd"
           type="password"
+          required
           state="invalid"
           aria-describedby="pwd-error"
         />
@@ -111,37 +117,37 @@ export const FormularioCompleto: Story = {
   ),
 };
 
-export const ConDescribedBy: Story = {
+export const ConAyudaYError: Story = {
   parameters: {
     docs: {
       description: {
         story:
-          "Patrón recomendado para enlazar `Helper` y `ErrorText` con tecnologías asistivas: genera ids con `useId()` y pásalos a `describedBy` (string o array). El `Input` los concatena en `aria-describedby` automáticamente.",
+          "Con los `id` de la ayuda y del error en `aria-describedby`, separados por un espacio, un lector de pantalla los dice al llegar al campo.",
       },
     },
   },
   render: () => {
     function Demo() {
-      const helperId = useId();
-      const errorId = useId();
+      const id = useId();
       return (
         <div className="ig-story-form">
           <div>
-            <Label htmlFor="user-email" required>
+            <Label htmlFor={id} required>
               Email
             </Label>
             <Input
-              id="user-email"
+              id={id}
               type="email"
+              required
               placeholder="tu@email.com"
-              describedBy={[helperId, errorId]}
+              aria-describedby={`${id}-ayuda ${id}-error`}
               state="invalid"
               defaultValue="bad@email"
             />
-            <Helper id={helperId}>
+            <HelperText id={`${id}-ayuda`}>
               Lo usaremos solo para enviarte verificación.
-            </Helper>
-            <ErrorText id={errorId}>Email no válido.</ErrorText>
+            </HelperText>
+            <ErrorText id={`${id}-error`}>Email no válido.</ErrorText>
           </div>
         </div>
       );

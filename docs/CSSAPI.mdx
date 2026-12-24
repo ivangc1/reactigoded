@@ -218,7 +218,7 @@ Pesan más, para que no los quites sin querer:
 | Variants | `.ig-checkbox-{brand,secondary,success,warning,danger,info}` |
 | Mark | `.ig-checkbox-mark` (decorativo) |
 
-Estados se manejan en el `<input type="checkbox">` nativo (`checked`, `disabled`, `.indeterminate`).
+Los estados son los del `<input>`: `checked`, `disabled`, `.indeterminate` y, con error, `aria-invalid="true"`.
 
 ```html
 <label class="ig-checkbox ig-checkbox-brand">
@@ -306,15 +306,28 @@ Estados se manejan en el `<input type="checkbox">` nativo (`checked`, `disabled`
 | Helpers | `.ig-label` · `.ig-label-required` · `.ig-label-required-mark` · `.ig-helper-text` · `.ig-error-text` |
 | Group | `.ig-input-group` · `.ig-input-addon` |
 
+Con `aria-invalid="true"` el borde de error sale sin la clase. Igual en
+`Textarea` y en `NativeSelect`.
+
+En `.ig-input-group`, cada hijo directo es una pieza: un campo, un `.ig-btn` o
+un `.ig-input-addon`.
+
 ```html
 <label class="ig-label ig-label-required" for="email">Email</label>
-<input id="email" class="ig-input ig-input-invalid" type="email" aria-invalid="true" />
-<p class="ig-error-text">Formato inválido.</p>
+<input id="email" class="ig-input" type="email" required aria-invalid="true" aria-describedby="email-error" />
+<p id="email-error" class="ig-error-text">Formato inválido.</p>
 
 <div class="ig-input-group">
-  <span class="ig-input-addon">$</span>
-  <input class="ig-input" type="number" />
-  <span class="ig-input-addon">USD</span>
+  <span class="ig-input-addon">€</span>
+  <input class="ig-input" type="number" aria-label="Precio en euros" />
+</div>
+
+<div class="ig-input-group">
+  <select class="ig-native-select" aria-label="Prefijo">
+    <option>+34</option>
+  </select>
+  <input class="ig-input" type="tel" aria-label="Teléfono" />
+  <button class="ig-btn ig-btn-brand" type="button">Llamar</button>
 </div>
 ```
 
@@ -439,12 +452,17 @@ Estados se manejan en el `<input type="checkbox">` nativo (`checked`, `disabled`
 | Variants | `.ig-radio-{brand,secondary,success,warning,danger,info}` |
 | Mark | `.ig-radio-mark` (decorativo) |
 
+Con error, `aria-invalid="true"` va en el grupo: `<fieldset role="radiogroup" aria-invalid="true">`.
+
 ```html
-<label class="ig-radio ig-radio-brand">
-  <input type="radio" name="plan" value="free" />
-  <span class="ig-radio-mark" aria-hidden="true"></span>
-  <span>Free</span>
-</label>
+<fieldset class="ig-m-0 ig-p-0 ig-border-0">
+  <legend class="ig-label">Plan</legend>
+  <label class="ig-radio ig-radio-brand">
+    <input type="radio" name="plan" value="free" />
+    <span class="ig-radio-mark" aria-hidden="true"></span>
+    <span>Free</span>
+  </label>
+</fieldset>
 ```
 
 ---
@@ -458,11 +476,15 @@ Estados se manejan en el `<input type="checkbox">` nativo (`checked`, `disabled`
 | Modifier | `.ig-rating-readonly` (con `aria-readonly="true"`) |
 | Star | `.ig-rating-star` · `.ig-rating-star-filled` |
 
+Con error, `aria-invalid="true"` en el contenedor pinta las vacías.
+
+Los botones van vacíos: la estrella la pone el CSS. La marcada es la última llena.
+
 ```html
 <div class="ig-rating" role="radiogroup" aria-label="Puntuación">
-  <button class="ig-rating-star ig-rating-star-filled" role="radio" aria-checked="true">★</button>
-  <button class="ig-rating-star ig-rating-star-filled" role="radio" aria-checked="false">★</button>
-  <button class="ig-rating-star" role="radio" aria-checked="false">★</button>
+  <button class="ig-rating-star ig-rating-star-filled" type="button" role="radio" aria-checked="false" aria-label="1 estrella" tabindex="-1"></button>
+  <button class="ig-rating-star ig-rating-star-filled" type="button" role="radio" aria-checked="true" aria-label="2 estrellas"></button>
+  <button class="ig-rating-star" type="button" role="radio" aria-checked="false" aria-label="3 estrellas" tabindex="-1"></button>
 </div>
 ```
 
@@ -470,12 +492,11 @@ Estados se manejan en el `<input type="checkbox">` nativo (`checked`, `disabled`
 
 ### NativeSelect
 
-Usa el contrato del `Input` para estados:
-
 | Categoría | Clases |
 |---|---|
 | Wrapper | `.ig-native-select` (sobre `<select>`) |
-| States | `.ig-input-invalid` · `.ig-input-valid` |
+| Sizes | `.ig-native-select-{sm,lg}` |
+| States | `.ig-native-select-invalid` · `.ig-native-select-valid` |
 
 ```html
 <select class="ig-native-select">
@@ -483,7 +504,7 @@ Usa el contrato del `Input` para estados:
   <option value="es">España</option>
   <option value="mx">México</option>
 </select>
-<select class="ig-native-select ig-input-invalid" aria-invalid="true">…</select>
+<select class="ig-native-select" aria-invalid="true">…</select>
 ```
 
 ---
@@ -614,6 +635,8 @@ Usa el contrato del `Input` para estados:
 | Variants | `.ig-switch-{brand,secondary,success,warning,danger,info}` |
 | Track | `.ig-switch-track` (decorativo) |
 
+Con error, `aria-invalid="true"` en el `<input>`.
+
 ```html
 <label class="ig-switch ig-switch-brand">
   <input type="checkbox" role="switch" />
@@ -678,13 +701,14 @@ Usa el contrato del `Input` para estados:
 | Categoría | Clases |
 |---|---|
 | Wrapper | `.ig-textarea` (sobre `<textarea>`) |
-| States | `.ig-input-invalid` · `.ig-input-valid` |
-| Modifier | `.ig-textarea-auto` (auto-grow con `field-sizing` nativo) |
+| Sizes | `.ig-textarea-{sm,lg}` |
+| States | `.ig-textarea-invalid` · `.ig-textarea-valid` |
+| Modifier | `.ig-textarea-auto` (crece con lo que se escribe, con `field-sizing`) |
 
 ```html
 <textarea class="ig-textarea" rows="3"></textarea>
 <textarea class="ig-textarea ig-textarea-auto"></textarea>
-<textarea class="ig-textarea ig-input-invalid" aria-invalid="true"></textarea>
+<textarea class="ig-textarea" aria-invalid="true"></textarea>
 ```
 
 ---

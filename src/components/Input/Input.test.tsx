@@ -1,9 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { NativeSelect } from "@/components/NativeSelect";
+import { Textarea } from "@/components/Textarea";
 import { Input } from "./Input";
 import { Label } from "./Label";
-import { Helper } from "./Helper";
+import { HelperText } from "./HelperText";
 import { ErrorText } from "./ErrorText";
 import { InputGroup } from "./InputGroup";
 import { InputAddon } from "./InputAddon";
@@ -23,14 +25,21 @@ describe("Input", () => {
     });
   });
 
-  it("state=error aplica clase y aria-invalid", () => {
-    render(<Input state="invalid" placeholder="x" />);
-    const el = screen.getByPlaceholderText("x");
-    expect(el).toHaveClass("ig-input-invalid");
-    expect(el).toHaveAttribute("aria-invalid", "true");
+  it.each([
+    ["Input", Input],
+    ["Textarea", Textarea],
+    ["NativeSelect", NativeSelect],
+  ])("%s: `state=\"invalid\"` pone `aria-invalid`, pero manda el tuyo", (_nombre, Campo) => {
+    const { rerender } = render(<Campo aria-label="Correo" state="invalid" />);
+    const campo = screen.getByLabelText("Correo");
+    expect(campo).toHaveAttribute("aria-invalid", "true");
+    rerender(<Campo aria-label="Correo" aria-invalid />);
+    expect(campo).toHaveAttribute("aria-invalid", "true");
+    rerender(<Campo aria-label="Correo" state="invalid" aria-invalid={false} />);
+    expect(campo).toHaveAttribute("aria-invalid", "false");
   });
 
-  it("state=success aplica clase y no añade aria-invalid", () => {
+  it("state=valid aplica clase y no añade aria-invalid", () => {
     render(<Input state="valid" placeholder="x" />);
     const el = screen.getByPlaceholderText("x");
     expect(el).toHaveClass("ig-input-valid");
@@ -64,20 +73,27 @@ describe("Label", () => {
   });
 });
 
-describe("Helper / ErrorText", () => {
-  it("Helper renderiza un <p> con `ig-helper-text`", () => {
-    render(<Helper>Texto de ayuda</Helper>);
+describe("HelperText / ErrorText", () => {
+  it("HelperText renderiza un <p> con `ig-helper-text`", () => {
+    render(<HelperText>Texto de ayuda</HelperText>);
     const el = screen.getByText("Texto de ayuda");
     expect(el.tagName).toBe("P");
     expect(el).toHaveClass("ig-helper-text");
   });
 
-  it("ErrorText renderiza con role=alert y aria-live=polite", () => {
-    render(<ErrorText>Error grave</ErrorText>);
-    const el = screen.getByRole("alert");
-    expect(el).toHaveTextContent("Error grave");
+  it("ErrorText anuncia sus cambios sin interrumpir, y manda lo que le pases", () => {
+    const { rerender } = render(<ErrorText>Falta la arroba</ErrorText>);
+    const el = screen.getByText("Falta la arroba");
     expect(el).toHaveClass("ig-error-text");
     expect(el).toHaveAttribute("aria-live", "polite");
+    expect(el).not.toHaveAttribute("role");
+    rerender(
+      <ErrorText role="status" aria-live="off">
+        Falta la arroba
+      </ErrorText>,
+    );
+    expect(el).toHaveAttribute("aria-live", "off");
+    expect(el).toHaveAttribute("role", "status");
   });
 });
 
@@ -95,66 +111,6 @@ describe("InputGroup / InputAddon", () => {
   it("InputAddon renderiza con `ig-input-addon`", () => {
     render(<InputAddon>USD</InputAddon>);
     expect(screen.getByText("USD")).toHaveClass("ig-input-addon");
-  });
-
-  it("describedBy string aplica aria-describedby con ese id", () => {
-    render(<Input placeholder="x" describedBy="helper-1" />);
-    expect(screen.getByPlaceholderText("x")).toHaveAttribute(
-      "aria-describedby",
-      "helper-1",
-    );
-  });
-
-  it("describedBy array concatena los ids con espacio", () => {
-    render(
-      <Input placeholder="x" describedBy={["helper-1", "error-1"]} />,
-    );
-    expect(screen.getByPlaceholderText("x")).toHaveAttribute(
-      "aria-describedby",
-      "helper-1 error-1",
-    );
-  });
-
-  it("describedBy array filtra valores vacíos/falsy", () => {
-    render(
-      <Input
-        placeholder="x"
-        describedBy={["", "helper-1", "", "error-1"]}
-      />,
-    );
-    expect(screen.getByPlaceholderText("x")).toHaveAttribute(
-      "aria-describedby",
-      "helper-1 error-1",
-    );
-  });
-
-  it("sin describedBy NO emite aria-describedby", () => {
-    render(<Input placeholder="x" />);
-    expect(screen.getByPlaceholderText("x")).not.toHaveAttribute(
-      "aria-describedby",
-    );
-  });
-
-  it("aria-describedby nativo del consumer SOBREVIVE sin describedBy prop (regression beta.3)", () => {
-    render(<Input placeholder="x" aria-describedby="helper-1" />);
-    expect(screen.getByPlaceholderText("x")).toHaveAttribute(
-      "aria-describedby",
-      "helper-1",
-    );
-  });
-
-  it("aria-describedby nativo + describedBy prop se concatenan (regression beta.3)", () => {
-    render(
-      <Input
-        placeholder="x"
-        aria-describedby="native-id"
-        describedBy={["prop-id-1", "prop-id-2"]}
-      />,
-    );
-    expect(screen.getByPlaceholderText("x")).toHaveAttribute(
-      "aria-describedby",
-      "native-id prop-id-1 prop-id-2",
-    );
   });
 });
 

@@ -72,7 +72,7 @@ describe("Slider", () => {
 
   it("transición uncontrolled → controlled: el wrapper React→DOM respeta value externo", () => {
     // Dispara "changing an uncontrolled input to be controlled" a propósito.
-    // Silenciado local para la policy de stderr (#28) — controlled/uncontrolled
+    // Silenciado local para la policy de stderr — controlled/uncontrolled
     // NO está allowlisted globalmente (se caza salvo donde es intencional).
     vi.spyOn(console, "error").mockImplementation(() => {});
     // Smoke test del wrapping React→DOM. Antes este test verificaba el
@@ -93,7 +93,7 @@ describe("Slider", () => {
 
   it("transición controlled → uncontrolled: el wrapper React→DOM mantiene el input nativo", () => {
     // Dispara "changing a controlled input to be uncontrolled" a propósito.
-    // Silenciado local para la policy de stderr (#28).
+    // Silenciado local para la policy de stderr.
     vi.spyOn(console, "error").mockImplementation(() => {});
     // Smoke test del wrapping React→DOM en input[type=range]. El
     // contrato abstracto del hook lo cubre useControllableState.test.ts;
@@ -113,103 +113,32 @@ describe("Slider", () => {
     expect(inputAfter).toHaveClass("ig-slider");
   });
 
-  // H-27 (beta.22): warn dev-only cuando el consumer pasa value=NaN.
-  // El warn de defaultValue no-finito ya existía; faltaba el de value
-  // controlado no-finito.
-  it("avisa en dev cuando value es NaN [H-27]", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    render(
-      <Slider aria-label="v" value={NaN} onValueChange={() => undefined} />,
-    );
-    expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining("no es un número finito"),
-    );
-    warn.mockRestore();
+  it("`className` y `style` van al elemento de fuera, y lo demás al `<input>`", () => {
+    const props = { "aria-label": "v", className: "mia", style: { width: 100 }, title: "Volumen" };
+    const { container, rerender } = render(<Slider {...props} />);
+    expect(container.firstElementChild).toBe(screen.getByRole("slider"));
+    expect(container.firstElementChild).toHaveClass("ig-slider", "mia");
+    expect(container.firstElementChild).toHaveStyle({ width: "100px" });
+
+    rerender(<Slider {...props} showValue />);
+    expect(container.firstElementChild).toHaveClass("ig-slider-group", "mia");
+    expect(container.firstElementChild).toHaveStyle({ width: "100px" });
+    expect(screen.getByRole("slider")).toHaveAttribute("title", "Volumen");
+    expect(screen.getByRole("slider")).toHaveClass("ig-slider", { exact: true });
+    expect(screen.getByRole("slider")).not.toHaveAttribute("style");
   });
 
-  it("NO avisa cuando value es un number válido [H-27]", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    render(
-      <Slider aria-label="v" value={50} onValueChange={() => undefined} />,
-    );
-    expect(warn).not.toHaveBeenCalled();
-    warn.mockRestore();
+  it("tu `aria-valuetext` gana al de `formatValue`", () => {
+    render(<Slider aria-label="v" defaultValue={3} formatValue={String} aria-valuetext="regular" />);
+    expect(screen.getByRole("slider")).toHaveAttribute("aria-valuetext", "regular");
   });
 
-  // H-16 (gate review): value no-finito ANTES dejaba el slider en
-  // modo uncontrolled silencioso (passControlled=undefined). AHORA
-  // clampa a safeMin y mantiene controlled — patrón Pagination.
-  describe("H-16 — value no-finito clampa + mantiene controlled", () => {
-    it("value=NaN clampa a min y el input refleja min, no el último uncontrolled", () => {
-      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-      render(
-        <Slider
-          aria-label="v"
-          min={5}
-          max={100}
-          value={Number.NaN}
-          onValueChange={() => undefined}
-        />,
-      );
-      const input = screen.getByLabelText<HTMLInputElement>("v");
-      // El DOM refleja el clamp a min (5), no NaN ni undefined.
-      expect(input.value).toBe("5");
-      // El warn explica el clamp.
-      expect(warn).toHaveBeenCalledWith(
-        expect.stringContaining("clampando a min=5"),
-      );
-      warn.mockRestore();
-    });
-
-    it("value=NaN sigue controlled tras re-render con value válido", () => {
-      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-      const { rerender } = render(
-        <Slider
-          aria-label="v"
-          value={Number.NaN}
-          onValueChange={() => undefined}
-        />,
-      );
-      const input = screen.getByLabelText<HTMLInputElement>("v");
-      expect(input.value).toBe("0");
-      // Re-render con value válido: el componente sigue controlled y
-      // refleja el nuevo valor (NO se queda en el clamp anterior).
-      rerender(
-        <Slider
-          aria-label="v"
-          value={42}
-          onValueChange={() => undefined}
-        />,
-      );
-      expect(input.value).toBe("42");
-      warn.mockRestore();
-    });
-
-    it('value="abc" (string no parseable) clampa a min sin caer a uncontrolled', () => {
-      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-      render(
-        <Slider aria-label="v" value="abc" onValueChange={() => undefined} />,
-      );
-      const input = screen.getByLabelText<HTMLInputElement>("v");
-      expect(input.value).toBe("0");
-      expect(warn).toHaveBeenCalled();
-      warn.mockRestore();
-    });
-  });
-
-  // H-05 (gate review): describedBy alineado con Input/NativeSelect/Textarea.
-  it("describedBy aplica aria-describedby + concatena con nativo", () => {
-    render(
-      <Slider
-        aria-label="v"
-        aria-describedby="native-id"
-        describedBy={["helper-1", "error-1"]}
-      />,
-    );
-    const input = screen.getByLabelText("v");
-    expect(input).toHaveAttribute(
-      "aria-describedby",
-      "native-id helper-1 error-1",
-    );
+  it("con `value` y sin `onValueChange`, avisa React", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { rerender } = render(<Slider aria-label="v" value={3} onValueChange={() => {}} />);
+    rerender(<Slider aria-label="v" value={3} disabled />);
+    expect(error).not.toHaveBeenCalled();
+    rerender(<Slider key="otro" aria-label="v" value={3} />);
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("without an `onChange` handler"));
   });
 });

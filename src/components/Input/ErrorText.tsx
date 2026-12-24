@@ -6,27 +6,22 @@ export interface ErrorTextProps extends HTMLAttributes<HTMLParagraphElement> {
 }
 
 /**
- * ErrorText — mensaje de error bajo un input. Usa `role="alert"` y
- * `aria-live="polite"` para anunciar el error a tecnologías asistivas.
+ * ErrorText — el error de un campo. Pon su `id` en el `aria-describedby` del campo:
+ * un lector de pantalla lo dice al llegar a él.
  *
- * (Nombrado `ErrorText` en lugar de `Error` para evitar shadow del global.)
-  *
+ * Además anuncia sus cambios, sin interrumpir, si ya estaba en la página: déjalo
+ * puesto y vacío mientras no haya error. Para varios a la vez, mejor un resumen en un
+ * solo `Alert`.
+ *
+ * @example
+ * <Input id="correo" aria-describedby="error" aria-invalid={error !== ""} />
+ * <ErrorText id="error">{error}</ErrorText>
+ *
  * @server-safe
  */
-export function ErrorText({
-  className,
-  children,
-  ref,
-  ...rest
-}: ErrorTextProps) {
+export function ErrorText({ className, children, ref, ...rest }: ErrorTextProps) {
   return (
-    <p
-      {...rest}
-      ref={ref}
-      role="alert"
-      aria-live="polite"
-      className={cn("ig-error-text", className)}
-    >
+    <p aria-live="polite" ref={ref} className={cn("ig-error-text", className)} {...rest}>
       {children}
     </p>
   );

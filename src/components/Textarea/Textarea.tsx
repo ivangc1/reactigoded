@@ -7,70 +7,53 @@ import {
   type TextareaHTMLAttributes,
 } from "react";
 import { cn } from "@/utils/cn";
-import { mergeDescribedBy } from "@/utils/mergeDescribedBy";
 import { useA11yWarnInput } from "@/utils/useA11yWarnInput";
 import { composeRefs } from "@/components/Slot";
 
+export type TextareaSize = "sm" | "md" | "lg";
 export type TextareaState = "default" | "invalid" | "valid";
 
 export interface TextareaProps
   extends TextareaHTMLAttributes<HTMLTextAreaElement> {
-  /** Auto-resize basado en contenido. */
-  auto?: boolean | undefined;
-  /** Estado de validación visual. */
-  state?: TextareaState | undefined;
+  /** Por defecto, `"md"`. */
+  size?: TextareaSize | undefined;
   /**
-   * IDs de elementos descriptivos (`Helper`/`ErrorText`) combinados en
-   * `aria-describedby`. Acepta un id o lista de ids. Si pasas también
-   * `aria-describedby` directo (vía rest), AMBOS se concatenan.
+   * Empieza en una línea y crece con lo que se escribe, hasta media pantalla; `rows`
+   * no cuenta. Sí cuenta en un navegador sin `field-sizing` (antes de Chrome 123,
+   * Safari 26.2 y Firefox 152), que se queda en esas líneas.
    */
-  describedBy?: string | string[] | undefined;
+  autoSize?: boolean | undefined;
+  /**
+   * `invalid` pinta el borde de error y pone `aria-invalid`; `valid` solo pinta el
+   * suyo. Un `aria-invalid` tuyo pinta también el de error.
+   */
+  state?: TextareaState | undefined;
   ref?: Ref<HTMLTextAreaElement> | undefined;
 }
 
 /**
- * Textarea — `<textarea>` estilizado. `auto=true` activa auto-grow basado en
- * contenido (clase `ig-textarea-auto`).
+ * Textarea — `<textarea>` estilizado. Mide las líneas de `rows`; sin `rows`, 100 px.
  *
- * **Soporte de `auto`**: usa `field-sizing: content` (CSS), que está en
- * Chrome y Edge 123, Safari 26.2 y Firefox 152:
- * https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/field-sizing
- *
- * En un navegador anterior el textarea se queda en las líneas de `rows`. Si
- * necesitas que crezca también ahí, gestiona el alto vía JS desde el consumer,
- * idealmente envuelto en un `@supports not (field-sizing: content)`.
- *
- * Detección runtime para activar fallback JS:
- * ```js
- * const needsJsFallback = !CSS.supports('field-sizing', 'content');
- * ```
- *
- * Y a nivel CSS:
- * ```css
- * @supports not (field-sizing: content) {
- *   // estilos del fallback
- * }
- * ```
+ * Para que un lector de pantalla diga la ayuda y el error al llegar al campo, pon
+ * sus `id` en `aria-describedby`, separados por un espacio.
  *
  * En desarrollo avisa por consola si el campo no tiene nombre para un lector de
  * pantalla: ponle un `<Label htmlFor>` o `aria-label`.
  *
  * @example
- * <Textarea placeholder="Cuéntanos…" rows={4} />
- * <Textarea state="invalid" describedBy={errorId} />
- * <Textarea auto value={text} onChange={(e) => setText(e.target.value)} />
+ * <Label htmlFor="notas">Notas</Label>
+ * <Textarea id="notas" rows={2} />
+ * <Textarea aria-label="Mensaje" autoSize />
  */
 export function Textarea({
-  auto = false,
+  size = "md",
+  autoSize = false,
   state = "default",
-  describedBy,
+  "aria-invalid": ariaInvalid = state === "invalid" ? true : undefined,
   className,
   ref,
   ...rest
 }: TextareaProps) {
-  const { "aria-describedby": ariaDescribedByNative, ...textareaRest } = rest;
-  const describedByValue = mergeDescribedBy(ariaDescribedByNative, describedBy);
-
   const internalRef = useRef<HTMLTextAreaElement>(null);
   useA11yWarnInput(internalRef, "Textarea");
   const setRefs = useCallback(
@@ -80,17 +63,17 @@ export function Textarea({
 
   return (
     <textarea
-      {...textareaRest}
+      {...rest}
       ref={setRefs}
       className={cn(
         "ig-textarea",
-        auto && "ig-textarea-auto",
+        size !== "md" && `ig-textarea-${size}`,
+        autoSize && "ig-textarea-auto",
         state === "invalid" && "ig-textarea-invalid",
         state === "valid" && "ig-textarea-valid",
         className,
       )}
-      aria-invalid={state === "invalid" ? true : undefined}
-      aria-describedby={describedByValue}
+      aria-invalid={ariaInvalid}
     />
   );
 }

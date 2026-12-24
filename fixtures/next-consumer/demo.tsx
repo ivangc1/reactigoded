@@ -2,7 +2,7 @@ import {
   Accordion, AccordionContent, AccordionHeader, AccordionItem, Alert, AlertDialog, AlertDialogBody, AlertDialogClose,
   AlertDialogContent, AlertDialogFooter, AlertDialogHeader, AlertDialogTrigger, Avatar, AvatarGroup, Badge, Breadcrumb,
   BreadcrumbItem, Button, Card, CardBody, CardHeader, Checkbox, Chip, Dialog, DialogBody, DialogClose, DialogContent,
-  DialogFooter, DialogHeader, DialogTrigger, Divider, ErrorText, Helper, IconButton, Input, InputAddon, InputGroup,
+  DialogFooter, DialogHeader, DialogTrigger, Divider, ErrorText, HelperText, IconButton, Input, InputAddon, InputGroup,
   Label, Menu, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuTrigger, Navbar, NavbarActions,
   NavbarLink, NavbarLogo, NavbarNav, NativeSelect, Pagination, Progress, Radio, Rating, Sidebar, SidebarHeader,
   SidebarItem, SidebarNav, SidebarSection, SidebarToggle, Skeleton, Slider, Spinner, Step, Stepper, Switch, Table,
@@ -73,7 +73,7 @@ export function Demo() {
         <Alert variant="success" title="Bien" dismissible>Hecho</Alert>
         <AvatarGroup><Avatar initials="AB" /><Avatar initials="CD" /><Avatar initials="EF" /></AvatarGroup>
         <Badge variant="info">Nuevo</Badge><Chip>Chip</Chip><Divider>o</Divider>
-        <Label htmlFor="n">Nombre</Label><Input id="n" name="n" /><Helper>Ayuda</Helper><ErrorText>Mal</ErrorText>
+        <Label htmlFor="n">Nombre</Label><Input id="n" name="n" /><HelperText>Ayuda</HelperText><ErrorText>Mal</ErrorText>
         <InputGroup><InputAddon>€</InputAddon><Input aria-label="Precio" /></InputGroup>
         <Textarea aria-label="Notas" /><NativeSelect aria-label="País"><option>ES</option></NativeSelect>
         <Checkbox>Acepto</Checkbox><Radio name="r">Uno</Radio><Switch>Avisos</Switch>

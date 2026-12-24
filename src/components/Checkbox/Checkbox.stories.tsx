@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn } from "storybook/test";
+import { ErrorText } from "@/components/Input";
 import { Checkbox } from "./Checkbox";
 import { MatrixGrid, type Variant } from "@/stories/_matrix";
 
@@ -11,7 +12,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "`<input type=\"checkbox\">` con marca visual custom. 6 colores semánticos cuando está marcado.",
+          "`<input type=\"checkbox\">` dentro de su `<label>`: se marca también pulsando el texto.",
       },
     },
   },
@@ -53,24 +54,23 @@ export const Deshabilitado: Story = {
   args: { disabled: true, defaultChecked: true },
 };
 
-/**
- * Patrón canónico de indeterminate: un checkbox "maestro" controla un
- * grupo de hijos. El maestro se calcula a partir del estado de los
- * hijos: ninguno → unchecked, todos → checked, algunos → indeterminate.
- *
- * Click en el maestro marca o desmarca todos. Click en un hijo recalcula
- * el maestro automáticamente.
- *
- * Esto es lo que hacen GitHub (lista de issues), Gmail (bandeja),
- * Material UI checkbox group, Ant Design Tree, etc. — el indeterminate
- * NO es un tercer estado del toggle, es una etiqueta visual derivada.
- */
+export const ConError: Story = {
+  render: () => (
+    <div>
+      <Checkbox required aria-invalid aria-describedby="terminos-error">
+        Acepto los términos
+      </Checkbox>
+      <ErrorText id="terminos-error">Acéptalos para crear la cuenta.</ErrorText>
+    </div>
+  ),
+};
+
 export const MasterSelectAll: Story = {
   parameters: {
     docs: {
       description: {
         story:
-          "Patrón típico: maestro + hijos. El estado `indeterminate` se deriva del estado de los hijos (algunos sí, algunos no). Click en el maestro marca/desmarca todos.",
+          "Una casilla que marca o desmarca las demás. `indeterminate` sale de ellas: unas lo están y otras no.",
       },
     },
   },
@@ -107,7 +107,7 @@ export const MasterSelectAll: Story = {
           </Checkbox>
           <div
             className="ig-story-stack ig-story-stack--sm"
-            style={{ paddingLeft: "1.5rem" }}
+            style={{ paddingInlineStart: "1.5rem" }}
           >
             <Checkbox checked={items.docs} onChange={toggleOne("docs")}>
               Docs

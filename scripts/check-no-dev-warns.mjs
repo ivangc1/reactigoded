@@ -44,7 +44,7 @@ const seQuedan = apariciones(enProduccion, PREFIJO);
 if (seQuedan.length > 0) {
   fallos.push(
     `${String(seQuedan.length)} aviso(s) llegan a producción. Van detrás de \`import.meta.env.DEV\` ` +
-      `(ver src/components/Slider/Slider.tsx):\n    ${seQuedan.join("\n    ")}`,
+      `(ver src/utils/useA11yWarnInput.ts):\n    ${seQuedan.join("\n    ")}`,
   );
 }
 

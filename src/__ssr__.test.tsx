@@ -51,7 +51,7 @@ import {
   MenuContent,
   MenuTrigger,
   ErrorText,
-  Helper,
+  HelperText,
   IconButton,
   Input,
   InputAddon,
@@ -223,7 +223,7 @@ const cases: SsrCase[] = [
     expects: "ig-input",
   },
   {
-    name: "Input compound (Label + Input + Helper + ErrorText + Group + Addon)",
+    name: "Input compound (Label + Input + HelperText + ErrorText + Group + Addon)",
     jsx: () => (
       <>
         <Label htmlFor="email">Email</Label>
@@ -231,7 +231,7 @@ const cases: SsrCase[] = [
           <InputAddon>@</InputAddon>
           <Input id="email" placeholder="user" />
         </InputGroup>
-        <Helper>Ayuda</Helper>
+        <HelperText>Ayuda</HelperText>
         <ErrorText>Error</ErrorText>
       </>
     ),

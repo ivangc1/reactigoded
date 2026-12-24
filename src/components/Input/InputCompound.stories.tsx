@@ -1,9 +1,11 @@
 import { useId } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
+import { Button } from "@/components/Button";
+import { NativeSelect } from "@/components/NativeSelect";
 import { Input } from "./Input";
 import { Label } from "./Label";
-import { Helper } from "./Helper";
+import { HelperText } from "./HelperText";
 import { ErrorText } from "./ErrorText";
 import { InputGroup } from "./InputGroup";
 import { InputAddon } from "./InputAddon";
@@ -15,7 +17,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Composición completa del Input con `Label`, `Helper`, `ErrorText`, `InputGroup` y `InputAddon`. Cubre formularios reales con validación y addons.",
+          "Composición completa del Input con `Label`, `HelperText`, `ErrorText`, `InputGroup` y `InputAddon`. Cubre formularios reales con validación y addons.",
       },
     },
   },
@@ -52,9 +54,9 @@ export const AllStates: Story = {
             id={id1}
             type="email"
             placeholder="tu@email.com"
-            describedBy={help1}
+            aria-describedby={help1}
           />
-          <Helper id={help1}>Nunca compartiremos tu email.</Helper>
+          <HelperText id={help1}>Nunca compartiremos tu email.</HelperText>
         </div>
         <div>
           <Label htmlFor={id2} required>
@@ -63,8 +65,9 @@ export const AllStates: Story = {
           <Input
             id={id2}
             type="password"
+            required
             state="invalid"
-            describedBy={err2}
+            aria-describedby={err2}
           />
           <ErrorText id={err2}>
             La contraseña debe tener al menos 8 caracteres.
@@ -92,4 +95,21 @@ export const AllStates: Story = {
     const inputs = canvasElement.querySelectorAll("input");
     await expect(inputs.length).toBeGreaterThanOrEqual(4);
   },
+};
+
+export const ConDesplegableYBoton: Story = {
+  render: () => (
+    <div className="ig-story-form">
+      {(["sm", "md", "lg"] as const).map((size) => (
+        <InputGroup key={size}>
+          <NativeSelect size={size} aria-label={`Prefijo, ${size}`}>
+            <option>+34</option>
+            <option>+351</option>
+          </NativeSelect>
+          <Input size={size} type="tel" aria-label={`Teléfono, ${size}`} />
+          <Button size={size}>Llamar</Button>
+        </InputGroup>
+      ))}
+    </div>
+  ),
 };

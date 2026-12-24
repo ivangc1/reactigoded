@@ -1,15 +1,8 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  type ChangeEvent,
-  type InputHTMLAttributes,
-  type Ref,
-} from "react";
+import type { ChangeEvent, InputHTMLAttributes, ReactNode, Ref } from "react";
+import { useCallback, useRef } from "react";
 import { cn } from "@/utils/cn";
-import { mergeDescribedBy } from "@/utils/mergeDescribedBy";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { composeRefs } from "@/components/Slot";
 
@@ -23,132 +16,68 @@ export type CheckboxVariant =
 
 export interface CheckboxProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "size"> {
-  /** Color del check cuando está activo. */
+  /** Color cuando está marcada. Por defecto, `"brand"`. */
   variant?: CheckboxVariant | undefined;
-  /** Etiqueta visible junto al checkbox. */
-  children?: React.ReactNode | undefined;
+  /** El texto de al lado, que es también su nombre. */
+  children?: ReactNode | undefined;
   /**
-   * Activa el tercer estado visual del checkbox (línea horizontal en
-   * lugar del tick). Se aplica vía `el.indeterminate = true` en el
-   * `<input>` nativo (la única forma soportada por la plataforma) y
-   * añade `aria-checked="mixed"` para lectores de pantalla.
-   *
-   * Nota: `indeterminate` es estado del DOM, no del modelo de datos.
-   * El `value` del checkbox sigue siendo `checked`/`unchecked`. Mantén
-   * tú la sincronización con los hijos cuyo estado lo justifique.
+   * A medias: una raya en vez de la marca, y un lector de pantalla lo dice. Es para
+   * la casilla que marca o desmarca otras, cuando unas lo están y otras no. Sigue así
+   * al pulsarla, hasta que la quites. Con el formulario se envía lo que diga `checked`.
    */
   indeterminate?: boolean | undefined;
-  /**
-   * Ids extra para `aria-describedby`. Pasar string para un único id o
-   * array para varios. Se concatenan con cualquier `aria-describedby`
-   * que el consumer pase por rest. Patrón canónico del DS para enlazar
-   * `Helper` / `ErrorText` / live-regions con tecnologías asistivas.
-   *
-   * @example
-   * const helperId = useId();
-   * <Checkbox describedBy={helperId}>Acepto</Checkbox>
-   * <Helper id={helperId}>Solo email; no spam.</Helper>
-   */
-  describedBy?: string | string[] | undefined;
   ref?: Ref<HTMLInputElement> | undefined;
 }
 
 /**
- * Checkbox — `<input type="checkbox">` con marca visual personalizada.
- * Wrappeado en `<label>` para que click en el texto active el input.
+ * Checkbox — un `<input type="checkbox">` dentro de su `<label>`: se marca también
+ * pulsando el texto.
  *
- * Soporta tri-state vía `indeterminate` prop (desde 1.0.0-beta.8) o via
- * `ref` manual (`ref.current.indeterminate = true`).
+ * `className` y `style` van al `<label>`; lo demás, al `<input>`. Con `aria-invalid`
+ * se pinta como un error.
  *
  * @example
  * <Checkbox defaultChecked>Acepto los términos</Checkbox>
- * <Checkbox indeterminate>Selección parcial</Checkbox>
- * <Checkbox checked={on} onChange={(e) => setOn(e.target.checked)}>
- *   Recibir newsletter
+ * <Checkbox checked={todas} indeterminate={algunas && !todas} onChange={cambiaTodas}>
+ *   Todas
  * </Checkbox>
  */
 export function Checkbox({
   variant = "brand",
   className,
+  style,
   children,
   ref,
-  disabled,
-  indeterminate,
-  describedBy,
+  indeterminate = false,
   onChange,
   ...rest
 }: CheckboxProps) {
-  const { "aria-describedby": ariaDescribedByNative, ...inputRest } = rest;
-  const describedByValue = mergeDescribedBy(
-    ariaDescribedByNative,
-    describedBy,
-  );
-  const internalRef = useRef<HTMLInputElement>(null);
-
-  // setRefs estabilizado con useCallback — alineado con el patrón
-  // canónico del DS (Stepper). Sin `useCallback` la identidad cambia
-  // por render y React invocaría cleanup+rewrite del ref en cada
-  // commit. Con `useCallback` solo se invoca en mount/unmount o si
-  // el `ref` consumer cambia.
+  const inputRef = useRef<HTMLInputElement>(null);
   const setRefs = useCallback(
-    (el: HTMLInputElement | null) => composeRefs(internalRef, ref)?.(el),
+    (el: HTMLInputElement | null) => composeRefs(inputRef, ref)?.(el),
     [ref],
   );
 
-  // Dev-only warning: controlled sin handler. Consumer pasa `checked`
-  // pero olvida `onChange` → el checkbox parece roto. En useEffect (no
-  // durante render) por el lint react-hooks/refs.
-  const warnedControlledRef = useRef(false);
-  const isControlled = (rest as { checked?: boolean }).checked !== undefined;
-  useEffect(() => {
-    if (
-      import.meta.env.DEV &&
-      !warnedControlledRef.current &&
-      isControlled &&
-      !onChange &&
-      !disabled
-    ) {
-      warnedControlledRef.current = true;
-      console.warn(
-        "[reactigoded] <Checkbox checked={...}> sin onChange — el checkbox no responderá al click. Pasa onChange o usa defaultChecked para uncontrolled.",
-      );
-    }
-  }, [isControlled, onChange, disabled]);
-
-  // useIsoLayoutEffect (layout en cliente, effect en server): el
-  // atributo `indeterminate` es DOM-only y no se refleja en el HTML
-  // inicial. Aplicarlo en un useEffect post-paint produce flicker
-  // (primer paint con tick, segundo con la línea horizontal).
+  // No hay atributo para esto en HTML. Antes de pintar, para que no se vea un momento
+  // la casilla vacía.
   useIsoLayoutEffect(() => {
-    if (internalRef.current) {
-      internalRef.current.indeterminate = !!indeterminate;
-    }
+    if (inputRef.current) inputRef.current.indeterminate = indeterminate;
   }, [indeterminate]);
 
-  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    // Click en un checkbox con .indeterminate=true hace que el navegador
-    // limpie automáticamente .indeterminate (toggle a checked/unchecked).
-    // Si el consumer mantiene la prop indeterminate=true, lo re-aplicamos
-    // para que el estado sea sticky — solo el parent decide cuándo salir.
-    if (indeterminate && internalRef.current) {
-      internalRef.current.indeterminate = true;
-    }
-    onChange?.(e);
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    // Al pulsarla, el navegador la quita.
+    event.currentTarget.indeterminate = indeterminate;
+    onChange?.(event);
   };
 
   return (
-    <label
-      className={cn("ig-checkbox", `ig-checkbox-${variant}`, className)}
-      data-disabled={disabled ? "true" : undefined}
-    >
+    <label className={cn("ig-checkbox", `ig-checkbox-${variant}`, className)} style={style}>
       <input
-        {...inputRest}
+        {...rest}
         ref={setRefs}
         type="checkbox"
-        disabled={disabled}
-        aria-checked={indeterminate ? "mixed" : undefined}
-        aria-describedby={describedByValue}
-        onChange={handleChange}
+        // Con `checked` y sin `onChange`, React avisa de que no se podrá marcar.
+        onChange={onChange || indeterminate ? handleChange : undefined}
       />
       <span className="ig-checkbox-mark" aria-hidden="true" />
       {children !== undefined && <span>{children}</span>}

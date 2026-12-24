@@ -5,7 +5,12 @@ export interface InputAddonProps extends HTMLAttributes<HTMLSpanElement> {
   ref?: Ref<HTMLSpanElement> | undefined;
 }
 
-/** InputAddon — prefijo/sufijo decorativo dentro de un `InputGroup`.  *
+/**
+ * InputAddon — un texto o un icono antes o después del campo, en un `InputGroup`.
+ *
+ * Un lector de pantalla no lo dice al llegar al campo: si hace falta para
+ * entenderlo, dilo también en su etiqueta.
+ *
  * @server-safe
  */
 export function InputAddon({

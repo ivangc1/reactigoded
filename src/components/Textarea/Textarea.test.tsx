@@ -11,13 +11,13 @@ describe("Textarea", () => {
     expect(el).toHaveClass("ig-textarea");
   });
 
-  it("auto suma `ig-textarea-auto` a la clase base", () => {
-    render(<Textarea auto aria-label="bio" />);
+  it("autoSize suma `ig-textarea-auto` a la clase base", () => {
+    render(<Textarea autoSize aria-label="bio" />);
     const el = screen.getByLabelText("bio");
     expect(el).toHaveClass("ig-textarea", "ig-textarea-auto");
   });
 
-  it("state=error aplica clase y aria-invalid", () => {
+  it("state=invalid aplica clase y aria-invalid", () => {
     render(<Textarea state="invalid" aria-label="bio" />);
     const el = screen.getByLabelText("bio");
     expect(el).toHaveClass("ig-textarea-invalid");
@@ -29,27 +29,5 @@ describe("Textarea", () => {
     const el = screen.getByLabelText("bio");
     await userEvent.type(el, "linea 1{enter}linea 2");
     expect(el).toHaveValue("linea 1\nlinea 2");
-  });
-
-  it("aria-describedby nativo SOBREVIVE sin describedBy (regression beta.3)", () => {
-    render(<Textarea aria-label="bio" aria-describedby="helper-1" />);
-    expect(screen.getByLabelText("bio")).toHaveAttribute(
-      "aria-describedby",
-      "helper-1",
-    );
-  });
-
-  it("aria-describedby nativo + describedBy se concatenan (regression beta.3)", () => {
-    render(
-      <Textarea
-        aria-label="bio"
-        aria-describedby="native-id"
-        describedBy={["a", "b"]}
-      />,
-    );
-    expect(screen.getByLabelText("bio")).toHaveAttribute(
-      "aria-describedby",
-      "native-id a b",
-    );
   });
 });

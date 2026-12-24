@@ -33,18 +33,18 @@ describe("Radio", () => {
     });
   });
 
-  it("className del consumer se mergea sin pisar las del componente", () => {
-    const { container } = render(
-      <Radio variant="brand" className="extra otra">
+  it("`className` y `style` van a la etiqueta, y lo demás al `<input>`", () => {
+    render(
+      <Radio className="mia" style={{ marginTop: 40 }} title="Ayuda">
         x
       </Radio>,
     );
-    expect(container.querySelector("label")).toHaveClass(
-      "ig-radio",
-      "ig-radio-brand",
-      "extra",
-      "otra",
-    );
+    const input = screen.getByRole("radio");
+    const label = input.closest("label");
+    expect(label).toHaveClass("ig-radio", "ig-radio-brand", "mia");
+    expect(label).toHaveStyle({ marginTop: "40px" });
+    expect(input).toHaveAttribute("title", "Ayuda");
+    expect(input).not.toHaveAttribute("style");
   });
 
   it("disabled propaga al input", () => {
@@ -84,24 +84,5 @@ describe("Radio", () => {
     );
     await userEvent.click(screen.getByRole("radio"));
     expect(onChange).toHaveBeenCalledOnce();
-  });
-
-  // H-05 (gate review): describedBy alineado con Input/NativeSelect/Textarea.
-  it("describedBy aplica aria-describedby + concatena con nativo", () => {
-    render(
-      <Radio
-        name="g"
-        value="a"
-        aria-describedby="native-id"
-        describedBy={["helper-1", "error-1"]}
-      >
-        A
-      </Radio>,
-    );
-    const input = screen.getByRole("radio");
-    expect(input).toHaveAttribute(
-      "aria-describedby",
-      "native-id helper-1 error-1",
-    );
   });
 });

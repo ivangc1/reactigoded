@@ -32,18 +32,18 @@ describe("Checkbox", () => {
     });
   });
 
-  it("className del consumer se mergea sin pisar las del componente", () => {
-    const { container } = render(
-      <Checkbox variant="brand" className="extra otra">
+  it("`className` y `style` van a la etiqueta, y lo demás al `<input>`", () => {
+    render(
+      <Checkbox className="mia" style={{ marginTop: 40 }} title="Ayuda">
         x
       </Checkbox>,
     );
-    expect(container.querySelector("label")).toHaveClass(
-      "ig-checkbox",
-      "ig-checkbox-brand",
-      "extra",
-      "otra",
-    );
+    const input = screen.getByRole("checkbox");
+    const label = input.closest("label");
+    expect(label).toHaveClass("ig-checkbox", "ig-checkbox-brand", "mia");
+    expect(label).toHaveStyle({ marginTop: "40px" });
+    expect(input).toHaveAttribute("title", "Ayuda");
+    expect(input).not.toHaveAttribute("style");
   });
 
   it("disabled propaga al input", () => {
@@ -58,21 +58,24 @@ describe("Checkbox", () => {
     expect(onChange).toHaveBeenCalledOnce();
   });
 
-  it("indeterminate=true aplica .indeterminate y aria-checked=mixed", () => {
-    render(<Checkbox indeterminate>Parcial</Checkbox>);
-    const input = screen.getByRole("checkbox");
-    expect(input).toBePartiallyChecked();
-  });
-
-  it("indeterminate sigue true tras click si la prop sigue true (sticky)", async () => {
-    // Click en un checkbox con .indeterminate=true hace que el browser limpie
-    // .indeterminate (toggle a checked). Si el consumer mantiene la prop
-    // indeterminate=true, el componente debe re-aplicarla en el change.
-    render(<Checkbox indeterminate>Parcial</Checkbox>);
+  it("con `indeterminate` está a medias, también después de pulsarla, hasta que la quites", async () => {
+    const { rerender } = render(<Checkbox indeterminate>Todas</Checkbox>);
     const input = screen.getByRole("checkbox");
     expect(input).toBePartiallyChecked();
     await userEvent.click(input);
     expect(input).toBePartiallyChecked();
+    // El estado lo da el `<input>`: «ARIA in HTML» no deja repetirlo con `aria-checked`.
+    expect(input.getAttributeNames()).not.toContain("aria-checked");
+    rerender(<Checkbox>Todas</Checkbox>);
+    expect(input).toBeChecked();
+  });
+
+  it("con `checked` y sin `onChange` avisa React, y con `readOnly` no", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<Checkbox checked readOnly>x</Checkbox>);
+    expect(error).not.toHaveBeenCalled();
+    render(<Checkbox checked>x</Checkbox>);
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("without an `onChange` handler"));
   });
 });
 
@@ -94,23 +97,5 @@ describe("Checkbox — AllStates regression", () => {
     for (const v of VARIANTS) {
       expect(container.querySelector(`.ig-checkbox-${v}`)).not.toBeNull();
     }
-  });
-
-  // H-05 (gate review): describedBy alineado con Input/NativeSelect/Textarea.
-  it("describedBy aplica aria-describedby + concatena con nativo", () => {
-    render(
-      <Checkbox
-        aria-describedby="native-id"
-        describedBy={["helper-1", "error-1"]}
-      >
-        x
-      </Checkbox>,
-    );
-    const input = screen.getByRole("checkbox");
-    // Patrón Input.tsx: nativo primero, prop después.
-    expect(input).toHaveAttribute(
-      "aria-describedby",
-      "native-id helper-1 error-1",
-    );
   });
 });

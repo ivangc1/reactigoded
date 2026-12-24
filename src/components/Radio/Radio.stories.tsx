@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { expect, fn } from "storybook/test";
+import { ErrorText } from "@/components/Input";
 import { Radio } from "./Radio";
 import { MatrixGrid, type Variant } from "@/stories/_matrix";
 
@@ -10,7 +12,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "`<input type=\"radio\">` con punto visual custom. Agrupa varios radios con el mismo `name`.",
+          "`<input type=\"radio\">` dentro de su `<label>`. Los del mismo `name` forman un grupo.",
       },
     },
   },
@@ -37,18 +39,51 @@ type Story = StoryObj<typeof meta>;
 export const PorDefecto: Story = {};
 
 export const Grupo: Story = {
+  render: () => {
+    const planes = ["Gratis", "Pro", "Empresa"];
+    const Demo = () => {
+      const [elegido, setElegido] = useState("Gratis");
+      return (
+        <fieldset className="ig-story-stack ig-m-0 ig-p-0 ig-border-0">
+          <legend className="ig-label">Plan</legend>
+          {planes.map((plan) => (
+            <Radio
+              key={plan}
+              name="plan"
+              checked={plan === elegido}
+              onChange={() => {
+                setElegido(plan);
+              }}
+            >
+              {plan}
+            </Radio>
+          ))}
+        </fieldset>
+      );
+    };
+    return <Demo />;
+  },
+};
+
+export const ConError: Story = {
   render: () => (
-    <div role="radiogroup" aria-label="Plan" className="ig-story-stack ig-story-stack--sm">
-      <Radio name="plan" value="free" defaultChecked>
-        Free
-      </Radio>
-      <Radio name="plan" value="pro">
-        Pro
-      </Radio>
-      <Radio name="plan" value="enterprise">
-        Enterprise
-      </Radio>
-    </div>
+    <fieldset
+      role="radiogroup"
+      aria-invalid
+      aria-describedby="pago-error"
+      className="ig-m-0 ig-p-0 ig-border-0"
+    >
+      <legend className="ig-label ig-label-required">Forma de pago</legend>
+      <div className="ig-story-row">
+        <Radio name="pago" required>
+          Tarjeta
+        </Radio>
+        <Radio name="pago" required>
+          Transferencia
+        </Radio>
+      </div>
+      <ErrorText id="pago-error">Elige cómo pagar.</ErrorText>
+    </fieldset>
   ),
 };
 

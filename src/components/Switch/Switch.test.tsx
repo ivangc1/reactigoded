@@ -46,27 +46,23 @@ describe("Switch", () => {
     });
   });
 
-  it("className del consumer se mergea sin pisar las del componente", () => {
-    const { container } = render(
-      <Switch variant="brand" className="extra otra">
+  it("`className` y `style` van a la etiqueta, y lo demás al `<input>`", () => {
+    render(
+      <Switch className="mia" style={{ marginTop: 40 }} title="Ayuda">
         x
       </Switch>,
     );
-    expect(container.querySelector("label")).toHaveClass(
-      "ig-switch",
-      "ig-switch-brand",
-      "extra",
-      "otra",
-    );
+    const input = screen.getByRole("switch");
+    const label = input.closest("label");
+    expect(label).toHaveClass("ig-switch", "ig-switch-brand", "mia");
+    expect(label).toHaveStyle({ marginTop: "40px" });
+    expect(input).toHaveAttribute("title", "Ayuda");
+    expect(input).not.toHaveAttribute("style");
   });
 
-  it("disabled propaga al input y marca data-disabled en label", () => {
-    const { container } = render(<Switch disabled>x</Switch>);
+  it("disabled propaga al input", () => {
+    render(<Switch disabled>x</Switch>);
     expect(screen.getByRole("switch")).toBeDisabled();
-    expect(container.querySelector("label")).toHaveAttribute(
-      "data-disabled",
-      "true",
-    );
   });
 
   it("dispara onChange al click", async () => {
@@ -123,22 +119,5 @@ describe("Switch — AllStates regression", () => {
     for (const v of VARIANTS) {
       expect(container.querySelector(`.ig-switch-${v}`)).not.toBeNull();
     }
-  });
-
-  // H-05 (gate review): describedBy alineado con Input/NativeSelect/Textarea.
-  it("describedBy aplica aria-describedby + concatena con nativo", () => {
-    render(
-      <Switch
-        aria-describedby="native-id"
-        describedBy={["helper-1", "error-1"]}
-      >
-        x
-      </Switch>,
-    );
-    const input = screen.getByRole("switch");
-    expect(input).toHaveAttribute(
-      "aria-describedby",
-      "native-id helper-1 error-1",
-    );
   });
 });

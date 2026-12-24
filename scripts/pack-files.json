@@ -80,8 +80,8 @@
     "dist/components/Divider/index.d.ts",
     "dist/components/Input/ErrorText.d.ts",
     "dist/components/Input/ErrorText.js",
-    "dist/components/Input/Helper.d.ts",
-    "dist/components/Input/Helper.js",
+    "dist/components/Input/HelperText.d.ts",
+    "dist/components/Input/HelperText.js",
     "dist/components/Input/Input.d.ts",
     "dist/components/Input/Input.js",
     "dist/components/Input/InputAddon.d.ts",
@@ -276,8 +276,8 @@
     "dist/utils/flattenChildren.js",
     "dist/utils/hasContent.js",
     "dist/utils/isShortcut.js",
-    "dist/utils/mergeDescribedBy.js",
     "dist/utils/useA11yWarnInput.js",
+    "dist/utils/useFormReset.js",
     "dist/utils/useIsoLayoutEffect.js",
     "package.json"
   ]

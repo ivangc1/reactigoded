@@ -1,178 +1,148 @@
 "use client";
 
-import type { HTMLAttributes, Ref, KeyboardEvent } from "react";
-import { useState } from "react";
+import type { HTMLAttributes, KeyboardEvent, Ref } from "react";
+import { useRef, useState } from "react";
 import { cn } from "@/utils/cn";
 import { arrowKey } from "@/utils/arrowKey";
 import { isShortcut } from "@/utils/isShortcut";
-import { mergeDescribedBy } from "@/utils/mergeDescribedBy";
+import { useFormReset } from "@/utils/useFormReset";
 import { useControllableState } from "@/hooks/useControllableState";
 
 export type RatingSize = "sm" | "md" | "lg" | "xl";
 
 export interface RatingProps
-  extends Omit<HTMLAttributes<HTMLDivElement>, "onChange"> {
-  /** Valor actual (modo controlado, 0..max). */
+  extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "role"> {
+  /** Nota, si la llevas tú: guárdala en `onValueChange`. */
   value?: number | undefined;
-  /** Valor inicial (modo no controlado). Por defecto 0. */
+  /** Nota inicial, si la lleva el componente. Por defecto, 0: sin nota. */
   defaultValue?: number | undefined;
-  /** Máximo de estrellas. Por defecto 5. */
+  /** Cuántas estrellas hay. Por defecto, 5. */
   max?: number | undefined;
-  /** Sólo lectura: no responde a interacción. */
+  /** Solo enseña la nota. Se envía con el formulario. */
   readOnly?: boolean | undefined;
+  /** No se puede usar, ni recibe el foco, ni se envía con el formulario. */
+  disabled?: boolean | undefined;
   /**
-   * Si se proporciona, Rating participa en form submission nativo
-   * renderizando un `<input type="hidden" name={name} value={value}>`
-   * adyacente al `radiogroup`. El value del hidden input espeja el
-   * valor efectivo (clamped, controlled o uncontrolled), por lo que un
-   * `new FormData(form)` recoge la puntuación sin necesidad de librería
-   * de forms. Sin `name`, Rating es display-only para form submission y
-   * el consumer debe leer el valor vía `onValueChange` + state.
-   *
-   * Cierra la asimetría con los otros inputs del DS (Checkbox/Switch/
-   * Radio/Slider/NativeSelect serializan vía el `<input>` nativo
-   * heredado de `InputHTMLAttributes`). Rating usa buttons en
-   * `role="radiogroup"` por el canal-de-forma WCAG (#102), así que
-   * añadimos el bridge nativo sin tocar el patrón APG visible.
+   * El nombre con el que se envía en un formulario. Sin nota no se envía nada,
+   * como en un grupo de radios sin marcar.
    *
    * @example
-   * <form action="/rate" method="post">
-   *   <Rating name="score" defaultValue={3} max={5} />
-   *   <button type="submit">Enviar</button>
+   * <form action={guarda}>
+   *   <Rating name="nota" />
+   *   <Button type="submit">Enviar</Button>
    * </form>
    */
   name?: string | undefined;
-  /** Tamaño visual. */
+  /** El `id` de su formulario, si no está dentro de él. */
+  form?: string | undefined;
+  /** Por defecto, `"md"`. */
   size?: RatingSize | undefined;
-  /** Callback al elegir un valor. */
+  /** Se llama con la nota nueva. */
   onValueChange?: ((value: number) => void) | undefined;
+  /** No está: el aviso es `onValueChange`, que da la nota y no el evento. */
+  onChange?: never;
   /**
-   * Ids extra para `aria-describedby` del radiogroup. Pasar string para
-   * un único id o array para varios. Se concatenan con cualquier
-   * `aria-describedby` que el consumer pase por rest. Patrón canónico
-   * del DS para enlazar `Helper` / `ErrorText` / live-regions con
-   * tecnologías asistivas.
-   */
-  describedBy?: string | string[] | undefined;
-  /**
-   * Override del `aria-label` por estrella individual. Recibe el valor
-   * 1..max y devuelve la cadena. Default ES: `"1 estrella"` / `"N estrellas"`.
-   * Cierra el hueco i18n del componente — el grupo ya era overrideable
-   * vía `aria-label`, los hijos no lo eran (ver `docs/decisions/D12-es-defaults-i18n.md`).
+   * El nombre de cada estrella para un lector de pantalla. Por defecto,
+   * «1 estrella», «2 estrellas»…
    *
    * @example
-   * <Rating max={5} getStarLabel={(n) => `${n} of 5 stars`} />
+   * <Rating aria-label="Rating" getStarLabel={(n) => `${n} of 5 stars`} />
    */
   getStarLabel?: ((value: number) => string) | undefined;
   ref?: Ref<HTMLDivElement> | undefined;
 }
 
+/** Una nota entre 0 y `max`. Lo que no es un número cuenta como 0. */
+const clamp = (value: number, max: number) =>
+  Math.min(Math.max(value || 0, 0), max);
+
 /**
- * Rating — N estrellas clicables con preview por hover y navegación
- * completa por teclado siguiendo el patrón WAI-ARIA APG de radiogroup:
+ * Rating — una nota con estrellas.
  *
- * - El contenedor es `role="radiogroup"`.
- * - Cada estrella es `<button role="radio">` con `aria-checked`.
- * - **Roving tabindex**: solo la estrella seleccionada (o la primera si
- *   no hay selección) tiene `tabIndex=0`; el resto `tabIndex=-1`.
- * - **Keyboard**:
- *   - `ArrowRight` / `ArrowDown` → siguiente estrella + selecciona; de la
- *     última pasa a la primera.
- *   - `ArrowLeft`  / `ArrowUp`   → anterior estrella + selecciona; de la
- *     primera pasa a la última.
- *   - `Home` → primera estrella (valor 1).
- *   - `End`  → última estrella (valor `max`).
- *   - `Space` / `Enter` → selecciona la estrella focuseada.
+ * Es un grupo de opciones, como el de unos radios: Tab entra en la estrella
+ * elegida, las flechas cambian de una a otra dando la vuelta, e Inicio y Fin van
+ * a la primera y a la última. Se llama «Puntuación»; dale otro nombre con
+ * `aria-label` o `aria-labelledby`. En un formulario se porta como un campo: con
+ * `name` se envía, y al restablecerlo vuelve a `defaultValue`. Con `aria-invalid`,
+ * las estrellas vacías se pintan como un error.
  *
- * Soporta controlled (`value`+`onValueChange`) y uncontrolled (`defaultValue`).
- *
- * **Robustez frente a inputs inválidos** (desde `1.0.0-beta.4`):
- * - `value` o `defaultValue` fuera de `[0, max]` se clampa silenciosamente.
- * - `max` no entero se redondea hacia abajo, mínimo 1.
- * - Un valor con decimales (una nota media, `3.5`) llena y marca las estrellas
- *   enteras: la tercera. El `<input>` de `name` lleva el valor sin redondear.
+ * Una nota fuera de 0 a `max` se queda en el límite. Con decimales, como una
+ * media de 3,5, llena las estrellas enteras y se envía sin redondear.
  *
  * @example
- * <Rating defaultValue={3} max={5} />
- * <Rating value={r} onValueChange={setR} aria-label="Puntuación del producto" />
+ * <Rating defaultValue={3} />
+ * <Rating value={nota} onValueChange={setNota} aria-label="Tu nota" />
  * <Rating value={4} readOnly />
  */
 export function Rating({
   value: valueProp,
   defaultValue = 0,
-  max = 5,
+  max: maxProp = 5,
   readOnly = false,
+  disabled = false,
+  name,
+  form,
   size = "md",
   onValueChange,
-  describedBy,
   getStarLabel,
-  name,
+  "aria-label": ariaLabel,
   className,
+  onMouseLeave,
   ref,
   ...rest
 }: RatingProps) {
-  // 1.0.0-beta.4: aria-label del rest (HTML std) en vez de prop ariaLabel.
-  const {
-    "aria-label": ariaLabelOverride,
-    "aria-describedby": ariaDescribedByNative,
-    ...divRest
-  } = rest;
-  const describedByValue = mergeDescribedBy(
-    ariaDescribedByNative,
-    describedBy,
-  );
-  // `defaultValue` viene del consumer y puede ser cualquier número. Lo
-  // clampamos a [0, max] al inicializar (0 = "ninguna estrella seleccionada").
-  const safeMax = Math.max(1, Math.floor(max));
-  const clampedDefault = Math.min(Math.max(defaultValue, 0), safeMax);
-  const { value: rawValue, setValue: setInternal } = useControllableState<number>({
+  const max = Number.isFinite(maxProp) ? Math.max(1, Math.floor(maxProp)) : 5;
+  const initial = clamp(defaultValue, max);
+  const { value: current, setValue } = useControllableState<number>({
     component: "Rating",
     prop: "value",
     value: valueProp,
-    defaultValue: clampedDefault,
+    defaultValue: initial,
     onChange: onValueChange,
   });
-  // Si el consumer pasa value=10 con max=5, en vez de romper la a11y
-  // (focusableStar=10 → ningún radio matchea → tablist sin tab stop) lo
-  // clampamos al rango válido. Lo mismo si value < 0.
-  const value = Math.min(Math.max(rawValue, 0), safeMax);
+  const value = clamp(current, max);
+  // La marcada es la última estrella llena.
+  const checked = Math.floor(value);
+
+  // Con el puntero encima se ven las que se elegirían.
   const [hover, setHover] = useState<number | null>(null);
-  const display = hover ?? value;
+  const shown = readOnly || disabled ? value : (hover ?? value);
 
-  // Una nota media trae decimales (3,5): la marcada es la última estrella llena.
-  const checkedStar = Math.floor(value);
-  // Roving tabindex: el "tab stop" del grupo es la estrella checked, o la
-  // primera si no hay nada checked. Resto = -1.
-  const focusableStar = Math.max(checkedStar, 1);
+  const firstStarRef = useRef<HTMLButtonElement>(null);
+  useFormReset(firstStarRef, () => {
+    setHover(null);
+    setValue(initial, { silent: true });
+  });
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, v: number) => {
+  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, star: number) => {
     if (readOnly || isShortcut(event)) return;
     let next: number;
     switch (arrowKey(event)) {
       case "ArrowRight":
       case "ArrowDown":
-        next = v < safeMax ? v + 1 : 1;
+        next = star < max ? star + 1 : 1;
         break;
       case "ArrowLeft":
       case "ArrowUp":
-        next = v > 1 ? v - 1 : safeMax;
+        next = star > 1 ? star - 1 : max;
         break;
       case "Home":
         next = 1;
         break;
       case "End":
-        next = safeMax;
+        next = max;
         break;
       case " ":
       case "Enter":
-        next = v;
+        next = star;
         break;
       default:
         return;
     }
     event.preventDefault();
-    // setInternal dispara onValueChange vía el hook (onChange).
-    setInternal(next);
+    // El puntero puede seguir encima: ahora manda el teclado.
+    setHover(null);
+    setValue(next);
     // El foco se mueve con la tecla aunque el padre no acepte el valor, como en
     // los radios del navegador.
     event.currentTarget.parentElement
@@ -181,77 +151,60 @@ export function Rating({
   };
 
   return (
-    // El radiogroup delega focus a sus radios hijos (cada estrella es
-    // <button role="radio" tabIndex>), patrón estándar de WAI-ARIA APG.
+    // El foco lo reciben las estrellas, no el grupo.
     // eslint-disable-next-line jsx-a11y/interactive-supports-focus
     <div
-      {...divRest}
+      aria-readonly={readOnly || undefined}
+      {...rest}
       ref={ref}
       role="radiogroup"
-      // i18n: ES default deliberado (D12). Override: aria-label (HTML std).
-      aria-label={ariaLabelOverride ?? "Puntuación"}
-      aria-describedby={describedByValue}
-      aria-readonly={readOnly || undefined}
+      aria-label={ariaLabel ?? "Puntuación"}
       className={cn(
         "ig-rating",
         readOnly && "ig-rating-readonly",
         size !== "md" && `ig-rating-${size}`,
         className,
       )}
-      onMouseLeave={() => {
-        if (!readOnly) setHover(null);
+      onMouseLeave={(event) => {
+        setHover(null);
+        onMouseLeave?.(event);
       }}
     >
-      {Array.from({ length: safeMax }, (_, i) => {
-        const v = i + 1;
-        const filled = v <= display;
-        const isFocusable = v === focusableStar;
-        // Button sin children: el glifo (★ filled / ☆ empty) lo aporta CSS
-        // via `.ig-rating-star::before { content }` controlado por la clase de
-        // estado. Decisión arquitectónica del canal de forma (issue #102,
-        // WCAG 1.4.1 nivel A): glifo decorativo en pseudoelemento +
-        // aria-label semántico = el rating viaja por dos canales (forma +
-        // color) y la verdad para AT viaja solo por ARIA.
+      {Array.from({ length: max }, (_, i) => {
+        const star = i + 1;
         return (
+          // Sin texto dentro: el dibujo lo pone el CSS, ★ si está llena y ☆ si no.
           <button
-            key={v}
+            key={star}
+            ref={star === 1 ? firstStarRef : undefined}
             type="button"
             role="radio"
-            aria-checked={v === checkedStar}
-            // i18n: ES default deliberado (D12). Override: getStarLabel.
+            aria-checked={star === checked}
             aria-label={
-              getStarLabel?.(v) ??
-              `${String(v)} ${v === 1 ? "estrella" : "estrellas"}`
+              getStarLabel?.(star) ??
+              (star === 1 ? "1 estrella" : `${String(star)} estrellas`)
             }
-            // En modo readOnly NO usamos `disabled` (rompe el patrón APG
-            // del radiogroup: SR no anuncia el valor seleccionado de un
-            // radio disabled; aria-readonly del contenedor es la forma
-            // estándar). Los handlers internos guard-ean con readOnly,
-            // así que tabIndex sigue el roving normal y la estrella
-            // queda focuseable para inspección por teclado.
-            tabIndex={isFocusable ? 0 : -1}
-            className={cn("ig-rating-star", filled && "ig-rating-star-filled")}
+            // De solo lectura no se deshabilitan: con Tab se llega a la nota y un
+            // lector de pantalla la dice.
+            disabled={disabled}
+            form={form}
+            // Con Tab se entra en la marcada o, si no hay, en la primera.
+            tabIndex={star === Math.max(checked, 1) ? 0 : -1}
+            className={cn("ig-rating-star", star <= shown && "ig-rating-star-filled")}
             onClick={() => {
-              if (readOnly) return;
-              // setInternal dispara onValueChange vía el hook (onChange).
-              setInternal(v);
+              if (!readOnly) setValue(star);
             }}
-            onKeyDown={(e) => {
-              handleKeyDown(e, v);
+            onKeyDown={(event) => {
+              handleKeyDown(event, star);
             }}
             onMouseEnter={() => {
-              if (!readOnly) setHover(v);
+              if (!readOnly) setHover(star);
             }}
           />
         );
       })}
-      {name !== undefined && (
-        // Bridge nativo form-value (#153): renderiza solo cuando el
-        // consumer pasa `name`. El value espeja el `value` clamped del
-        // hook (controlled o uncontrolled), así que `new FormData(form)`
-        // recoge la puntuación sin librería de forms. Vive dentro del
-        // radiogroup para asociación natural con el form ancestor.
-        <input type="hidden" name={name} value={String(value)} />
+      {name !== undefined && value > 0 && (
+        <input type="hidden" name={name} form={form} disabled={disabled} value={value} />
       )}
     </div>
   );

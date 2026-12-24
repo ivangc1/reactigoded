@@ -9,12 +9,13 @@ const meta = {
     docs: {
       description: {
         component:
-          "`<textarea>` estilizado con `auto` para auto-resize y estados de validación.",
+          "`<textarea>` estilizado. Con `autoSize` crece con lo que se escribe.",
       },
     },
   },
   argTypes: {
-    auto: { control: "boolean" },
+    autoSize: { control: "boolean" },
+    size: { control: "select", options: ["sm", "md", "lg"] },
     state: { control: "select", options: ["default", "invalid", "valid"] },
     disabled: { control: "boolean" },
     rows: { control: "number" },
@@ -31,8 +32,18 @@ type Story = StoryObj<typeof meta>;
 
 export const PorDefecto: Story = {};
 
-export const Auto: Story = {
-  args: { auto: true, defaultValue: "Crece automáticamente al añadir texto." },
+export const AutoSize: Story = {
+  args: { autoSize: true, defaultValue: "Crece al añadir líneas." },
+};
+
+export const Tallas: Story = {
+  render: () => (
+    <div className="ig-story-form">
+      <Textarea size="sm" rows={2} placeholder="Pequeña" />
+      <Textarea rows={2} placeholder="Mediana" />
+      <Textarea size="lg" rows={2} placeholder="Grande" />
+    </div>
+  ),
 };
 
 export const Estados: Story = {
@@ -75,9 +86,9 @@ export const AllStates: Story = {
         rows={3}
       />
       <Textarea
-        aria-label="Textarea auto-grow"
-        placeholder="auto-grow con field-sizing"
-        auto
+        aria-label="Textarea autoSize"
+        placeholder="autoSize"
+        autoSize
       />
       <Textarea
         aria-label="Textarea error"

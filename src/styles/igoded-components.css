@@ -475,26 +475,27 @@ COMPONENTES:
 - ig-helper-text: texto de ayuda debajo del campo
 - ig-error-text: mensaje de error
 
-ESTADOS:
-- ig-input-invalid: borde rojo para errores
+ESTADOS (igual en ig-textarea y en ig-native-select):
+- ig-input-invalid: borde rojo para errores; también con aria-invalid="true"
 - ig-input-valid: borde verde para validación correcta
 - :disabled: campo deshabilitado
 
-TAMAÑOS:
+TAMAÑOS (igual en ig-textarea y en ig-native-select):
 - ig-input-sm: más pequeño
 - ig-input-lg: más grande
 
 INPUT GROUPS:
-- ig-input-group: contenedor para input con addons
-- ig-input-addon: elemento decorativo (icono, texto) antes o después
+- ig-input-group: una fila con un campo y lo que lo acompaña (ig-input-addon,
+  ig-native-select, ig-btn). Cada hijo directo es una pieza
+- ig-input-addon: texto o icono antes o después del campo
 
 CÓMO USAR:
 <label class="ig-label">Email</label>
 <input type="email" class="ig-input" placeholder="tu@email.com" />
 <p class="ig-helper-text">Nunca compartiremos tu email</p>
 
-<input class="ig-input ig-input-invalid" />
-<p class="ig-error-text">Este campo es obligatorio</p>
+<input class="ig-input" aria-invalid="true" aria-describedby="error" />
+<p class="ig-error-text" id="error">Este campo es obligatorio</p>
 */
 
 /* Input base */
@@ -517,15 +518,9 @@ CÓMO USAR:
   color: var(--ig-input-placeholder);
 }
 
-/* Tamaños */
-.ig-input-sm {
-  padding: var(--ig-space-1-5) var(--ig-space-2);
-  font-size: var(--ig-text-xs);
-}
-
-.ig-input-lg {
-  padding: var(--ig-space-3) var(--ig-space-4);
-  font-size: var(--ig-text-base);
+/* Chromium le da 1 px arriba y otro abajo, y el campo medía más que los demás. */
+.ig-input::-webkit-datetime-edit-fields-wrapper {
+  padding: 0;
 }
 
 /* Textarea */
@@ -548,6 +543,10 @@ CÓMO USAR:
 
 .ig-textarea::placeholder {
   color: var(--ig-input-placeholder);
+}
+
+.ig-textarea:where([rows]) {
+  min-height: 0;
 }
 
 /* Crece con lo que se escribe: Chrome y Edge 123, Safari 26.2, Firefox 152. */
@@ -585,6 +584,53 @@ CÓMO USAR:
   background-position: left var(--ig-space-2) center;
 }
 
+/* Tamaños, en los tres campos. El desplegable conserva el hueco de su flecha. */
+.ig-input-sm,
+.ig-textarea-sm {
+  padding: var(--ig-space-1-5) var(--ig-space-2);
+  font-size: var(--ig-text-xs);
+}
+
+.ig-input-lg,
+.ig-textarea-lg {
+  padding: var(--ig-space-3) var(--ig-space-4);
+  font-size: var(--ig-text-base);
+}
+
+.ig-native-select-sm {
+  padding-block: var(--ig-space-1-5);
+  padding-inline-start: var(--ig-space-2);
+  font-size: var(--ig-text-xs);
+}
+
+.ig-native-select-lg {
+  padding-block: var(--ig-space-3);
+  padding-inline-start: var(--ig-space-4);
+  font-size: var(--ig-text-base);
+}
+
+/* Una lista abierta: sin flecha, y sin relleno arriba y abajo, por donde asomaría un
+   trozo de otra fila. */
+.ig-native-select:where([multiple]) {
+  padding: 0 var(--ig-space-1);
+  background-image: none;
+}
+
+/* La muestra de color, con la altura de los demás campos. El relleno de un texto la
+   dejaría en una raya. */
+.ig-input:where([type="color"]) {
+  height: 2.4375rem;
+  padding: var(--ig-space-1);
+}
+
+.ig-input-sm:where([type="color"]) {
+  height: 2rem;
+}
+
+.ig-input-lg:where([type="color"]) {
+  height: 3.125rem;
+}
+
 /* Foco, válido, inválido y deshabilitado, en los tres campos. */
 .ig-input:focus,
 .ig-textarea:focus,
@@ -592,21 +638,6 @@ CÓMO USAR:
   outline: none;
   border-color: var(--ig-input-border-focus);
   box-shadow: var(--ig-input-ring);
-}
-
-.ig-input-invalid,
-.ig-textarea-invalid,
-.ig-native-select-invalid {
-  border-color: var(--ig-input-border-invalid);
-}
-
-.ig-input-invalid:focus,
-.ig-textarea-invalid:focus,
-.ig-native-select-invalid:focus {
-  border-color: var(--ig-input-border-invalid);
-  box-shadow:
-    0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
-    0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-danger);
 }
 
 .ig-input-valid,
@@ -622,6 +653,28 @@ CÓMO USAR:
   box-shadow:
     0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
     0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-success);
+}
+
+/* Con la clase o con el atributo, que es lo que oye un lector de pantalla. */
+.ig-input-invalid,
+.ig-input:where([aria-invalid="true"]),
+.ig-textarea-invalid,
+.ig-textarea:where([aria-invalid="true"]),
+.ig-native-select-invalid,
+.ig-native-select:where([aria-invalid="true"]) {
+  border-color: var(--ig-input-border-invalid);
+}
+
+.ig-input-invalid:focus,
+.ig-input:where([aria-invalid="true"]):focus,
+.ig-textarea-invalid:focus,
+.ig-textarea:where([aria-invalid="true"]):focus,
+.ig-native-select-invalid:focus,
+.ig-native-select:where([aria-invalid="true"]):focus {
+  border-color: var(--ig-input-border-invalid);
+  box-shadow:
+    0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
+    0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-danger);
 }
 
 .ig-input:where(:disabled),
@@ -644,26 +697,15 @@ CÓMO USAR:
 .ig-label {
   display: block;
   margin-bottom: var(--ig-space-1);
+  /* El navegador mete 2 px a un `<legend>`. */
+  padding: 0;
   font-size: var(--ig-text-sm);
   font-weight: var(--ig-fw-medium);
   color: var(--ig-text-heading);
 }
 
-/* M-05 (beta.24) — asterisco del Label required:
-   - **React API**: el componente renderiza
-     `<span aria-hidden="true" class="ig-label-required-mark">*</span>`
-     que usa `.ig-label-required-mark` para margen + color (CSP-safe,
-     sin inline style).
-   - **CSS-only API**: el consumer marca el label con
-     `<label class="ig-label ig-label-required">` (sin React, HTML
-     estático en MDX/emails/PDFs). El `::after` abajo inyecta el
-     asterisco visual para ese caso.
-
-   El selector `:has(.ig-label-required-mark)` desactiva el `::after`
-   cuando el span del React ya renderiza el asterisco. Evita el doble
-   asterisco que existía pre-beta.24 (codex P2 round 2 sobre PR #89).
-   `:has` soportado en todos los targets de browserslist (Chrome 105+,
-   Firefox 121+, Safari 15.4+). */
+/* La marca de obligatorio. `<Label required>` la trae en un `<span>` que un lector de
+   pantalla no dice; sin él, basta con esta clase en la etiqueta. */
 .ig-label-required:where(:not(:has(.ig-label-required-mark)))::after {
   content: ' *';
   color: var(--ig-danger);
@@ -674,62 +716,86 @@ CÓMO USAR:
   color: var(--ig-danger);
 }
 
-/* Helper text */
+/* HelperText */
 .ig-helper-text {
   margin: var(--ig-space-1) 0 0;
   font-size: var(--ig-text-xs);
   color: var(--ig-text-muted);
 }
 
-/* Error text */
+/* ErrorText */
 .ig-error-text {
   margin: var(--ig-space-1) 0 0;
   font-size: var(--ig-text-xs);
   color: var(--ig-danger);
 }
 
-/* Input Group */
+.ig-error-text:where(:empty) {
+  margin: 0;
+}
+
+/* Input Group. Cada hijo es una pieza: un campo, un botón o un addon. */
 .ig-input-group {
   display: flex;
   align-items: stretch;
 }
 
-:where(.ig-input-group) .ig-input {
-  flex: 1;
-  min-width: 0;
-  border-radius: 0;
-}
-
-:where(.ig-input-group) .ig-input:where(:first-child) {
-  border-start-start-radius: var(--ig-rounded-md);
-  border-end-start-radius: var(--ig-rounded-md);
-}
-
-:where(.ig-input-group) .ig-input:where(:last-child) {
-  border-start-end-radius: var(--ig-rounded-md);
-  border-end-end-radius: var(--ig-rounded-md);
-}
-
 .ig-input-addon {
   display: flex;
   align-items: center;
-  padding: var(--ig-space-2) var(--ig-space-3);
+  padding: 0 var(--ig-space-3);
   font-size: var(--ig-text-sm);
   color: var(--ig-text-muted);
   background-color: var(--ig-bg-muted);
   border: 1px solid var(--ig-input-border);
 }
 
-.ig-input-addon:where(:first-child) {
-  border-inline-end: 0;
+/* Entre dos piezas, una sola línea: cada una pisa el borde de la anterior. Un addon
+   taparía el de un campo con error: va a continuación, y sin borde por ese lado. */
+.ig-input-group > * + :where(:not(.ig-input-addon)) {
+  margin-inline-start: -1px;
+}
+
+.ig-input-addon:where(* + *) {
+  border-inline-start: 0;
+}
+
+/* Para que se vea entero su anillo. */
+.ig-input-group > :where(:focus) {
+  z-index: 1;
+}
+
+.ig-input-group > * {
+  border-radius: 0;
+}
+
+/* Las esquinas de fuera. Cuentan las piezas y no los hijos: `Tooltip` deja un texto
+   oculto detrás de la suya. */
+.ig-input-group > :where(:nth-child(1 of .ig-input, .ig-textarea, .ig-native-select, .ig-btn, .ig-input-addon)) {
   border-start-start-radius: var(--ig-rounded-md);
   border-end-start-radius: var(--ig-rounded-md);
 }
 
-.ig-input-addon:where(:last-child) {
-  border-inline-start: 0;
+.ig-input-group > :where(:nth-last-child(1 of .ig-input, .ig-textarea, .ig-native-select, .ig-btn, .ig-input-addon)) {
   border-start-end-radius: var(--ig-rounded-md);
   border-end-end-radius: var(--ig-rounded-md);
+}
+
+:where(.ig-input-group) > .ig-input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Al lado de un `Input`, lo que ocupe su texto y como mucho la mitad. Con `width: auto`
+   una opción larga ensancharía el grid o el flex en el que esté. */
+:where(.ig-input-group:has(> .ig-input)) > .ig-native-select {
+  flex-basis: content;
+  max-width: 50%;
+}
+
+/* La altura la pone el campo. */
+:where(.ig-input-group) > .ig-btn {
+  padding-block: 0;
 }
 
 
@@ -739,7 +805,7 @@ CÓMO USAR:
 ═══════════════════════════════════════════════════════════════════════════════
 
 QUÉ ES: Estilos personalizados para checkboxes y radios.
-El input nativo se oculta y se muestra un elemento visual personalizado.
+Lo que se ve es la marca. El input nativo va encima, transparente.
 
 ESTRUCTURA:
 <label class="ig-checkbox">
@@ -764,14 +830,17 @@ VARIANTES DE COLOR (6 colores):
 - ig-checkbox-info / ig-radio-info: kobalium
 
 CÓMO FUNCIONA:
-1. El label contiene el input oculto y el mark visible
+1. El label contiene el input y, detrás, el mark
 2. Al hacer click en el label, se activa el input
 3. Con :checked se estilizan el mark y el contenido
 */
 
 /* Checkbox */
 .ig-checkbox {
+  position: relative;
   display: inline-flex;
+  /* La línea base sale de la marca, que cambia al marcarla: la casilla saltaría. */
+  vertical-align: middle;
   align-items: center;
   gap: var(--ig-space-2);
   cursor: pointer;
@@ -780,11 +849,16 @@ CÓMO FUNCIONA:
   user-select: none;
 }
 
-.ig-checkbox :where(input) {
+/* Encima de la marca: el puntero lo encuentra, y al llegar con Tab se desplaza la
+   página hasta él. Sin `top` ni `left`, el navegador lo pone donde iría la marca. */
+.ig-checkbox :where(input),
+.ig-radio :where(input) {
   position: absolute;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
   opacity: 0;
-  width: 0;
-  height: 0;
+  cursor: inherit;
 }
 
 .ig-checkbox-mark {
@@ -882,20 +956,15 @@ CÓMO FUNCIONA:
 
 /* Radio */
 .ig-radio {
+  position: relative;
   display: inline-flex;
+  vertical-align: middle;
   align-items: center;
   gap: var(--ig-space-2);
   cursor: pointer;
   font-size: var(--ig-text-sm);
   color: var(--ig-text-body);
   user-select: none;
-}
-
-.ig-radio :where(input) {
-  position: absolute;
-  opacity: 0;
-  width: 0;
-  height: 0;
 }
 
 .ig-radio-mark {
@@ -993,21 +1062,23 @@ ESTRUCTURA:
 VARIANTES DE COLOR (6 colores):
 <label class="ig-switch ig-switch-success">...</label>
 - ig-switch-brand: vitreus cuando activado
-- ig-switch-secondary: axis cuando activado
-- ig-switch-success: laurus cuando activado (por defecto)
+- ig-switch-secondary: axis cuando activado (por defecto)
+- ig-switch-success: laurus cuando activado
 - ig-switch-warning: rutilus cuando activado
 - ig-switch-danger: malum cuando activado
 - ig-switch-info: kobalium cuando activado
 
 CÓMO FUNCIONA:
-- El input checkbox se oculta
+- El input checkbox es transparente
 - El track es el fondo del switch
 - El thumb (bolita) se mueve con ::after
 - :checked cambia el color y mueve el thumb
 */
 
 .ig-switch {
+  position: relative;
   display: inline-flex;
+  vertical-align: middle;
   align-items: center;
   gap: var(--ig-space-3);
   cursor: pointer;
@@ -1016,15 +1087,20 @@ CÓMO FUNCIONA:
   user-select: none;
 }
 
+/* Encima de la pista, como en `Checkbox`. La pista queda por delante, así que deja
+   pasar el puntero. */
 .ig-switch :where(input) {
   position: absolute;
+  width: var(--ig-switch-w);
+  height: var(--ig-switch-h);
+  margin: 0;
   opacity: 0;
-  width: 0;
-  height: 0;
+  cursor: inherit;
 }
 
 .ig-switch-track {
   position: relative;
+  pointer-events: none;
   width: var(--ig-switch-w);
   height: var(--ig-switch-h);
   background-color: var(--ig-switch-bg);
@@ -1103,6 +1179,19 @@ CÓMO FUNCIONA:
 .ig-switch:where(:has(> input:disabled)) {
   color: var(--ig-text-disabled);
   cursor: not-allowed;
+}
+
+/* Con error, los tres. En los radios lo lleva su grupo, porque ARIA no lo admite en
+   cada uno. */
+:where(.ig-checkbox input[aria-invalid="true"]:not(:disabled)) + .ig-checkbox-mark,
+:where([role="radiogroup"][aria-invalid="true"] .ig-radio input:not(:disabled)) + .ig-radio-mark {
+  border-color: var(--ig-input-border-invalid);
+}
+
+/* La pista no tiene borde. Este va por dentro: por fuera está el anillo de foco. */
+:where(.ig-switch input[aria-invalid="true"]:not(:disabled)) + .ig-switch-track {
+  outline: 2px solid var(--ig-input-border-invalid);
+  outline-offset: -2px;
 }
 
 
@@ -3276,56 +3365,26 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
 93. RATING (ESTRELLAS)
 ═══════════════════════════════════════════════════════════════════════════════
 
-QUÉ ES: Sistema de puntuación visual con estrellas (★★★☆☆).
-El estándar universal para valoraciones de usuarios.
-
-POR QUÉ USARLO: Las estrellas son el sistema de rating más reconocido.
-Un vistazo basta para entender la valoración.
-
-DOS MODOS:
-- Solo lectura (ig-rating-readonly): muestra puntuación existente
-- Interactivo (default): usuario puede puntuar haciendo click/hover
+QUÉ ES: Una nota con estrellas (★★★☆☆).
 
 ESTRUCTURA:
-<div class="ig-rating">
-  <span class="ig-rating-star ig-rating-star-filled" aria-hidden="true"></span>
-  <span class="ig-rating-star ig-rating-star-filled" aria-hidden="true"></span>
-  <span class="ig-rating-star ig-rating-star-filled" aria-hidden="true"></span>
-  <span class="ig-rating-star" aria-hidden="true"></span>
-  <span class="ig-rating-star" aria-hidden="true"></span>
+<div class="ig-rating" role="radiogroup" aria-label="Puntuación">
+  <button class="ig-rating-star ig-rating-star-filled" type="button" role="radio"
+    aria-checked="true" aria-label="1 estrella"></button>
+  <button class="ig-rating-star" type="button" role="radio"
+    aria-checked="false" aria-label="2 estrellas" tabindex="-1"></button>
 </div>
 
-<!-- Solo lectura -->
-<div class="ig-rating ig-rating-readonly">
-  <span class="ig-rating-star ig-rating-star-filled" aria-hidden="true"></span>
-  ...
-</div>
-
-CÓMO USAR:
-1. Contenedor con ig-rating
-2. 5 elementos ig-rating-star vacíos (el glifo lo aporta CSS via ::before)
-3. Añadir ig-rating-star-filled a las estrellas llenas (filled = ★, empty = ☆)
-4. aria-hidden="true" porque la verdad semántica del rating viaja por el
-   contenedor (role + aria) — los glifos son decorativos
-5. Añadir ig-rating-readonly si solo muestra (no interactivo)
-
-DIFERENCIACIÓN (a11y crítica):
-- **Forma** (★ U+2605 filled vs ☆ U+2606 empty) + **color** (rutilus
-  vs text-muted). Dos canales independientes. Sobrevive a daltonismo,
-  forced-colors y escala de grises (issue #102, WCAG 1.4.1 nivel A).
-- Glifo state-driven via `content` en `::before` para que la regla
-  CSS-only no obligue al consumer a meter el carácter correcto en
-  su HTML — la clase decide la forma.
-
-CUÁNDO USAR:
-- Reseñas de productos
-- Valoraciones de servicios
-- Feedback de usuarios
-- Puntuaciones en apps
+CÓMO FUNCIONA:
+1. Los botones van vacíos: la estrella la pone ::before, ★ en las llenas
+   (ig-rating-star-filled) y ☆ en las demás
+2. La marcada (aria-checked) es la última llena
+3. ig-rating-readonly si solo enseña la nota
 */
 
 .ig-rating {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: var(--ig-rating-gap);
 }
 
@@ -3336,22 +3395,8 @@ CUÁNDO USAR:
   background: none;
   border: none;
   border-radius: var(--ig-rounded-md);
-  /* COLOR — canal 1 (WCAG 1.4.11 AA, ≥3:1 vs --ig-bg-base con margen):
-   * empty consume `--ig-text-muted` (capa semántica de foreground
-   * atenuado — coincide con "estrella no seleccionada"). Pasa light
-   * 6.67:1, dark 5.90:1.
-   *
-   * FORMA — canal 2 (WCAG 1.4.1 A — issue #102): el `::before` con
-   * `content` separa la distinción del color. Filled = ★ (U+2605
-   * BLACK STAR, solid). Empty = ☆ (U+2606 WHITE STAR, outline). Glifos
-   * con code points distintos → sobreviven a `forced-colors: active`
-   * y a escala de grises por SHAPE, no solo color.
-   *
-   * Glifo decorativo: la verdad semántica del rating viaja por
-   * `role="radiogroup"` + `aria-checked` + label por estrella. El
-   * `::before` no recibe foco ni aparece en accessibility tree —
-   * tradicionalmente los SR ignoran el `content` de pseudoelementos;
-   * `aria-hidden` en el span/button reafirma. */
+  /* Llena y vacía se distinguen por el color y por la forma, que sigue ahí en escala
+     de grises y con colores forzados. */
   color: var(--ig-text-muted);
   cursor: pointer;
   line-height: 1;
@@ -3360,20 +3405,22 @@ CUÁNDO USAR:
 }
 
 .ig-rating-star::before {
-  content: "\2606"; /* ☆ U+2606 WHITE STAR (empty default) */
+  content: "\2606"; /* ☆ */
 }
 
-/* Rellena: el color de `warning` y ★ (U+2605). */
+/* Llena: con el color de `warning`. */
 .ig-rating-star-filled {
   color: var(--ig-rating-filled);
 }
 
 .ig-rating-star-filled::before {
-  content: "\2605"; /* ★ U+2605 BLACK STAR (filled) */
+  content: "\2605"; /* ★ */
 }
 
-/* Hover preview lo gestiona JSX vía `setHover` aplicando `ig-rating-star-filled`
- * a las primeras N estrellas del display (hover ?? value). */
+/* Con error, las que faltan. */
+:where(.ig-rating[aria-invalid="true"]) .ig-rating-star:where(:not(.ig-rating-star-filled)) {
+  color: var(--ig-input-border-invalid);
+}
 
 /* Solo lectura */
 :where(.ig-rating-readonly) .ig-rating-star {
@@ -4342,12 +4389,12 @@ contraste de Windows suele activar los dos.
     border-width: 2px;
   }
 
-  /* El lado que toca al campo, sin él. */
-  .ig-input-addon:where(:first-child) {
-    border-inline-end: 0;
+  /* En un InputGroup, una sola línea entre dos piezas. */
+  .ig-input-group > * + :where(:not(.ig-input-addon)) {
+    margin-inline-start: -2px;
   }
 
-  .ig-input-addon:where(:last-child) {
+  .ig-input-addon:where(* + *) {
     border-inline-start: 0;
   }
 

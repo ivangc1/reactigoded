@@ -32,6 +32,14 @@ versionado [SemVer](https://semver.org/lang/es/).
   Que lo diga también una casilla, no solo el color.
 - **El título de un `TimelineItem` puede ser un encabezado:** `title={<h3>Preparado</h3>}` se ve
   como los demás.
+- **`Rating` tiene `disabled` y `form`**, como cualquier campo.
+- **`Checkbox`, `Switch` y `Rating` se pintan como un error con `aria-invalid`.** En los radios va
+  en el grupo: `<div role="radiogroup" aria-invalid>`.
+- **`size="sm" | "md" | "lg"` en `NativeSelect` y `Textarea`**, con las mismas medidas que en
+  `Input`. Clases nuevas: `ig-native-select-sm`, `ig-native-select-lg`, `ig-textarea-sm` e
+  `ig-textarea-lg`.
+- **`InputGroup` admite `NativeSelect` y `Button`**: un prefijo de teléfono, un buscador. Al lado de
+  un `Input`, el desplegable mide lo que su texto y como mucho la mitad del grupo.
 
 ### Cambiado
 
@@ -198,6 +206,28 @@ versionado [SemVer](https://semver.org/lang/es/).
   envío</Button></TimelineItem>`.
 - **`Timeline` es una `<ol>` y `TimelineItem`, un `<li>`.** Solo lo nota quien tipa el `ref`:
   `useRef<HTMLOListElement>` y `useRef<HTMLLIElement>`.
+- **`Slider` solo admite números** en `value`, `defaultValue`, `min` y `max`; `step` admite además
+  `"any"`. Salen de su tipo los atributos de `<input>` que un rango no tiene (`required`,
+  `readOnly`, `size`, `placeholder`…) y `onChange`, que no se llamaba nunca: el aviso es
+  `onValueChange`. Si tienes el valor en texto, pásalo por `Number()`.
+- **`className` y `style` de `Slider` van a la caja cuando lleva `showValue`**; antes iban al
+  `<input>` de dentro.
+- **Un `Rating` sin nota no envía nada**; antes enviaba `"0"`. Donde leías `datos.get("nota") ===
+  "0"`, ahora es `null`, igual que con un grupo de radios sin marcar.
+- El tipo de `Rating` ya no admite `role` ni `children`, que no hacían nada, y el `onChange` que
+  reparte una librería de formularios da error en vez de ignorarse: el aviso es `onValueChange`.
+- **En `Checkbox`, `Radio` y `Switch`, `style` va a la etiqueta, con `className`.** Antes caía en el
+  `<input>`, que no se ve. Lo demás sigue yendo al `<input>`.
+- **`Helper` pasa a llamarse `HelperText`**, y `HelperProps`, `HelperTextProps`. La clase sigue
+  siendo `ig-helper-text`.
+- **`ErrorText` ya no lleva `role="alert"`**: anuncia el mensaje sin interrumpir, con
+  `aria-live="polite"`. Si lo buscabas en un test con `getByRole("alert")`, búscalo por su texto.
+  Para varios errores a la vez, mejor un resumen en un solo `Alert`.
+- **`<Textarea auto>` pasa a ser `<Textarea autoSize>`.** La clase sigue siendo `ig-textarea-auto`.
+- En `NativeSelect`, `size` es la talla y ya no el número de filas de HTML, que no se veía bien.
+  Para una lista abierta, `multiple`, o un `<select size={4}>` tuyo.
+- Las piezas de un `InputGroup` son sus hijos directos. Un `Input` dentro de un `<div>` tuyo se ve
+  como uno suelto.
 
 ### Corregido
 
@@ -471,6 +501,52 @@ versionado [SemVer](https://semver.org/lang/es/).
 - **La `<ol class="ig-timeline">` de la documentación ya no pinta los números.**
 - **Una palabra larga se parte si no cabe en `Timeline` ni en `Table layout="fixed"`.** Se salía de
   la caja o pisaba la celda de al lado.
+- **`Slider` vuelve a su valor inicial con el formulario, y el número con él**, también tras cada
+  `<form action>` de React 19. Antes el campo volvía y el número se quedaba en el de antes.
+- **El número de `showValue` y lo que oye un lector de pantalla son el valor que se envía.** Con
+  `value={150}` y máximo 100 decía 150; con `defaultValue={33} step={10}`, 33. También se corrige al
+  bajar `max` y al volver atrás en el historial.
+- El `aria-valuetext` que le pasas a `Slider` gana al de `formatValue`.
+- **`Rating` vuelve a su nota inicial con el formulario**, también tras cada `<form action>` de
+  React 19. Antes se quedaba con la anterior y la volvía a enviar.
+- **`Rating`: con el puntero quieto encima, las flechas cambiaban la nota pero no las estrellas
+  pintadas.**
+- `Rating` llama al `onMouseLeave` que le pases. Antes se lo quedaba.
+- En una pantalla estrecha, las estrellas de un `Rating` largo pasan a otra línea en vez de salirse.
+- `Rating` con `NaN` en `value` o en `max` se podía quedar sin estrellas o fuera del alcance de Tab,
+  y enviaba «NaN».
+- **Al llegar con el teclado a un `Checkbox`, un `Radio` o un `Switch` que está fuera de la vista,
+  la página se desplaza hasta él.** Su `<input>` medía 0×0; ahora está encima de la marca,
+  transparente.
+- Por lo mismo, Testing Library en el navegador y Playwright ya pueden pulsarlos por su rol, y un
+  `Tooltip` sale al pasar el puntero por la marca.
+- Marcar un `Checkbox` o un `Radio` ya no mueve lo que tiene alrededor. Los dos, y `Switch`, van
+  centrados con el texto de su línea.
+- **`aria-invalid` llega a `Input`, `Textarea` y `NativeSelect`, y pinta el borde de error.** Antes
+  se perdía sin avisar. Si pasas también `state`, manda el atributo.
+- `Checkbox` con `checked` y sin `onChange`: avisa React, como en cualquier campo, y con `readOnly`
+  ya no avisa nadie.
+- `Checkbox` con `indeterminate` ya no lleva `aria-checked`, que «ARIA in HTML» no admite en una
+  casilla. Un lector de pantalla sigue diciendo que está a medias.
+- `ErrorText` respeta el `role` y el `aria-live` que le pases. Antes los pisaba.
+- **`Textarea` hace caso a `rows` también con 1, 2 y 3 líneas**; antes medían todas 100 px. Si
+  pasabas `rows={3}`, ahora mide 81.
+- `<NativeSelect multiple>` ya no lleva la flecha del desplegable ni corta una fila.
+- En `<Input type="color">` se ve el color: antes era una raya de 2 px. Mide lo mismo que los demás
+  campos.
+- Un `InputGroup` mide lo mismo que su campo en cada talla: con `size="sm"` se quedaba en 39 px, y
+  ahora son 32.
+- En un `InputGroup`, el anillo de foco se ve entero, y la última pieza conserva sus esquinas aunque
+  lleve un `Tooltip`.
+- Un `<legend className="ig-label">` queda alineado con lo que titula. En un `<fieldset>`, es la
+  forma de poner título a un grupo de `Radio` o de `Checkbox`.
+- El README ya no promete `onCheckedChange` en `Switch`, ni tallas en `Checkbox`, `Radio` y
+  `Switch`: no existían. Los que son un campo de HTML llevan `onChange`, con el evento.
+- El ejemplo de Rating de la CSS API pintaba dos estrellas por botón.
+- `<Input type="date">`, y los demás de fecha y hora, cuadran con un campo de texto: en Chrome y
+  Edge eran 2 px más altos.
+- Un `ErrorText` vacío no deja hueco debajo del campo. Déjalo puesto: así un lector de pantalla
+  anuncia el error cuando aparece.
 
 ### Eliminado
 
@@ -518,6 +594,14 @@ versionado [SemVer](https://semver.org/lang/es/).
   aria-label="Enviando…" />`. Salen también de las props `role` y, en `Spinner`, `children`.
 - **`dotVariant="default"` de `TimelineItem`:** quítalo y el punto se ve igual. Pintaba lo mismo que
   `secondary`.
+- **`describedBy` en `Input`, `Textarea`, `NativeSelect`, `Checkbox`, `Radio`, `Switch`, `Rating` y
+  `Slider`.** Usa `aria-describedby`, con los ids separados por un espacio: `describedBy={[ayuda,
+  error]}` pasa a ser `` aria-describedby={`${ayuda} ${error}`} ``. Si el error va y viene, ``
+  aria-describedby={hayError ? `${ayuda} ${error}` : ayuda} ``.
+- El atributo `data-disabled` de la etiqueta de `Checkbox`, `Radio` y `Switch`. En CSS, `label:has(>
+  input:disabled)`, que además funciona dentro de un `<fieldset disabled>`.
+- El token `--ig-slider-fill`: ninguna regla lo leía. Los colores de `Slider` son
+  `--ig-slider-track` y `--ig-slider-thumb-bg`.
 
 ### Interno
 

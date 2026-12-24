@@ -17,7 +17,7 @@ import { Chip } from "@/components/Chip";
 import { Divider } from "@/components/Divider";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/floating/Menu";
 import { Tooltip } from "@/components/floating/Tooltip";
-import { Helper, Input } from "@/components/Input";
+import { HelperText, Input } from "@/components/Input";
 import { Navbar, NavbarLink, NavbarNav } from "@/components/Navbar";
 import { Pagination } from "@/components/Pagination";
 import { Progress } from "@/components/Progress";
@@ -164,7 +164,7 @@ it("el gris del sistema queda para lo deshabilitado y los textos de ejemplo", as
   await emular("active", "dark");
   render(
     <>
-      <Helper>Tal como sale en el DNI</Helper>
+      <HelperText>Tal como sale en el DNI</HelperText>
       <Breadcrumb>
         <BreadcrumbItem href="#inicio">Inicio</BreadcrumbItem>
         <BreadcrumbItem current>Alta</BreadcrumbItem>

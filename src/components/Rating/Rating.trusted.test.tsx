@@ -1,10 +1,10 @@
 /**
- * El teclado del Rating en el navegador: Tab, flechas y foco de confianza, al
- * lado de los radios nativos, que son la referencia.
+ * Rating en el navegador: el teclado, al lado de los radios nativos, que son la
+ * referencia, y el puntero.
  */
-import { expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { Rating } from "./Rating";
 
 const VALORES = [1, 2, 3, 4, 5];
@@ -68,4 +68,34 @@ it("si el padre no acepta el valor, pide y mueve el foco igual que ellos", async
   expect(await recorrer(radios.slice(5), ...teclas)).toEqual(nativos);
   expect(pedidos.rating).toEqual(pedidos.nativos);
   expect(radios[6]).toBeChecked();
+});
+
+/** Las estrellas que se ven llenas. */
+const llenas = () => document.querySelectorAll(".ig-rating-star-filled").length;
+
+it("con el puntero quieto encima se ve lo que elige el teclado, y al salir avisa a tu `onMouseLeave`", async () => {
+  const onMouseLeave = vi.fn();
+  render(
+    <>
+      <Rating onMouseLeave={onMouseLeave} />
+      <button>Fuera</button>
+    </>,
+  );
+  await userEvent.click(screen.getByRole("radio", { name: "2 estrellas" }));
+  await userEvent.hover(screen.getByRole("radio", { name: "5 estrellas" }));
+  expect(llenas()).toBe(5);
+  await userEvent.keyboard("{ArrowRight}");
+  expect(llenas()).toBe(3);
+  expect(onMouseLeave).not.toHaveBeenCalled();
+  await userEvent.hover(screen.getByRole("button"));
+  expect(onMouseLeave).toHaveBeenCalledOnce();
+  expect(llenas()).toBe(3);
+});
+
+afterEach(() => page.viewport(1280, 800));
+
+it("en una pantalla de 320 px, diez estrellas pasan a otra línea", async () => {
+  await page.viewport(320, 800);
+  render(<Rating max={10} size="xl" />);
+  expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(320);
 });
