@@ -350,11 +350,15 @@ Estos se pasan a Slot como props normales y se mergean en el cloneElement.
 `Button` e `IconButton` también tienen `asChild`: el aspecto se lo lleva el elemento de dentro
 (`<Button asChild><a href="/alta">…</a></Button>`), que es como un enlace parece un botón. Un enlace no tiene
 `disabled`: sale sin destino, con `role="link"` y `aria-disabled`, que es como se escribe en HTML. Al `Link`
-de un router no se le puede quitar, así que `Button` y `MenuItem` le paran el clic en la fase de captura:
-`Slot` llama primero al `onClick` del elemento, y el de un `Link` ya habría navegado. El menú contextual del
-navegador aún ofrece abrir el de un `MenuItem`. En un Server Component no se pueden pasar funciones, y en
-lugar del `Link` sale un `<a>`. Mientras un `Button` carga, el enlace conserva su destino en el navegador: sin
-él perdería el foco.
+de un router no se le puede quitar, así que se le para el clic en la fase de captura: `Slot` llama primero al
+`onClick` del elemento, y el de un `Link` ya habría navegado. El menú contextual del navegador aún ofrece
+abrirlo, salvo en un `Button` o un `SidebarItem`, que no se pueden pulsar. En un Server Component no se pueden
+pasar funciones, y en lugar del `Link` sale un `<a>`. Mientras un `Button` carga, el enlace conserva su destino
+en el navegador: sin él perdería el foco.
+
+`Button` y `MenuItem` lo hacen a su manera: uno también carga, y el otro no pierde el foco. En los demás que
+aceptan `disabled` (`SidebarItem`, `DialogTrigger`, `DialogClose` y `MenuTrigger`) lo hace `Slot`, si el
+elemento es un `<a>` o lleva `href` o `to`.
 
 `Card` cambia `as` por `asChild` (caso 8): eran dos formas de lo mismo, y los tipos de `as` no valían ni
 para un enlace genérico, como el de TanStack Router, ni para un envoltorio con

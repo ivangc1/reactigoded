@@ -1,7 +1,7 @@
-import type { ButtonHTMLAttributes, MouseEvent, Ref } from "react";
+import type { ButtonHTMLAttributes, Ref } from "react";
 import { CAN_PASS_FUNCTIONS } from "@/utils/canPassFunctions";
 import { cn } from "@/utils/cn";
-import { Slot } from "@/components/Slot";
+import { Slot, swallow } from "@/components/Slot";
 
 /** Color del botón. `"neutral"` va sin color, para lo que no tiene que destacar. */
 export type ButtonVariant =
@@ -54,12 +54,6 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   type?: ButtonHTMLAttributes<HTMLButtonElement>["type"];
   /** Ref al `<button>`. */
   ref?: Ref<HTMLButtonElement> | undefined;
-}
-
-/** El clic no llega a nadie: ni sigue el enlace ni lo oye quien lo escucha. */
-function swallow(event: MouseEvent) {
-  event.preventDefault();
-  event.stopPropagation();
 }
 
 /**

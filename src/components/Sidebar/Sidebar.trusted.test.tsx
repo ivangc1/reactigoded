@@ -1,4 +1,5 @@
 import { afterEach, expect, it } from "vitest";
+import { userEvent } from "vitest/browser";
 import type { CSSProperties } from "react";
 import { render, screen } from "@testing-library/react";
 import { arbolDe } from "@/test/accesibilidad";
@@ -105,6 +106,26 @@ it.each([false, true])(
     });
   },
 );
+
+it("un item deshabilitado se ve igual y no se alcanza, sea botón o enlace", async () => {
+  render(
+    <Sidebar>
+      <SidebarItem disabled>Informes</SidebarItem>
+      <SidebarItem asChild disabled>
+        <a href="#avisos">Avisos</a>
+      </SidebarItem>
+      <SidebarItem href="#ajustes">Ajustes</SidebarItem>
+    </Sidebar>,
+  );
+  const [boton, enlace] = [screen.getByRole("button"), screen.getByRole("link", { name: "Avisos" })].map((item) => {
+    const { opacity, color, cursor, pointerEvents } = getComputedStyle(item);
+    return { opacity, color, cursor, pointerEvents };
+  });
+  expect(boton).toMatchObject({ opacity: "0.65", pointerEvents: "none" });
+  expect(enlace).toEqual(boton);
+  await userEvent.keyboard("{Tab}");
+  expect(screen.getByRole("link", { name: "Ajustes" })).toHaveFocus();
+});
 
 it("la línea de SidebarDivider es la misma en un <hr>, con reset.css y sin él", () => {
   render(

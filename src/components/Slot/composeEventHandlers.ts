@@ -18,3 +18,14 @@ export function composeEventHandlers<E extends SyntheticEvent>(
     if (!event.defaultPrevented) ours?.(event);
   };
 }
+
+/**
+ * Para lo que no se puede usar, en la fase de captura: el clic no llega a nadie. Ni sigue el
+ * enlace, ni envía el formulario, ni lo oye quien lo escucha.
+ *
+ * @internal
+ */
+export function swallow(event: SyntheticEvent) {
+  event.preventDefault();
+  event.stopPropagation();
+}

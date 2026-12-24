@@ -3937,7 +3937,7 @@ POR QUÉ AQUÍ: vale para partes de muchos componentes y tiene que ganar a su co
 .ig-close:where(:disabled),
 .ig-menu-item:where(:disabled),
 .ig-pagination-item:where(:disabled, [aria-disabled="true"]),
-.ig-sidebar-item:where(:disabled),
+.ig-sidebar-item:where(:disabled, [aria-disabled="true"]),
 .ig-rating-star:where(:disabled),
 .ig-step-button:where(:disabled) {
   opacity: var(--ig-disabled-opacity);

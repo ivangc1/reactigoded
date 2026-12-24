@@ -1044,6 +1044,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   enlace no era HTML válido, y `<MenuTrigger asChild><input /></MenuTrigger>` convertía el campo en
   un botón. Un `<button>` lo lleva siempre, para no enviar el formulario: si tiene que enviarlo,
   ponle `type="submit"`.
+- **`disabled` no hacía nada en `DialogTrigger`, `DialogClose` ni `MenuTrigger` con `asChild` y un
+  enlace dentro:** se podía pulsar y no se anunciaba. Ahora el enlace sale sin destino y con
+  `aria-disabled="true"`, y no abre ni cierra nada.
 - **El `aria-current` que escribías en `NavbarLink` y `SidebarItem` se perdía.** Ahora llega al
   enlace y gana al de `active`: con `false`, el enlace ni se anuncia ni se ve como el de la página.
 - **Un enlace con las clases de `Navbar`, `Sidebar` o `Breadcrumb` y `aria-current` se ve como la

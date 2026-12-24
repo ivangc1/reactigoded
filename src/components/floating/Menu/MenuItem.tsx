@@ -11,7 +11,7 @@ import {
   type Ref,
 } from "react";
 import { cn } from "@/utils/cn";
-import { Slot } from "@/components/Slot";
+import { Slot, swallow } from "@/components/Slot";
 import { MenuGroupContext, useMenu } from "./MenuContext";
 
 export type MenuItemVariant = "neutral" | "danger";
@@ -127,12 +127,6 @@ export function MenuItem({
     if (closeOnSelect && !e.defaultPrevented) setOpen(false);
   };
 
-  // Como en un botón `disabled` nativo: ni envía su formulario ni le llega a nadie.
-  const block = (e: MouseEvent<HTMLElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-  };
-
   // El espacio pulsa un botón, pero no un enlace. Si se está escribiendo el nombre
   // de un item, es parte de él.
   const handleKeyDown = (e: KeyboardEvent<HTMLElement>) => {
@@ -167,8 +161,8 @@ export function MenuItem({
       // Sin `href` no hay enlace que seguir: tampoco con el botón central.
       href={isDisabled ? undefined : href}
       {...(asChild && { blocked: isDisabled })}
-      onClickCapture={isDisabled ? block : rest.onClickCapture}
-      onAuxClickCapture={isDisabled ? block : rest.onAuxClickCapture}
+      onClickCapture={isDisabled ? swallow : rest.onClickCapture}
+      onAuxClickCapture={isDisabled ? swallow : rest.onAuxClickCapture}
       role={
         checked === undefined
           ? "menuitem"

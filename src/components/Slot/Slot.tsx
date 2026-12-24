@@ -13,7 +13,7 @@ import {
 import { CAN_PASS_FUNCTIONS } from "@/utils/canPassFunctions";
 import { cn } from "@/utils/cn";
 import { composeRefs } from "./composeRefs";
-import { composeEventHandlers } from "./composeEventHandlers";
+import { composeEventHandlers, swallow } from "./composeEventHandlers";
 
 type Fn = (...args: unknown[]) => unknown;
 
@@ -62,6 +62,8 @@ export interface SlotProps {
  *   `preventDefault()`, el del componente no corre.
  * - `type`: solo a un `<button>`, que sin él lleva `"button"` y no envía el
  *   formulario, o a un componente, que ya sabrá qué pinta.
+ * - `disabled`: en un enlace, que no lo tiene, es `aria-disabled`, sin destino
+ *   ni clic.
  * - Lo demás: gana lo que el elemento traiga definido.
  *
  * Con `null` o `false` dentro (`{condición && <Button />}`) no pinta nada. Con
@@ -98,7 +100,16 @@ export function Slot({
     return null;
   }
   const props = mergeProps(child, slotProps, wrapChildren);
-  return blocked ? block(child, props) : cloneElement(child, props);
+  const isLink = child.type === "a" || props.href !== undefined || props.to !== undefined;
+  // El `disabled` que traiga el propio elemento es cosa suya.
+  const disabled = isLink && slotProps.disabled === true && props.disabled === true;
+  if (disabled) {
+    props["aria-disabled"] = true;
+    // Sin destino, a un `<a>` ya no llega el foco.
+    if (child.type !== "a") props.tabIndex = -1;
+    if (CAN_PASS_FUNCTIONS) props.onClickCapture = props.onAuxClickCapture = swallow;
+  }
+  return blocked || disabled ? block(child, props, isLink) : cloneElement(child, props);
 }
 
 /** Lo que vale en cualquier etiqueta. Lo demás que recibe el `Link` de un router solo lo entiende él. */
@@ -109,12 +120,11 @@ const GLOBAL_ATTRIBUTE = /^(?:aria-.+|data-.+|children|className|dir|id|lang|ref
  * paran los manejadores del componente; en un Server Component, que no admite funciones,
  * sale en su lugar un `<a>`, y lo que no es un enlace, con `disabled`.
  */
-function block(child: ReactElement, props: Record<string, unknown>): ReactElement {
+function block(child: ReactElement, props: Record<string, unknown>, isLink: boolean): ReactElement {
   const isAnchor = child.type === "a";
   if (!isAnchor && CAN_PASS_FUNCTIONS) return cloneElement(child, props);
-  const isLink = isAnchor || props.href !== undefined || props.to !== undefined;
   const blocked: Record<string, unknown> = isLink
-    ? { ...props, href: undefined, role: props.role ?? "link" }
+    ? { ...props, href: undefined, disabled: undefined, role: props.role ?? "link" }
     : { ...props, disabled: true };
   if (isAnchor || !isLink) return cloneElement(child, blocked);
   return createElement("a", Object.fromEntries(Object.entries(blocked).filter(([name]) => GLOBAL_ATTRIBUTE.test(name))));

@@ -6,4 +6,4 @@
 export { Slot } from "./Slot";
 export type { SlotProps } from "./Slot";
 export { composeRefs } from "./composeRefs";
-export { composeEventHandlers } from "./composeEventHandlers";
+export { composeEventHandlers, swallow } from "./composeEventHandlers";

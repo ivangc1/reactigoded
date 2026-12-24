@@ -4,6 +4,7 @@ import {
   createRef,
   Suspense,
   useRef,
+  type ComponentProps,
   type CSSProperties,
   type MouseEvent,
   type ReactElement,
@@ -434,6 +435,89 @@ describe("asChild con un `<button>` dentro", () => {
         </Tooltip>,
       ),
     ).toBe(1);
+  });
+});
+
+describe("asChild con `disabled` y un enlace dentro", () => {
+  /** Como el de un router: al pulsarlo, navega él. */
+  const RouterLink = ({ go, href, onClick, children, ...props }: ComponentProps<"a"> & { go: () => void }) => (
+    <a
+      {...props}
+      href={href}
+      onClick={(event) => {
+        onClick?.(event);
+        if (event.defaultPrevented) return;
+        event.preventDefault();
+        go();
+      }}
+    >
+      {children}
+    </a>
+  );
+
+  const WITH_DISABLED: [string, (link: ReactElement, onOpenChange?: () => void) => ReactNode][] = [
+    ["Button", (link) => <Button asChild disabled>{link}</Button>],
+    ["IconButton", (link) => <IconButton asChild disabled aria-label="Ver">{link}</IconButton>],
+    ["SidebarItem", (link) => <SidebarItem asChild disabled>{link}</SidebarItem>],
+    ["DialogTrigger", (link, onOpenChange) => (
+      <Dialog onOpenChange={onOpenChange}><DialogTrigger asChild disabled>{link}</DialogTrigger></Dialog>
+    )],
+    ["DialogClose", (link, onOpenChange) => (
+      <Dialog defaultOpen onOpenChange={onOpenChange}>
+        <DialogContent aria-label="Ficha"><DialogClose asChild disabled>{link}</DialogClose></DialogContent>
+      </Dialog>
+    )],
+    ["MenuTrigger", (link, onOpenChange) => (
+      <Menu onOpenChange={onOpenChange}><MenuTrigger asChild disabled>{link}</MenuTrigger></Menu>
+    )],
+    ["MenuItem", (link, onOpenChange) => (
+      <Menu defaultOpen onOpenChange={onOpenChange}>
+        <MenuTrigger>Abrir</MenuTrigger>
+        <MenuContent><MenuItem asChild disabled>{link}</MenuItem></MenuContent>
+      </Menu>
+    )],
+  ];
+
+  it.each(WITH_DISABLED)("%s: un `<a>` sale sin destino, se anuncia y pulsarlo no hace nada", async (_, wrap) => {
+    const onClick = vi.fn();
+    const onOpenChange = vi.fn();
+    render(wrap(<a href="/alta" data-testid="dentro" onClick={onClick}>Alta</a>, onOpenChange));
+    const link = await screen.findByTestId("dentro");
+    expect(link).not.toHaveAttribute("href");
+    expect(link.getAttributeNames()).not.toContain("disabled");
+    expect(link).toHaveAttribute("aria-disabled", "true");
+
+    fireEvent.click(link);
+    expect(onClick).not.toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it.each(WITH_DISABLED)("%s: el `Link` de un router no navega, y el tabulador lo salta", async (_, wrap) => {
+    const go = vi.fn();
+    render(wrap(<RouterLink go={go} href="/alta" data-testid="dentro">Alta</RouterLink>));
+    const link = await screen.findByTestId("dentro");
+    expect(link).toHaveAttribute("aria-disabled", "true");
+    expect(link).toHaveAttribute("tabindex", "-1");
+
+    fireEvent.click(link);
+    expect(go).not.toHaveBeenCalled();
+    // A un `Button` no se le puede pulsar: lo impide su hoja de estilos.
+    if (link.classList.contains("ig-btn")) return;
+    expect(fireEvent(link, new window.MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 1 }))).toBe(false);
+  });
+
+  it("el `disabled` que trae el propio elemento es cosa suya", () => {
+    const go = vi.fn();
+    render(
+      <Tooltip content="Ayuda">
+        <RouterLink go={go} href="/alta" {...{ disabled: true }}>Alta</RouterLink>
+      </Tooltip>,
+    );
+    const link = screen.getByRole("link", { name: "Alta" });
+    expect(link).toHaveAttribute("href", "/alta");
+    expect(link).not.toHaveAttribute("aria-disabled");
+    fireEvent.click(link);
+    expect(go).toHaveBeenCalledTimes(1);
   });
 });
 
