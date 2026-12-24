@@ -129,6 +129,17 @@ it("sin botón de menú los enlaces siguen a la vista, y a 320 px nada se sale",
   expect(scrollWidth).toBe(clientWidth);
 });
 
+it("con `aria-haspopup={false}`, que es como no llevarlo, también los saca", async () => {
+  await page.viewport(375, 640);
+  render(
+    <Navbar>
+      <NavbarMenuButton aria-expanded aria-haspopup={false} />
+      <NavbarNav>{enlaces}</NavbarNav>
+    </Navbar>,
+  );
+  expect(screen.getByRole("navigation", { name: "Principal" })).toBeVisible();
+});
+
 it("dentro de un DialogTrigger dice si está abierto, y no saca los enlaces de la barra", async () => {
   await page.viewport(375, 640);
   render(

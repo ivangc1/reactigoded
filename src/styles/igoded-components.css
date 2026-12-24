@@ -3767,8 +3767,8 @@ CUÁNDO USAR:
     display: none;
   }
 
-  /* Uno con `aria-haspopup` no abre los enlaces: abre un diálogo o un menú. */
-  :where(.ig-navbar:has(.ig-navbar-menu-button[aria-expanded="true"]:not([aria-haspopup])))
+  /* Con `aria-haspopup` no abre los enlaces, sino un diálogo o un menú. `false` es como no llevarlo. */
+  :where(.ig-navbar:has(.ig-navbar-menu-button[aria-expanded="true"]:is(:not([aria-haspopup]), [aria-haspopup="false"])))
     .ig-navbar-nav {
     position: absolute;
     inset: 100% 0 auto;
