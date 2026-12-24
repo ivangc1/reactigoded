@@ -20,6 +20,9 @@ de un servidor. Con React no hacen falta: las pone cada componente.
   pueda estar encima. En una pantalla táctil se quedaría en lo último que se tocó.
 - Lo demás lo dice una clase (`ig-pagination-item-active`), y el atributo ARIA que toque lo pones tú.
 - Con `dir="rtl"` todo se refleja, menos la posición de los toasts: `ig-toast-container-top-right` es siempre arriba a la derecha.
+- En un móvil, los toasts, un diálogo a pantalla completa, la `Sidebar` y los enlaces de la `Navbar` no dejan nada bajo la barra de
+  gestos. En una página con `viewport-fit=cover`, los dos primeros se apartan también de la muesca; para lo demás están `ig-pt-safe`,
+  `ig-px-safe`…
 - Al imprimir salen con el tema claro, también en una página oscura, y sin lo que solo sirve en pantalla: botones, menús, navegación, diálogos y toasts.
 - La clase de cada parte dice todo su aspecto, anillo de foco incluido: se ve igual con `reset.css` y sin él.
 

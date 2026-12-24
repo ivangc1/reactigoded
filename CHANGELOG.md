@@ -1152,6 +1152,10 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - **`Card`, `Sidebar` y `Navbar` se leen también en una franja de otro color.** Tenían su propio
   fondo, pero heredaban el color del texto: en una franja oscura con la letra blanca, el cuerpo de
   una `Card` salía blanco sobre blanco.
+- **En un móvil, la barra de gestos tapaba lo que llega al borde de abajo**: los toasts, los botones
+  de un `Dialog` a pantalla completa, el pie de una `Sidebar` y los últimos enlaces de una `Navbar`
+  abierta. Chrome dibuja en Android la página hasta ese borde desde la versión 135. Con
+  `viewport-fit=cover`, los toasts y ese `Dialog` se apartan también de la muesca.
 
 ### Eliminado
 
