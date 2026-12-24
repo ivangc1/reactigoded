@@ -20,6 +20,9 @@
  *       en el servidor, el hijo llega ya convertido en su etiqueta.
  *   (3) Cada página carga en el navegador solo los componentes de cliente que
  *       usa: ninguno, si todos son de servidor; con un `Dialog`, no los demás.
+ *       Se mira por los nombres `ig-*` que lleva su JS: todos tienen que ser de
+ *       lo que necesita un `Dialog`. No se vería uno que no ponga ninguno suyo,
+ *       como `ThemeToggle`.
  *       Es lo que se pierde si `dist/` vuelve a ser un solo fichero. Webpack
  *       necesita para lo segundo la línea de `next.config` que da el README, y
  *       aquí se usa la que está escrita allí, en un build aparte. Y en ninguna
@@ -87,6 +90,7 @@ import {
   consumerTsVersions,
   tscVersionIn,
 } from "./consumer-gates-common.mjs";
+import { jsPublicado } from "./lib/js-publicado.mjs";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const fixtureDir = join(repoRoot, "fixtures/next-consumer");
@@ -99,10 +103,8 @@ const NOMBRES = JSON.parse(
   readFileSync(join(repoRoot, "src/_audit/public-api-names.json"), "utf8"),
 ).exports["."].values;
 
-/** Clases que solo salen de componentes de cliente. Ver (3). */
-const DE_DIALOG = ["ig-dialog-header"];
-const DE_OTROS = ["ig-accordion-item", "ig-tabs-trigger"];
-const DE_CLIENTE = [...DE_DIALOG, ...DE_OTROS];
+/** Lo que importa la página del `Dialog`. Ver (3). */
+const DEL_DIALOG = "{ Dialog, DialogContent, DialogHeader, DialogTrigger }";
 
 const README = readFileSync(join(repoRoot, "README.md"), "utf8");
 /** El bloque de código del README que lleva ese texto. */
@@ -236,15 +238,15 @@ function cssDe(sandbox, pagina) {
   return [...hojas].map((hoja) => readFileSync(join(sandbox, ".next", decodeURIComponent(hoja)), "utf8")).join("\n");
 }
 
-/** De los ficheros JS que carga una página, los que traen alguno de esos textos. */
-function jsCon(sandbox, pagina, textos) {
+/** El JS que carga una página. */
+function jsDe(sandbox, pagina) {
   const chunks = new Set(htmlDe(sandbox, pagina).match(/static\/chunks\/[\w./~%()[\]-]+?\.js/g));
   if (chunks.size === 0) throw new Error(`la página \`${pagina}\` no carga ningún JS: no se puede medir`);
-  return [...chunks].filter((c) => {
-    const js = readFileSync(join(sandbox, ".next", decodeURIComponent(c)), "utf8");
-    return textos.some((t) => js.includes(t));
-  });
+  return [...chunks].map((chunk) => readFileSync(join(sandbox, ".next", decodeURIComponent(chunk)), "utf8")).join("\n");
 }
+
+/** Los nombres de la librería que hay en ese JS: `ig-dialog`, `ig-menu-item`… */
+const nombresEn = (js) => new Set(js.match(/\big-[a-z][\w-]*/g));
 
 const seg = (ms) => `${(ms / 1000).toFixed(1)}s`;
 
@@ -407,7 +409,7 @@ export default function Page() {
   // (3): un componente de cliente, y ninguno más.
   writeFileSync(
     join(app, "dialogo", "page.tsx"),
-    `import { Dialog, DialogContent, DialogHeader, DialogTrigger } from "reactigoded";
+    `import ${DEL_DIALOG} from "reactigoded";
 
 export default function Page() {
   return (
@@ -435,12 +437,14 @@ export default function Page() {
   );
 
   /** (3): la página del `Dialog` lo trae a él y a ningún otro. */
+  const suyos = nombresEn(jsPublicado("production", DEL_DIALOG));
   const soloDialog = (ts, bundler) => {
-    const el = jsCon(sandbox, "dialogo", DE_DIALOG);
-    const otros = jsCon(sandbox, "dialogo", DE_OTROS);
-    filas.push({ ts, celda: `solo Dialog ${bundler}`, ms: 0, ok: el.length > 0 && otros.length === 0 });
-    if (el.length === 0) {
-      fallos.push(`TS ${ts} ${bundler}: no encuentro ${DE_DIALOG.join(", ")} en el JS de \`/dialogo\`: la medida no vale.`);
+    const nombres = nombresEn(jsDe(sandbox, "dialogo"));
+    const otros = [...nombres].filter((nombre) => !suyos.has(nombre));
+    const llega = nombres.has("ig-dialog-header");
+    filas.push({ ts, celda: `solo Dialog ${bundler}`, ms: 0, ok: llega && otros.length === 0 });
+    if (!llega) {
+      fallos.push(`TS ${ts} ${bundler}: no encuentro \`ig-dialog-header\` en el JS de \`/dialogo\`: la medida no vale.`);
     } else if (otros.length > 0) {
       fallos.push(
         `TS ${ts} ${bundler}: la página que solo usa \`Dialog\` carga también otros componentes de ` +
@@ -536,16 +540,16 @@ export default function Page() {
         console.log(`  ✓ \`import *\` desde el servidor trae los ${String(NOMBRES.length)} exports`);
       }
 
-      const sobra = jsCon(sandbox, "index", DE_CLIENTE);
-      const llega = jsCon(sandbox, "servidor", DE_CLIENTE);
-      filas.push({ ts, celda: `JS justo ${bundler}`, ms: 0, ok: sobra.length === 0 && llega.length > 0 });
+      const sobra = [...nombresEn(jsDe(sandbox, "index"))];
+      const llega = nombresEn(jsDe(sandbox, "servidor")).size > 0;
+      filas.push({ ts, celda: `JS justo ${bundler}`, ms: 0, ok: sobra.length === 0 && llega });
       if (sobra.length > 0) {
         fallos.push(
           `${donde}: la página que solo usa \`Button\` y \`Badge\` carga componentes de cliente ` +
             `(${sobra.join(", ")}). ¿Ha dejado \`dist/\` de tener un fichero por componente?`,
         );
-      } else if (llega.length === 0) {
-        fallos.push(`${donde}: no encuentro ${DE_CLIENTE.join(", ")} en el JS de \`/servidor\`: la medida no vale.`);
+      } else if (!llega) {
+        fallos.push(`${donde}: el JS de \`/servidor\`, que lleva casi todos los componentes, no los trae: la medida no vale.`);
       } else {
         console.log("  ✓ una página con solo componentes de servidor no carga los de cliente");
       }
@@ -574,11 +578,9 @@ export default function Page() {
         console.log("  ✓ el CSS lleva las clases con prefijo, también la del fichero nuevo");
       }
 
-      const avisos = jsCon(sandbox, "servidor", ["[reactigoded]"]);
-      filas.push({ ts, celda: `sin avisos ${bundler}`, ms: 0, ok: avisos.length === 0 });
-      if (avisos.length > 0) {
-        fallos.push(`${donde}: los avisos de desarrollo llegan a la app publicada (${avisos.join(", ")}).`);
-      }
+      const avisa = jsDe(sandbox, "servidor").includes("[reactigoded]");
+      filas.push({ ts, celda: `sin avisos ${bundler}`, ms: 0, ok: !avisa });
+      if (avisa) fallos.push(`${donde}: los avisos de desarrollo llegan a la app publicada.`);
     }
     const tsbuildinfo = versionTsBuildInfo(sandbox);
     console.log(`  · .next/cache/.tsbuildinfo → version ${tsbuildinfo ?? "(no existe)"}`);
