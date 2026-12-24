@@ -38,13 +38,21 @@ describe("las clases que nombra un texto", () => {
     [`<p class="[&amp;&gt;svg]:ig-size-4 [&amp;[data-x=&quot;a&quot;]]:ig-flex">`, ["[&>svg]:ig-size-4", `[&[data-x="a"]]:ig-flex`]],
     [String.raw`["a\nig-flex","ig-grid\n\tmd:ig-p-4"]`, ["ig-flex", "ig-grid", "md:ig-p-4"]],
     ["ig--mt-2 big-flex año-ig-1 --ig-brand var(--ig-text) ig-", ["ig--mt-2"]],
+    [`"md:[&_.ig-btn]:ig-p-0 [&_[href*='/ig-a']]:ig-m-0"`, ["ig-btn", "md:[&_.ig-btn]:ig-p-0", "ig-a", "[&_[href*='/ig-a']]:ig-m-0"]],
   ])("%s", (texto, clases) => {
     expect([...findClasses(texto)]).toEqual(clases);
   });
 
+  it("con prefijos de cualquier largo", () => {
+    const uno = `md:[&>.${"a".repeat(5000)}]:hover:ig-flex`;
+    const muchos = `${"not-first:".repeat(5000)}ig-grid`;
+    expect([...findClasses(`<p class="${uno} ${muchos}">`)]).toEqual([uno, muchos]);
+  });
+
   it("en una sola línea muy larga no se atasca: tarda lo que le toca por su tamaño", () => {
     const tarda = (veces: number) => {
-      const texto = `${"a:".repeat(veces)}ig-flex ${"[".repeat(veces)}${"ig-".repeat(veces)}${"[a:".repeat(veces)}`;
+      const trozos = ["a:", "ig-a:", "b/ig-a:", "[", "ig-", "[a:", "]:ig-a", "']:ig-a", "[.ig-a]:"];
+      const texto = trozos.map((trozo) => `${trozo.repeat(veces)}ig-flex`).join(" ");
       const pruebas = Array.from({ length: 5 }, () => {
         const desde = performance.now();
         findClasses(texto);

@@ -2,7 +2,9 @@ import { LETTER } from "./letter.ts";
 
 const TYPED = String.raw`[^\s"'\x60[\]]|"[^\s"]*"|'[^\s']*'`;
 const BRACKETS = String.raw`\[(?:${TYPED}|\[(?:${TYPED})*\])*\]`;
-const PREFIXES = new RegExp(String.raw`(?:(?:${LETTER}|[@*/]|${BRACKETS})+:)+$`, "u");
+/** El prefijo que acaba en `lastIndex`. Se lee hacia atrás, y así cuesta lo que mide, esté donde esté en el texto. */
+const PREFIX = new RegExp(String.raw`(?<=((?:${LETTER}|[@*/]|${BRACKETS})+:))`, "uy");
+const ALL_BRACKETS = new RegExp(BRACKETS, "gu");
 /**
  * Detrás de una letra no empieza una clase (`fig-1`), salvo que sea la de un `\n` escrito. El punto, solo entre cifras
  * (`ig-p-0.5`); la barra, nunca delante de otra clase (`ig-flex/ig-grid`).
@@ -13,12 +15,17 @@ const CLASS = new RegExp(String.raw`(?:(?<!${LETTER})|(?<=\\[nrt]))ig-(?:${LETTE
 const ENTITIES: Record<string, string> = { "&amp;": "&", "&gt;": ">", "&lt;": "<", "&quot;": '"', "&#39;": "'", "&#x27;": "'" };
 
 function prefixesBefore(text: string, index: number): string {
-  if (text[index - 1] !== ":") return "";
-  // Hacia atrás desde la clase, y solo un trozo: así no se recorre dos veces un texto largo.
-  let [prefixes = ""] = PREFIXES.exec(text.slice(Math.max(0, index - 200), index)) ?? [];
-  if (text[index - prefixes.length - 1] === "\\") prefixes = prefixes.replace(/^[nrt]/, "");
+  let start = index;
+  let prefix: string;
+  do {
+    PREFIX.lastIndex = start;
+    prefix = PREFIX.exec(text)?.[1] ?? "";
+    start -= prefix.length;
+    // Detrás de otra clase, se acaba: en `ig-a:ig-b:ig-c…` se volvería al principio con cada una.
+  } while (prefix && !/(?:^|[@*/\]])ig-/.test(prefix.replace(ALL_BRACKETS, "]")));
+  const prefixes = text.slice(start, index);
   return (
-    prefixes
+    (text[start - 1] === "\\" ? prefixes.replace(/^[nrt]/, "") : prefixes)
       // En Svelte, `class:ig-flex={activo}` pone `ig-flex`.
       .replace(/^class:/, "")
       .replace(/&[a-z\d#]+;/g, (entity) => ENTITIES[entity] ?? entity)
