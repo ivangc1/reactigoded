@@ -7,10 +7,12 @@ import { afterEach, describe, expect, it } from "vitest";
 import { composeStories } from "@storybook/react-vite";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "vitest/browser";
+import { Breadcrumb, BreadcrumbItem } from "@/components/Breadcrumb";
 import { Button } from "@/components/Button";
 import { Card, CardBody, CardHeader } from "@/components/Card";
 import { Dialog, DialogBody, DialogContent } from "@/components/Dialog";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/floating/Menu";
+import { Navbar, NavbarLink, NavbarNav } from "@/components/Navbar";
 import { Sidebar, SidebarItem, SidebarNav } from "@/components/Sidebar";
 import { Slider } from "@/components/Slider";
 import { contrasteDelTexto } from "@/test/colores";
@@ -225,7 +227,7 @@ it("con una hoja que quita los márgenes a todo, un diálogo sigue en el centro"
 it.each([
   ["con", true],
   ["sin", false],
-] as const)("%s reset.css, una opción de Menu o de Sidebar es igual si es un enlace que si es un botón", (_caso, reset) => {
+] as const)("%s reset.css, lo de un Menu, una Sidebar, una Navbar o un Breadcrumb es igual en un enlace que en un botón", (_caso, reset) => {
   render(
     <>
       {sinTransiciones}
@@ -242,13 +244,28 @@ it.each([
           <SidebarItem>Una opción</SidebarItem>
         </SidebarNav>
       </Sidebar>
+      <Navbar>
+        <NavbarNav>
+          <NavbarLink href="#uno">Una opción</NavbarLink>
+          <NavbarLink asChild>
+            <button type="button">Una opción</button>
+          </NavbarLink>
+        </NavbarNav>
+      </Navbar>
+      <Breadcrumb>
+        <BreadcrumbItem href="#uno">Una opción</BreadcrumbItem>
+        <BreadcrumbItem asChild>
+          <button type="button">Una opción</button>
+        </BreadcrumbItem>
+      </Breadcrumb>
     </>,
   );
   conReset(reset);
-  for (const clase of [".ig-menu-item", ".ig-sidebar-item"]) {
+  for (const clase of [".ig-menu-item", ".ig-sidebar-item", ".ig-navbar-link", ".ig-breadcrumb-item"]) {
     const [enlace, boton] = [...document.querySelectorAll(clase)].map((el) => {
-      const { width, height, backgroundColor, color, fontFamily, fontSize, fontWeight, textAlign } = getComputedStyle(el);
-      return { width, height, backgroundColor, color, fontFamily, fontSize, fontWeight, textAlign };
+      const { width, height, backgroundColor, color, cursor, fontFamily, fontSize, fontWeight, textAlign } =
+        getComputedStyle(el);
+      return { width, height, backgroundColor, color, cursor, fontFamily, fontSize, fontWeight, textAlign };
     });
     expect(boton, clase).toEqual(enlace);
   }

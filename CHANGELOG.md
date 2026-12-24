@@ -189,10 +189,11 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - **`asChild` en todo lo que puede ser un enlace**: `Button`, `IconButton`, `MenuItem`,
   `NavbarLink`, `NavbarLogo`, `SidebarItem` y `BreadcrumbItem`, además de `Card`. El aspecto se lo
   lleva el elemento que pongas dentro, por ejemplo el de tu router: `<SidebarItem asChild
-  icon={…}><Link href="/clientes">Clientes</Link></SidebarItem>`. Con `disabled`, el enlace se
-  anuncia deshabilitado y no se puede seguir. Con `NavLink` de React Router sobra `active`: ya sabe
-  si es la página en la que estás. Qué se puede poner dentro, y cuál de los dos `onClick` va
-  primero, está en el README.
+  icon={…}><Link href="/clientes">Clientes</Link></SidebarItem>`. Vale también un `<button>`: el que
+  abre un menú desde la `Navbar` se ve como sus enlaces. Con `disabled`, el enlace se anuncia
+  deshabilitado y no se puede seguir. Con `NavLink` de React Router sobra `active`: ya sabe si es la
+  página en la que estás. Qué se puede poner dentro, y cuál de los dos `onClick` va primero, está en
+  el README.
 - **`variant="neutral"` en todo lo que tiene color**: en `Badge`, `Card`, `Chip`, `MenuItem` y
   `Tooltip` es lo que ya pintaban sin `variant`, ahora con nombre. En `Button` e `IconButton` es
   nuevo: un botón sin color, con un relleno suave y borde, para lo que no tiene que destacar

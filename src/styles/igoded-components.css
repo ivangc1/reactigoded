@@ -2485,14 +2485,24 @@ ESTRUCTURA:
 
 .ig-breadcrumb-item {
   min-width: 0;
+  /* Un enlace, un texto o un `<button>` que abre un menú con otros niveles. */
+  padding: 0;
+  font: inherit;
+  text-align: start;
   color: var(--ig-text-muted);
+  background-color: transparent;
+  border: none;
   text-decoration: none;
   border-radius: var(--ig-rounded-sm);
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
+.ig-breadcrumb-item:where(button) {
+  cursor: pointer;
+}
+
 @media (hover: hover) {
-  .ig-breadcrumb-item:where(a:hover) {
+  .ig-breadcrumb-item:where(a:hover, button:hover) {
     color: var(--ig-tone, var(--ig-secondary));
   }
 }
@@ -3688,12 +3698,18 @@ CUÁNDO USAR:
 }
 
 .ig-navbar-link {
+  /* Un enlace o un `<button>`, como `.ig-menu-item`. */
   padding: var(--ig-space-2) var(--ig-space-3);
+  font: inherit;
+  font-size: var(--ig-text-sm);
+  font-weight: var(--ig-fw-medium);
+  text-align: start;
+  background-color: transparent;
+  border: none;
   border-radius: var(--ig-rounded-md);
   color: var(--ig-text-body);
   text-decoration: none;
-  font-size: var(--ig-text-sm);
-  font-weight: var(--ig-fw-medium);
+  cursor: pointer;
   transition: var(--ig-transition-fast), visibility 0s;
 }
 

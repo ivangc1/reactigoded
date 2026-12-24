@@ -32,6 +32,18 @@ export interface NavbarLinkProps
  * <NavbarLink asChild>
  *   <NavLink to="/precios">Precios</NavLink>
  * </NavbarLink>
+ *
+ * // Un botón con su aspecto, que abre un menú:
+ * <Menu>
+ *   <MenuTrigger asChild>
+ *     <NavbarLink asChild>
+ *       <button type="button">Productos</button>
+ *     </NavbarLink>
+ *   </MenuTrigger>
+ *   <MenuContent>
+ *     <MenuItem href="/facturas">Facturas</MenuItem>
+ *   </MenuContent>
+ * </Menu>
  */
 export function NavbarLink({
   active,
