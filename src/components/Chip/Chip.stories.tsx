@@ -116,7 +116,13 @@ export const SeleccionableYSePuedeQuitar: Story = {
       const [elegida, setElegida] = useState("Madrid");
       const lista = useRef<HTMLDivElement>(null);
       return (
-        <div ref={lista} tabIndex={-1} role="group" aria-label="Ciudades" className="ig-story-row ig-story-row--gap-sm">
+        <div
+          ref={lista}
+          tabIndex={-1}
+          role="group"
+          aria-label="Ciudades"
+          className="ig-story-row ig-story-row--gap-sm ig-rounded ig-focus-ring"
+        >
           {ciudades.map((ciudad) => (
             <Chip
               key={ciudad}

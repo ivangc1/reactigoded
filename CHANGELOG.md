@@ -19,6 +19,7 @@ las secciones que siguen.
 | `SidebarSection`, `SidebarSectionProps` | `SidebarLabel`, `SidebarLabelProps` |
 | `DialogSize`, `DialogBackdrop` | `DialogContentSize`, `DialogContentBackdrop` |
 | `MenuAlign`, `MenuDirection` | `MenuPlacement` |
+| `MenuSeparator`, `MenuSeparatorProps` | `MenuDivider`, `MenuDividerProps` |
 | `SkeletonVariant` | `SkeletonShape` |
 | `ToastContextValue`, `ToastEntry` | `UseToastReturn`, `ToastOptions` |
 | `cn` | [`clsx`](https://github.com/lukeed/clsx) |
@@ -78,11 +79,13 @@ las secciones que siguen.
 | `ig-input-invalid`, `ig-input-valid` en un textarea | `ig-textarea-invalid`, `ig-textarea-valid` |
 | `ig-input-invalid`, `ig-input-valid` en un select | `ig-native-select-invalid`, `ig-native-select-valid` |
 | `ig-menu-item-active` | `ig-menu-item-checked` |
+| `ig-menu-separator` | `ig-menu-divider` |
 | `ig-navbar-menu-btn` | `ig-navbar-menu-button` |
 | `ig-pagination-active` | `ig-pagination-item-active` |
 | `ig-sidebar-section` | `ig-sidebar-label` |
 | `ig-star`, `ig-star-filled` | `ig-rating-star`, `ig-rating-star-filled` |
 | `ig-table-compact` | `ig-table-sm` |
+| `ig-table-scroll-region` | `ig-table-scroll-area` |
 | `ig-toast-top-right` y las otras cinco | `ig-toast-container-top-right`… |
 | `ig-alert-neutral`, `ig-avatar-md`, `ig-dialog-md` | nada: es lo que sale sin ellas |
 | `ig-filter-vitreus`, `--ig-glow-vitreus`… | `ig-filter-brand`, `--ig-glow-brand`… |
@@ -158,6 +161,7 @@ las secciones que siguen.
   abrirse, en vez del primer control. `autoFocus` no vale para eso, porque React enfoca con el
   diálogo aún cerrado.
 - **`--ig-menu-max-height`** en `.ig-menu-content`: el alto que queda libre en la ventana.
+- **Cómo avisar de un fallo de seguridad, en privado:** está en [SECURITY.md](SECURITY.md).
 
 ### Cambiado
 
@@ -198,11 +202,10 @@ las secciones que siguen.
   `#d0c8e0` en el claro.
 - **Todo se importa de `reactigoded`, también desde un Server Component.** El paquete trae un
   fichero por componente, cada uno con su `"use client"` si lo necesita. Antes, en Next.js, un
-  `import { Dialog }` desde un Server Component pasaba el typecheck y fallaba al construir, y una
-  página con un solo componente de cliente cargaba los de todos: con un `Dialog` son ahora 37 kB
-  menos de JavaScript comprimido (Next 16.5.3).
-  El código se publica sin minificar: lo minifica tu bundler, y en las DevTools cada componente sale
-  con su nombre.
+  `import { Dialog }` desde un Server Component pasaba el typecheck y fallaba al construir. Cada
+  página carga solo los componentes de cliente que usa; con webpack, añade a tu `next.config` la
+  línea que da el README. El código se publica sin minificar: lo minifica tu bundler, y en las
+  DevTools cada componente sale con su nombre.
 - **`Breadcrumb`, `Card`, `Navbar`, `NavbarNav`, `SidebarItem`, `SidebarNav` y `Switch` ya no son
   componentes de cliente**: se pintan en el servidor sin mandar JavaScript al navegador.
   `SidebarItem`, además, ya no exige estar dentro de `Sidebar`.
@@ -255,12 +258,12 @@ las secciones que siguen.
 - **`design.css` ya no cambia tu página, solo sus componentes.** Al imprimir ponía todo en negro y
   sin fondo, escondía cualquier `<nav>` y añadía su dirección a cada enlace; con `prefers-contrast:
   more` subrayaba todos los enlaces, y en pantalla suavizaba cualquier desplazamiento, también el de
-  un router al cambiar de página. La dirección de los enlaces en papel y el subrayado con más
-  contraste pasan a `reset.css`. Si quieres el desplazamiento suave: `html { scroll-behavior:
-  smooth; }`. **Al imprimir, los componentes salen con los colores del tema claro,** también en una
-  página oscura, y conservan su fondo los que no se entienden sin él: `Avatar`, `Badge`, `Checkbox`,
-  `Chip`, `Divider`, `Progress`, `Radio`, `Slider`, `Stepper`, `Switch`, `Timeline` y la pestaña
-  elegida. Tampoco salen ya los botones de cerrar ni los `Tooltip`.
+  un router al cambiar de página. La dirección de los enlaces en papel pasa a `reset.css`. Si
+  quieres el desplazamiento suave: `html { scroll-behavior: smooth; }`. **Al imprimir, los
+  componentes salen con los colores del tema claro,** también en una página oscura, y conservan su
+  fondo los que no se entienden sin él: `Avatar`, `Badge`, `Checkbox`, `Chip`, `Divider`,
+  `Progress`, `Radio`, `Slider`, `Stepper`, `Switch`, `Timeline` y la pestaña elegida. Tampoco salen
+  ya los botones de cerrar ni los `Tooltip`.
 - **Cada clase CSS lleva el nombre de su componente**, y la que cambia algo se suma a la suya en vez
   de sustituirla: `ig-card ig-card-soft-brand`, `ig-divider ig-divider-vertical`,
   `ig-breadcrumb-item ig-breadcrumb-item-active`. La talla normal no lleva clase. Si solo usas React
@@ -301,8 +304,10 @@ las secciones que siguen.
   `useRef<HTMLOListElement>` y `useRef<HTMLLIElement>`.
 - **`Slider` solo admite números** en `value`, `defaultValue`, `min` y `max`; `step` admite además
   `"any"`. Si tienes el valor en texto, pásalo por `Number()`.
-- **`className` y `style` de `Slider` van a la caja cuando lleva `showValue`**; antes iban al
-  `<input>` de dentro.
+- **`Slider` va siempre en una caja, y `className` y `style` van a ella**; antes iban al `<input>`.
+  Lo demás, también `ref`, sigue en el `<input>`. Poner o quitar `showValue` ya no lo vuelve a
+  crear: se puede enseñar el número solo mientras se arrastra. **Cambio visual:** mide 24 px de
+  alto, y el tirador ya no pisa lo que tenga encima o debajo.
 - **Un `Rating` sin nota no envía nada**; antes enviaba `"0"`. Donde leías `datos.get("nota") ===
   "0"`, ahora es `null`, igual que con un grupo de radios sin marcar.
 - **Los tipos ya no admiten lo que no hacía nada**, y TypeScript te lo dice. Se perdían, o las pisaba
@@ -416,6 +421,23 @@ las secciones que siguen.
 - **Anillo de foco para un elemento tuyo**: la clase `ig-focus-ring` le pone el de los componentes,
   que sale al llegar con el teclado. Sustituye a `ig-focus:ring` e `ig-focus:outline-none`, que
   había que poner juntas: con la segunda sola, el foco dejaba de verse.
+- **Con `reset.css`, los enlaces que escribes a mano van subrayados.** Dentro de un párrafo solo los
+  distinguía el color, y entre el suyo y el del texto hay 1,06:1 en el tema claro y 1,02:1 en el
+  oscuro: quien no ve bien los colores no los encontraba. **Cambio visual.** Los de los componentes
+  siguen igual. A uno suelto se lo quita `ig-no-underline`; a todos, `a { text-decoration: none }`.
+- **`Button size="sm"` mide 32 px de alto, como los campos de esa talla.** Medía 35, y en una fila o
+  en un `InputGroup` con un `Input size="sm"` no casaban. La letra no cambia. Y el botón que abre un
+  `Dialog` o un `Menu`, cuando es el del DS, mide lo que un `Button`: 39 px, en vez de lo que diera
+  la fuente de la página.
+- **`info` ya no se confunde con `secondary` en el tema oscuro.** Eran casi el mismo color: ΔE de
+  0,052 en OKLab, cuando todas las demás parejas pasan de 0,07. Ahora es un azul más vivo, `#8bc3ff`
+  en vez de `#b1ccf7`, a 0,088, y se lee de sobra: más de 8,5:1 sobre cualquier fondo. `Progress` y
+  los degradados con dirección usan ese tono en los dos temas, así que cambian también en el claro.
+  **Cambio visual.**
+- **Pide React 19, y no cualquier versión posterior.** El rango pasa de `>=19.0.0` a `^19.0.0`: con
+  el otro, npm instalaría el paquete junto a un React 20 que nadie ha probado, sin avisar. Cuando
+  salga, se prueba y se amplía. Los tipos de React (`@types/react`) van también, como opcionales,
+  para que el paquete use los de tu aplicación y no los de otra del mismo repositorio.
 
 ### Corregido
 
@@ -582,6 +604,8 @@ las secciones que siguen.
   - Un botón cargando se atenúa al 80 %, y el contenido de un diálogo cargando, al 70 %.
 - **La barra de `Breadcrumb` y la «×» de `Alert` se ven mejor.** Daban 1,9:1 y 3:1 en el peor caso.
   Ahora, 3,2:1 y 4,4:1.
+- **Con el alto contraste de Windows, un campo con error lleva una línea más.** Solo se distinguía
+  por el color del borde, y ahí todos son iguales. También las casillas, los radios y `Rating`.
 - **Con el alto contraste de Windows, el texto secundario ya no parece deshabilitado.** Las fechas,
   los textos de ayuda, los pasos pendientes, las migas y las «×» salían en el gris que Windows
   reserva para lo deshabilitado; ahora van en el color del texto, y ese gris queda para lo que lo
@@ -705,6 +729,8 @@ las secciones que siguen.
 - `<NativeSelect multiple>` ya no lleva la flecha del desplegable ni corta una fila.
 - En `<Input type="color">` se ve el color: antes era una raya de 2 px. Mide lo mismo que los demás
   campos.
+- **El botón de `<Input type="file">` lleva la letra y los colores del campo**, como un `InputAddon`,
+  y no los grises del navegador. El campo mide lo mismo que los demás.
 - Un `InputGroup` mide lo mismo que su campo en cada talla: con `size="sm"` se quedaba en 39 px, y
   ahora son 32.
 - En un `InputGroup`, el anillo de foco se ve entero, y la última pieza conserva sus esquinas aunque
@@ -747,7 +773,13 @@ las secciones que siguen.
   los dos; antes la × seguía quitándolo. **Contrato DOM:** con `selectable` y `onRemove`, `.ig-chip`
   es un `<span>` con dos botones, `.ig-chip-action` y `.ig-chip-close`. `className` y `style` van al
   `<span>`; la `ref`, el `id`, los `aria-*` y los eventos, al que elige.
-- **La × de `Chip` se pulsa en 24 × 24 px**, el mínimo de la WCAG 2.2. El dibujo no cambia.
+- **Lo que se pulsa mide 24 × 24 px o más**, el mínimo de la WCAG 2.2, aunque se vea más pequeño: la
+  × de `Alert` y `Toast` (se pulsaba en 12 × 20) y la de `Chip` (16 × 16), las casillas y los radios
+  (18 × 18) y la barra de `Slider`, que solo respondía en sus 6 px de alto. **Cambio visual:** una
+  casilla suelta mide 24 px de alto en vez de 21.
+- **`Slider` se ve en Firefox y en un iPhone como en Chrome.** En Firefox el tirador medía 22 px en
+  vez de 18 y no crecía con el puntero encima; en un iPhone, uno deshabilitado salía atenuado al
+  40 %.
 - **Los toasts caben en la pantalla del móvil.** A 320 px se salían por un lado, y con una palabra
   larga (un fichero, una URL) en cualquier ancho. Ahora el texto se parte.
 - **Con muchos toasts a la vez, se llega a todos.** Los que no cabían quedaban fuera de la ventana,
@@ -772,7 +804,9 @@ las secciones que siguen.
   aunque la nota fuera otra: un padre que no la acepta, o que la cambia después.
 - **`hidden` esconde también los componentes y las clases del DS.** `<Button hidden>` o `<div hidden
   className="ig-flex">` se seguían viendo: una clase con `display` le gana al `hidden` del
-  navegador. Con `reset.css`, tampoco se escondía un `<img hidden>`.
+  navegador. En `Checkbox`, `Radio`, `Switch`, `ThemeToggle`, `Slider`, un `Chip` con dos botones y
+  una `Table scrollable` solo llegaba a la parte de dentro; ahora va a la de fuera, como
+  `className`. Con `reset.css`, tampoco se escondía un `<img hidden>`.
 - **Los controles dentro de una `Card` que se pulsaba respondían mal al teclado**: un campo no
   admitía espacios, y Enter en un botón o un enlace pulsaba también la card.
 - **Una card que es un `<button disabled>` se veía y se levantaba como las demás.**
@@ -783,7 +817,7 @@ las secciones que siguen.
   `disabled`: si tus tests lo buscan con `toBeDisabled()` o tu CSS con `:disabled`, cámbialo.
 - **`Button` borraba tu `aria-busy`.**
 - **`IconButton` no era cuadrado ni medía lo que el `Button` de al lado.** Ahora los dos tienen el
-  mismo alto en todas las tallas: 28, 35, 39, 50 y 61 px.
+  mismo alto en todas las tallas: 28, 32, 39, 50 y 61 px.
 - **Un `Button` con aspecto de enlace no lleva relleno en ninguna talla.** Con `size` se separaba
   del texto de al lado, y sin él medía 23 px de alto: ahora mide 24 px o más.
 - **El estado de un `Avatar` se lee aparte de su nombre**, también sin foto. Y con `alt` y
@@ -884,6 +918,34 @@ las secciones que siguen.
 - **`Tooltip` en el tema oscuro**: la burbuja sin color se distingue de la página. Era casi del
   mismo color (1,03:1) y solo se veía el texto; ahora lleva una línea alrededor, como los menús y
   los avisos.
+- **Un `Alert` `brand` o `secondary` se ve como los otros cuatro colores**: el texto, del suyo, y el
+  fondo, al 20 %. Salían con el texto de la página y la mitad de color, que en el tema oscuro casi
+  no se veía. **Cambio visual.**
+- **Las clases `ig-select-*` no hacían nada en Safari**, que no entiende `user-select` sin prefijo
+  hasta la 27.3. Por lo mismo, al pulsar dos veces un `Button`, una casilla o un interruptor se
+  seleccionaba su texto. Ahora van con prefijo y sin él.
+- **Los campos se ven y se usan bien en Safari y en un iPhone.** Un `<Input type="search">`
+  conservaba allí su aspecto propio; los de fecha y hora medían 10 px más que los demás en un Mac, y
+  en un iPhone se salían de su caja, con el texto centrado, y vacíos se quedaban sin alto. Y al
+  tocar un campo, un iPhone acercaba la página, porque la letra medía menos de 16 px: ahora allí
+  mide 16 o más, y los campos de una línea conservan su alto. El mínimo es
+  `--ig-input-min-text-size`. Los campos sin clase, con `reset.css`, llevan los mismos arreglos.
+- **En una pantalla táctil, lo último que tocas ya no se queda marcado.** Un móvil deja puesto
+  `:hover` hasta que tocas otra cosa: un botón de contorno se quedaba relleno, un `Chip` que acabas
+  de quitar seguía gris y una tarjeta, levantada. Los estilos de `:hover`, también los de
+  `reset.css` y las clases `hover:`, `group-hover:` y `peer-hover:`, solo valen ahora donde hay un
+  puntero que pueda estar encima (`@media (hover: hover)`). Si algo tuyo solo aparece con
+  `hover:ig-block`, en un móvil ya no sale.
+- **Lo que ocupa toda la pantalla cabe en un móvil.** `ig-h-screen`, `ig-min-h-screen`,
+  `ig-max-h-screen`, las dos `-screen-safe` y el `body` de `reset.css` miden lo que se ve. Antes
+  contaban también lo que tapa la barra del navegador: el final quedaba debajo, y una página corta
+  se desplazaba.
+- Con `reset.css`, un iPhone en horizontal ya no agranda por su cuenta la letra de algunos bloques.
+- **`ig-glass-light`, `ig-glass-medium` e `ig-glass-heavy` siguen al fondo de la página.** Leían el
+  color de la paleta: al cambiar `--ig-bg-base` se quedaban con el de antes.
+- **Autoprefixer usa tus navegadores también con las hojas de `reactigoded`.** El paquete llevaba su
+  propia lista (`browserslist`), y para esas hojas ganaba a la tuya: si la necesitas para
+  navegadores más antiguos, se quedaban sin prefijos.
 
 ### Eliminado
 
@@ -917,7 +979,8 @@ las secciones que siguen.
   transparencias del blanco y del negro, `--ig-glass-brand` y las de los otros colores (la clase
   `ig-glass-brand` sigue), `--ig-state-*`, `--ig-theme-transition`, `--ig-slider-fill` y las que
   solo repetían una palabra de CSS (`--ig-ease-in`, `--ig-shadow-none`…). Escribe su valor en tu
-  CSS.
+  CSS. Tampoco están las de los colores de `Alert` (`--ig-alert-info-bg`…): cambia el del papel
+  (`--ig-info`) o el de la clase.
 - **`ThemeToggle attribute`.** El CSS solo mira `data-theme`, y con `attribute="class"` se borraban
   las clases de `<html>`. En lugar de `attribute={null}`, lleva tú el tema: `<ThemeToggle
   theme={tema} onThemeChange={setTema} />`.

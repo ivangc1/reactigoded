@@ -34,6 +34,9 @@ html {
   background-color: var(--ig-bg-base);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* Un iPhone en horizontal agranda por su cuenta la letra de algunos bloques. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 /* El tamaño aquí y no en `html`: ahí cambiaría el `rem`, y con él todo lo demás. */
@@ -41,7 +44,7 @@ body {
   font-size: var(--ig-text-base);
   margin: 0;
   padding: 0;
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -65,15 +68,18 @@ p {
   margin-bottom: var(--ig-space-4);
 }
 
+/* Con el subrayado del navegador: dentro de un párrafo, su color apenas se distingue del
+   color del texto. */
 a {
   color: var(--ig-link-color);
-  text-decoration: none;
   transition: color var(--ig-duration-150) var(--ig-ease);
 }
 
-a:where(:hover) {
-  color: var(--ig-link-color-hover);
-  text-shadow: var(--ig-link-glow);
+@media (hover: hover) {
+  a:where(:hover) {
+    color: var(--ig-link-color-hover);
+    text-shadow: var(--ig-link-glow);
+  }
 }
 
 a:where(:visited) {
@@ -83,13 +89,6 @@ a:where(:visited) {
 a:where(:focus-visible) {
   outline: none;
   box-shadow: var(--ig-focus-ring);
-}
-
-@media (prefers-contrast: more) {
-  a {
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
 }
 
 /* `:where()`: solo al enlace sin radio propio. */
@@ -114,8 +113,10 @@ button {
   transition: var(--ig-transition-colors);
 }
 
-button:where(:hover) {
-  filter: brightness(1.1);
+@media (hover: hover) {
+  button:where(:hover) {
+    filter: brightness(1.1);
+  }
 }
 
 button:where(:active) {
@@ -142,6 +143,17 @@ input, textarea, select {
   border: 1px solid var(--ig-input-border);
   border-radius: var(--ig-rounded-md);
   transition: var(--ig-transition-colors);
+}
+
+/* Safari les deja a estos su aspecto propio, y en un iPhone también su relleno y su ancho. */
+input:where([type="search"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]) {
+  appearance: none;
+}
+
+/* En un iPhone, una fecha sale centrada, y vacía se queda sin alto. */
+input::-webkit-date-and-time-value {
+  min-height: 1lh;
+  text-align: inherit;
 }
 
 input::placeholder, textarea::placeholder {

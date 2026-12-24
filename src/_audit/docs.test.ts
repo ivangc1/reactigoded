@@ -95,7 +95,7 @@ const direccion = (titulo: string): string => `https://igoded.es/?path=/docs/${t
 
 const decisiones = readdirSync(join(root, "docs/decisions")).map((f) => `docs/decisions/${f}`);
 
-describe.each(["README.md", "CONTRIBUTING.md", ...enDocs(".mdx"), ...enDocs(".md"), ...decisiones])("los enlaces de %s", (pagina) => {
+describe.each(["README.md", "CONTRIBUTING.md", "SECURITY.md", ...enDocs(".mdx"), ...enDocs(".md"), ...decisiones])("los enlaces de %s", (pagina) => {
   const sinCodigo = lee(pagina).replace(/```[\s\S]*?```|``.*?``|`[^`\n]*`/g, "");
   const destinos = [...sinCodigo.matchAll(/\]\(([^)\s]+)\)/g)].map(([, destino = ""]) => destino);
 

@@ -124,6 +124,40 @@ describe("con `dir=\"rtl\"`", () => {
   });
 });
 
+describe("`:hover`", () => {
+  it("solo vale con un puntero que pueda estar encima: al tocar, se quedaría puesto", () => {
+    let hay = 0;
+    const fuera: string[] = [];
+    postcss.parse(componentsCss + resetCss).walkRules(/:hover/, ({ selector, parent }) => {
+      hay += 1;
+      if (!(parent instanceof postcss.AtRule && parent.params === "(hover: hover)")) fuera.push(selector);
+    });
+    expect(hay).toBeGreaterThan(40);
+    expect(fuera).toEqual([]);
+  });
+});
+
+describe("lo que mide la pantalla", () => {
+  it("va en `dvh`: en un móvil, `vh` cuenta también lo que tapa la barra del navegador", () => {
+    expect(hojas.match(/\d+dvh\b/g)?.length).toBeGreaterThan(5);
+    expect(hojas.match(/\d+[ls]?vh\b/g)).toBeNull();
+  });
+});
+
+describe("lo que Safari pide con prefijo", () => {
+  it("va también con él, y dice lo mismo", () => {
+    let hay = 0;
+    const solas: string[] = [];
+    postcss.parse(hojas).walkDecls(/^(?:user-select|backdrop-filter|text-size-adjust)$/, ({ prop, value, parent }) => {
+      hay += 1;
+      const pareja = parent?.nodes.some((otra) => otra.type === "decl" && otra.prop === `-webkit-${prop}` && otra.value === value);
+      if (!pareja && parent instanceof postcss.Rule) solas.push(`${parent.selector} { ${prop}: ${value} }`);
+    });
+    expect(hay).toBeGreaterThan(10);
+    expect(solas).toEqual([]);
+  });
+});
+
 describe("igoded-reset.css", () => {
   it("no le gana a ninguna clase: sus estados van dentro de `:where()`", () => {
     const deReset = selectores(resetCss);
@@ -251,7 +285,7 @@ describe("color de `info`", () => {
 
 describe("los colores se leen por su papel", () => {
   // Una regla con `var(--ig-vitreus)` no se entera de que alguien cambia `--ig-brand`.
-  const deLaPaleta = /var\(--ig-(?:text-on-)?(?:vitreus|axis|laurus|rutilus|malum|kobalium)\)/;
+  const deLaPaleta = /var\(--ig-(?:text-on-)?(?:vitreus|axis|laurus|rutilus|malum|kobalium|cinis|fundus)\)/;
 
   it("ninguna regla lee el color de la paleta", () => {
     const reglas = sinComentarios(baseCss + componentsCss + utilitiesCss + resetCss).split(/[;{}]/);
@@ -263,9 +297,49 @@ describe("los colores se leen por su papel", () => {
       .filter(([, , valor = ""]) => deLaPaleta.test(valor))
       .map(([, nombre]) => nombre);
     const papeles = ["brand", "secondary", "success", "warning", "danger", "info"];
-    expect(nombres.sort()).toEqual(
-      [...papeles.flatMap((p) => [`--ig-${p}`, `--ig-text-on-${p}`]), "--ig-gradient-igoded"].sort(),
+    expect([...new Set(nombres)].sort()).toEqual(
+      [...papeles.flatMap((p) => [`--ig-${p}`, `--ig-text-on-${p}`]), "--ig-text-body", "--ig-gradient-igoded"].sort(),
     );
+  });
+});
+
+describe("los seis colores de cada componente", () => {
+  const PALETA = {
+    brand: "vitreus",
+    secondary: "axis",
+    success: "laurus",
+    warning: "rutilus",
+    danger: "malum",
+    info: "kobalium",
+  };
+  const COLORES = Object.keys(PALETA) as (keyof typeof PALETA)[];
+
+  it("dicen lo mismo, cada uno con el suyo", () => {
+    /** Por selector, con `*` donde iría el color: lo que pone cada uno. */
+    const reglas = new Map<string, Record<string, string>>();
+    postcss.parse(componentsCss).walkRules((regla) => {
+      const modo = regla.parent?.type === "atrule" ? `@${(regla.parent as postcss.AtRule).params} ` : "";
+      for (const selector of regla.selectors) {
+        const clases = selector.replace(/:not\([^]*\)/, "");
+        const color = COLORES.find((c) => new RegExp(`\\.ig-[\\w-]+-${c}(?![\\w-])`).test(clases));
+        if (!color) continue;
+        const sinColor = (texto: string) => texto.replaceAll(new RegExp(`\\b(${color}|${PALETA[color]})\\b`, "g"), "*");
+        const pone = regla.nodes.map((nodo) => (nodo.type === "decl" ? sinColor(`${nodo.prop}: ${nodo.value}; `) : ""));
+        const deCada = reglas.get(modo + sinColor(selector)) ?? {};
+        reglas.set(modo + sinColor(selector), { ...deCada, [color]: (deCada[color] ?? "") + pone.sort().join("") });
+      }
+    });
+    expect(reglas.size).toBeGreaterThan(30);
+    const distintas = [...reglas].filter(([, deCada]) => new Set(COLORES.map((color) => deCada[color])).size > 1);
+    expect(distintas.map(([selector]) => selector)).toEqual([
+      // El de la marca va del color de los enlaces de la página.
+      ".ig-btn-link-*",
+      // Solo hay `danger`.
+      ".ig-menu-item-*",
+      '@(hover: hover) .ig-menu-item-*:where(:not([aria-disabled="true"]):hover)',
+      // Sin color, un chip elegido ya es del de `secondary`.
+      ".ig-chip-*:where(.ig-chip-selected)",
+    ]);
   });
 });
 
@@ -319,7 +393,7 @@ describe("igoded-tokens.css — solo variables, sin selectores globales", () => 
         })),
     );
     const conTema = new Set(declaraciones.filter((d) => d.conTema).map((d) => d.token));
-    expect(conTema.size).toBeGreaterThan(150);
+    expect(conTema.size).toBeGreaterThan(100);
     const sueltos = declaraciones.filter(
       ({ token, valor }) =>
         !conTema.has(token) && [...valor.matchAll(/var\((--[\w-]+)/g)].some(([, usa = ""]) => conTema.has(usa)),

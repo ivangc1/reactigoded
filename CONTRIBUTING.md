@@ -87,7 +87,8 @@ De eso se encargan axe, en cada historia, y las pruebas de `src/styles/*.trusted
 | `scripts/pack-files.json` | Los ficheros del paquete | `npm run test:pack-files -- --seed` |
 | `.size-limit.js` | Lo que pesa cada entrada | A mano, con el motivo en `docs/decisions/D9-size-limit-baseline.md` |
 
-Quitar o cambiar algo de las dos primeras pide una versión mayor.
+Quitar o cambiar algo de las dos primeras pide una versión mayor. También pedir más a quien instala: un Node más nuevo en
+`engines`, u otro React en `peerDependencies`. Ampliarlos, no.
 
 ## Dependencias
 

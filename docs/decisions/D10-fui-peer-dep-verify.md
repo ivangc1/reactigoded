@@ -19,8 +19,11 @@ con la tercera opción, una dependencia normal, que es la que quita el problema:
   aplicación que ya los usa no los carga dos veces.
 
 El rango no cambia: `^0.27.0` y `^2.1.0`, cuyos suelos se prueban en `test:consumer-pack`. Al salir FUI
-0.28 se comprueba y se amplía aquí, sin que nadie más se entere. En `peerDependencies` queda React,
-que sí tiene que ser uno solo.
+0.28 se comprueba y se amplía aquí, sin que nadie más se entere.
+
+En `peerDependencies` queda React, que sí tiene que ser uno solo, y sus tipos, opcionales. Va con
+`^19.0.0` y no con `>=19.0.0`, que daba por bueno un React 20 que nadie ha probado. Cuando salga se
+prueba y se amplía, en una versión menor. Al revés no se podría: estrechar el rango rompe.
 
 ## Decisión de 2026-05-16
 

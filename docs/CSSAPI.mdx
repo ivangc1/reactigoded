@@ -16,8 +16,9 @@ de un servidor. Con React no hacen falta: las pone cada componente.
   `<button class="ig-btn ig-btn-brand ig-btn-sm">…</button>`.
 - Colores: `brand`, `secondary`, `success`, `warning`, `danger`, `info`. Sin ninguno, neutro.
 - Tallas: `sm` y `lg`; algunos componentes tienen también `xs`, `xl` o `2xl`. La normal no lleva clase.
-- `:hover`, `:focus-visible` y `:disabled` salen solos. Lo demás lo dice una clase
-  (`ig-pagination-item-active`), y el atributo ARIA que toque lo pones tú.
+- `:hover`, `:focus-visible` y `:disabled` salen solos; el primero, solo donde hay un puntero que
+  pueda estar encima. En una pantalla táctil se quedaría en lo último que se tocó.
+- Lo demás lo dice una clase (`ig-pagination-item-active`), y el atributo ARIA que toque lo pones tú.
 - Con `dir="rtl"` todo se refleja, menos la posición de los toasts: `ig-toast-container-top-right` es siempre arriba a la derecha.
 - Al imprimir salen con el tema claro, también en una página oscura, y sin lo que solo sirve en pantalla: botones, menús, navegación, diálogos y toasts.
 - La clase de cada parte dice todo su aspecto, anillo de foco incluido: se ve igual con `reset.css` y sin él.
@@ -310,7 +311,7 @@ Los estados son los del `<input>`: `checked`, `disabled`, `.indeterminate` y, co
 | Lista | `.ig-menu-content` (`role="menu"`) |
 | Opción | `.ig-menu-item` (`role="menuitem"`) · `.ig-menu-item-checked` (opción elegida: `role="menuitemradio"`, o `"menuitemcheckbox"` si pueden ser varias, y `aria-checked="true"`) · `.ig-menu-item-danger` · `[aria-disabled="true"]` (deshabilitado; sin el atributo `disabled`, que no admite foco) |
 | Grupo | sin clase: `role="group"`, con el nombre de su etiqueta (`aria-labelledby`) |
-| Partes | `.ig-menu-label` · `.ig-menu-separator` |
+| Partes | `.ig-menu-label` · `.ig-menu-divider` |
 | Estado | `[data-state="open"]` en `.ig-menu-content`; cerrado, no está en el DOM |
 | Posición | `[data-side]` (`top`, `bottom`…) · `[data-align]` (`start`, `center`, `end`) en `.ig-menu-content`; el sitio lo pone el componente con estilos en línea |
 | Alto máximo | `--ig-menu-max-height` en `.ig-menu-content`: lo que queda libre en la ventana, y lo que no cabe se desplaza. Con menos basta un `max-height` tuyo |
@@ -324,7 +325,7 @@ Los estados son los del `<input>`: `checked`, `disabled`, `.indeterminate` y, co
       <button class="ig-menu-item ig-menu-item-checked" role="menuitemradio" aria-checked="true">Lista</button>
       <button class="ig-menu-item" role="menuitemradio" aria-checked="false">Tabla</button>
     </div>
-    <div class="ig-menu-separator" role="separator"></div>
+    <div class="ig-menu-divider" role="separator"></div>
     <button class="ig-menu-item ig-menu-item-danger" role="menuitem">Cerrar sesión</button>
   </div>
 </div>
@@ -618,7 +619,7 @@ Los botones van vacíos: la estrella la pone el CSS. La marcada es la última ll
 | Qué | Clases |
 |---|---|
 | Base | `.ig-slider` (sobre `<input type="range">`) |
-| Con el valor al lado | `.ig-slider-group` (lo que añade `showValue`) |
+| Caja | `.ig-slider-group` (`Slider` la pone siempre; a mano, solo hace falta con el valor al lado) |
 | Valor | `.ig-slider-value` (el número) |
 
 ```html
@@ -711,7 +712,7 @@ Con error, `aria-invalid="true"` en el `<input>`.
 | Filas | la elegida, con `aria-selected="true"` en el `<tr>` |
 | Celdas | `.ig-table-cell-center` · `.ig-table-cell-end` (en el `<th>` o el `<td>`, dónde va el texto) |
 | Título | `.ig-table-caption` · `.ig-table-caption-{top,bottom}` |
-| Desplazamiento | `.ig-table-scroll-region` (la caja que añade `scrollable`, quepa la tabla o no; con `role="region"`, `tabindex="0"` y un nombre) |
+| Desplazamiento | `.ig-table-scroll-area` (la caja que añade `scrollable`, quepa la tabla o no; con `role="region"`, `tabindex="0"` y un nombre) |
 
 ```html
 <table class="ig-table ig-table-bordered ig-table-striped ig-table-hover">
@@ -937,8 +938,14 @@ Por qué en español: [D12](https://github.com/ivangc1/reactigoded/blob/main/doc
 ## Qué no cambia sin una versión mayor
 
 Las clases de los componentes, los atributos `data-*` y las variables que enumera
-[public-api-names.json](https://github.com/ivangc1/reactigoded/blob/main/src/_audit/public-api-names.json). Las clases de
-`utilities.css` y sus estados pueden cambiar en una versión menor, y el CHANGELOG lo dice.
+[public-api-names.json](https://github.com/ivangc1/reactigoded/blob/main/src/_audit/public-api-names.json). Y el HTML de los
+ejemplos de esta página: escrito así, seguirá valiendo.
+
+En una versión menor, avisado en el CHANGELOG, pueden cambiar:
+
+- las clases de `utilities.css` y sus estados;
+- lo que pinta por dentro cada componente de React: qué etiqueta es cada parte y cuál va dentro de cuál. Para darle estilo a una,
+  usa su clase (`.ig-card-body`) y no el sitio que ocupa (`.ig-card > div`).
 
 ---
 
@@ -946,6 +953,9 @@ Las clases de los componentes, los atributos `data-*` y las variables que enumer
 
 Los componentes no lo necesitan. Da letra, color y márgenes a los títulos, enlaces, párrafos, tablas y campos que escribes a
 mano, pensados para el fondo de la página.
+
+Un enlace conserva el subrayado del navegador, porque dentro de un párrafo su color se parece mucho al del texto. En un menú
+tuyo, quítaselo con `ig-no-underline`.
 
 Los títulos y los enlaces traen su propio color. Si los pones sobre otro fondo, dales el que toca:
 
@@ -1034,6 +1044,9 @@ import "reactigoded/styles/state/hover.css";
 mismo, así que con dos estados a la vez gana la hoja que va después. En `state.css`, primero
 los de `ig-group` e `ig-peer` y al final `hover`, `focus`, `focus-visible`, `active` y
 `disabled`.
+
+`hover:`, `group-hover:` y `peer-hover:` no hacen nada en una pantalla táctil: que no dependa de
+ellas llegar a algo.
 
 Las clases que ya cambian con la pantalla o al imprimir (`ig-container`, `ig-print-only`…) no
 tienen versión con estado.

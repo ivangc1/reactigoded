@@ -66,6 +66,18 @@ export const DeColor: Story = {
   args: { type: "color", "aria-label": "Color de fondo", defaultValue: "#ff8800" },
 };
 
+export const DeFichero: Story = {
+  name: "De fichero",
+  render: () => (
+    <div className="ig-story-stack ig-story-stack--md">
+      <Input type="file" size="sm" aria-label="Foto pequeña" />
+      <Input type="file" aria-label="Foto" />
+      <Input type="file" size="lg" aria-label="Foto grande" />
+      <Input type="file" aria-label="Foto deshabilitada" disabled />
+    </div>
+  ),
+};
+
 // Escribir en un campo sin `value` lo cambia y avisa con cada tecla.
 export const PruebaEscribir: Story = {
   name: "Prueba: escribir",

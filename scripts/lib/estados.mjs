@@ -90,7 +90,9 @@ export function hojasDeEstado(css = readFileSync(UTILIDADES, "utf8")) {
           .map(([abre = "", clase, resto]) => abre + cuando.replace("&", `.${prefijo}\\:${clase}`) + resto);
         if (con.length > 0) hoja.push(`${con.join(", ")} { ${cuerpo} }`);
       }
-      return [prefijo, hoja.join("\n")];
+      const texto = hoja.join("\n");
+      // En una pantalla táctil, `:hover` se queda en lo último que se tocó.
+      return [prefijo, cuando.includes(":hover") ? `@media (hover: hover) {\n${texto}\n}` : texto];
     }),
   );
 }

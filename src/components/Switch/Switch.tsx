@@ -22,7 +22,8 @@ export interface SwitchProps
  * Switch — un interruptor que se nota al momento. Por dentro es un
  * `<input type="checkbox" role="switch">` dentro de su `<label>`, así que va con
  * los formularios como cualquier casilla: `name`, `checked` o `defaultChecked`,
- * `onChange` y `ref` son los del `<input>`. `className` y `style` van al `<label>`.
+ * `onChange` y `ref` son los del `<input>`. `className`, `style` y `hidden` van al
+ * `<label>`.
  *
  * Para «algunos sí y otros no» usa `Checkbox` con `indeterminate`: un
  * interruptor solo está encendido o apagado. Con `aria-invalid` se pinta como un
@@ -40,12 +41,13 @@ export function Switch({
   variant = "brand",
   className,
   style,
+  hidden,
   children,
   ref,
   ...rest
 }: SwitchProps) {
   return (
-    <label className={cn("ig-switch", `ig-switch-${variant}`, className)} style={style}>
+    <label className={cn("ig-switch", `ig-switch-${variant}`, className)} style={style} hidden={hidden}>
       <input
         {...rest}
         ref={ref}

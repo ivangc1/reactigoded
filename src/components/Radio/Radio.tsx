@@ -26,7 +26,7 @@ export interface RadioProps
  * no en cada radio: `role="radiogroup"` y `aria-invalid` en el `<fieldset>`, con el
  * `id` del mensaje en `aria-describedby`.
  *
- * `className` y `style` van al `<label>`; lo demás, al `<input>`.
+ * `className`, `style` y `hidden` van al `<label>`; lo demás, al `<input>`.
  *
  * @example
  * <fieldset className="ig-m-0 ig-p-0 ig-border-0">
@@ -45,12 +45,13 @@ export function Radio({
   variant = "brand",
   className,
   style,
+  hidden,
   children,
   ref,
   ...rest
 }: RadioProps) {
   return (
-    <label className={cn("ig-radio", `ig-radio-${variant}`, className)} style={style}>
+    <label className={cn("ig-radio", `ig-radio-${variant}`, className)} style={style} hidden={hidden}>
       <input {...rest} ref={ref} type="radio" />
       <span className="ig-radio-mark" aria-hidden="true" />
       {children !== undefined && <span>{children}</span>}

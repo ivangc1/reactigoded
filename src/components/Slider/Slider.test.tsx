@@ -113,19 +113,24 @@ describe("Slider", () => {
     expect(inputAfter).toHaveClass("ig-slider");
   });
 
-  it("`className` y `style` van al elemento de fuera, y lo demás al `<input>`", () => {
-    const props = { "aria-label": "v", className: "mia", style: { width: 100 }, title: "Volumen" };
-    const { container, rerender } = render(<Slider {...props} />);
-    expect(container.firstElementChild).toBe(screen.getByRole("slider"));
-    expect(container.firstElementChild).toHaveClass("ig-slider", "mia");
-    expect(container.firstElementChild).toHaveStyle({ width: "100px" });
-
-    rerender(<Slider {...props} showValue />);
+  it.each([false, true])("`className` y `style` van a la caja, y lo demás al `<input>` (showValue: %s)", (showValue) => {
+    const { container } = render(
+      <Slider aria-label="v" className="mia" style={{ width: 100 }} title="Volumen" showValue={showValue} />,
+    );
     expect(container.firstElementChild).toHaveClass("ig-slider-group", "mia");
     expect(container.firstElementChild).toHaveStyle({ width: "100px" });
     expect(screen.getByRole("slider")).toHaveAttribute("title", "Volumen");
     expect(screen.getByRole("slider")).toHaveClass("ig-slider", { exact: true });
     expect(screen.getByRole("slider")).not.toHaveAttribute("style");
+  });
+
+  it("enseñar el número no cambia el `<input>`: ni pierde el valor ni corta un arrastre", () => {
+    const { rerender } = render(<Slider aria-label="v" defaultValue={20} />);
+    const slider = screen.getByRole("slider");
+    fireEvent.change(slider, { target: { value: "55" } });
+    rerender(<Slider aria-label="v" defaultValue={20} showValue />);
+    expect(screen.getByRole("slider")).toBe(slider);
+    expect(screen.getByText("55")).toBeInTheDocument();
   });
 
   it("tu `aria-valuetext` gana al de `formatValue`", () => {

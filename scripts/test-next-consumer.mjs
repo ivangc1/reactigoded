@@ -18,9 +18,12 @@
  *   (2) Las dos páginas dan el MISMO HTML. Un componente que mira o toca a sus
  *       hijos (`cloneElement`, `child.type === X`) puede compilar y salir mal:
  *       en el servidor, el hijo llega ya convertido en su etiqueta.
- *   (3) Una página con solo componentes de servidor no carga en el navegador
- *       nada de los de cliente. Es lo que se pierde si `dist/` vuelve a ser un
- *       solo fichero. Y en ninguna queda un aviso de desarrollo.
+ *   (3) Cada página carga en el navegador solo los componentes de cliente que
+ *       usa: ninguno, si todos son de servidor; con un `Dialog`, no los demás.
+ *       Es lo que se pierde si `dist/` vuelve a ser un solo fichero. Webpack
+ *       necesita para lo segundo la línea de `next.config` que da el README, y
+ *       aquí se usa la que está escrita allí, en un build aparte. Y en ninguna
+ *       queda un aviso de desarrollo.
  * Y con uno de los dos, porque no depende del bundler:
  *   (4) `<Accordion type="nope">` → FALLA con TS2322: sin esta sonda, (1)
  *       pasaría igual con el typecheck de Next apagado. Además, la versión que
@@ -92,7 +95,14 @@ const NOMBRES = JSON.parse(
 ).exports["."].values;
 
 /** Clases que solo salen de componentes de cliente. Ver (3). */
-const DE_CLIENTE = ["ig-accordion-item", "ig-dialog-header", "ig-tabs-trigger"];
+const DE_DIALOG = ["ig-dialog-header"];
+const DE_OTROS = ["ig-accordion-item", "ig-tabs-trigger"];
+const DE_CLIENTE = [...DE_DIALOG, ...DE_OTROS];
+
+/** El `next.config.mjs` del README para webpack. Ver (3). */
+const CONFIG_WEBPACK = /```js\r?\n(export default \{.*optimizePackageImports.*)\r?\n```/.exec(
+  readFileSync(join(repoRoot, "README.md"), "utf8"),
+)?.[1];
 
 // `CI: "true"` SIEMPRE, también en local. Fuera de CI, Next auto-instala en
 // silencio lo que le falte (typescript, @types/*); con `CI=true` se niega y
@@ -313,13 +323,14 @@ try {
   // `{}` a propósito: desde Next 16.3 el typecheck usa el `tsc` del proyecto
   // por defecto. Un `experimental.useTypeScriptCli` aquí ocultaría el día en
   // que ese default cambie.
-  writeFileSync(
-    join(sandbox, "next.config.mjs"),
-    "/** @type {import('next').NextConfig} */\nconst nextConfig = {};\nexport default nextConfig;\n",
-  );
+  const configuracion = join(sandbox, "next.config.mjs");
+  const configura = (texto) => {
+    writeFileSync(configuracion, `${texto}\n`);
+  };
+  configura("export default {};");
 
   const app = join(sandbox, "app");
-  for (const dir of ["servidor", "cliente", "todo"]) mkdirSync(join(app, dir), { recursive: true });
+  for (const dir of ["servidor", "cliente", "todo", "dialogo"]) mkdirSync(join(app, dir), { recursive: true });
   writeFileSync(
     join(app, "layout.tsx"),
     `import "reactigoded/styles/design.css";
@@ -375,6 +386,41 @@ export default function Page() {
 }
 `,
   );
+
+  // (3): un componente de cliente, y ninguno más.
+  writeFileSync(
+    join(app, "dialogo", "page.tsx"),
+    `import { Dialog, DialogContent, DialogHeader, DialogTrigger } from "reactigoded";
+
+export default function Page() {
+  return (
+    <Dialog>
+      <DialogTrigger>Abrir</DialogTrigger>
+      <DialogContent>
+        <DialogHeader>Título</DialogHeader>
+      </DialogContent>
+    </Dialog>
+  );
+}
+`,
+  );
+
+  /** (3): la página del `Dialog` lo trae a él y a ningún otro. */
+  const soloDialog = (ts, bundler) => {
+    const el = jsCon(sandbox, "dialogo", DE_DIALOG);
+    const otros = jsCon(sandbox, "dialogo", DE_OTROS);
+    filas.push({ ts, celda: `solo Dialog ${bundler}`, ms: 0, ok: el.length > 0 && otros.length === 0 });
+    if (el.length === 0) {
+      fallos.push(`TS ${ts} ${bundler}: no encuentro ${DE_DIALOG.join(", ")} en el JS de \`/dialogo\`: la medida no vale.`);
+    } else if (otros.length > 0) {
+      fallos.push(
+        `TS ${ts} ${bundler}: la página que solo usa \`Dialog\` carga también otros componentes de ` +
+          `cliente (${otros.join(", ")}), y el README dice que no.`,
+      );
+    } else {
+      console.log("  ✓ una página con un `Dialog` no carga los demás componentes de cliente");
+    }
+  };
 
   // ─── 3. Install ─────────────────────────────────────────────────
   console.log(`\n[next-consumer 3/5] npm install (next@${NEXT_VERSION}, typescript@${versionesTs[0]})`);
@@ -465,6 +511,8 @@ export default function Page() {
         console.log("  ✓ una página con solo componentes de servidor no carga los de cliente");
       }
 
+      if (bundler === "turbopack") soloDialog(ts, bundler);
+
       const avisos = jsCon(sandbox, "servidor", ["[reactigoded]"]);
       filas.push({ ts, celda: `sin avisos ${bundler}`, ms: 0, ok: avisos.length === 0 });
       if (avisos.length > 0) {
@@ -512,8 +560,22 @@ export default function TipoPage() {
       },
     );
 
-    // ─── (5) Un hook desde el servidor ────────────────────────────
     if (i > 0) continue;
+
+    // ─── (3) Webpack, con la configuración del README ─────────────
+    console.log(`\n[next-consumer 4/5] ${etiqueta} webpack con el \`next.config.mjs\` del README`);
+    if (CONFIG_WEBPACK === undefined) {
+      fallos.push("README: falta el bloque de `next.config.mjs` con `optimizePackageImports`.");
+    } else {
+      configura(CONFIG_WEBPACK);
+      const r = build(sandbox, "webpack");
+      filas.push({ ts, celda: "build README webpack", ms: r.ms, ok: r.ok });
+      if (r.ok) soloDialog(ts, "webpack");
+      else fallos.push(`${etiqueta}: con la configuración del README, el build falla.\n${r.salida.slice(-2500)}`);
+      configura("export default {};");
+    }
+
+    // ─── (5) Un hook desde el servidor ────────────────────────────
     console.log(`\n[next-consumer 4/5] ${etiqueta} un Server Component que llama a useTheme()`);
     conPagina(
       app,

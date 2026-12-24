@@ -6,13 +6,6 @@
   "drift_tolerance": 0.95,
   "allowlist": [
     {
-      "pair": "axis-kobalium",
-      "theme": "dark",
-      "deltaE_at_decision": 0.0522,
-      "decision_date": "2026-05-06",
-      "justification": "`secondary` e `info`, el par más justo. Mover el matiz de cualquiera de los dos obliga a revisar el contraste de más de treinta componentes, y ninguno los usa uno al lado del otro. Se vuelve a mirar si alguien los confunde o si un componente los junta (docs/POST_RC1_BACKLOG.md)."
-    },
-    {
       "pair": "malum-rutilus",
       "theme": "dark",
       "deltaE_at_decision": 0.0706,
@@ -25,6 +18,20 @@
       "deltaE_at_decision": 0.0929,
       "decision_date": "2026-05-10",
       "justification": "`secondary` y `danger`. Solo se juntan en el degradado `.ig-gradient-secondary-danger`, donde el paso suave es lo que se busca."
+    },
+    {
+      "pair": "axis-kobalium",
+      "theme": "dark",
+      "deltaE_at_decision": 0.0881,
+      "decision_date": "2026-12-23",
+      "justification": "`secondary` e `info`. Con el matiz y la claridad que pide la paleta, separarlos más acerca `info` a `brand`."
+    },
+    {
+      "pair": "kobalium-vitreus",
+      "theme": "dark",
+      "deltaE_at_decision": 0.0989,
+      "decision_date": "2026-12-23",
+      "justification": "`info` y `brand`. Ningún componente los usa uno al lado del otro."
     },
     {
       "pair": "laurus-vitreus",

@@ -147,9 +147,9 @@ dale `selected` y `onSelectedChange`.
 | `design.css` | Las cuatro que siguen | 39 KB |
 | `tokens.css` | Las variables `--ig-*`: colores de los dos temas, letra, espacios, sombras | 6 KB |
 | `base.css` | Lo mínimo para toda la página: `box-sizing`, barras de desplazamiento, menos movimiento para quien lo pide | 0,4 KB |
-| `components.css` | Los componentes | 12 KB |
+| `components.css` | Los componentes | 13 KB |
 | `utilities.css` | Clases que hacen una sola cosa, como `ig-flex` o `ig-p-4`. Ningún componente las necesita | 21 KB |
-| `reset.css` | Aparte: letra y fondo de la página, y el HTML suelto (títulos, enlaces, tablas) | 1,2 KB |
+| `reset.css` | Aparte: letra y fondo de la página, y el HTML suelto (títulos, enlaces, tablas) | 1,3 KB |
 | `fonts.css` | Aparte: las tres tipografías del sistema, desde Google Fonts | 0,2 KB |
 | `state/*.css` | Aparte: las clases de `utilities.css` por estado (`hover:ig-underline`), para HTML sin React | 21 KB cada una |
 
@@ -250,7 +250,12 @@ Todo se importa de `reactigoded`, también desde un Server Component: el ejemplo
 
 Cada componente va en su fichero, y el fichero dice si necesita el navegador. Los que no tienen estado (`Button`,
 `Card`, `Table`…) se quedan en el servidor y no añaden JavaScript. Los que sí (`Dialog`, `Tabs`, `Menu`…) se pintan
-en el servidor y se activan en el navegador, que solo descarga los de esa página.
+en el servidor y se activan en el navegador, que solo descarga los de esa página. Si construyes con webpack en vez de
+con Turbopack, para eso hace falta esta línea en `next.config.mjs`:
+
+```js
+export default { experimental: { optimizePackageImports: ["reactigoded"] } };
+```
 
 Piden un componente tuyo con `"use client"`, como con cualquier librería, llamar a un hook (`useToast`,
 `useTheme`) y pasar una función (`onClick`, `onValueChange`…).
@@ -275,7 +280,8 @@ está en [CSS API pública](https://igoded.es/?path=/docs/fundamentos-css-api-p�
 ## TypeScript
 
 **Versiones soportadas: TypeScript 5.9, 6.0 y 7.1.** En cada cambio, el paquete se instala en un proyecto limpio y se
-tipa con 5.9.3, 6.0.3 y 7.1.2, con `strict`, `exactOptionalPropertyTypes` y sin `skipLibCheck`.
+tipa con 5.9.3, 6.0.3 y 7.1.2, con `strict`, `exactOptionalPropertyTypes` y sin `skipLibCheck`. Dejar de admitir la más
+antigua va en una versión menor, avisado en el CHANGELOG.
 
 | `moduleResolution` | |
 |---|---|
@@ -324,6 +330,8 @@ antiguas.
 
 Cómo montar el repositorio, qué hace cada script y por qué algunas cosas son como son:
 [CONTRIBUTING.md](https://github.com/ivangc1/reactigoded/blob/main/CONTRIBUTING.md).
+
+Un fallo de seguridad se cuenta en privado: [SECURITY.md](https://github.com/ivangc1/reactigoded/blob/main/SECURITY.md).
 
 ## Licencia
 

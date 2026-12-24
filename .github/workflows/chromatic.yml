@@ -2,7 +2,7 @@ name: Chromatic
 
 # Fotografía todas las stories y las compara con las últimas que se aceptaron.
 #
-# CUOTA. El plan gratuito da 5.000 capturas al mes y un build completo gasta unas 560: caben
+# CUOTA. El plan gratuito da 5.000 capturas al mes y un build completo gasta unas 600: caben
 # ocho. `--only-changed` (TurboSnap) repite solo las stories a las que llega el cambio.
 #  • Un PR en el que nada cambia a la vista lleva la etiqueta `chromatic-skip` y, en su
 #    texto, una línea `chromatic-skip: <qué cambia y por qué no se ve>`. Con las dos,

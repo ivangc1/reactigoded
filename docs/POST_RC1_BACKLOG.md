@@ -20,12 +20,11 @@ emulando los modos de contraste. Falta:
 
 ## Por decidir
 
-- **`secondary` e `info` en el tema oscuro** (`axis` y `kobalium`) son los dos colores más parecidos de
-  la paleta: ΔE OKLab de 0,052, y el resto pasa de 0,07. Ningún componente los pone juntos, y por eso
-  están en `scripts/perceptual-allowlist.json`. Separarlos cambia un color en todos los componentes:
-  hay que verlo antes, y mejor antes de `1.0.0`.
 - **Publicar igoded.es sola** al fusionar en `main`. Pide guardar en GitHub las credenciales del
   servidor. Hoy se sube a mano: [DEPLOY.md](./DEPLOY.md).
+- **Pedir un Node más antiguo a quien instala.** `engines.node` vale para las dos cosas, desarrollar e
+  instalar. Con Node 22, que tiene soporte hasta abril de 2027, npm y pnpm avisan y Yarn 1 no instala.
+  El de desarrollo iría en `devEngines`.
 - **Cambiar la comprobación de `@server-safe` por una regla corta.** Hoy son 12.000 líneas de script y
   8.600 de pruebas, porque sigue el código por dentro para saber qué se ejecuta mientras se pinta.
   Medido: de los 55 módulos sin `"use client"`, ninguno de los marcados nombra un global del

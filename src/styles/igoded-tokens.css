@@ -156,9 +156,11 @@ Cuánto contraste tiene cada uno: docs/Contrast.mdx.
   --ig-malum-lux: #620327;
   --ig-malum-nox: #fdb3c0;
 
-  /* ═══ KOBALIUM (Info / Cobalto, H≈260°) ═══ */
+  /* ═══ KOBALIUM (Info / Cobalto, H≈260°) ═══
+     El tono del tema oscuro tira a celeste: si no, se confundiría con axis. Cuánto se
+     distinguen (ΔE) lo dice `npm run test:contrast`. */
   --ig-kobalium-lux: #082e6d;
-  --ig-kobalium-nox: #b1ccf7;
+  --ig-kobalium-nox: #8bc3ff;
 
   /* ═══ Variables adaptativas (modo oscuro por defecto) ═══ */
   --ig-fundus: var(--ig-fundus-nox);
@@ -1579,6 +1581,10 @@ FOCUS RING:
 - input-ring: el anillo que aparece alrededor cuando tiene foco (el mismo de la
   sección 28)
 
+LETRA:
+- input-min-text-size: lo menos que mide la letra de un campo. En un iPhone, 16 px: si
+  mide menos, Safari acerca la página al tocarlo
+
 CÓMO USAR:
 input {
   background: var(--ig-input-bg);
@@ -1612,6 +1618,17 @@ CUÁNDO USAR: En todos los campos de formulario (input, textarea, select).
 
   /* Focus ring */
   --ig-input-ring: var(--ig-focus-ring);
+}
+
+:root {
+  --ig-input-min-text-size: 0px;
+}
+
+/* Solo lo entiende Safari en un iPhone o en un iPad. */
+@supports (-webkit-touch-callout: none) {
+  :root {
+    --ig-input-min-text-size: 16px;
+  }
 }
 
 
@@ -1826,20 +1843,6 @@ CÓMO USAR: en tu CSS. Los colores, en `:root, [data-theme]`, para que valgan en
 /* Lo que cambia con el tema. */
 :root,
 [data-theme] {
-  /* === ALERT === */
-  --ig-alert-success-bg: color-mix(in srgb, var(--ig-success) 20%, transparent);
-  --ig-alert-success-border: var(--ig-success);
-  --ig-alert-success-text: var(--ig-success);
-  --ig-alert-warning-bg: color-mix(in srgb, var(--ig-warning) 20%, transparent);
-  --ig-alert-warning-border: var(--ig-warning);
-  --ig-alert-warning-text: var(--ig-warning);
-  --ig-alert-danger-bg: color-mix(in srgb, var(--ig-danger) 20%, transparent);
-  --ig-alert-danger-border: var(--ig-danger);
-  --ig-alert-danger-text: var(--ig-danger);
-  --ig-alert-info-bg: color-mix(in srgb, var(--ig-info) 20%, transparent);
-  --ig-alert-info-border: var(--ig-info);
-  --ig-alert-info-text: var(--ig-info);
-
   /* === TOOLTIP === */
   --ig-tooltip-bg: var(--ig-neutral-900);
   --ig-tooltip-text: var(--ig-neutral-100);

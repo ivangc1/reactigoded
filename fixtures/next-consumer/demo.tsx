@@ -4,7 +4,7 @@ import {
   AlertDialogContent, AlertDialogFooter, AlertDialogHeader, AlertDialogTrigger, Avatar, AvatarGroup, Badge, Breadcrumb,
   BreadcrumbItem, Button, Card, CardBody, CardHeader, Checkbox, Chip, Dialog, DialogBody, DialogClose, DialogContent,
   DialogFooter, DialogHeader, DialogTrigger, Divider, ErrorText, HelperText, IconButton, Input, InputAddon, InputGroup,
-  Label, Menu, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuTrigger, Navbar, NavbarActions,
+  Label, Menu, MenuContent, MenuDivider, MenuGroup, MenuItem, MenuLabel, MenuTrigger, Navbar, NavbarActions,
   NavbarLink, NavbarLogo, NavbarNav, NativeSelect, Pagination, Progress, Radio, Rating, Sidebar, SidebarFooter,
   SidebarHeader, SidebarItem, SidebarLabel, SidebarNav, SidebarToggle, Skeleton, Slider, Spinner, Step, Stepper,
   Switch, Table,
@@ -70,7 +70,7 @@ export function Demo() {
           <MenuTrigger asChild><Button>Menú</Button></MenuTrigger>
           <MenuContent>
             <MenuGroup><MenuLabel>Grupo</MenuLabel><MenuItem>Uno</MenuItem><MenuItem href="/z">Enlace</MenuItem></MenuGroup>
-            <MenuSeparator /><MenuItem variant="danger">Borrar</MenuItem>
+            <MenuDivider /><MenuItem variant="danger">Borrar</MenuItem>
           </MenuContent>
         </Menu>
         <Tooltip content="Ayuda"><Button>Con ayuda</Button></Tooltip>

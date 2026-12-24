@@ -27,6 +27,10 @@ Este audita el paso a **estable**, y ahí cambian tres cosas a la vez:
    > `[1.0.0-rc.2]` → *Migración desde 1.0.0-beta.26*. Lo que sí cruza quien viene de npm es el
    > suelo de Node (`>=24.24.0`): con un Node anterior y un rango de prerelease, npm le instala en
    > silencio `rc.1` o `rc.3` en vez de `1.0.0` (CHANGELOG, «Suelo de Node: `>=24.24.0`»).
+   >
+   > **Corrección de registro (2026-12-23).** Lo de que quien viene de npm no cruza cambios de nombre
+   > valía hasta la rc.4. Con la rc.5 los cruza todo el mundo: CHANGELOG `[1.0.0-rc.5]`, «Nombres que
+   > cambian» y «Eliminado».
 2. **Semver deja de ser aspiracional.** Cualquier defecto en superficie pública que shippee en 1.0.0 solo se
    arregla con un **2.0.0**. No hay ventana de gracia.
 3. **`@server-safe` pasa a ser una promesa a terceros.** Su ADR del eval-sink lleva una *cláusula de
@@ -108,6 +112,10 @@ da un componente sin estilo. ¿Lo avisa algo?
 > (`d3f2328`). El `beta.26` de npm ya traía los nombres nuevos (ver la corrección del §0.1), y el
 > CHANGELOG `[1.0.0-rc.2]` ya lo había medido. El salto que sí falta medir en 1.0.0 es el del suelo
 > de Node.
+>
+> **Corrección de registro (2026-12-23).** Con la rc.5 hay que medirlo otra vez, y desde el `beta.26`
+> de npm: cambian muchos más nombres, y también props. Un componente o una prop que ya no está lo dice
+> TypeScript; una clase escrita a mano no lo dice nada.
 
 ### 3.3 La cláusula de caducidad del eval-sink
 

@@ -88,13 +88,6 @@
     "CHANGELOG.md",
     "LICENSE"
   ],
-  "browserslist": [
-    "last 2 chrome versions",
-    "last 2 firefox versions",
-    "last 2 safari versions",
-    "last 2 edge versions",
-    "not dead"
-  ],
   "scripts": {
     "dev": "vite",
     "build": "vite build -c vite.lib.config.ts && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json && node scripts/fix-dts-esm-extensions.mjs && node scripts/clean-internal-dist.mjs",
@@ -157,8 +150,14 @@
     "clsx": "^2.1.0"
   },
   "peerDependencies": {
-    "react": ">=19.0.0",
-    "react-dom": ">=19.0.0"
+    "@types/react": "^19.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    }
   },
   "_comment_dependencies": "devDependencies van con ^, y su suelo es la versión probada. Con ~: typescript (ver _comment_typescript) y oxlint-tsgolint, que lleva dentro la misma 7.1. Exactas: la familia Storybook, que se sube entera a la vez, porque npm no avisa si el núcleo va por delante de sus addons; y esbuild, que minifica las hojas de estilo que se publican y mide los tamaños: cada subida cambia lo publicado. @types/node sigue la línea de engines.node (24.x) y no la última: con los tipos de Node 26, algo que solo existe en la 26 pasaría la comprobación de tipos y fallaría en la 24; npm outdated la lista siempre, y src/_audit/ci-workflows.test.ts ata las dos. @polka/url 1.0.0-next.29 es una prerelease que traen @vitest/browser y @vitest/ui, no el repo, y no llega a quien instala la librería. dependencies y peerDependencies son otra cosa: su suelo es la versión más antigua con la que se prueba (test:consumer-pack).",
   "_comment_typescript": "typescript se queda en 7.1.x: los comprobadores que leen su árbol de sintaxis se paran con otra (VALIDATED_TS_MAJOR_MINOR, en scripts/lib/ts-api.mjs). Para subir a 7.2: cambiar esa constante y pasar npx vitest run --project unit src/_audit/server-safe-ts-parity.test.ts y npm run verify.",

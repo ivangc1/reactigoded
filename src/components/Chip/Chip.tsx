@@ -55,8 +55,8 @@ export type ChipProps =
  * Chip — etiqueta compacta. Es un `<span>`; con `selectable`, un botón que se elige.
  *
  * Con `selectable` y `onRemove` son dos botones en un `<span>`: el que elige y la ×.
- * `className` y `style` van al `<span>`; la `ref`, el `id`, los `aria-*` y los
- * eventos, al que elige. `disabled` apaga los dos.
+ * `className`, `style` y `hidden` van al `<span>`; la `ref`, el `id`, los `aria-*`
+ * y los eventos, al que elige. `disabled` apaga los dos.
  *
  * @example
  * <Chip variant="info">Novela</Chip>
@@ -79,12 +79,14 @@ export function Chip(props: ChipProps) {
     children,
     className,
     style,
+    hidden,
     ref,
     ...rest
   } = props;
 
   const aspecto = {
     style,
+    hidden,
     className: cn(
       "ig-chip",
       variant !== "neutral" && `ig-chip-${variant}`,
