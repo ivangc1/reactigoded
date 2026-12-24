@@ -36,6 +36,7 @@ describe("las clases que nombra un texto", () => {
     [`"ig-@container/sección @md/sección:ig-flex @max-lg:ig-hidden"`, ["ig-@container/sección", "@md/sección:ig-flex", "@max-lg:ig-hidden"]],
     ["Con `ig-flex`, `ig-grid`. Y md:ig-p-4.", ["ig-flex", "ig-grid", "md:ig-p-4"]],
     [`<p class="[&[href^='/']]:ig-m-0 group-hover/menú:ig-flex">`, ["[&[href^='/']]:ig-m-0", "group-hover/menú:ig-flex"]],
+    [`<p class="ig-group/เมนู group-hover/menu\u0301:ig-flex @md/मेनू:ig-grid">`, ["ig-group/เมนู", "group-hover/menu\u0301:ig-flex", "@md/मेनू:ig-grid"]],
     [`<p class="[&amp;&gt;svg]:ig-size-4 [&amp;[data-x=&quot;a&quot;]]:ig-flex">`, ["[&>svg]:ig-size-4", `[&[data-x="a"]]:ig-flex`]],
     [`<p class="[&#38;[data-x&#x3D;&#34;a&#34;]]:ig-flex data-[x=&#039;a&apos;]:ig-grid">`, [`[&[data-x="a"]]:ig-flex`, "data-[x='a']:ig-grid"]],
     [`<p class="[&nada;&#1114112;]:ig-flex">`, ["[&nada;&#1114112;]:ig-flex"]],

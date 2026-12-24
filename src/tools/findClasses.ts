@@ -9,7 +9,7 @@ const ALL_BRACKETS = new RegExp(BRACKETS, "gu");
  * Detrás de una letra no empieza una clase (`fig-1`). El punto, solo entre cifras (`ig-p-0.5`); la barra, nunca delante de
  * otra clase (`ig-flex/ig-grid`).
  */
-const CLASS = new RegExp(String.raw`(?<!${LETTER})ig-(?:${LETTER}|@|\.(?=\d)|\/(?!ig-))*[\p{L}\p{N}_]`, "gu");
+const CLASS = new RegExp(String.raw`(?<!${LETTER})ig-(?:${LETTER}|@|\.(?=\d)|\/(?!ig-))*[\p{L}\p{M}\p{N}_]`, "gu");
 
 /** En una cadena de JavaScript, de JSON o de otro lenguaje: `\"`, `\/`, `\n`, `\u0026`. Si va dentro de otra, con más barras. */
 const ESCAPE = /(?<!\\)\\+(["'`/nrt_]|u[\da-fA-F]{4}|u\{[\da-fA-F]+\}|x[\da-fA-F]{2})/g;

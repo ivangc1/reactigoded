@@ -64,7 +64,10 @@ describe("de una clase, su CSS", () => {
 
   it("escapa lo que un selector no admite, y no toca las tildes", () => {
     expect(css("2xl:ig-w-1/2")).toContain(String.raw`  .\32 xl\:ig-w-1\/2 { width: 50%; }`);
-    expect(css("focus:group-focus/menú:ig-uno")).toContain(String.raw`:is(:where(.ig-group\/menú):focus *)`);
+    // La `ú`, en una letra o en dos. En «เมนู», «menú» en tailandés, la última vocal va debajo de la letra: es otro carácter.
+    for (const menu of ["menú", "menu\u0301", "เมนู"]) {
+      expect(css(`focus:group-focus/${menu}:ig-uno`)).toContain(`group-focus\\/${menu}\\:ig-uno:focus:is(:where(.ig-group\\/${menu}):focus *)`);
+    }
   });
 
   it("entre corchetes, `_` es un espacio, `\\_` un guion bajo, y las comillas sobran o no", () => {

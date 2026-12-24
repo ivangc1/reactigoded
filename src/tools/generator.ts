@@ -48,9 +48,9 @@ const MARK = new RegExp(`^ig-(?:group|peer)(?:/${LETTER}+)?$`, "u");
 /** Un contenedor con tu nombre: `ig-@container/ficha`, para `@md/ficha:`. */
 const CONTAINER = new RegExp(String.raw`^ig-@container/(?!${RESERVED})(\p{L}${LETTER}*)$`, "u");
 
+const NOT_LETTER = new RegExp(`(?!${LETTER})[^]`, "gu");
 /** El nombre de una clase, como se escribe en un selector. */
-export const escapeClass = (name: string): string =>
-  name.replace(/[^\p{L}\p{N}_-]/gu, String.raw`\$&`).replace(/^\d/, String.raw`\3$& `);
+export const escapeClass = (name: string): string => name.replace(NOT_LETTER, String.raw`\$&`).replace(/^\d/, String.raw`\3$& `);
 
 /** Compara dos listas de números: decide el primero que cambia. */
 function compareRanks(a: number[], b: number[]): number {
