@@ -2109,7 +2109,7 @@ COLORES DE ESTADO:
 - ig-text-success: laurus (éxito)
 - ig-text-warning: rutilus (precaución)
 - ig-text-danger: malum (error)
-- ig-text-info: axis (información)
+- ig-text-info: kobalium (información)
 
 NEUTROS:
 - ig-text-neutral-50 a ig-text-neutral-950
@@ -2184,7 +2184,7 @@ COLORES DE ESTADO:
 - ig-bg-success: laurus (éxito)
 - ig-bg-warning: rutilus (precaución)
 - ig-bg-danger: malum (error)
-- ig-bg-info: axis (información)
+- ig-bg-info: kobalium (información)
 
 NEUTROS:
 - ig-bg-neutral-50 a ig-bg-neutral-950
@@ -2426,7 +2426,7 @@ GRADIENTES DE FONDO (6 semánticos):
 - ig-gradient-success: laurus (éxito)
 - ig-gradient-warning: rutilus (precaución)
 - ig-gradient-danger: malum (error)
-- ig-gradient-info: axis (información)
+- ig-gradient-info: kobalium (información)
 - ig-gradient-igoded: los 6 cardinales (firma Igoded)
 
 DIRECCIONES (8 × 6 colores = 48):
@@ -2976,7 +2976,7 @@ VARIANTES DE COLOR (6 colores × 3 tamaños = 18):
 - ig-glow-success-sm/success/success-lg: laurus (éxito)
 - ig-glow-warning-sm/warning/warning-lg: rutilus (precaución)
 - ig-glow-danger-sm/danger/danger-lg: malum (error)
-- ig-glow-info-sm/info/info-lg: axis (información)
+- ig-glow-info-sm/info/info-lg: kobalium (información)
 
 GLOW ANIMADO (6 colores):
 - ig-glow-pulse-brand, ig-glow-pulse-secondary, ig-glow-pulse-success
@@ -3018,7 +3018,7 @@ CUÁNDO USAR: Con moderación. Los glows cansan la vista si hay muchos.
 .ig-glow-danger { box-shadow: var(--ig-glow-danger); }
 .ig-glow-danger-lg { box-shadow: var(--ig-glow-danger-lg); }
 
-/* Info (axis) */
+/* Info (kobalium) */
 .ig-glow-info-sm { box-shadow: var(--ig-glow-info-sm); }
 .ig-glow-info { box-shadow: var(--ig-glow-info); }
 .ig-glow-info-lg { box-shadow: var(--ig-glow-info-lg); }
@@ -3053,7 +3053,7 @@ CUÁNDO USAR: Con moderación. Los glows cansan la vista si hay muchos.
 }
 @keyframes glow-pulse-info {
   0%, 100% { box-shadow: 0 0 10px color-mix(in srgb, var(--ig-kobalium) 30%, transparent); }
-  50% { box-shadow: 0 0 30px color-mix(in srgb, var(--ig-axis) 60%, transparent); }
+  50% { box-shadow: 0 0 30px color-mix(in srgb, var(--ig-kobalium) 60%, transparent); }
 }
 
 /*
@@ -3072,7 +3072,7 @@ VARIANTES DE COLOR (6):
 - ig-glass-success: con tinte laurus
 - ig-glass-warning: con tinte rutilus
 - ig-glass-danger: con tinte malum
-- ig-glass-info: con tinte axis
+- ig-glass-info: con tinte kobalium
 
 VARIANTES DE INTENSIDAD (3):
 - ig-glass-light: blur sutil (4px), fondo 60%
@@ -3182,7 +3182,7 @@ VARIANTES DE COLOR (6):
 - ig-neuo-success: fondo con tinte laurus
 - ig-neuo-warning: fondo con tinte rutilus
 - ig-neuo-danger: fondo con tinte malum
-- ig-neuo-info: fondo con tinte axis
+- ig-neuo-info: fondo con tinte kobalium
 
 CÓMO USAR:
 <div class="ig-neuo ig-neuo-raised">Card neumórfica</div>
@@ -3274,10 +3274,10 @@ ESCALA:
 
 CÓMO USAR:
 <div class="ig-opacity-50">50% visible</div>
-<button disabled class="ig-opacity-30">Deshabilitado</button>
+<button disabled class="ig-opacity-70">Deshabilitado</button>
 
 CUÁNDO USAR:
-- Elementos deshabilitados (opacity-50 o menos)
+- Elementos deshabilitados (opacity-70: con menos, hay textos que bajan de 3:1)
 - Overlays (opacity-75 sobre imágenes)
 - Efectos de fade (combinado con transition)
 - Imágenes de fondo sutiles
@@ -4219,7 +4219,7 @@ CURSORES COMUNES:
 
 CÓMO USAR:
 <button class="ig-cursor-pointer">Click me</button>
-<div class="ig-cursor-not-allowed ig-opacity-50">Deshabilitado</div>
+<div class="ig-cursor-not-allowed ig-opacity-70">Deshabilitado</div>
 <div class="ig-cursor-grab" onmousedown="this.classList.add('ig-cursor-grabbing')">
   Arrastrable
 </div>
@@ -5258,8 +5258,8 @@ FOCUS RING:
 CÓMO USAR:
 <span class="ig-sr-only">Texto solo para lectores de pantalla</span>
 
-<button class="ig-outline-none ig-ring focus:ig-ring-secondary">
-  Botón con ring personalizado en vez de outline
+<button class="ig-focus:outline-none ig-focus:ring">
+  Botón con ring en vez de outline, solo con el foco del teclado
 </button>
 */
 
@@ -5331,46 +5331,46 @@ CÓMO USAR:
 }
 
 .ig-ring-1 {
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ig-axis) 50%, transparent);
+  box-shadow: 0 0 0 1px var(--ig-axis);
 }
 
 .ig-ring-2 {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ig-axis) 50%, transparent);
+  box-shadow: 0 0 0 2px var(--ig-axis);
 }
 
 .ig-ring-4 {
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ig-axis) 50%, transparent);
+  box-shadow: 0 0 0 4px var(--ig-axis);
 }
 
 /* Ring colors
    Colores: brand, secondary, success, warning, danger, info
    Variante: inset (hacia dentro) */
 .ig-ring-brand {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ig-vitreus) 50%, transparent);
+  box-shadow: 0 0 0 3px var(--ig-vitreus);
 }
 
 .ig-ring-secondary {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ig-axis) 50%, transparent);
+  box-shadow: 0 0 0 3px var(--ig-axis);
 }
 
 .ig-ring-success {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ig-laurus) 50%, transparent);
+  box-shadow: 0 0 0 3px var(--ig-laurus);
 }
 
 .ig-ring-warning {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ig-rutilus) 50%, transparent);
+  box-shadow: 0 0 0 3px var(--ig-rutilus);
 }
 
 .ig-ring-danger {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ig-malum) 50%, transparent);
+  box-shadow: 0 0 0 3px var(--ig-malum);
 }
 
 .ig-ring-info {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ig-kobalium) 50%, transparent);
+  box-shadow: 0 0 0 3px var(--ig-kobalium);
 }
 
 .ig-ring-inset {
-  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--ig-axis) 50%, transparent);
+  box-shadow: inset 0 0 0 3px var(--ig-axis);
 }
 
 /* Focus-visible (solo cuando el focus es por teclado) */
@@ -5470,136 +5470,6 @@ están en igoded-state-css.css junto con los demás estados.
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
-MEJORAS DE ACCESIBILIDAD: prefers-contrast EXPANDIDO
-═══════════════════════════════════════════════════════════════════════════════
-
-QUÉ ES: Estilos adicionales para usuarios que han activado el modo de alto
-contraste en su sistema operativo. Esto mejora la legibilidad para personas
-con baja visión.
-
-CUÁNDO SE ACTIVA: Automáticamente cuando el usuario tiene activada la opción
-"Aumentar contraste" en Windows, macOS o Linux.
-*/
-
-@media (prefers-contrast: more) {
-  :root {
-    /* Bordes más visibles */
-    --ig-border-default: currentColor;
-    --ig-border-subtle: currentColor;
-    
-    /* Sombras con bordes sólidos en lugar de difuminados */
-    --ig-shadow-sm: 0 1px 0 0 currentColor;
-    --ig-shadow: 0 2px 0 0 currentColor;
-    --ig-shadow-md: 0 3px 0 0 currentColor;
-    --ig-shadow-lg: 0 4px 0 0 currentColor;
-  }
-
-  /* Botones: bordes más gruesos y visibles */
-  .ig-btn {
-    border-width: 2px;
-    border-color: currentColor;
-  }
-
-  .ig-btn:focus-visible {
-    outline: 3px solid currentColor;
-    outline-offset: 2px;
-  }
-
-  /* Inputs y formularios */
-  .ig-input,
-  .ig-native-select,
-  .ig-textarea {
-    border-width: 2px;
-    border-color: currentColor;
-  }
-
-  .ig-input:focus,
-  .ig-native-select:focus,
-  .ig-textarea:focus {
-    outline: 3px solid currentColor;
-    outline-offset: 2px;
-  }
-
-  /* Cards y contenedores */
-  .ig-card {
-    border-width: 2px;
-    border-color: currentColor;
-  }
-
-  /* Alerts */
-  .ig-alert {
-    border-width: 2px;
-    border-left-width: 4px;
-  }
-
-  /* Badges */
-  .ig-badge {
-    border: 1px solid currentColor;
-  }
-
-  /* Checkboxes y radios */
-  .ig-checkbox-mark,
-  .ig-radio-mark {
-    border-width: 2px;
-  }
-
-  /* Toggle/Switch */
-  .ig-switch-track {
-    border: 2px solid currentColor;
-  }
-
-  /* Progress */
-  .ig-progress {
-    border: 1px solid currentColor;
-  }
-
-  /* Tabs */
-  .ig-tabs-trigger.ig-tabs-trigger-active {
-    border-bottom-width: 3px;
-  }
-
-  /* Links más visibles */
-  a:not(.ig-btn) {
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-
-  /* Tooltips */
-  .ig-tooltip {
-    border: 1px solid currentColor;
-  }
-
-  /* Dialog (<dialog>) */
-  .ig-dialog {
-    border: 2px solid currentColor;
-  }
-
-  /* Menu */
-  .ig-menu-content {
-    border: 2px solid currentColor;
-  }
-
-  /* Table */
-  .ig-table th,
-  .ig-table td {
-    border-width: 1px;
-    border-color: currentColor;
-  }
-
-  /* Toast */
-  .ig-toast {
-    border: 2px solid currentColor;
-  }
-
-  /* Divider más visible */
-  .ig-divider {
-    border-color: currentColor;
-    border-width: 2px;
-  }
-}
-
-/*
-═══════════════════════════════════════════════════════════════════════════════
 PARTE 5: COMPONENTES
 ═══════════════════════════════════════════════════════════════════════════════
 
@@ -5635,7 +5505,7 @@ Estados semánticos:
 - ig-btn-success: laurus (confirmar, completar)
 - ig-btn-warning: rutilus (precaución, revisar)
 - ig-btn-danger: malum (eliminar, cancelar destructivo)
-- ig-btn-info: axis (información, ayuda)
+- ig-btn-info: kobalium (información, ayuda)
 
 Estilos alternativos:
 - ig-btn-outline: solo borde, fondo transparente
@@ -5680,21 +5550,54 @@ CÓMO USAR:
   border-radius: var(--ig-rounded-md);
   border: 1px solid transparent;
   cursor: pointer;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
   user-select: none;
   white-space: nowrap;
 }
 
-.ig-btn:focus-visible {
-  outline: none;
-  box-shadow: var(--ig-focus-ring);
-}
-
+/* Deshabilitado: lo que tiene color propio lo conserva, atenuado. `reset.css` da este
+   aspecto a cualquier botón, pero es opcional. */
 .ig-btn:disabled,
-.ig-btn[disabled] {
-  opacity: 0.5;
+.ig-btn[disabled],
+.ig-accordion-header:disabled,
+.ig-alert-close:disabled,
+.ig-chip:disabled,
+.ig-chip-close:disabled,
+.ig-dialog-close:disabled,
+.ig-menu-item:disabled,
+.ig-navbar-menu-btn:disabled,
+.ig-pagination-item:disabled,
+.ig-pagination-item.disabled,
+.ig-sidebar-item:disabled,
+.ig-sidebar-toggle:disabled,
+.ig-star:disabled,
+.ig-toast-close:disabled {
+  opacity: var(--ig-disabled-opacity);
   cursor: not-allowed;
   pointer-events: none;
+}
+
+/* Lo neutro va en gris y sin atenuar: el texto secundario bajaría de 3:1. */
+.ig-btn-outline:where(:not(.ig-btn-loading)):disabled,
+.ig-chip:where(:not(
+  .ig-chip-brand, .ig-chip-secondary, .ig-chip-success, .ig-chip-warning, .ig-chip-danger, .ig-chip-info,
+  .ig-chip-selected, .selected
+)):disabled,
+.ig-chip-close:disabled,
+.ig-dialog-close:disabled,
+.ig-pagination-item:where(:not(.ig-pagination-active)):disabled,
+.ig-pagination-item:where(:not(.ig-pagination-active)).disabled,
+.ig-sidebar-toggle:disabled,
+.ig-star:where(:not(.ig-star-filled, .filled)):disabled,
+.ig-toast-close:disabled {
+  border-color: var(--ig-text-disabled);
+  color: var(--ig-text-disabled);
+  opacity: 1;
+}
+
+/* `MenuTrigger` sin `asChild` es el botón del navegador, que deja el texto en 1,9:1. */
+:where(.ig-menu-trigger:disabled) {
+  color: var(--ig-text-disabled);
 }
 
 /* ─── VARIANTES DE COLOR (6 colores) ─── */
@@ -5739,7 +5642,7 @@ CÓMO USAR:
 .ig-btn-danger:hover { filter: brightness(1.1); }
 .ig-btn-danger:active { filter: brightness(0.95); }
 
-/* Info (axis) - Información */
+/* Info (kobalium) - Información */
 .ig-btn-info {
   background-color: var(--ig-kobalium);
   color: var(--ig-text-on-kobalium);
@@ -5752,12 +5655,11 @@ CÓMO USAR:
 /* Outline - Solo borde */
 .ig-btn-outline {
   background-color: transparent;
-  border-color: var(--ig-border-default);
+  border-color: var(--ig-border-control);
   color: var(--ig-text-body);
 }
 .ig-btn-outline:hover {
   background-color: var(--ig-bg-muted);
-  border-color: var(--ig-border-strong);
 }
 .ig-btn-outline:active {
   background-color: var(--ig-bg-surface);
@@ -5942,8 +5844,21 @@ CÓMO USAR:
 /* Loading state */
 .ig-btn-loading {
   position: relative;
-  color: transparent !important;
   pointer-events: none;
+  /* Esconde el texto sin tocar `color`: es el de la variante y lo usa el
+     indicador, así se distingue de su fondo en todas. */
+  -webkit-text-fill-color: transparent;
+  text-decoration-color: transparent;
+}
+
+/* Los iconos. */
+.ig-btn-loading > * {
+  opacity: 0;
+}
+
+/* Menos apagado que uno deshabilitado: está trabajando. */
+.ig-btn-loading:disabled {
+  opacity: 0.8;
 }
 
 .ig-btn-loading::after {
@@ -5955,23 +5870,6 @@ CÓMO USAR:
   border-right-color: transparent;
   border-radius: 50%;
   animation: var(--ig-anim-spin);
-}
-
-/* Spinner colors para cada variante */
-.ig-btn-brand.ig-btn-loading::after,
-.ig-btn-secondary.ig-btn-loading::after,
-.ig-btn-success.ig-btn-loading::after,
-.ig-btn-warning.ig-btn-loading::after,
-.ig-btn-danger.ig-btn-loading::after,
-.ig-btn-info.ig-btn-loading::after {
-  border-color: var(--ig-fundus-lux);
-  border-right-color: transparent;
-}
-
-.ig-btn-outline.ig-btn-loading::after,
-.ig-btn-ghost.ig-btn-loading::after {
-  border-color: var(--ig-text-body);
-  border-right-color: transparent;
 }
 
 .ig-duration-2500 { transition-duration: 2500ms; }
@@ -6028,7 +5926,7 @@ CÓMO USAR:
   background-color: var(--ig-input-bg);
   border: 1px solid var(--ig-input-border);
   border-radius: var(--ig-rounded-md);
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-input::placeholder {
@@ -6055,9 +5953,10 @@ CÓMO USAR:
 
 .ig-input-invalid:focus,
 .ig-input.error:focus {
+  border-color: var(--ig-input-border-invalid);
   box-shadow:
     0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
-    0 0 0 calc(var(--ig-focus-ring-offset) + 2px) var(--ig-malum);
+    0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-malum);
 }
 
 .ig-input-valid,
@@ -6067,9 +5966,10 @@ CÓMO USAR:
 
 .ig-input-valid:focus,
 .ig-input.success:focus {
+  border-color: var(--ig-input-border-valid);
   box-shadow:
     0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
-    0 0 0 calc(var(--ig-focus-ring-offset) + 2px) var(--ig-laurus);
+    0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-laurus);
 }
 
 /*
@@ -6144,7 +6044,7 @@ UI: default (usa variables de tema)
   border: 1px solid var(--ig-input-border);
   border-radius: var(--ig-rounded-md);
   resize: vertical;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-textarea::placeholder {
@@ -6157,7 +6057,8 @@ UI: default (usa variables de tema)
   box-shadow: var(--ig-input-ring);
 }
 
-.ig-textarea:disabled {
+.ig-textarea:disabled,
+.ig-textarea-auto:disabled {
   background-color: var(--ig-input-bg-disabled);
   color: var(--ig-input-text-disabled);
   cursor: not-allowed;
@@ -6166,7 +6067,7 @@ UI: default (usa variables de tema)
 /*
 Textarea auto-creciente (field-sizing: content)
 Crece automáticamente con el contenido, sin necesidad de JavaScript.
-SOPORTE: Chrome 123+, Edge 123+, Firefox 125+, Safari 17.4+
+SOPORTE: Chrome 123+, Edge 123+, Firefox 152+, Safari 26.2+
 */
 .ig-textarea-auto {
   display: block;
@@ -6183,7 +6084,7 @@ SOPORTE: Chrome 123+, Edge 123+, Firefox 125+, Safari 17.4+
   border-radius: var(--ig-rounded-md);
   field-sizing: content;
   resize: none;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-textarea-auto::placeholder {
@@ -6213,7 +6114,7 @@ SOPORTE: Chrome 123+, Edge 123+, Firefox 125+, Safari 17.4+
   border-color: var(--ig-input-border-invalid);
   box-shadow:
     0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
-    0 0 0 calc(var(--ig-focus-ring-offset) + 2px) var(--ig-malum);
+    0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-malum);
 }
 
 .ig-textarea.ig-input-valid,
@@ -6228,7 +6129,7 @@ SOPORTE: Chrome 123+, Edge 123+, Firefox 125+, Safari 17.4+
   border-color: var(--ig-input-border-valid);
   box-shadow:
     0 0 0 var(--ig-focus-ring-offset) var(--ig-bg-base),
-    0 0 0 calc(var(--ig-focus-ring-offset) + 2px) var(--ig-laurus);
+    0 0 0 calc(var(--ig-focus-ring-offset) + var(--ig-focus-ring-width)) var(--ig-laurus);
 }
 
 /* Utilidades de field-sizing */
@@ -6254,7 +6155,7 @@ SOPORTE: Chrome 123+, Edge 123+, Firefox 125+, Safari 17.4+
   border-radius: var(--ig-rounded-md);
   appearance: none;
   cursor: pointer;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-native-select:focus {
@@ -6267,6 +6168,17 @@ SOPORTE: Chrome 123+, Edge 123+, Firefox 125+, Safari 17.4+
   background-color: var(--ig-input-bg-disabled);
   color: var(--ig-input-text-disabled);
   cursor: not-allowed;
+}
+
+/* Los campos ya van en gris. El navegador atenúa además algunos: Chromium, los
+   desplegables; Safari en iOS, todos. */
+:where(.ig-input, .ig-textarea, .ig-textarea-auto, .ig-native-select):where(:disabled) {
+  --ig-input-border: var(--ig-text-disabled);
+  opacity: 1;
+}
+
+:where(.ig-input, .ig-textarea, .ig-textarea-auto):disabled::placeholder {
+  color: inherit;
 }
 
 /* Label */
@@ -6390,7 +6302,7 @@ VARIANTES DE COLOR (6 colores):
 - ig-checkbox-success / ig-radio-success: laurus
 - ig-checkbox-warning / ig-radio-warning: rutilus
 - ig-checkbox-danger / ig-radio-danger: malum
-- ig-checkbox-info / ig-radio-info: axis
+- ig-checkbox-info / ig-radio-info: kobalium
 
 CÓMO FUNCIONA:
 1. El label contiene el input oculto y el mark visible
@@ -6425,7 +6337,7 @@ CÓMO FUNCIONA:
   background-color: var(--ig-input-bg);
   border: 2px solid var(--ig-input-border);
   border-radius: var(--ig-rounded);
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
   flex-shrink: 0;
 }
 
@@ -6434,7 +6346,8 @@ CÓMO FUNCIONA:
   display: none;
   width: 0.375rem;
   height: 0.625rem;
-  border: solid var(--ig-fundus-lux);
+  /* El fondo del tema, no blanco: es contra lo que se mide cada variante. */
+  border: solid var(--ig-bg-base);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
   margin-top: -2px;
@@ -6453,8 +6366,20 @@ CÓMO FUNCIONA:
   box-shadow: var(--ig-focus-ring);
 }
 
+/* Deshabilitada: marcada conserva su color, atenuado. Sin marcar no tiene: va en gris,
+   adelgaza y se rellena. */
 .ig-checkbox input[type="checkbox"]:disabled + .ig-checkbox-mark {
-  opacity: 0.5;
+  opacity: var(--ig-disabled-opacity);
+}
+
+.ig-checkbox input[type="checkbox"]:disabled:not(:checked, :indeterminate) + .ig-checkbox-mark {
+  background-color: color-mix(in srgb, var(--ig-text-disabled) 25%, transparent);
+  border: 1px solid var(--ig-text-disabled);
+  opacity: 1;
+}
+
+.ig-checkbox:has(> input:disabled) {
+  color: var(--ig-text-disabled);
   cursor: not-allowed;
 }
 
@@ -6497,7 +6422,7 @@ CÓMO FUNCIONA:
   display: block;
   width: 0.625rem;
   height: 2px;
-  background: var(--ig-fundus-lux);
+  background: var(--ig-bg-base);
   border: 0;
   border-radius: 1px;
   transform: none;
@@ -6556,7 +6481,7 @@ CÓMO FUNCIONA:
   background-color: var(--ig-input-bg);
   border: 2px solid var(--ig-input-border);
   border-radius: var(--ig-rounded-full);
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
   flex-shrink: 0;
 }
 
@@ -6565,7 +6490,7 @@ CÓMO FUNCIONA:
   display: none;
   width: 0.5rem;
   height: 0.5rem;
-  background-color: var(--ig-fundus-lux);
+  background-color: var(--ig-bg-base);
   border-radius: var(--ig-rounded-full);
 }
 
@@ -6582,8 +6507,19 @@ CÓMO FUNCIONA:
   box-shadow: var(--ig-focus-ring);
 }
 
+/* Deshabilitado, como `Checkbox`. */
 .ig-radio input[type="radio"]:disabled + .ig-radio-mark {
-  opacity: 0.5;
+  opacity: var(--ig-disabled-opacity);
+}
+
+.ig-radio input[type="radio"]:disabled:not(:checked) + .ig-radio-mark {
+  background-color: color-mix(in srgb, var(--ig-text-disabled) 25%, transparent);
+  border: 1px solid var(--ig-text-disabled);
+  opacity: 1;
+}
+
+.ig-radio:has(> input:disabled) {
+  color: var(--ig-text-disabled);
   cursor: not-allowed;
 }
 
@@ -6635,7 +6571,7 @@ VARIANTES DE COLOR (6 colores):
 - ig-switch-success: laurus cuando activado (por defecto)
 - ig-switch-warning: rutilus cuando activado
 - ig-switch-danger: malum cuando activado
-- ig-switch-info: axis cuando activado
+- ig-switch-info: kobalium cuando activado
 
 CÓMO FUNCIONA:
 - El input checkbox se oculta
@@ -6667,7 +6603,7 @@ CÓMO FUNCIONA:
   height: var(--ig-switch-h);
   background-color: var(--ig-switch-bg);
   border-radius: var(--ig-rounded-full);
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
   flex-shrink: 0;
 }
 
@@ -6681,7 +6617,7 @@ CÓMO FUNCIONA:
   height: var(--ig-switch-thumb);
   background-color: white;
   border-radius: var(--ig-rounded-full);
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
   box-shadow: var(--ig-shadow-sm);
 }
 
@@ -6689,16 +6625,37 @@ CÓMO FUNCIONA:
   background-color: var(--ig-switch-bg-on);
 }
 
+/* Encendido, el tirador va del color del fondo: blanco, en el tema oscuro se
+   perdería sobre la pista. */
 .ig-switch input[type="checkbox"]:checked + .ig-switch-track::after {
   left: calc(100% - var(--ig-switch-thumb) - 2px);
+  background-color: var(--ig-bg-base);
 }
 
 .ig-switch input[type="checkbox"]:focus-visible + .ig-switch-track {
   box-shadow: var(--ig-focus-ring);
 }
 
+/* Deshabilitado: encendido conserva su color, atenuado; apagado se queda hueco, con
+   el tirador pequeño. */
 .ig-switch input[type="checkbox"]:disabled + .ig-switch-track {
-  opacity: 0.5;
+  opacity: var(--ig-disabled-opacity);
+}
+
+.ig-switch input[type="checkbox"]:disabled:not(:checked, :indeterminate) + .ig-switch-track {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--ig-text-disabled);
+  opacity: 1;
+}
+
+.ig-switch input[type="checkbox"]:disabled:not(:checked, :indeterminate) + .ig-switch-track::after {
+  background-color: var(--ig-text-disabled);
+  box-shadow: none;
+  transform: translateY(-50%) scale(0.7);
+}
+
+.ig-switch:has(> input:disabled) {
+  color: var(--ig-text-disabled);
   cursor: not-allowed;
 }
 
@@ -6732,6 +6689,7 @@ CÓMO FUNCIONA:
 
 .ig-switch input[type="checkbox"]:indeterminate + .ig-switch-track::after {
   left: calc(50% - var(--ig-switch-thumb) / 2);
+  background-color: var(--ig-bg-base);
 }
 
 .ig-switch-brand input[type="checkbox"]:indeterminate + .ig-switch-track {
@@ -6781,7 +6739,7 @@ VARIANTES DE COLOR (6 colores) - borde con acento:
 - ig-card-success: borde laurus
 - ig-card-warning: borde rutilus
 - ig-card-danger: borde malum
-- ig-card-info: borde axis
+- ig-card-info: borde kobalium
 
 PARTES OPCIONALES:
 - ig-card-header: cabecera con título
@@ -6796,6 +6754,22 @@ PARTES OPCIONALES:
   border: 1px solid var(--ig-card-border);
   border-radius: var(--ig-card-radius);
   overflow: hidden;
+}
+
+/* Un enlace o un `<button>` que es una card se ve como una card. El `:is()`
+   repetido le gana a `a` y `button` de `reset.css` sin ganarle a ninguna clase. */
+:is(a, button):is(a, button):where(.ig-card) {
+  display: block;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  text-decoration: none;
+  text-shadow: none;
+}
+
+button:is(button):where(.ig-card) {
+  width: 100%;
+  padding: 0;
 }
 
 /* Variantes de color (borde izquierdo acentuado) */
@@ -6844,6 +6818,16 @@ PARTES OPCIONALES:
   border-color: var(--ig-kobalium);
 }
 
+/* Sobre un fondo tintado, las líneas de dentro suben un escalón. */
+.ig-card-brand-filled,
+.ig-card-secondary-filled,
+.ig-card-success-filled,
+.ig-card-warning-filled,
+.ig-card-danger-filled,
+.ig-card-info-filled {
+  --ig-border-subtle: var(--ig-border-strong);
+}
+
 .ig-card-bordered {
   border: 1px solid var(--ig-card-border);
 }
@@ -6858,19 +6842,16 @@ PARTES OPCIONALES:
   backdrop-filter: blur(var(--ig-glass-blur));
   -webkit-backdrop-filter: blur(var(--ig-glass-blur));
   border: 1px solid var(--ig-glass-border);
+  --ig-border-subtle: var(--ig-glass-border);
 }
 
 .ig-card-interactive {
   cursor: pointer;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-card-interactive:hover {
   transform: translateY(-2px);
-}
-
-/* Con el foco, no: esta sombra taparía el anillo. */
-.ig-card-interactive:hover:not(:focus-visible) {
   box-shadow: var(--ig-shadow-lg);
 }
 
@@ -6932,7 +6913,7 @@ Estados semánticos:
 - ig-alert-success: laurus (confirmaciones, éxito)
 - ig-alert-warning: rutilus (advertencias, precaución)
 - ig-alert-danger: malum (errores, peligro)
-- ig-alert-info: axis (información)
+- ig-alert-info: kobalium (información)
 
 Colores de marca:
 - ig-alert-brand: vitreus (principal)
@@ -7006,8 +6987,9 @@ PARTES:
   background: none;
   border: none;
   cursor: pointer;
-  opacity: 0.6;
-  transition: var(--ig-transition-fast);
+  opacity: 0.8;
+  transition: var(--ig-transition-fast), visibility 0s;
+  font-family: inherit;
   font-size: 1.25rem;
   line-height: 1;
   color: currentColor;
@@ -7330,9 +7312,10 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
   border-radius: var(--ig-rounded-md);
   cursor: pointer;
   color: var(--ig-text-muted);
+  font-family: inherit;
   font-size: 1.25rem;
   line-height: 1;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-dialog-close:hover {
@@ -7343,7 +7326,8 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
 /* Estado de carga dentro del dialog */
 .ig-dialog-loading {
   pointer-events: none;
-  opacity: 0.6;
+  /* Con menos, el texto secundario baja de 3:1. */
+  opacity: 0.7;
 }
 
 /* Respetar reduced motion */
@@ -7417,6 +7401,15 @@ ESTADOS:
   object-fit: cover;
 }
 
+/* El punto de estado asoma por el borde: aquí se recorta la imagen, no la caja. */
+.ig-avatar:has(> .ig-avatar-status) {
+  overflow: visible;
+}
+
+.ig-avatar:has(> .ig-avatar-status) img {
+  border-radius: inherit;
+}
+
 .ig-avatar-xs { width: var(--ig-avatar-xs); height: var(--ig-avatar-xs); font-size: calc(var(--ig-avatar-xs) * 0.4); }
 .ig-avatar-sm { width: var(--ig-avatar-sm); height: var(--ig-avatar-sm); font-size: calc(var(--ig-avatar-sm) * 0.4); }
 .ig-avatar-md { width: var(--ig-avatar-md); height: var(--ig-avatar-md); font-size: calc(var(--ig-avatar-md) * 0.4); }
@@ -7479,7 +7472,7 @@ VARIANTES DE COLOR (6 colores):
 - ig-spinner-success: laurus
 - ig-spinner-warning: rutilus
 - ig-spinner-danger: malum
-- ig-spinner-info: axis
+- ig-spinner-info: kobalium
 
 TAMAÑOS:
 - ig-spinner-sm: pequeño (1rem)
@@ -7549,7 +7542,7 @@ VARIANTES (6 colores):
 - ig-progress-success: laurus (completado)
 - ig-progress-warning: rutilus (advertencia)
 - ig-progress-danger: malum (error)
-- ig-progress-info: axis (información)
+- ig-progress-info: kobalium (información)
 
 MODIFICADORES:
 - ig-progress-sm: más delgada
@@ -7562,6 +7555,9 @@ MODIFICADORES:
   height: var(--ig-progress-h);
   background-color: var(--ig-progress-track);
   border-radius: var(--ig-rounded-full);
+  /* El relleno y la pista se distinguen entre sí, pero no los dos del fondo de la
+     página: lo que mide la barra entera lo dice su contorno. */
+  outline: 1px solid var(--ig-border-default);
   overflow: hidden;
 }
 
@@ -7584,7 +7580,8 @@ MODIFICADORES:
    texto encima — su único trabajo visual es distinguir hue. Los `-lux`
    (oscuros) en light mode tienen luminosidad y chroma demasiado bajos
    para distinguirse en una franja de 8-12 px (todos parecen "oscuro").
-   El track (`var(--ig-progress-track)`) sí es adaptativo. */
+   Por eso la pista (`var(--ig-progress-track)`) es oscura en los dos temas:
+   sobre una clara, estos colores se quedan en 1,1:1. */
 .ig-progress-brand .ig-progress-bar { background-color: var(--ig-vitreus-nox); }
 .ig-progress-secondary .ig-progress-bar { background-color: var(--ig-axis-nox); }
 .ig-progress-success .ig-progress-bar { background-color: var(--ig-laurus-nox); }
@@ -7769,27 +7766,26 @@ transform-origin por dirección, se usan estas clases.
   z-index: var(--ig-z-tooltip);
   /* Suavizado de aparición. Floating UI no inyecta animation; el
      tooltip aparece/desaparece junto al mount/unmount del portal. */
-  animation: ig-tooltip-fade-in var(--ig-transition-fast) ease-out;
+  animation: ig-tooltip-fade-in var(--ig-duration-150) var(--ig-ease-out);
 }
 
+/* `translate` y no `transform`: Floating UI coloca la burbuja con un
+   `transform` en el estilo en línea, y el de los fotogramas lo sustituiría. */
 @keyframes ig-tooltip-fade-in {
   from {
     opacity: 0;
-    transform: translateY(2px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+    translate: 0 2px;
   }
 }
 
-/* Variantes de color — solo el bg cambia. */
-.ig-tooltip-brand     { background-color: var(--ig-vitreus); }
-.ig-tooltip-secondary { background-color: var(--ig-axis); }
-.ig-tooltip-success   { background-color: var(--ig-laurus); }
-.ig-tooltip-warning   { background-color: var(--ig-rutilus); }
-.ig-tooltip-danger    { background-color: var(--ig-malum); }
-.ig-tooltip-info      { background-color: var(--ig-kobalium); }
+/* Variantes de color. El texto cambia con el fondo: el de la burbuja neutra no
+   se lee sobre estos en el tema oscuro. */
+.ig-tooltip-brand     { background-color: var(--ig-vitreus); color: var(--ig-text-on-vitreus); }
+.ig-tooltip-secondary { background-color: var(--ig-axis); color: var(--ig-text-on-axis); }
+.ig-tooltip-success   { background-color: var(--ig-laurus); color: var(--ig-text-on-laurus); }
+.ig-tooltip-warning   { background-color: var(--ig-rutilus); color: var(--ig-text-on-rutilus); }
+.ig-tooltip-danger    { background-color: var(--ig-malum); color: var(--ig-text-on-malum); }
+.ig-tooltip-info      { background-color: var(--ig-kobalium); color: var(--ig-text-on-kobalium); }
 
 /* Las clases .ig-tooltip-place-* quedan vacías en CSS (Floating UI
    maneja la posición vía style inline). Se mantienen como hook
@@ -7828,7 +7824,7 @@ VARIANTES DE COLOR (6 colores):
 - ig-tabs-success: laurus
 - ig-tabs-warning: rutilus
 - ig-tabs-danger: malum
-- ig-tabs-info: axis
+- ig-tabs-info: kobalium
 
 NOTA: Necesitas JS para manejar el cambio entre tabs activos.
 */
@@ -7854,7 +7850,7 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
   cursor: pointer;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-tabs-trigger:hover {
@@ -7873,9 +7869,11 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
 .ig-tabs .ig-tabs-list .ig-tabs-trigger:is(:disabled, [aria-disabled="true"]) {
   color: var(--ig-text-disabled);
   cursor: not-allowed;
-  /* El reset aclara y encoge los botones al pasar por encima y al pulsar. */
+  /* El reset aclara y encoge los botones al pasar por encima y al pulsar, y
+     atenúa los deshabilitados. */
   filter: none;
   transform: none;
+  opacity: 1;
 }
 
 /* Y en píldoras, sin el relleno de color: el gris no se leería encima. */
@@ -7948,11 +7946,6 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
 .ig-tabs-pills .ig-tabs-trigger-active,
 .ig-tabs-pills .ig-tabs-trigger.active {
   background-color: var(--ig-bg-surface);
-}
-
-/* Con el foco, no: esta sombra taparía el anillo. */
-.ig-tabs-pills .ig-tabs-trigger-active:not(:focus-visible),
-.ig-tabs-pills .ig-tabs-trigger.active:not(:focus-visible) {
   box-shadow: var(--ig-shadow-sm);
 }
 
@@ -8124,7 +8117,7 @@ NOTA: Necesitas JS para abrir/cerrar items (togglear ig-accordion-item-open).
   border: none;
   cursor: pointer;
   text-align: left;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-accordion-header:hover {
@@ -8134,13 +8127,6 @@ NOTA: Necesitas JS para abrir/cerrar items (togglear ig-accordion-item-open).
 /* Abierta y sin poder cerrarse: pulsarla no hace nada. */
 .ig-accordion-header[aria-disabled="true"] {
   cursor: default;
-}
-
-/* `.ig-accordion` recorta lo que se sale de él: el anillo va por dentro. */
-.ig-accordion-header:focus-visible {
-  outline: 2px solid var(--ig-axis);
-  outline-offset: -2px;
-  box-shadow: none;
 }
 
 .ig-accordion-icon {
@@ -8162,6 +8148,16 @@ NOTA: Necesitas JS para abrir/cerrar items (togglear ig-accordion-item-open).
 .ig-accordion-item-open .ig-accordion-content {
   display: block;
   animation: var(--ig-anim-fade-in);
+}
+
+/* Un acordeón dentro de otro: lo cerrado sigue cerrado aunque lo de fuera esté
+   abierto. */
+.ig-accordion-item-open :where(.ig-accordion-item:not(.ig-accordion-item-open)) .ig-accordion-icon {
+  transform: none;
+}
+
+.ig-accordion-item-open :where(.ig-accordion-item:not(.ig-accordion-item-open)) .ig-accordion-content {
+  display: none;
 }
 
 
@@ -8223,7 +8219,7 @@ CUÁNDO USAR:
   display: inline-block;
 }
 
-.ig-menu-trigger {
+.ig-menu-trigger:where(:not(:disabled)) {
   cursor: pointer;
 }
 
@@ -8261,13 +8257,22 @@ CUÁNDO USAR:
   display: flex;
   align-items: center;
   gap: var(--ig-space-2);
+  /* Con `href` es un enlace y sin él un `<button>`, que por su cuenta mide lo que
+     su texto, lo centra y trae letra, fondo y borde del navegador. */
+  width: 100%;
   padding: var(--ig-space-2) var(--ig-space-3);
+  font-family: inherit;
   font-size: var(--ig-text-sm);
+  font-weight: inherit;
+  line-height: normal;
+  text-align: start;
   color: var(--ig-text-body);
+  background-color: transparent;
+  border: none;
   text-decoration: none;
   border-radius: var(--ig-rounded-md);
   cursor: pointer;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-menu-item:where(:not([aria-disabled="true"])):hover {
@@ -8295,7 +8300,7 @@ CUÁNDO USAR:
    brillo y la pulsación que reset.css da a cualquier botón. Sin transición: con
    el foco, la opacidad pasa de golpe del item a su contenido. */
 .ig-menu-item[aria-disabled="true"] {
-  opacity: 0.5;
+  opacity: var(--ig-disabled-opacity);
   cursor: not-allowed;
   filter: none;
   transform: none;
@@ -8306,11 +8311,11 @@ CUÁNDO USAR:
 @media (forced-colors: none) {
   .ig-menu-item[aria-disabled="true"]:where(:focus-visible) {
     opacity: 1;
-    -webkit-text-fill-color: color-mix(in srgb, currentcolor 50%, transparent);
+    -webkit-text-fill-color: color-mix(in srgb, currentcolor var(--ig-disabled-opacity), transparent);
   }
 
   :where(.ig-menu-item[aria-disabled="true"]:focus-visible) > * {
-    opacity: 0.5;
+    opacity: var(--ig-disabled-opacity);
     -webkit-text-fill-color: currentcolor;
   }
 }
@@ -8374,7 +8379,8 @@ ESTRUCTURA:
 .ig-breadcrumb-item {
   color: var(--ig-text-muted);
   text-decoration: none;
-  transition: var(--ig-transition-fast);
+  border-radius: var(--ig-rounded-sm);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-breadcrumb-item:hover {
@@ -8416,7 +8422,7 @@ VARIANTES DE COLOR (6 colores):
 - ig-pagination-success: laurus
 - ig-pagination-warning: rutilus
 - ig-pagination-danger: malum
-- ig-pagination-info: axis
+- ig-pagination-info: kobalium
 */
 
 .ig-pagination {
@@ -8432,18 +8438,19 @@ VARIANTES DE COLOR (6 colores):
   min-width: 2rem;
   height: 2rem;
   padding: 0 var(--ig-space-2);
+  font-family: inherit;
   font-size: var(--ig-text-sm);
   color: var(--ig-text-body);
   text-decoration: none;
   background-color: transparent;
-  border: 1px solid var(--ig-border-subtle);
+  border: 1px solid var(--ig-border-control);
   border-radius: var(--ig-rounded-md);
-  transition: var(--ig-transition-fast);
+  cursor: pointer;
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-pagination-item:hover {
   background-color: var(--ig-bg-muted);
-  border-color: var(--ig-border-default);
 }
 
 .ig-pagination-active {
@@ -8491,12 +8498,6 @@ VARIANTES DE COLOR (6 colores):
 .ig-pagination-prev,
 .ig-pagination-next {
   padding: 0 var(--ig-space-3);
-}
-
-.ig-pagination-item:disabled,
-.ig-pagination-item.disabled {
-  opacity: 0.5;
-  pointer-events: none;
 }
 
 
@@ -8700,15 +8701,15 @@ VARIANTES:
   border: none;
   cursor: pointer;
   color: var(--ig-text-muted);
+  font-family: inherit;
   font-size: 1.25rem;
   line-height: 1;
-  opacity: 0.6;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-toast-close:hover,
 .ig-toast-close:focus-visible {
-  opacity: 1;
+  color: var(--ig-text-heading);
 }
 
 
@@ -8738,7 +8739,7 @@ VARIANTES DE COLOR (6 colores):
 - ig-divider-success: laurus
 - ig-divider-warning: rutilus
 - ig-divider-danger: malum
-- ig-divider-info: axis
+- ig-divider-info: kobalium
 */
 
 .ig-divider {
@@ -8876,8 +8877,10 @@ CUÁNDO USAR:
   color: var(--ig-text-muted);
   font-size: var(--ig-text-sm);
   font-weight: var(--ig-fw-semibold);
+  /* El círculo de un paso pendiente: su relleno casi no se distingue del fondo. */
+  box-shadow: inset 0 0 0 2px var(--ig-stepper-line);
   flex-shrink: 0;
-  transition: var(--ig-transition-normal);
+  transition: var(--ig-transition-normal), visibility 0s;
 }
 
 /* Selector compound `.ig-step.ig-step-active` (en lugar de `.ig-step-active`
@@ -8895,6 +8898,7 @@ CUÁNDO USAR:
 .ig-step.ig-step-complete {
   background-color: var(--ig-stepper-dot-bg-complete);
   color: var(--ig-text-on-success);
+  box-shadow: none;
 }
 
 .ig-step-line {
@@ -8930,11 +8934,11 @@ CUÁNDO USAR:
   left: calc(50% + 1rem);
   right: calc(-50% + 1rem);
   height: 2px;
-  background-color: var(--ig-border-subtle);
+  background-color: var(--ig-stepper-line);
 }
 
 .ig-step-item.ig-step-complete:not(:last-child)::after {
-  background-color: var(--ig-laurus);
+  background-color: var(--ig-stepper-line-complete);
 }
 
 .ig-step-label {
@@ -9008,7 +9012,10 @@ CUÁNDO USAR:
 }
 
 .ig-star {
+  font-family: inherit;
   font-size: var(--ig-rating-size);
+  background: none;
+  border: none;
   /* COLOR — canal 1 (WCAG 1.4.11 AA, ≥3:1 vs --ig-bg-base con margen):
    * empty consume `--ig-text-muted` (capa semántica de foreground
    * atenuado — coincide con "estrella no seleccionada"). Pasa light
@@ -9028,7 +9035,7 @@ CUÁNDO USAR:
   color: var(--ig-text-muted);
   cursor: pointer;
   line-height: 1;
-  transition: color var(--ig-transition-fast);
+  transition: color var(--ig-duration-150) var(--ig-ease);
 }
 
 .ig-star::before {
@@ -9105,6 +9112,11 @@ CUÁNDO USAR:
   appearance: none;
   width: 100%;
   height: var(--ig-slider-track-h);
+  /* Los de un campo de texto, que `reset.css` da a todo `<input>`, engordarían la
+     barra y le pondrían un anillo además del suyo al tirador. */
+  padding: 0;
+  border: none;
+  box-shadow: none;
   background: var(--ig-slider-track);
   border-radius: var(--ig-rounded-full);
   outline: none;
@@ -9121,7 +9133,7 @@ CUÁNDO USAR:
   border-radius: var(--ig-rounded-full);
   cursor: pointer;
   box-shadow: var(--ig-shadow-md);
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-slider::-webkit-slider-thumb:hover {
@@ -9150,13 +9162,15 @@ CUÁNDO USAR:
   box-shadow: var(--ig-focus-ring);
 }
 
+/* Sin atenuar: la pista está justo en 3:1. Lo que cambia es el tirador. */
 .ig-slider:disabled {
-  opacity: 0.5;
+  --ig-slider-thumb-bg: var(--ig-text-disabled);
   cursor: not-allowed;
 }
 
 .ig-slider:disabled::-webkit-slider-thumb {
   cursor: not-allowed;
+  transform: none;
 }
 
 /* Slider group con valor */
@@ -9227,6 +9241,7 @@ CUÁNDO USAR:
   align-items: center;
   gap: var(--ig-space-1);
   padding: var(--ig-chip-padding);
+  font-family: inherit;
   font-size: var(--ig-text-sm);
   font-weight: var(--ig-fw-medium);
   color: var(--ig-chip-text);
@@ -9234,7 +9249,7 @@ CUÁNDO USAR:
   border: 1px solid var(--ig-chip-border);
   border-radius: var(--ig-chip-radius);
   white-space: nowrap;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-chip-close {
@@ -9250,10 +9265,11 @@ CUÁNDO USAR:
   border: none;
   border-radius: var(--ig-rounded-full);
   color: var(--ig-text-muted);
+  font-family: inherit;
   font-size: 1rem;
   line-height: 1;
   cursor: pointer;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-chip-close:hover {
@@ -9268,7 +9284,6 @@ CUÁNDO USAR:
 
 .ig-chip-selectable:where(:not(.ig-chip-selected, .selected)):hover {
   background-color: var(--ig-bg-muted);
-  border-color: var(--ig-border-default);
 }
 
 /* Variantes de color (6 colores) */
@@ -9474,11 +9489,17 @@ CUÁNDO USAR:
   display: flex;
   align-items: center;
   gap: var(--ig-space-3);
+  /* Un enlace o un `<button>`, como `.ig-menu-item`. */
+  width: 100%;
   padding: var(--ig-space-2) var(--ig-space-3);
+  font: inherit;
+  text-align: start;
+  background-color: transparent;
+  border: none;
   border-radius: var(--ig-rounded-md);
   color: var(--ig-text-body);
   text-decoration: none;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
   cursor: pointer;
 }
 
@@ -9527,12 +9548,13 @@ CUÁNDO USAR:
   justify-content: center;
   width: 100%;
   padding: var(--ig-space-2);
+  font-family: inherit;
   background: none;
-  border: 1px solid var(--ig-border-subtle);
+  border: 1px solid var(--ig-border-control);
   border-radius: var(--ig-rounded-md);
   color: var(--ig-text-muted);
   cursor: pointer;
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-sidebar-toggle:hover {
@@ -9638,6 +9660,7 @@ CUÁNDO USAR:
   display: flex;
   align-items: center;
   gap: var(--ig-space-3);
+  border-radius: var(--ig-rounded-sm);
   font-weight: var(--ig-fw-semibold);
   color: var(--ig-text-heading);
   text-decoration: none;
@@ -9661,7 +9684,7 @@ CUÁNDO USAR:
   text-decoration: none;
   font-size: var(--ig-text-sm);
   font-weight: var(--ig-fw-medium);
-  transition: var(--ig-transition-fast);
+  transition: var(--ig-transition-fast), visibility 0s;
 }
 
 .ig-navbar-link:hover {
@@ -9685,6 +9708,7 @@ CUÁNDO USAR:
 .ig-navbar-menu-btn {
   display: none;
   padding: var(--ig-space-2);
+  font-family: inherit;
   background: none;
   border: none;
   color: var(--ig-text-body);
@@ -9731,7 +9755,7 @@ ESTRUCTURA:
 CÓMO USAR:
 1. Contenedor ig-timeline
 2. Items con ig-timeline-item
-3. Punto con ig-timeline-dot (puede tener icono)
+3. Punto con ig-timeline-dot, vacío o con un número o un icono dentro
 4. Contenido con date, title, description
 
 CUÁNDO USAR:
@@ -9750,7 +9774,7 @@ CUÁNDO USAR:
 .ig-timeline::before {
   content: '';
   position: absolute;
-  left: 5px;
+  left: calc((var(--ig-timeline-dot-size) - var(--ig-timeline-line-w)) / 2);
   top: 0;
   bottom: 0;
   width: var(--ig-timeline-line-w);
@@ -9768,21 +9792,43 @@ CUÁNDO USAR:
 
 .ig-timeline-dot {
   position: absolute;
-  left: calc(var(--ig-space-unit) * -8 - 1px);
+  left: calc(var(--ig-space-unit) * -8);
   top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: var(--ig-timeline-dot-size);
   height: var(--ig-timeline-dot-size);
   border-radius: var(--ig-rounded-full);
   background-color: var(--ig-timeline-dot-bg);
   border: 2px solid var(--ig-bg-base);
+  color: var(--ig-text-on-axis);
+  font-size: var(--ig-text-xs);
+  font-weight: var(--ig-fw-semibold);
+  line-height: 1;
 }
 
-.ig-timeline-dot-brand { background-color: var(--ig-vitreus); }
-.ig-timeline-dot-secondary { background-color: var(--ig-axis); }
-.ig-timeline-dot-success { background-color: var(--ig-laurus); }
-.ig-timeline-dot-warning { background-color: var(--ig-rutilus); }
-.ig-timeline-dot-danger { background-color: var(--ig-malum); }
-.ig-timeline-dot-info { background-color: var(--ig-kobalium); }
+/* Un número o un icono necesitan más sitio. La línea y los puntos vacíos de la
+   misma lista se centran con el que lo lleva. */
+.ig-timeline-dot:not(:empty) {
+  width: max(var(--ig-timeline-dot-size), 1.5rem);
+  height: max(var(--ig-timeline-dot-size), 1.5rem);
+}
+
+.ig-timeline:has(.ig-timeline-dot:not(:empty))::before {
+  left: calc((max(var(--ig-timeline-dot-size), 1.5rem) - var(--ig-timeline-line-w)) / 2);
+}
+
+.ig-timeline:has(.ig-timeline-dot:not(:empty)) .ig-timeline-dot:empty {
+  margin: calc((max(var(--ig-timeline-dot-size), 1.5rem) - var(--ig-timeline-dot-size)) / 2);
+}
+
+.ig-timeline-dot-brand { background-color: var(--ig-vitreus); color: var(--ig-text-on-vitreus); }
+.ig-timeline-dot-secondary { background-color: var(--ig-axis); color: var(--ig-text-on-axis); }
+.ig-timeline-dot-success { background-color: var(--ig-laurus); color: var(--ig-text-on-laurus); }
+.ig-timeline-dot-warning { background-color: var(--ig-rutilus); color: var(--ig-text-on-rutilus); }
+.ig-timeline-dot-danger { background-color: var(--ig-malum); color: var(--ig-text-on-malum); }
+.ig-timeline-dot-info { background-color: var(--ig-kobalium); color: var(--ig-text-on-kobalium); }
 
 .ig-timeline-content {
   padding-left: var(--ig-space-2);
@@ -9808,6 +9854,137 @@ CUÁNDO USAR:
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
+98a. ANILLO DE FOCO
+═══════════════════════════════════════════════════════════════════════════════
+
+QUÉ ES: El anillo de cada parte que recibe el foco del teclado. La que falte
+enseña el contorno del navegador. Los campos y los controles que pintan otro
+elemento (casilla, tirador…) llevan el suyo en su sección.
+
+POR QUÉ AQUÍ: a igual especificidad gana la última regla, y varias partes tienen
+su propia sombra (la tarjeta elevada, el paso activo, el menú).
+
+Con colores forzados no hay sombras: vale el contorno de `igoded-base.css`.
+
+`src/styles/focus-ring.trusted.test.tsx` lo comprueba en Chromium.
+*/
+@media (forced-colors: none) {
+  :is(
+    .ig-alert-close,
+    .ig-breadcrumb-item,
+    .ig-btn,
+    .ig-card,
+    .ig-chip,
+    .ig-chip-close,
+    .ig-dialog,
+    .ig-dialog-close,
+    .ig-dialog-trigger,
+    .ig-menu-content,
+    .ig-menu-item,
+    .ig-menu-trigger,
+    .ig-navbar-link,
+    .ig-navbar-logo,
+    .ig-navbar-menu-btn,
+    .ig-pagination-item,
+    .ig-sidebar-item,
+    .ig-sidebar-toggle,
+    .ig-star,
+    .ig-step,
+    .ig-tabs-content,
+    .ig-tabs-trigger,
+    .ig-toast-close
+  ):focus-visible {
+    /* El contorno coincide con el tono de fuera: si una sombra del consumer
+       sustituye a la del anillo, el foco se sigue viendo. */
+    outline: var(--ig-focus-ring-width) solid var(--ig-axis);
+    outline-offset: var(--ig-focus-ring-offset);
+    box-shadow: var(--ig-focus-ring);
+  }
+}
+
+/* Por fuera los recortaría lo que los contiene: el anillo va por dentro. */
+:is(
+  .ig-accordion-header,
+  .ig-dialog-body,
+  .ig-dialog-full,
+  .ig-sidebar-nav,
+  .ig-table-scroll-region,
+  :where(.ig-card, .ig-dialog) > :where(.ig-tabs) > .ig-tabs-content,
+  :where(.ig-card, .ig-dialog) > :where(.ig-tabs) > :where(.ig-tabs-list) > .ig-tabs-trigger
+):focus-visible {
+  outline: var(--ig-focus-ring-width) solid var(--ig-axis);
+  outline-offset: calc(var(--ig-focus-ring-width) * -1);
+  box-shadow: none;
+}
+
+
+/*
+═══════════════════════════════════════════════════════════════════════════════
+MÁS CONTRASTE (prefers-contrast: more)
+═══════════════════════════════════════════════════════════════════════════════
+
+QUÉ ES: Bordes más gruesos para quien pide más contraste a su sistema. Aquí va el
+grosor: el color sale de los tokens, que `igoded-tokens.css` cambia en este modo, y
+así un campo inválido o una tarjeta de color conservan el suyo.
+
+POR QUÉ AQUÍ: detrás de los componentes, porque a igual especificidad gana la
+última regla. Delante de los colores forzados, que tienen que ganar: el alto
+contraste de Windows suele activar los dos.
+
+`src/styles/prefers-contrast.trusted.test.tsx` lo comprueba en Chromium.
+*/
+@media (prefers-contrast: more) {
+  .ig-btn:where(:not(.ig-btn-link)),
+  .ig-input,
+  .ig-input-addon,
+  .ig-textarea,
+  .ig-textarea-auto,
+  .ig-native-select,
+  .ig-switch-track,
+  .ig-card,
+  .ig-dialog,
+  .ig-menu-content {
+    border-style: solid;
+    border-width: 2px;
+  }
+
+  /* El lado izquierdo ya medía 4 px, con el color de la variante. */
+  .ig-alert,
+  .ig-toast,
+  .ig-card-brand,
+  .ig-card-secondary,
+  .ig-card-success,
+  .ig-card-warning,
+  .ig-card-danger,
+  .ig-card-info {
+    border-style: solid;
+    border-width: 2px 2px 2px 4px;
+  }
+
+  /* Neutro, y no el de su texto: el de un relleno suele ser el de la página. */
+  .ig-btn:where(:not(.ig-btn-link, [class*="ig-btn-outline-"])) {
+    border-color: var(--ig-text-body);
+  }
+
+  .ig-badge,
+  .ig-tooltip {
+    border: 1px solid currentColor;
+  }
+
+  .ig-tabs-trigger-active {
+    border-bottom-width: 3px;
+  }
+
+  a:not(.ig-btn),
+  .ig-btn-link {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+
+/*
+═══════════════════════════════════════════════════════════════════════════════
 98b. COLORES FORZADOS (alto contraste de Windows)
 ═══════════════════════════════════════════════════════════════════════════════
 
@@ -9823,8 +10000,8 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
 `src/styles/forced-colors.trusted.test.tsx` lo comprueba en Chromium.
 */
 @media (forced-colors: active) {
-  /* El anillo de foco es una sombra. Este outline ocupa lo mismo: 4 px. */
-  .ig-btn:focus-visible,
+  /* El anillo de los campos y de las marcas es una sombra. Este outline ocupa lo
+     mismo, 4 px. El del resto lo pone `igoded-base.css`, igual. */
   .ig-input:focus,
   .ig-textarea:focus,
   .ig-textarea-auto:focus,
@@ -9880,9 +10057,7 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
     outline-offset: 1px;
   }
 
-  /* Sin esto irían en `GrayText`, que aquí es el color de las deshabilitadas. */
   .ig-tabs .ig-tabs-trigger {
-    --ig-tab-text: CanvasText;
     border-color: Canvas;
   }
 
@@ -9894,6 +10069,7 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
   /* Texto sobre un relleno: el relleno pasa a borde. */
   .ig-badge:not(.ig-badge-dot, [class*="ig-badge-outline"]),
   .ig-step.ig-step-complete,
+  .ig-timeline-dot:not(:empty),
   .ig-tooltip {
     background-color: Canvas;
     border: 1px solid CanvasText;
@@ -9916,14 +10092,15 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
     opacity: 1;
   }
 
-  .ig-btn.ig-btn-loading::after {
-    border-color: GrayText;
-    border-right-color: transparent;
-  }
-
+  .ig-chip:where(:not(.ig-chip-selected, .selected)):disabled,
   .ig-input:disabled,
   .ig-native-select:disabled,
-  .ig-textarea:disabled {
+  .ig-pagination-item:disabled,
+  .ig-pagination-item.disabled,
+  .ig-sidebar-toggle:disabled,
+  .ig-textarea:disabled,
+  .ig-checkbox input[type="checkbox"]:disabled:not(:checked, :indeterminate) + .ig-checkbox-mark,
+  .ig-radio input[type="radio"]:disabled:not(:checked) + .ig-radio-mark {
     border-color: GrayText;
   }
 
@@ -9940,13 +10117,13 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
     background-color: CanvasText;
   }
 
+  .ig-switch input[type="checkbox"]:disabled:not(:checked, :indeterminate) + .ig-switch-track {
+    border-color: GrayText;
+  }
+
   .ig-switch input[type="checkbox"]:checked + .ig-switch-track::after,
   .ig-switch input[type="checkbox"]:indeterminate + .ig-switch-track::after {
     background-color: Canvas;
-  }
-
-  .ig-progress {
-    border: 1px solid CanvasText;
   }
 
   .ig-progress .ig-progress-bar {
@@ -9975,10 +10152,22 @@ antes que los componentes y casi ninguna de las suyas llegaba a aplicarse.
     border-bottom: 2px solid CanvasText;
   }
 
+  .ig-avatar,
+  .ig-avatar-group .ig-avatar,
   .ig-card-elevated,
+  .ig-slider,
   .ig-table th,
   .ig-table td {
     border: 1px solid CanvasText;
+  }
+
+  .ig-slider:disabled {
+    border-color: GrayText;
+  }
+
+  /* Sin conexión: un punto hueco. Su gris se perdería en el fondo. */
+  .ig-avatar-status-offline {
+    border-color: CanvasText;
   }
 }
 

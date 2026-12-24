@@ -8,7 +8,7 @@ const lienzo = document.createElement("canvas").getContext("2d", { willReadFrequ
 if (!lienzo) throw new Error("Este navegador no da un contexto 2d.");
 
 /** El color que resulta de pintar unos encima de otros. */
-const apilar = (colores: string[]): Rgb => {
+export const apilar = (colores: string[]): Rgb => {
   for (const color of ["white", ...colores]) {
     lienzo.fillStyle = color;
     lienzo.fillRect(0, 0, 1, 1);
@@ -16,11 +16,22 @@ const apilar = (colores: string[]): Rgb => {
   return [...lienzo.getImageData(0, 0, 1, 1).data.subarray(0, 3)];
 };
 
-/** Los fondos de `el` y sus ancestros, de atrás hacia delante. */
-const fondos = (el: Element): string[] => [
-  ...(el.parentElement ? fondos(el.parentElement) : []),
-  getComputedStyle(el).backgroundColor,
-];
+const ancestros = (el: Element | null): Element[] => (el ? [...ancestros(el.parentElement), el] : []);
+
+/**
+ * Lo que se ve en `el` al pintar encima `colores`. La opacidad de un elemento
+ * atenúa su grupo entero: el fondo, el texto y lo que lleva dentro.
+ */
+export const pintado = (el: Element, colores: string[] = []): Rgb => {
+  const pinta = ([actual, ...dentro]: Element[], detras: Rgb): Rgb => {
+    const base = `rgb(${detras.join(" ")})`;
+    if (!actual) return apilar([base, ...colores]);
+    const { backgroundColor, opacity } = getComputedStyle(actual);
+    const grupo = pinta(dentro, apilar([base, backgroundColor]));
+    return detras.map((v, i) => v + ((grupo[i] ?? v) - v) * Number(opacity));
+  };
+  return pinta(ancestros(el), [255, 255, 255]);
+};
 
 const luminancia = (color: Rgb): number => {
   const [r = 0, g = 0, b = 0] = color.map((v) => {
@@ -37,11 +48,11 @@ export const contraste = (a: Rgb, b: Rgb): number => {
 };
 
 /** Lo que se ve detrás del contenido de `el`. */
-export const fondo = (el: Element): Rgb => apilar(fondos(el));
+export const fondo = (el: Element): Rgb => pintado(el);
 
 /** Contraste de un color pintado dentro de `el` con lo que tiene detrás. */
 export const contrasteDentro = (el: Element, color: string): number =>
-  contraste(apilar([...fondos(el), color]), fondo(el));
+  contraste(pintado(el, [color]), fondo(el));
 
 /** El valor de un color del sistema (`Canvas`, `Highlight`…). */
 export const delSistema = (nombre: string): string => {
@@ -59,11 +70,11 @@ export const delSistema = (nombre: string): string => {
  */
 export const contrasteDelTexto = (el: Element): number => {
   const estilo = getComputedStyle(el);
-  const color = `color-mix(in srgb, ${estilo.color} calc(${estilo.opacity} * 100%), transparent)`;
   const conPlaca =
     matchMedia("(forced-colors: active)").matches &&
     estilo.getPropertyValue("forced-color-adjust") !== "none";
-  if (!conPlaca) return contrasteDentro(el, color);
+  if (!conPlaca) return contrasteDentro(el, estilo.color);
   const placa = delSistema("Canvas");
+  const color = `color-mix(in srgb, ${estilo.color} calc(${estilo.opacity} * 100%), transparent)`;
   return contraste(apilar([placa, color]), apilar([placa]));
 };

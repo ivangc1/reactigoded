@@ -17,6 +17,12 @@ versionado [SemVer](https://semver.org/lang/es/).
   patrón APG. Una `MenuLabel` fuera de un grupo sale como antes.
 - **`headingLevel` en `Accordion`**: el nivel del encabezado que envuelve cada cabecera, de 1 a 6 (3
   por defecto). Con `null` no hay encabezado: dentro de una navegación, o si ya lo pones tú.
+- **Clase `ig-dialog-trigger`** en `DialogTrigger` y `AlertDialogTrigger` sin `asChild`: solo les da
+  el anillo de foco. **Contrato DOM:** afecta a quien compare instantáneas del DOM.
+- **Token `--ig-border-control`**: el borde de lo que se usa (campos, casillas, `Chip`,
+  `Pagination`, botones de contorno). Llega a 5:1 sobre los fondos del DS.
+- **Token `--ig-focus-ring-width`**: el grosor del anillo de foco de todos los componentes, 2 px (3
+  px con `prefers-contrast: more`). Se cambia en `:root`.
 
 ### Cambiado
 
@@ -49,6 +55,14 @@ versionado [SemVer](https://semver.org/lang/es/).
   **Contrato DOM/ARIA:** `TabsTrigger disabled` lleva `aria-disabled="true"` en lugar del atributo
   `disabled`. Si las buscabas con `:disabled`, `[disabled]`, una utilidad `disabled:` o
   `toBeDisabled()`, usa `[aria-disabled="true"]`.
+
+- **Las líneas que separan llegan a 3:1.** Las de tarjetas, tablas, acordeones, menús, diálogos,
+  pestañas, `Divider`, `Stepper` y `Timeline` daban entre 1:1 y 1,7:1, y en el tema oscuro una
+  tarjeta se confundía con el fondo. **Cambio visual:** `--ig-border-subtle` y `--ig-border-default`
+  salen ahora de `--ig-neutral-500`; `--ig-border-strong` es tan fuerte como el borde de los
+  controles, y el de las tarjetas de cristal (`--ig-glass-border`) también sube. Si las prefieres
+  suaves, vuelve a poner los valores de antes: `#1f2f2f` y `#2a3f3f` en el tema oscuro, `#e8e0f0` y
+  `#d0c8e0` en el claro.
 
 ### Corregido
 
@@ -125,6 +139,124 @@ versionado [SemVer](https://semver.org/lang/es/).
   era una función que devolvía otra para limpiar, esa no se llamaba nunca, y a la tuya le llegaba un
   `null` que React ya no manda en ese caso. Además, `AccordionHeader` y `DialogContent` llamaban a
   tu `ref` en cada render; ahora, solo al montar y al desmontar.
+- **Un `Input` inválido o válido perdía el color de su borde con el foco.** Pasaba a violeta, con el
+  anillo rojo o verde alrededor. Ahora lo conserva, como `Textarea` y `NativeSelect`. Sin cambios de
+  API ni de DOM.
+- **Cinco transiciones no se veían.** `--ig-transition-fast` ya lleva la propiedad (`all 150ms
+  ease`), y con otra delante el navegador descarta la declaración entera. Ahora la burbuja de
+  `Tooltip` aparece con un fundido, las estrellas de `Rating` cambian de color con transición y, con
+  `reset.css`, también los enlaces, botones y campos. Con `prefers-reduced-motion` sigue sin moverse
+  nada. Si usas esos tokens en tu CSS, van solos: `transition: var(--ig-transition-fast)`; para una
+  sola propiedad, `transition: color var(--ig-duration-150) var(--ig-ease)`.
+- **Un componente que se acababa de hacer visible no recibía el foco.** Si un panel se muestra con
+  `visibility` y se enfoca en el acto su `Button`, su `Input` o su pestaña, el foco no llegaba, y al
+  ocultarlo los botones tardaban 150 ms más que el panel en irse. Ahora cambian a la vez que lo
+  demás.
+- **Varias partes enseñaban el contorno del navegador en lugar del anillo de foco del DS**: el paso
+  interactivo de `Stepper`, una `Card` que es un botón, el panel de `Tabs`, la región con scroll de
+  `Table`, el menú abierto, un `Dialog` sin nada que enfocar y las zonas con scroll de `Dialog` y
+  `Sidebar`. Sin `reset.css`, también los enlaces y casi todos los botones que no son `Button`.
+  Ahora lo llevan todas, con o sin `reset.css`, y por dentro donde su contenedor lo recortaría. Si
+  les pones tu propia sombra, el foco se sigue viendo. Además, con `reset.css`, una `Card as="a"`,
+  un `NavbarLink` o un `SidebarItem` ya no encogen sus esquinas al recibir el foco. **Cambio visual,
+  sin cambios de API:** con el foco, el anillo sustituye a la sombra de la tarjeta elevada, del
+  menú, del diálogo y del paso activo.
+- **Las utilidades `.ig-ring-*` mezclaban su color al 50 %.** En el tema claro, `brand`, `success`,
+  `warning` e `info` no llegaban a 3:1 con la página (WCAG 1.4.11). Ahora llevan el color entero,
+  con el mismo grosor, y todas pasan de 10:1. Se ven más intensas.
+- **`prefers-contrast: more` casi no se notaba.** Sus reglas iban antes que las de los componentes,
+  que las pisaban. Ahora, en ese modo, botones, campos, tarjetas, alertas, diálogos y menús llevan
+  un borde de 2 px que se distingue de lo que lo rodea (3:1 o más), sin perder el color de su estado
+  o su variante; todas las sombras pasan a una línea, los botones `link` se subrayan y el anillo de
+  foco mide 3 px. Con el alto contraste de Windows, que suele activar los dos modos, vuelven a verse
+  los separadores y las líneas de `Stepper`, que salían del color del fondo. **Cambio visual, solo
+  en ese modo:** esos componentes crecen 1 o 2 px por lado. Los tokens del modo pasan de `base.css`
+  y `components.css` a `tokens.css`.
+- **El texto de los `Tooltip` de color no se leía en el tema oscuro.** Las seis variantes cambiaban
+  el fondo y dejaban el texto claro de la burbuja neutra: 1,2 a 1,4:1. Ahora cada una lleva el texto
+  que le corresponde, por encima de 4,5:1 en los dos temas.
+- **El indicador de `Button loading` no se veía en 18 de sus 24 variantes.** En `outline`, `ghost` y
+  `link` era transparente, y en las rellenas apenas se distinguía en el tema oscuro (1,4:1). Ahora
+  lleva el color del texto de su variante y pasa de 3:1 en todas. **Cambio visual:** un botón que
+  carga se ve algo menos apagado que uno deshabilitado.
+- **`reset.css` ya no le cambia el aspecto a los componentes.** Un enlace con aspecto de botón
+  (`.ig-btn`) perdía el texto al pasar el puntero, con un contraste de 1:1, y una vez visitado se
+  quedaba con el color de los enlaces visitados, también en `Navbar`, `Sidebar` y `Menu`. La barra
+  de `Slider` medía 18 px en vez de 6 y con el foco llevaba dos anillos. **Cambio visual:** ninguna
+  regla de `reset.css` le gana ya a una clase, tampoco a las tuyas: si una clase tuya da color a un
+  enlace, lo conserva con el puntero encima.
+- **Los componentes que son un `<button>` ya no necesitan `reset.css` para verse bien.** Sin él, las
+  opciones de `Menu` y de `Sidebar` y las estrellas de `Rating` salían con el fondo gris y el borde
+  del navegador; `Chip`, `Pagination` y los botones de cerrar, con su letra; y un `Chip`, una
+  cabecera de `Accordion` o una «×» deshabilitados parecían activos.
+  **Cambio visual, con y sin `reset.css`:** una opción de
+  `Menu` o de `Sidebar` se ve igual si es un enlace que si es un botón. Los botones ocupan ahora
+  todo el ancho, no solo el de su texto, y dejan la negrita; los de `Sidebar` pasan de 14 a 16 px.
+- **Una `Card` que es un enlace o un botón se ve como una card.** Con `as="a"` no tenía caja: el
+  fondo y el borde se quedaban en dos rayas sueltas, salvo dentro de un `flex` o un `grid`, y su
+  texto era del color de los enlaces y, sin `reset.css`, subrayado. Con `as="button"` se encogía a
+  su contenido, lo centraba y sumaba un relleno de más.
+- **`CardImage` con `top` ocupa el ancho de la card.** Una imagen más pequeña se quedaba a la
+  izquierda con el resto vacío y, sin `reset.css`, una más grande se salía y se veía cortada. Lleva
+  ahora las dos clases, `ig-card-image` y `ig-card-image-top`, como ya decía la documentación del
+  CSS.
+- **Un `Accordion` dentro de otro.** Con el de fuera abierto, las cabeceras cerradas del de dentro
+  tenían la flecha de las abiertas y, con `forceMount`, se veía su contenido.
+- **El número o el icono del punto de `TimelineItem` (`dotContent`) se ve.** Salía fuera del punto,
+  que mide 8 px, y casi de su mismo color. Con contenido, el punto crece ahora hasta 24 px, lo
+  centra y le da el color que se lee encima. **Cambio visual en todas las `Timeline`:** los puntos
+  vacíos se mueven 1 px a la derecha, al centro de la línea.
+- **La «×» de `Toast` se ve en reposo.** Iba atenuada al 60 % y no llegaba a 3:1 de contraste en
+  ningún tema.
+- **El punto de estado de `Avatar` sale entero.** El círculo del avatar lo recortaba y solo asomaba
+  una esquina; en los tamaños pequeños casi no se veía. La documentación de `rounded` decía lo
+  contrario de lo que hace: da un cuadrado con las esquinas redondeadas, y sin él es un círculo.
+- **Se ven los bordes de los controles y las pistas de `Slider` y `Switch`.** Son lo que deja
+  reconocer un campo o una casilla vacíos, un interruptor apagado y un deslizador, y daban entre 1:1
+  y 2,7:1 según el fondo. Ahora las pistas pasan de 3:1 (WCAG 1.4.11) y los bordes, de 5:1, sobre
+  los cinco fondos del DS y en los dos temas. También los de `Chip`, `Pagination`, `SidebarToggle` y
+  `ig-btn-outline`. **Cambio visual en todos los formularios.** Esos bordes salen de
+  `--ig-border-control`: si cambiabas `--ig-border-default` o `--ig-border-subtle` para tus
+  controles, cambia ahora ese.
+- **En el tema oscuro se ven la marca de `Checkbox`, el punto de `Radio` y el tirador de `Switch`.**
+  Eran casi blancos sobre un color vivo (1,45:1 en el peor caso). Ahora son del color del fondo de la
+  página, oscuros, como el texto de los botones.
+- **En el tema claro se ve hasta dónde llega `Progress`.** Usa los colores vivos en los dos temas, para
+  que se distingan las variantes, y estaban sobre una pista clara (1,1:1 en el peor caso). La pista es
+  ahora oscura en los dos, y la barra lleva un contorno que la separa del fondo de la página. Si
+  cambiabas `--ig-progress-track` en el tema claro, comprueba que el relleno se siga distinguiendo.
+- **Lo deshabilitado se lee.** WCAG no le pide contraste, pero se quedaba en 1,8:1 en los bordes y en
+  1,9:1 en algunos textos. Ahora llega a 3:1 sobre los cinco fondos del DS, en los dos temas. **Cambio
+  visual:**
+  - Lo que tiene color propio (botones, chips de color, casillas marcadas, items de `Menu`) lo conserva
+    atenuado al 65 %, y no al 50 %. Lo dice `--ig-disabled-opacity`, también en `reset.css`.
+  - Lo neutro va en gris y sin atenuar: campos, chips sin color, `Pagination`, `SidebarToggle` y
+    `ig-btn-outline`. Una casilla sin marcar adelgaza y se rellena, y un `Switch` apagado queda hueco.
+  - El gris, `--ig-text-disabled`, sale de `--ig-neutral-500`: es más claro en el tema oscuro y más
+    oscuro en el claro. La etiqueta de `Checkbox`, `Radio` y `Switch` también lo toma; antes no
+    cambiaba.
+  - Un botón cargando se atenúa al 80 %, y el contenido de un diálogo cargando, al 70 %.
+- **La barra de `Breadcrumb` y la «×» de `Alert` se ven mejor.** Daban 1,9:1 y 3:1 en el peor caso.
+  Ahora, 3,2:1 y 4,4:1.
+- **Con el alto contraste de Windows, el texto secundario ya no parece deshabilitado.** Las fechas,
+  los textos de ayuda, los pasos pendientes, las migas y las «×» salían en el gris que Windows
+  reserva para lo deshabilitado; ahora van en el color del texto, y ese gris queda para lo que lo
+  está y para los textos de ejemplo de los campos. También se ven la barra de `Slider`, el contorno
+  de `Avatar` y su punto de «sin conexión», que se perdían en el fondo.
+- **`info` es azul cobalto en todas partes.** Su color es `kobalium` desde la beta.3, pero
+  `ig-glow-info` y sus tamaños, `ig-caret-info`, `ig-accent-info` y los tokens `--ig-glass-info` y
+  `--ig-gradient-info` seguían en `axis`, el violeta de `secondary`, y `ig-glow-pulse-info` iba de
+  uno a otro en cada latido.
+- **Ejemplos que no funcionaban y navegadores que no eran.** La cabecera de `igoded-state-css.css` y
+  la de los anillos usaban clases que no existen (`focus:ig-ring`, `focus:ig-ring-secondary`), y el
+  ejemplo de `AlertDialogContent` ponía los botones del pie sin `asChild`, con lo que salían como
+  una «×» de 32 px. `field-sizing`, de lo que depende `Textarea auto`, está en Safari desde la 26.2
+  y en Firefox desde la 152: el README decía Safari 17.4 y que en Firefox aún no.
+
+### Interno
+
+- **`check-public-api-exports.mjs --seed` guarda la lista nueva.** Decía «inventario sembrado», pero
+  volvía a escribir encima la que ya había.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

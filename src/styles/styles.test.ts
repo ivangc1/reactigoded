@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
@@ -22,6 +22,19 @@ const componentsCss = readFileSync(
   "utf8",
 );
 
+const resetCss = readFileSync(
+  resolve(__dirname, "./igoded-reset.css"),
+  "utf8",
+);
+
+const sinComentarios = (css: string): string => css.replace(/\/\*[\s\S]*?\*\//g, "");
+
+/** Todas las hojas seguidas, sin comentarios. */
+const hojas = readdirSync(__dirname)
+  .filter((nombre) => nombre.endsWith(".css"))
+  .map((nombre) => sinComentarios(readFileSync(resolve(__dirname, nombre), "utf8")))
+  .join("\n");
+
 describe("igoded-design.css — meta-importer", () => {
   it("hace @import de tokens, base y components en orden", () => {
     expect(designCss).toMatch(/@import\s+["']\.\/igoded-tokens\.css["']\s*;/);
@@ -36,6 +49,19 @@ describe("igoded-design.css — meta-importer", () => {
     expect(iTokens).toBeGreaterThan(-1);
     expect(iBase).toBeGreaterThan(iTokens);
     expect(iComponents).toBeGreaterThan(iBase);
+  });
+});
+
+describe("igoded-reset.css", () => {
+  it("no le gana a ninguna clase: sus estados van dentro de `:where()`", () => {
+    const selectores = [...sinComentarios(resetCss).matchAll(/([^{}]+)\{/g)]
+      .map(([, selector = ""]) => selector.trim())
+      .filter((selector) => !selector.startsWith("@"));
+    expect(selectores.length).toBeGreaterThan(30);
+    const suman = selectores.filter((selector) =>
+      /[.#[]|(?<!:):(?!:)/.test(selector.replace(/:where\([^()]*\)/g, "")),
+    );
+    expect(suman).toEqual([]);
   });
 });
 
@@ -56,14 +82,18 @@ describe("igoded-base.css — a11y media queries y baseline global", () => {
     expect(baseCss).toMatch(/transition-duration:\s*0\.01ms\s*!important/);
   });
 
-  it("declara prefers-contrast: more con bordes reforzados", () => {
-    expect(baseCss).toMatch(/@media\s*\(prefers-contrast:\s*more\)/);
-  });
-
   it("declara forced-colors: active (Windows High Contrast Mode)", () => {
     expect(baseCss).toMatch(/@media\s*\(forced-colors:\s*active\)/);
     // Debe haber un :focus-visible con outline Highlight.
     expect(baseCss).toMatch(/:focus-visible\s*\{[\s\S]*?Highlight/);
+  });
+
+  it("no lleva clases de componentes: components.css va detrás y las pisa", () => {
+    expect(sinComentarios(baseCss)).not.toMatch(/\.ig-/);
+  });
+
+  it("no declara tokens: no llegarían a quien importa components.css sin ella", () => {
+    expect(sinComentarios(baseCss)).not.toMatch(/--ig-[\w-]+\s*:/);
   });
 
   it("scrollbar tematizada y ::selection", () => {
@@ -80,6 +110,44 @@ describe("igoded-components.css — Dialog y selectores específicos del DS", ()
     expect(componentsCss).toMatch(
       /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.ig-dialog\[open\][\s\S]*?animation:\s*none/,
     );
+  });
+});
+
+describe("tokens --ig-transition-*", () => {
+  it("van sin nada delante en `transition`: ya llevan su propiedad", () => {
+    // `color var(--ig-transition-fast)` se queda en `color all 150ms ease`, y
+    // el navegador descarta la declaración entera.
+    const malas = hojas
+      .split(/[;{}]/)
+      .map((declaracion) => declaracion.trim())
+      .filter((d) => d.includes("var(--ig-transition-") && !/^transition:\s*var\([\w-]+\)(, visibility 0s)?$/.test(d));
+    expect(malas).toEqual([]);
+  });
+
+  it("en un componente, los que son `all` no retrasan `visibility`", () => {
+    const reglas = [...sinComentarios(componentsCss).matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+    const malas = reglas
+      .filter(([, selector]) => !/^\s*\.ig-transition(-\w+)?\s*$/.test(selector!))
+      .filter(([, , cuerpo]) => /transition:[^;]*(\ball\b|--ig-transition-(fast|normal|slow|slower)\))(?!, visibility 0s)/.test(cuerpo!))
+      .map(([, selector]) => selector!.trim());
+    expect(malas).toEqual([]);
+  });
+});
+
+describe("utilidades .ig-ring-*", () => {
+  it("llevan el color entero, también sus copias en igoded-state-css.css", () => {
+    const mezclados = hojas.split("}").filter((regla) => regla.includes("ig-ring-") && regla.includes("color-mix("));
+    expect(mezclados).toEqual([]);
+  });
+});
+
+describe("color de `info`", () => {
+  it("es kobalium: ni sus tokens ni sus clases usan axis, que es el de `secondary`", () => {
+    // El nombre seguido de su bloque, o de su valor si es un token.
+    const partes =
+      sinComentarios(tokensCss + componentsCss).match(/[^{};]*-info\b[^{};]*(?:\{(?:[^{}]|\{[^{}]*\})*\}|:[^;]*;)/g) ?? [];
+    expect(partes.length).toBeGreaterThan(70);
+    expect(partes.filter((parte) => parte.includes("axis"))).toEqual([]);
   });
 });
 

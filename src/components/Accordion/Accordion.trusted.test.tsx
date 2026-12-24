@@ -160,3 +160,32 @@ describe("Accordion: un acordeón dentro del panel de otro", () => {
     expect(boton("Datos")).toHaveFocus();
   });
 });
+
+it("dentro de otro abierto, lo cerrado se ve cerrado", () => {
+  const dentro = (
+    <Accordion defaultValue="Abierto">
+      {["Abierto", "Cerrado"].map((titulo) => (
+        <AccordionItem key={titulo} value={titulo}>
+          <AccordionHeader>{titulo}</AccordionHeader>
+          <AccordionContent forceMount>{`Texto de ${titulo}`}</AccordionContent>
+        </AccordionItem>
+      ))}
+    </Accordion>
+  );
+  render(
+    <>
+      <style>{"* { animation: none !important; transition: none !important }"}</style>
+      <Accordion defaultValue="Fuera">
+        <AccordionItem value="Fuera">
+          <AccordionHeader>Fuera</AccordionHeader>
+          <AccordionContent>{dentro}</AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    </>,
+  );
+  const flecha = (nombre: string) => getComputedStyle(boton(nombre).querySelector(".ig-accordion-icon")!).transform;
+  expect(screen.getByText("Texto de Abierto")).toBeVisible();
+  expect(flecha("Abierto")).toBe("matrix(-1, 0, 0, -1, 0, 0)");
+  expect(screen.getByText("Texto de Cerrado")).not.toBeVisible();
+  expect(flecha("Cerrado")).toBe("none");
+});

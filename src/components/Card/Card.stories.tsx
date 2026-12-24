@@ -162,7 +162,7 @@ export const Polimorfica: Story = {
   render: () => (
     <div className="ig-story-stack ig-story-stack--md">
       <Card as="article" elevated className="ig-story-card-md">
-        <CardHeader title="as='article'" />
+        <CardHeader>as=&quot;article&quot;</CardHeader>
         <CardBody>
           Renderea un &lt;article&gt; con clase ig-card. Ideal para listas
           de posts, recetas, productos.
@@ -175,7 +175,7 @@ export const Polimorfica: Story = {
         bordered
         className="ig-story-card-md"
       >
-        <CardHeader title="as='a' href" />
+        <CardHeader>as=&quot;a&quot; con href</CardHeader>
         <CardBody>
           Link nativo con apariencia de card. Activa por click + Enter/Space
           sin necesidad de role='button' (el navegador lo hace).
@@ -187,7 +187,7 @@ export const Polimorfica: Story = {
         appearance="filled"
         className="ig-story-card-md"
       >
-        <CardHeader title="as='section' brand filled" />
+        <CardHeader>as=&quot;section&quot;, brand, filled</CardHeader>
         <CardBody>
           Cualquier elemento HTML. Las variants y modificadores siguen
           aplicando.

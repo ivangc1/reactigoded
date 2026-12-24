@@ -262,7 +262,8 @@ function findContrastViolations(themeMap, themeName) {
   const root = postcss.parse(css);
   const errors = [];
   root.walkRules((rule) => {
-    // Reglas :disabled / [disabled] / [aria-disabled] están exentas WCAG 1.4.3.
+    // Reglas :disabled / [disabled] / [aria-disabled] están exentas WCAG 1.4.3. Sus
+    // 3:1 los mide `src/styles/contrast.trusted.test.tsx`, ya con la opacidad.
     if (/:disabled\b|\[disabled\]|\[aria-disabled="true"\]/.test(rule.selector)) {
       return;
     }

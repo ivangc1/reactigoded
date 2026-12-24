@@ -160,15 +160,7 @@ if (SEED && sinResolver.length > 0) {
 }
 
 if (SEED) {
-  // Se inserta tras `componentCustomProperties` para que el JSON conserve un
-  // orden legible; `JSON.stringify` respeta el orden de inserción.
-  const nuevo = {};
-  for (const [k, v] of Object.entries(json)) {
-    nuevo[k] = v;
-    if (k === "componentCustomProperties") nuevo.exports = actual;
-  }
-  if (!nuevo.exports) nuevo.exports = actual;
-  writeFileSync(JSON_PATH, `${JSON.stringify(nuevo, null, 2)}\n`);
+  writeFileSync(JSON_PATH, `${JSON.stringify({ ...json, exports: actual }, null, 2)}\n`);
   const total = Object.values(actual).reduce((n, e) => n + e.values.length + e.types.length, 0);
   console.log(
     `✓ public-api-exports: inventario sembrado — ${String(total)} nombres en ` +

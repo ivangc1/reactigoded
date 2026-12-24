@@ -56,27 +56,21 @@ export const ConIconosEnElPunto: Story = {
         date="Paso 1"
         title="Configurar entorno"
         description="Instalar dependencias y variables."
-        dotContent={
-          <span style={{ fontSize: "0.6rem", color: "#fff" }}>1</span>
-        }
+        dotContent="1"
         dotVariant="brand"
       />
       <TimelineItem
         date="Paso 2"
         title="Ejecutar migraciones"
         description="Prisma + datos iniciales."
-        dotContent={
-          <span style={{ fontSize: "0.6rem", color: "#fff" }}>2</span>
-        }
+        dotContent="2"
         dotVariant="brand"
       />
       <TimelineItem
         date="Paso 3"
         title="Verificar"
         description="Healthcheck y smoke tests."
-        dotContent={
-          <span style={{ fontSize: "0.6rem", color: "#fff" }}>3</span>
-        }
+        dotContent="✓"
         dotVariant="success"
       />
     </Timeline>
@@ -180,14 +174,14 @@ export const AllStates: Story = {
         <strong>Con dot custom + children</strong>
         <Timeline aria-label="Timeline con dot custom">
           <TimelineItem
-            dotContent={<span style={{ fontSize: "0.65rem" }}>1</span>}
+            dotContent="1"
             dotVariant="brand"
           >
             <div className="ig-timeline-date">v1.0.0</div>
             <div className="ig-timeline-title">Release inicial</div>
           </TimelineItem>
           <TimelineItem
-            dotContent={<span style={{ fontSize: "0.65rem" }}>2</span>}
+            dotContent="2"
             dotVariant="success"
           >
             <div className="ig-timeline-date">v1.1.0</div>

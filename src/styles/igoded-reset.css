@@ -18,6 +18,10 @@ CUÁNDO NO IMPORTARLO:
 
 REQUIERE: `igoded-design.css` (los tokens `--ig-*` se definen ahí).
 
+NO LE GANA A NINGUNA CLASE, ni del DS ni tuya: los estados van dentro de
+`:where()`, que no suma especificidad. Con `a:hover`, un enlace con `.ig-btn`
+perdería el color de su texto al pasar el puntero.
+
 USO:
   import "reactigoded/styles/design.css";  // primero (tokens + componentes)
   import "reactigoded/styles/reset.css";   // opcional, después
@@ -63,21 +67,25 @@ p {
 a {
   color: var(--ig-link-color);
   text-decoration: none;
-  transition: color var(--ig-transition-fast);
+  transition: color var(--ig-duration-150) var(--ig-ease);
 }
 
-a:hover {
+a:where(:hover) {
   color: var(--ig-link-color-hover);
   text-shadow: var(--ig-link-glow);
 }
 
-a:visited {
+a:where(:visited) {
   color: var(--ig-link-color-visited);
 }
 
-a:focus-visible {
+a:where(:focus-visible) {
   outline: none;
   box-shadow: var(--ig-focus-ring);
+}
+
+/* `:where()`: solo al enlace sin radio propio. */
+:where(a:focus-visible) {
   border-radius: var(--ig-rounded-sm);
 }
 
@@ -96,24 +104,26 @@ button {
   border-radius: var(--ig-rounded-md);
   padding: var(--ig-space-2) var(--ig-space-4);
   cursor: pointer;
-  transition: all var(--ig-transition-fast);
+  /* Solo los colores. Con `all`, lo que se acaba de hacer visible no recibe el
+     foco hasta que acaba la transición. */
+  transition: var(--ig-transition-colors);
 }
 
-button:hover {
+button:where(:hover) {
   filter: brightness(1.1);
 }
 
-button:active {
+button:where(:active) {
   transform: scale(0.98);
 }
 
-button:focus-visible {
+button:where(:focus-visible) {
   outline: none;
   box-shadow: var(--ig-focus-ring);
 }
 
-button:disabled {
-  opacity: 0.5;
+button:where(:disabled) {
+  opacity: var(--ig-disabled-opacity);
   pointer-events: none;
   cursor: not-allowed;
 }
@@ -126,14 +136,14 @@ input, textarea, select {
   color: var(--ig-input-text);
   border: 1px solid var(--ig-input-border);
   border-radius: var(--ig-rounded-md);
-  transition: all var(--ig-transition-fast);
+  transition: var(--ig-transition-colors);
 }
 
 input::placeholder, textarea::placeholder {
   color: var(--ig-input-placeholder);
 }
 
-input:focus, textarea:focus, select:focus {
+input:where(:focus), textarea:where(:focus), select:where(:focus) {
   outline: none;
   border-color: var(--ig-input-border-focus);
   box-shadow: var(--ig-input-ring);
@@ -141,16 +151,20 @@ input:focus, textarea:focus, select:focus {
 
 /* Con colores forzados no hay sombras: el anillo es un outline del mismo tamaño. */
 @media (forced-colors: active) {
-  a:focus-visible, button:focus-visible, input:focus, textarea:focus, select:focus {
+  a:where(:focus-visible), button:where(:focus-visible),
+  input:where(:focus), textarea:where(:focus), select:where(:focus) {
     outline: 3px solid Highlight;
     outline-offset: 1px;
   }
 }
 
-input:disabled, textarea:disabled, select:disabled {
+input:where(:disabled), textarea:where(:disabled), select:where(:disabled) {
+  --ig-input-border: var(--ig-text-disabled);
   background-color: var(--ig-input-bg-disabled);
   color: var(--ig-input-text-disabled);
   cursor: not-allowed;
+  /* El navegador atenúa además algunos. */
+  opacity: 1;
 }
 
 img, video {

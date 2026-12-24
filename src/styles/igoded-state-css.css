@@ -14,7 +14,7 @@ Requiere igoded-design.css para las clases base.
 CÓMO USAR:
 1. Importa igoded-design.css PRIMERO
 2. Importa este archivo DESPUÉS
-3. Usa variantes así: <div class="hover:ig-bg-brand focus:ig-ring">
+3. Usa variantes así: <div class="hover:ig-bg-brand focus:ig-outline-2">
 
 ESTADOS INCLUIDOS:
 - Interacción: hover, focus, active, focus-visible, disabled, focus-within
@@ -54075,7 +54075,7 @@ Variantes: hover, focus, active, focus-visible, disabled, group-hover */
    ============================================ */
 
 .ig-input.focus\:ig-ring-brand:focus { 
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ig-vitreus) 50%, transparent) !important; 
+  box-shadow: 0 0 0 3px var(--ig-vitreus) !important; 
 }
 
 .ig-input.focus\:ig-border-brand:focus { 

@@ -181,7 +181,7 @@ does not provide the compiler API required by Next.js» (probado con
 import "reactigoded/styles/tokens.css";     // ~41 KB
 
 // Globales mínimos: box-sizing + html scroll + scrollbars + ::selection +
-// prefers-reduced-motion / contrast / forced-colors. Garantías a11y +
+// prefers-reduced-motion / forced-colors. Garantías a11y +
 // scrollbar tematizada. Requiere tokens.css.
 import "reactigoded/styles/base.css";       // ~1 KB
 
@@ -251,7 +251,9 @@ import "reactigoded/styles/all.css";
 
 > El `reset.css` se separó del `design.css` en `1.0.0-beta.1` (antes estaba
 > activo dentro de `design.css`). Si actualizas desde una beta anterior y
-> notas que tu HTML nativo perdió estilos, importa `reset.css`.
+> notas que tu HTML nativo perdió estilos, importa `reset.css`. Los
+> componentes no lo necesitan, y sus reglas pierden contra cualquier clase,
+> tuya o del DS.
 
 > ⚠️ **Breaking visual desde `1.0.0-beta.5`**: el `reset.css` ya no estiliza
 > `<button>` con la marca. Antes daba a todo `<button>` `background: vitreus`
@@ -282,7 +284,6 @@ infraestructura del sistema (no como opinión visual sobre tu HTML):
 | `::-webkit-scrollbar*` | Scrollbar tematizada (solo Chrome/Edge/Safari). |
 | `::selection`, `::-moz-selection` | Color de selección de texto coherente con la marca. |
 | `@media (prefers-reduced-motion: reduce)` | Reduce animation/transition a `0.01ms` para usuarios con sensibilidad al movimiento. **Garantía a11y, no opcional.** |
-| `@media (prefers-contrast: more)` | Los bordes por defecto y sutiles toman el color del texto. |
 | `@media (forced-colors: active)` | Contorno de foco con el alto contraste de Windows. Los componentes llevan su propio bloque en `components.css`. |
 
 **Si quieres cero globales** en una sub-zona aislada, importa solo
@@ -370,7 +371,7 @@ tablas detalladas y ejemplos HTML por los 32 componentes](https://igoded.es/?pat
 | `Divider`               | `.ig-divider`             | variants color, `-vertical`, `-dashed`, `-with-text`                                    |
 | `Menu`                  | `.ig-menu`                | `-trigger`, `-content`, `-item`, `-separator`, `-label` *(portal real via Floating UI, D2/D7 beta.24)* |
 | `Input` / `Textarea` / `NativeSelect` | `.ig-input` · `.ig-textarea` · `.ig-native-select` | `-invalid`, `-valid`, `-addon`, `-group`, `-textarea-auto`, `-select-auto` |
-| `Dialog` / `AlertDialog` | `.ig-dialog` *(<dialog> nativo)* | `-header`, `-body`, `-footer`, `-close`, sizes `-sm`…`-xl`/`-full`, `-backdrop-blur`/`-dark`/`-light`/`-no-backdrop`, `-loading`. `AlertDialog` aplica `role="alertdialog"` + `closeOnBackdrop=false` default (D8 beta.24) |
+| `Dialog` / `AlertDialog` | `.ig-dialog` *(<dialog> nativo)* | `-trigger`, `-header`, `-body`, `-footer`, `-close`, sizes `-sm`…`-xl`/`-full`, `-backdrop-blur`/`-dark`/`-light`/`-no-backdrop`, `-loading`. `AlertDialog` aplica `role="alertdialog"` + `closeOnBackdrop=false` default (D8 beta.24) |
 | `Navbar`                | `.ig-navbar`              | `-logo`, `-nav`, `-actions`, `-link`, `-menu-button`, `-sticky`/`-fixed`               |
 | `Pagination`            | `.ig-pagination`          | variants color, `-active`                                                               |
 | `Progress`              | `.ig-progress`            | `-bar`, variants color, sizes                                                           |
@@ -604,9 +605,8 @@ Targets oficiales (últimas 2 versiones de Chrome, Firefox, Safari, Edge):
 - `<dialog>.showModal()`: 98% global ✓
 - `color-mix()`: 95% ✓
 - `backdrop-filter`: 97% ✓
-- `field-sizing` (`Textarea auto`): Chrome 123+, Safari 17.4+; **Firefox aún
-  no** — el `Textarea auto` en Firefox cae al comportamiento `rows` por
-  defecto.
+- `field-sizing` (`Textarea auto`): Chrome 123+, Safari 26.2+, Firefox 152+ ✓.
+  En uno anterior, el `Textarea auto` se queda en las líneas de `rows`.
 
 ## Scripts (dev)
 

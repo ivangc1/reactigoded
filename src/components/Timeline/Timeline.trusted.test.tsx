@@ -1,0 +1,94 @@
+/** El punto de Timeline, con y sin contenido, medido en Chromium. */
+import { afterEach, expect, it } from "vitest";
+import { cdp } from "vitest/browser";
+import { render } from "@testing-library/react";
+import { contrasteDelTexto } from "@/test/colores";
+import { conReset } from "@/test/reset";
+import { Timeline, TimelineItem, type TimelineDotVariant } from "./index";
+
+const VARIANTES: TimelineDotVariant[] = ["default", "brand", "secondary", "success", "warning", "danger", "info"];
+
+afterEach(async () => {
+  conReset(true);
+  document.documentElement.removeAttribute("data-theme");
+  await cdp().send("Emulation.setEmulatedMedia", { features: [] });
+});
+
+/** Una lista con dos cifras en el punto de cada variante y un último punto vacío. */
+function monta(): { lista: Element; puntos: Element[]; numeros: Element[] } {
+  const { container } = render(
+    <Timeline>
+      {VARIANTES.map((variante, i) => (
+        <TimelineItem key={variante} dotVariant={variante} title={variante} dotContent={<b>{10 + i}</b>} />
+      ))}
+      <TimelineItem title="Vacío" />
+    </Timeline>,
+  );
+  const puntos = [...container.querySelectorAll(".ig-timeline-dot")];
+  return {
+    lista: container.firstElementChild!,
+    puntos,
+    numeros: puntos.flatMap((punto) => [...punto.children]),
+  };
+}
+
+const centro = (el: Element) => {
+  const { x, y, width, height } = el.getBoundingClientRect();
+  return { x: x + width / 2, y: y + height / 2 };
+};
+
+const centroDeLaLinea = (lista: Element): number => {
+  const { left, width } = getComputedStyle(lista, "::before");
+  return lista.getBoundingClientRect().x + parseFloat(left) + parseFloat(width) / 2;
+};
+
+it.each([
+  ["con", true],
+  ["sin", false],
+] as const)("%s reset.css, el número cabe centrado en su punto, y los puntos en la línea", (_caso, reset) => {
+  conReset(reset);
+  const { lista, puntos, numeros } = monta();
+  expect(numeros).toHaveLength(VARIANTES.length);
+  for (const numero of numeros) {
+    const punto = numero.parentElement!;
+    const { width, height } = numero.getBoundingClientRect();
+    expect(width).toBeLessThanOrEqual(punto.clientWidth);
+    expect(height).toBeLessThanOrEqual(punto.clientHeight);
+    expect(centro(numero).x).toBeCloseTo(centro(punto).x, 1);
+    expect(centro(numero).y).toBeCloseTo(centro(punto).y, 1);
+  }
+  for (const punto of puntos) {
+    expect(centro(punto).x, punto.className).toBeCloseTo(centroDeLaLinea(lista), 1);
+    expect(punto.getBoundingClientRect().x).toBeGreaterThanOrEqual(lista.getBoundingClientRect().x);
+  }
+});
+
+it("vacío mide lo que dice su token y va centrado en la línea", () => {
+  const { container } = render(
+    <Timeline>
+      <TimelineItem title="Vacío" dotContent={false} />
+    </Timeline>,
+  );
+  const punto = container.querySelector(".ig-timeline-dot")!;
+  expect(punto.getBoundingClientRect().width).toBe(12);
+  expect(centro(punto).x).toBeCloseTo(centroDeLaLinea(container.firstElementChild!), 1);
+});
+
+it.each(["dark", "light"])("tema %s: el número se lee sobre todas las variantes", (tema) => {
+  document.documentElement.dataset.theme = tema;
+  for (const numero of monta().numeros) {
+    expect(contrasteDelTexto(numero), numero.parentElement!.className).toBeGreaterThanOrEqual(4.5);
+  }
+});
+
+it.each(["dark", "light"])("con colores forzados sobre un fondo %s, también", async (esquema) => {
+  await cdp().send("Emulation.setEmulatedMedia", {
+    features: [
+      { name: "forced-colors", value: "active" },
+      { name: "prefers-color-scheme", value: esquema },
+    ],
+  });
+  for (const numero of monta().numeros) {
+    expect(contrasteDelTexto(numero), numero.parentElement!.className).toBeGreaterThanOrEqual(4.5);
+  }
+});

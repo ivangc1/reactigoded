@@ -21,8 +21,9 @@ export interface TimelineItemProps
   /** Variante de color del punto del timeline. */
   dotVariant?: TimelineDotVariant | undefined;
   /**
-   * Contenido custom del punto (icono, número, etc.).
-   * Si se proporciona reemplaza el punto por defecto.
+   * Un número o un icono dentro del punto, que crece para que quepa y le da el
+   * color que se lee sobre el suyo. Es decorativo: los lectores de pantalla no lo
+   * anuncian.
    */
   dotContent?: ReactNode | undefined;
   /**
