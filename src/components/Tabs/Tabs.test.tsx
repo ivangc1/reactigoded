@@ -1,10 +1,27 @@
-import { afterEach, beforeEach, describe, it, expect, vi, type MockInstance } from "vitest";
-import { createRef, StrictMode, useState } from "react";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  it,
+  expect,
+  expectTypeOf,
+  vi,
+  type MockInstance,
+} from "vitest";
+import { Activity, createRef, Fragment, StrictMode, useState } from "react";
 import { renderToString } from "react-dom/server";
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "./index";
-// B-04 (RC1): useTabs retirado del barrel. Test accede vía path interno.
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+  type TabsContentProps,
+  type TabsListProps,
+  type TabsProps,
+  type TabsTriggerProps,
+} from "./index";
 import { useTabs } from "./TabsContext";
 
 function basicTabs(props?: Partial<React.ComponentProps<typeof Tabs>>) {
@@ -47,6 +64,20 @@ describe("Tabs", () => {
     expect(panel).toHaveAttribute("aria-labelledby", tab.id);
   });
 
+  it("con espacios en el value, la pestaña y su panel se siguen encontrando", () => {
+    render(
+      <Tabs defaultValue="datos personales">
+        <TabsList>
+          <TabsTrigger value="datos personales">Tus datos</TabsTrigger>
+        </TabsList>
+        <TabsContent value="datos personales">Nombre y apellidos</TabsContent>
+      </Tabs>,
+    );
+    const panel = screen.getByRole("tabpanel", { name: "Tus datos" });
+    expect(panel.id).not.toMatch(/\s/);
+    expect(screen.getByRole("tab")).toHaveAttribute("aria-controls", panel.id);
+  });
+
   it("aria-controls solo en la seleccionada: las demás apuntaban a un panel que no existe", async () => {
     const user = userEvent.setup();
     render(basicTabs({ defaultValue: "a" }));
@@ -64,12 +95,7 @@ describe("Tabs", () => {
     expect(screen.queryByText("Contenido C")).not.toBeInTheDocument();
   });
 
-  it("sin value/defaultValue auto-selecciona el primer TabsTrigger montado", () => {
-    // Regresión documentada por la auditoría: cuando register tenía
-    // deps [] y leía `internal === ""` por closure, el último TabsTrigger en
-    // montar ganaba (TabsTrigger C activo en lugar de TabsTrigger A). El fix actual
-    // lee desde internalRef sincronizado y preserva la primera
-    // selección.
+  it("sin value ni defaultValue se elige la primera", () => {
     render(basicTabs());
     expect(screen.getByRole("tab", { name: "Alpha" })).toHaveAttribute(
       "aria-selected",
@@ -86,11 +112,7 @@ describe("Tabs", () => {
     expect(screen.getByText("Contenido A")).toBeInTheDocument();
   });
 
-  it("auto-select inicial NO dispara onValueChange (silent)", () => {
-    // Regresión F.3: el auto-select del primer TabsTrigger no es acción del
-    // usuario y no debe filtrarse a onValueChange. El consumer puede
-    // tener side-effects (analytics, fetch) que no deben dispararse al
-    // mount.
+  it("elegir la primera al montar no llama a onValueChange: no lo ha hecho nadie", () => {
     const onValueChange = vi.fn();
     render(
       <Tabs onValueChange={onValueChange}>
@@ -108,7 +130,7 @@ describe("Tabs", () => {
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
-  it("click en TabsTrigger SÍ dispara onValueChange (acción del usuario)", async () => {
+  it("pulsar una pestaña llama a onValueChange", async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     render(
@@ -125,10 +147,7 @@ describe("Tabs", () => {
     expect(onValueChange).toHaveBeenCalledWith("b");
   });
 
-  it("controlled con value='' NO auto-selecciona (consumer manda)", () => {
-    // En modo controlled el internalRef sigue en "" pero NO debe
-    // auto-seleccionar el primero — el consumer manda y "" significa
-    // "ningún tab activo".
+  it("con value='' no se elige ninguna: lo ha dicho el padre", () => {
     render(
       <Tabs value="">
         <TabsList aria-label="Demo">
@@ -164,7 +183,7 @@ describe("Tabs", () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     function Wrapper() {
-      const [v, setV] = useState("a");
+      const [v, setV] = useState<"a" | "b">("a");
       return (
         <Tabs
           value={v}
@@ -186,6 +205,24 @@ describe("Tabs", () => {
     await user.click(screen.getByRole("tab", { name: "B" }));
     expect(onChange).toHaveBeenCalledWith("b");
     expect(screen.getByText("PB")).toBeInTheDocument();
+  });
+
+  it("con defaultValue, onValueChange recibe un string: ese valor no dice cuáles son los demás", () => {
+    render(
+      <Tabs
+        defaultValue="a"
+        onValueChange={(value) => {
+          expectTypeOf(value).toEqualTypeOf<string>();
+        }}
+      />,
+    );
+  });
+
+  it("no admite las props que pone siempre el componente", () => {
+    expectTypeOf<Extract<keyof TabsProps, "onChange">>().toBeNever();
+    expectTypeOf<Extract<keyof TabsListProps, "role">>().toBeNever();
+    expectTypeOf<Extract<keyof TabsTriggerProps, "id" | "role" | "type" | "tabIndex">>().toBeNever();
+    expectTypeOf<Extract<keyof TabsContentProps, "id" | "role" | "hidden">>().toBeNever();
   });
 
   it("flecha derecha mueve foco al siguiente tab y lo activa", async () => {
@@ -255,9 +292,9 @@ describe("Tabs", () => {
     });
   });
 
-  it("pills añade ig-tabs-pills", () => {
+  it("appearance='pills' añade ig-tabs-pills", () => {
     render(
-      <Tabs defaultValue="a" pills data-testid="t">
+      <Tabs defaultValue="a" appearance="pills" data-testid="t">
         <TabsList>
           <TabsTrigger value="a">A</TabsTrigger>
         </TabsList>
@@ -284,13 +321,8 @@ describe("Tabs", () => {
   });
 });
 
-describe("Tabs — controlled inválido fallback tabIndex (H-26)", () => {
-  // En modo controlled con `value` que no matchea ningún TabsTrigger montado,
-  // el componente NO auto-corrige. Sin fallback, todos los Tabs tendrían
-  // tabIndex=-1 y el tablist quedaría sin tab stop accesible. H-26
-  // hace que el primer TabsTrigger montado entre en modo "fallback tab stop"
-  // (tabIndex=0) sin tocar aria-selected (que sigue false en todos).
-  it("primer TabsTrigger tiene tabIndex=0 cuando value=missing en modo controlled", () => {
+describe("Tabs: con un value que no existe", () => {
+  it("no se elige ninguna, y a la lista se entra por la primera", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     render(
       <Tabs value="missing">
@@ -305,13 +337,13 @@ describe("Tabs — controlled inválido fallback tabIndex (H-26)", () => {
     const tabs = screen.getAllByRole("tab");
     expect(tabs[0]).toHaveAttribute("tabIndex", "0");
     expect(tabs[1]).toHaveAttribute("tabIndex", "-1");
-    // aria-selected sigue false en todos (el value inválido NO selecciona).
     expect(tabs[0]).toHaveAttribute("aria-selected", "false");
     expect(tabs[1]).toHaveAttribute("aria-selected", "false");
+    expect(warn.mock.calls).toEqual([[expect.stringContaining('<Tabs value="missing">')]]);
     warn.mockRestore();
   });
 
-  it("cuando value matchea, el primer TabsTrigger no entra en fallback", () => {
+  it("si existe, se entra por ella", () => {
     render(
       <Tabs value="b">
         <TabsList aria-label="Demo">
@@ -331,11 +363,15 @@ describe("Tabs — controlled inválido fallback tabIndex (H-26)", () => {
 
 describe("Tabs — sin selección válida, la primera que no esté deshabilitada", () => {
   type Pestana = [value: string, props?: { disabled?: boolean; "aria-disabled"?: boolean }];
-  const conPestanas = (pestanas: Pestana[], props?: Partial<React.ComponentProps<typeof Tabs>>) => (
+  const conPestanas = (
+    pestanas: Pestana[],
+    props?: Partial<React.ComponentProps<typeof Tabs>>,
+    keyDe: (value: string, i: number) => string | number = (value) => value,
+  ) => (
     <Tabs {...props}>
       <TabsList>
-        {pestanas.map(([value, estado]) => (
-          <TabsTrigger key={value} value={value} {...estado}>
+        {pestanas.map(([value, estado], i) => (
+          <TabsTrigger key={keyDe(value, i)} value={value} {...estado}>
             {value}
           </TabsTrigger>
         ))}
@@ -364,7 +400,7 @@ describe("Tabs — sin selección válida, la primera que no esté deshabilitada
   it("con un defaultValue que no existe", () => {
     render(conPestanas([["a", { disabled: true }], ["b"]], { defaultValue: "x" }));
     expect(elegida()).toBe("b");
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('Cayendo a "b"'));
+    expect(warn.mock.calls).toEqual([[expect.stringMatching(/<Tabs defaultValue="x">.*se elige "b"/)]]);
   });
 
   it("con un value que no existe, es la parada de Tab", () => {
@@ -372,14 +408,113 @@ describe("Tabs — sin selección válida, la primera que no esté deshabilitada
     expect(screen.getAllByRole("tab").map((tab) => tab.tabIndex)).toEqual([-1, 0]);
   });
 
-  it("al quitar la seleccionada, según cómo estén las demás en ese momento", () => {
-    const { rerender } = render(
-      conPestanas([["a"], ["b", { disabled: true }], ["c"], ["d"]], { defaultValue: "d" }),
-    );
-    rerender(conPestanas([["a", { disabled: true }], ["b"], ["c"], ["d"]]));
+  it.each([
+    ["", Fragment, undefined],
+    [" (en StrictMode)", StrictMode, undefined],
+    [" (con key={i})", Fragment, (_: string, i: number) => i],
+  ])("al quitar la elegida, la de detrás o, si no hay, la de delante, y se llama a onValueChange%s", (_, Modo, keyDe) => {
+    const onValueChange = vi.fn();
+    const props = { defaultValue: "b", onValueChange };
+    const app = (pestanas: Pestana[]) => <Modo>{conPestanas(pestanas, props, keyDe)}</Modo>;
+    const { rerender } = render(app([["a"], ["b"], ["c"], ["d"], ["e"]]));
+    const quedan = (...pestanas: Pestana[]) => {
+      rerender(app(pestanas));
+    };
+    // Con «c» deshabilitada en el mismo cambio.
+    quedan(["a"], ["c", { disabled: true }], ["d"], ["e"]);
     expect(elegida()).toBe("d");
-    rerender(conPestanas([["a", { disabled: true }], ["b"], ["c"]]));
+    // Se van a la vez la elegida y la de detrás.
+    quedan(["a"], ["c", { disabled: true }]);
+    expect(elegida()).toBe("a");
+    expect(onValueChange.mock.calls).toEqual([["d"], ["a"]]);
+    // Se cambian todas.
+    quedan(["x", { disabled: true }], ["y"]);
+    expect(elegida()).toBe("y");
+    expect(onValueChange).toHaveBeenLastCalledWith("y");
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("si la lista se vacía un momento, la elegida sigue siéndolo al volver", async () => {
+    const onValueChange = vi.fn();
+    const { rerender } = render(conPestanas([["a"], ["b"]], { onValueChange }));
+    await userEvent.setup().click(screen.getByRole("tab", { name: "b" }));
+    rerender(conPestanas([], { onValueChange }));
+    rerender(conPestanas([["a"], ["b"]], { onValueChange }));
     expect(elegida()).toBe("b");
+    expect(onValueChange).toHaveBeenCalledOnce();
+  });
+
+  it("si React la esconde un momento (<Activity>, <Suspense>), al volver sigue siendo la elegida", () => {
+    const onValueChange = vi.fn();
+    const app = (mode: "visible" | "hidden") => (
+      <Tabs defaultValue="b" onValueChange={onValueChange}>
+        <TabsList>
+          <TabsTrigger value="a">a</TabsTrigger>
+          <Activity mode={mode}>
+            <TabsTrigger value="b">b</TabsTrigger>
+          </Activity>
+        </TabsList>
+      </Tabs>
+    );
+    const { rerender } = render(app("visible"));
+    rerender(app("hidden"));
+    expect(elegida()).toBe("a");
+    rerender(app("visible"));
+    expect(elegida()).toBe("b");
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  describe("un defaultValue cuya pestaña llega más tarde", () => {
+    const props = { defaultValue: "c", onValueChange: vi.fn() };
+    beforeEach(() => {
+      props.onValueChange.mockClear();
+    });
+    const alLlegar = (antes?: () => void) => {
+      const { rerender } = render(conPestanas([["cargando"]], props));
+      rerender(conPestanas([["a"], ["b"]], props));
+      expect(elegida()).toBe("a");
+      antes?.();
+      rerender(conPestanas([["a"], ["b"], ["c"]], props));
+      return elegida();
+    };
+
+    it("se elige al llegar, sin llamar a onValueChange", () => {
+      expect(alLlegar()).toBe("c");
+      expect(props.onValueChange).not.toHaveBeenCalled();
+    });
+
+    it("no, si ya se ha elegido otra", () => {
+      expect(alLlegar(() => { fireEvent.click(screen.getByRole("tab", { name: "a" })); })).toBe("a");
+    });
+
+    it("no, si el foco ha entrado en las que había", () => {
+      expect(alLlegar(() => { act(() => { screen.getByRole("tab", { name: "a" }).focus(); }); })).toBe("a");
+    });
+  });
+
+  it("añadir una y elegirla a la vez no avisa de que no existe", () => {
+    const onValueChange = () => {};
+    const { rerender } = render(conPestanas([["a"], ["b"]], { value: "a", onValueChange }));
+    rerender(conPestanas([["a"], ["b"], ["c"]], { value: "c", onValueChange }));
+    expect(elegida()).toBe("c");
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("dos con el mismo value avisan, una sola vez", () => {
+    const pestanas = (n: number) => (
+      <Tabs>
+        <TabsList>
+          {Array.from({ length: n }, (_, i) => (
+            <TabsTrigger key={i} value="x">x</TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+    );
+    const { rerender } = render(pestanas(1));
+    expect(warn).not.toHaveBeenCalled();
+    rerender(pestanas(2));
+    rerender(pestanas(3));
+    expect(warn.mock.calls).toEqual([[expect.stringContaining('<TabsTrigger value="x">')]]);
   });
 });
 
@@ -495,61 +630,5 @@ describe("Tabs — AllStates regression", () => {
     expect(tablists.length).toBe(3);
     expect(container.querySelector(".ig-tabs-pills")).not.toBeNull();
     expect(container.querySelector(".ig-tabs-vertical")).not.toBeNull();
-  });
-});
-
-// Codex P2 sobre commit antiguo: auto-select del primer TabsTrigger corría
-// en useEffect (post-paint), causando flash visual y transient
-// state sin tab stop. Movido a useIsoLayoutEffect (pre-paint
-// cliente). Test verifica que el primer render YA tiene el primer
-// TabsTrigger seleccionado, sin frame intermedio sin tab activo.
-describe("Tabs — auto-select pre-paint (codex P2)", () => {
-  it("uncontrolled sin defaultValue: primer TabsTrigger activo en el primer render (no flash)", async () => {
-    const { TabsTrigger } = await import("./TabsTrigger");
-    const { TabsList } = await import("./TabsList");
-    const { TabsContent } = await import("./TabsContent");
-    const { Tabs } = await import("./Tabs");
-    render(
-      <Tabs>
-        <TabsList>
-          <TabsTrigger value="a">A</TabsTrigger>
-          <TabsTrigger value="b">B</TabsTrigger>
-        </TabsList>
-        <TabsContent value="a">contenido A</TabsContent>
-        <TabsContent value="b">contenido B</TabsContent>
-      </Tabs>,
-    );
-    // En el primer paint observable (síncrono tras render),
-    // useIsoLayoutEffect ya ejecutó el auto-select. El primer TabsTrigger
-    // tiene aria-selected=true SIN re-render visible al user.
-    const firstTab = screen.getByRole("tab", { name: "A" });
-    expect(firstTab).toHaveAttribute("aria-selected", "true");
-    // El panel correspondiente está montado y visible.
-    expect(screen.getByText("contenido A")).toBeInTheDocument();
-  });
-
-  it("uncontrolled con defaultValue: NO dispara auto-select (consumer eligió)", async () => {
-    const { TabsTrigger } = await import("./TabsTrigger");
-    const { TabsList } = await import("./TabsList");
-    const { TabsContent } = await import("./TabsContent");
-    const { Tabs } = await import("./Tabs");
-    render(
-      <Tabs defaultValue="b">
-        <TabsList>
-          <TabsTrigger value="a">A</TabsTrigger>
-          <TabsTrigger value="b">B</TabsTrigger>
-        </TabsList>
-        <TabsContent value="a">contenido A</TabsContent>
-        <TabsContent value="b">contenido B</TabsContent>
-      </Tabs>,
-    );
-    expect(screen.getByRole("tab", { name: "A" })).toHaveAttribute(
-      "aria-selected",
-      "false",
-    );
-    expect(screen.getByRole("tab", { name: "B" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
   });
 });

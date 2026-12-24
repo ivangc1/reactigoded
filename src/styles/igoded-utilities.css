@@ -1905,7 +1905,7 @@ QUÉ ES: Clases para controlar fuentes, tamaños, pesos y alineación de texto.
 
 FAMILIA DE FUENTE:
 - ig-font-heading: Electrolize (para títulos)
-- ig-font-sans/ig-font-base: Saira (para texto)
+- ig-font-base: Saira (para texto)
 - ig-font-mono: monoespaciada (para código)
 
 TAMAÑO:
@@ -1941,19 +1941,18 @@ CÓMO USAR:
 
 /* Familia de fuente */
 .ig-font-heading { font-family: var(--ig-font-heading); }
-.ig-font-sans { font-family: var(--ig-font-sans); }
 .ig-font-base { font-family: var(--ig-font-base); }
 .ig-font-mono { font-family: var(--ig-font-mono); }
 
-/* Tamaño de texto */
-.ig-text-xs { font-size: var(--ig-text-xs); line-height: 1rem; }
-.ig-text-sm { font-size: var(--ig-text-sm); line-height: 1.25rem; }
-.ig-text-base { font-size: var(--ig-text-base); line-height: 1.5rem; }
-.ig-text-lg { font-size: var(--ig-text-lg); line-height: 1.75rem; }
-.ig-text-xl { font-size: var(--ig-text-xl); line-height: 1.75rem; }
-.ig-text-2xl { font-size: var(--ig-text-2xl); line-height: 2rem; }
-.ig-text-3xl { font-size: var(--ig-text-3xl); line-height: 2.25rem; }
-.ig-text-4xl { font-size: var(--ig-text-4xl); line-height: 2.5rem; }
+/* Tamaño de texto. La altura de línea es una proporción, para que crezca con `--ig-text-base`. */
+.ig-text-xs { font-size: var(--ig-text-xs); line-height: calc(1 / 0.75); }
+.ig-text-sm { font-size: var(--ig-text-sm); line-height: calc(1.25 / 0.875); }
+.ig-text-base { font-size: var(--ig-text-base); line-height: 1.5; }
+.ig-text-lg { font-size: var(--ig-text-lg); line-height: calc(1.75 / 1.125); }
+.ig-text-xl { font-size: var(--ig-text-xl); line-height: calc(1.75 / 1.25); }
+.ig-text-2xl { font-size: var(--ig-text-2xl); line-height: calc(2 / 1.5); }
+.ig-text-3xl { font-size: var(--ig-text-3xl); line-height: calc(2.25 / 1.875); }
+.ig-text-4xl { font-size: var(--ig-text-4xl); line-height: calc(2.5 / 2.25); }
 .ig-text-5xl { font-size: var(--ig-text-5xl); line-height: 1; }
 .ig-text-6xl { font-size: var(--ig-text-6xl); line-height: 1; }
 .ig-text-7xl { font-size: var(--ig-text-7xl); line-height: 1; }

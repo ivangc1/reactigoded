@@ -6,23 +6,24 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "vitest/browser";
 import { arbolDe } from "@/test/accesibilidad";
+import { contrasteDelTexto, delSistema } from "@/test/colores";
 import { conReset } from "@/test/reset";
 import {
   Accordion,
   AccordionContent,
-  AccordionHeader,
+  AccordionTrigger,
   AccordionItem,
   type AccordionProps,
 } from "./index";
 
 const boton = (name: string) => screen.getByRole("button", { name });
 
-function Preguntas({ onOpenChange, ...props }: AccordionProps & { onOpenChange?: (open: boolean) => void }) {
+function Preguntas(props: AccordionProps) {
   return (
     <Accordion {...props}>
       {["Envío", "Pago", "Datos"].map((titulo) => (
         <AccordionItem key={titulo} value={titulo}>
-          <AccordionHeader onOpenChange={onOpenChange}>{titulo}</AccordionHeader>
+          <AccordionTrigger>{titulo}</AccordionTrigger>
           <AccordionContent>{`Texto de ${titulo}`}</AccordionContent>
         </AccordionItem>
       ))}
@@ -32,7 +33,7 @@ function Preguntas({ onOpenChange, ...props }: AccordionProps & { onOpenChange?:
 
 describe("Accordion: la cabecera abierta que no se puede cerrar", () => {
   it("lo dice al lector de pantalla y con el cursor, y las demás no", async () => {
-    render(<Preguntas defaultValue="Envío" />);
+    render(<Preguntas defaultValue="Envío" collapsible={false} />);
     expect(await arbolDe(boton("Envío"))).toEqual([
       'button "Envío" disabled focusable expanded controls',
     ]);
@@ -42,15 +43,15 @@ describe("Accordion: la cabecera abierta que no se puede cerrar", () => {
   });
 
   it("recibe el foco con Tab y con las flechas, y pulsarla no hace nada", async () => {
-    const onOpenChange = vi.fn();
-    render(<Preguntas defaultValue="Envío" onOpenChange={onOpenChange} />);
+    const onValueChange = vi.fn();
+    render(<Preguntas defaultValue="Envío" collapsible={false} onValueChange={onValueChange} />);
     await userEvent.tab();
     expect(boton("Envío")).toHaveFocus();
     await userEvent.keyboard("{Enter} ");
     // Sin `force`, Playwright espera a que deje de estar deshabilitada.
     await userEvent.click(boton("Envío"), { force: true });
     expect(screen.getByText("Texto de Envío")).toBeVisible();
-    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
 
     await userEvent.keyboard("{ArrowDown}");
     expect(boton("Pago")).toHaveFocus();
@@ -59,6 +60,34 @@ describe("Accordion: la cabecera abierta que no se puede cerrar", () => {
     await userEvent.keyboard("{End}{Home}");
     expect(boton("Envío")).toHaveFocus();
   });
+});
+
+it("una cabecera cerrada con aria-disabled se ve apagada, también con el puntero encima, y su foco no", async () => {
+  render(
+    <>
+      <style>{"* { transition: none !important }"}</style>
+      <Accordion>
+        <AccordionItem value="Pago">
+          <AccordionTrigger aria-disabled>Pago</AccordionTrigger>
+        </AccordionItem>
+      </Accordion>
+    </>,
+  );
+  const aspecto = () => {
+    const { backgroundColor, color, cursor, opacity } = getComputedStyle(boton("Pago"));
+    return { backgroundColor, color, cursor, opacity };
+  };
+  const apagada = {
+    backgroundColor: delSistema("var(--ig-bg-surface)"),
+    color: delSistema("var(--ig-text-disabled)"),
+    cursor: "not-allowed",
+    opacity: "1",
+  };
+  expect(aspecto()).toEqual(apagada);
+  await userEvent.hover(boton("Pago"), { force: true });
+  expect(boton("Pago").matches(":hover")).toBe(true);
+  expect(aspecto()).toEqual(apagada);
+  expect(contrasteDelTexto(boton("Pago"))).toBeGreaterThanOrEqual(3);
 });
 
 describe("Accordion: las cabeceras son encabezados", () => {
@@ -78,7 +107,7 @@ describe("Accordion: las cabeceras son encabezados", () => {
   function aspecto(testId: string) {
     const raiz = screen.getByTestId(testId);
     const { x, y } = raiz.getBoundingClientRect();
-    return [raiz, ...raiz.querySelectorAll(".ig-accordion-header, .ig-accordion-content")].map(
+    return [raiz, ...raiz.querySelectorAll(".ig-accordion-trigger, .ig-accordion-content")].map(
       (el) => {
         const caja = el.getBoundingClientRect();
         const { font, letterSpacing, color, textAlign } = getComputedStyle(el);
@@ -120,7 +149,7 @@ describe("Accordion: las cabeceras son encabezados", () => {
         {([null, 3] as const).map((nivel) => (
           <Accordion key={nivel} headingLevel={nivel}>
             <AccordionItem value="Uno" {...fila}>
-              <AccordionHeader>Uno</AccordionHeader>
+              <AccordionTrigger>Uno</AccordionTrigger>
             </AccordionItem>
           </Accordion>
         ))}
@@ -136,13 +165,13 @@ describe("Accordion: un acordeón dentro del panel de otro", () => {
     render(
       <Accordion defaultValue="Uno">
         <AccordionItem value="Uno">
-          <AccordionHeader>Uno</AccordionHeader>
+          <AccordionTrigger>Uno</AccordionTrigger>
           <AccordionContent>
             <Preguntas defaultValue="Envío" />
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="Dos">
-          <AccordionHeader>Dos</AccordionHeader>
+          <AccordionTrigger>Dos</AccordionTrigger>
           <AccordionContent>Texto de Dos</AccordionContent>
         </AccordionItem>
       </Accordion>,
@@ -161,13 +190,25 @@ describe("Accordion: un acordeón dentro del panel de otro", () => {
   });
 });
 
+it("una palabra que no cabe se parte, sin sacar la flecha", () => {
+  render(
+    <Accordion style={{ width: 200 }}>
+      <AccordionItem value="largo">
+        <AccordionTrigger>Desoxirribonucleotidiltransferasas</AccordionTrigger>
+      </AccordionItem>
+    </Accordion>,
+  );
+  const cabecera = screen.getByRole("button");
+  expect(cabecera.scrollWidth).toBe(cabecera.clientWidth);
+});
+
 it("dentro de otro abierto, lo cerrado se ve cerrado", () => {
   const dentro = (
     <Accordion defaultValue="Abierto">
       {["Abierto", "Cerrado"].map((titulo) => (
         <AccordionItem key={titulo} value={titulo}>
-          <AccordionHeader>{titulo}</AccordionHeader>
-          <AccordionContent forceMount>{`Texto de ${titulo}`}</AccordionContent>
+          <AccordionTrigger>{titulo}</AccordionTrigger>
+          <AccordionContent keepMounted>{`Texto de ${titulo}`}</AccordionContent>
         </AccordionItem>
       ))}
     </Accordion>
@@ -177,7 +218,7 @@ it("dentro de otro abierto, lo cerrado se ve cerrado", () => {
       <style>{"* { animation: none !important; transition: none !important }"}</style>
       <Accordion defaultValue="Fuera">
         <AccordionItem value="Fuera">
-          <AccordionHeader>Fuera</AccordionHeader>
+          <AccordionTrigger>Fuera</AccordionTrigger>
           <AccordionContent>{dentro}</AccordionContent>
         </AccordionItem>
       </Accordion>

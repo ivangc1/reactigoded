@@ -7,7 +7,7 @@ import type { CSSProperties } from "react";
 import { render, screen } from "@testing-library/react";
 import { cdp, userEvent } from "vitest/browser";
 import { Button } from "@/components/Button";
-import { Accordion, AccordionContent, AccordionHeader, AccordionItem } from "@/components/Accordion";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/Accordion";
 import { Card } from "@/components/Card";
 import { Dialog, DialogContent, DialogHeader } from "@/components/Dialog";
 import { Input } from "@/components/Input";
@@ -99,14 +99,14 @@ describe("una utilidad en el `className` de un componente", () => {
         </Tabs>
         <Accordion type="multiple" defaultValue={["una"]}>
           <AccordionItem value="una">
-            <AccordionHeader>Una</AccordionHeader>
-            <AccordionContent forceMount className="ig-flex">
+            <AccordionTrigger>Una</AccordionTrigger>
+            <AccordionContent keepMounted className="ig-flex">
               Sección una
               <Accordion type="single">
                 <AccordionItem value="dentro">
-                  <AccordionHeader>Dentro</AccordionHeader>
+                  <AccordionTrigger>Dentro</AccordionTrigger>
                   <div>
-                    <AccordionContent forceMount className="ig-flex">Sección de dentro</AccordionContent>
+                    <AccordionContent keepMounted className="ig-flex">Sección de dentro</AccordionContent>
                   </div>
                 </AccordionItem>
               </Accordion>
@@ -364,6 +364,22 @@ it.each([
   );
   const [conClases, esperado] = ["Con clases", "A mano"].map((texto) => estilo(screen.getByText(texto)).backgroundImage);
   expect(conClases).toBe(esperado);
+});
+
+it("con otra `--ig-text-base`, la altura de línea de cada talla crece lo mismo que su letra", () => {
+  const tallas = [...utilidades.matchAll(/^\.(ig-text-[\w-]+) \{\s*font-size/gm)].map(([, clase = ""]) => clase);
+  render(tallas.map((clase) => <p key={clase} className={clase} data-testid={clase} />));
+  const mide = () =>
+    tallas.map((clase) => {
+      const { fontSize, lineHeight } = estilo(screen.getByTestId(clase));
+      return [clase, parseFloat(lineHeight) / parseFloat(fontSize)] as const;
+    });
+  const antes = mide();
+  document.documentElement.style.setProperty("--ig-text-base", "2rem");
+  const despues = mide();
+  document.documentElement.style.removeProperty("--ig-text-base");
+  expect(tallas.length).toBeGreaterThan(20);
+  expect(despues.filter(([, proporcion], i) => Math.abs(proporcion - antes[i]![1]) > 0.01)).toEqual([]);
 });
 
 it("no hay ninguna regla que el navegador no entienda", () => {

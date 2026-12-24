@@ -9,65 +9,57 @@ import {
   type Ref,
 } from "react";
 import { cn } from "@/utils/cn";
+import { hasContent } from "@/utils/hasContent";
 import { isShortcut } from "@/utils/isShortcut";
 import { composeRefs } from "@/components/Slot";
 import { useAccordion, useAccordionItem } from "./AccordionContext";
 
-export interface AccordionHeaderProps
-  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onClick"> {
-  /** Texto/contenido del header. */
+export interface AccordionTriggerProps
+  extends Omit<
+    ButtonHTMLAttributes<HTMLButtonElement>,
+    "id" | "type" | "aria-expanded" | "aria-controls"
+  > {
+  /** El texto del botón. */
   children: ReactNode;
-  /** Si `true`, oculta el icono indicador. */
-  hideIcon?: boolean | undefined;
-  /** Reemplaza el icono por defecto (▼). */
-  icon?: ReactNode | undefined;
-  /**
-   * Callback al abrir o cerrar el item desde esta cabecera (además del toggle
-   * interno). Si el item no se puede cerrar, pulsarla no lo llama.
-   */
-  onOpenChange?: ((open: boolean) => void) | undefined;
+  /** La flecha del final, que gira al abrir. Otro nodo la cambia; `false` la quita. */
+  icon?: ReactNode | false | undefined;
   ref?: Ref<HTMLButtonElement> | undefined;
 }
 
 /**
- * AccordionHeader — botón clicable que abre/cierra el item.
+ * AccordionTrigger — el botón que abre y cierra su item.
  *
- * Acepta keyboard navigation entre headers del mismo Accordion: ↑/↓ ciclan,
- * Home/End van a extremos. Los items con `disabled` se saltan.
+ * ↑ y ↓ pasan a los demás del mismo acordeón, e Inicio y Fin, a los extremos.
+ * Los que tienen `disabled` se saltan; con `aria-disabled` tampoco se abren,
+ * pero reciben el foco.
  *
- * Renderiza un `<button>` con `aria-expanded` y `aria-controls` apuntando al
- * panel asociado, dentro de un encabezado (`headingLevel` de `Accordion`); el
- * `ref` y las props van al botón. La cabecera abierta que no se puede cerrar
- * (`single` sin `collapsible`) lleva `aria-disabled="true"` y sigue recibiendo
- * el foco.
+ * Es un `<button>` dentro de un encabezado (`headingLevel` de `Accordion`); el
+ * `ref` y las props van al botón. El abierto que no se puede cerrar
+ * (`collapsible={false}`) lleva `aria-disabled="true"` y sigue recibiendo el
+ * foco.
  */
-export function AccordionHeader({
+export function AccordionTrigger({
   className,
   children,
-  hideIcon = false,
-  icon,
-  disabled,
+  icon = "▼",
+  disabled: disabledProp,
   "aria-disabled": ariaDisabled,
-  onOpenChange,
+  onClick,
   onKeyDown,
   ref,
   ...rest
-}: AccordionHeaderProps) {
+}: AccordionTriggerProps) {
   const { collapsible, headingLevel } = useAccordion();
-  const { open, toggle, headerId, contentId } = useAccordionItem();
+  const { open, disabled: itemDisabled, toggle, triggerId, contentId } = useAccordionItem();
   const locked = open && !collapsible;
+  const disabled = disabledProp || itemDisabled;
+  const isDisabled = disabled || ariaDisabled === true || ariaDisabled === "true";
   const internalRef = useRef<HTMLButtonElement | null>(null);
 
   const setRefs = useCallback(
     (node: HTMLButtonElement | null) => composeRefs(internalRef, ref)?.(node),
     [ref],
   );
-
-  const handleClick = () => {
-    if (locked) return;
-    toggle();
-    onOpenChange?.(!open);
-  };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     onKeyDown?.(event);
@@ -77,54 +69,58 @@ export function AccordionHeader({
     const root = node?.closest(".ig-accordion");
     if (!node || !root) return;
 
-    // Un panel puede llevar otro acordeón: sus cabeceras no son de este.
-    const headers = Array.from(
-      root.querySelectorAll<HTMLButtonElement>(".ig-accordion-header"),
+    // Un panel puede llevar otro acordeón: sus botones no son de este.
+    const triggers = Array.from(
+      root.querySelectorAll<HTMLButtonElement>(".ig-accordion-trigger"),
     ).filter((el) => !el.disabled && el.closest(".ig-accordion") === root);
 
-    const currentIndex = headers.indexOf(node);
+    const currentIndex = triggers.indexOf(node);
     if (currentIndex === -1) return;
 
     let nextIndex = -1;
     switch (event.key) {
       case "ArrowDown":
-        nextIndex = (currentIndex + 1) % headers.length;
+        nextIndex = (currentIndex + 1) % triggers.length;
         break;
       case "ArrowUp":
-        nextIndex = (currentIndex - 1 + headers.length) % headers.length;
+        nextIndex = (currentIndex - 1 + triggers.length) % triggers.length;
         break;
       case "Home":
         nextIndex = 0;
         break;
       case "End":
-        nextIndex = headers.length - 1;
+        nextIndex = triggers.length - 1;
         break;
       default:
         return;
     }
 
     event.preventDefault();
-    headers[nextIndex]?.focus();
+    triggers[nextIndex]?.focus();
   };
 
   const button = (
     <button
       {...rest}
       ref={setRefs}
-      id={headerId}
+      id={triggerId}
       type="button"
-      className={cn("ig-accordion-header", className)}
+      className={cn("ig-accordion-trigger", className)}
       aria-expanded={open}
-      aria-controls={contentId}
+      aria-controls={open ? contentId : undefined}
       aria-disabled={locked || ariaDisabled}
       disabled={disabled}
-      onClick={handleClick}
+      onClick={(e) => {
+        if (isDisabled) return;
+        onClick?.(e);
+        if (!e.defaultPrevented && !locked) toggle();
+      }}
       onKeyDown={handleKeyDown}
     >
       <span>{children}</span>
-      {!hideIcon && (
+      {hasContent(icon) && (
         <span className="ig-accordion-icon" aria-hidden="true">
-          {icon ?? "▼"}
+          {icon}
         </span>
       )}
     </button>

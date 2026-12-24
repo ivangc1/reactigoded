@@ -28,7 +28,7 @@ Si no, defaults ES permanentes. El cambio, si llega, es additive (los overrides 
 | Alert | `"Cerrar"` (botón close) | `closeLabel` | ✅ OK |
 | Chip | `"Eliminar"` (botón remove) | `removeLabel` | ✅ OK |
 | DialogClose | `"Cerrar"` (aria-label) | `aria-label` (HTML std) | ✅ OK |
-| Pagination | `"Anterior"` / `"Siguiente"` | `prevLabel`, `nextLabel` (con un icono, `prevAriaLabel` y `nextAriaLabel`) | ✅ OK |
+| Pagination | `"Anterior"` / `"Siguiente"` | `prevLabel`, `nextLabel` (se oyen también con `prevIcon` y `nextIcon`) | ✅ OK |
 | Pagination (por página) | `"Página N"` | `getPageLabel` | ✅ OK |
 | Progress | `"Progreso"`, o `"Cargando"` con `indeterminate` | `aria-label` (HTML std) | ✅ OK (2026-12-23) |
 | Stepper (grupo) | `"Progreso"` | `aria-label` (HTML std) | ✅ OK |

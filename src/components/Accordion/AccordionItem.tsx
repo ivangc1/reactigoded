@@ -2,23 +2,24 @@
 
 import { useMemo, type HTMLAttributes, type Ref } from "react";
 import { cn } from "@/utils/cn";
-import {
-  AccordionItemContext,
-  useAccordion,
-} from "./AccordionContext";
+import { idPart } from "@/utils/idPart";
+import { AccordionItemContext, useAccordion } from "./AccordionContext";
 
 export interface AccordionItemProps extends HTMLAttributes<HTMLDivElement> {
   /** Identificador único del item dentro del Accordion. */
   value: string;
+  /** No se puede abrir ni cerrar: su botón se ve apagado y no recibe el foco. */
+  disabled?: boolean | undefined;
   ref?: Ref<HTMLDivElement> | undefined;
 }
 
 /**
- * AccordionItem — sección colapsable. Provee context con `value`/`open` y
- * los IDs de header/content a los componentes anidados.
+ * AccordionItem — una sección del acordeón, con su `AccordionTrigger` y su
+ * `AccordionContent`.
  */
 export function AccordionItem({
   value,
+  disabled = false,
   className,
   children,
   ref,
@@ -31,11 +32,12 @@ export function AccordionItem({
     () => ({
       value,
       open,
+      disabled,
       toggle: () => { toggle(value); },
-      headerId: `${baseId}-${value}-header`,
-      contentId: `${baseId}-${value}-content`,
+      triggerId: `${baseId}-${idPart(value)}-trigger`,
+      contentId: `${baseId}-${idPart(value)}-content`,
     }),
-    [value, open, toggle, baseId],
+    [value, open, disabled, toggle, baseId],
   );
 
   return (

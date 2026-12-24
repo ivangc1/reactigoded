@@ -5,7 +5,7 @@
 import type { ReactElement } from "react";
 import { expect, it, vi } from "vitest";
 import { render } from "@testing-library/react";
-import { Accordion, AccordionContent, AccordionHeader, AccordionItem } from "@/components/Accordion";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/Accordion";
 import { Button } from "@/components/Button";
 import { Checkbox } from "@/components/Checkbox";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/Dialog";
@@ -22,10 +22,10 @@ import { Textarea } from "@/components/Textarea";
 type FuncionRef = (nodo: Element | null) => () => void;
 
 const componentes: Record<string, (ref: FuncionRef) => ReactElement> = {
-  AccordionHeader: (ref) => (
+  AccordionTrigger: (ref) => (
     <Accordion>
       <AccordionItem value="envio">
-        <AccordionHeader ref={ref}>Envío</AccordionHeader>
+        <AccordionTrigger ref={ref}>Envío</AccordionTrigger>
         <AccordionContent>En dos días</AccordionContent>
       </AccordionItem>
     </Accordion>
@@ -104,7 +104,7 @@ it.each(Object.entries(componentes))("%s ejecuta la limpieza de tu ref y no le p
   expect(limpia).toHaveBeenCalledTimes(ref.mock.calls.length);
 });
 
-it.each(["AccordionHeader", "DialogContent", "Input"])("%s no llama otra vez a tu ref en cada render", (nombre) => {
+it.each(["AccordionTrigger", "DialogContent", "Input"])("%s no llama otra vez a tu ref en cada render", (nombre) => {
   const ref = vi.fn<FuncionRef>(() => () => {});
   const { rerender } = render(componentes[nombre]!(ref));
   rerender(componentes[nombre]!(ref));

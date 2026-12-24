@@ -645,7 +645,7 @@ QUÉ ES: Variables para fuentes, tamaños, pesos y alturas de línea.
 
 FUENTES:
 - heading: Electrolize (para títulos)
-- base/sans: Saira (para texto normal)
+- base: Saira (para texto normal)
 - mono: monoespaciada para código
 
 TAMAÑOS (proporcionales a --ig-text-base):
@@ -678,7 +678,6 @@ CUÁNDO USAR:
   /* Familias de fuentes */
   --ig-font-heading: 'Electrolize', system-ui, sans-serif;
   --ig-font-base: 'Saira', system-ui, sans-serif;
-  --ig-font-sans: 'Saira', system-ui, sans-serif;
   --ig-font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
 
   /* Tamaño base de texto - CAMBIAR ESTE VALOR PARA ESCALAR TODO */

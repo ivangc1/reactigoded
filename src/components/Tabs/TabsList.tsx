@@ -4,14 +4,14 @@ import type { HTMLAttributes, Ref } from "react";
 import { cn } from "@/utils/cn";
 import { useTabs } from "./TabsContext";
 
-export interface TabsListProps extends HTMLAttributes<HTMLDivElement> {
+export interface TabsListProps
+  extends Omit<HTMLAttributes<HTMLDivElement>, "role" | "aria-orientation"> {
   ref?: Ref<HTMLDivElement> | undefined;
 }
 
 /**
- * TabsList — contenedor `role="tablist"` para `TabsTrigger`s. Hereda la orientación
- * del `Tabs` padre. Pasa `aria-label` para etiquetar el tablist (i18n vía
- * el atributo HTML estándar).
+ * TabsList — la lista de las pestañas (`role="tablist"`). Ponle un `aria-label`
+ * que diga de qué son.
  */
 export function TabsList({
   className,
@@ -20,7 +20,6 @@ export function TabsList({
   ...rest
 }: TabsListProps) {
   const { orientation } = useTabs();
-  // 1.0.0-beta.4: aria-label del rest (HTML std). Antes prop ariaLabel.
   return (
     <div
       {...rest}

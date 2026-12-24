@@ -48,19 +48,39 @@ describe("Pagination", () => {
     expect(screen.getByRole("button", { name: "Siguiente" })).toBeDisabled();
   });
 
-  it("muestra elipsis cuando totalPages es grande", () => {
-    render(
-      <Pagination page={5} totalPages={20} onPageChange={() => undefined} />,
-    );
-    const ellipses = screen.getAllByText("…");
-    expect(ellipses.length).toBeGreaterThanOrEqual(1);
-    ellipses.forEach((e) => {
-      expect(e).toHaveClass("ig-pagination-ellipsis");
-      expect(e).toHaveAttribute("aria-hidden", "true");
-    });
-    // Siempre incluye primera y última
-    expect(screen.getByRole("button", { name: "Página 1" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Página 20" })).toBeInTheDocument();
+  /** Lo que hay entre «Anterior» y «Siguiente». */
+  const huecos = () => [...screen.getByRole("navigation").children].slice(1, -1).map((el) => el.textContent);
+
+  it.each([
+    [1, "1 2 3 4 5 … 10"],
+    [4, "1 2 3 4 5 … 10"],
+    [5, "1 … 4 5 6 … 10"],
+    [6, "1 … 5 6 7 … 10"],
+    [7, "1 … 6 7 8 9 10"],
+    [10, "1 … 6 7 8 9 10"],
+  ])("en la página %i de 10 se ve: %s", (page, vistas) => {
+    render(<Pagination page={page} totalPages={10} onPageChange={() => undefined} />);
+    expect(huecos().join(" ")).toBe(vistas);
+    for (const elipsis of screen.getAllByText("…")) {
+      expect(elipsis).toHaveAttribute("aria-hidden", "true");
+    }
+  });
+
+  it.each([0, 1, 2, 3])("con siblingCount={%i}, los huecos no cambian de número y ninguna elipsis tapa una sola página", (siblingCount) => {
+    const slots = siblingCount * 2 + 5;
+    for (const totalPages of [slots, slots + 1, slots + 4]) {
+      for (let page = 1; page <= totalPages; page++) {
+        const { unmount } = render(
+          <Pagination page={page} totalPages={totalPages} siblingCount={siblingCount} onPageChange={() => undefined} />,
+        );
+        const vistos = huecos();
+        expect(vistos).toHaveLength(slots);
+        vistos.forEach((texto, i) => {
+          if (texto === "…") expect(Number(vistos[i + 1]) - Number(vistos[i - 1])).toBeGreaterThan(2);
+        });
+        unmount();
+      }
+    }
   });
 
   it("aplica variant", () => {
@@ -89,44 +109,27 @@ describe("Pagination", () => {
     expect(ref.current?.tagName).toBe("NAV");
   });
 
-  it("prevAriaLabel/nextAriaLabel sobreescriben el aria-label cuando label es ReactNode", () => {
-    render(
-      <Pagination
-        page={2}
-        totalPages={3}
-        onPageChange={() => undefined}
-        prevLabel={<span data-testid="prev-icon">‹</span>}
-        nextLabel={<span data-testid="next-icon">›</span>}
-        prevAriaLabel="Previous page"
-        nextAriaLabel="Next page"
-      />,
-    );
-    expect(
-      screen.getByRole("button", { name: "Previous page" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Next page" }),
-    ).toBeInTheDocument();
-    expect(screen.getByTestId("prev-icon")).toBeInTheDocument();
-    expect(screen.getByTestId("next-icon")).toBeInTheDocument();
-  });
-
-  it("cae a 'Página anterior'/'Página siguiente' si label es ReactNode sin aria override", () => {
-    render(
-      <Pagination
-        page={2}
-        totalPages={3}
-        onPageChange={() => undefined}
-        prevLabel={<span>‹</span>}
-        nextLabel={<span>›</span>}
-      />,
-    );
-    expect(
-      screen.getByRole("button", { name: "Página anterior" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Página siguiente" }),
-    ).toBeInTheDocument();
+  it("prevLabel y nextLabel se ven y se oyen; con prevIcon y nextIcon, solo se oyen", () => {
+    const extremos = () => {
+      const botones = screen.getAllByRole("button");
+      return [botones[0], botones.at(-1)].map((b) => [b?.textContent, b?.getAttribute("aria-label")]);
+    };
+    const { rerender } = render(<Pagination totalPages={3} prevLabel="Previous" nextLabel="Next" />);
+    expect(extremos()).toEqual([
+      ["Previous", "Previous"],
+      ["Next", "Next"],
+    ]);
+    rerender(<Pagination totalPages={3} prevIcon="‹" nextIcon={<i>›</i>} />);
+    expect(extremos()).toEqual([
+      ["‹", "Anterior"],
+      ["›", "Siguiente"],
+    ]);
+    // Un icono con condición: `prevIcon={compacto && <Flecha />}`.
+    rerender(<Pagination totalPages={3} prevIcon={false} nextIcon="" />);
+    expect(extremos()).toEqual([
+      ["Anterior", "Anterior"],
+      ["Siguiente", "Siguiente"],
+    ]);
   });
 });
 
@@ -156,6 +159,15 @@ describe("Pagination — clamp de inputs fuera de rango", () => {
     expect(
       screen.getByRole("button", { name: "Página 1" }),
     ).toBeInTheDocument();
+  });
+
+  it("con cero páginas no avisa: la lista está vacía o aún no ha llegado", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { rerender } = render(<Pagination page={3} totalPages={0} onPageChange={() => undefined} />);
+    expect(warn).not.toHaveBeenCalled();
+    rerender(<Pagination page={3} totalPages={2} onPageChange={() => undefined} />);
+    expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("page=3 totalPages=2"));
+    warn.mockRestore();
   });
 
   it("clamp NaN cae a defaults (1, 1)", () => {
@@ -206,8 +218,6 @@ describe("Pagination — clamp de inputs fuera de rango", () => {
     await user.click(screen.getByRole("button", { name: "Anterior" }));
     expect(onPageChange).toHaveBeenCalledWith(4);
   });
-
-  // ─── Uncontrolled (beta.20) ───────────────────────────────────
 
   it("uncontrolled: arranca en defaultPage y avanza con click", async () => {
     const user = userEvent.setup();
@@ -266,7 +276,7 @@ describe("Pagination — clamp de inputs fuera de rango", () => {
   });
 });
 
-describe("Pagination — uncontrolled state sync (B-18)", () => {
+describe("Pagination: sin controlar, si cambia totalPages", () => {
   // En uncontrolled, si totalPages baja por debajo del page interno
   // el componente debe sincronizar el state al clamped current,
   // y NO debe disparar onPageChange (sync silencioso). Cuando totalPages
@@ -305,10 +315,8 @@ describe("Pagination — uncontrolled state sync (B-18)", () => {
     expect(onPageChange).not.toHaveBeenCalled();
   });
 
-  // L-12 (gate review): getPageLabel para i18n. Default ES "Página N",
-  // override por consumer.
-  describe("L-12 — getPageLabel i18n", () => {
-    it("default usa ES 'Página N'", () => {
+  describe("getPageLabel", () => {
+    it("por defecto, «Página N»", () => {
       render(<Pagination totalPages={3} defaultPage={1} />);
       expect(
         screen.getByRole("button", { name: "Página 1" }),
@@ -321,7 +329,7 @@ describe("Pagination — uncontrolled state sync (B-18)", () => {
       ).toBeInTheDocument();
     });
 
-    it("getPageLabel custom override aplica a todos los botones de página", () => {
+    it("con el tuyo, cambian todas", () => {
       render(
         <Pagination
           totalPages={3}
@@ -400,11 +408,8 @@ describe("Pagination — foco cuando se deshabilita «Anterior» o «Siguiente»
   });
 });
 
-// Codex P2 post-audit sobre PR #19: defaultPage fuera de rango se
-// almacenaba raw en state interno y solo se clampaba en render. Si
-// totalPages aumentaba después, la UI saltaba al defaultPage stale.
-describe("Pagination — pre-clamp defaultPage (codex P2 post-audit)", () => {
-  it("defaultPage fuera de rango se clampa al entrar al state, no solo en render", () => {
+describe("Pagination: defaultPage fuera de rango", () => {
+  it("se queda en la última, también cuando totalPages sube después", () => {
     function Harness() {
       const [total, setTotal] = useState(3);
       return (
@@ -429,9 +434,6 @@ describe("Pagination — pre-clamp defaultPage (codex P2 post-audit)", () => {
     // Render inicial: clampado a totalPages=3.
     const current1 = container.querySelector('[aria-current="page"]');
     expect(current1?.textContent).toBe("3");
-    // Subir totalPages a 15. Pre-fix: el state interno guardaba 10 raw
-    // y el current "salta" a 10. Post-fix: state ya estaba sanitizado,
-    // sigue en 3.
     fireEvent.click(screen.getByTestId("bump"));
     const current2 = container.querySelector('[aria-current="page"]');
     expect(current2?.textContent).toBe("3");

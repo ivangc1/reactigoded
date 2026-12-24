@@ -13,7 +13,7 @@ import {
 import { cn } from "@/utils/cn";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { useControllableState } from "@/hooks/useControllableState";
-import { TabsContext } from "./TabsContext";
+import { TabsContext, type MountedTab } from "./TabsContext";
 
 export type TabsVariant =
   | "brand"
@@ -23,35 +23,66 @@ export type TabsVariant =
   | "danger"
   | "info";
 
-export interface TabsProps extends HTMLAttributes<HTMLDivElement> {
-  /** TabsTrigger seleccionado (modo controlado). */
-  value?: string | undefined;
-  /** TabsTrigger inicial (modo no controlado). */
-  defaultValue?: string | undefined;
-  /** Callback al cambiar de tab. */
-  onValueChange?: ((value: string) => void) | undefined;
-  /** Color del indicador del tab activo. */
+export type TabsAppearance = "underline" | "pills";
+
+export type TabsOrientation = "horizontal" | "vertical";
+
+export interface TabsProps<T extends string = string>
+  extends Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange"> {
+  /**
+   * El `value` de la pestaña elegida, si la llevas tú. Puede ser de un tipo tuyo
+   * (`"perfil" | "pagos"`), y `onValueChange` lo recibe.
+   */
+  value?: T | undefined;
+  /**
+   * El de la elegida al empezar, si la lleva el componente. Si esa pestaña llega
+   * más tarde se elige entonces, salvo que ya se haya usado otra.
+   */
+  defaultValue?: NoInfer<T> | undefined;
+  /** Se llama con el `value` de la que se elige. */
+  onValueChange?: ((value: T) => void) | undefined;
+  /**
+   * Color de la pestaña elegida. Sin él, el de `secondary`; en píldoras, solo en
+   * el texto: el relleno es neutro.
+   */
   variant?: TabsVariant | undefined;
-  /** Estilo "pills" en vez de underline. */
-  pills?: boolean | undefined;
-  /** Orientación del tablist. */
-  orientation?: "horizontal" | "vertical" | undefined;
+  /** La elegida, con una línea (por defecto) o, en `"pills"`, con relleno. */
+  appearance?: TabsAppearance | undefined;
+  /** En `"vertical"`, la lista va al lado del panel y se recorre con ↑ y ↓. */
+  orientation?: TabsOrientation | undefined;
   ref?: Ref<HTMLDivElement> | undefined;
 }
 
+/** Una pestaña que ha dejado de estar. */
+interface LostTab extends MountedTab {
+  hadFocus: boolean;
+  nearest: HTMLButtonElement[];
+}
+
+const firstEnabled = (tabs: readonly MountedTab[]) => tabs.find((tab) => !tab.disabled) ?? tabs[0];
+
+/** Las de su lista, por el orden en que la siguen: ella, las de detrás y las de delante. */
+function nearestTo(node: HTMLButtonElement) {
+  const list = node.closest('[role="tablist"]')?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+  const all = [...(list ?? [])];
+  const at = all.indexOf(node);
+  return [...all.slice(at), ...all.slice(0, at).reverse()];
+}
+
 /**
- * Tabs — wrapper que provee contexto a `TabsList`+`TabsTrigger`+`TabsContent`.
+ * Tabs — una lista de pestañas (`TabsList`, con un `TabsTrigger` cada una) y sus
+ * paneles (`TabsContent`).
  *
- * Soporta controlled (`value`+`onValueChange`) y uncontrolled (`defaultValue`).
- * `TabsTrigger` es un `<button role="tab">` y `TabsContent` un `<div role="tabpanel">`
- * conectados por `aria-controls`/`aria-labelledby`. Keyboard nav con flechas
- * (←→ horizontal, ↑↓ vertical) + Home/End.
+ * Con `value` y `onValueChange` la elegida la llevas tú; con `defaultValue`, el
+ * componente. Sin ninguno de los dos se elige la primera que no esté
+ * deshabilitada, pero no en el servidor: con SSR, pasa `defaultValue`.
  *
- * **Auto-selección del primer TabsTrigger desde `1.0.0-beta.3`**: si el consumer no
- * pasa ni `value` ni `defaultValue`, el primer `TabsTrigger` que se monte sin estar
- * deshabilitado queda seleccionado automáticamente (si lo están todos, el primero).
- * Antes el tablist se quedaba sin tab stop (todos los `tabIndex=-1`), inaccesible
- * por teclado.
+ * Las flechas (← y →, o ↑ y ↓ en vertical), Inicio y Fin pasan de una a otra y
+ * la eligen.
+ *
+ * Si se quita la elegida, se elige la de detrás o, si era la última, la de
+ * delante, y se llama a `onValueChange`; con `value`, la que sigue la decides
+ * tú. Si tenía el foco, lo recoge la que queda elegida o la de al lado.
  *
  * @example
  * <Tabs defaultValue="perfil">
@@ -63,147 +94,127 @@ export interface TabsProps extends HTMLAttributes<HTMLDivElement> {
  *   <TabsContent value="seguridad" keepMounted>Contraseña y 2FA</TabsContent>
  * </Tabs>
  */
-export function Tabs({
+export function Tabs<T extends string = string>({
   value,
   defaultValue,
   onValueChange,
   variant,
-  pills = false,
+  appearance = "underline",
   orientation = "horizontal",
   className,
   children,
+  onFocus,
   ref,
   ...rest
-}: TabsProps) {
+}: TabsProps<T>) {
   const baseId = useId();
   const {
     value: selected,
-    setValue: setSelectedRaw,
+    setValue,
     isControlled,
   } = useControllableState<string>({
     component: "Tabs",
     prop: "value",
     value,
     defaultValue: defaultValue ?? "",
-    onChange: onValueChange,
+    // De un `TabsTrigger` solo se sabe que es un `string`.
+    onChange: onValueChange as ((value: string) => void) | undefined,
   });
 
-  // Setter expuesto a `TabsTrigger` (vía context). Es acción del usuario, dispara
-  // onValueChange. El auto-select interno y el fallback de defaultValue
-  // inválido usan el mismo `setSelectedRaw` con `{ silent: true }` para
-  // NO filtrar al consumer.
+  // Por orden de llegada. `mounted` está al día en los efectos; `tabs` es lo que
+  // se ha pintado.
+  const mounted = useRef(new Map<HTMLButtonElement, MountedTab>());
+  const [tabs, setTabs] = useState<readonly MountedTab[]>([]);
+  const lost = useRef<LostTab[]>([]);
+  // Lo que pide `defaultValue` si su pestaña aún no está. Se elige cuando llega,
+  // salvo que ya se haya usado otra.
+  const late = useRef<string>(undefined);
+
+  const register = useCallback((node: HTMLButtonElement, tab: MountedTab | null) => {
+    const before = mounted.current.get(node);
+    if (before && before.value !== tab?.value) {
+      // Si se está quitando, aún está en la página y con el foco. Si no, es que
+      // ha cambiado de `value`: con `key={i}`, ahora es la siguiente.
+      const hadFocus = node === document.activeElement;
+      lost.current.push({ ...before, hadFocus, nearest: nearestTo(node) });
+    }
+    if (tab) mounted.current.set(node, tab);
+    else mounted.current.delete(node);
+    setTabs([...mounted.current.values()]);
+  }, []);
   const setSelected = useCallback(
     (next: string) => {
-      setSelectedRaw(next);
+      late.current = undefined;
+      setValue(next);
     },
-    [setSelectedRaw],
+    [setValue],
   );
 
-  // Registro de Tabs montados como state (no ref) desde beta.22 / H-26:
-  // el render necesita leer el registry para calcular `selectedExists` y
-  // `fallback`, y leer un ref durante render dispara la regla react-hooks/refs
-  // y puede entregar un snapshot stale.
-  //
-  // Resuelve dos casos edge sin pisar la intención del consumer:
-  //  (a) `<Tabs>` sin `defaultValue`/`value` → `fallback` se auto-selecciona
-  //      (el `internal` arrancó como "").
-  //  (b) `<Tabs defaultValue="missing">` → tras montar TODOS los Tabs, si
-  //      el internal actual no matchea ninguno, se cae a `fallback` +
-  //      console.warn dev-only. Lo hacemos en un useEffect independiente,
-  //      no dentro del register, para que NO se dispare durante la fase
-  //      de registro tab-a-tab. En modo controlled: warning sin
-  //      auto-corregir + fallback de tabIndex en TabsTrigger.tsx (H-26).
-  //
-  // En orden de montaje, el `value` de cada uno y si está deshabilitado.
-  const [registered, setRegistered] = useState<ReadonlyMap<string, boolean>>(new Map());
   const warnedRef = useRef(false);
-
-  // `register` y `unregister` con identidad estable; usan el setter functional
-  // del state para evitar closure stale.
-  const register = useCallback((tabValue: string, isDisabled: boolean) => {
-    setRegistered((prev) => new Map(prev).set(tabValue, isDisabled));
-  }, []);
-  const unregister = useCallback((tabValue: string) => {
-    setRegistered((prev) => new Map([...prev].filter(([v]) => v !== tabValue)));
-  }, []);
-
-  // El primero que no esté deshabilitado o, si lo están todos, el primero.
-  const values = [...registered.keys()];
-  const fallback = values.find((v) => !registered.get(v)) ?? values[0];
-
-  // Caso (a): auto-select inmediato de `fallback` cuando el consumer no pasa
-  // value/defaultValue. Silent: NO dispara onValueChange — el auto-select no
-  // es acción del usuario.
-  //
-  // Codex P2 sobre commit antiguo: este auto-select corría en
-  // `useEffect` (post-paint). En render inicial sin defaultValue,
-  // el primer frame pintaba con `selected === ""` (sin tab activo,
-  // sin tab stop, sin panel content) y el segundo frame ya tenía el
-  // primer TabsTrigger seleccionado — flash visual y transient state
-  // inaccesible. `useIsoLayoutEffect` ejecuta el efecto pre-paint
-  // en cliente (no-op síncrono en SSR), eliminando el flash sin
-  // romper SSR-safety.
-  const didAutoSelectRef = useRef(false);
   useIsoLayoutEffect(() => {
-    if (didAutoSelectRef.current) return;
-    if (isControlled) return;
-    if (selected !== "") return;
-    if (fallback === undefined) return;
-    didAutoSelectRef.current = true;
-    setSelectedRaw(fallback, { silent: true });
-  }, [fallback, isControlled, selected, setSelectedRaw]);
+    const gone = lost.current;
+    lost.current = [];
+    const all = [...mounted.current.values()];
+    const first = firstEnabled(all);
+    if (!first) return;
+    const find = (wanted: string | undefined) => all.find((tab) => tab.value === wanted);
+    const heirOf = ({ nearest }: LostTab) =>
+      nearest.map((node) => mounted.current.get(node)).find((tab) => tab && !tab.disabled) ?? first;
 
-  // Caso (b): validación post-mount para defaultValue/value inválido.
-  // Si el effective no matchea ningún TabsTrigger montado, se cae a `fallback`
-  // (silent — no es acción del usuario) y warn dev-only.
-  useEffect(() => {
-    if (fallback === undefined) return;
-    if (selected === "") return; // caso (a) ya cubierto arriba
-    if (registered.has(selected)) return;
-    if (!warnedRef.current && import.meta.env.DEV) {
+    const focused = gone.find((tab) => tab.hadFocus && !tab.node.isConnected);
+    if (focused && document.activeElement === document.body) {
+      (find(selected) ?? heirOf(focused)).node.focus();
+    }
+
+    if (!isControlled && late.current !== undefined && find(late.current)) {
+      setValue(late.current, { silent: true });
+      late.current = undefined;
+      return;
+    }
+    if (find(selected)) return;
+    // Si sigue en la página sin ser otra no se ha quitado: la esconde React
+    // (`Suspense`, `Activity`), y puede volver.
+    const chosen = gone.find(
+      ({ node, value }) => value === selected && (!node.isConnected || mounted.current.has(node)),
+    );
+    if (!isControlled && chosen && late.current === undefined) {
+      setSelected(heirOf(chosen).value);
+      return;
+    }
+    if (import.meta.env.DEV && !warnedRef.current && selected !== "" && (isControlled || selected === defaultValue)) {
       warnedRef.current = true;
-      const propName = isControlled ? "value" : "defaultValue";
-      const action = isControlled
-        ? `El tablist queda sin tab stop accesible. "${fallback}" entra en modo fallback con tabIndex=0 para mantener el tablist navegable; pasa un value que matchee un TabsTrigger para restaurar aria-selected correcto.`
-        : `Cayendo a "${fallback}". Pasa un defaultValue que coincida con el value de un TabsTrigger.`;
       console.warn(
-        `[reactigoded] <Tabs ${propName}="${selected}"> no matchea ningún <TabsTrigger>. ${action}`,
+        isControlled
+          ? `[reactigoded] <Tabs value="${selected}">: no hay ningún <TabsTrigger> con ese \`value\`, así que no se ve ningún panel.`
+          : `[reactigoded] <Tabs defaultValue="${selected}">: no hay ningún <TabsTrigger> con ese \`value\`. Mientras no llegue se elige "${first.value}".`,
       );
     }
     if (!isControlled) {
-      setSelectedRaw(fallback, { silent: true });
+      late.current ??= selected || undefined;
+      setValue(first.value, { silent: true });
     }
-  }, [registered, fallback, selected, isControlled, setSelectedRaw]);
+  });
 
-  // H-26: en modo controlled con `value` inválido, el componente NO
-  // auto-corrige (warn pero no toca el state). Sin un fallback de
-  // tabIndex, TODOS los TabsTrigger tendrían tabIndex=-1 y el tablist quedaría
-  // inaccesible por teclado. Calculamos en cada render si el `selected`
-  // actual matchea algún TabsTrigger montado; si no, TabsTrigger.tsx aplica
-  // tabIndex=0 a `fallback`.
-  const selectedExists = registered.has(selected);
+  const warnedTwiceRef = useRef(false);
+  useEffect(() => {
+    if (!import.meta.env.DEV || warnedTwiceRef.current) return;
+    const twice = tabs.find((tab, i) => tabs.findIndex(({ value }) => value === tab.value) !== i);
+    if (!twice) return;
+    warnedTwiceRef.current = true;
+    console.warn(
+      `[reactigoded] <Tabs>: hay más de un <TabsTrigger value="${twice.value}">, y se eligen a la vez. Dale a cada uno su \`value\`.`,
+    );
+  }, [tabs]);
+
+  // Sin ninguna elegida (un `value` que no existe), a la lista se entra por la
+  // primera.
+  const tabStop = tabs.some((tab) => tab.value === selected)
+    ? selected
+    : (firstEnabled(tabs)?.value ?? selected);
 
   const ctxValue = useMemo(
-    () => ({
-      selected,
-      setSelected,
-      baseId,
-      orientation,
-      register,
-      unregister,
-      selectedExists,
-      fallback,
-    }),
-    [
-      selected,
-      setSelected,
-      baseId,
-      orientation,
-      register,
-      unregister,
-      selectedExists,
-      fallback,
-    ],
+    () => ({ selected, setSelected, baseId, orientation, register, tabStop }),
+    [selected, setSelected, baseId, orientation, register, tabStop],
   );
 
   return (
@@ -211,10 +222,14 @@ export function Tabs({
       <div
         {...rest}
         ref={ref}
+        onFocus={(e) => {
+          late.current = undefined;
+          onFocus?.(e);
+        }}
         className={cn(
           "ig-tabs",
           variant && `ig-tabs-${variant}`,
-          pills && "ig-tabs-pills",
+          appearance === "pills" && "ig-tabs-pills",
           orientation === "vertical" && "ig-tabs-vertical",
           className,
         )}

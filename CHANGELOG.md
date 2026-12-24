@@ -40,6 +40,18 @@ versionado [SemVer](https://semver.org/lang/es/).
   `ig-textarea-lg`.
 - **`InputGroup` admite `NativeSelect` y `Button`**: un prefijo de teléfono, un buscador. Al lado de
   un `Input`, el desplegable mide lo que su texto y como mucho la mitad del grupo.
+- **`AccordionContent` respeta tu `role`**: con más de unos seis paneles que puedan estar abiertos a
+  la vez, pasa `role="group"` para no llenar la página de regiones.
+- **`AccordionItem disabled`**: la sección no se puede abrir ni cerrar, y las flechas la saltan.
+- Los tipos `TabsAppearance` y `TabsOrientation`.
+- **`Pagination getPageHref`: las páginas son enlaces**, que se abren en otra pestaña, se copian y
+  los sigue un buscador. Con `onPageChange`, un clic normal solo lo llama: ahí va el `navigate` de
+  tu router.
+- **`Tabs` avisa en desarrollo si dos pestañas tienen el mismo `value`**. El aviso de un `value` sin
+  pestaña ya no sale al añadirla y elegirla a la vez.
+- **`Tabs` y `Accordion` admiten un `value` de tu propio tipo:** con `useState<"perfil" | "pagos">`,
+  `onValueChange={setTab}` compila sin un `as`. Con `defaultValue`, `<Tabs<Seccion>
+  defaultValue="perfil">`.
 
 ### Cambiado
 
@@ -228,6 +240,26 @@ versionado [SemVer](https://semver.org/lang/es/).
   Para una lista abierta, `multiple`, o un `<select size={4}>` tuyo.
 - Las piezas de un `InputGroup` son sus hijos directos. Un `Input` dentro de un `<div>` tuyo se ve
   como uno suelto.
+- **`AccordionHeader` se llama `AccordionTrigger`**, y su clase, `ig-accordion-trigger`: es el
+  botón, como `TabsTrigger`, `MenuTrigger` y `DialogTrigger`. El tipo es `AccordionTriggerProps`. El
+  encabezado que lo envuelve sigue siendo `ig-accordion-heading`.
+- **En `Accordion`, volver a pulsar la sección abierta la cierra**: `collapsible` es `true` por
+  defecto. Si quieres que solo se cierre al abrir otra, `collapsible={false}`.
+- **`AccordionTrigger` recibe el `onClick` nativo**, que se llama antes de abrir o cerrar; con
+  `preventDefault()` no cambia nada. `onOpenChange` desaparece: no avisaba si la sección la cerraba
+  otra. Para saber qué está abierto, `onValueChange` en `Accordion`.
+- **`AccordionContent forceMount` se llama `keepMounted`**, como en `TabsContent`.
+- **`AccordionTrigger hideIcon` pasa a `icon={false}`**, como en `Toast`.
+- **`Tabs pills` pasa a `appearance="pills"`**, como en `Button` y `Card`. La clase sigue siendo
+  `ig-tabs-pills`.
+- **En `Pagination`, `prevLabel` y `nextLabel` son solo texto**, y es lo que se ve y lo que se oye.
+  Para una flecha, `prevIcon` y `nextIcon`. `prevAriaLabel` y `nextAriaLabel` desaparecen:
+  `<Pagination prevLabel={<Flecha />} prevAriaLabel="Anterior" />` pasa a `<Pagination
+  prevIcon={<Flecha />} />`.
+- `PaginationProps` no admite `children`, que se perdían sin aviso.
+- **Una sola variable para la letra del texto: `--ig-font-base`.** Salen `--ig-font-sans` y la clase
+  `ig-font-sans`, que eran lo mismo con otro nombre: al cambiar la primera, lo que llevaba la
+  segunda se quedaba en Saira.
 
 ### Corregido
 
@@ -547,6 +579,35 @@ versionado [SemVer](https://semver.org/lang/es/).
   Edge eran 2 px más altos.
 - Un `ErrorText` vacío no deja hueco debajo del campo. Déjalo puesto: así un lector de pantalla
   anuncia el error cuando aparece.
+- **`Tabs` en vertical, con píldoras y color, no enseñaba el texto de la pestaña elegida**: salía
+  del color de su relleno. Esa combinación tampoco lleva ya la línea ni la marca de las pestañas
+  subrayadas.
+- **La marca de la pestaña elegida en `Tabs orientation="vertical"` va sobre la línea**, como en
+  horizontal, y no 16 px antes. Con `prefers-contrast: more` mide 3 px también en vertical.
+- **Una cabecera de `Accordion` con `aria-disabled` se abría igual.** Ahora no se abre y se ve
+  apagada; con `disabled`, además, no recibe el foco. Con la sección cerrada ya no lleva un
+  `aria-controls` hacia un panel que no existe.
+- **En `Pagination`, «Siguiente» se movía de debajo del puntero** al avanzar por las primeras
+  páginas, y una elipsis podía tapar una sola. Ahora siempre se ven los mismos huecos.
+- **`Pagination` con `variant` escribía la página actual con el texto de `secondary`.** Con una
+  marca propia podía no leerse; ahora usa `--ig-text-on-{variant}`, como los demás.
+- **Al quitar la pestaña elegida de unas `Tabs`, se elige la de al lado** y no la primera, se llama
+  a `onValueChange` y el foco no se pierde.
+- **`Tabs defaultValue` espera a su pestaña** si llega más tarde. Antes se quedaba en la primera.
+- **Un `value` con espacios en `Tabs` o `Accordion`** (`"datos personales"`) dejaba el panel sin
+  nombre y su botón sin panel, para el lector de pantalla.
+- **`Tabs`, `Pagination` y `Accordion` se salían de una pantalla de 320 px.** Ahora las pestañas y
+  las páginas siguen en otra línea, y una palabra larga no saca la flecha del acordeón. También con
+  el texto al 200 %.
+- **`Pagination` avisaba en desarrollo con `totalPages={0}`**, que es lo que tiene una lista vacía o
+  sin cargar. Ahora solo avisa si `page` o `totalPages` no pueden ser.
+- **Al agrandar la letra con `--ig-text-base`, la altura de línea de `ig-text-xs`… `ig-text-4xl`
+  crece con ella.** Era fija: con la letra a 20 px, las líneas de `ig-text-3xl` se pisaban. Con la
+  de siempre se ven igual, y ahora lo de dentro con otra talla lleva una altura de línea a su
+  medida.
+- **Unas `Tabs`, una `Table` o un `Timeline` dentro de otro igual se ven como si estuvieran solos.**
+  Heredaban su aspecto: unas pestañas normales dentro de otras verticales salían en columna, y la
+  tabla del detalle de una fila, con las rayas, los bordes y el tamaño de la de fuera.
 
 ### Eliminado
 
@@ -602,6 +663,10 @@ versionado [SemVer](https://semver.org/lang/es/).
   input:disabled)`, que además funciona dentro de un `<fieldset disabled>`.
 - El token `--ig-slider-fill`: ninguna regla lo leía. Los colores de `Slider` son
   `--ig-slider-track` y `--ig-slider-thumb-bg`.
+- **Props que `Tabs` y `Accordion` aceptaban y pisaban:** `id`, `role`, `type` y `tabIndex` de
+  `TabsTrigger`; `id`, `role` y `hidden` de `TabsContent`; `role` de `TabsList`; `id` y `type` de
+  `AccordionTrigger`, e `id` de `AccordionContent`. También el `onChange` nativo de `Tabs`: el suyo
+  es `onValueChange`. Para encontrarlos en un test, usa el rol y el nombre o un `data-testid`.
 
 ### Interno
 

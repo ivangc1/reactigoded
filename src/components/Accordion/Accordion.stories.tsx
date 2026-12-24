@@ -4,7 +4,7 @@ import { expect, userEvent, within } from "storybook/test";
 import {
   Accordion,
   AccordionItem,
-  AccordionHeader,
+  AccordionTrigger,
   AccordionContent,
 } from "./index";
 
@@ -15,7 +15,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Secciones colapsables compuestas: `Accordion` + `AccordionItem` + `AccordionHeader` + `AccordionContent`. Modo `single` (uno abierto, opcionalmente `collapsible`; si no lo es, la cabecera abierta lleva `aria-disabled`) o `multiple`. Cada cabecera es un encabezado (`<h3>`; `headingLevel` cambia el nivel o, con `null`, lo quita) con un botón dentro. Headers con `aria-expanded`/`aria-controls`, panels con `role=\"region\"`. Keyboard nav: ↑/↓ ciclan entre headers, Home/End extremos; items `disabled` se saltan.",
+          "Secciones colapsables compuestas: `Accordion` + `AccordionItem` + `AccordionTrigger` + `AccordionContent`. Modo `single` (uno abierto, que se cierra al volver a pulsarlo; con `collapsible={false}` no, y su botón lleva `aria-disabled`) o `multiple`. Cada cabecera es un encabezado (`<h3>`; `headingLevel` cambia el nivel o, con `null`, lo quita) con un botón dentro. El botón lleva `aria-expanded` y `aria-controls`; el panel, `role=\"region\"`. ↑ y ↓ pasan de un botón a otro, e Inicio y Fin, a los extremos; los que tienen `disabled` se saltan.",
       },
     },
   },
@@ -50,24 +50,40 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Single: Story = {
-  args: { type: "single", defaultValue: "a", collapsible: true },
+  args: { type: "single", defaultValue: "a" },
   render: (args) => (
     <Accordion {...args}>
       <AccordionItem value="a">
-        <AccordionHeader>¿Qué es reactigoded?</AccordionHeader>
+        <AccordionTrigger>¿Qué es reactigoded?</AccordionTrigger>
         <AccordionContent>
           Una librería de componentes React tipados con un design system propio.
         </AccordionContent>
       </AccordionItem>
       <AccordionItem value="b">
-        <AccordionHeader>¿Cómo se instala?</AccordionHeader>
-        <AccordionContent>Próximamente como paquete npm privado.</AccordionContent>
+        <AccordionTrigger>¿Cómo se instala?</AccordionTrigger>
+        <AccordionContent>Con `npm install reactigoded`.</AccordionContent>
       </AccordionItem>
       <AccordionItem value="c">
-        <AccordionHeader>¿Necesita Tailwind?</AccordionHeader>
+        <AccordionTrigger>¿Necesita Tailwind?</AccordionTrigger>
         <AccordionContent>
           No, tiene su propio CSS (`igoded-design.css`).
         </AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  ),
+};
+
+export const SiempreUnoAbierto: Story = {
+  args: { type: "single", defaultValue: "envio", collapsible: false },
+  render: (args) => (
+    <Accordion {...args}>
+      <AccordionItem value="envio">
+        <AccordionTrigger>Envío</AccordionTrigger>
+        <AccordionContent>En dos días. Se cierra al abrir otra.</AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="pago">
+        <AccordionTrigger>Pago</AccordionTrigger>
+        <AccordionContent>Con tarjeta o por transferencia.</AccordionContent>
       </AccordionItem>
     </Accordion>
   ),
@@ -78,15 +94,15 @@ export const Multiple: Story = {
   render: (args) => (
     <Accordion {...args}>
       <AccordionItem value="a">
-        <AccordionHeader>Sección 1</AccordionHeader>
+        <AccordionTrigger>Sección 1</AccordionTrigger>
         <AccordionContent>Contenido de la primera sección.</AccordionContent>
       </AccordionItem>
       <AccordionItem value="b">
-        <AccordionHeader>Sección 2</AccordionHeader>
+        <AccordionTrigger>Sección 2</AccordionTrigger>
         <AccordionContent>Contenido de la segunda sección.</AccordionContent>
       </AccordionItem>
       <AccordionItem value="c">
-        <AccordionHeader>Sección 3</AccordionHeader>
+        <AccordionTrigger>Sección 3</AccordionTrigger>
         <AccordionContent>Contenido de la tercera sección.</AccordionContent>
       </AccordionItem>
     </Accordion>
@@ -95,17 +111,17 @@ export const Multiple: Story = {
 
 export const ConDisabled: Story = {
   render: () => (
-    <Accordion type="single" defaultValue="a" collapsible>
+    <Accordion defaultValue="a">
       <AccordionItem value="a">
-        <AccordionHeader>Disponible</AccordionHeader>
+        <AccordionTrigger>Disponible</AccordionTrigger>
         <AccordionContent>Este item está activo.</AccordionContent>
       </AccordionItem>
-      <AccordionItem value="b">
-        <AccordionHeader disabled>No disponible</AccordionHeader>
+      <AccordionItem value="b" disabled>
+        <AccordionTrigger>No disponible</AccordionTrigger>
         <AccordionContent>No se llega aquí.</AccordionContent>
       </AccordionItem>
       <AccordionItem value="c">
-        <AccordionHeader>También disponible</AccordionHeader>
+        <AccordionTrigger>También disponible</AccordionTrigger>
         <AccordionContent>Y este también.</AccordionContent>
       </AccordionItem>
     </Accordion>
@@ -121,22 +137,17 @@ export const Controlado: Story = {
           <div>
             Abierto: <strong>{value ?? "ninguno"}</strong>
           </div>
-          <Accordion
-            type="single"
-            collapsible
-            value={value}
-            onValueChange={setValue}
-          >
+          <Accordion value={value} onValueChange={setValue}>
             <AccordionItem value="a">
-              <AccordionHeader>Item A</AccordionHeader>
+              <AccordionTrigger>Item A</AccordionTrigger>
               <AccordionContent>Contenido A</AccordionContent>
             </AccordionItem>
             <AccordionItem value="b">
-              <AccordionHeader>Item B</AccordionHeader>
+              <AccordionTrigger>Item B</AccordionTrigger>
               <AccordionContent>Contenido B</AccordionContent>
             </AccordionItem>
             <AccordionItem value="c">
-              <AccordionHeader>Item C</AccordionHeader>
+              <AccordionTrigger>Item C</AccordionTrigger>
               <AccordionContent>Contenido C</AccordionContent>
             </AccordionItem>
           </Accordion>
@@ -147,58 +158,58 @@ export const Controlado: Story = {
   },
 };
 
-export const SinIcono: Story = {
+export const Icono: Story = {
   render: () => (
-    <Accordion type="single" defaultValue="a" collapsible>
+    <Accordion defaultValue="a">
       <AccordionItem value="a">
-        <AccordionHeader hideIcon>Header sin icono</AccordionHeader>
-        <AccordionContent>El icono ▼ se oculta con `hideIcon`.</AccordionContent>
+        <AccordionTrigger icon={false}>Sin icono</AccordionTrigger>
+        <AccordionContent>La flecha se quita con {"`icon={false}`"}.</AccordionContent>
       </AccordionItem>
       <AccordionItem value="b">
-        <AccordionHeader icon="+">Header con icono custom</AccordionHeader>
-        <AccordionContent>Se puede pasar cualquier ReactNode como `icon`.</AccordionContent>
+        <AccordionTrigger icon="+">Con otro icono</AccordionTrigger>
+        <AccordionContent>Vale cualquier nodo, y gira igual que la flecha.</AccordionContent>
       </AccordionItem>
     </Accordion>
   ),
 };
 
 export const Interaction: Story = {
-  args: { type: "single", collapsible: true },
+  args: { type: "single" },
   parameters: {
     docs: {
       description: {
         story:
-          "Click en un header expande el panel y aplica `aria-expanded=\"true\"`. Keyboard ↓ mueve foco al siguiente header.",
+          "Pulsar una cabecera abre su panel y le pone `aria-expanded=\"true\"`. ↓ lleva el foco a la siguiente.",
       },
     },
   },
   render: (args) => (
     <Accordion {...args}>
       <AccordionItem value="a">
-        <AccordionHeader>Pregunta A</AccordionHeader>
+        <AccordionTrigger>Pregunta A</AccordionTrigger>
         <AccordionContent>Respuesta A</AccordionContent>
       </AccordionItem>
       <AccordionItem value="b">
-        <AccordionHeader>Pregunta B</AccordionHeader>
+        <AccordionTrigger>Pregunta B</AccordionTrigger>
         <AccordionContent>Respuesta B</AccordionContent>
       </AccordionItem>
     </Accordion>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const headerA = canvas.getByRole("button", { name: "Pregunta A" });
-    const headerB = canvas.getByRole("button", { name: "Pregunta B" });
-    await expect(headerA).toHaveAttribute("aria-expanded", "false");
+    const botonA = canvas.getByRole("button", { name: "Pregunta A" });
+    const botonB = canvas.getByRole("button", { name: "Pregunta B" });
+    await expect(botonA).toHaveAttribute("aria-expanded", "false");
 
     // Click expande.
-    await userEvent.click(headerA);
-    await expect(headerA).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(botonA);
+    await expect(botonA).toHaveAttribute("aria-expanded", "true");
     await expect(canvas.getByText("Respuesta A")).toBeInTheDocument();
 
     // ↓ desde A mueve foco a B.
-    headerA.focus();
+    botonA.focus();
     await userEvent.keyboard("{ArrowDown}");
-    await expect(headerB).toHaveFocus();
+    await expect(botonB).toHaveFocus();
   },
 };
 
@@ -216,18 +227,18 @@ export const AllStates: Story = {
   render: () => (
     <div style={{ display: "grid", gap: "2rem", maxWidth: 600 }}>
       <div>
-        <strong>Single — collapsible</strong>
-        <Accordion type="single" defaultValue="a" collapsible>
+        <strong>Single</strong>
+        <Accordion defaultValue="a">
           <AccordionItem value="a">
-            <AccordionHeader>Pregunta abierta</AccordionHeader>
+            <AccordionTrigger>Pregunta abierta</AccordionTrigger>
             <AccordionContent>Respuesta visible.</AccordionContent>
           </AccordionItem>
           <AccordionItem value="b">
-            <AccordionHeader>Pregunta cerrada</AccordionHeader>
+            <AccordionTrigger>Pregunta cerrada</AccordionTrigger>
             <AccordionContent>Respuesta oculta.</AccordionContent>
           </AccordionItem>
           <AccordionItem value="c">
-            <AccordionHeader>Otra pregunta</AccordionHeader>
+            <AccordionTrigger>Otra pregunta</AccordionTrigger>
             <AccordionContent>Otra respuesta.</AccordionContent>
           </AccordionItem>
         </Accordion>
@@ -236,15 +247,15 @@ export const AllStates: Story = {
         <strong>Multiple — varios abiertos</strong>
         <Accordion type="multiple" defaultValue={["a", "c"]}>
           <AccordionItem value="a">
-            <AccordionHeader>Sección A</AccordionHeader>
+            <AccordionTrigger>Sección A</AccordionTrigger>
             <AccordionContent>Contenido A abierto.</AccordionContent>
           </AccordionItem>
           <AccordionItem value="b">
-            <AccordionHeader>Sección B</AccordionHeader>
+            <AccordionTrigger>Sección B</AccordionTrigger>
             <AccordionContent>Contenido B cerrado.</AccordionContent>
           </AccordionItem>
           <AccordionItem value="c">
-            <AccordionHeader>Sección C</AccordionHeader>
+            <AccordionTrigger>Sección C</AccordionTrigger>
             <AccordionContent>Contenido C abierto.</AccordionContent>
           </AccordionItem>
         </Accordion>

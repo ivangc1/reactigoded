@@ -6,7 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { cdp, userEvent } from "vitest/browser";
-import { Accordion, AccordionContent, AccordionHeader, AccordionItem } from "@/components/Accordion";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/Accordion";
 import { Checkbox } from "@/components/Checkbox";
 import { Input, Label } from "@/components/Input";
 import { Rating } from "@/components/Rating";
@@ -129,7 +129,7 @@ describe("TabsContent: el panel es parada de Tab solo si hace falta", () => {
       "Accordion",
       <Accordion key="1">
         <AccordionItem value="a">
-          <AccordionHeader>Envío</AccordionHeader>
+          <AccordionTrigger>Envío</AccordionTrigger>
           <AccordionContent>En dos días</AccordionContent>
         </AccordionItem>
       </Accordion>,
@@ -257,6 +257,56 @@ function Pedido({
   );
 }
 
+const VARIANTES = [undefined, "brand", "secondary", "success", "warning", "danger", "info"] as const;
+
+it("las que no caben pasan a la línea siguiente; en vertical van siempre en una columna", () => {
+  const { rerender } = render(<Pedido style={{ width: 160 }} />);
+  const lista = screen.getByRole("tablist");
+  expect(lista.scrollWidth).toBe(lista.clientWidth);
+  rerender(<Pedido orientation="vertical" style={{ height: 40 }} />);
+  expect(new Set(screen.getAllByRole("tab").map((tab) => tab.getBoundingClientRect().x)).size).toBe(1);
+});
+
+describe("la pestaña elegida", () => {
+  it.each(["dark", "light"])("se lee en todos sus aspectos, en el tema %s", (tema) => {
+    render(
+      <section data-theme={tema} style={{ background: "var(--ig-bg-base)" }}>
+        {VARIANTES.flatMap((variant) =>
+          (["underline", "pills"] as const).flatMap((appearance) =>
+            (["horizontal", "vertical"] as const).map((orientation) => {
+              const nombre = `${orientation}, ${appearance}, ${variant ?? "sin color"}`;
+              return (
+                <Tabs key={nombre} defaultValue="a" orientation={orientation} appearance={appearance} variant={variant}>
+                  <TabsList aria-label={nombre}>
+                    <TabsTrigger value="a">{nombre}</TabsTrigger>
+                  </TabsList>
+                </Tabs>
+              );
+            }),
+          ),
+        )}
+      </section>,
+    );
+    const elegidas = screen.getAllByRole("tab", { selected: true });
+    expect(elegidas).toHaveLength(28);
+    expect(elegidas.filter((tab) => contrasteDelTexto(tab) < 7).map((tab) => tab.textContent)).toEqual([]);
+  });
+
+  it.each([
+    ["ltr", "right"],
+    ["rtl", "left"],
+  ] as const)("en vertical, su marca va sobre la línea de la lista (%s)", (dir, lado) => {
+    const { rerender } = render(<div dir={dir}><Pedido orientation="vertical" /></div>);
+    const lista = screen.getByRole("tablist");
+    expect(pestana("Envío").getBoundingClientRect()[lado]).toBeCloseTo(lista.getBoundingClientRect()[lado]);
+    expect(getComputedStyle(pestana("Envío")).borderInlineEndWidth).toBe("2px");
+    // En píldoras la elegida lleva relleno: ni línea ni marca.
+    rerender(<div dir={dir}><Pedido orientation="vertical" appearance="pills" /></div>);
+    expect(getComputedStyle(lista).borderWidth).toBe("0px");
+    expect(getComputedStyle(pestana("Envío")).borderWidth).toBe("0px");
+  });
+});
+
 describe("TabsTrigger deshabilitada: recibe el foco y no se selecciona", () => {
   const elegida = () => screen.getByRole("tab", { selected: true });
 
@@ -350,7 +400,6 @@ describe("TabsTrigger deshabilitada: recibe el foco y no se selecciona", () => {
   });
 
   describe("su aspecto", () => {
-    const VARIANTES = [undefined, "brand", "secondary", "success", "warning", "danger", "info"] as const;
     const forzarColores = (value: "active" | "none") =>
       cdp().send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value }] });
     afterEach(async () => {
@@ -387,10 +436,10 @@ describe("TabsTrigger deshabilitada: recibe el foco y no se selecciona", () => {
       );
     });
 
-    it.each([false, true])("también si es la seleccionada, en todas las variantes (pills: %s)", (pills) => {
+    it.each(["underline", "pills"] as const)("también si es la seleccionada, en todas las variantes (%s)", (appearance) => {
       render(
         VARIANTES.map((variant) => (
-          <Pedido key={variant ?? "sin"} value="Extras" onValueChange={() => {}} variant={variant} pills={pills} />
+          <Pedido key={variant ?? "sin"} value="Extras" onValueChange={() => {}} variant={variant} appearance={appearance} />
         )),
       );
       for (const extras of screen.getAllByRole("tab", { selected: true })) {
@@ -400,13 +449,13 @@ describe("TabsTrigger deshabilitada: recibe el foco y no se selecciona", () => {
     });
 
     it.each([
-      { pills: false, value: "Envío" },
-      { pills: true, value: "Envío" },
-      { pills: false, value: "Extras" },
-      { pills: true, value: "Extras" },
-    ])("con colores forzados, solo ella va en GrayText (pills: $pills, elegida: $value)", async ({ pills, value }) => {
+      { appearance: "underline", value: "Envío" },
+      { appearance: "pills", value: "Envío" },
+      { appearance: "underline", value: "Extras" },
+      { appearance: "pills", value: "Extras" },
+    ] as const)("con colores forzados, solo ella va en GrayText ($appearance, elegida: $value)", async ({ appearance, value }) => {
       await forzarColores("active");
-      render(<Pedido pills={pills} value={value} onValueChange={() => {}} />);
+      render(<Pedido appearance={appearance} value={value} onValueChange={() => {}} />);
       const grises = screen
         .getAllByRole("tab")
         .filter((tab) => getComputedStyle(tab).color === delSistema("GrayText"));
@@ -415,5 +464,80 @@ describe("TabsTrigger deshabilitada: recibe el foco y no se selecciona", () => {
         expect(contrasteDelTexto(tab), tab.textContent).toBeGreaterThan(4.5);
       }
     });
+  });
+});
+
+describe("al quitar una pestaña", () => {
+  type Elegir = (quedan: string[], setValue: (value: string) => void) => void;
+
+  /** Se cierran con Supr. Con `elegir`, el valor lo lleva el padre. */
+  function Cerrables({ onValueChange, elegir }: { onValueChange?: (value: string) => void; elegir?: Elegir }) {
+    const [ids, setIds] = useState(["uno", "dos", "tres"]);
+    const [value, setValue] = useState("dos");
+    const cerrar = (id: string) => {
+      const quedan = ids.filter((otro) => otro !== id);
+      setIds(quedan);
+      elegir?.(quedan, setValue);
+    };
+    return (
+      <>
+        <button onClick={() => { cerrar("dos"); }}>Cerrar dos</button>
+        <Tabs {...(elegir ? { value } : { defaultValue: "dos" })} onValueChange={onValueChange}>
+          <TabsList aria-label="Documentos">
+            {ids.map((id) => (
+              <TabsTrigger key={id} value={id} onKeyDown={(e) => { if (e.key === "Delete") cerrar(id); }}>
+                {id}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          {ids.map((id) => (
+            <TabsContent key={id} value={id}>{`Texto de ${id}`}</TabsContent>
+          ))}
+        </Tabs>
+      </>
+    );
+  }
+  const elegida = () => screen.queryByRole("tab", { selected: true })?.textContent;
+
+  it.each([false, true])("el foco pasa a la de al lado, que queda elegida (StrictMode: %s)", async (estricto) => {
+    const onValueChange = vi.fn();
+    render(<Cerrables onValueChange={onValueChange} />, { reactStrictMode: estricto });
+    pestana("dos").focus();
+    await userEvent.keyboard("{Delete}");
+    expect(pestana("tres")).toHaveFocus();
+    expect(elegida()).toBe("tres");
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("Texto de tres");
+    await userEvent.keyboard("{Delete}");
+    expect(pestana("uno")).toHaveFocus();
+    expect(elegida()).toBe("uno");
+    expect(onValueChange.mock.calls).toEqual([["tres"], ["uno"]]);
+  });
+
+  it("si el foco está en otro sitio, no lo mueve", async () => {
+    render(<Cerrables />);
+    await userEvent.click(boton("Cerrar dos"));
+    expect(elegida()).toBe("tres");
+    expect(boton("Cerrar dos")).toHaveFocus();
+  });
+
+  it("si el padre elige otra a la vez, va a esa; si no elige, a la de al lado, sin elegirla", async () => {
+    const onValueChange = vi.fn();
+    const { unmount } = render(
+      <Cerrables onValueChange={onValueChange} elegir={([primera], setValue) => { if (primera) setValue(primera); }} />,
+    );
+    pestana("dos").focus();
+    await userEvent.keyboard("{Delete}");
+    expect(pestana("uno")).toHaveFocus();
+    expect(elegida()).toBe("uno");
+    unmount();
+
+    const avisos = vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(<Cerrables onValueChange={onValueChange} elegir={() => {}} />);
+    pestana("dos").focus();
+    await userEvent.keyboard("{Delete}");
+    expect(pestana("tres")).toHaveFocus();
+    expect(elegida()).toBeUndefined();
+    expect(avisos.mock.calls).toEqual([[expect.stringContaining('<Tabs value="dos">')]]);
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 });

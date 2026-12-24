@@ -9,9 +9,10 @@ import { Checkbox } from "@/components/Checkbox";
 import { Progress } from "@/components/Progress";
 import { apilar, contraste, delSistema } from "@/test/colores";
 import doc from "../../docs/DesignTokens.mdx?raw";
+import utilidades from "./igoded-utilities.css?inline";
 
 const seccion = doc.slice(doc.indexOf("## Tu marca"), doc.indexOf("## Colores semánticos"));
-const [dosTonos = "", unColor = "", unPapel = ""] = [...seccion.matchAll(/```css\n([^`]+)```/g)].map(([, css]) => css);
+const [dosTonos = "", unColor = "", unPapel = "", letraYEsquinas = ""] = [...seccion.matchAll(/```css\n([^`]+)```/g)].map(([, css]) => css);
 const [, trozo = ""] = /<section data-theme="light" style="([^"]+)"/.exec(seccion) ?? [];
 
 const COLORES = ["color", "backgroundColor", "backgroundImage", "borderLeftColor", "boxShadow"] as const;
@@ -64,11 +65,37 @@ afterEach(async () => {
   await cdp().send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value: "" }] });
 });
 
-it("la documentación tiene las cuatro recetas", () => {
+it("la documentación tiene las recetas", () => {
   expect(dosTonos).toContain("--ig-vitreus-lux");
   expect(unColor).toContain("oklch(from");
   expect(unPapel).toContain("--ig-brand");
   expect(trozo).toContain("--ig-vitreus-lux");
+});
+
+it("la letra y las esquinas cambian en los componentes, y la letra también en sus clases", () => {
+  const letras = [...utilidades.matchAll(/^\.(ig-font-[a-z]+) \{\s*font-family/gm)].map(([, clase = ""]) => clase);
+  render(
+    <>
+      <style>{"* { transition: none !important }"}</style>
+      <Button data-testid="botón">Enviar</Button>
+      <Card data-testid="tarjeta" />
+      {letras.map((clase) => (
+        <p key={clase} className={clase} data-testid={clase} />
+      ))}
+    </>,
+  );
+  const como = () =>
+    Object.fromEntries(
+      ["botón", "tarjeta", ...letras].map((nombre) => {
+        const { fontFamily, borderRadius } = getComputedStyle(screen.getByTestId(nombre));
+        return [nombre, `${fontFamily} · ${borderRadius}`];
+      }),
+    );
+  const antes = como();
+  pon(letraYEsquinas);
+  expect(letraYEsquinas).toContain("--ig-font-base");
+  expect(letras.length).toBeGreaterThan(2);
+  expect(quietas(antes, como())).toEqual(["ig-font-mono"]);
 });
 
 it.each(["light", "dark"])("tema %s: con dos tonos, o con los que salen de uno, cambia todo lo que lleva la marca", (tema) => {

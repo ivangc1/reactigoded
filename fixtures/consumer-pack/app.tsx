@@ -1,30 +1,24 @@
 /**
- * Consumer-pack fixture — MEDIUM-1 beta.26.
+ * Los tipos de la librería tal como le llegan a quien la instala:
+ * `scripts/test-consumer-pack.mjs` instala el tarball en una carpeta aparte y
+ * pasa `tsc --noEmit` sobre este archivo con cada versión de TypeScript que
+ * admite el DS, como lo haría un bundler (`tsconfig.bundler.json`) y como lo
+ * hace Node (`tsconfig.nodenext.json`).
  *
- * Smoke type-check del API público desde el tarball INSTALADO via
- * `npm pack` + `npm install` (no via `compilerOptions.paths`). El
- * orquestador `scripts/test-consumer-pack.mjs` corre `tsc --noEmit`
- * sobre este archivo dos veces:
- *   - `tsconfig.bundler.json`: consumer típico (vite/webpack).
- *   - `tsconfig.nodenext.json`: consumer ESM estricto (NodeNext).
+ * Así falla si se rompe el `exports` del paquete, la ruta de un `.d.ts` o una
+ * dependencia. `fixtures/consumer-types*` no lo verían: leen `dist/`
+ * directamente, con `paths`.
  *
- * Cubre una muestra: primitivas, un compuesto, un hook y sus tipos. La
- * lista entera de nombres la guarda `test:public-api-exports`.
- *
- * Si una regresión rompe el `exports` field, los `.d.ts` resueltos via
- * `node_modules`, o la cadena de peer deps (@floating-ui/react ^0.27
- * pre-1.0), este fixture lo caza pre-publish.
- *
- * NO duplica `fixtures/consumer-types/` y `fixtures/consumer-types-nodenext/`:
- * aquellos prueban resolución via `paths`, este via tarball real.
- * Diferencia capturada por Codex en el cruce beta.25 — el bug NodeNext
- * .d.ts (259× TS2834) era invisible con `paths` y solo emergía con
- * tarball real.
+ * Es una muestra: primitivas, compuestos, un hook y sus tipos. La lista entera
+ * de nombres la guarda `test:public-api-exports`.
  */
+import { useState } from "react";
 import {
+  Accordion,
   AlertDialogContent,
   Button,
   FloatingTreeRoot,
+  Tabs,
   ThemeToggle,
   Toast,
   Tooltip,
@@ -48,6 +42,21 @@ const tooltipProps: TooltipProps = {
   text: "Ayuda",
   children: <button type="button">?</button>,
 };
+
+/** `value` con un tipo propio: cómo se deduce depende de la versión de TypeScript. */
+export function Secciones() {
+  const [elegida, setElegida] = useState<"envio" | "pago">("envio");
+  const [abierta, setAbierta] = useState<"envio" | "pago" | null>(null);
+  const [abiertas, setAbiertas] = useState<("envio" | "pago")[]>([]);
+
+  return (
+    <>
+      <Tabs value={elegida} onValueChange={setElegida} />
+      <Accordion value={abierta} onValueChange={setAbierta} />
+      <Accordion type="multiple" value={abiertas} onValueChange={setAbiertas} />
+    </>
+  );
+}
 
 export function App() {
   const { theme, setTheme } = useTheme();

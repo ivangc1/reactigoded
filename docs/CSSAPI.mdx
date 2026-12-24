@@ -56,14 +56,15 @@ Pesan más, para que no los quites sin querer:
 |---|---|
 | Wrapper | `.ig-accordion` |
 | Item | `.ig-accordion-item` (contenedor por sección) · `.ig-accordion-item-open` (estado abierto) |
-| Header | `.ig-accordion-heading` (encabezado que envuelve al botón) · `.ig-accordion-header` (botón) · `.ig-accordion-icon` (chevron) |
+| Heading | `.ig-accordion-heading` (el encabezado que envuelve al botón) |
+| Trigger | `.ig-accordion-trigger` (el botón) · `.ig-accordion-icon` (su flecha) |
 | Content | `.ig-accordion-content` |
 
 ```html
 <div class="ig-accordion">
   <div class="ig-accordion-item ig-accordion-item-open">
     <h3 class="ig-accordion-heading">
-      <button class="ig-accordion-header" aria-expanded="true">
+      <button class="ig-accordion-trigger" aria-expanded="true">
         Pregunta 1 <span class="ig-accordion-icon" aria-hidden="true">▾</span>
       </button>
     </h3>
@@ -391,28 +392,24 @@ un `.ig-input-addon`.
 |---|---|
 | Wrapper | `.ig-pagination` (sobre `<nav>`) |
 | Variants | `.ig-pagination-{brand,secondary,success,warning,danger,info}` |
-| Item | `.ig-pagination-item` |
+| Item | `.ig-pagination-item` (sobre `<button>` o `<a>`) |
 | Active | `.ig-pagination-item-active` |
 | Ellipsis | `.ig-pagination-ellipsis` |
-| Prev/Next | `.ig-pagination-prev` · `.ig-pagination-next` |
+| Prev/Next | `.ig-pagination-prev` · `.ig-pagination-next` · en el extremo, con `disabled` o, si es un `<a>`, sin `href` y con `aria-disabled="true"` |
 
 ```html
 <nav class="ig-pagination ig-pagination-brand" aria-label="Paginación">
-  <button class="ig-pagination-item">‹</button>
-  <button class="ig-pagination-item">1</button>
-  <button class="ig-pagination-item ig-pagination-item-active" aria-current="page">2</button>
+  <button class="ig-pagination-item ig-pagination-prev" aria-label="Anterior">‹</button>
+  <button class="ig-pagination-item" aria-label="Página 1">1</button>
+  <button class="ig-pagination-item ig-pagination-item-active" aria-current="page" aria-label="Página 2">2</button>
   <span class="ig-pagination-ellipsis" aria-hidden="true">…</span>
-  <button class="ig-pagination-item">10</button>
-  <button class="ig-pagination-item">›</button>
+  <button class="ig-pagination-item" aria-label="Página 10">10</button>
+  <button class="ig-pagination-item ig-pagination-next" aria-label="Siguiente">›</button>
 </nav>
 ```
 
-> **API React controlled + uncontrolled** (D3 beta.24):
-> `page` y `onPageChange` son opcionales. Pasa `page`+`onPageChange`
-> para controlled, o `defaultPage` (default 1) para uncontrolled (el
-> componente maneja state interno; `onPageChange` opcional como
-> observer). Patrón consistente DS-wide cerrado en beta.24 (D3/D4/D5/D6):
-> `{prop}?` + `default{Prop}?` + `on{Prop}Change`.
+En React, con `page` y `onPageChange` la página la llevas tú; con `defaultPage`
+(1 si no lo pasas), el componente. Con `getPageHref` son enlaces.
 
 ---
 
@@ -813,7 +810,8 @@ El DS expone strings user-facing (a11y labels y texto visible mínimo) con **def
 | `Alert` | "Cerrar" | `closeLabel` |
 | `Chip` | "Eliminar" | `removeLabel` |
 | `DialogClose` | "Cerrar" | `aria-label` (HTML estándar) |
-| `Pagination` | "Anterior" / "Siguiente" | `prevLabel`, `nextLabel`; si son un icono, `prevAriaLabel` y `nextAriaLabel` |
+| `Pagination` (el `<nav>`) | "Paginación" | `aria-label` (HTML estándar) |
+| `Pagination` | "Anterior" / "Siguiente" | `prevLabel`, `nextLabel` (se oyen también con `prevIcon` y `nextIcon`) |
 | `Pagination` (por página) | "Página N" | `getPageLabel` |
 | `Progress` | "Progreso", o "Cargando" con `indeterminate` | `aria-label` (HTML estándar) |
 | `Stepper` (grupo) | "Progreso" | `aria-label` (HTML estándar) |

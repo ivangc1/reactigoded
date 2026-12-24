@@ -19,7 +19,7 @@ import userEvent from "@testing-library/user-event";
 import {
   Accordion,
   AccordionItem,
-  AccordionHeader,
+  AccordionTrigger,
   AccordionContent,
 } from "@/components/Accordion";
 import { Alert } from "@/components/Alert";
@@ -58,7 +58,7 @@ describe("EOPT widening runtime invariant — undefined routes to uncontrolled",
     render(
       <Accordion type="single" value={undefined}>
         <AccordionItem value="a">
-          <AccordionHeader>A</AccordionHeader>
+          <AccordionTrigger>A</AccordionTrigger>
           <AccordionContent>x</AccordionContent>
         </AccordionItem>
       </Accordion>,
@@ -74,7 +74,7 @@ describe("EOPT widening runtime invariant — undefined routes to uncontrolled",
     render(
       <Accordion type="multiple" value={undefined}>
         <AccordionItem value="a">
-          <AccordionHeader>A</AccordionHeader>
+          <AccordionTrigger>A</AccordionTrigger>
           <AccordionContent>x</AccordionContent>
         </AccordionItem>
       </Accordion>,

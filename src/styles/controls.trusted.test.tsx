@@ -6,7 +6,7 @@
  */
 import { afterEach, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { Accordion, AccordionHeader, AccordionItem } from "@/components/Accordion";
+import { Accordion, AccordionItem, AccordionTrigger } from "@/components/Accordion";
 import { Button } from "@/components/Button";
 import { Checkbox } from "@/components/Checkbox";
 import { Chip } from "@/components/Chip";
@@ -190,7 +190,7 @@ it.each(CASOS)("tema %s, fondo %s: lo deshabilitado se lee y se ve", (tema, detr
       <input className="nativo" aria-label="Alias" placeholder="Ani" disabled />
       <Pagination totalPages={2} siblingCount={0} />
       <Sidebar><SidebarToggle disabled /></Sidebar>
-      <Accordion><AccordionItem value="uno"><AccordionHeader disabled>Uno</AccordionHeader></AccordionItem></Accordion>
+      <Accordion><AccordionItem value="uno"><AccordionTrigger disabled>Uno</AccordionTrigger></AccordionItem></Accordion>
       <Tabs defaultValue="uno">
         <TabsList aria-label="Vistas">
           <TabsTrigger value="uno" disabled>Uno</TabsTrigger>
@@ -218,7 +218,7 @@ it.each(CASOS)("tema %s, fondo %s: lo deshabilitado se lee y se ve", (tema, detr
   expect(mide(":not(:checked) + .ig-switch-track", "box-shadow")).toBe(1);
   expect(mide(":not(:checked) + .ig-switch-track", "background-color", "::after")).toBe(1);
   expect(mide(".ig-slider", "background-color")).toBe(1);
-  expect(mide(".ig-accordion-header, .ig-tabs-trigger, .suelto", "color")).toBe(11);
+  expect(mide(".ig-accordion-trigger, .ig-tabs-trigger, .suelto", "color")).toBe(11);
 });
 
 it("lo deshabilitado no parece que se pueda usar", () => {

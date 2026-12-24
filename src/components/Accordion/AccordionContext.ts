@@ -11,7 +11,7 @@ export interface AccordionContextValue {
   toggle: (value: string) => void;
   /** Nivel del encabezado que envuelve cada cabecera; `null`, sin él. */
   headingLevel: 1 | 2 | 3 | 4 | 5 | 6 | null;
-  /** Prefijo único para generar `id` de header/content por item. */
+  /** Prefijo único de los `id` del botón y del panel de cada item. */
   baseId: string;
 }
 
@@ -29,7 +29,7 @@ export function useAccordion(): AccordionContextValue {
   const ctx = useContext(AccordionContext);
   if (!ctx) {
     throw new Error(
-      "Componentes AccordionItem/Header/Content deben usarse dentro de <Accordion>",
+      "Componentes AccordionItem/Trigger/Content deben usarse dentro de <Accordion>",
     );
   }
   return ctx;
@@ -40,11 +40,13 @@ export interface AccordionItemContextValue {
   value: string;
   /** Si el item está abierto. */
   open: boolean;
+  /** Si no se puede abrir ni cerrar. */
+  disabled: boolean;
   /** Alterna el item. */
   toggle: () => void;
-  /** ID del header. */
-  headerId: string;
-  /** ID del panel de contenido. */
+  /** Id del botón. */
+  triggerId: string;
+  /** Id del panel. */
   contentId: string;
 }
 
@@ -52,22 +54,8 @@ export const AccordionItemContext =
   createContext<AccordionItemContextValue | null>(null);
 
 /**
- * Hook que expone el contexto de un `<AccordionItem>` (value, open, toggle,
- * headerId, contentId). Lo usan internamente `AccordionHeader` y
- * `AccordionContent`. También útil si construyes tu propio Header custom
- * que necesita el estado open + el toggle.
- *
- * @example
- * function CustomHeader({ children }: { children: ReactNode }) {
- *   const { open, toggle, headerId, contentId } = useAccordionItem();
- *   return (
- *     <h3 className="ig-accordion-heading">
- *       <button id={headerId} aria-expanded={open} aria-controls={contentId} onClick={toggle}>
- *         {children} {open ? "▾" : "▸"}
- *       </button>
- *     </h3>
- *   );
- * }
+ * Hook interno que expone el contexto de un `<AccordionItem>` a
+ * `AccordionTrigger` y `AccordionContent`.
  *
  * @throws Error si se usa fuera de `<AccordionItem>`.
  */
@@ -75,7 +63,7 @@ export function useAccordionItem(): AccordionItemContextValue {
   const ctx = useContext(AccordionItemContext);
   if (!ctx) {
     throw new Error(
-      "AccordionHeader/AccordionContent deben usarse dentro de <AccordionItem>",
+      "AccordionTrigger/AccordionContent deben usarse dentro de <AccordionItem>",
     );
   }
   return ctx;

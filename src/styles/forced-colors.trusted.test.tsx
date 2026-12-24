@@ -69,7 +69,7 @@ it.each(["dark", "light"])("paleta %s: se leen los textos y se distinguen los es
         <Step />
         <Step />
       </Stepper>
-      <Tabs defaultValue="ficha" pills>
+      <Tabs defaultValue="ficha" appearance="pills">
         <TabsList aria-label="Vistas">
           <TabsTrigger value="ficha">Ficha</TabsTrigger>
           <TabsTrigger value="tabla">Tabla</TabsTrigger>

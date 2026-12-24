@@ -11,32 +11,31 @@ import { cn } from "@/utils/cn";
 import { useControllableState } from "@/hooks/useControllableState";
 import { AccordionContext } from "./AccordionContext";
 
-type SingleProps = {
+type SingleProps<T extends string = string> = {
   /** Modo: solo un item abierto a la vez. */
   type?: "single" | undefined;
-  /** Item abierto (modo controlado). */
-  value?: string | null | undefined;
+  /** Item abierto (modo controlado). Puede ser de un tipo tuyo: `"envio" | "pago"`. */
+  value?: T | null | undefined;
   /** Item inicial abierto (modo no controlado). */
-  defaultValue?: string | null | undefined;
+  defaultValue?: NoInfer<T> | null | undefined;
   /** Callback al cambiar el item abierto. */
-  onValueChange?: ((value: string | null) => void) | undefined;
+  onValueChange?: ((value: T | null) => void) | undefined;
   /**
-   * Si `true`, permite cerrar el único item abierto pulsándolo de nuevo.
-   * En `false` (por defecto en single) solo se cierra al abrir otro, y su
-   * cabecera lleva `aria-disabled="true"`.
+   * Volver a pulsar el item abierto lo cierra (por defecto). Con `false` solo
+   * se cierra al abrir otro, y su botón lleva `aria-disabled="true"`.
    */
   collapsible?: boolean | undefined;
 };
 
-type MultipleProps = {
+type MultipleProps<T extends string = string> = {
   /** Modo: cualquier número de items abiertos. */
   type: "multiple";
   /** Items abiertos (modo controlado). */
-  value?: string[] | undefined;
+  value?: T[] | undefined;
   /** Items iniciales abiertos (modo no controlado). */
-  defaultValue?: string[] | undefined;
+  defaultValue?: NoInfer<T>[] | undefined;
   /** Callback al cambiar la lista de items abiertos. */
-  onValueChange?: ((value: string[]) => void) | undefined;
+  onValueChange?: ((value: T[]) => void) | undefined;
   collapsible?: never;
 };
 
@@ -50,14 +49,15 @@ type BaseProps = Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange
   ref?: Ref<HTMLDivElement> | undefined;
 };
 
-export type AccordionProps = (SingleProps | MultipleProps) & BaseProps;
+export type AccordionProps<T extends string = string> = (SingleProps<T> | MultipleProps<T>) &
+  BaseProps;
 
 /**
  * Accordion — secciones colapsables.
  *
- * Compón con `AccordionItem` (envuelve `AccordionHeader` y `AccordionContent`).
- * Modo `"single"` (default): un único item abierto a la vez; `collapsible`
- * permite cerrarlo. Modo `"multiple"`: cualquier número.
+ * Compón con `AccordionItem` (envuelve `AccordionTrigger` y `AccordionContent`).
+ * Modo `"single"` (por defecto): un solo item abierto a la vez. Modo
+ * `"multiple"`: cualquier número.
  *
  * Soporta controlled (`value`+`onValueChange`) y uncontrolled (`defaultValue`).
  *
@@ -65,20 +65,26 @@ export type AccordionProps = (SingleProps | MultipleProps) & BaseProps;
  * como se recorre la página con un lector de pantalla.
  *
  * @example
- * <Accordion type="single" defaultValue="a" collapsible>
+ * <Accordion defaultValue="a">
  *   <AccordionItem value="a">
- *     <AccordionHeader>Pregunta 1</AccordionHeader>
+ *     <AccordionTrigger>Pregunta 1</AccordionTrigger>
  *     <AccordionContent>Respuesta 1</AccordionContent>
  *   </AccordionItem>
  * </Accordion>
  */
-export function Accordion(props: AccordionProps) {
+export function Accordion<T extends string = string, TMultiple extends string = T>(
+  // Un tipo por modo: con uno solo, TypeScript 5 toma la lista de `"multiple"`
+  // por el `value` de `"single"`.
+  props: (SingleProps<T> | MultipleProps<TMultiple>) & BaseProps,
+) {
   const baseId = useId();
-  if (props.type === "multiple") {
-    const { type: _t, ...rest } = props;
+  // De un `AccordionItem` solo se sabe que su `value` es un `string`.
+  const plain = props as AccordionProps;
+  if (plain.type === "multiple") {
+    const { type: _t, ...rest } = plain;
     return <AccordionMultiple {...rest} baseId={baseId} />;
   }
-  const { type: _t, ...rest } = props;
+  const { type: _t, ...rest } = plain;
   return <AccordionSingle {...rest} baseId={baseId} />;
 }
 
@@ -86,7 +92,7 @@ function AccordionSingle({
   value: valueProp,
   defaultValue = null,
   onValueChange,
-  collapsible = false,
+  collapsible = true,
   headingLevel = 3,
   className,
   children,

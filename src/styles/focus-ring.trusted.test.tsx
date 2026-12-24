@@ -11,7 +11,7 @@ import { afterEach, expect, it } from "vitest";
 import { composeStories } from "@storybook/react-vite";
 import { render, screen } from "@testing-library/react";
 import { cdp, userEvent } from "vitest/browser";
-import { Accordion, AccordionContent, AccordionHeader, AccordionItem } from "@/components/Accordion";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/Accordion";
 import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
@@ -109,12 +109,12 @@ it.each([
       <Accordion>
         {["Primera", "Última"].map((titulo) => (
           <AccordionItem key={titulo} value={titulo}>
-            <AccordionHeader hideIcon>{titulo}</AccordionHeader>
+            <AccordionTrigger icon={false}>{titulo}</AccordionTrigger>
             <AccordionContent>…</AccordionContent>
           </AccordionItem>
         ))}
       </Accordion>
-      <Tabs defaultValue="activa" pills>
+      <Tabs defaultValue="activa" appearance="pills">
         <TabsList aria-label="Píldoras">
           <TabsTrigger value="activa">Píldora activa</TabsTrigger>
         </TabsList>

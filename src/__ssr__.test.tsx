@@ -28,7 +28,7 @@ import { act } from "react";
 import {
   Accordion,
   AccordionContent,
-  AccordionHeader,
+  AccordionTrigger,
   AccordionItem,
   Alert,
   Avatar,
@@ -123,7 +123,7 @@ const cases: SsrCase[] = [
     jsx: () => (
       <Accordion type="single">
         <AccordionItem value="a">
-          <AccordionHeader>A</AccordionHeader>
+          <AccordionTrigger>A</AccordionTrigger>
           <AccordionContent>contenido a</AccordionContent>
         </AccordionItem>
       </Accordion>
@@ -415,11 +415,6 @@ const cases: SsrCase[] = [
     ),
     expects: "ig-tabs",
   },
-  // L-09 (gate review) test "TabsContent (wrapper)" eliminado en PR 4:
-  // el wrapper TabsContent (Caso 1, sin lógica) fue eliminado como
-  // ciudadano API. TabsContent ahora es el panel asociado a `value`
-  // (renombrado desde TabPanel). El test "Tabs (compound)" arriba ya
-  // verifica SSR de TabsContent post-rename.
   {
     name: "Textarea",
     jsx: () => <Textarea placeholder="escribe…" />,
@@ -570,7 +565,7 @@ const HYDRATE_CASES: HydrateCase[] = [
     jsx: () => (
       <Accordion type="single" defaultValue="a">
         <AccordionItem value="a">
-          <AccordionHeader>A</AccordionHeader>
+          <AccordionTrigger>A</AccordionTrigger>
           <AccordionContent>contenido a</AccordionContent>
         </AccordionItem>
       </Accordion>
