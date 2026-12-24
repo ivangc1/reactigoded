@@ -102,5 +102,5 @@ it("`hidden=\"until-found\"` lo sigue llevando el navegador", () => {
   const { container } = render(<div className="ig-card" />);
   container.firstElementChild!.setAttribute("hidden", "until-found");
   const { display, contentVisibility } = getComputedStyle(container.firstElementChild!);
-  expect([display, contentVisibility]).toEqual(["block", "hidden"]);
+  expect([display, contentVisibility]).toEqual(["flow-root", "hidden"]);
 });

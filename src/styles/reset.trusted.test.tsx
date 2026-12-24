@@ -320,7 +320,7 @@ it.each([
     return { display, width, height, padding, color, cuerpo, fontSize, fontWeight, textAlign, textDecorationLine, textShadow };
   };
   const referencia = aspecto("div");
-  expect(referencia).toMatchObject({ display: "block", textShadow: "none" });
+  expect(referencia).toMatchObject({ display: "flow-root", textShadow: "none" });
   for (const elemento of ["a", "button"]) {
     expect(aspecto(elemento), elemento).toEqual(referencia);
     await userEvent.hover(screen.getByTestId(elemento));

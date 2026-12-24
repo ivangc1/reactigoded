@@ -1189,13 +1189,17 @@ UN ENLACE EN TODA LA CARD, y botones aparte: dale al enlace un `::after` con
   border: var(--ig-card-line);
   border-inline-start: var(--ig-card-stripe, var(--ig-card-line));
   border-radius: var(--ig-rounded-lg);
-  overflow: hidden;
+  /* Recorta lo de dentro en las esquinas. Con `hidden`, en una columna con scroll encogería hasta
+     aplastarse, y un `position: sticky` de dentro se pegaría a ella y no a la página. */
+  overflow: clip;
+  /* Lo demás que hacía `hidden`: guardar los márgenes de dentro y caber en una rejilla. */
+  display: flow-root;
+  min-width: 0;
 }
 
 /* Un enlace o un `<button>` que es una card se ve como una card. El `:is()`
    repetido le gana a `a` y `button` de `reset.css` sin ganarle a ninguna clase. */
 :is(a, button):is(a, button):where(.ig-card) {
-  display: block;
   font: inherit;
   color: inherit;
   text-align: start;
@@ -2194,9 +2198,11 @@ NOTA: Necesitas JS para abrir/cerrar items (togglear ig-accordion-item-open).
 
 .ig-accordion {
   width: 100%;
+  min-width: 0;
   border: var(--ig-border-width) solid var(--ig-border-subtle);
   border-radius: var(--ig-rounded-lg);
-  overflow: hidden;
+  /* Como en `.ig-card`: con `hidden`, en una columna con scroll encogería. */
+  overflow: clip;
 }
 
 .ig-accordion-item {

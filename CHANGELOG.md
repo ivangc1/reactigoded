@@ -1131,6 +1131,11 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - **`Alert`, `Breadcrumb`, `Tabs` y `Timeline` ya no ensanchan un `ig-grid`.** Una palabra larga
   estiraba la columna y, en un móvil, la página. Con `Tabs` lo hacía también una
   `Table scrollable` ancha, que ahora se desplaza en su caja.
+- **Una `Card` y un `Accordion` ya no se aplastan en una columna con scroll.** En un `ig-flex
+  ig-flex-col` con menos alto que su contenido, encogían y lo cortaban; ahora la columna se desplaza.
+  Para que una `Card` encoja hasta el hueco que quede y se desplace por dentro, ponle `ig-min-h-0`.
+- **Un `position: sticky` dentro de una `Card` se pega a la página,** y no a la tarjeta, que se iba
+  con ella.
 
 ### Eliminado
 
