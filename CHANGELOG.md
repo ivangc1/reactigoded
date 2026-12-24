@@ -21,7 +21,8 @@ comportamiento y de aspecto en casi todos los componentes.
 - Si importabas `components.css` suelta y usabas clases como `ig-p-4`, añade `utilities.css`.
 - `styles/state.css` y `styles/state/*.css` ya no están. Las clases con prefijo (`hover:ig-underline`)
   las escribe el plugin `reactigoded/vite` o `reactigoded/postcss`; en una página sin build, carga la
-  hoja de ese prefijo, como `styles/prefixes/hover.css`.
+  hoja de ese prefijo, como `styles/prefixes/hover.css`. Unas cuantas cambian de nombre: están al
+  final de la tabla de clases.
 - Una clase tuya le gana ahora al DS. Si alguna no te hacía nada, empezará a hacerlo.
 - Una variable que dependa del tema se cambia en `:root, [data-theme]`, y no solo en `:root`.
 - En HTML escrito a mano, los estados sin prefijo (`active`, `selected`, `error`…) ya no hacen nada, y
@@ -37,6 +38,8 @@ comportamiento y de aspecto en casi todos los componentes.
   `defaultTheme="dark"`. Copia otra vez el script del README, si lo usas.
 - `className` y `style` van siempre a la parte de fuera: en `Slider`, a su caja; en `Checkbox`, `Radio`
   y `Switch`, a la etiqueta.
+- La `Sidebar` se queda en la pantalla al bajar por la página. Si va debajo de una `Navbar` con
+  `position="sticky"`, ponle `--ig-sidebar-top: var(--ig-navbar-h)` o la barra le tapará la cabecera.
 - En tus tests cambian roles y nombres accesibles: los toasts ya no son `role="status"`, ni `ErrorText`,
   `role="alert"`; `Breadcrumb`, `Timeline` y `Stepper` son listas, y `NavbarMenuButton`, `SidebarToggle`
   y la × de un `Chip` se llaman de otra manera.
@@ -85,6 +88,8 @@ las secciones que siguen.
 | `Button` | `icon` | es un `IconButton` |
 | `Card` | `as="a"` | `asChild`, con el `<a>` dentro |
 | `Card` | `appearance="filled"` | `appearance="soft"` |
+| `Card` | `bordered` | nada: todas llevan borde |
+| `CardImage` | `top` | nada |
 | `Dialog` | `onClose` | `onOpenChange` (el de `DialogContent` sigue) |
 | `Divider` | `vertical` | `orientation="vertical"` |
 | `Divider` | `variant="default"` | `variant="neutral"` |
@@ -99,6 +104,7 @@ las secciones que siguen.
 | `Progress` | `loadingLabel` | `aria-label` |
 | `SidebarToggle` | `expandLabel`, `collapseLabel` | `aria-label` |
 | `Skeleton` | `variant` | `shape` |
+| `Skeleton` | `variant="avatar-lg"` | `shape="avatar" size="xl"` |
 | `SkeletonContainer`, `Spinner` | `label` | `aria-label` |
 | `Step` | `label` | sus hijos: `<Step>Datos</Step>` |
 | `Stepper` | `labeled` | nada: la etiqueta se ve siempre |
@@ -117,6 +123,7 @@ las secciones que siguen.
 | `ig-accordion-header` | `ig-accordion-trigger` |
 | `ig-alert-close`, `ig-toast-close` | `ig-close` |
 | `ig-avatar-rounded` | `ig-avatar-square` |
+| `ig-badge-dot` con su texto dentro | el texto, en un `<span class="ig-sr-only">` |
 | `ig-break-before`, `ig-break-after` | `ig-break-before-page`, `ig-break-after-page` |
 | `ig-breadcrumb-current` | `ig-breadcrumb-item ig-breadcrumb-item-active` |
 | `ig-btn-link` | `ig-btn-link ig-tone-secondary` (sola es del color del texto) |
@@ -127,6 +134,7 @@ las secciones que siguen.
 | `ig-decoration-slice`, `ig-decoration-clone` | `ig-box-decoration-slice`, `ig-box-decoration-clone` |
 | `ig-dialog-close` | `ig-close ig-close-lg` |
 | `ig-dialog-no-backdrop` | `ig-dialog-backdrop-none` |
+| `ig-divider-with-text` | `ig-divider ig-divider-with-text` |
 | `ig-error` | `ig-error-text` |
 | `ig-flat`, `ig-preserve-3d` | `ig-transform-flat`, `ig-transform-3d` |
 | `ig-focus:ring` con `ig-focus:outline-none` | `ig-focus-ring` |
@@ -149,8 +157,10 @@ las secciones que siguen.
 | `ig-sidebar-section` | `ig-sidebar-label` |
 | `ig-sidebar-toggle` | `ig-btn ig-btn-outline ig-btn-block` |
 | `ig-skeleton-avatar-lg` | `ig-skeleton-avatar ig-avatar-xl` |
+| `--ig-space-{2xs\|xs\|sm\|md\|lg\|xl\|2xl\|3xl}` | `--ig-space-{0-5\|1\|2\|4\|6\|8\|12\|16}` |
 | `ig-star`, `ig-star-filled` | `ig-rating-star`, `ig-rating-star-filled` |
 | `ig-start-0`, `ig-end-0`… | `ig-inset-s-0`, `ig-inset-e-0`… |
+| `ig-stepper-labeled`, `ig-step-item`, `ig-step-line`… | otra estructura: cópiala de «CSS API pública» |
 | `ig-subgrid-cols`, `ig-subgrid-rows` | `ig-grid-cols-subgrid`, `ig-grid-rows-subgrid` |
 | `ig-table-compact` | `ig-table-sm` |
 | `ig-table-scroll-region` | `ig-table-scroll-area` |
@@ -160,6 +170,12 @@ las secciones que siguen.
 | `ig-btn-outline-danger`, `ig-btn-ghost-danger`, `ig-badge-outline-danger`… | `ig-btn-outline ig-tone-danger`, `ig-btn-ghost ig-tone-danger`, `ig-badge-outline ig-tone-danger`… |
 | `ig-filter-vitreus`, `--ig-glow-vitreus`… | `ig-filter-brand`, `--ig-glow-brand`… |
 | `--ig-vitreus-alpha-20`… | `color-mix(in srgb, var(--ig-brand) 20%, transparent)`… |
+| `--ig-z-0`, `--ig-z-10`… | el número |
+| `glow-pulse-brand`…, en un `animation` tuyo | la clase `ig-glow-pulse-brand`… |
+| Con prefijo, `hover:ig-w-half`, `hover:ig-h-2thirds`, `hover:ig-top-half`… | `hover:ig-w-1/2`, `hover:ig-h-2/3`, `hover:ig-top-1/2`… |
+| Con prefijo, `hover:ig-p-05`, `hover:ig-gap-15`, `hover:ig-w-25`… | `hover:ig-p-0.5`, `hover:ig-gap-1.5`, `hover:ig-w-2.5`… **Cuidado:** `hover:ig-gap-15` existe, y son 60 px |
+| Con prefijo, `hover:ig-from-black10`, `hover:ig-to-white50`… | `hover:ig-from-black/10`, `hover:ig-to-white/50`… |
+| Con prefijo, `hover:ig-@containercard`… | `hover:ig-@container/card`… |
 
 Las variables de los componentes que siguen están en la documentación, en «Un solo componente». Lo
 demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip { … }`):
@@ -475,10 +491,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   el componente:
   - `Accordion`: `id` y `type` del botón, e `id` del panel.
   - `Avatar`, `Pagination`, `Progress`, `Rating`, `Skeleton` y `Spinner`: `children`.
-  - `Chip` con `selectable`: `type`, `aria-pressed` y `onChange`.
+  - `Chip` con `selectable`: `type` y `onChange`.
   - `Menu`: `role` en todas sus partes, y `tabIndex` y `onSelect` en `MenuItem`.
-  - `Progress`, `Rating`, `Skeleton`, `SkeletonContainer` y `Spinner`: `role`. En `Progress`, también
-    `aria-valuenow`, `aria-valuemin` y `aria-valuemax`.
+  - `Progress`, `Rating`, `Skeleton`, `SkeletonContainer` y `Spinner`: `role`.
   - `Rating`, `Slider`, `Stepper` y `Tabs`: `onChange`. El suyo es `onValueChange` u
     `onActiveChange`.
   - `Slider`: lo que un rango no tiene, como `required`, `readOnly` o `placeholder`.
@@ -488,6 +503,11 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   - `ThemeToggle`: `name`, `value`, `defaultValue`, `form`, `required` y `readOnly`.
   - `Tooltip`: lo que no es suyo, también lo mal escrito. `ref`, `onClick` y `className` van en su
     hijo; `data-*` y `aria-*` siguen valiendo.
+  - Los `aria-*` que ya pone el componente: `aria-expanded` y `aria-controls` en `AccordionTrigger` y
+    `SidebarToggle`; `aria-selected` y `aria-controls` en `TabsTrigger`; `aria-labelledby` en
+    `AccordionContent` y `TabsContent`; `aria-orientation` en `TabsList`; `aria-pressed` en un `Chip`
+    con `selectable`, y `aria-valuenow`, `aria-valuemin` y `aria-valuemax` en `Progress`. En JSX,
+    TypeScript no avisa de estos: no mira los nombres con guion.
 - **En `Checkbox`, `Radio` y `Switch`, `style` va a la etiqueta, con `className`.** Antes caía en el
   `<input>`, que no se ve. Lo demás sigue yendo al `<input>`.
 - **`ErrorText` ya no lleva `role="alert"`**: anuncia el mensaje sin interrumpir, con
