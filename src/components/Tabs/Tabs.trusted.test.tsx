@@ -5,7 +5,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/Accordion";
 import { Checkbox } from "@/components/Checkbox";
 import { Input, Label } from "@/components/Input";
@@ -13,6 +13,7 @@ import { Rating } from "@/components/Rating";
 import { arbolDe } from "@/test/accesibilidad";
 import { contrasteDelTexto, delSistema } from "@/test/colores";
 import { emula } from "@/test/emula";
+import { quieto } from "@/test/quieto";
 import { conReset } from "@/test/reset";
 import {
   Tabs,
@@ -69,6 +70,8 @@ async function tabDesdeLaPestana(): Promise<"panel" | "dentro" | "fuera"> {
 }
 
 describe("TabsContent: el panel es parada de Tab solo si hace falta", () => {
+  afterEach(() => page.viewport(1280, 800));
+
   it.each([
     ["un botón", "<button>Guardar</button>"],
     ["un enlace", "<p><a href='#mas'>Ver más</a> en la web</p>"],
@@ -189,6 +192,21 @@ describe("TabsContent: el panel es parada de Tab solo si hace falta", () => {
     expect(await tabDesdeLaPestana()).toBe("dentro");
     rerender(con("Sin guardar"));
     expect(await tabDesdeLaPestana()).toBe("panel");
+  });
+
+  it("y si con otro ancho de ventana se ve otra cosa", async () => {
+    await page.viewport(400, 800);
+    render(
+      <Ficha>
+        <style>{"@media (width < 40rem) { .ancho { display: none } }"}</style>
+        <p className="ancho">Sin guardar</p>
+        <button>Guardar</button>
+      </Ficha>,
+    );
+    expect(await tabDesdeLaPestana()).toBe("dentro");
+    await quieto();
+    await page.viewport(1280, 800);
+    await expect.poll(() => panel().tabIndex).toBe(0);
   });
 
   it.each([false, true])(

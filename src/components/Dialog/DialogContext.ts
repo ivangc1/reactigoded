@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, type RefObject } from "react";
-import { isHidden } from "@/utils/isHidden";
+import { isHidden, watchShown } from "@/utils/isHidden";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 
 /** Una cabecera, que da nombre al diálogo, o un cuerpo, que le da el mensaje. */
@@ -77,8 +77,8 @@ export function useDialogContextRequired(): DialogContextValue {
 
 /**
  * Apunta en el `Dialog` una parte que le da nombre o mensaje. De layout, para que ya los tenga
- * cuando se abre. Y cada vez que se pinta: depende de si está oculta y de lo que pinten los
- * componentes de dentro.
+ * cuando se abre. Y cada vez que se pinta o que puede verse otra cosa: depende de si está oculta
+ * y de lo que pinten los componentes de dentro.
  *
  * @internal
  */
@@ -90,8 +90,12 @@ export function useDialogPart(
 ): void {
   useIsoLayoutEffect(() => {
     const el = ref.current;
-    if (!el || id === undefined) return;
-    set?.(id, { ids: readIds?.(el) ?? id, hidden: isHidden(el, el.closest("dialog")) });
+    if (!set || !el || id === undefined) return;
+    const sync = () => {
+      set(id, { ids: readIds?.(el) ?? id, hidden: isHidden(el, el.closest("dialog")) });
+    };
+    sync();
+    return watchShown(el, sync);
   });
   useIsoLayoutEffect(
     () => () => {

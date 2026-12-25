@@ -1080,6 +1080,25 @@ describe("nombre accesible del Dialog: el título de DialogHeader, sin sus contr
     }
   });
 
+  it("lo que cambia sin cambiar el nombre no repinta nada: no pide act()", () => {
+    const pinta = vi.fn();
+    const Dentro = () => {
+      pinta();
+      return <DialogTrigger>Abrir</DialogTrigger>;
+    };
+    render(
+      <Dialog defaultOpen>
+        <Dentro />
+        <DialogContent>
+          <DialogHeader>Editar a Ana</DialogHeader>
+        </DialogContent>
+      </Dialog>,
+    );
+    pinta.mockClear();
+    window.dispatchEvent(new Event("resize"));
+    expect(pinta).not.toHaveBeenCalled();
+  });
+
   /** Lo que se carga por su cuenta: al llegar, la cabecera no se vuelve a pintar. */
   function Tarde({ cuando, antes, children }: { cuando: Promise<void>; antes?: ReactNode; children: ReactNode }) {
     const [listo, setListo] = useState(false);

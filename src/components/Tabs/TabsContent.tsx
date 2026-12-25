@@ -8,7 +8,7 @@ import {
 } from "react";
 import { cn } from "@/utils/cn";
 import { idPart } from "@/utils/idPart";
-import { hidesItself } from "@/utils/isHidden";
+import { hidesItself, watchShown } from "@/utils/isHidden";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { composeRefs } from "@/components/Slot";
 import { useTabs } from "./TabsContext";
@@ -84,8 +84,8 @@ export function TabsContent({
   );
 
   // Por dónde empieza el panel lo dice el DOM, y puede cambiar si el contenido
-  // llega después. Se escribe en el propio panel, sin estado: repintar por cada
-  // cambio de lo que hay dentro saldría caro.
+  // llega después o si cambia el ancho de la ventana. Se escribe en el propio
+  // panel, sin estado: repintar por cada cambio de lo que hay dentro saldría caro.
   useIsoLayoutEffect(() => {
     const panel = panelRef.current;
     if (!panel || !isActive || tabIndex !== undefined) return;
@@ -94,16 +94,7 @@ export function TabsContent({
       if (panel.tabIndex !== stop) panel.tabIndex = stop;
     };
     sync();
-    const observer = new MutationObserver(sync);
-    observer.observe(panel, {
-      subtree: true,
-      childList: true,
-      characterData: true,
-      attributes: true,
-    });
-    return () => {
-      observer.disconnect();
-    };
+    return watchShown(panel, sync);
   }, [isActive, tabIndex]);
   const tabId = `${baseId}-tab-${idPart(value)}`;
   const panelId = `${baseId}-panel-${idPart(value)}`;

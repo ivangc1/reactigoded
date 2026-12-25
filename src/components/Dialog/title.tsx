@@ -183,8 +183,7 @@ export function readTitle(header: Element, { headings, texts }: MarkedTitle): st
   if (loose && (!found || !groups(header, ASIDE))) return header.id;
   // No se ve nada que lo sea: el encabezado está solo para que se lea.
   if (!found && headings.length > 0) return headings.join(" ");
-  // Lo que aún no dice nada también cuenta, menos los botones: su texto puede llegar después,
-  // y entonces la cabecera no se vuelve a pintar.
+  // Lo que aún no dice nada también cuenta, menos los botones: su texto puede llegar después.
   const notTitle = found ? ASIDE : `${CONTROLS}, ${LINKS}`;
   const title = marked.filter(
     (el) => saysMore(el) || !(hidesItself(el) || el.querySelector(notTitle) !== null),

@@ -3,17 +3,19 @@
  * Escape y si lo cierra lo decide el navegador, y uno sintético no lo dispara; y
  * happy-dom no calcula cajas ni desplaza nada.
  */
-import { Fragment, StrictMode, Suspense, use, useRef, useState } from "react";
+import { Fragment, StrictMode, Suspense, use, useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { cdp, page, userEvent } from "vitest/browser";
 import {
   AlertDialog,
+  AlertDialogBody,
   AlertDialogContent,
   type AlertDialogContentProps,
 } from "@/components/AlertDialog";
 import { Button } from "@/components/Button";
 import { arbolDe } from "@/test/accesibilidad";
+import { quieto } from "@/test/quieto";
 import {
   Dialog,
   DialogBody,
@@ -757,42 +759,127 @@ it("con uno abierto, la página de detrás no se desplaza ni se mueve de sitio",
 describe("el nombre, para un lector de pantalla", () => {
   afterEach(() => page.viewport(1280, 800));
 
-  async function nombreDe(cabecera: React.ReactNode) {
-    render(
-      <Dialog defaultOpen>
-        <DialogContent>
-          <DialogHeader>
-            {cabecera}
-            <DialogClose />
-          </DialogHeader>
-        </DialogContent>
-      </Dialog>,
-    );
+  // Al acabar la animación de abrir se vuelve a mirar: sin esperarla, haría pasar lo que venga detrás.
+  async function abre(contenido: ReactNode) {
+    render(<Dialog defaultOpen><DialogContent>{contenido}</DialogContent></Dialog>);
+    await quieto();
+  }
+  const conTitulo = (titulo: ReactNode) => abre(<DialogHeader>{titulo}<DialogClose /></DialogHeader>);
+  const nombre = async () => {
     const [dialogo = ""] = await arbolDe(await screen.findByRole("dialog"));
     return /^dialog "([^"]*)"/.exec(dialogo)?.[1]?.trim();
-  }
+  };
+
+  const segunElAncho = (esconde: string) => (
+    <style>{`@media (width < 40rem) { .largo { ${esconde} } } @media (width >= 40rem) { .corto { ${esconde} } }`}</style>
+  );
+  const TITULOS = (
+    <>
+      <h2 className="largo">Editar el perfil de Ana</h2>
+      <h2 className="corto">Editar</h2>
+    </>
+  );
 
   it.each([
     [400, "Editar"],
     [1280, "Editar el perfil de Ana"],
   ])("a %i px, el título que dejan ver los estilos", async (ancho, titulo) => {
     await page.viewport(ancho, 800);
-    const nombre = await nombreDe(
-      <>
-        <style>{"@media (width < 40rem) { .largo { display: none } } @media (width >= 40rem) { .corto { display: none } }"}</style>
-        <h2 className="largo">Editar el perfil de Ana</h2>
-        <h2 className="corto">Editar</h2>
-      </>,
+    await conTitulo(<>{segunElAncho("display: none")}{TITULOS}</>);
+    expect(await nombre()).toBe(titulo);
+  });
+
+  it.each(["display: none", "visibility: hidden"])("si el ancho cambia con él abierto, el que se ve ahora: `%s`", async (esconde) => {
+    await conTitulo(<>{segunElAncho(esconde)}{TITULOS}</>);
+    expect(await nombre()).toBe("Editar el perfil de Ana");
+    await page.viewport(400, 800);
+    await expect.poll(nombre).toBe("Editar");
+    await page.viewport(1280, 800);
+    await expect.poll(nombre).toBe("Editar el perfil de Ana");
+  });
+
+  it("y el mensaje de un `AlertDialog`, igual", async () => {
+    render(
+      <AlertDialog defaultOpen>
+        <AlertDialogContent aria-label="Borrar">
+          {segunElAncho("display: none")}
+          <AlertDialogBody className="largo">Se borran los tres ficheros, y no se pueden recuperar.</AlertDialogBody>
+          <AlertDialogBody className="corto">Se borran tres ficheros.</AlertDialogBody>
+        </AlertDialogContent>
+      </AlertDialog>,
     );
-    expect(nombre).toBe(titulo);
+    await quieto();
+    const dialogo = screen.getByRole("alertdialog");
+    expect(dialogo).toHaveAccessibleDescription("Se borran los tres ficheros, y no se pueden recuperar.");
+    await page.viewport(400, 800);
+    await waitFor(() => {
+      expect(dialogo).toHaveAccessibleDescription("Se borran tres ficheros.");
+    });
+  });
+
+  /** Enseña uno de los dos. Al cambiar se pinta él, y no lo que lleva dentro. */
+  function Pasos({ como, children }: { como: (oculto: boolean) => HTMLAttributes<HTMLElement>; children: [ReactNode, ReactNode] }) {
+    const [segundo, setSegundo] = useState(false);
+    return (
+      <>
+        <style>{"@keyframes salir { to { visibility: hidden } }"}</style>
+        <div {...como(segundo)}>{children[0]}</div>
+        <div {...como(!segundo)}>{children[1]}</div>
+        <button type="button" onClick={() => { setSegundo(true); }}>Seguir</button>
+      </>
+    );
+  }
+  it.each<[string, (oculto: boolean) => HTMLAttributes<HTMLElement>]>([
+    ["`inert`", (inert) => ({ inert })],
+    ["`aria-hidden`", (oculto) => ({ "aria-hidden": oculto })],
+    ["una transición", (oculto) => ({ style: { visibility: oculto ? "hidden" : "visible", transition: "visibility 100ms" } })],
+    ["una animación", (oculto) => ({ style: oculto ? { animation: "salir 100ms forwards" } : {} })],
+  ])("si un componente de alrededor esconde una cabecera con %s, el de la otra", async (_, como) => {
+    await abre(
+      <Pasos como={como}>
+        <DialogHeader><h2>Tus datos</h2></DialogHeader>
+        <DialogHeader><h2>El pago</h2></DialogHeader>
+      </Pasos>,
+    );
+    expect(await nombre()).toBe("Tus datos");
+    await pulsar("Seguir");
+    await expect.poll(nombre).toBe("El pago");
+  });
+
+  it("si llega después un trozo del título, también cuenta", async () => {
+    let llegar: (texto: string) => void = () => {};
+    const datos = new Promise<string>((resolve) => { llegar = resolve; });
+    function Verbo() {
+      const [verbo, setVerbo] = useState<string>();
+      useEffect(() => { void datos.then(setVerbo); }, []);
+      return verbo ?? <progress />;
+    }
+    await conTitulo(<><p><Verbo /></p><p>a Ana</p></>);
+    expect(await nombre()).toBe("a Ana");
+    llegar("Editar");
+    await expect.poll(nombre).toBe("Editar a Ana");
+  });
+
+  it("una cabecera que se ha quitado no vuelve a dárselo", async () => {
+    const pinta = (cabecera: ReactNode) => <Dialog defaultOpen><DialogContent>{cabecera}</DialogContent></Dialog>;
+    const { rerender } = render(pinta(<DialogHeader>Tus datos</DialogHeader>));
+    await quieto();
+    const dialogo = screen.getByRole("dialog");
+    rerender(pinta(null));
+    expect(dialogo).not.toHaveAttribute("aria-labelledby");
+    dialogo.dataset.paso = "2";
+    await page.viewport(400, 800);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(dialogo).not.toHaveAttribute("aria-labelledby");
   });
 
   it.each([
     ["otro encabezado", <Fragment key="1"><h2>Editar a Ana</h2><h2 inert>Borrador</h2></Fragment>],
     ["el único encabezado", <Fragment key="1"><h2 inert>Borrador</h2>Editar a <b>Ana</b></Fragment>],
     ["un trozo del texto", <Fragment key="1">Editar a Ana <span inert>Borrador</span></Fragment>],
-  ])("sin lo que lleva `inert`: %s", async (_, cabecera) => {
-    expect(await nombreDe(cabecera)).toBe("Editar a Ana");
+  ])("sin lo que lleva `inert`: %s", async (_, titulo) => {
+    await conTitulo(titulo);
+    expect(await nombre()).toBe("Editar a Ana");
   });
 });
 
