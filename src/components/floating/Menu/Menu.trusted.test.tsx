@@ -23,6 +23,7 @@ import {
 import { Navbar, NavbarActions } from "@/components/Navbar";
 import { contrasteDelTexto, delSistema } from "@/test/colores";
 import { emula } from "@/test/emula";
+import { letraDelNavegador } from "@/test/letra";
 import {
   Menu,
   MenuContent,
@@ -68,6 +69,11 @@ function MenuCon({ items }: { items: string }) {
     </Menu>
   );
 }
+
+afterEach(async () => {
+  await letraDelNavegador(16);
+  await page.viewport(1280, 800);
+});
 
 const boton = () => screen.getByRole("button", { name: "Abrir" });
 const item = (nombre: string) => screen.getByRole("menuitem", { name: nombre });
@@ -403,12 +409,14 @@ describe("Menu: salir con Tab", () => {
   });
 });
 
-it.each([
-  ["en la página", (menu: ReactNode) => menu],
-  ["en un Dialog", (menu: ReactNode) => (
+const DONDE: [string, (menu: ReactNode) => ReactNode][] = [
+  ["en la página", (menu) => menu],
+  ["en un Dialog", (menu) => (
     <Dialog defaultOpen><DialogContent aria-label="Ficha">{menu}</DialogContent></Dialog>
   )],
-])("%s, lo que no cabe en la ventana salta de línea o se desplaza por dentro", async (_, donde) => {
+];
+
+it.each(DONDE)("%s, lo que no cabe en la ventana salta de línea o se desplaza por dentro", async (_, donde) => {
   await page.viewport(320, 400);
   const correo = "nombre.apellido.apellido@departamento.empresa.example.com";
   const items = Array.from({ length: 40 }, (_, i) => `n${String(i + 1)}`);
@@ -421,7 +429,19 @@ it.each([
   expect(right).toBeLessThan(document.documentElement.clientWidth);
   expect(menu.scrollWidth).toBe(menu.clientWidth);
   expect(item("n40").getBoundingClientRect().bottom).toBeLessThan(bottom);
-  await page.viewport(1280, 800);
+});
+
+it.each(DONDE)("%s, cabe en un móvil con la letra muy grande", async (_, donde) => {
+  await page.viewport(360, 740);
+  await letraDelNavegador(32);
+  render(donde(<MenuCon items="Ver" />));
+  await userEvent.click(boton());
+  await waitFor(() => {
+    const { left, top, right } = screen.getByRole("menu").getBoundingClientRect();
+    expect(top).toBeGreaterThan(boton().getBoundingClientRect().bottom);
+    expect(left).toBeGreaterThan(0);
+    expect(right).toBeLessThan(document.documentElement.clientWidth);
+  });
 });
 
 it("abierto desde una Navbar fija, se ve por encima de ella", async () => {

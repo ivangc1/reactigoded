@@ -2365,7 +2365,8 @@ LOS ITEMS:
 .ig-menu-content {
   /* Por encima de una cabecera fija, que es donde suele ir el botón. */
   z-index: var(--ig-z-popover);
-  min-width: 11.25rem;
+  /* Con la letra muy grande, en un móvil no cabría. */
+  min-width: min(11.25rem, 100vw - 2rem);
   max-width: calc(100% - 0.5rem);
   /* Lo que queda libre en la ventana, que mide `Menu`: lo que no cabe se desplaza. */
   max-height: var(--ig-menu-max-height, none);
