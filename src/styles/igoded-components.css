@@ -611,7 +611,7 @@ CÓMO USAR:
   min-height: 0;
 }
 
-/* Crece con lo que se escribe: Chrome y Edge 123, Safari 26.2, Firefox 152. */
+/* Crece con lo que se escribe. */
 .ig-textarea-auto {
   min-height: 2.5em;
   max-height: 50dvh;
@@ -1259,7 +1259,6 @@ button:is(button):where(.ig-card) {
   --ig-card-fill: var(--ig-glass-bg);
   --ig-card-line: var(--ig-border-width) solid var(--ig-glass-border);
   --ig-border-subtle: var(--ig-glass-border);
-  -webkit-backdrop-filter: blur(var(--ig-glass-blur));
   backdrop-filter: blur(var(--ig-glass-blur));
 }
 
@@ -1509,8 +1508,6 @@ CÓMO USAR:
 BACKDROP:
 El ::backdrop se estiliza automáticamente. Puedes personalizarlo:
 <dialog class="ig-dialog ig-dialog-backdrop-blur">...</dialog>
-
-SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
 */
 
 /* Estilos base del dialog */
@@ -1563,13 +1560,11 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
 /* Backdrop nativo */
 .ig-dialog::backdrop {
   background-color: rgb(0 0 0 / 0.5);
-  -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
 }
 
 /* Variantes de backdrop */
 .ig-dialog-backdrop-blur::backdrop {
-  -webkit-backdrop-filter: blur(var(--ig-blur));
   backdrop-filter: blur(var(--ig-blur));
 }
 
@@ -1584,7 +1579,6 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
 /* Fondo transparente: el diálogo sigue siendo modal */
 .ig-dialog-backdrop-none::backdrop {
   background-color: transparent;
-  -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 
@@ -3713,7 +3707,6 @@ CUÁNDO USAR:
 
 .ig-navbar-glass {
   background: var(--ig-glass-bg);
-  -webkit-backdrop-filter: blur(var(--ig-glass-blur));
   backdrop-filter: blur(var(--ig-glass-blur));
   border-bottom: var(--ig-border-width) solid var(--ig-glass-border);
 }

@@ -55,6 +55,7 @@ comportamiento y de aspecto en casi todos los componentes.
   a salir desenfocados.
 - Los anchos de pantalla se miden en `rem`: cambian con la letra del navegador. A 16 px son los de antes.
 - En una pantalla táctil no se aplican los estilos de `:hover`, tampoco los de `hover:ig-…`.
+- Hacen falta Chrome o Edge 138, Firefox 152 o Safari 26.2, o más nuevos.
 
 El paquete lleva 276 ficheros: uno por componente, con sus tipos; los plugins y la orden, y las
 hojas de estilo.
@@ -393,6 +394,11 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   de tu `package.json`. React lo sigue poniendo tu app. Y si ella usa una `@floating-ui/react`
   anterior a la `0.27.20`, npm pone esa al lado, solo para `reactigoded`: con las primeras `0.27`, que
   `rc.4` admitía, en `Menu` no iban las flechas.
+- **Los navegadores que hacen falta llevan ya su número: Chrome y Edge 138, Firefox 152 y Safari 26.2, o
+  más nuevos.** El README solo pedía las dos últimas versiones de cada uno. Firefox 152 es el primero
+  donde `Textarea autoSize` crece con lo que se escribe. Las hojas pierden los prefijos que solo pedían
+  otros más antiguos (`-webkit-backdrop-filter`, `-webkit-mask-*`, `-webkit-background-clip` y
+  `-webkit-print-color-adjust`). Si tu app llega a ellos, los ponen Vite, Next.js o Autoprefixer.
 - **Las clases que hacen una sola cosa (`ig-flex`, `ig-p-4`…) tienen su propia hoja, y ahora sí
   hacen efecto en un componente.** `reactigoded/styles/utilities.css` va en `design.css` detrás de
   los componentes: `<Button className="ig-p-8 ig-rounded-none">` cambia el relleno y las esquinas, y

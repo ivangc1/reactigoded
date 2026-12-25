@@ -19,8 +19,7 @@ export interface TextareaProps
   size?: TextareaSize | undefined;
   /**
    * Empieza en una línea y crece con lo que se escribe, hasta media pantalla; `rows`
-   * no cuenta. Sí cuenta en un navegador sin `field-sizing` (antes de Chrome 123,
-   * Safari 26.2 y Firefox 152), que se queda en esas líneas.
+   * no cuenta.
    */
   autoSize?: boolean | undefined;
   /**

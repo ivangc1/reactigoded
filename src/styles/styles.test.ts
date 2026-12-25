@@ -156,17 +156,34 @@ describe("lo que mide un componente", () => {
   });
 });
 
-describe("lo que Safari pide con prefijo", () => {
-  it("va también con él, y dice lo mismo", () => {
-    let hay = 0;
+describe("los prefijos de navegador", () => {
+  it("lo que Safari pide con prefijo va también con él, y dice lo mismo", () => {
+    const hay = new Set<string>();
     const solas: string[] = [];
-    postcss.parse(hojas).walkDecls(/^(?:user-select|backdrop-filter|text-size-adjust)$/, ({ prop, value, parent }) => {
-      hay += 1;
+    postcss.parse(hojas).walkDecls(/^(?:user-select|box-decoration-break|text-size-adjust)$/, ({ prop, value, parent }) => {
+      hay.add(prop);
       const pareja = parent?.nodes.some((otra) => otra.type === "decl" && otra.prop === `-webkit-${prop}` && otra.value === value);
       if (!pareja && parent instanceof postcss.Rule) solas.push(`${parent.selector} { ${prop}: ${value} }`);
     });
-    expect(hay).toBeGreaterThan(10);
+    expect(hay.size).toBe(3);
     expect(solas).toEqual([]);
+  });
+
+  it("no va ninguno que solo pidan navegadores más antiguos que los del README", () => {
+    const hay = new Set<string>();
+    postcss.parse(hojas).walkDecls(/^-(?!-)/, ({ prop }) => {
+      hay.add(prop);
+    });
+    expect([...hay].toSorted()).toEqual([
+      "-moz-osx-font-smoothing",
+      "-webkit-box-decoration-break",
+      "-webkit-box-orient",
+      "-webkit-font-smoothing",
+      "-webkit-line-clamp",
+      "-webkit-text-fill-color",
+      "-webkit-text-size-adjust",
+      "-webkit-user-select",
+    ]);
   });
 });
 

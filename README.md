@@ -364,8 +364,11 @@ no viajan.
 
 ## Navegadores
 
-Las dos últimas versiones de Chrome, Edge, Firefox y Safari. El CSS se publica sin traducir para versiones más
-antiguas.
+| Chrome y Edge | Firefox | Safari, también en iPhone y iPad |
+|---|---|---|
+| 138 | 152 | 26.2 |
+
+O más nuevos. Estos números no suben en una versión menor. El CSS se publica sin traducir para otros más antiguos.
 
 ## Colaborar
 
