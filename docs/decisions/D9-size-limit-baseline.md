@@ -70,12 +70,16 @@ lo que añade la librería a una app. Los presupuestos viven ahora en `.size-lim
 | Import | Real | Presupuesto |
 |---|---|---|
 | `Button` | 1,7 KB | 2,1 KB |
-| `Dialog` y sus partes | 4,6 KB | 5,8 KB |
-| todo | 45,2 KB | 58 KB |
+| `Dialog` y sus partes | 5,4 KB | 6,8 KB |
+| todo | 46 KB | 58 KB |
 
 `Button` pasa de 448 B a 1,7 KB con `asChild` (D14). La diferencia es `Slot`, que une lo del componente con
 lo del elemento que le pongas dentro y deja sin destino un enlace deshabilitado, también el de un router.
 Solo se paga una vez: lo llevan también `Dialog`, `Menu` y `Tooltip`.
+
+`Dialog` medía 4,6 KB, con un tope de 5,8, hasta las últimas correcciones de su cabecera (`CHANGELOG`,
+«Corregido»): separa el título de lo que se pulsa, y los botones no pierden el foco. Le quedaba un 6 % de
+margen, y con el corte se congela. Es la categoría 1, como en rc.4: 5,4 KB y un 25 %.
 
 `clsx` y `@floating-ui/react` cuentan desde que van en `dependencies` (D10): son 24 KB de «todo», y solo
 los paga quien usa `Tooltip` o `Menu`. La entrada `server-safe` desaparece con el fichero que medía.
