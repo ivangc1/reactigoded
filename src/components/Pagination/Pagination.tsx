@@ -164,7 +164,7 @@ export function Pagination({
   ...rest
 }: PaginationProps) {
   // Con `|| 1`, también `NaN` se queda en la primera.
-  const safeTotal = Math.max(1, Math.floor(totalPages || 1));
+  const safeTotal = Number.isFinite(totalPages) ? Math.max(1, Math.floor(totalPages)) : 1;
   const inRange = (page: number) => Math.min(Math.max(1, Math.floor(page || 1)), safeTotal);
   const { value: page, setValue: setPage } = useControllableState<number>({
     component: "Pagination",

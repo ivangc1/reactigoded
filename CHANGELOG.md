@@ -978,6 +978,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   `aria-controls` hacia un panel que no existe.
 - **En `Pagination`, «Siguiente» se movía de debajo del puntero** al avanzar por las primeras
   páginas, y una elipsis podía tapar una sola. Ahora siempre se ven los mismos huecos.
+- **`Pagination` con `totalPages={Infinity}`**, lo que da `Math.ceil(total / 0)`, pintaba un botón
+  «Infinity». Ahora es una sola página y avisa en desarrollo, como con `NaN`.
 - **`Pagination` con `variant` escribía la página actual con el texto de `secondary`.** Con una
   marca propia podía no leerse; ahora usa `--ig-text-on-{variant}`, como los demás.
 - **Al quitar la pestaña elegida de unas `Tabs`, se elige la de al lado** y no la primera, se llama
