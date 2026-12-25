@@ -1156,6 +1156,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   su icono se salía: la barra medía 64 px siempre, y su relleno crecía. Ahora crecen también ella,
   `--ig-navbar-h`, `Menu`, los toasts, `Textarea`, `Slider` y `Timeline`: miden en `rem`, como lo
   demás. Con la letra normal, lo mismo que antes.
+- **Un logo apaisado se encogía o se metía debajo de los enlaces de la `Navbar`** cuando iban justos,
+  si tenías `reset.css`. Ahora mide siempre lo mismo y ceden los enlaces.
 - **En una pantalla pequeña no se podía llegar a los enlaces de la `Navbar`.** `NavbarMenuButton`
   los saca bajo la barra mientras lleve `aria-expanded={true}`; ponlo justo delante de `NavbarNav`.
   Una `Navbar` sin ese botón ya no los esconde.

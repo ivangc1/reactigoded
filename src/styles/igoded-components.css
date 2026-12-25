@@ -3703,6 +3703,8 @@ CUÁNDO USAR:
 .ig-navbar-logo :where(img) {
   height: 2rem;
   width: auto;
+  /* Si la barra va justa, ceden los enlaces: `reset.css` la encogería. */
+  max-width: none;
 }
 
 .ig-navbar-nav {
@@ -3791,6 +3793,21 @@ CUÁNDO USAR:
   /* El sitio que sobra queda tras el logo, no a los lados del botón. */
   :where(.ig-navbar:has(.ig-navbar-menu-button)) .ig-navbar-logo {
     margin-inline-end: auto;
+  }
+
+  /* Al lado de un nombre largo, el que se parte es el nombre. */
+  .ig-navbar-logo :where(picture, img) {
+    flex-shrink: 0;
+    max-width: 100%;
+    object-fit: contain;
+  }
+}
+
+/* Un móvil con la letra del navegador más grande: el nombre baja si no cabe junto al logo. */
+@media (width < 20rem) {
+  .ig-navbar-logo {
+    flex-wrap: wrap;
+    row-gap: 0;
   }
 }
 

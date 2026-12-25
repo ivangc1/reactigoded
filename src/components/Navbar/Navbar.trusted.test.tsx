@@ -1,14 +1,18 @@
 import { useState } from "react";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render, screen, waitFor } from "@testing-library/react";
 import { Button } from "@/components/Button";
 import { Dialog, DialogContent, DialogHeader, DialogTrigger } from "@/components/Dialog";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/floating/Menu";
+import { letraDelNavegador } from "@/test/letra";
+import { conReset } from "@/test/reset";
 import { Navbar, NavbarActions, NavbarLink, NavbarLogo, NavbarMenuButton, NavbarNav } from "./index";
 
 afterEach(async () => {
   document.documentElement.style.fontSize = "";
+  conReset(true);
+  await letraDelNavegador(16);
   await page.viewport(1280, 800);
 });
 
@@ -39,6 +43,69 @@ it("con la letra al 200 % la barra crece y nada se sale de ella", () => {
     expect(top).toBeGreaterThanOrEqual(caja.top);
     expect(bottom).toBeLessThanOrEqual(caja.bottom);
   }
+});
+
+describe.each([true, false])("un logo cuatro veces más ancho que alto (con reset.css: %s)", (reset) => {
+  const imagen = (
+    <img
+      src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='100'%3E%3Crect width='400' height='100'/%3E%3C/svg%3E"
+      alt="Logo"
+    />
+  );
+
+  describe.each([
+    ["suelta", imagen],
+    ["en un `<picture>`", <picture key="p">{imagen}</picture>],
+  ])("la imagen, %s", (_, logo) => {
+    /** Dónde quedan la imagen y el nombre en una pantalla de ese ancho y con esa letra. */
+    async function mide(ancho: number, letra: number, nombre: string, enlaces = 0) {
+      conReset(reset);
+      await letraDelNavegador(letra);
+      await page.viewport(ancho, 800);
+      render(
+        <Navbar>
+          <NavbarLogo href="#inicio">
+            {logo}
+            <span>{nombre}</span>
+          </NavbarLogo>
+          <NavbarNav>
+            {Array.from({ length: enlaces }, (__, i) => (
+              <NavbarLink key={i} href={`#${String(i)}`}>{`Sección ${String(i)}`}</NavbarLink>
+            ))}
+          </NavbarNav>
+          <NavbarMenuButton />
+        </Navbar>,
+      );
+      const img = screen.getByRole<HTMLImageElement>("img", { name: "Logo" });
+      await img.decode();
+      return {
+        imagen: img.getBoundingClientRect(),
+        nombre: screen.getByText(nombre).getBoundingClientRect(),
+        barra: screen.getByRole("banner"),
+      };
+    }
+
+    it("en un móvil va al lado del nombre, aunque sea largo", async () => {
+      const { imagen: img, nombre, barra } = await mide(360, 16, "Cooperativa de la ribera del Duero");
+      expect([img.width, img.height]).toEqual([128, 32]);
+      expect(nombre.left).toBeGreaterThan(img.right);
+      expect(barra.scrollWidth).toBe(barra.clientWidth);
+    });
+
+    it.each([320, 375])("a %i px y con la letra al doble, el nombre va debajo y nada se sale", async (ancho) => {
+      const { imagen: img, nombre, barra } = await mide(ancho, 32, "Marca");
+      expect(img.height).toBe(64);
+      expect(nombre.top).toBeGreaterThanOrEqual(img.bottom);
+      expect(barra.scrollWidth).toBe(barra.clientWidth);
+    });
+
+    it("en una tableta con la barra llena no se encoge ni pisa los enlaces", async () => {
+      const { imagen: img, nombre } = await mide(800, 16, "Marca", 8);
+      expect([img.width, img.height]).toEqual([128, 32]);
+      expect(nombre.left).toBeGreaterThan(img.right);
+      expect(screen.getByText("Sección 0").getBoundingClientRect().left).toBeGreaterThan(nombre.right);
+    });
+  });
 });
 
 it("un NavbarLink sobre un botón abre un Menu, y está a la altura de los enlaces", async () => {
