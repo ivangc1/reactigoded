@@ -17,7 +17,8 @@ export interface SidebarToggleProps
  * SidebarToggle — el botón que pliega y despliega la `Sidebar` en la que está.
  *
  * Se llama «Barra lateral», plegada o no: cómo está lo dice `aria-expanded`. Si
- * cambias el `☰` por un texto, se llama como el texto.
+ * cambias el `☰` por un texto, se llama como el texto. Tiene que ser texto
+ * (`{t("plegar")}`): el que pinta un componente no lo ve.
  */
 export function SidebarToggle({
   className,
