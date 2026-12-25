@@ -55,7 +55,7 @@ comportamiento y de aspecto en casi todos los componentes.
 - Los anchos de pantalla se miden en `rem`: cambian con la letra del navegador. A 16 px son los de antes.
 - En una pantalla táctil no se aplican los estilos de `:hover`, tampoco los de `hover:ig-…`.
 
-El paquete lleva 272 ficheros: uno por componente, con sus tipos; los plugins y la orden, y las
+El paquete lleva 274 ficheros: uno por componente, con sus tipos; los plugins y la orden, y las
 hojas de estilo.
 
 ### Nombres que cambian
