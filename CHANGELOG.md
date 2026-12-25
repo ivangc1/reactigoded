@@ -1079,7 +1079,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - **`AvatarGroup` se ve en el orden en que se escribe**, que es en el que lo lee un lector de
   pantalla: el «+5» del final sale el último. Si dabas la vuelta a la lista para que saliera bien,
   ya no hace falta.
-- **Un `Tooltip` en cada `Avatar` de un `AvatarGroup` no los descoloca.**
+- **Un `Tooltip` en cada `Avatar` de un `AvatarGroup` no los descoloca.** Y con la letra del navegador
+  al doble, los que no caben en un móvil bajan de línea: con cinco ya se salía.
 - **Un texto largo no se sale de un `Button`, ni una palabra larga se corta en una `Card`.** Se
   parten. El botón, solo si no cabe en el ancho que tiene. **Contrato DOM:** el texto de `Button`,
   `DialogTrigger`, `DialogClose`, `Divider`, `MenuItem`, `MenuTrigger`, `NavbarMenuButton` y
@@ -1169,7 +1170,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - **El `icon` de `SidebarHeader` desaparecía al plegar si era un `<span>`.** Si escribes la barra en
   HTML, pon `ig-sidebar-text` en el título de `ig-sidebar-header` para que se esconda.
 - **Con la letra del navegador al 200 %, los enlaces y los botones de la `Navbar` se salían de
-  ella.** Ahora la barra crece; con la letra normal mide lo mismo, `--ig-navbar-h`.
+  ella.** Ahora la barra crece; con la letra normal mide lo mismo, `--ig-navbar-h`. Y si los enlaces
+  no caben en una línea, van en dos: en una tableta se salía de la pantalla.
 - **Con la letra del navegador más grande, al botón de una `Sidebar` plegada no le quedaba sitio**, y
   su icono se salía: la barra medía 64 px siempre, y su relleno crecía. Ahora crecen también ella,
   `--ig-navbar-h`, `Menu`, los toasts, `Textarea`, `Slider` y `Timeline`: miden en `rem`, como lo

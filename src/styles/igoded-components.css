@@ -1833,6 +1833,17 @@ ESTADOS:
   z-index: 1;
 }
 
+/* Un móvil con la letra del navegador más grande: los que no caben bajan de línea. Al lado de un
+   texto, el que cede es el texto. */
+@media (width < 20rem) {
+  .ig-avatar-group {
+    flex: none;
+    flex-wrap: wrap;
+    row-gap: var(--ig-space-1);
+    max-width: 100%;
+  }
+}
+
 
 /*
 ═══════════════════════════════════════════════════════════════════════════════
@@ -3905,6 +3916,7 @@ CUÁNDO USAR:
 
 .ig-navbar-nav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--ig-space-1);
 }
@@ -3949,9 +3961,15 @@ CUÁNDO USAR:
   display: none;
 }
 
+/* Si van en dos filas, no se pegan al borde de la barra. En una pequeña es ella la que lo lleva. */
+@media (width >= 48rem) {
+  .ig-navbar-nav {
+    padding-block: var(--ig-space-1);
+  }
+}
+
 @media (width < 48rem) {
   .ig-navbar,
-  .ig-navbar-nav,
   .ig-navbar-actions {
     flex-wrap: wrap;
   }

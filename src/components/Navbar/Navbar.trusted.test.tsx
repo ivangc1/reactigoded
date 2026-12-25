@@ -45,6 +45,34 @@ it("con la letra al 200 % la barra crece y nada se sale de ella", () => {
   }
 });
 
+it.each([800, 1100])("a %i px, los enlaces que no caben bajan de línea y nada se sale", async (ancho) => {
+  await page.viewport(ancho, 800);
+  render(
+    <Navbar>
+      <NavbarLogo href="#inicio">Acme</NavbarLogo>
+      <NavbarNav>
+        {Array.from({ length: 12 }, (_, i) => (
+          <NavbarLink key={i} href={`#${String(i)}`}>Documentación</NavbarLink>
+        ))}
+      </NavbarNav>
+      <NavbarActions>
+        <Button>Entrar</Button>
+        <Button>Registrarse</Button>
+      </NavbarActions>
+    </Navbar>,
+  );
+  const barra = screen.getByRole("banner");
+  expect(barra.scrollWidth).toBe(barra.clientWidth);
+  const { top, bottom } = barra.getBoundingClientRect();
+  for (const parte of barra.querySelectorAll("a, button")) {
+    const caja = parte.getBoundingClientRect();
+    expect(caja.top).toBeGreaterThan(top);
+    expect(caja.bottom).toBeLessThan(bottom);
+  }
+  const [entrar, registrarse] = screen.getAllByRole("button").map((el) => el.getBoundingClientRect().top);
+  expect(entrar).toBe(registrarse);
+});
+
 describe.each([true, false])("un logo cuatro veces más ancho que alto (con reset.css: %s)", (reset) => {
   const imagen = (
     <img
@@ -195,6 +223,9 @@ it("sin botón de menú los enlaces siguen a la vista, y a 320 px nada se sale",
   expect(screen.getAllByRole("link")).toHaveLength(5);
   const { scrollWidth, clientWidth } = screen.getByRole("banner");
   expect(scrollWidth).toBe(clientWidth);
+  // El aire lo lleva la barra: el de los enlaces es para cuando van en fila con el logo.
+  const [nav, inicio] = [screen.getByRole("navigation"), screen.getByRole("link", { name: "Inicio" })];
+  expect(inicio.getBoundingClientRect().top).toBe(nav.getBoundingClientRect().top);
 });
 
 it("con `aria-haspopup={false}`, que es como no llevarlo, también los saca", async () => {
