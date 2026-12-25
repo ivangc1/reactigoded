@@ -1400,9 +1400,6 @@ PARTES:
   opacity: 0.9;
 }
 
-/* 24 × 24 px donde pulsar, y la × donde quedaría sin ellos, a la altura del título: los
-   márgenes descuentan el aire que tiene alrededor. */
-
 /*
 ═══════════════════════════════════════════════════════════════════════════════
 77. BADGES
@@ -1659,7 +1656,6 @@ El ::backdrop se estiliza automáticamente. Puedes personalizarlo:
   background-color: var(--ig-bg-muted);
 }
 
-/* Botón de cerrar */
 /* Estado de carga dentro del dialog */
 .ig-dialog-loading {
   pointer-events: none;
