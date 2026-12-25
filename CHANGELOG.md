@@ -1149,6 +1149,10 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   HTML, pon `ig-sidebar-text` en el título de `ig-sidebar-header` para que se esconda.
 - **Con la letra del navegador al 200 %, los enlaces y los botones de la `Navbar` se salían de
   ella.** Ahora la barra crece; con la letra normal mide lo mismo, `--ig-navbar-h`.
+- **Con la letra del navegador más grande, al botón de una `Sidebar` plegada no le quedaba sitio**, y
+  su icono se salía: la barra medía 64 px siempre, y su relleno crecía. Ahora crecen también ella,
+  `--ig-navbar-h`, `Menu`, los toasts, `Textarea`, `Slider` y `Timeline`: miden en `rem`, como lo
+  demás. Con la letra normal, lo mismo que antes.
 - **En una pantalla pequeña no se podía llegar a los enlaces de la `Navbar`.** `NavbarMenuButton`
   los saca bajo la barra mientras lleve `aria-expanded={true}`; ponlo justo delante de `NavbarNav`.
   Una `Navbar` sin ese botón ya no los esconde.

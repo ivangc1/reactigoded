@@ -1753,7 +1753,7 @@ Aquí van las que cambian con el tema, y dos medidas que usa también tu página
 */
 
 :root {
-  --ig-navbar-h: 64px;
+  --ig-navbar-h: 4rem;
   /* Lo que tapa una barra pegada arriba: con una Navbar, `var(--ig-navbar-h)`. */
   --ig-sidebar-top: 0px;
 }

@@ -593,7 +593,7 @@ CÓMO USAR:
 
 /* Textarea */
 .ig-textarea {
-  min-height: 100px;
+  min-height: 6.25rem;
   line-height: 1.5;
   resize: vertical;
 }
@@ -1745,8 +1745,8 @@ ESTADOS:
   inset-inline-end: 0;
   width: 25%;
   height: 25%;
-  min-width: 8px;
-  min-height: 8px;
+  min-width: 0.5rem;
+  min-height: 0.5rem;
   border-radius: var(--ig-rounded-full);
   border: 2px solid var(--ig-bg-surface);
 }
@@ -1974,7 +1974,7 @@ GRUPO:
 
 .ig-skeleton-card {
   width: 100%;
-  height: 200px;
+  height: 12.5rem;
   border-radius: var(--ig-rounded-lg);
 }
 
@@ -2365,7 +2365,7 @@ LOS ITEMS:
 .ig-menu-content {
   /* Por encima de una cabecera fija, que es donde suele ir el botón. */
   z-index: var(--ig-z-popover);
-  min-width: 180px;
+  min-width: 11.25rem;
   max-width: calc(100% - 0.5rem);
   /* Lo que queda libre en la ventana, que mide `Menu`: lo que no cabe se desplaza. */
   max-height: var(--ig-menu-max-height, none);
@@ -2768,8 +2768,8 @@ COLOR: ig-tone-success, ig-tone-danger… Sin ninguno, gris.
   flex-direction: column;
   gap: var(--ig-space-3);
   z-index: var(--ig-z-toast);
-  /* Un toast corto mide 300 px, y ninguno se sale de la ventana. */
-  min-width: min(300px + 2 * var(--ig-space-4), 100%);
+  /* Lo que mide un toast corto, y ninguno se sale de la ventana. */
+  min-width: min(18.75rem + 2 * var(--ig-space-4), 100%);
   max-width: 100%;
   max-height: calc(100% - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   padding: var(--ig-space-4);
@@ -2807,8 +2807,8 @@ COLOR: ig-tone-success, ig-tone-danger… Sin ninguno, gris.
   display: flex;
   align-items: flex-start;
   gap: var(--ig-space-3);
-  min-width: min(300px, 100%);
-  max-width: 420px;
+  min-width: min(18.75rem, 100%);
+  max-width: 26.25rem;
   padding: var(--ig-space-4);
   background-color: var(--ig-bg-elevated);
   border-radius: var(--ig-rounded-lg);
@@ -3166,7 +3166,7 @@ CUÁNDO USAR:
   appearance: none;
   width: 100%;
   /* La barra es fina, pero se pulsa en todo este alto. */
-  height: max(1.5rem, var(--ig-slider-thumb-size, 18px));
+  height: max(1.5rem, var(--ig-slider-thumb-size, 1.125rem));
   /* Los de un campo de texto, que `reset.css` da a todo `<input>`: engordarían la caja y
      le pondrían un anillo además del suyo al tirador. */
   margin: 0;
@@ -3180,14 +3180,14 @@ CUÁNDO USAR:
 }
 
 .ig-slider::-webkit-slider-runnable-track {
-  height: var(--ig-slider-track-h, 6px);
+  height: var(--ig-slider-track-h, 0.375rem);
   background: var(--ig-slider-track, var(--ig-neutral-500));
   border-radius: var(--ig-rounded-full);
 }
 
 .ig-slider::-moz-range-track {
   box-sizing: border-box;
-  height: var(--ig-slider-track-h, 6px);
+  height: var(--ig-slider-track-h, 0.375rem);
   background: var(--ig-slider-track, var(--ig-neutral-500));
   border-radius: var(--ig-rounded-full);
 }
@@ -3195,10 +3195,10 @@ CUÁNDO USAR:
 .ig-slider::-webkit-slider-thumb {
   appearance: none;
   box-sizing: border-box;
-  width: var(--ig-slider-thumb-size, 18px);
-  height: var(--ig-slider-thumb-size, 18px);
+  width: var(--ig-slider-thumb-size, 1.125rem);
+  height: var(--ig-slider-thumb-size, 1.125rem);
   /* Empieza donde la barra: sube hasta quedar centrado en ella. */
-  margin-top: calc((var(--ig-slider-track-h, 6px) - var(--ig-slider-thumb-size, 18px)) / 2);
+  margin-top: calc((var(--ig-slider-track-h, 0.375rem) - var(--ig-slider-thumb-size, 1.125rem)) / 2);
   background: var(--ig-slider-thumb, var(--ig-tone, var(--ig-secondary)));
   border: 2px solid var(--ig-bg-base);
   border-radius: var(--ig-rounded-full);
@@ -3209,8 +3209,8 @@ CUÁNDO USAR:
 /* Firefox lo centra él. */
 .ig-slider::-moz-range-thumb {
   box-sizing: border-box;
-  width: var(--ig-slider-thumb-size, 18px);
-  height: var(--ig-slider-thumb-size, 18px);
+  width: var(--ig-slider-thumb-size, 1.125rem);
+  height: var(--ig-slider-thumb-size, 1.125rem);
   background: var(--ig-slider-thumb, var(--ig-tone, var(--ig-secondary)));
   border: 2px solid var(--ig-bg-base);
   border-radius: var(--ig-rounded-full);
@@ -3482,7 +3482,8 @@ CUÁNDO USAR:
   position: sticky;
   top: var(--ig-sidebar-top);
   flex-shrink: 0;
-  width: var(--ig-sidebar-w, 280px);
+  width: var(--ig-sidebar-w, 17.5rem);
+  max-width: 100%;
   height: calc(100dvh - var(--ig-sidebar-top));
   /* La barra de gestos de un móvil. */
   padding-bottom: env(safe-area-inset-bottom, 0);
@@ -3494,7 +3495,7 @@ CUÁNDO USAR:
 }
 
 .ig-sidebar-collapsed {
-  width: var(--ig-sidebar-w-collapsed, 64px);
+  width: var(--ig-sidebar-w-collapsed, 4rem);
 }
 
 .ig-sidebar-header {
@@ -3699,7 +3700,7 @@ CUÁNDO USAR:
 }
 
 .ig-navbar-logo :where(img) {
-  height: 32px;
+  height: 2rem;
   width: auto;
 }
 
@@ -3840,7 +3841,7 @@ CUÁNDO USAR:
 .ig-timeline::before {
   content: '';
   position: absolute;
-  inset-inline-start: calc((var(--ig-timeline-dot-size, 12px) - var(--ig-timeline-line-w, 2px)) / 2);
+  inset-inline-start: calc((var(--ig-timeline-dot-size, 0.75rem) - var(--ig-timeline-line-w, 2px)) / 2);
   top: 0;
   bottom: 0;
   width: var(--ig-timeline-line-w, 2px);
@@ -3864,8 +3865,8 @@ CUÁNDO USAR:
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--ig-timeline-dot-size, 12px);
-  height: var(--ig-timeline-dot-size, 12px);
+  width: var(--ig-timeline-dot-size, 0.75rem);
+  height: var(--ig-timeline-dot-size, 0.75rem);
   border-radius: var(--ig-rounded-full);
   background-color: var(--ig-tone, var(--ig-secondary));
   border: 2px solid var(--ig-bg-base);
@@ -3878,16 +3879,16 @@ CUÁNDO USAR:
 /* Un número o un icono necesitan más sitio. La línea y los puntos vacíos de la
    misma lista se centran con el que lo lleva. */
 .ig-timeline-dot:where(:not(:empty)) {
-  width: max(var(--ig-timeline-dot-size, 12px), 1.5rem);
-  height: max(var(--ig-timeline-dot-size, 12px), 1.5rem);
+  width: max(var(--ig-timeline-dot-size, 0.75rem), 1.5rem);
+  height: max(var(--ig-timeline-dot-size, 0.75rem), 1.5rem);
 }
 
 .ig-timeline:where(:has(> .ig-timeline-item > .ig-timeline-dot:not(:empty)))::before {
-  inset-inline-start: calc((max(var(--ig-timeline-dot-size, 12px), 1.5rem) - var(--ig-timeline-line-w, 2px)) / 2);
+  inset-inline-start: calc((max(var(--ig-timeline-dot-size, 0.75rem), 1.5rem) - var(--ig-timeline-line-w, 2px)) / 2);
 }
 
 :where(.ig-timeline:has(> .ig-timeline-item > .ig-timeline-dot:not(:empty)) > .ig-timeline-item) > .ig-timeline-dot:where(:empty) {
-  margin: calc((max(var(--ig-timeline-dot-size, 12px), 1.5rem) - var(--ig-timeline-dot-size, 12px)) / 2);
+  margin: calc((max(var(--ig-timeline-dot-size, 0.75rem), 1.5rem) - var(--ig-timeline-dot-size, 0.75rem)) / 2);
 }
 
 .ig-timeline-content {
@@ -4365,7 +4366,7 @@ de los componentes.
 
   /* El tirador empieza dentro del borde de la barra: sube lo que mide. */
   .ig-slider::-webkit-slider-thumb {
-    margin-top: calc((var(--ig-slider-track-h, 6px) - var(--ig-slider-thumb-size, 18px)) / 2 - var(--ig-border-width));
+    margin-top: calc((var(--ig-slider-track-h, 0.375rem) - var(--ig-slider-thumb-size, 1.125rem)) / 2 - var(--ig-border-width));
   }
 
   .ig-slider:disabled::-webkit-slider-runnable-track {

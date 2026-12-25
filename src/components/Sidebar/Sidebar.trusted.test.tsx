@@ -1,8 +1,9 @@
 import { afterEach, expect, it } from "vitest";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import type { CSSProperties } from "react";
 import { render, screen } from "@testing-library/react";
 import { arbolDe } from "@/test/accesibilidad";
+import { letraDelNavegador } from "@/test/letra";
 import { conReset } from "@/test/reset";
 import { Navbar } from "@/components/Navbar";
 import { Sidebar } from "./Sidebar";
@@ -13,8 +14,10 @@ import { SidebarItem } from "./SidebarItem";
 import { SidebarNav } from "./SidebarNav";
 import { SidebarToggle } from "./SidebarToggle";
 
-afterEach(() => {
+afterEach(async () => {
   conReset(true);
+  await letraDelNavegador(16);
+  await page.viewport(1280, 800);
 });
 
 const Nuevos = ({ cuantos }: { cuantos: number }) => <b>{cuantos}</b>;
@@ -67,7 +70,8 @@ it("plegada, la cabecera enseña su icono, sea lo que sea, y nada más", () => {
   expect(screen.getByText("Mi App")).not.toBeVisible();
 });
 
-it("plegada, el botón que la despliega cabe en ella", () => {
+it.each([16, 24, 32])("plegada, el botón que la despliega cabe en ella, con la letra a %i px", async (letra) => {
+  await letraDelNavegador(letra);
   render(
     <Sidebar defaultCollapsed>
       <SidebarFooter>
@@ -79,8 +83,21 @@ it("plegada, el botón que la despliega cabe en ella", () => {
   const boton = screen.getByRole("button");
   const { left, right, height } = boton.getBoundingClientRect();
   expect(boton.scrollWidth).toBeLessThanOrEqual(boton.clientWidth);
-  expect([left - barra.left, barra.right - right]).toEqual([16, 17]);
-  expect(height).toBe(39);
+  expect([left - barra.left, barra.right - right]).toEqual([letra, letra + 1]);
+  expect(height).toBeGreaterThan(2.3 * letra);
+});
+
+it("con la letra muy grande, en una ventana estrecha no mide más que su sitio", async () => {
+  await letraDelNavegador(32);
+  await page.viewport(400, 700);
+  render(
+    <div style={{ display: "flex" }}>
+      <Sidebar />
+      <main>Texto</main>
+    </div>,
+  );
+  const barra = screen.getByRole("complementary");
+  expect(barra.offsetWidth).toBe(barra.parentElement!.offsetWidth);
 });
 
 it.each([false, true])(

@@ -145,6 +145,17 @@ describe("lo que mide la pantalla", () => {
   });
 });
 
+describe("lo que mide un componente", () => {
+  it("va en `rem`: crece con la letra que cada cual tiene en su navegador", () => {
+    const enPixeles: string[] = [];
+    // En píxeles, una línea, y los 24 que como poco tiene que medir lo que se pulsa.
+    postcss.parse(componentsCss).walkDecls(/^(?:(?:min-|max-)?(?:width|height)|--ig-.*)$/, ({ prop, value }) => {
+      if (/(?<![\w.-])(?!24px)(?:[5-9]|\d{2,})px/.test(value)) enPixeles.push(`${prop}: ${value}`);
+    });
+    expect(enPixeles).toEqual([]);
+  });
+});
+
 describe("lo que Safari pide con prefijo", () => {
   it("va también con él, y dice lo mismo", () => {
     let hay = 0;

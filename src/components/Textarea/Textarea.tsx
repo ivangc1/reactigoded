@@ -32,7 +32,7 @@ export interface TextareaProps
 }
 
 /**
- * Textarea — `<textarea>` estilizado. Mide las líneas de `rows`; sin `rows`, 100 px.
+ * Textarea — `<textarea>` estilizado. Mide las líneas de `rows`; sin `rows`, `6.25rem`.
  *
  * Para que un lector de pantalla diga la ayuda y el error al llegar al campo, pon
  * sus `id` en `aria-describedby`, separados por un espacio.
