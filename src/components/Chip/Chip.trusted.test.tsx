@@ -4,6 +4,7 @@ import { render, screen } from "@testing-library/react";
 import { userEvent } from "vitest/browser";
 import { arbolDe } from "@/test/accesibilidad";
 import { contraste, contrasteDelTexto, fondo } from "@/test/colores";
+import { cn } from "@/utils/cn";
 import { Chip } from "./Chip";
 
 const VARIANTES = ["neutral", "brand", "secondary", "success", "warning", "danger", "info"] as const;
@@ -61,14 +62,26 @@ it("un texto largo se parte dentro del chip, que no se sale de su caja ni aplast
   for (const chip of screen.getByTestId("caja").children) {
     const { left, right, width } = chip.getBoundingClientRect();
     expect(width).toBe(200);
-    const contenido = document.createRange();
-    contenido.selectNodeContents(chip);
-    for (const trozo of contenido.getClientRects()) {
-      expect(trozo.left).toBeGreaterThan(left);
-      expect(trozo.right).toBeLessThan(right);
+    const textos = document.createTreeWalker(chip, NodeFilter.SHOW_TEXT);
+    while (textos.nextNode()) {
+      const texto = document.createRange();
+      texto.selectNodeContents(textos.currentNode);
+      for (const trozo of texto.getClientRects()) {
+        expect(trozo.left).toBeGreaterThan(left);
+        expect(trozo.right).toBeLessThan(right);
+      }
     }
     expect(chip.querySelector(".ig-close")!.getBoundingClientRect().width).toBe(16);
   }
+});
+
+it.each(["sm", "md", "lg"] as const)("%s: el botón que elige mide lo que el chip", (size) => {
+  render(<Chip selectable size={size}>Madrid</Chip>);
+  const [elige, chip] = [boton("Madrid"), boton("Madrid").parentElement!].map((el) => {
+    const { x, y, width, height } = el.getBoundingClientRect();
+    return { x, y, width, height };
+  });
+  expect(elige).toEqual(chip);
 });
 
 describe("un chip que se elige y además se quita", () => {
@@ -94,6 +107,8 @@ describe("un chip que se elige y además se quita", () => {
       expect(quien(centro + lejos, medio)).toBe(boton("Quitar Madrid"));
       expect(quien(centro, medio + lejos)).toBe(boton("Quitar Madrid"));
     }
+    // Y la caja del otro no entra en ellos: es lo que mira axe.
+    expect(centro - boton("Madrid").getBoundingClientRect().right).toBeGreaterThanOrEqual(12);
 
     await userEvent.click(boton("Madrid"));
     expect([elegir.mock.calls.length, quitar.mock.calls.length]).toEqual([1, 0]);
@@ -122,7 +137,7 @@ describe("un chip que se elige y además se quita", () => {
     expect(boton("Después")).toHaveFocus();
   });
 
-  it("se ve como el que solo se elige: también con el foco, elegido y deshabilitado", async () => {
+  it("se ve como un `<button class=\"ig-chip\">`: también con el foco, elegido y deshabilitado", async () => {
     const estados = [{}, { selected: true }, { disabled: true }, { selected: true, disabled: true }];
     render(
       <>
@@ -130,9 +145,19 @@ describe("un chip que se elige y además se quita", () => {
         {VARIANTES.flatMap((nombre) =>
           estados.map((estado, i) => (
             <p key={`${nombre} ${String(i)}`}>
-              <Chip variant={nombre} selectable {...estado}>Uno</Chip>
+              <button
+                type="button"
+                disabled={estado.disabled}
+                className={cn(
+                  "ig-chip ig-chip-selectable",
+                  nombre !== "neutral" && `ig-tone-${nombre}`,
+                  estado.selected && "ig-chip-selected",
+                )}
+              >
+                Uno
+              </button>
               <Chip variant={nombre} selectable {...estado} onRemove={() => {}}>Dos</Chip>
-              <Chip variant={nombre} selectable {...estado} onRemove={undefined}>Uno</Chip>
+              <Chip variant={nombre} selectable {...estado}>Uno</Chip>
             </p>
           )),
         )}

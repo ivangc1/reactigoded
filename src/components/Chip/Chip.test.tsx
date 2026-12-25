@@ -78,12 +78,15 @@ describe("Chip", () => {
     expect(onSelectedChange).toHaveBeenCalledTimes(2);
   });
 
-  it("con `selectable` y `onRemove`, el aspecto va al chip entero y lo demás al botón que elige", () => {
+  it.each([
+    ["solo", undefined, []],
+    ["con su ×", () => {}, ["Eliminar Madrid"]],
+  ])("con `selectable`, %s, el aspecto va al chip entero y lo demás al botón que elige", (_, onRemove, aspas) => {
     const ref = createRef<HTMLButtonElement>();
     const { container } = render(
       <Chip
         selectable
-        onRemove={() => {}}
+        onRemove={onRemove}
         ref={ref}
         id="madrid"
         aria-describedby="ayuda"
@@ -104,19 +107,17 @@ describe("Chip", () => {
     expect(elige).toHaveAttribute("aria-describedby", "ayuda");
     expect(elige).not.toHaveAttribute("style");
     // La × va al lado, no dentro.
-    expect([...chip.children]).toEqual([elige, screen.getByRole("button", { name: "Eliminar Madrid" })]);
+    expect([...chip.children]).toEqual([elige, ...aspas.map((name) => screen.getByRole("button", { name }))]);
   });
 
-  it("si la × solo sale cuando está elegido, el foco sigue en el botón que elige", async () => {
+  it.each<[string, (elegido: boolean) => { onRemove?: (() => void) | undefined }]>([
+    ["con `undefined`", (elegido) => ({ onRemove: elegido ? () => {} : undefined })],
+    ["sin la prop", (elegido) => (elegido ? { onRemove: () => {} } : {})],
+  ])("si la × solo sale cuando está elegido, el foco sigue en el botón que elige: %s", async (_, conAspa) => {
     function Filtro() {
       const [elegido, setElegido] = useState(false);
       return (
-        <Chip
-          selectable
-          selected={elegido}
-          onSelectedChange={setElegido}
-          onRemove={elegido ? () => {} : undefined}
-        >
+        <Chip selectable selected={elegido} onSelectedChange={setElegido} {...conAspa(elegido)}>
           Novela
         </Chip>
       );

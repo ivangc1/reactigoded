@@ -3324,7 +3324,8 @@ ESTRUCTURA:
   Frontend
 </button>
 
-<!-- Chip seleccionable con botón de cerrar: un botón no puede ir dentro de otro -->
+<!-- Chip seleccionable con botón de cerrar: un botón no puede ir dentro de otro. `Chip` lo pinta
+     siempre así, para que la × pueda ir y venir -->
 <span class="ig-chip ig-chip-selectable">
   <button class="ig-chip-action" aria-pressed="false">Backend</button>
   <button class="ig-close ig-close-sm" aria-label="Eliminar Backend">×</button>
@@ -3349,11 +3350,13 @@ CUÁNDO USAR:
   --ig-chip-ink: var(--ig-text-body);
   --ig-chip-line: var(--ig-border-control);
   --ig-chip-tint: color-mix(in srgb, var(--ig-tone) 15%, transparent);
+  --ig-chip-pad-block: var(--ig-space-1);
+  --ig-chip-pad-inline: var(--ig-space-3);
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--ig-space-1);
-  padding: var(--ig-space-1) var(--ig-space-3);
+  padding: var(--ig-chip-pad-block) var(--ig-chip-pad-inline);
   font-family: inherit;
   font-size: var(--ig-text-sm);
   font-weight: var(--ig-fw-medium);
@@ -3375,13 +3378,17 @@ CUÁNDO USAR:
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-/* El botón que elige, cuando el chip también se quita. El aspecto, el anillo de foco
-   y lo deshabilitado son del chip entero: de este solo se ve el texto. */
+/* El botón que elige, si va dentro del chip. El aspecto, el anillo de foco y lo deshabilitado
+   son del chip entero: de este solo se ve el texto. Pero mide lo que él, con su relleno y su
+   borde, y un `Menu` o un `Tooltip` se colocan junto al chip y no junto al texto. */
 .ig-chip-action {
   display: inline-flex;
   align-items: center;
   gap: inherit;
-  padding: 0;
+  margin-block: calc(-1 * var(--ig-chip-pad-block) - var(--ig-border-width));
+  margin-inline: calc(-1 * var(--ig-chip-pad-inline) - var(--ig-border-width));
+  padding-block: calc(var(--ig-chip-pad-block) + var(--ig-border-width));
+  padding-inline: calc(var(--ig-chip-pad-inline) + var(--ig-border-width));
   background: none;
   border: none;
   border-radius: inherit;
@@ -3393,6 +3400,12 @@ CUÁNDO USAR:
   outline: none;
   text-align: inherit;
   transition: none;
+}
+
+/* Con una ×, solo hasta su texto: ella necesita 24 px para sí. */
+.ig-chip-action:where(:not(:last-child)) {
+  margin-inline-end: 0;
+  padding-inline-end: 0;
 }
 
 /* Se elige desde cualquier punto del chip, borde incluido. */
@@ -3429,12 +3442,14 @@ CUÁNDO USAR:
 
 /* Tamaños */
 .ig-chip-sm {
-  padding: var(--ig-space-0-5) var(--ig-space-2);
+  --ig-chip-pad-block: var(--ig-space-0-5);
+  --ig-chip-pad-inline: var(--ig-space-2);
   font-size: var(--ig-text-xs);
 }
 
 .ig-chip-lg {
-  padding: var(--ig-space-2) var(--ig-space-4);
+  --ig-chip-pad-block: var(--ig-space-2);
+  --ig-chip-pad-inline: var(--ig-space-4);
   font-size: var(--ig-text-base);
 }
 
@@ -4171,7 +4186,7 @@ de los componentes.
 `src/styles/forced-colors.trusted.test.tsx` lo comprueba en Chromium.
 */
 @media (forced-colors: active) {
-  /* El anillo de los campos, de las marcas y del chip que además se quita es una
+  /* El anillo de los campos, de las marcas y del chip que se elige es una
      sombra. Este outline ocupa lo mismo, 4 px. El del resto lo pone
      `igoded-base.css`, igual. */
   .ig-chip:has(> .ig-chip-action:focus-visible),

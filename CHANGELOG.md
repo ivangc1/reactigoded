@@ -36,8 +36,8 @@ comportamiento y de aspecto en casi todos los componentes.
   Si `open` lo llevas tú, con Escape sigue abierto hasta que lo cambias.
 - `ThemeToggle` sigue el tema del sistema hasta que alguien elige uno. Para empezar en oscuro,
   `defaultTheme="dark"`. Copia otra vez el script del README, si lo usas.
-- `className` y `style` van siempre a la parte de fuera: en `Slider`, a su caja; en `Checkbox`, `Radio`
-  y `Switch`, a la etiqueta.
+- `className` y `style` van siempre a la parte de fuera: en `Slider` y en un `Chip` que se elige, a su
+  caja; en `Checkbox`, `Radio` y `Switch`, a la etiqueta.
 - La `Sidebar` se queda en la pantalla al bajar por la página. Si va debajo de una `Navbar` con
   `position="sticky"`, ponle `--ig-sidebar-top: var(--ig-navbar-h)` o la barra le tapará la cabecera.
 - En tus tests cambian roles y nombres accesibles: los toasts ya no son `role="status"`, ni `ErrorText`,
@@ -1005,9 +1005,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   tabla del detalle de una fila, con las rayas, los bordes y el tamaño de la de fuera.
 - **Un `Chip` que se elige y además se quita son dos botones**, uno para cada cosa: antes la × iba
   dentro del botón, y con lector de pantalla no se podía saber qué hacía cada uno. `disabled` apaga
-  los dos; antes la × seguía quitándolo. **Contrato DOM:** con `selectable` y `onRemove`, `.ig-chip`
-  es un `<span>` con dos botones, `.ig-chip-action` y `.ig-close`. `className` y `style` van al
-  `<span>`; la `ref`, el `id`, los `aria-*` y los eventos, al que elige.
+  los dos; antes la × seguía quitándolo. **Contrato DOM:** con `selectable`, `.ig-chip` ya no es el
+  botón, sino un `<span>` que lo lleva dentro, `.ig-chip-action`, y a su lado la ×, `.ig-close`.
+  `className` y `style` van al `<span>`; la `ref`, el `id`, los `aria-*` y los eventos, al botón.
 - **Lo que se pulsa mide 24 × 24 px o más**, el mínimo de la WCAG 2.2, aunque se vea más pequeño: la
   × de `Alert` y `Toast` (se pulsaba en 12 × 20) y la de `Chip` (16 × 16), las casillas y los radios
   (18 × 18) y la barra de `Slider`, que solo respondía en sus 6 px de alto. **Cambio visual:** una
@@ -1044,9 +1044,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   aunque la nota fuera otra: un padre que no la acepta, o que la cambia después.
 - **`hidden` esconde también los componentes y las clases del DS**, con prefijo o sin él. `<Button
   hidden>` o `<div hidden className="ig-flex">` se seguían viendo: una clase con `display` le gana
-  al `hidden` del navegador. En `Checkbox`, `Radio`, `Switch`, `ThemeToggle`, `Slider`, un `Chip`
-  con dos botones y una `Table scrollable` solo llegaba a la parte de dentro; ahora va a la de
-  fuera, como `className`. Con `reset.css`, tampoco se escondía un `<img hidden>`.
+  al `hidden` del navegador. En `Checkbox`, `Radio`, `Switch`, `ThemeToggle`, `Slider` y una
+  `Table scrollable` solo llegaba a la parte de dentro; ahora va a la de fuera, como `className`.
+  Con `reset.css`, tampoco se escondía un `<img hidden>`.
 - **Los controles dentro de una `Card` que se pulsaba respondían mal al teclado**: un campo no
   admitía espacios, y Enter en un botón o un enlace pulsaba también la card.
 - **Una card que es un `<button disabled>` se veía y se levantaba como las demás.**

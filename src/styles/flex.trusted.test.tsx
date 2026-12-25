@@ -13,7 +13,9 @@ import { Pagination } from "@/components/Pagination";
 /** Lo que mide la pieza dentro de una caja de 400 px de ancho con ese estilo. */
 function medida(pieza: ReactNode, caja: CSSProperties = {}) {
   const { unmount } = render(<div style={{ width: 400, ...caja }}>{pieza}</div>);
-  const { width, height } = screen.getByTestId("pieza").getBoundingClientRect();
+  const marcada = screen.getByTestId("pieza");
+  // En un `Chip` que se elige, la marca va en el botón de dentro.
+  const { width, height } = (marcada.closest(".ig-chip") ?? marcada).getBoundingClientRect();
   unmount();
   return { width, height };
 }

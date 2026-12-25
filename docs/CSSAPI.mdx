@@ -346,7 +346,7 @@ Los estados son los del `<input>`: `checked`, `disabled`, `.indeterminate` y, co
 | Color | `.ig-tone-*`; sin ella, neutro |
 | Tallas | `.ig-chip-{sm,lg}` |
 | Modificadores | `.ig-chip-selectable` · `.ig-chip-selected` |
-| Partes | `.ig-chip-action` (el botón que elige, si el chip además se quita) · [la ×](#cerrar) pequeña |
+| Partes | `.ig-chip-action` (el botón que elige, si va dentro del chip) · [la ×](#cerrar) pequeña |
 
 ```html
 <span class="ig-chip ig-tone-brand">Etiqueta</span>
@@ -355,7 +355,7 @@ Los estados son los del `<input>`: `checked`, `disabled`, `.indeterminate` y, co
 </span>
 <button type="button" class="ig-chip ig-tone-secondary ig-chip-selectable ig-chip-selected" aria-pressed="true">Selección</button>
 
-<!-- Se elige y se quita: dos botones, uno al lado del otro -->
+<!-- Se elige y se quita: dos botones, uno al lado del otro. `Chip` lleva siempre el primero, con × y sin ella -->
 <span class="ig-chip ig-chip-selectable">
   <button type="button" class="ig-chip-action" aria-pressed="false">Novela</button>
   <button type="button" class="ig-close ig-close-sm" aria-label="Eliminar Novela">×</button>

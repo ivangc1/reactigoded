@@ -249,7 +249,7 @@ it("el gris del sistema queda para lo deshabilitado y los textos de ejemplo", as
   const controles = document.querySelectorAll(
     ".deshabilitados :is(a, button, .ig-chip, .ig-checkbox-mark, .ig-radio-mark, .ig-switch-track)",
   );
-  expect([...controles].map((el) => getComputedStyle(el).borderTopColor)).toEqual(Array(10).fill(gris));
+  expect([...controles].map((el) => getComputedStyle(el).borderTopColor)).toEqual(Array(11).fill(gris));
   for (const el of document.querySelectorAll(".deshabilitados :is(a, button)")) {
     expect.soft(getComputedStyle(el).color, el.className).toBe(gris);
   }
