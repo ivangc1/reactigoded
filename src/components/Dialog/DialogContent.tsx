@@ -250,7 +250,7 @@ export function DialogContent({
       )}
       aria-labelledby={
         rest["aria-labelledby"] ??
-        (rest["aria-label"] ? undefined : (titleIds ?? undefined))
+        (rest["aria-label"] ? undefined : titleIds)
       }
       aria-busy={loading || rest["aria-busy"]}
       onCancel={(e) => {

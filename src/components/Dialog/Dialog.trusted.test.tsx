@@ -13,6 +13,7 @@ import {
   type AlertDialogContentProps,
 } from "@/components/AlertDialog";
 import { Button } from "@/components/Button";
+import { arbolDe } from "@/test/accesibilidad";
 import {
   Dialog,
   DialogBody,
@@ -750,6 +751,48 @@ it("con uno abierto, la página de detrás no se desplaza ni se mueve de sitio",
   await rueda(640, 400, 300);
   await waitFor(() => {
     expect(pagina.scrollTop).toBe(500);
+  });
+});
+
+describe("el nombre, para un lector de pantalla", () => {
+  afterEach(() => page.viewport(1280, 800));
+
+  async function nombreDe(cabecera: React.ReactNode) {
+    render(
+      <Dialog defaultOpen>
+        <DialogContent>
+          <DialogHeader>
+            {cabecera}
+            <DialogClose />
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>,
+    );
+    const [dialogo = ""] = await arbolDe(await screen.findByRole("dialog"));
+    return /^dialog "([^"]*)"/.exec(dialogo)?.[1]?.trim();
+  }
+
+  it.each([
+    [400, "Editar"],
+    [1280, "Editar el perfil de Ana"],
+  ])("a %i px, el título que dejan ver los estilos", async (ancho, titulo) => {
+    await page.viewport(ancho, 800);
+    const nombre = await nombreDe(
+      <>
+        <style>{"@media (width < 40rem) { .largo { display: none } } @media (width >= 40rem) { .corto { display: none } }"}</style>
+        <h2 className="largo">Editar el perfil de Ana</h2>
+        <h2 className="corto">Editar</h2>
+      </>,
+    );
+    expect(nombre).toBe(titulo);
+  });
+
+  it.each([
+    ["otro encabezado", <Fragment key="1"><h2>Editar a Ana</h2><h2 inert>Borrador</h2></Fragment>],
+    ["el único encabezado", <Fragment key="1"><h2 inert>Borrador</h2>Editar a <b>Ana</b></Fragment>],
+    ["un trozo del texto", <Fragment key="1">Editar a Ana <span inert>Borrador</span></Fragment>],
+  ])("sin lo que lleva `inert`: %s", async (_, cabecera) => {
+    expect(await nombreDe(cabecera)).toBe("Editar a Ana");
   });
 });
 

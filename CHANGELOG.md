@@ -55,7 +55,7 @@ comportamiento y de aspecto en casi todos los componentes.
 - Los anchos de pantalla se miden en `rem`: cambian con la letra del navegador. A 16 px son los de antes.
 - En una pantalla táctil no se aplican los estilos de `:hover`, tampoco los de `hover:ig-…`.
 
-El paquete lleva 274 ficheros: uno por componente, con sus tipos; los plugins y la orden, y las
+El paquete lleva 275 ficheros: uno por componente, con sus tipos; los plugins y la orden, y las
 hojas de estilo.
 
 ### Nombres que cambian
@@ -1099,6 +1099,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - **Un diálogo se llamaba también como los botones de su cabecera**, «Editar a Ana Cerrar», si el
   título iba en un Fragment (`{nuevo ? "Crear" : <>Editar a <b>Ana</b></>}`), si los botones iban en
   un `<div>` o eran un `<span role="button">`, o si el `<h2>` iba con ellos en un `<div>`.
+- **Un título oculto se leía también** si en la cabecera había un botón: con dos `<h2>`, uno de ellos
+  con `hidden`, el diálogo se llamaba como los dos. Y de dos `DialogHeader`, uno por paso, le daba el
+  nombre el último, aunque se viera el otro. Lo oculto solo cuenta ya si no se ve nada más.
 - **La × de un diálogo perdía el foco si el título llegaba después**, como con `{cargando ?
   <Skeleton /> : <h2>…</h2>}`.
 - **El título de un diálogo con texto y negrita salía partido** si no iba en un `<h2>`: con

@@ -1,5 +1,5 @@
 import { describe, it, expect, onTestFinished, vi } from "vitest";
-import { Fragment, createRef, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
+import { Fragment, createRef, useEffect, useLayoutEffect, useState, type HTMLAttributes, type ReactNode } from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Button } from "@/components/Button";
@@ -1013,6 +1013,73 @@ describe("nombre accesible del Dialog: el título de DialogHeader, sin sus contr
     expect(screen.getByRole("dialog")).toHaveAccessibleName("Editar a Ana");
   });
 
+  // Apuntado por su id se lee, aunque esté oculto.
+  describe.each<[string, HTMLAttributes<HTMLElement>]>([
+    ["hidden", { hidden: true }],
+    ["aria-hidden", { "aria-hidden": "true" }],
+    ["display: none", { style: { display: "none" } }],
+    ["visibility: hidden", { style: { visibility: "hidden" } }],
+  ])("lo que se esconde con `%s` no cuenta", (_, oculto) => {
+    it.each<[string, ReactNode]>([
+      ["otro `<h2>`", <Fragment key="1"><h2>Editar a Ana</h2><h2 {...oculto}>Borrador</h2><DialogClose /></Fragment>],
+      ["un `<div>` con otro `<h2>`", <Fragment key="1"><h2>Editar a Ana</h2><div {...oculto}><h2>Borrador</h2></div><DialogClose /></Fragment>],
+      ["el único `<h2>`, junto a un texto", <Fragment key="1"><h2 {...oculto}>Borrador</h2>Editar a <b>Ana</b> <DialogClose /></Fragment>],
+      ["el único `<h2>`, en un grupo", <Fragment key="1"><hgroup><h2 {...oculto}>Borrador</h2><p>Editar a Ana</p></hgroup><DialogClose /></Fragment>],
+      ["un párrafo", <Fragment key="1"><p {...oculto}>Borrador</p><p>Editar a Ana</p><DialogClose /></Fragment>],
+      ["un trozo del texto", <Fragment key="1">Editar a Ana <span {...oculto}>Borrador</span><DialogClose /></Fragment>],
+      ["un texto y un botón", <Fragment key="1">Editar a Ana <div {...oculto}>Borrador {cerrar}</div></Fragment>],
+      ["un botón, junto a un componente", <Fragment key="1">{"Editar a "}<Nombre /><div {...oculto}>{cerrar}</div></Fragment>],
+    ])("%s", (__, cabecera) => {
+      render(
+        <Dialog defaultOpen>
+          <DialogContent>
+            <DialogHeader>{cabecera}</DialogHeader>
+          </DialogContent>
+        </Dialog>,
+      );
+      expect(screen.getByRole("dialog")).toHaveAccessibleName("Editar a Ana");
+    });
+
+    it("salvo que no se vea nada más: entonces está para que se lea", () => {
+      render(
+        <Dialog defaultOpen>
+          <DialogContent>
+            <DialogHeader>
+              <h2 {...oculto}>Editar a Ana</h2>
+              <DialogClose />
+            </DialogHeader>
+          </DialogContent>
+        </Dialog>,
+      );
+      expect(screen.getByRole("dialog")).toHaveAccessibleName("Editar a Ana");
+    });
+  });
+
+  it("de varias cabeceras, las que se ven", () => {
+    const pinta = (paso: number) => (
+      <Dialog defaultOpen>
+        <DialogContent>
+          <DialogHeader hidden={paso === 2}>
+            <h2>Tus datos</h2>
+          </DialogHeader>
+          <div hidden={paso === 1}>
+            <DialogHeader>El pago</DialogHeader>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+    const { rerender } = render(pinta(1));
+    for (const [paso, nombre] of [
+      [1, "Tus datos"],
+      [2, "El pago"],
+      [1, "Tus datos"],
+      [3, "Tus datos El pago"],
+    ] as const) {
+      rerender(pinta(paso));
+      expect(screen.getByRole("dialog")).toHaveAccessibleName(nombre);
+    }
+  });
+
   /** Lo que se carga por su cuenta: al llegar, la cabecera no se vuelve a pintar. */
   function Tarde({ cuando, antes, children }: { cuando: Promise<void>; antes?: ReactNode; children: ReactNode }) {
     const [listo, setListo] = useState(false);
@@ -1054,7 +1121,7 @@ describe("nombre accesible del Dialog: el título de DialogHeader, sin sus contr
     ["texto y un elemento, sin ×", <Fragment key="1">Editar a <b>Ana</b> y a <b>Luis</b></Fragment>, ["Editar a Ana y a Luis"]],
     ["un botón en medio", <Fragment key="1">Editar a <b>Ana</b> <DialogClose /> 1 de <i>3</i></Fragment>, ["Editar a Ana", "×", "1 de 3"]],
     ["dos elementos, y un espacio que no se ve", <Fragment key="1"><b>Ana</b> <i>Paso 1</i> <DialogClose /></Fragment>, ["Ana", "Paso 1", "×"]],
-    ["un encabezado y texto", <Fragment key="1"><h2>Editar</h2> con <b>prisa</b></Fragment>, ["Editar", "prisa"]],
+    ["un encabezado y texto", <Fragment key="1"><h2>Editar</h2> con <b>prisa</b></Fragment>, ["Editar", "con prisa"]],
     ["texto y un control con `role`", <Fragment key="1">Editar a Ana <span role="button" tabIndex={0}>Cerrar</span></Fragment>, ["Editar a Ana", "Cerrar"]],
     ["texto y un grupo de botones", <Fragment key="1">Editar a <b>Ana</b> <div>{cerrar}</div></Fragment>, ["Editar a Ana", "Cerrar"]],
     ["texto y un componente en un `<span>`", <Fragment key="1">Editar <span><DialogClose /></span></Fragment>, ["Editar", "×"]],
@@ -1107,6 +1174,22 @@ describe("nombre accesible del Dialog: el título de DialogHeader, sin sus contr
       expect(screen.getByRole("button", { name: "Cerrar" })).toHaveFocus();
     }
     expect(screen.getByRole("dialog")).toHaveAccessibleName("Factura 12");
+  });
+
+  it("si sale un párrafo delante, lo de dentro del título sigue siendo lo mismo", () => {
+    const pinta = (aviso?: ReactNode) => (
+      <Dialog defaultOpen>
+        <DialogContent>
+          <DialogHeader>
+            {aviso}Editar a <b data-testid="quien">Ana</b>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
+    );
+    const { rerender } = render(pinta());
+    const antes = screen.getByTestId("quien");
+    rerender(pinta(<p>Sin guardar</p>));
+    expect(screen.getByTestId("quien")).toBe(antes);
   });
 
   describe("avisa si el nombre falta o no es el título", () => {

@@ -68,7 +68,7 @@ ESC sigue `true` por defecto: es un atajo de teclado universal que los SR anunci
 
 ### `aria-describedby` automático
 
-WAI-ARIA APG pide que el `aria-describedby` de un alertdialog apunte a su mensaje, para que el lector lo lea al abrir. Desde la rc.4 lo pone `AlertDialogContent`; desde la rc.5, por contexto: cada `DialogBody` apunta su `id` en el `Dialog` más cercano y `AlertDialogContent` lo usa. Antes buscaba un `AlertDialogBody` entre sus hijos directos, y no lo veía dentro de un componente propio ni desde un Server Component, donde el hijo llega ya convertido en su `<div>`. Un `aria-describedby` propio gana.
+WAI-ARIA APG pide que el `aria-describedby` de un alertdialog apunte a su mensaje, para que el lector lo lea al abrir. Desde la rc.4 lo pone `AlertDialogContent`; desde la rc.5, por contexto: cada `DialogBody` apunta su `id` en el `Dialog` más cercano y `AlertDialogContent` lo usa. Antes buscaba un `AlertDialogBody` entre sus hijos directos, y no lo veía dentro de un componente propio ni desde un Server Component, donde el hijo llega ya convertido en su `<div>`. Si hay varios, cuentan los que se ven. Un `aria-describedby` propio gana.
 
 `DialogContent` no lo hace: el cuerpo de un diálogo general puede ser un formulario entero.
 

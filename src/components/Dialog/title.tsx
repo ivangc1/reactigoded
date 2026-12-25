@@ -2,6 +2,9 @@
 
 import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { openFragments } from "@/utils/flattenChildren";
+import { hidesItself, isHidden } from "@/utils/isHidden";
+
+type Child = ReturnType<typeof openFragments>[number];
 
 type HtmlElement = ReactElement<
   { id?: string | undefined; role?: string | undefined; children?: ReactNode },
@@ -24,7 +27,6 @@ const ASIDE_ROLES = [...CONTROL_ROLES, ..."alert link log meter progressbar stat
 const CONTROLS = toSelector(CONTROL_TAGS, CONTROL_ROLES);
 const LINKS = toSelector(["a"], ["link"]);
 const ASIDE = toSelector(ASIDE_TAGS, ASIDE_ROLES);
-const HIDDEN = '[aria-hidden="true"], [hidden]';
 
 function toSelector(tags: string[], roles: string[]): string {
   return [...tags, ...roles.map((role) => `[role="${role}"]`)].join();
@@ -32,14 +34,14 @@ function toSelector(tags: string[], roles: string[]): string {
 
 /** Dentro de un `<span>` no serían HTML válido. */
 const BLOCKS =
-  "address article aside blockquote div dl fieldset figure footer form header hr main menu nav ol p pre search section table ul".split(" ");
+  "address article aside blockquote div dl fieldset figure footer form header hgroup hr main menu nav ol p pre search section table ul".split(" ");
 
 function isHtml(node: ReactNode): node is HtmlElement {
   return isValidElement(node) && typeof node.type === "string";
 }
 
-function isHeading(node: HtmlElement): boolean {
-  return HEADINGS.includes(node.type) || node.props.role === "heading";
+function isHeading(node: ReactNode): boolean {
+  return isHtml(node) && (HEADINGS.includes(node.type) || node.props.role === "heading");
 }
 
 /** Texto que se ve: el espacio suelto entre dos elementos de un flex, no. */
@@ -54,7 +56,7 @@ function isAside(node: ReactNode): boolean {
 }
 
 /** Lo que no se junta con el texto de al lado: un bloque, o un `<span>` que solo agrupa botones. */
-function standsAlone(node: ReactNode): node is HtmlElement {
+function standsAlone(node: ReactNode): boolean {
   if (!isHtml(node)) return false;
   if (node.type !== "span") return BLOCKS.includes(node.type);
   const inside = openFragments(node.props.children);
@@ -64,103 +66,114 @@ function standsAlone(node: ReactNode): node is HtmlElement {
 interface MarkedTitle {
   /** Lo que se pinta: los hijos, con los ids que faltaban. */
   content: ReactNode;
-  /** Los ids de lo que puede ser el título. */
-  ids: string[];
-  /** Si son de encabezados: entonces lo son seguro. */
-  headings: boolean;
+  /** Los ids de los encabezados: el título, si se ve alguno. */
+  headings: string[];
+  /** Los de lo demás que puede serlo. */
+  texts: string[];
 }
 
 /**
  * Pone un id a lo que puede ser el título entre los hijos de la cabecera: los encabezados,
- * también los que van dentro de otro elemento. Si no hay, el texto y los elementos que no se
- * leen aparte. Cada tramo con texto va en un `<span>`: en el flex de la cabecera, los trozos
- * de `Editar a <b>Ana</b>` irían cada uno por su lado.
+ * también los que van dentro de otro elemento, el texto y los elementos que no se leen aparte.
+ * Cada tramo con texto va en un `<span>`: en el flex de la cabecera, los trozos de
+ * `Editar a <b>Ana</b>` irían cada uno por su lado.
  *
  * Lo que devuelve tiene la misma forma haya título o no. Si llega después, los botones siguen
  * siendo los mismos para React, y el que tenga el foco no lo pierde.
  */
 export function markTitle(children: ReactNode, baseId: string): MarkedTitle {
-  const ids: string[] = [];
-  const nextId = () => `${baseId}-titulo-${String(ids.length)}`;
-  const withId = (node: HtmlElement) => {
-    const id = node.props.id ?? nextId();
+  const headings: string[] = [];
+  const texts: string[] = [];
+  const addTo = (ids: string[], id: string) => {
     ids.push(id);
-    return cloneElement(node, { id });
+    return id;
+  };
+  const nextTextId = () => `${baseId}-texto-${String(texts.length)}`;
+  const markText = (node: HtmlElement) =>
+    cloneElement(node, { id: addTo(texts, node.props.id ?? nextTextId()) });
+
+  const markHeadings = (node: Child): Child => {
+    if (!isHtml(node) || isAside(node)) return node;
+    if (isHeading(node)) {
+      const id = node.props.id ?? `${baseId}-titulo-${String(headings.length)}`;
+      return cloneElement(node, { id: addTo(headings, id) });
+    }
+    const inside = openFragments(node.props.children);
+    return inside.some((child) => isValidElement(child))
+      ? cloneElement(node, undefined, inside.map(markHeadings))
+      : node;
   };
 
-  const markHeadings = (nodes: ReturnType<typeof openFragments>): typeof nodes =>
-    nodes.map((node) => {
-      if (!isHtml(node) || isAside(node)) return node;
-      if (isHeading(node)) return withId(node);
-      const inside = openFragments(node.props.children);
-      return inside.some((child) => isValidElement(child))
-        ? cloneElement(node, undefined, markHeadings(inside))
-        : node;
-    });
-  const nodes = markHeadings(openFragments(children));
-  if (ids.length > 0) return { content: nodes, ids, headings: true };
-
   // Solo texto, o una sola cosa: no hay nada que separar.
+  const nodes = openFragments(children);
   const elements = nodes.filter((node) => isValidElement(node));
   if (elements.length === 0 || (elements.length === 1 && !nodes.some(isText))) {
-    return { content: nodes, ids, headings: false };
+    return { content: nodes.map(markHeadings), headings, texts };
   }
 
   const content: ReactNode[] = [];
-  let run: typeof nodes = [];
+  let run: Child[] = [];
+  let runs = 0;
   const closeRun = () => {
     if (run.some(isText)) {
-      const id = nextId();
-      ids.push(id);
+      // La `key` cuenta solo los tramos: si delante sale un párrafo, lo de dentro sigue siendo lo mismo.
       content.push(
-        <span key={id} id={id}>
+        <span key={`tramo-${String(runs)}`} id={addTo(texts, nextTextId())}>
           {run}
         </span>,
       );
+      runs += 1;
     } else {
-      content.push(...run.map((node) => (isHtml(node) ? withId(node) : node)));
+      content.push(...run.map((node) => (isHtml(node) ? markText(node) : node)));
     }
     run = [];
   };
-  for (const node of nodes) {
-    if (isAside(node)) {
+  for (const child of nodes) {
+    const before = headings.length;
+    const node = markHeadings(child);
+    if (isAside(node) || isHeading(node)) {
       closeRun();
       content.push(node);
-    } else if (standsAlone(node)) {
+    } else if (isHtml(node) && (standsAlone(node) || headings.length > before)) {
       closeRun();
-      content.push(withId(node));
+      content.push(markText(node));
     } else {
       run.push(node);
     }
   }
   closeRun();
-  return { content, ids, headings: false };
+  return { content, headings, texts };
 }
 
 /** Si de aquí se lee algo más que lo que se lee aparte. */
 function saysMore(node: Node): boolean {
   if (!(node instanceof Element)) return node instanceof Text && node.data.trim() !== "";
-  if (node.matches(`${ASIDE}, ${HIDDEN}`)) return false;
+  if (node.matches(ASIDE) || hidesItself(node)) return false;
   if ([...node.childNodes].some(saysMore)) return true;
   // El nombre de una imagen, no el de un grupo de botones.
   return node.matches('[aria-label], [alt]:not([alt=""])') && node.querySelector(ASIDE) === null;
 }
 
+/** Lo que casa con el selector dentro de `root`, menos lo oculto. */
+function shown(root: Element, selector: string): Element[] {
+  return [...root.querySelectorAll(selector)].filter((el) => !isHidden(el, root));
+}
+
 /** Si alguno de sus hijos solo lleva cosas de esas. */
 function groups(header: Element, selector: string): boolean {
-  return [...header.children].some(
-    (el) => !saysMore(el) && (el.matches(selector) || el.querySelector(selector) !== null),
-  );
+  const found = shown(header, selector);
+  return [...header.children].some((el) => !saysMore(el) && found.some((one) => el.contains(one)));
 }
 
 /**
  * Los ids de lo que da nombre al diálogo, separados por espacios; si no encuentra el título,
  * el de la cabecera entera. La mira ya pintada: hasta entonces no se sabe si un componente es
- * texto o un botón.
+ * texto o un botón, ni qué esconden los estilos. Lo oculto se leería, si se apunta a ello.
  */
-export function readTitle(header: Element, { ids, headings }: MarkedTitle): string {
-  if (headings) return ids.join(" ");
-  const marked = [...header.children].filter((el) => ids.includes(el.id));
+export function readTitle(header: Element, { headings, texts }: MarkedTitle): string {
+  const titles = shown(header, "[id]").filter((el) => headings.includes(el.id));
+  if (titles.length > 0) return titles.map((el) => el.id).join(" ");
+  const marked = [...header.children].filter((el) => texts.includes(el.id));
   const found = marked.some(saysMore);
   // El texto que pinta un componente no lleva id. Es el título si no hay otro, y parte de él
   // si no hay botones de los que separarlo.
@@ -168,11 +181,13 @@ export function readTitle(header: Element, { ids, headings }: MarkedTitle): stri
     (node) => !(marked as Node[]).includes(node) && saysMore(node),
   );
   if (loose && (!found || !groups(header, ASIDE))) return header.id;
+  // No se ve nada que lo sea: el encabezado está solo para que se lea.
+  if (!found && headings.length > 0) return headings.join(" ");
   // Lo que aún no dice nada también cuenta, menos los botones: su texto puede llegar después,
   // y entonces la cabecera no se vuelve a pintar.
   const notTitle = found ? ASIDE : `${CONTROLS}, ${LINKS}`;
   const title = marked.filter(
-    (el) => saysMore(el) || !(el.matches(HIDDEN) || el.querySelector(notTitle) !== null),
+    (el) => saysMore(el) || !(hidesItself(el) || el.querySelector(notTitle) !== null),
   );
   return title.map((el) => el.id).join(" ") || header.id;
 }
@@ -184,7 +199,5 @@ export function readTitle(header: Element, { ids, headings }: MarkedTitle): stri
 export function mixesButtons(label: Element | null): boolean {
   const header = label?.closest(".ig-dialog-header");
   if (!label || !header || label.matches(toSelector(HEADINGS, ["heading"]))) return false;
-  return (
-    label.querySelector(CONTROLS) !== null || (label === header && groups(header, LINKS))
-  );
+  return shown(label, CONTROLS).length > 0 || (label === header && groups(header, LINKS));
 }

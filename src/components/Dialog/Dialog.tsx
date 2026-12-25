@@ -8,7 +8,12 @@ import {
   type ReactNode,
 } from "react";
 import { useControllableState } from "@/hooks/useControllableState";
-import { DialogContext, type DialogContextValue } from "./DialogContext";
+import {
+  DialogContext,
+  type DialogContextValue,
+  type DialogPart,
+  type SetDialogPart,
+} from "./DialogContext";
 
 export interface DialogProps {
   /** Si está abierto, cuando lo lleva tu app. Sin él, se lleva solo. */
@@ -22,6 +27,26 @@ export interface DialogProps {
   onOpenChange?: ((open: boolean) => void) | undefined;
   /** El `DialogTrigger`, si lo hay, y el `DialogContent`. */
   children: ReactNode;
+}
+
+/** Los ids de las cabeceras o los cuerpos que se ven, y cómo apuntar uno. */
+function useParts(): [ids: string | undefined, set: SetDialogPart] {
+  const [parts, setParts] = useState<ReadonlyMap<string, DialogPart>>(() => new Map());
+  const set = useCallback<SetDialogPart>((id, part) => {
+    setParts((old) => {
+      const before = old.get(id);
+      if (before?.ids === part?.ids && before?.hidden === part?.hidden) return old;
+      const next = new Map(old);
+      if (part) next.set(id, part);
+      else next.delete(id);
+      return next;
+    });
+  }, []);
+  const all = [...parts.values()];
+  const shown = all.filter((part) => !part.hidden);
+  // Si no se ve ninguno, están para que se lean.
+  const ids = (shown.length > 0 ? shown : all).map((part) => part.ids).join(" ");
+  return [ids || undefined, set];
 }
 
 /**
@@ -67,14 +92,8 @@ export function Dialog({
   });
 
   const contentId = useId();
-  const [titleIds, setTitleIds] = useState<string | null>(null);
-  const [bodyIds, setBodyIds] = useState<readonly string[]>([]);
-  const addBody = useCallback((id: string) => {
-    setBodyIds((ids) => [...ids, id]);
-    return () => {
-      setBodyIds((ids) => ids.filter((other) => other !== id));
-    };
-  }, []);
+  const [titleIds, setTitle] = useParts();
+  const [bodyIds, setBody] = useParts();
 
   const ctx = useMemo<DialogContextValue>(
     () => ({
@@ -82,11 +101,11 @@ export function Dialog({
       setOpen,
       contentId,
       titleIds,
-      setTitleIds,
+      setTitle,
       bodyIds,
-      addBody,
+      setBody,
     }),
-    [openValue, setOpen, contentId, titleIds, bodyIds, addBody],
+    [openValue, setOpen, contentId, titleIds, setTitle, bodyIds, setBody],
   );
 
   return <DialogContext.Provider value={ctx}>{children}</DialogContext.Provider>;
