@@ -144,10 +144,10 @@ dale `selected` y `onSelectedChange`.
 
 | Hoja | Qué trae | Con gzip |
 |---|---|---|
-| `design.css` | Las cuatro que siguen | 44 KB |
+| `design.css` | Las cuatro que siguen | 45 KB |
 | `tokens.css` | Las variables `--ig-*`: colores de los dos temas, letra, espacios, sombras | 5 KB |
 | `base.css` | Lo mínimo para toda la página: `box-sizing`, barras de desplazamiento, menos movimiento para quien lo pide | 0,4 KB |
-| `components.css` | Los componentes | 11 KB |
+| `components.css` | Los componentes | 12 KB |
 | `utilities.css` | Clases que hacen una sola cosa, como `ig-flex` o `ig-p-4`. Ningún componente las necesita | 28 KB |
 | `reset.css` | Aparte: letra y fondo de la página, y el HTML suelto (títulos, enlaces, tablas) | 1,3 KB |
 | `fonts.css` | Aparte: las tres tipografías del sistema, desde Google Fonts | 0,2 KB |

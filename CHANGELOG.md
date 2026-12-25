@@ -403,8 +403,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   hacen efecto en un componente.** `reactigoded/styles/utilities.css` va en `design.css` detrás de
   los componentes: `<Button className="ig-p-8 ig-rounded-none">` cambia el relleno y las esquinas, y
   antes no hacía nada. El anillo del foco se mantiene. Quien ya tiene sus propias utilidades
-  (Tailwind…) puede importar solo `tokens.css`, `base.css` y `components.css`: 16 KB con gzip en vez
-  de 44. **Si importabas `components.css` suelta y usabas estas clases, añade `utilities.css`
+  (Tailwind…) puede importar solo `tokens.css`, `base.css` y `components.css`: 17 KB con gzip en vez
+  de 45. **Si importabas `components.css` suelta y usabas estas clases, añade `utilities.css`
   detrás.**
 - **Las clases con prefijo (`hover:ig-underline`, `peer-checked:ig-flex`…) se generan de las clases
   sueltas, y no falta ninguna.** Se escribían a mano: faltaban 229, 90 tenían mal el nombre
@@ -1001,7 +1001,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   nombre y su botón sin panel, para el lector de pantalla.
 - **`Tabs`, `Pagination` y `Accordion` se salían de una pantalla de 320 px.** Ahora las pestañas y
   las páginas siguen en otra línea, y una palabra larga no saca la flecha del acordeón. También con
-  el texto al 200 %.
+  el texto al 200 %. Con `orientation="vertical"`, el panel va debajo de la lista si a su lado no le
+  quedan 8rem.
 - **Al agrandar la letra con `--ig-text-base`, la altura de línea de `ig-text-xs`… `ig-text-4xl`
   crece con ella.** Era fija: con la letra a 20 px, las líneas de `ig-text-3xl` se pisaban. Con la
   de siempre se ven igual, y ahora lo de dentro con otra talla lleva una altura de línea a su
@@ -1076,8 +1077,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - **Un `Tooltip` en cada `Avatar` de un `AvatarGroup` no los descoloca.**
 - **Un texto largo no se sale de un `Button`, ni una palabra larga se corta en una `Card`.** Se
   parten. El botón, solo si no cabe en el ancho que tiene. **Contrato DOM:** el texto de `Button`,
-  `DialogTrigger`, `DialogClose`, `MenuTrigger`, `NavbarMenuButton` y `SidebarToggle` va en un
-  `<span>`. En un test, `getByText("Guardar")` da ese `<span>`; el botón lo da
+  `DialogTrigger`, `DialogClose`, `Divider`, `MenuTrigger`, `NavbarMenuButton` y `SidebarToggle` va en
+  un `<span>`. En un test, `getByText("Guardar")` da ese `<span>`; el botón lo da
   `getByRole("button", { name: "Guardar" })`.
 - **`Menu` y `Tooltip` dentro de un `Dialog`** funcionan sin pasar `container`: salen por encima,
   enteros, y se pueden pulsar. Si les pasabas `container={dialogRef}`, puedes quitarlo.

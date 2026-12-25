@@ -376,7 +376,7 @@ Los estados son los del `<input>`: `checked`, `disabled`, `.indeterminate` y, co
 <hr class="ig-divider" />
 <hr class="ig-divider ig-tone-brand ig-divider-dashed" />
 <span class="ig-divider ig-divider-vertical" role="separator" aria-orientation="vertical"></span>
-<div class="ig-divider ig-divider-with-text">o</div>
+<div class="ig-divider ig-divider-with-text"><span>o</span></div>
 ```
 
 ---
@@ -828,6 +828,8 @@ Con error, `aria-invalid="true"` en el `<input>`.
 | Lista | `.ig-tabs-list` (`role="tablist"`) |
 | Pestaña | `.ig-tabs-trigger` · `.ig-tabs-trigger-active` · deshabilitada, con `aria-disabled="true"` |
 | Panel | `.ig-tabs-content` · `.ig-tabs-content-active` |
+
+> En vertical, el panel va al lado de la lista, y debajo si no le quedan 8rem.
 
 ```html
 <div class="ig-tabs ig-tone-brand">

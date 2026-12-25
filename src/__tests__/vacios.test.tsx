@@ -68,6 +68,6 @@ it.each<[string, (nada?: ReactNode) => ReactNode]>([
 
 it("y lo que sí pinta se ve, también un 0 o lo de dentro de un Fragment", () => {
   for (const algo of [0, [false, 0], <>{false}{0}</>, <><>0</></>]) {
-    expect(renderToStaticMarkup(<Divider>{algo}</Divider>)).toContain(">0</div>");
+    expect(renderToStaticMarkup(<Divider>{algo}</Divider>)).toContain("<span>0</span></div>");
   }
 });

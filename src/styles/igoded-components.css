@@ -202,12 +202,16 @@ CÓMO USAR:
   overflow-wrap: anywhere;
 }
 
-/* Ni esa palabra ni una tabla ancha ensanchan la columna de la rejilla donde van. */
+/* Ni esa palabra ni una tabla ancha ensanchan la columna de la rejilla donde van. En una fila,
+   lo de al lado los puede dejar en una letra por línea: donde se entiende `calc-size()`, no bajan
+   de su palabra más larga, hasta 12rem. */
 .ig-alert,
 .ig-breadcrumb,
+.ig-divider-with-text,
 .ig-tabs,
 .ig-timeline {
   min-width: 0;
+  min-width: calc-size(min-content, min(size, 12rem, 100%));
 }
 
 /* Lo que se abre por encima de la página no se ve como la celda, el aviso o el título donde está el
@@ -266,11 +270,24 @@ CÓMO USAR:
 }
 
 /* Su texto va en una línea aunque el botón esté en un `<div>` y lo de al lado lo apriete. Suelto,
-   sin `<span>`, se queda en una palabra por línea. */
-:where(.ig-btn) > :where(span) {
+   sin `<span>`, se queda en una palabra por línea. A una imagen, esto le quitaría su `width`. */
+:where(.ig-btn) > :where(:not(svg, img)) {
   width: max-content;
+  min-width: 0;
   max-width: 100%;
-  overflow-wrap: anywhere;
+}
+
+/* Con un trozo en negrita, ninguno parte sus palabras para hacerle sitio al otro. */
+:where(.ig-btn:has(> :where(b, em, strong))) > :where(:not(svg, img)) {
+  min-width: auto;
+}
+
+/* Un móvil con la letra del navegador más grande: antes que ensanchar la columna en la que está el
+   botón, y sacarla de la pantalla, pasa a otra línea entre palabras. */
+@media (width < 20rem) {
+  :where(.ig-btn) > :where(:not(svg, img)) {
+    width: auto;
+  }
 }
 
 /* Aquí la que se desplaza es la tabla. No los de un diálogo que se abra desde la celda, salvo que
@@ -2098,7 +2115,7 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
   width: 100%;
 }
 
-/* En vertical, la línea y la marca van al lado del panel. */
+/* En vertical, la línea y la marca van al lado del panel. Si no le quedan 8rem, va debajo. */
 .ig-tabs-vertical {
   --ig-tabs-flow: column;
   --ig-tabs-align: start;
@@ -2106,6 +2123,7 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
   --ig-tabs-line-beside: 1px;
   --ig-tabs-panel-gap: 0px;
   display: flex;
+  flex-wrap: wrap;
   gap: var(--ig-space-4);
 }
 
@@ -2184,8 +2202,10 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
 }
 
 :where(.ig-tabs-vertical) > .ig-tabs-content {
-  flex: 1;
+  flex: 1 1 8rem;
   min-width: 0;
+  /* Si las pestañas tienen un alto fijo, el panel no lo pasa y se puede desplazar por dentro. */
+  max-height: 100%;
 }
 
 .ig-tabs-content-active {
@@ -2836,7 +2856,7 @@ COLOR: ig-tone-success, ig-tone-danger… Sin ninguno, gris.
 .ig-toast-content {
   flex: 1;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .ig-toast-title {
@@ -2864,10 +2884,11 @@ La línea es un borde, que se imprime y se ve con colores forzados sin ayuda.
 <hr class="ig-divider" />
 <hr class="ig-divider ig-tone-brand ig-divider-dashed" />
 <span class="ig-divider ig-divider-vertical" role="separator" aria-orientation="vertical"></span>
-<div class="ig-divider ig-divider-with-text">o</div>
+<div class="ig-divider ig-divider-with-text"><span>o</span></div>
 
 El color es el de la línea. Con texto es el del texto, y las líneas se quedan como están: si
-brillan ellas, se miran antes que lo que dice.
+brillan ellas, se miran antes que lo que dice. Va en un `<span>`: suelto, lo de al lado lo puede
+partir por cualquier letra.
 */
 
 .ig-divider {
@@ -2905,6 +2926,11 @@ brillan ellas, se miran antes que lo que dice.
   border-top-style: inherit;
 }
 
+:where(.ig-divider-with-text) > :where(span) {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
 .ig-divider-dashed {
   border-style: dashed;
 }
@@ -2935,18 +2961,24 @@ ESTADOS DE UN PASO:
 - ig-step-active: el actual
 - ig-step-complete: ya hecho. También pinta la línea que va al siguiente
 
-COLOR: ig-tone-brand, ig-tone-info… en la lista, para el actual y los hechos, o en un paso.
+COLOR: ig-tone-brand, ig-tone-info… en la lista, para el actual y los hechos, o en un paso,
+para su círculo.
 Sin ninguno, el actual es del de secondary y los hechos, del de success.
 
 ETIQUETAS: sin ninguna, los círculos van de lado a lado. Con ellas, cada paso va en
-el centro de su columna.
+el centro de su columna; en un móvil, con cuatro pasos o más, cada una mide lo que su palabra.
 
 SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
 <button type="button" class="ig-step-button">.
 */
 
 .ig-stepper {
+  /* La línea de lo hecho. Con etiquetas la pintan a medias dos pasos, y cada uno puede llevar su color. */
+  --ig-stepper-done: var(--ig-tone, var(--ig-success));
+  isolation: isolate;
   display: flex;
+  /* En una fila no baja de lo que miden sus palabras, y en una rejilla no ensancha su columna. */
+  min-width: calc-size(min-content, min(size, 100%));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -2972,8 +3004,7 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
   color: var(--ig-text-body);
 }
 
-/* La línea hasta el paso siguiente. Va antes en el árbol para que el anillo de foco
-   del botón quede por encima. */
+/* La línea hasta el paso siguiente. */
 .ig-step:where(:not(:last-child))::before {
   content: '';
   order: 1;
@@ -2984,7 +3015,14 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
 }
 
 .ig-step-complete:where(:not(:last-child))::before {
-  background-color: var(--ig-tone, var(--ig-success));
+  background-color: var(--ig-stepper-done);
+}
+
+/* Ellos y su anillo de foco van por encima de las líneas, y ellas, por encima del fondo que se le
+   ponga a un paso. */
+.ig-step-button,
+.ig-step-dot {
+  z-index: 1;
 }
 
 .ig-step-button {
@@ -3031,14 +3069,16 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
 
 .ig-step-label {
   max-width: 100%;
-  padding-inline: var(--ig-space-1);
+  padding-inline: var(--ig-space-0-5);
   text-align: center;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
-/* Con etiquetas, cada paso en su columna y la línea de círculo a círculo. */
+/* Con etiquetas, cada paso va en su columna. Son iguales, y más anchas las de las palabras que lo
+   necesitan. */
 :where(.ig-stepper:has(.ig-step-label)) .ig-step {
   flex: 1;
+  min-width: auto;
 }
 
 :where(.ig-stepper:has(.ig-step-label)) .ig-step,
@@ -3047,10 +3087,41 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
   gap: var(--ig-space-2);
 }
 
-:where(.ig-stepper:has(.ig-step-label)) .ig-step::before {
+/* La línea va de círculo a círculo: hasta el borde de la columna la pinta un paso, y desde ahí, el
+   siguiente. */
+:where(.ig-stepper:has(.ig-step-label)) .ig-step::before,
+:where(.ig-stepper:has(.ig-step-label)) .ig-step:where(:not(:first-child))::after {
   position: absolute;
   top: calc(var(--ig-stepper-dot-size, 2rem) / 2 - 1px);
-  inset-inline: calc(50% + var(--ig-stepper-dot-size, 2rem) / 2) calc(var(--ig-stepper-dot-size, 2rem) / 2 - 50%);
+  inset-inline: calc(50% + var(--ig-stepper-dot-size, 2rem) / 2) 0;
+}
+
+:where(.ig-stepper:has(.ig-step-label)) .ig-step:where(:not(:first-child))::after {
+  content: '';
+  inset-inline: 0 calc(50% + var(--ig-stepper-dot-size, 2rem) / 2);
+  height: 2px;
+  background-color: var(--ig-stepper-line, var(--ig-border-default));
+}
+
+:where(.ig-stepper:has(.ig-step-label) .ig-step-complete) + .ig-step::after {
+  background-color: var(--ig-stepper-done);
+}
+
+/* En un móvil, con cuatro pasos o más, o con la letra muy grande, quizá no quepan todas las palabras.
+   Cada columna mide lo que la suya y se reparten lo que sobre. Si falta, ninguna baja de la parte que
+   le toca, que es el `width`, y solo se parten las largas. */
+@media (width < 30rem) {
+  :where(.ig-stepper:has(> :nth-child(4) .ig-step-label)) .ig-step {
+    flex-basis: min-content;
+    width: calc(100% / sibling-count());
+  }
+}
+
+@media (width < 20rem) {
+  :where(.ig-stepper:has(.ig-step-label)) .ig-step {
+    flex-basis: min-content;
+    width: calc(100% / sibling-count());
+  }
 }
 
 

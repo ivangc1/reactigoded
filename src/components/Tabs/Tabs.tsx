@@ -49,7 +49,10 @@ export interface TabsProps<T extends string = string>
   variant?: TabsVariant | undefined;
   /** La elegida, con una línea (por defecto) o, en `"pills"`, con relleno. */
   appearance?: TabsAppearance | undefined;
-  /** En `"vertical"`, la lista va al lado del panel y se recorre con ↑ y ↓. */
+  /**
+   * En `"vertical"`, la lista va al lado del panel y se recorre con ↑ y ↓. Si al panel no le
+   * quedan 8rem, va debajo.
+   */
   orientation?: TabsOrientation | undefined;
   ref?: Ref<HTMLDivElement> | undefined;
 }

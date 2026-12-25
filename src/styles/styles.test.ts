@@ -424,10 +424,10 @@ describe("el color de un componente", () => {
       if (!/var\(--ig-(?:text-on-)?tone/.test(dice)) return;
       for (const clase of clasesDe(`${regla.selector} {`)) leen.add(clase);
     });
-    // Lo de `ig-stepper` lo pintan sus `ig-step-…`, y lo de `ig-slider-group`, el `ig-slider` que lleva dentro.
+    // Lo de `ig-stepper` lo pintan también sus `ig-step-…`, y lo de `ig-slider-group`, el `ig-slider` que lleva dentro.
     const raiz = (componente: string) => componente.replace("stepper", "step").replace("slider-group", "slider");
     const deEse = (clase: string, componente: string) =>
-      clase === raiz(componente) || clase.startsWith(`${raiz(componente)}-`);
+      clase === componente || clase === raiz(componente) || clase.startsWith(`${raiz(componente)}-`);
     expect(quitan.length).toBeGreaterThan(10);
     expect([...leen].filter((clase) => !quitan.some((componente) => deEse(clase, componente)))).toEqual([]);
     expect(quitan.filter((componente) => ![...leen].some((clase) => deEse(clase, componente)))).toEqual([]);

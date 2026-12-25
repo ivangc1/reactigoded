@@ -91,7 +91,7 @@ dieciséis hojas, cada una con las de `utilities.css` y un prefijo. Los demás d
 
 | CSS | Real | Presupuesto |
 |---|---|---|
-| `components.css` | 11,3 KB | 15 KB |
+| `components.css` | 11,6 KB | 15 KB |
 | `utilities.css` | 28,2 KB | 31 KB |
 | `prefixes/hover.css`, como la de cualquier otro prefijo | 29 KB | 32 KB |
 | `reset.css` | 1,3 KB | 1,6 KB |

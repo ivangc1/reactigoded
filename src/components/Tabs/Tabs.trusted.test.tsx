@@ -271,6 +271,41 @@ it("las que no caben pasan a la línea siguiente; en vertical van siempre en una
   expect(new Set(screen.getAllByRole("tab").map((tab) => tab.getBoundingClientRect().x)).size).toBe(1);
 });
 
+describe("en vertical, el panel", () => {
+  const enVertical = (contenido: ReactNode, { ancho = 400, alto }: { ancho?: number; alto?: number } = {}) => (
+    <div style={{ width: ancho }}>
+      <Tabs defaultValue="a" orientation="vertical" style={{ height: alto }}>
+        <TabsList aria-label="Datos">
+          <TabsTrigger value="a">Facturación</TabsTrigger>
+          <TabsTrigger value="b">Envíos</TabsTrigger>
+        </TabsList>
+        <TabsContent value="a" style={{ overflow: alto ? "auto" : undefined }}>{contenido}</TabsContent>
+      </Tabs>
+    </div>
+  );
+  const medidas = () => {
+    const [lista, abierto] = [screen.getByRole("tablist"), screen.getByRole("tabpanel")].map((el) => el.getBoundingClientRect());
+    return { debajo: abierto!.top >= lista!.bottom, ancho: abierto!.width };
+  };
+
+  it("va al lado de la lista, y debajo si no le quedan 8rem", () => {
+    const { rerender } = render(enVertical("Nada pendiente."));
+    expect(medidas().debajo).toBe(false);
+    rerender(enVertical("Nada pendiente.", { ancho: 200 }));
+    expect(medidas()).toEqual({ debajo: true, ancho: 200 });
+  });
+
+  it.each([
+    ["él", <div key="d" style={{ height: 900 }}>Enero</div>, "tabpanel"],
+    ["lo que lleva dentro", <div key="r" role="region" aria-label="Mes" style={{ height: "100%", overflow: "auto" }}><div style={{ height: 900 }}>Enero</div></div>, "region"],
+  ])("con un alto fijo no lo pasa, y se desplaza %s", (_, contenido, role) => {
+    render(enVertical(contenido, { alto: 200 }));
+    expect(screen.getByRole("tabpanel").offsetHeight).toBe(200);
+    const { clientHeight, scrollHeight } = screen.getByRole(role);
+    expect([clientHeight, scrollHeight]).toEqual([200, 900]);
+  });
+});
+
 describe("la pestaña elegida", () => {
   it.each(["dark", "light"])("se lee en todos sus aspectos, en el tema %s", (tema) => {
     render(

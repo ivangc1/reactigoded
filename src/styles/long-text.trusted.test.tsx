@@ -4,10 +4,12 @@
  * fila estrecha.
  */
 import type { ReactNode } from "react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { page } from "vitest/browser";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/Accordion";
 import { Alert } from "@/components/Alert";
+import { Avatar } from "@/components/Avatar";
 import { Badge } from "@/components/Badge";
 import { Breadcrumb, BreadcrumbItem } from "@/components/Breadcrumb";
 import { Button } from "@/components/Button";
@@ -25,6 +27,13 @@ import { Table, TableBody, TableCell, TableRow } from "@/components/Table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/Tabs";
 import { Timeline, TimelineItem } from "@/components/Timeline";
 import { Toast } from "@/components/Toast";
+import { letraDelNavegador } from "@/test/letra";
+import { trozos } from "@/test/trozos";
+
+afterEach(async () => {
+  await letraDelNavegador(16);
+  await page.viewport(1280, 800);
+});
 
 /** Sin guiones, que es por donde el navegador ya parte una palabra. */
 const CORREO = "maria.fernandez.gutierrez@departamento.matematicas.universidadpolitecnica.example.com";
@@ -37,10 +46,10 @@ const acordeon = (contenido: ReactNode, pregunta = CORREO) => (
     </AccordionItem>
   </Accordion>
 );
-const pestanas = (contenido: ReactNode, orientation: "horizontal" | "vertical" = "horizontal") => (
+const pestanas = (contenido: ReactNode, orientation: "horizontal" | "vertical" = "horizontal", nombre = "Ventas") => (
   <Tabs defaultValue="a" orientation={orientation}>
     <TabsList aria-label="Datos">
-      <TabsTrigger value="a">{orientation === "vertical" ? "Ventas" : CORREO}</TabsTrigger>
+      <TabsTrigger value="a">{nombre}</TabsTrigger>
       <TabsTrigger value="b">Otra</TabsTrigger>
     </TabsList>
     <TabsContent value="a">{contenido}</TabsContent>
@@ -65,7 +74,7 @@ const BLOQUES: [string, ReactNode][] = [
       <CardFooter>{CORREO}</CardFooter>
     </Card>,
   ],
-  ["Tabs", pestanas(CORREO)],
+  ["Tabs", pestanas(CORREO, "horizontal", CORREO)],
   [
     "Timeline",
     <Timeline key="t">
@@ -143,7 +152,7 @@ describe("una tabla ancha se desplaza dentro de su caja", () => {
     </Table>
   );
   it.each([
-    ["Tabs", pestanas(tabla)],
+    ["Tabs", pestanas(tabla, "horizontal", CORREO)],
     ["Tabs, en vertical", pestanas(tabla, "vertical")],
   ])("en %s, dentro de una rejilla", (_, pieza) => {
     render(<div data-testid="rejilla" className="ig-grid" style={{ width: 400 }}>{pieza}</div>);
@@ -153,25 +162,55 @@ describe("una tabla ancha se desplaza dentro de su caja", () => {
   });
 });
 
-/** En cuántos trozos queda cada palabra de un texto, y en cuántas líneas, el texto entero. */
-function trozos(texto: Text) {
-  const mide = (desde: number, hasta: number) => {
-    const trozo = document.createRange();
-    trozo.setStart(texto, desde);
-    trozo.setEnd(texto, hasta);
-    return trozo.getClientRects().length;
+const PARRAFO = "Un texto que ocupa varias líneas y cede el sitio que haga falta. ".repeat(5);
+
+describe("un botón que no cabe en una línea", () => {
+  const estrecho = (contenido: ReactNode, width: number) => {
+    render(<div style={{ width }}><Button size="sm">{contenido}</Button></div>);
+    const boton = screen.getByRole("button");
+    const { left, right } = boton.getBoundingClientRect();
+    expect(right - left).toBeLessThanOrEqual(width);
+    const { paddingLeft, borderLeftWidth } = getComputedStyle(boton);
+    const relleno = parseFloat(paddingLeft) + parseFloat(borderLeftWidth);
+    return { boton, izquierda: left + relleno, derecha: right - relleno };
   };
-  return {
-    lineas: mide(0, texto.length),
-    palabras: [...texto.data.matchAll(/\S+/g)].map(({ 0: palabra, index }) => mide(index, index + palabra.length)),
-  };
-}
+
+  it.each([
+    ["un icono", <svg key="i" data-testid="icono" width={16} height={16} aria-hidden />],
+    ["un Avatar", <Avatar key="a" data-testid="icono" size="xs" initials="MF" />],
+  ])("con %s y un correo largo, respeta su relleno", (_, icono) => {
+    const { izquierda, derecha } = estrecho([icono, CORREO], 240);
+    expect(screen.getByTestId("icono").getBoundingClientRect().left).toBeGreaterThanOrEqual(izquierda - 0.5);
+    expect(screen.getByText(CORREO).getBoundingClientRect().right).toBeLessThanOrEqual(derecha + 0.5);
+  });
+
+  it("con una palabra en negrita, no parte ninguna", () => {
+    estrecho(["Guardar los cambios pendientes ", <b key="b">automáticamente</b>], 250);
+    expect(trozos(screen.getByText("Guardar los cambios pendientes").firstChild as Text).palabras).toEqual([1, 1, 1, 1]);
+    expect(trozos(screen.getByText("automáticamente").firstChild as Text).palabras).toEqual([1]);
+  });
+
+  it("en un móvil con la letra del navegador más grande, se parte entre palabras y no ensancha la rejilla", async () => {
+    await page.viewport(320, 800);
+    await letraDelNavegador(32);
+    render(
+      <div data-testid="rejilla" className="ig-grid" style={{ width: 288 }}>
+        <div>
+          <Button>Guardar los cambios y seguir editando</Button>
+        </div>
+      </div>,
+    );
+    expect(screen.getByTestId("rejilla").scrollWidth).toBe(288);
+    const { palabras } = trozos(screen.getByText("Guardar los cambios y seguir editando").firstChild as Text);
+    expect(palabras).toEqual([1, 1, 1, 1, 1, 1]);
+  });
+});
 
 describe("un botón al lado de un texto largo", () => {
   const conFila = (pieza: ReactNode, fila: string) => {
     render(
       <div data-testid="fila" className="ig-flex ig-gap-2" style={{ width: 400 }}>
-        <p>{"Un texto que ocupa varias líneas y cede el sitio que haga falta. ".repeat(5)}</p>
+        <p>{PARRAFO}</p>
         <div className={fila}>
           <Button>Cancelar</Button>
           {pieza}
@@ -195,9 +234,45 @@ describe("un botón al lado de un texto largo", () => {
     });
   });
 
+  it("con una palabra en negrita, las dos siguen enteras", () => {
+    conFila(<Button key="n">Guardar cambios <b>automáticamente</b></Button>, "");
+    expect(trozos(screen.getByText("automáticamente").firstChild as Text).palabras).toEqual([1]);
+  });
+
   it("un `<button>` con el texto suelto se parte entre palabras", () => {
     const suelto = <button type="button" className="ig-btn">Guardar cambios</button>;
     expect(conFila(suelto, "").palabras).toEqual([1, 1]);
+  });
+});
+
+describe("lo que va al lado de un texto largo no baja de su palabra más larga", () => {
+  const PALABRA = "Administración";
+  const PIEZAS: [string, ReactNode][] = [
+    ["Alert", <Alert key="a">{PALABRA}</Alert>],
+    ["Breadcrumb", <Breadcrumb key="b"><BreadcrumbItem active>{PALABRA}</BreadcrumbItem></Breadcrumb>],
+    ["Divider", <Divider key="d">{PALABRA}</Divider>],
+    ["Tabs", pestanas(PALABRA)],
+    ["Tabs, en vertical", pestanas(PALABRA, "vertical")],
+    ["Timeline", <Timeline key="t"><TimelineItem title={PALABRA} /></Timeline>],
+    ["Toast", <Toast key="t">{PALABRA}</Toast>],
+  ];
+  const enFila = (pieza: ReactNode) => {
+    render(
+      <div data-testid="fila" className="ig-flex ig-gap-2" style={{ width: 400 }}>
+        <p>{PARRAFO}</p>
+        {pieza}
+      </div>,
+    );
+    expect(screen.getByTestId("fila").scrollWidth).toBe(400);
+    return trozos(screen.getByText(PALABRA).firstChild as Text).palabras;
+  };
+
+  it.each(PIEZAS)("%s", (_, pieza) => {
+    expect(enFila(pieza)).toEqual([1]);
+  });
+
+  it.each(PIEZAS)("%s, dentro de otra fila", (_, pieza) => {
+    expect(enFila(<div className="ig-flex">{pieza}</div>)).toEqual([1]);
   });
 });
 
