@@ -251,6 +251,19 @@ describe("en una fila en la que no cabe todo", () => {
     const texto = document.createTreeWalker(screen.getByText(/ACME/), NodeFilter.SHOW_TEXT).nextNode();
     expect(trozos(texto as Text).palabras).toEqual([1]);
   });
+
+  it("en la cabecera de un Dialog, nada se pega a un título largo", () => {
+    render(
+      dialogo([
+        <svg key="i" width={16} height={16} aria-hidden />,
+        <h2 key="h">{PARRAFO}</h2>,
+        <Badge key="b">Nuevo</Badge>,
+        <DialogClose key="c" />,
+      ]),
+    );
+    const cajas = [...screen.getByRole("heading").parentElement!.children].map((el) => el.getBoundingClientRect());
+    expect(cajas.slice(1).map(({ left }, i) => Math.round(left - cajas[i]!.right))).toEqual([12, 12, 12]);
+  });
 });
 
 describe("un botón que no cabe en una línea", () => {
