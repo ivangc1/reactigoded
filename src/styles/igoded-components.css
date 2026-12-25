@@ -1481,10 +1481,11 @@ MODIFICADORES:
   color: var(--ig-text-on-tone, var(--ig-bg-base));
   text-align: center;
   /* En una línea, como `nowrap`, también junto a un título largo o en una tabla, y sin
-     estirarse en una fila ni en una columna. Solo se parte lo que no cabe en su caja. */
+     estirarse en una fila ni en una columna. Solo se parte lo que no cabe en su caja; y si es
+     más estrecha que una palabra, como el botón de icono que lo lleva encima, se sale de ella. */
   flex-shrink: 0;
   width: max-content;
-  max-width: 100%;
+  max-width: max(100%, 5rem);
   height: max-content;
 }
 
@@ -3468,7 +3469,7 @@ CUÁNDO USAR:
   /* También como en él: en una línea, sin estirarse, y se parte solo lo que no cabe en su caja. */
   flex-shrink: 0;
   width: max-content;
-  max-width: 100%;
+  max-width: max(100%, 5rem);
   height: max-content;
   transition: var(--ig-transition-fast), visibility 0s;
 }

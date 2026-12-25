@@ -4,11 +4,12 @@ import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/Accordion";
 import { Badge } from "@/components/Badge";
-import { Button } from "@/components/Button";
+import { Button, IconButton } from "@/components/Button";
 import { Card, CardBody, CardHeader } from "@/components/Card";
 import { Chip } from "@/components/Chip";
 import { InputAddon } from "@/components/Input";
 import { Pagination } from "@/components/Pagination";
+import { trozos } from "@/test/trozos";
 
 /** Lo que mide la pieza dentro de una caja de 400 px de ancho con ese estilo. */
 function medida(pieza: ReactNode, caja: CSSProperties = {}) {
@@ -78,6 +79,21 @@ it("un `Button` ocupa el ancho de su columna o de su celda, y en una fila solo e
 });
 
 describe("encima de un botón más estrecho que su texto", () => {
+  const encima: CSSProperties = { position: "absolute", bottom: "60%", left: "60%" };
+
+  it.each([
+    ["Badge", <Badge key="b" size="lg" style={encima}>1.234</Badge>],
+    ["Chip", <Chip key="c" style={encima}>1.234</Chip>],
+  ])("un %s sale en una línea", (_, pieza) => {
+    render(
+      <span style={{ position: "relative", display: "inline-flex" }}>
+        <IconButton size="xs" aria-label="Avisos">A</IconButton>
+        {pieza}
+      </span>,
+    );
+    expect(trozos(screen.getByText("1.234").firstChild as Text)).toEqual({ lineas: 1, palabras: [1] });
+  });
+
   it.each([
     ["una clase", { className: "ayuda" }],
     ["un `style`", { style: { position: "absolute", whiteSpace: "nowrap" } as const }],
