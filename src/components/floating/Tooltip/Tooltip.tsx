@@ -31,6 +31,7 @@ import {
   useMergeRefs,
 } from "@floating-ui/react";
 import { cn } from "@/utils/cn";
+import { focusedFrom } from "@/utils/focusedFrom";
 import { hasContent } from "@/utils/hasContent";
 import { DialogElementContext } from "@/components/Dialog/DialogContext";
 import {
@@ -189,12 +190,13 @@ export function Tooltip({
     onOpenChange: (open, _event, reason) => {
       // WCAG 1.4.13: que se vaya el puntero no la cierra si el child tiene el
       // foco del teclado. Escape, sí.
-      const focused = document.activeElement;
+      const reference = refs.domReference.current;
+      const focused = focusedFrom(reference);
       if (
         !open &&
         reason !== "escape-key" &&
         focused?.matches(":focus-visible") &&
-        refs.domReference.current?.contains(focused)
+        reference?.contains(focused)
       ) {
         return;
       }

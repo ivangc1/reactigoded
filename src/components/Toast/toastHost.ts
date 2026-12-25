@@ -1,6 +1,7 @@
 "use client";
 
 import { topDialog } from "@/components/Dialog/openDialogs";
+import { focusedFrom } from "@/utils/focusedFrom";
 
 /**
  * El nodo en el que se montan los toasts, para poder mudarlos sin que React se entere: si
@@ -38,7 +39,7 @@ export function placeHost(host: HTMLElement): boolean {
     } else {
       moved = false;
       // Tampoco avisa de que se ha ido el foco.
-      const focused = document.activeElement;
+      const focused = focusedFrom(host);
       if (focused instanceof HTMLElement && host.contains(focused)) focused.blur();
       parent.append(host);
     }

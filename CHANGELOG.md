@@ -911,6 +911,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   transiciones en una duración que no se nota, también en lo que no tiene ninguna, y durante ella
   contaba el valor de antes: `focus()` no hacía nada en algo recién hecho visible. Ahora cuenta ya el
   nuevo, y `transitionend` sigue llegando a quien lo espera.
+- **Dentro de un shadow root, `Pagination` y los toasts perdían el foco** al llegar a la última página
+  o al cerrar dos avisos seguidos con el teclado, y la ayuda de un `Tooltip` se cerraba al irse el
+  puntero aunque su botón tuviera el foco. Ahora hacen lo mismo que en la página.
 - **`Spinner` y `SkeletonContainer` llevan dentro el texto de la carga.** Eran zonas de aviso
   vacías, con el mensaje solo en `aria-label`, y `SkeletonContainer` tenía `aria-busy`, que hace
   esperar al lector de pantalla. En tus tests, busca el texto y no el nombre:

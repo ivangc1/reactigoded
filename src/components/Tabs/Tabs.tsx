@@ -11,6 +11,7 @@ import {
   type Ref,
 } from "react";
 import { cn } from "@/utils/cn";
+import { focusedFrom } from "@/utils/focusedFrom";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { useControllableState } from "@/hooks/useControllableState";
 import { TabsContext, type MountedTab } from "./TabsContext";
@@ -135,7 +136,7 @@ export function Tabs<T extends string = string>({
     if (before && before.value !== tab?.value) {
       // Si se está quitando, aún está en la página y con el foco. Si no, es que
       // ha cambiado de `value`: con `key={i}`, ahora es la siguiente.
-      const hadFocus = node === document.activeElement;
+      const hadFocus = node === focusedFrom(node);
       lost.current.push({ ...before, hadFocus, nearest: nearestTo(node) });
     }
     if (tab) mounted.current.set(node, tab);

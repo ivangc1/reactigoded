@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { cn } from "@/utils/cn";
+import { focusedFrom } from "@/utils/focusedFrom";
 import { hasContent } from "@/utils/hasContent";
 import { useControllableState } from "@/hooks/useControllableState";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
@@ -214,7 +215,7 @@ export function Pagination({
   const nextRef = useRef<HTMLAnchorElement & HTMLButtonElement>(null);
   const currentRef = useRef<HTMLAnchorElement & HTMLButtonElement>(null);
   useIsoLayoutEffect(() => {
-    const focused = document.activeElement;
+    const focused = focusedFrom(currentRef.current);
     if (
       (!canPrev && focused === prevRef.current) ||
       (!canNext && focused === nextRef.current)
