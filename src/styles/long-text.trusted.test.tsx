@@ -128,6 +128,20 @@ const dialogo = (cabecera: ReactNode) => (
   </Dialog>
 );
 
+/** Un sitio con la hoja como la entienden Firefox y Safari, que no tienen `calc-size()`. */
+function sinCalcSize(): HTMLElement {
+  const anfitrion = document.body.appendChild(document.createElement("div"));
+  onTestFinished(() => {
+    anfitrion.remove();
+  });
+  const hoja = (base + componentes).replace(/^\s*[\w-]+: calc-size\(.*;$/gm, "");
+  expect(hoja).not.toMatch(/: calc-size\(/);
+  const [estilo, caja] = [document.createElement("style"), document.createElement("div")];
+  estilo.textContent = hoja;
+  anfitrion.attachShadow({ mode: "open" }).append(estilo, caja);
+  return caja;
+}
+
 /** Lo que no cabe a lo ancho: se sale, se corta o saca una barra de desplazamiento. */
 function noCabe(raiz: Element): string[] {
   return [raiz, ...raiz.querySelectorAll("*")]
@@ -179,17 +193,7 @@ describe("en un móvil, no ensancha la rejilla donde va", () => {
 
   it.each(PIEZAS)("%s, donde no se entiende `calc-size()`, como en Firefox y en Safari", async (_, pieza) => {
     await page.viewport(320, 800);
-    const anfitrion = document.body.appendChild(document.createElement("div"));
-    onTestFinished(() => {
-      anfitrion.remove();
-    });
-    const sombra = anfitrion.attachShadow({ mode: "open" });
-    const hoja = (base + componentes).replace(/^\s*[\w-]+: calc-size\(.*;$/gm, "");
-    expect(hoja).not.toMatch(/: calc-size\(/);
-    const [estilo, caja] = [document.createElement("style"), document.createElement("div")];
-    estilo.textContent = hoja;
-    sombra.append(estilo, caja);
-    expect(enRejilla(pieza, caja)).toEqual([]);
+    expect(enRejilla(pieza, sinCalcSize())).toEqual([]);
   });
 });
 
@@ -379,15 +383,16 @@ describe("un botón al lado de un texto largo", () => {
 
 describe("lo que va al lado de un texto largo no baja de su palabra más larga", () => {
   const PALABRA = "Administración";
-  const PIEZAS: [string, ReactNode][] = [
-    ["Alert", <Alert key="a">{PALABRA}</Alert>],
-    ["Breadcrumb", <Breadcrumb key="b"><BreadcrumbItem active>{PALABRA}</BreadcrumbItem></Breadcrumb>],
-    ["Divider", <Divider key="d">{PALABRA}</Divider>],
-    ["Tabs", pestanas(PALABRA)],
-    ["Tabs, en vertical", pestanas(PALABRA, "vertical")],
-    ["Timeline", <Timeline key="t"><TimelineItem title={PALABRA} /></Timeline>],
-    ["Toast", <Toast key="t">{PALABRA}</Toast>],
+  const con = (palabra: string): [string, ReactNode][] => [
+    ["Alert", <Alert key="a">{palabra}</Alert>],
+    ["Breadcrumb", <Breadcrumb key="b"><BreadcrumbItem active>{palabra}</BreadcrumbItem></Breadcrumb>],
+    ["Divider", <Divider key="d">{palabra}</Divider>],
+    ["Tabs", pestanas(palabra)],
+    ["Tabs, en vertical", pestanas(palabra, "vertical")],
+    ["Timeline", <Timeline key="t"><TimelineItem title={palabra} /></Timeline>],
+    ["Toast", <Toast key="t">{palabra}</Toast>],
   ];
+  const PIEZAS = con(PALABRA);
   const enFila = (pieza: ReactNode) => {
     render(
       <div data-testid="fila" className="ig-flex ig-gap-2" style={{ width: 400 }}>
@@ -405,6 +410,39 @@ describe("lo que va al lado de un texto largo no baja de su palabra más larga",
 
   it.each(PIEZAS)("%s, dentro de otra fila", (_, pieza) => {
     expect(enFila(<div className="ig-flex">{pieza}</div>)).toEqual([1]);
+  });
+
+  describe("donde no se entiende `calc-size()`, con las palabras normales", () => {
+    const sinPartir = (palabra: string, pieza: ReactNode) => {
+      const { getByText } = render(
+        <div style={{ display: "flex", gap: 8, width: 700 }}>
+          <p>{PARRAFO}</p>
+          {pieza}
+        </div>,
+        { container: sinCalcSize() },
+      );
+      expect(trozos(getByText(palabra).firstChild as Text).palabras).toEqual([1]);
+    };
+
+    it.each(con("Hecho"))("%s", (_, pieza) => {
+      sinPartir("Hecho", pieza);
+    });
+
+    it.each(con("Facturación").filter(([nombre]) => !/Breadcrumb|Divider/.test(nombre)))(
+      "%s, que además lleva relleno",
+      (_, pieza) => {
+        sinPartir("Facturación", pieza);
+      },
+    );
+
+    it("y tres caben en la fila de un móvil", () => {
+      const tres = ["Hecho", "Listo", "Nuevo"].map((texto) => <Alert key={texto}>{texto}</Alert>);
+      const { getByTestId } = render(
+        <div data-testid="fila" style={{ display: "flex", gap: 16, width: 288 }}>{tres}</div>,
+        { container: sinCalcSize() },
+      );
+      expect(getByTestId("fila").scrollWidth).toBe(288);
+    });
   });
 });
 

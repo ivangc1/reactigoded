@@ -207,14 +207,18 @@ CÓMO USAR:
 }
 
 /* Ni esa palabra ni una tabla ancha ensanchan la columna de la rejilla donde van. En una fila,
-   lo de al lado los puede dejar en una letra por línea: donde se entiende `calc-size()`, no bajan
-   de su palabra más larga, hasta 12rem. */
+   un texto largo al lado los dejaría en una letra por línea: donde se entiende `calc-size()`, no
+   bajan de su palabra más larga, hasta 12rem; donde no, de una medida o de un cuarto de la fila. */
 .ig-alert,
-.ig-breadcrumb,
-.ig-divider-with-text,
 .ig-tabs,
 .ig-timeline {
-  min-width: 0;
+  min-width: min(10rem, 25%);
+  min-width: calc-size(min-content, min(size, 12rem, 100%));
+}
+/* Estos no llevan relleno: con más de lo que ocupan, en una columna centrada se verían corridos. */
+.ig-breadcrumb,
+.ig-divider-with-text {
+  min-width: min(6rem, 25%);
   min-width: calc-size(min-content, min(size, 12rem, 100%));
 }
 
