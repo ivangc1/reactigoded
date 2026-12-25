@@ -19,6 +19,7 @@ import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { composeRefs } from "@/components/Slot";
 import { DialogElementContext, useDialogContextRequired } from "./DialogContext";
 import { closeDialog, isClosedByBrowser, openDialog } from "./openDialogs";
+import { mixesButtons } from "./title";
 
 export type DialogContentSize = "sm" | "md" | "lg" | "xl" | "full";
 export type DialogContentBackdrop =
@@ -91,16 +92,6 @@ function block(e: SyntheticEvent<HTMLDialogElement>): void {
   if ((e.target as Element).closest("dialog, .ig-toast-container") !== e.currentTarget) return;
   e.preventDefault();
   e.stopPropagation();
-}
-
-/** Si da nombre al diálogo y lleva botones dentro. En un `<h2>`, se entiende que es aposta. */
-function mixesButtons(label: Element | null): boolean {
-  const header = label?.closest(".ig-dialog-header");
-  if (!label || !header || label.matches("h1, h2, h3, h4, h5, h6, [role=heading]")) return false;
-  return (
-    label.querySelector("button, input, select, textarea, summary, [role=button]") !== null ||
-    (label === header && [...label.children].some((el) => el.matches("a[href]")))
-  );
 }
 
 /** Qué le pasa al nombre del diálogo, para avisar en desarrollo. */

@@ -176,3 +176,15 @@ export function readTitle(header: Element, { ids, headings }: MarkedTitle): stri
   );
   return title.map((el) => el.id).join(" ") || header.id;
 }
+
+/**
+ * Si esto da nombre al diálogo y lleva botones dentro, para avisar en desarrollo. En un
+ * encabezado se entiende que es aposta, y un enlace en mitad del texto es parte del título.
+ */
+export function mixesButtons(label: Element | null): boolean {
+  const header = label?.closest(".ig-dialog-header");
+  if (!label || !header || label.matches(toSelector(HEADINGS, ["heading"]))) return false;
+  return (
+    label.querySelector(CONTROLS) !== null || (label === header && groups(header, LINKS))
+  );
+}

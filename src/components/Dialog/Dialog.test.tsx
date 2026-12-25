@@ -1154,18 +1154,48 @@ describe("nombre accesible del Dialog: el título de DialogHeader, sin sus contr
         </DialogHeader>,
         "<DialogHeader> no distingue el título",
       ],
+      [
+        "con el texto del título y un `role=\"switch\"` en un <div>",
+        <DialogHeader key="5">
+          <div>
+            Avisos{" "}
+            <span role="switch" aria-checked="false" tabIndex={0}>
+              Activados
+            </span>
+          </div>
+        </DialogHeader>,
+        "<DialogHeader> no distingue el título",
+      ],
+      [
+        "con un título que es un componente, y un enlace en un <div>",
+        <DialogHeader key="6">
+          <Titulo />
+          <div>
+            <a href="#volver">Volver</a>
+          </div>
+        </DialogHeader>,
+        "<DialogHeader> no distingue el título",
+      ],
+      [
+        "con un enlace y nada más",
+        <DialogHeader key="7">
+          <a href="#volver">Volver</a>
+        </DialogHeader>,
+        "<DialogHeader> no distingue el título",
+      ],
     ])("%s, sí", (_, contenido, texto) => {
       const dichos = avisos(contenido);
       expect(dichos).toHaveLength(1);
       expect(dichos[0]).toContain(texto);
     });
 
-    it("con un enlace en mitad del título, no", () => {
+    it.each([
+      ["un enlace", <a key="1" href="#ana">Ana</a>],
+      ["un `<output>`", <output key="2">3 de 5</output>],
+    ])("con %s en mitad del título, no", (_, dentro) => {
       const cabecera = (
         <DialogHeader>
-          <p>
-            Editar a <a href="#ana">Ana</a>
-          </p>
+          <p>Editar a {dentro}</p>
           <DialogClose />
         </DialogHeader>
       );
