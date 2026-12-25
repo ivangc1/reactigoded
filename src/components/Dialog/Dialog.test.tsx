@@ -1087,6 +1087,28 @@ describe("nombre accesible del Dialog: el título de DialogHeader, sin sus contr
     expect(cabecera.children).toHaveLength(0);
   });
 
+  it.each([
+    ["en su sitio", (titulo: ReactNode) => <>{titulo}<DialogClose /></>],
+    ["en un `<div>` con el botón", (titulo: ReactNode) => <div>{titulo}<DialogClose /></div>],
+    ["al lado de un `<div>` con el botón", (titulo: ReactNode) => <>{titulo}<div><DialogClose /></div></>],
+  ])("un título que llega después, %s: el botón no pierde el foco", (_, cabecera) => {
+    const pinta = (titulo: ReactNode) => (
+      <Dialog defaultOpen>
+        <DialogContent>
+          <DialogHeader>{cabecera(titulo)}</DialogHeader>
+        </DialogContent>
+      </Dialog>
+    );
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { rerender } = render(pinta(<Nombre />));
+    screen.getByRole("button", { name: "Cerrar" }).focus();
+    for (const titulo of [<h2 key="1">Factura 12</h2>, "Factura 12", <p key="1">Factura 12</p>, null, <h2 key="1">Factura 12</h2>]) {
+      rerender(pinta(titulo));
+      expect(screen.getByRole("button", { name: "Cerrar" })).toHaveFocus();
+    }
+    expect(screen.getByRole("dialog")).toHaveAccessibleName("Factura 12");
+  });
+
   describe("avisa si el nombre falta o no es el título", () => {
     const Titulo = () => <span>Editar</span>;
     function avisos(contenido: ReactNode, props?: DialogContentProps) {

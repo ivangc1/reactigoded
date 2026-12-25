@@ -75,6 +75,9 @@ interface MarkedTitle {
  * también los que van dentro de otro elemento. Si no hay, el texto y los elementos que no se
  * leen aparte. Cada tramo con texto va en un `<span>`: en el flex de la cabecera, los trozos
  * de `Editar a <b>Ana</b>` irían cada uno por su lado.
+ *
+ * Lo que devuelve tiene la misma forma haya título o no. Si llega después, los botones siguen
+ * siendo los mismos para React, y el que tenga el foco no lo pierde.
  */
 export function markTitle(children: ReactNode, baseId: string): MarkedTitle {
   const ids: string[] = [];
@@ -100,7 +103,7 @@ export function markTitle(children: ReactNode, baseId: string): MarkedTitle {
   // Solo texto, o una sola cosa: no hay nada que separar.
   const elements = nodes.filter((node) => isValidElement(node));
   if (elements.length === 0 || (elements.length === 1 && !nodes.some(isText))) {
-    return { content: children, ids, headings: false };
+    return { content: nodes, ids, headings: false };
   }
 
   const content: ReactNode[] = [];

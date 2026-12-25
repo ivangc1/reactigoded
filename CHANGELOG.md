@@ -1092,6 +1092,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - **Un diálogo se llamaba también como los botones de su cabecera**, «Editar a Ana Cerrar», si el
   título iba en un Fragment (`{nuevo ? "Crear" : <>Editar a <b>Ana</b></>}`), si los botones iban en
   un `<div>` o eran un `<span role="button">`, o si el `<h2>` iba con ellos en un `<div>`.
+- **La × de un diálogo perdía el foco si el título llegaba después**, como con `{cargando ?
+  <Skeleton /> : <h2>…</h2>}`.
 - **El título de un diálogo con texto y negrita salía partido** si no iba en un `<h2>`: con
   `<DialogHeader>Editar a <b>Ana</b></DialogHeader>`, «Ana» se iba a la otra punta.
 - **Un `Menu` abierto desde una `Navbar` fija se ve entero, por encima de ella.** Va en la capa
