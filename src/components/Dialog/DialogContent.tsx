@@ -13,7 +13,7 @@ import {
   type SyntheticEvent,
 } from "react";
 import { cn } from "@/utils/cn";
-import { lacksName } from "@/utils/lacksName";
+import { labelsOf, lacksName } from "@/utils/lacksName";
 import { usedPresses } from "@/utils/usedPresses";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { composeRefs } from "@/components/Slot";
@@ -93,16 +93,22 @@ function block(e: SyntheticEvent<HTMLDialogElement>): void {
   e.stopPropagation();
 }
 
+/** Si da nombre al diálogo y lleva botones dentro. En un `<h2>`, se entiende que es aposta. */
+function mixesButtons(label: Element | null): boolean {
+  const header = label?.closest(".ig-dialog-header");
+  if (!label || !header || label.matches("h1, h2, h3, h4, h5, h6, [role=heading]")) return false;
+  return (
+    label.querySelector("button, input, select, textarea, summary, [role=button]") !== null ||
+    (label === header && [...label.children].some((el) => el.matches("a[href]")))
+  );
+}
+
 /** Qué le pasa al nombre del diálogo, para avisar en desarrollo. */
 function nameProblem(dialog: HTMLDialogElement): string | undefined {
   if (lacksName(dialog)) {
     return "<DialogContent> no tiene nombre: pon el título en un <DialogHeader>, o dale un `aria-label`.";
   }
-  const labelledby = dialog.getAttribute("aria-labelledby");
-  const header = [...dialog.querySelectorAll(".ig-dialog-header")].find(
-    (el) => el.id === labelledby,
-  );
-  return header?.querySelector("a[href], button, input, select, textarea, summary")
+  return labelsOf(dialog).some(mixesButtons)
     ? "<DialogHeader> no distingue el título de los botones, y el diálogo se llama como todo junto: pon el título en un <h2> directamente dentro, o dale un `aria-label` a <DialogContent>."
     : undefined;
 }

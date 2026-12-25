@@ -1089,8 +1089,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   `AlertDialogClose`. Se llamaba «Cerrar» para un lector de pantalla y salía cortado, en los 32 px
   de la ×. Para los botones del pie sigue siendo mejor `asChild` con un `Button`.
 - **La × de `DialogClose` no se encoge** al lado de un título que no cabe en una línea.
-- **Un diálogo con el título en un Fragment se llamaba también como sus botones.** Con `{nuevo ?
-  "Crear" : <>Editar a <b>Ana</b></>}` y una ×, «Editar a Ana Cerrar».
+- **Un diálogo se llamaba también como los botones de su cabecera**, «Editar a Ana Cerrar», si el
+  título iba en un Fragment (`{nuevo ? "Crear" : <>Editar a <b>Ana</b></>}`), si los botones iban en
+  un `<div>` o eran un `<span role="button">`, o si el `<h2>` iba con ellos en un `<div>`.
 - **El título de un diálogo con texto y negrita salía partido** si no iba en un `<h2>`: con
   `<DialogHeader>Editar a <b>Ana</b></DialogHeader>`, «Ana» se iba a la otra punta.
 - **Un `Menu` abierto desde una `Navbar` fija se ve entero, por encima de ella.** Va en la capa

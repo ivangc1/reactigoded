@@ -1,4 +1,15 @@
 /**
+ * Los elementos a los que apunta su `aria-labelledby`; `null` por cada id que no está.
+ *
+ * @server-safe
+ * @internal
+ */
+export function labelsOf(el: Element): (Element | null)[] {
+  const root = el.getRootNode() as Document | ShadowRoot;
+  return (el.getAttribute("aria-labelledby") ?? "").split(/\s+/).map((id) => root.getElementById(id));
+}
+
+/**
  * ¿Un lector de pantalla no tendría con qué nombrar este elemento? Aproximado: es para
  * avisar en desarrollo.
  *
@@ -9,14 +20,10 @@
  * @internal
  */
 export function lacksName(el: Element, from: Iterable<Element> = []): boolean {
-  const root = el.getRootNode() as Document | ShadowRoot;
-  const labels = (el.getAttribute("aria-labelledby") ?? "")
-    .split(/\s+/)
-    .map((id) => root.getElementById(id));
   return !(
     el.getAttribute("aria-label")?.trim() ||
     el.getAttribute("title")?.trim() ||
-    [...labels, ...from].some(
+    [...labelsOf(el), ...from].some(
       (node) =>
         node?.textContent.trim() ||
         node?.querySelector("[aria-label], [alt]:not([alt=''])"),

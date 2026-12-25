@@ -1,7 +1,9 @@
 import { describe, it, expect, onTestFinished, vi } from "vitest";
-import { Fragment, createRef, useLayoutEffect, type ReactNode } from "react";
+import { Fragment, createRef, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Button } from "@/components/Button";
+import { Spinner } from "@/components/Spinner";
 import { Dialog } from "./Dialog";
 import { DialogContent, type DialogContentProps } from "./DialogContent";
 import { DialogTrigger } from "./DialogTrigger";
@@ -729,7 +731,7 @@ describe("Dialog subcomponents", () => {
     expect(antesDePintar).toEqual([false]);
   });
 
-  it("DialogHeader registra su id en el dialog vía aria-labelledby", () => {
+  it("el diálogo se llama como el encabezado de la cabecera, aunque no haya botones", () => {
     render(
       <Dialog open onOpenChange={vi.fn()}>
         <DialogContent data-testid="m">
@@ -743,9 +745,7 @@ describe("Dialog subcomponents", () => {
     const dialog = screen.getByTestId("m");
     const labelledBy = dialog.getAttribute("aria-labelledby");
     expect(labelledBy).toBeTruthy();
-    const header = document.getElementById(labelledBy ?? "");
-    expect(header).not.toBeNull();
-    expect(header).toHaveClass("ig-dialog-header");
+    expect(document.getElementById(labelledBy ?? "")).toBe(screen.getByRole("heading"));
   });
 
   it.each([
@@ -980,6 +980,74 @@ describe("nombre accesible del Dialog: el título de DialogHeader, sin sus contr
     expect(screen.getByRole("dialog")).toHaveAccessibleName("Editar a Ana");
   });
 
+  const Nombre = () => <>Ana</>;
+  const cerrar = <button type="button">Cerrar</button>;
+  it.each<[string, ReactNode]>([
+    ["un control con `role`", <Fragment key="1">Editar a Ana <span role="button" tabIndex={0}>Cerrar</span></Fragment>],
+    ["un botón en un `<div>`", <Fragment key="1">Editar a Ana <div>{cerrar}</div></Fragment>],
+    ["un botón en un `<span>`, detrás de un elemento", <Fragment key="1"><b>Editar a Ana</b> <span>{cerrar}</span></Fragment>],
+    ["los botones del DS en un `<div>`", <Fragment key="1">Editar a Ana <div><Button>Ayuda</Button> <DialogClose /></div></Fragment>],
+    ["un grupo de botones con nombre", <Fragment key="1">Editar a Ana <div role="group" aria-label="Acciones">{cerrar}</div></Fragment>],
+    ["un control con `role` dentro de otro elemento", <Fragment key="1">Editar a Ana <div><i><span role="link">Ayuda</span></i></div></Fragment>],
+    ["un icono con `aria-hidden`", <Fragment key="1"><i aria-hidden="true">✎</i><p>Editar a Ana</p><DialogClose /></Fragment>],
+    ["un encabezado por su `role`", <Fragment key="1"><div role="heading" aria-level={2}>Editar a Ana</div> con prisa <DialogClose /></Fragment>],
+    ["un `<h2>` y una descripción, sin botones", <Fragment key="1"><h2>Editar a Ana</h2><p>Cambia su foto</p></Fragment>],
+    ["un `<h2>` y una descripción en un `<div>`", <Fragment key="1"><div><h2>Editar a Ana</h2><p>Cambia su foto</p></div><DialogClose /></Fragment>],
+    ["un `<h2>` y el botón en un `<div>`", <div key="1"><h2>Editar a Ana</h2><DialogClose /></div>],
+    ["una barra de progreso", <Fragment key="1">Editar a Ana <progress value={40} max={100} /></Fragment>],
+    ["un aviso de que está cargando", <Fragment key="1">Editar a Ana <Spinner /></Fragment>],
+    // Lo que lleva un componente o un enlace dentro, y sí es el título.
+    ["un componente, sin botones", <Fragment key="1">{"Editar a "}<Nombre /></Fragment>],
+    ["un componente en un `<span>`", <Fragment key="1">Editar a <span><Nombre /></span> <DialogClose /></Fragment>],
+    ["un componente dentro de un elemento", <Fragment key="1">Editar a <b><Nombre /></b> <DialogClose /></Fragment>],
+    ["un enlace en mitad de la frase", <Fragment key="1"><p>Editar a <a href="#ana">Ana</a></p><DialogClose /></Fragment>],
+    ["un `<div>` con un componente, y nada más", <Fragment key="1"><div>{"Editar a "}<Nombre /></div><DialogClose /></Fragment>],
+  ])("con %s: solo el título", (_, cabecera) => {
+    render(
+      <Dialog defaultOpen>
+        <DialogContent>
+          <DialogHeader>{cabecera}</DialogHeader>
+        </DialogContent>
+      </Dialog>,
+    );
+    expect(screen.getByRole("dialog")).toHaveAccessibleName("Editar a Ana");
+  });
+
+  /** Lo que se carga por su cuenta: al llegar, la cabecera no se vuelve a pintar. */
+  function Tarde({ cuando, antes, children }: { cuando: Promise<void>; antes?: ReactNode; children: ReactNode }) {
+    const [listo, setListo] = useState(false);
+    useEffect(() => {
+      void cuando.then(() => {
+        setListo(true);
+      });
+    }, [cuando]);
+    return listo ? children : antes;
+  }
+  it.each<[string, (cuando: Promise<void>) => ReactNode]>([
+    ["el título", (cuando) => <><p><Tarde cuando={cuando}>Editar a Ana</Tarde></p><DialogClose /></>],
+    ["el título, con un `Spinner` mientras", (cuando) => <><p><Tarde cuando={cuando} antes={<Spinner />}>Editar a Ana</Tarde></p><DialogClose /></>],
+    ["la mitad del título", (cuando) => <><span>Editar a</span><b><Tarde cuando={cuando}>Ana</Tarde></b><DialogClose /></>],
+    ["un botón", (cuando) => <><p>Editar a Ana</p><Tarde cuando={cuando}>{cerrar}</Tarde></>],
+  ])("si llega después %s: solo el título", async (_, cabecera) => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    let llega = () => {};
+    const cuando = new Promise<void>((resolve) => {
+      llega = resolve;
+    });
+    render(
+      <Dialog defaultOpen>
+        <DialogContent>
+          <DialogHeader>{cabecera(cuando)}</DialogHeader>
+        </DialogContent>
+      </Dialog>,
+    );
+    await act(async () => {
+      llega();
+      await cuando;
+    });
+    expect(screen.getByRole("dialog")).toHaveAccessibleName("Editar a Ana");
+  });
+
   // La cabecera es un flex: cada hijo suelto va por su lado.
   it.each<[string, ReactNode, string[]]>([
     ["texto y un elemento, con ×", [<Fragment key="1">Editar a <b>Ana</b></Fragment>, <DialogClose key="2" />], ["Editar a Ana", "×"]],
@@ -987,6 +1055,10 @@ describe("nombre accesible del Dialog: el título de DialogHeader, sin sus contr
     ["un botón en medio", <Fragment key="1">Editar a <b>Ana</b> <DialogClose /> 1 de <i>3</i></Fragment>, ["Editar a Ana", "×", "1 de 3"]],
     ["dos elementos, y un espacio que no se ve", <Fragment key="1"><b>Ana</b> <i>Paso 1</i> <DialogClose /></Fragment>, ["Ana", "Paso 1", "×"]],
     ["un encabezado y texto", <Fragment key="1"><h2>Editar</h2> con <b>prisa</b></Fragment>, ["Editar", "prisa"]],
+    ["texto y un control con `role`", <Fragment key="1">Editar a Ana <span role="button" tabIndex={0}>Cerrar</span></Fragment>, ["Editar a Ana", "Cerrar"]],
+    ["texto y un grupo de botones", <Fragment key="1">Editar a <b>Ana</b> <div>{cerrar}</div></Fragment>, ["Editar a Ana", "Cerrar"]],
+    ["texto y un componente en un `<span>`", <Fragment key="1">Editar <span><DialogClose /></span></Fragment>, ["Editar", "×"]],
+    ["texto y un párrafo", <Fragment key="1">Editar a <b>Ana</b> <p>Cambia su foto</p></Fragment>, ["Editar a Ana", "Cambia su foto"]],
   ])("%s: las piezas de la cabecera", (_, titulo, piezas) => {
     render(
       <Dialog defaultOpen>
@@ -1040,12 +1112,23 @@ describe("nombre accesible del Dialog: el título de DialogHeader, sin sus contr
         "<DialogHeader> no distingue el título",
       ],
       [
-        "con el título y el botón en un <div>",
+        "con el texto del título y el botón en un <div>",
         <DialogHeader key="3">
           <div>
-            <h2>Editar</h2>
+            Editar
             <DialogClose />
           </div>
+        </DialogHeader>,
+        "<DialogHeader> no distingue el título",
+      ],
+      [
+        "con otro texto fuera de ese <div>",
+        <DialogHeader key="4">
+          <div>
+            Editar
+            <DialogClose />
+          </div>
+          <p>Cambia su foto</p>
         </DialogHeader>,
         "<DialogHeader> no distingue el título",
       ],
@@ -1053,6 +1136,18 @@ describe("nombre accesible del Dialog: el título de DialogHeader, sin sus contr
       const dichos = avisos(contenido);
       expect(dichos).toHaveLength(1);
       expect(dichos[0]).toContain(texto);
+    });
+
+    it("con un enlace en mitad del título, no", () => {
+      const cabecera = (
+        <DialogHeader>
+          <p>
+            Editar a <a href="#ana">Ana</a>
+          </p>
+          <DialogClose />
+        </DialogHeader>
+      );
+      expect(avisos(cabecera)).toEqual([]);
     });
 
     it("con un título que es un componente, sin botones, no", () => {
