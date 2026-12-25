@@ -389,7 +389,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   `SidebarItem`, además, ya no exige estar dentro de `Sidebar`.
 - **`npm install reactigoded` lo trae todo.** `clsx` y `@floating-ui/react` ya no se instalan a
   mano: pasan de `peerDependencies` a `dependencies`. Si los tenías solo por esto, puedes quitarlos
-  de tu `package.json`. React lo sigue poniendo tu app.
+  de tu `package.json`. React lo sigue poniendo tu app. Y si ella usa una `@floating-ui/react`
+  anterior a la `0.27.20`, npm pone esa al lado, solo para `reactigoded`: con las primeras `0.27`, que
+  `rc.4` admitía, en `Menu` no iban las flechas.
 - **Las clases que hacen una sola cosa (`ig-flex`, `ig-p-4`…) tienen su propia hoja, y ahora sí
   hacen efecto en un componente.** `reactigoded/styles/utilities.css` va en `design.css` detrás de
   los componentes: `<Button className="ig-p-8 ig-rounded-none">` cambia el relleno y las esquinas, y

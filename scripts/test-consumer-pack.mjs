@@ -74,11 +74,14 @@ const CONFIGS = [
 
 /**
  * Las versiones más antiguas que admite `package.json`, con los tipos de React 19.0 que tendría quien las
- * usa. Si allí cambia un rango, aquí también, en el mismo PR.
+ * usa. Las de `dependencies` salen de allí; si cambia el rango de React, aquí también, en el mismo PR.
  */
 const SUELO = Object.freeze({
-  "@floating-ui/react": "0.27.0",
-  clsx: "2.1.0",
+  ...Object.fromEntries(
+    Object.entries(JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8")).dependencies).map(
+      ([nombre, rango]) => [nombre, rango.replace(/^\^/, "")],
+    ),
+  ),
   react: "19.0.0",
   "react-dom": "19.0.0",
   "@types/react": "19.0.14",

@@ -152,8 +152,8 @@
     }
   },
   "dependencies": {
-    "@floating-ui/react": "^0.27.0",
-    "clsx": "^2.1.0"
+    "@floating-ui/react": "^0.27.20",
+    "clsx": "^2.1.1"
   },
   "peerDependencies": {
     "@types/react": "^19.0.0",
