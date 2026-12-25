@@ -132,6 +132,7 @@ describe("un chip que se elige y además se quita", () => {
             <p key={`${nombre} ${String(i)}`}>
               <Chip variant={nombre} selectable {...estado}>Uno</Chip>
               <Chip variant={nombre} selectable {...estado} onRemove={() => {}}>Dos</Chip>
+              <Chip variant={nombre} selectable {...estado} onRemove={undefined}>Uno</Chip>
             </p>
           )),
         )}
@@ -143,10 +144,12 @@ describe("un chip que se elige y además se quita", () => {
     };
     const texto = (el: Element) => ({ ...aspecto(el), contraste: contrasteDelTexto(el) });
 
-    const parejas = [...document.querySelectorAll("p")].map((p) => [...p.children] as [Element, Element]);
-    expect(parejas).toHaveLength(28);
-    for (const [uno, dos] of parejas) {
+    const trios = [...document.querySelectorAll("p")].map((p) => [...p.children] as [Element, Element, Element]);
+    expect(trios).toHaveLength(28);
+    for (const [uno, dos, sinAspa] of trios) {
       expect.soft(aspecto(dos), dos.className).toEqual(aspecto(uno));
+      expect.soft(aspecto(sinAspa), sinAspa.className).toEqual(aspecto(uno));
+      expect.soft(sinAspa.getBoundingClientRect().width).toBe(uno.getBoundingClientRect().width);
       const [elige, aspa] = [...dos.children] as [HTMLButtonElement, HTMLButtonElement];
       const { color, cursor, contraste: leido } = texto(uno);
       expect.soft(texto(elige), dos.className).toMatchObject({ color, cursor, contraste: leido });
@@ -158,7 +161,7 @@ describe("un chip que se elige y además se quita", () => {
       const { boxShadow, outline } = getComputedStyle(el);
       return [boxShadow, outline];
     };
-    const [uno, dos] = parejas[0]!;
+    const [uno, dos] = trios[0]!;
     const elige = dos.firstElementChild!;
     const sinAnillo = anillo(elige);
     await userEvent.tab();

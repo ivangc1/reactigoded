@@ -56,7 +56,8 @@ export type ChipProps =
  *
  * Con `selectable` y `onRemove` son dos botones en un `<span>`: el que elige y la ×.
  * `className`, `style` y `hidden` van al `<span>`; la `ref`, el `id`, los `aria-*`
- * y los eventos, al que elige. `disabled` apaga los dos.
+ * y los eventos, al que elige. `disabled` apaga los dos. La × puede ir y venir:
+ * `onRemove={elegido ? quitar : undefined}`.
  *
  * @example
  * <Chip variant="info">Novela</Chip>
@@ -136,7 +137,9 @@ export function Chip(props: ChipProps) {
       : onClick,
   };
 
-  if (!aspa) {
+  // La forma no puede depender de que haya ×: con `onRemove={elegido ? quitar : undefined}`,
+  // al elegirlo React pondría otro botón, y el foco se perdería.
+  if (!("onRemove" in props)) {
     return (
       <button {...boton} {...aspecto}>
         {children}

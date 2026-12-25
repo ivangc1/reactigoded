@@ -1,4 +1,4 @@
-import { createRef } from "react";
+import { createRef, useState } from "react";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -105,6 +105,29 @@ describe("Chip", () => {
     expect(elige).not.toHaveAttribute("style");
     // La × va al lado, no dentro.
     expect([...chip.children]).toEqual([elige, screen.getByRole("button", { name: "Eliminar Madrid" })]);
+  });
+
+  it("si la × solo sale cuando está elegido, el foco sigue en el botón que elige", async () => {
+    function Filtro() {
+      const [elegido, setElegido] = useState(false);
+      return (
+        <Chip
+          selectable
+          selected={elegido}
+          onSelectedChange={setElegido}
+          onRemove={elegido ? () => {} : undefined}
+        >
+          Novela
+        </Chip>
+      );
+    }
+    render(<Filtro />);
+    await userEvent.tab();
+    for (const aspas of [1, 0]) {
+      await userEvent.keyboard("{Enter}");
+      expect(screen.queryAllByRole("button", { name: "Eliminar Novela" })).toHaveLength(aspas);
+      expect(screen.getByRole("button", { name: "Novela" })).toHaveFocus();
+    }
   });
 
   it("solo se elige con `selectable`, y siempre es un `type=button`", () => {
