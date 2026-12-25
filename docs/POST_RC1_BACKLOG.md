@@ -50,7 +50,7 @@ Los nombres están guardados en [D13](./decisions/D13-name-reservations-pre-rc1.
 | Dialog | Elegir a dónde va el foco al cerrar |
 | Tabs | Ir con las flechas sin cambiar de panel hasta pulsar Enter |
 | Pagination | Pintar cada página a tu manera |
-| Stepper | En vertical; pasos que son enlaces; un paso con error o deshabilitado |
+| Stepper | En vertical aunque quepa en fila; pasos que son enlaces; un paso con error o deshabilitado |
 | Sidebar | Plegarse sola en una pantalla estrecha; enseñar el nombre de cada opción cuando está plegada |
 | Table | Ordenar por columna; cambiar la caja que la desplaza |
 | Avatar | Un icono en vez de iniciales; pasar atributos a la imagen; «y 5 más» en `AvatarGroup` |

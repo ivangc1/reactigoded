@@ -187,6 +187,21 @@ describe("los prefijos de navegador", () => {
   });
 });
 
+describe("lo que aún no entienden todos los navegadores del README", () => {
+  it("lleva delante la misma propiedad sin ello, que es lo que vale ahí", () => {
+    let hay = 0;
+    const solas: string[] = [];
+    postcss.parse(hojas).walkDecls((decl) => {
+      if (!/\b(?:calc-size|sibling-(?:count|index))\(/.test(decl.value)) return;
+      hay += 1;
+      const antes = decl.prev();
+      if (antes?.type !== "decl" || antes.prop !== decl.prop) solas.push(String(decl));
+    });
+    expect(hay).toBeGreaterThan(0);
+    expect(solas).toEqual([]);
+  });
+});
+
 describe("igoded-reset.css", () => {
   it("no le gana a ninguna clase: sus estados van dentro de `:where()`", () => {
     const deReset = selectores(resetCss);

@@ -4,7 +4,7 @@
  * fila estrecha, y un icono conserva su ancho.
  */
 import { createElement, type ReactNode } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { page } from "vitest/browser";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/Accordion";
@@ -24,6 +24,7 @@ import { NavbarLogo } from "@/components/Navbar";
 import { Pagination } from "@/components/Pagination";
 import { Radio } from "@/components/Radio";
 import { Sidebar, SidebarFooter, SidebarHeader, SidebarLabel, SidebarNav } from "@/components/Sidebar";
+import { Step, Stepper } from "@/components/Stepper";
 import { Switch } from "@/components/Switch";
 import { Table, TableBody, TableCell, TableRow } from "@/components/Table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/Tabs";
@@ -31,6 +32,8 @@ import { Timeline, TimelineItem } from "@/components/Timeline";
 import { Toast } from "@/components/Toast";
 import { letraDelNavegador } from "@/test/letra";
 import { trozos } from "@/test/trozos";
+import base from "./igoded-base.css?raw";
+import componentes from "./igoded-components.css?raw";
 
 afterEach(async () => {
   await letraDelNavegador(16);
@@ -156,10 +159,37 @@ describe("un correo más largo que su línea", () => {
     );
     expect(noCabe(screen.getByRole("menu"))).toEqual([]);
   });
+});
 
-  it.each(BLOQUES)("no ensancha la rejilla de %s", (_, pieza) => {
-    render(<div data-testid="rejilla" className="ig-grid ig-gap-4" style={{ width: 288 }}>{pieza}</div>);
-    expect(noCabe(screen.getByTestId("rejilla"))).toEqual([]);
+describe("en un móvil, no ensancha la rejilla donde va", () => {
+  const PIEZAS: [string, ReactNode][] = [
+    ...BLOQUES,
+    ["Stepper", <Stepper key="s">{["Cesta", "Datos", "Envío", "Pago", "Identificación", "Confirmación"].map((paso) => <Step key={paso}>{paso}</Step>)}</Stepper>],
+    ["Stepper, sin etiquetas", <Stepper key="s">{Array.from({ length: 10 }, (_, i) => <Step key={i} />)}</Stepper>],
+  ];
+  const enRejilla = (pieza: ReactNode, sitio?: HTMLElement) => {
+    const { container } = render(<div style={{ display: "grid", width: 288 }}>{pieza}</div>, sitio && { container: sitio });
+    return noCabe(container.firstElementChild!);
+  };
+
+  it.each(PIEZAS)("%s", async (_, pieza) => {
+    await page.viewport(320, 800);
+    expect(enRejilla(pieza)).toEqual([]);
+  });
+
+  it.each(PIEZAS)("%s, donde no se entiende `calc-size()`, como en Firefox y en Safari", async (_, pieza) => {
+    await page.viewport(320, 800);
+    const anfitrion = document.body.appendChild(document.createElement("div"));
+    onTestFinished(() => {
+      anfitrion.remove();
+    });
+    const sombra = anfitrion.attachShadow({ mode: "open" });
+    const hoja = (base + componentes).replace(/^\s*[\w-]+: calc-size\(.*;$/gm, "");
+    expect(hoja).not.toMatch(/: calc-size\(/);
+    const [estilo, caja] = [document.createElement("style"), document.createElement("div")];
+    estilo.textContent = hoja;
+    sombra.append(estilo, caja);
+    expect(enRejilla(pieza, caja)).toEqual([]);
   });
 });
 

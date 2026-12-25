@@ -2997,7 +2997,8 @@ para su círculo.
 Sin ninguno, el actual es del de secondary y los hechos, del de success.
 
 ETIQUETAS: sin ninguna, los círculos van de lado a lado. Con ellas, cada paso va en
-el centro de su columna; en un móvil, con cuatro pasos o más, cada una mide lo que su palabra.
+el centro de su columna. Los que no caben bajan a otra fila, y si son muchos para la pantalla,
+van uno debajo de otro y con la etiqueta al lado.
 
 SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
 <button type="button" class="ig-step-button">.
@@ -3006,20 +3007,24 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
 .ig-stepper {
   /* La línea de lo hecho. Con etiquetas la pintan a medias dos pasos, y cada uno puede llevar su color. */
   --ig-stepper-done: var(--ig-tone, var(--ig-success));
+  --ig-stepper-flow: row;
   isolation: isolate;
   display: flex;
-  /* En una fila no baja de lo que miden sus palabras, y en una rejilla no ensancha su columna. */
-  min-width: calc-size(min-content, min(size, 100%));
+  flex-flow: var(--ig-stepper-flow);
+  /* Al lado de otra cosa encogen, pero no hasta quedarse en nada, ni ensanchan la columna de una rejilla. */
+  min-width: min(10rem, 25%);
+  max-width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* Si no caben, encogen todos lo mismo, el círculo y su línea, y ninguno pisa a otro. */
 .ig-step {
   position: relative;
   display: flex;
   align-items: center;
-  flex: 1;
+  flex: auto;
   min-width: 0;
   margin: 0;
   font-size: var(--ig-text-sm);
@@ -3027,7 +3032,7 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
 }
 
 .ig-step:where(:last-child) {
-  flex: none;
+  flex-grow: 0;
 }
 
 .ig-step-active,
@@ -3039,8 +3044,8 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
 .ig-step:where(:not(:last-child))::before {
   content: '';
   order: 1;
-  flex: 1;
-  min-width: var(--ig-space-2);
+  flex: auto;
+  width: var(--ig-space-2);
   height: 2px;
   background-color: var(--ig-stepper-line, var(--ig-border-default));
 }
@@ -3060,6 +3065,7 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
   position: relative;
   display: flex;
   align-items: center;
+  min-width: 0;
   max-width: 100%;
   padding: 0;
   font: inherit;
@@ -3075,9 +3081,11 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
+  aspect-ratio: 1;
   width: var(--ig-stepper-dot-size, 2rem);
-  height: var(--ig-stepper-dot-size, 2rem);
+  min-width: 0;
+  max-width: 100%;
+  min-height: 0;
   font-weight: var(--ig-fw-semibold);
   background-color: var(--ig-stepper-dot, var(--ig-bg-muted));
   border-radius: var(--ig-rounded-full);
@@ -3105,17 +3113,34 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
   overflow-wrap: break-word;
 }
 
-/* Con etiquetas, cada paso va en su columna. Son iguales, y más anchas las de las palabras que lo
-   necesitan. */
+/* Ocho o más sin etiqueta, con la letra muy grande, encogen tanto que en el círculo no cabe el número. */
+:where(.ig-stepper:has(> :nth-child(8)):not(:has(.ig-step-label))) .ig-step {
+  font-size: min(var(--ig-text-sm), 4vw);
+}
+
+/* Con etiquetas, los pasos que no caben bajan a otra fila, y la línea sigue en ella. */
+.ig-stepper:where(:has(.ig-step-label)) {
+  --ig-stepper-flow: row wrap;
+  row-gap: var(--ig-space-3);
+  min-width: auto;
+  min-width: calc-size(min-content, min(size, 100%));
+}
+
+/* Cada paso va en su columna. Son iguales, y más anchas las de las palabras que lo necesitan. */
 :where(.ig-stepper:has(.ig-step-label)) .ig-step {
   flex: 1;
   min-width: auto;
+  max-width: 100%;
 }
 
 :where(.ig-stepper:has(.ig-step-label)) .ig-step,
 :where(.ig-stepper:has(.ig-step-label)) .ig-step-button {
   flex-direction: column;
   gap: var(--ig-space-2);
+}
+
+:where(.ig-stepper:has(.ig-step-label)) .ig-step-dot {
+  flex-shrink: 0;
 }
 
 /* La línea va de círculo a círculo: hasta el borde de la columna la pinta un paso, y desde ahí, el
@@ -3125,6 +3150,7 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
   position: absolute;
   top: calc(var(--ig-stepper-dot-size, 2rem) / 2 - 1px);
   inset-inline: calc(50% + var(--ig-stepper-dot-size, 2rem) / 2) 0;
+  width: auto;
 }
 
 :where(.ig-stepper:has(.ig-step-label)) .ig-step:where(:not(:first-child))::after {
@@ -3138,20 +3164,64 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
   background-color: var(--ig-stepper-done);
 }
 
-/* En un móvil, con cuatro pasos o más, o con la letra muy grande, quizá no quepan todas las palabras.
-   Cada columna mide lo que la suya y se reparten lo que sobre. Si falta, ninguna baja de la parte que
-   le toca, que es el `width`, y solo se parten las largas. */
-@media (width < 30rem) {
-  :where(.ig-stepper:has(> :nth-child(4) .ig-step-label)) .ig-step {
-    flex-basis: min-content;
-    width: calc(100% / sibling-count());
+/* Si son muchos para la pantalla, van uno debajo de otro: siete, por debajo de 640 px; ocho, de 768;
+   nueve o más, de 1024, y con la letra muy grande, los que sean. */
+@media (width < 64rem) {
+  .ig-stepper:where(:has(.ig-step-label):has(> :nth-child(9))) {
+    --ig-stepper-flow: column;
+    row-gap: 0;
+  }
+}
+
+@media (width < 48rem) {
+  .ig-stepper:where(:has(.ig-step-label):has(> :nth-child(8))) {
+    --ig-stepper-flow: column;
+    row-gap: 0;
+  }
+}
+
+@media (width < 40rem) {
+  .ig-stepper:where(:has(.ig-step-label):has(> :nth-child(7))) {
+    --ig-stepper-flow: column;
+    row-gap: 0;
   }
 }
 
 @media (width < 20rem) {
-  :where(.ig-stepper:has(.ig-step-label)) .ig-step {
-    flex-basis: min-content;
-    width: calc(100% / sibling-count());
+  .ig-stepper:where(:has(.ig-step-label)) {
+    --ig-stepper-flow: column;
+    row-gap: 0;
+  }
+}
+
+/* Ahí la etiqueta va al lado del círculo, y la línea, de arriba abajo. */
+@container style(--ig-stepper-flow: column) {
+  .ig-step,
+  .ig-step-button {
+    flex-direction: row;
+  }
+
+  .ig-step {
+    flex: none;
+    padding-block: var(--ig-space-1);
+  }
+
+  .ig-step-label {
+    min-width: 0;
+    padding-inline: 0;
+    text-align: start;
+  }
+
+  .ig-step::before,
+  .ig-step:where(:not(:first-child))::after {
+    inset-block: calc(50% + var(--ig-stepper-dot-size, 2rem) / 2) 0;
+    inset-inline: calc(var(--ig-stepper-dot-size, 2rem) / 2 - 1px) auto;
+    width: 2px;
+    height: auto;
+  }
+
+  .ig-step:where(:not(:first-child))::after {
+    inset-block: 0 calc(50% + var(--ig-stepper-dot-size, 2rem) / 2);
   }
 }
 
