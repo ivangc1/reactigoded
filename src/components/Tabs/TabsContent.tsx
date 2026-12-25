@@ -8,6 +8,7 @@ import {
 } from "react";
 import { cn } from "@/utils/cn";
 import { idPart } from "@/utils/idPart";
+import { hidesItself } from "@/utils/isHidden";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { composeRefs } from "@/components/Slot";
 import { useTabs } from "./TabsContext";
@@ -37,11 +38,7 @@ function startsTabbable(parent: Element): boolean | undefined {
       if (node.data.trim() !== "" && !parent.closest("label")?.control) return false;
     }
     if (!(node instanceof Element)) continue;
-    // El estilo de cada uno, no `checkVisibility()`: el panel puede estar
-    // dentro de algo que aún no se ve.
-    const { display, visibility } = getComputedStyle(node);
-    if (display === "none" || visibility === "hidden") continue;
-    if (node.matches('[aria-hidden="true"], [inert]')) continue;
+    if (hidesItself(node)) continue;
     if (node.matches(":disabled")) return false;
     if (node.matches('[tabindex]:not([tabindex^="-"])')) return true;
     if (node.matches(TABBABLE)) {

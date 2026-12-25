@@ -217,18 +217,21 @@ describe("TabsContent: el panel es parada de Tab solo si hace falta", () => {
     expect(await tabDesdeLaPestana()).toBe("panel");
   });
 
-  it("vale también si se monta dentro de algo que aún no se ve", async () => {
-    const container = document.body.appendChild(document.createElement("div"));
-    container.hidden = true;
-    render(
-      <Ficha>
-        <button>Guardar</button>
-      </Ficha>,
-      { container },
-    );
-    container.hidden = false;
-    expect(await tabDesdeLaPestana()).toBe("dentro");
-  });
+  it.each(["display: none", "visibility: hidden"])(
+    "vale también si se monta dentro de algo que aún no se ve: %s",
+    async (estilo) => {
+      const container = document.body.appendChild(document.createElement("div"));
+      container.style.cssText = estilo;
+      render(
+        <Ficha>
+          <button>Guardar</button>
+        </Ficha>,
+        { container },
+      );
+      container.style.cssText = "";
+      expect(await tabDesdeLaPestana()).toBe("dentro");
+    },
+  );
 });
 
 /** Pestañas y paneles, con «Extras» apagada y «Envío» seleccionada. */
