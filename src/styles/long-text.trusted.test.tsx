@@ -1,9 +1,9 @@
 /**
  * Un correo, una URL o un nombre de fichero más largos que su línea se parten: no se salen de su
  * componente ni ensanchan la rejilla donde va. Una palabra que cabe sigue entera, también en una
- * fila estrecha.
+ * fila estrecha, y un icono conserva su ancho.
  */
-import type { ReactNode } from "react";
+import { createElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { page } from "vitest/browser";
@@ -18,8 +18,10 @@ import { Checkbox } from "@/components/Checkbox";
 import { Chip } from "@/components/Chip";
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogHeader, DialogTrigger } from "@/components/Dialog";
 import { Divider } from "@/components/Divider";
-import { Menu, MenuTrigger } from "@/components/floating/Menu";
-import { ErrorText, HelperText, Input, Label } from "@/components/Input";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/floating/Menu";
+import { ErrorText, HelperText, Input, InputAddon, InputGroup, Label } from "@/components/Input";
+import { NavbarLogo } from "@/components/Navbar";
+import { Pagination } from "@/components/Pagination";
 import { Radio } from "@/components/Radio";
 import { Sidebar, SidebarFooter, SidebarHeader, SidebarLabel, SidebarNav } from "@/components/Sidebar";
 import { Switch } from "@/components/Switch";
@@ -106,6 +108,23 @@ const TEXTOS: [string, ReactNode][] = [
   ["Toast", <Toast key="t" title={CORREO} dismissible>{CORREO}</Toast>],
 ];
 
+const menu = (contenido: ReactNode) => (
+  <Menu defaultOpen>
+    <MenuTrigger>Abrir</MenuTrigger>
+    <MenuContent style={{ width: 240 }}>
+      <MenuItem>{contenido}</MenuItem>
+    </MenuContent>
+  </Menu>
+);
+const dialogo = (cabecera: ReactNode) => (
+  <Dialog defaultOpen>
+    <DialogContent size="sm">
+      <DialogHeader>{cabecera}</DialogHeader>
+      <DialogBody>{CORREO}</DialogBody>
+    </DialogContent>
+  </Dialog>
+);
+
 /** Lo que no cabe a lo ancho: se sale, se corta o saca una barra de desplazamiento. */
 function noCabe(raiz: Element): string[] {
   return [raiz, ...raiz.querySelectorAll("*")]
@@ -124,15 +143,18 @@ describe("un correo más largo que su línea", () => {
     ["un texto suelto", CORREO],
     ["un <h2> y su ×", [<h2 key="h">{CORREO}</h2>, <DialogClose key="c" />]],
   ])("ni de Dialog, con %s de título", (_, cabecera) => {
-    render(
-      <Dialog defaultOpen>
-        <DialogContent>
-          <DialogHeader>{cabecera}</DialogHeader>
-          <DialogBody>{CORREO}</DialogBody>
-        </DialogContent>
-      </Dialog>,
-    );
+    render(dialogo(cabecera));
     expect(noCabe(screen.getByRole("dialog"))).toEqual([]);
+  });
+
+  it("ni de Menu, debajo de un nombre y al lado de un Avatar", () => {
+    render(
+      menu([
+        <Avatar key="a" size="sm" initials="AP" />,
+        <span key="b" style={{ display: "flex", flexDirection: "column" }}>Ana Pérez<small>{CORREO}</small></span>,
+      ]),
+    );
+    expect(noCabe(screen.getByRole("menu"))).toEqual([]);
   });
 
   it.each(BLOQUES)("no ensancha la rejilla de %s", (_, pieza) => {
@@ -163,6 +185,73 @@ describe("una tabla ancha se desplaza dentro de su caja", () => {
 });
 
 const PARRAFO = "Un texto que ocupa varias líneas y cede el sitio que haga falta. ".repeat(5);
+
+/** Un icono que es un componente web, como `<ion-icon>`: visto desde fuera, un elemento vacío. */
+class IconoWeb extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" }).innerHTML = "<style>:host { display: inline-block; width: 16px; height: 16px }</style>";
+  }
+}
+customElements.define("icono-web", IconoWeb);
+
+describe("en una fila en la que no cabe todo", () => {
+  type Fila = (texto: ReactNode, iconos?: ReactNode) => ReactNode;
+  const FILAS: [string, Fila][] = [
+    ["Badge", (texto, iconos) => <Badge>{iconos}{texto}</Badge>],
+    ["Button", (texto, iconos) => <Button>{iconos}{texto}</Button>],
+    ["Button, en un enlace", (texto, iconos) => <Button asChild><a href="#guardar">{iconos}{texto}</a></Button>],
+    ["Chip", (texto, iconos) => <Chip>{iconos}{texto}</Chip>],
+    ["Chip, que se elige", (texto, iconos) => <Chip selectable>{iconos}{texto}</Chip>],
+    ["DialogHeader", (texto, iconos) => dialogo([iconos, <h2 key="h">{texto}</h2>, <DialogClose key="c" />])],
+    ["Divider", (texto, iconos) => <Divider>{iconos}{texto}</Divider>],
+    ["InputAddon", (texto, iconos) => <InputGroup><InputAddon>{iconos}{texto}</InputAddon></InputGroup>],
+    ["MenuItem", (texto, iconos) => menu([iconos, texto])],
+    ["NavbarLogo", (texto, iconos) => <NavbarLogo>{iconos}{texto}</NavbarLogo>],
+    ["Pagination", (texto, iconos) => <Pagination totalPages={2} nextIcon={<>{texto}{iconos}</>} />],
+    ["SidebarHeader", (texto, iconos) => <SidebarHeader icon={iconos}>{texto}</SidebarHeader>],
+  ];
+  const EN_HTML: [string, Fila][] = [
+    ["un `<button>`", (texto, iconos) => <button type="button" className="ig-btn">{iconos}{texto}</button>],
+    ["un `<button>` de acordeón", (texto, iconos) => <button type="button" className="ig-accordion-trigger">{iconos}<span>{texto}</span></button>],
+  ];
+  const pinta = (contenido: ReactNode) => render(<div style={{ width: 260 }}>{contenido}</div>);
+
+  it.each([...FILAS, ...EN_HTML])("los iconos de %s conservan su ancho", (_, fila) => {
+    const marca = { "data-testid": "icono", "aria-hidden": true };
+    pinta(
+      fila(PARRAFO, [
+        <svg key="svg" {...marca} width={16} height={16} />,
+        <i key="fuente" {...marca} className="fuente" style={{ display: "inline-block", width: 16, height: 16 }} />,
+        createElement("icono-web", { key: "web", ...marca }),
+      ]),
+    );
+    expect(screen.getAllByTestId("icono").map((icono) => getComputedStyle(icono).width)).toEqual(["16px", "16px", "16px"]);
+  });
+
+  it.each(FILAS)("los textos de %s no parten sus palabras para hacerse sitio", (_, fila) => {
+    pinta(fila(<>Estado: <b>pendiente de que lo revise el equipo de compras</b> <small>hoy</small></>));
+    const palabras = [/^Estado:/, /^pendiente/, /^hoy/].flatMap((texto) => {
+      const de = [...screen.getByText(texto).childNodes].find((nodo) => nodo instanceof Text && texto.test(nodo.data));
+      return trozos(de as Text).palabras;
+    });
+    expect(palabras).toEqual(Array.from({ length: 11 }, () => 1));
+  });
+
+  it("lo corto de una fila tuya dentro de un MenuItem sigue entero", () => {
+    render(menu(<span style={{ display: "flex", gap: 8 }}><span>{PARRAFO}</span><kbd>Intro</kbd></span>));
+    expect(trozos(screen.getByText("Intro").firstChild as Text).palabras).toEqual([1]);
+  });
+
+  it.each([
+    ["suelto", "ACME"],
+    ["en un `<strong>`", <strong key="s">ACME</strong>],
+  ])("el logo de SidebarHeader puede ser un texto, %s, y tampoco se parte", (_, logo) => {
+    pinta(<SidebarHeader icon={logo}>Panel de administración de los pedidos</SidebarHeader>);
+    const texto = document.createTreeWalker(screen.getByText(/ACME/), NodeFilter.SHOW_TEXT).nextNode();
+    expect(trozos(texto as Text).palabras).toEqual([1]);
+  });
+});
 
 describe("un botón que no cabe en una línea", () => {
   const estrecho = (contenido: ReactNode, width: number) => {

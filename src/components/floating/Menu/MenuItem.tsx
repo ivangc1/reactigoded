@@ -11,6 +11,7 @@ import {
   type Ref,
 } from "react";
 import { cn } from "@/utils/cn";
+import { wrapText } from "@/utils/wrapText";
 import { Slot, swallow } from "@/components/Slot";
 import { MenuGroupContext, useMenu } from "./MenuContext";
 
@@ -96,6 +97,7 @@ export function MenuItem({
   onClick,
   onKeyDown,
   className,
+  children,
   ref,
   ...rest
 }: MenuItemProps) {
@@ -160,7 +162,7 @@ export function MenuItem({
       type={Root === "button" ? (type ?? "button") : type}
       // Sin `href` no hay enlace que seguir: tampoco con el botón central.
       href={isDisabled ? undefined : href}
-      {...(asChild && { blocked: isDisabled })}
+      {...(asChild && { blocked: isDisabled, wrapChildren: wrapText })}
       onClickCapture={isDisabled ? swallow : rest.onClickCapture}
       onAuxClickCapture={isDisabled ? swallow : rest.onAuxClickCapture}
       role={
@@ -180,6 +182,8 @@ export function MenuItem({
         checked === true && "ig-menu-item-checked",
         className,
       )}
-    />
+    >
+      {asChild ? children : wrapText(children)}
+    </Root>
   );
 }

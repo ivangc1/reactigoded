@@ -15,6 +15,7 @@ import { page, userEvent } from "vitest/browser";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/Dialog";
 import { arbolDe } from "@/test/accesibilidad";
 import { apilar, contraste, contrasteDelTexto, delSistema, pintado } from "@/test/colores";
+import { trozos } from "@/test/trozos";
 import { Tooltip } from "./Tooltip";
 
 function Ejemplo({ content }: { content: ReactNode }) {
@@ -164,6 +165,14 @@ describe("en un móvil", () => {
     expect(right).toBeLessThanOrEqual(document.documentElement.clientWidth);
     expect(globo.scrollWidth).toBeLessThanOrEqual(globo.clientWidth);
   });
+});
+
+it("en una fila, un atajo de teclas no se parte para hacerle sitio al texto", async () => {
+  const fila = <span style={{ display: "flex", gap: 8 }}>{"Se borra para siempre. ".repeat(4)}<kbd>Intro</kbd></span>;
+  render(<Ejemplo content={fila} />);
+  await userEvent.tab();
+  const globo = await burbujaColocada();
+  expect(trozos(globo.querySelector("kbd")!.firstChild as Text).palabras).toEqual([1]);
 });
 
 it("cerrada, la ayuda no se lee suelta detrás del botón, ni se copia con él", async () => {

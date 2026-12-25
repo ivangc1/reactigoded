@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { render, screen } from "@testing-library/react";
 import { Button } from "@/components/Button";
 import { Dialog, DialogClose, DialogTrigger } from "@/components/Dialog";
-import { Menu, MenuTrigger } from "@/components/floating/Menu";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/floating/Menu";
 import { NavbarMenuButton } from "@/components/Navbar";
 import { Sidebar, SidebarToggle } from "@/components/Sidebar";
 import { wrapText } from "./wrapText";
@@ -38,17 +38,27 @@ describe("wrapText", () => {
   });
 });
 
+const menu = (item: ReactNode) => (
+  <Menu defaultOpen>
+    <MenuTrigger>Más</MenuTrigger>
+    <MenuContent>{item}</MenuContent>
+  </Menu>
+);
+
 it.each([
   ["Button", <Button key="b">Abrir</Button>],
   ["Button, en un enlace", <Button key="e" asChild><a href="#abrir">Abrir</a></Button>],
   ["DialogTrigger", <Dialog key="d"><DialogTrigger>Abrir</DialogTrigger></Dialog>],
   ["DialogClose", <DialogClose key="c">Abrir</DialogClose>],
   ["MenuTrigger", <Menu key="m"><MenuTrigger>Abrir</MenuTrigger></Menu>],
+  ["MenuItem", menu(<MenuItem>Abrir</MenuItem>)],
+  ["MenuItem, con `href`", menu(<MenuItem href="#abrir">Abrir</MenuItem>)],
+  ["MenuItem, en tu enlace", menu(<MenuItem asChild><a href="#abrir">Abrir</a></MenuItem>)],
   ["NavbarMenuButton", <NavbarMenuButton key="n">Abrir</NavbarMenuButton>],
   ["SidebarToggle", <Sidebar key="s"><SidebarToggle>Abrir</SidebarToggle></Sidebar>],
 ])("%s pone su texto en un `<span>`", (_, pieza) => {
   render(pieza);
   const texto = screen.getByText("Abrir");
   expect(texto.tagName).toBe("SPAN");
-  expect(texto.parentElement).toHaveClass("ig-btn");
+  expect(texto.parentElement!.matches(".ig-btn, .ig-menu-item")).toBe(true);
 });

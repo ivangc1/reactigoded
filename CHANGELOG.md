@@ -42,8 +42,8 @@ comportamiento y de aspecto en casi todos los componentes.
   `position="sticky"`, ponle `--ig-sidebar-top: var(--ig-navbar-h)` o la barra le tapará la cabecera.
 - En tus tests cambian roles y nombres accesibles: los toasts ya no son `role="status"`, ni `ErrorText`,
   `role="alert"`; `Breadcrumb`, `Timeline` y `Stepper` son listas, y `NavbarMenuButton`, `SidebarToggle`
-  y la × de un `Chip` se llaman de otra manera. Y un botón se busca con `getByRole`: su texto va ahora en
-  un `<span>`, que es lo que da `getByText`.
+  y la × de un `Chip` se llaman de otra manera. Y un botón, o la opción de un `Menu`, se busca con
+  `getByRole`: su texto va ahora en un `<span>`, que es lo que da `getByText`.
 - Cambia el aspecto. Se marcan más los bordes, las líneas y el foco; lo deshabilitado se lee; los
   diálogos tienen un ancho fijo por talla; un `Button sm` mide 32 px de alto, y una casilla, un `Radio`
   y un `Slider`, 24; las estrellas de `Rating` van más juntas; `Alert` se pinta también de `brand` y de
@@ -1040,6 +1040,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   `Tooltip` con el `content` así no sale.
 - **Un icono o una negrita no se pegan al texto** en `Badge`, `InputAddon` y los botones de
   `Pagination`: `<Badge>Stock <b>3</b></Badge>` se leía «Stock3».
+- **Un icono no se aplasta al lado de un texto largo** en `DialogClose`, `DialogHeader`, `Divider`,
+  `InputAddon`, `MenuItem`, `NavbarLogo`, `Pagination` y `SidebarHeader`: un `<svg>` de 16 px se
+  quedaba en 4, en 2 o en nada.
 - **`<Badge dot>{n} avisos</Badge>`** se lee: antes solo se leían los hijos si eran una sola cadena.
   Los tests que lo busquen por `role="img"` tienen que buscar el texto.
 - **`size` cambia el punto de `Badge`**: 6, 8 o 12 px. Antes medía siempre 8.
@@ -1078,9 +1081,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - **Un `Tooltip` en cada `Avatar` de un `AvatarGroup` no los descoloca.**
 - **Un texto largo no se sale de un `Button`, ni una palabra larga se corta en una `Card`.** Se
   parten. El botón, solo si no cabe en el ancho que tiene. **Contrato DOM:** el texto de `Button`,
-  `DialogTrigger`, `DialogClose`, `Divider`, `MenuTrigger`, `NavbarMenuButton` y `SidebarToggle` va en
-  un `<span>`. En un test, `getByText("Guardar")` da ese `<span>`; el botón lo da
-  `getByRole("button", { name: "Guardar" })`.
+  `DialogTrigger`, `DialogClose`, `Divider`, `MenuItem`, `MenuTrigger`, `NavbarMenuButton` y
+  `SidebarToggle`, y el que pases como `icon` de `SidebarHeader`, va en un `<span>`. En un test,
+  `getByText("Guardar")` da ese `<span>`; el botón lo da `getByRole("button", { name: "Guardar" })`.
 - **`Menu` y `Tooltip` dentro de un `Dialog`** funcionan sin pasar `container`: salen por encima,
   enteros, y se pueden pulsar. Si les pasabas `container={dialogRef}`, puedes quitarlo.
 - **Un `Dialog` más alto que la ventana** deja llegar a todo: con un `<form>` que lleva dentro el

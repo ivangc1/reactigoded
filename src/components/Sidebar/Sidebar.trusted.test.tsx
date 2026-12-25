@@ -70,6 +70,20 @@ it("plegada, la cabecera enseña su icono, sea lo que sea, y nada más", () => {
   expect(screen.getByText("Mi App")).not.toBeVisible();
 });
 
+it.each([
+  ["abierta", "96px"],
+  ["plegada", "31px"],
+])("%s, un logo ancho cabe en la cabecera, también con un título largo", (estado, ancho) => {
+  render(
+    <Sidebar defaultCollapsed={estado === "plegada"}>
+      <SidebarHeader icon={<svg data-testid="logo" width={96} height={24} viewBox="0 0 96 24" aria-hidden />}>
+        Panel de administración de los pedidos
+      </SidebarHeader>
+    </Sidebar>,
+  );
+  expect(getComputedStyle(screen.getByTestId("logo")).width).toBe(ancho);
+});
+
 it.each([16, 24, 32])("plegada, el botón que la despliega cabe en ella, con la letra a %i px", async (letra) => {
   await letraDelNavegador(letra);
   render(

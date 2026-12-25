@@ -77,6 +77,34 @@ it("un `Button` ocupa el ancho de su columna o de su celda, y en una fila solo e
   expect(medida(boton, { display: "grid" }).width).toBe(400);
 });
 
+describe("encima de un botón más estrecho que su texto", () => {
+  it.each([
+    ["una clase", { className: "ayuda" }],
+    ["un `style`", { style: { position: "absolute", whiteSpace: "nowrap" } as const }],
+  ])("una ayuda tuya dentro de él, con %s, mide lo que su texto", (_, ayudaProps) => {
+    render(
+      <Button style={{ position: "relative" }}>
+        <style>{".ayuda { position: absolute; white-space: nowrap }"}</style>
+        Guardar
+        <span {...ayudaProps}>Guarda los cambios del pedido</span>
+      </Button>,
+    );
+    const ayuda = screen.getByText("Guarda los cambios del pedido");
+    expect(ayuda.offsetWidth).toBeGreaterThan(screen.getByRole("button").offsetWidth);
+    expect(ayuda.scrollWidth).toBeLessThanOrEqual(ayuda.offsetWidth);
+  });
+});
+
+it("un fondo tuyo dentro de un `Button` lo cubre entero", () => {
+  render(
+    <Button style={{ position: "relative" }}>
+      <span data-testid="fondo" style={{ position: "absolute", inset: 0 }} />
+      Guardar
+    </Button>,
+  );
+  expect(screen.getByTestId("fondo").offsetWidth).toBe(screen.getByRole("button").clientWidth);
+});
+
 // En un flex, el espacio entre un texto y lo que lleva al lado no cuenta: sin `gap`, sería «Stock3».
 describe("un icono o una negrita no se pegan al texto", () => {
   const frase = <>Stock <b>3</b></>;

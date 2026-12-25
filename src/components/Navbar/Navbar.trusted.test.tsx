@@ -56,6 +56,7 @@ describe.each([true, false])("un logo cuatro veces más ancho que alto (con rese
   describe.each([
     ["suelta", imagen],
     ["en un `<picture>`", <picture key="p">{imagen}</picture>],
+    ["que es un `<svg>`", <svg key="s" role="img" aria-label="Logo" width="8rem" height="2rem" viewBox="0 0 400 100" />],
   ])("la imagen, %s", (_, logo) => {
     /** Dónde quedan la imagen y el nombre en una pantalla de ese ancho y con esa letra. */
     async function mide(ancho: number, letra: number, nombre: string, enlaces = 0) {
@@ -76,8 +77,8 @@ describe.each([true, false])("un logo cuatro veces más ancho que alto (con rese
           <NavbarMenuButton />
         </Navbar>,
       );
-      const img = screen.getByRole<HTMLImageElement>("img", { name: "Logo" });
-      await img.decode();
+      const img = screen.getByRole("img", { name: "Logo" });
+      if (img instanceof HTMLImageElement) await img.decode();
       return {
         imagen: img.getBoundingClientRect(),
         nombre: screen.getByText(nombre).getBoundingClientRect(),
