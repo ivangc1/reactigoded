@@ -275,6 +275,7 @@
     "dist/utils/useFormReset.js",
     "dist/utils/useIsoLayoutEffect.js",
     "dist/utils/usedPresses.js",
+    "dist/utils/wrapText.js",
     "package.json"
   ]
 }

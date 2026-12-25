@@ -42,7 +42,8 @@ comportamiento y de aspecto en casi todos los componentes.
   `position="sticky"`, ponle `--ig-sidebar-top: var(--ig-navbar-h)` o la barra le tapará la cabecera.
 - En tus tests cambian roles y nombres accesibles: los toasts ya no son `role="status"`, ni `ErrorText`,
   `role="alert"`; `Breadcrumb`, `Timeline` y `Stepper` son listas, y `NavbarMenuButton`, `SidebarToggle`
-  y la × de un `Chip` se llaman de otra manera.
+  y la × de un `Chip` se llaman de otra manera. Y un botón se busca con `getByRole`: su texto va ahora en
+  un `<span>`, que es lo que da `getByText`.
 - Cambia el aspecto. Se marcan más los bordes, las líneas y el foco; lo deshabilitado se lee; los
   diálogos tienen un ancho fijo por talla; un `Button sm` mide 32 px de alto, y una casilla, un `Radio`
   y un `Slider`, 24; las estrellas de `Rating` van más juntas; `Alert` se pinta también de `brand` y de
@@ -55,7 +56,7 @@ comportamiento y de aspecto en casi todos los componentes.
 - Los anchos de pantalla se miden en `rem`: cambian con la letra del navegador. A 16 px son los de antes.
 - En una pantalla táctil no se aplican los estilos de `:hover`, tampoco los de `hover:ig-…`.
 
-El paquete lleva 275 ficheros: uno por componente, con sus tipos; los plugins y la orden, y las
+El paquete lleva 276 ficheros: uno por componente, con sus tipos; los plugins y la orden, y las
 hojas de estilo.
 
 ### Nombres que cambian
@@ -1068,7 +1069,10 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   ya no hace falta.
 - **Un `Tooltip` en cada `Avatar` de un `AvatarGroup` no los descoloca.**
 - **Un texto largo no se sale de un `Button`, ni una palabra larga se corta en una `Card`.** Se
-  parten. El botón, solo si no cabe en el ancho que tiene.
+  parten. El botón, solo si no cabe en el ancho que tiene. **Contrato DOM:** el texto de `Button`,
+  `DialogTrigger`, `DialogClose`, `MenuTrigger`, `NavbarMenuButton` y `SidebarToggle` va en un
+  `<span>`. En un test, `getByText("Guardar")` da ese `<span>`; el botón lo da
+  `getByRole("button", { name: "Guardar" })`.
 - **`Menu` y `Tooltip` dentro de un `Dialog`** funcionan sin pasar `container`: salen por encima,
   enteros, y se pueden pulsar. Si les pasabas `container={dialogRef}`, puedes quitarlo.
 - **Un `Dialog` más alto que la ventana** deja llegar a todo: con un `<form>` que lleva dentro el

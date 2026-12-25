@@ -2,6 +2,7 @@ import type { ButtonHTMLAttributes, Ref } from "react";
 import { cn } from "@/utils/cn";
 import { hasContent } from "@/utils/hasContent";
 import { hasText } from "@/utils/hasText";
+import { wrapText } from "@/utils/wrapText";
 
 export interface NavbarMenuButtonProps
   extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -56,7 +57,7 @@ export function NavbarMenuButton({
         className,
       )}
     >
-      {hasContent(children) ? children : <span aria-hidden="true">☰</span>}
+      {hasContent(children) ? wrapText(children) : <span aria-hidden="true">☰</span>}
     </button>
   );
 }

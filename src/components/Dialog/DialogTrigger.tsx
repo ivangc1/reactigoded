@@ -2,6 +2,7 @@
 
 import type { ButtonHTMLAttributes, MouseEvent, Ref } from "react";
 import { cn } from "@/utils/cn";
+import { wrapText } from "@/utils/wrapText";
 import { Slot } from "@/components/Slot";
 import { useDialogContextRequired } from "./DialogContext";
 
@@ -69,7 +70,7 @@ export function DialogTrigger({
       aria-controls={contentId}
       onClick={handleOpen}
     >
-      {children}
+      {wrapText(children)}
     </button>
   );
 }

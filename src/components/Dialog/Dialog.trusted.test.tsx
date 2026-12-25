@@ -69,7 +69,7 @@ const pulsar = (name: string) => userEvent.click(boton(name));
  */
 const esperarAbiertos = (...nombres: string[]) =>
   waitFor(() => {
-    const cuadros = screen.getAllByText(/^Abrir /).map((trigger) => ({
+    const cuadros = screen.getAllByRole("button", { name: /^Abrir /, hidden: true }).map((trigger) => ({
       nombre: trigger.textContent.replace("Abrir ", ""),
       enReact: trigger.getAttribute("aria-expanded") === "true",
     }));
@@ -245,7 +245,7 @@ describe.each([
       abrir: (name: string) => {
         boton(name).click();
         return waitFor(() => {
-          expect(screen.getByText(name)).toHaveAttribute("aria-expanded", "true");
+          expect(screen.getByRole("button", { name, hidden: true })).toHaveAttribute("aria-expanded", "true");
         });
       },
     },

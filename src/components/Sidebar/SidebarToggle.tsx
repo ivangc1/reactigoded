@@ -4,6 +4,7 @@ import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
 import { cn } from "@/utils/cn";
 import { hasContent } from "@/utils/hasContent";
 import { hasText } from "@/utils/hasText";
+import { wrapText } from "@/utils/wrapText";
 import { useSidebar } from "./SidebarContext";
 
 export interface SidebarToggleProps
@@ -42,7 +43,7 @@ export function SidebarToggle({
         if (!e.defaultPrevented) setCollapsed(!collapsed);
       }}
     >
-      {hasContent(children) ? children : "☰"}
+      {hasContent(children) ? wrapText(children) : "☰"}
     </button>
   );
 }

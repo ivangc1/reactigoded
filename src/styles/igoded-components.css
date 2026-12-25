@@ -259,9 +259,18 @@ CÓMO USAR:
   -webkit-user-select: none;
   user-select: none;
   /* El texto que no cabe se parte, pero en una fila el botón no se encoge por los demás. */
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  flex-shrink: 0;
+}
+
+/* Su texto va en una línea aunque el botón esté en un `<div>` y lo de al lado lo apriete. Suelto,
+   sin `<span>`, se queda en una palabra por línea. */
+:where(.ig-btn) > :where(span) {
+  width: max-content;
   max-width: 100%;
   overflow-wrap: anywhere;
-  flex-shrink: 0;
 }
 
 /* Aquí la que se desplaza es la tabla. No los de un diálogo que se abra desde la celda, salvo que
@@ -2262,7 +2271,6 @@ NOTA: Necesitas JS para abrir/cerrar items (togglear ig-accordion-item-open).
   font-size: var(--ig-text-sm);
   font-weight: var(--ig-fw-medium);
   line-height: normal;
-  overflow-wrap: anywhere;
   color: var(--ig-text-heading);
   background-color: var(--ig-bg-surface);
   border: none;
@@ -2289,6 +2297,11 @@ NOTA: Necesitas JS para abrir/cerrar items (togglear ig-accordion-item-open).
   background-color: var(--ig-bg-surface);
   color: var(--ig-text-disabled);
   cursor: not-allowed;
+}
+
+/* Con una palabra más larga que la línea, la que se parte es ella: la flecha no se sale. */
+.ig-accordion-trigger > :where(:not(.ig-accordion-icon)) {
+  min-width: 0;
 }
 
 .ig-accordion-icon {

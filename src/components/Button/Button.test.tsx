@@ -226,9 +226,9 @@ describe("Button en un Server Component", () => {
     while (typeof element.type === "function") {
       element = (element.type as (props: unknown) => typeof element)(element.props);
     }
-    const { className, ...attributes } = element.props;
+    const { className, children: _texto, ...attributes } = element.props;
     expect(className).toContain("ig-btn");
-    expect(attributes).toEqual({ children: "Pagar", ...expected });
+    expect(attributes).toEqual(expected);
   });
 });
 

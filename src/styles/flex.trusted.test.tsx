@@ -66,6 +66,15 @@ describe("no se estira en una fila, en una columna ni en una rejilla", () => {
   });
 });
 
+it("un `Button` ocupa el ancho de su columna o de su celda, y en una fila solo el suyo", () => {
+  const boton = <Button data-testid="pieza">Entrar</Button>;
+  const { width } = medida(boton);
+  expect(width).toBeLessThan(200);
+  expect(medida(boton, { display: "flex" }).width).toBe(width);
+  expect(medida(boton, { display: "flex", flexDirection: "column" }).width).toBe(400);
+  expect(medida(boton, { display: "grid" }).width).toBe(400);
+});
+
 // En un flex, el espacio entre un texto y lo que lleva al lado no cuenta: sin `gap`, sería «Stock3».
 describe("un icono o una negrita no se pegan al texto", () => {
   const frase = <>Stock <b>3</b></>;

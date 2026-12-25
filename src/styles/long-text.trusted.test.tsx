@@ -14,8 +14,9 @@ import { Button } from "@/components/Button";
 import { Card, CardBody, CardFooter, CardHeader } from "@/components/Card";
 import { Checkbox } from "@/components/Checkbox";
 import { Chip } from "@/components/Chip";
-import { Dialog, DialogBody, DialogClose, DialogContent, DialogHeader } from "@/components/Dialog";
+import { Dialog, DialogBody, DialogClose, DialogContent, DialogHeader, DialogTrigger } from "@/components/Dialog";
 import { Divider } from "@/components/Divider";
+import { Menu, MenuTrigger } from "@/components/floating/Menu";
 import { ErrorText, HelperText, Input, Label } from "@/components/Input";
 import { Radio } from "@/components/Radio";
 import { Sidebar, SidebarFooter, SidebarHeader, SidebarLabel, SidebarNav } from "@/components/Sidebar";
@@ -28,10 +29,10 @@ import { Toast } from "@/components/Toast";
 /** Sin guiones, que es por donde el navegador ya parte una palabra. */
 const CORREO = "maria.fernandez.gutierrez@departamento.matematicas.universidadpolitecnica.example.com";
 
-const acordeon = (contenido: ReactNode) => (
+const acordeon = (contenido: ReactNode, pregunta = CORREO) => (
   <Accordion defaultValue="a">
     <AccordionItem value="a">
-      <AccordionTrigger>{CORREO}</AccordionTrigger>
+      <AccordionTrigger>{pregunta}</AccordionTrigger>
       <AccordionContent>{contenido}</AccordionContent>
     </AccordionItem>
   </Accordion>
@@ -152,7 +153,56 @@ describe("una tabla ancha se desplaza dentro de su caja", () => {
   });
 });
 
+/** En cuántos trozos queda cada palabra de un texto, y en cuántas líneas, el texto entero. */
+function trozos(texto: Text) {
+  const mide = (desde: number, hasta: number) => {
+    const trozo = document.createRange();
+    trozo.setStart(texto, desde);
+    trozo.setEnd(texto, hasta);
+    return trozo.getClientRects().length;
+  };
+  return {
+    lineas: mide(0, texto.length),
+    palabras: [...texto.data.matchAll(/\S+/g)].map(({ 0: palabra, index }) => mide(index, index + palabra.length)),
+  };
+}
+
+describe("un botón al lado de un texto largo", () => {
+  const conFila = (pieza: ReactNode, fila: string) => {
+    render(
+      <div data-testid="fila" className="ig-flex ig-gap-2" style={{ width: 400 }}>
+        <p>{"Un texto que ocupa varias líneas y cede el sitio que haga falta. ".repeat(5)}</p>
+        <div className={fila}>
+          <Button>Cancelar</Button>
+          {pieza}
+        </div>
+      </div>,
+    );
+    expect(screen.getByTestId("fila").scrollWidth).toBe(400);
+    return trozos(screen.getByText("Guardar cambios").firstChild as Text);
+  };
+
+  describe.each([["en un `<div>`", ""], ["en otra fila", "ig-flex ig-gap-2"]])("%s", (_, fila) => {
+    it.each([
+      ["Button", <Button key="b">Guardar cambios</Button>],
+      ["Button, con un icono", <Button key="i"><svg width={16} height={16} aria-hidden />Guardar cambios</Button>],
+      ["Button, en un enlace", <Button key="e" asChild><a href="#guardar">Guardar cambios</a></Button>],
+      ["DialogTrigger", <Dialog key="d"><DialogTrigger>Guardar cambios</DialogTrigger></Dialog>],
+      ["MenuTrigger", <Menu key="m"><MenuTrigger>Guardar cambios</MenuTrigger></Menu>],
+      ["un `<button>` con un `<span>`", <button key="h" type="button" className="ig-btn"><span>Guardar cambios</span></button>],
+    ])("%s sigue en una línea", (_nombre, pieza) => {
+      expect(conFila(pieza, fila)).toEqual({ lineas: 1, palabras: [1, 1] });
+    });
+  });
+
+  it("un `<button>` con el texto suelto se parte entre palabras", () => {
+    const suelto = <button type="button" className="ig-btn">Guardar cambios</button>;
+    expect(conFila(suelto, "").palabras).toEqual([1, 1]);
+  });
+});
+
 it.each([
+  ["Accordion", <div key="a">{acordeon("Nada", "Recordarme")}</div>],
   ["Checkbox", <Checkbox key="c">Recordarme</Checkbox>],
   ["Radio", <Radio key="r" name="r">Recordarme</Radio>],
   ["Switch", <Switch key="s">Recordarme</Switch>],
@@ -164,7 +214,5 @@ it.each([
       <Input aria-label="Correo" />
     </div>,
   );
-  const texto = document.createRange();
-  texto.selectNodeContents(screen.getByText("Recordarme"));
-  expect(texto.getClientRects()).toHaveLength(1);
+  expect(trozos(screen.getByText("Recordarme").firstChild as Text).palabras).toEqual([1]);
 });
