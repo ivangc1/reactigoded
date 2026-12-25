@@ -86,8 +86,9 @@ describe("TabsContent: el panel es parada de Tab solo si hace falta", () => {
       `<style>.fuera { display: none } .oculto { visibility: hidden }</style>
        <h2 hidden>Datos</h2><p class="fuera">Texto</p><p class="oculto">Texto</p><p inert>Texto</p>
        <span aria-hidden="true">★</span><img alt="" src="data:,"><input type="hidden"><hr>
-       <button>Guardar</button>`,
+       <div style="content-visibility: hidden">Texto</div><button>Guardar</button>`,
     ],
+    ["un botón que se ve en algo invisible", "<div style='visibility: hidden'>Texto <a href='#mas'>Ver más</a> <button style='visibility: visible'>Guardar</button></div>"],
   ])("si empieza por %s, Tab va derecho a él", async (_, __html) => {
     render(
       <Ficha>
@@ -111,6 +112,8 @@ describe("TabsContent: el panel es parada de Tab solo si hace falta", () => {
     ["una etiqueta sin campo", "<label>Nombre</label><button>Guardar</button>"],
     ["una barra de progreso", "<progress value='1' max='3'></progress><button>Cancelar</button>"],
     ["algo vacío con nombre", "<span role='status' aria-label='Al día'></span><button>Editar</button>"],
+    ["un texto, tras un botón invisible", "<button style='visibility: hidden'>Editar</button><p>Hola</p>"],
+    ["un texto que se ve en algo invisible", "<div style='visibility: hidden'><p style='visibility: visible'>Hola</p></div><button>Editar</button>"],
   ])("si empieza por %s, Tab para en el panel", async (_, __html) => {
     render(
       <Ficha>

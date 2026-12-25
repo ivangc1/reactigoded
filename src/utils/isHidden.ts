@@ -3,33 +3,43 @@
 const HIDDEN = '[aria-hidden="true"], [hidden], [inert]';
 
 /**
- * Si se esconde él, con un atributo o con su estilo. De lo que tiene alrededor no dice nada, y
- * por eso no usa `checkVisibility()`: puede ir dentro de algo que aún no se ve, como un diálogo
+ * Si se esconde él, con todo lo que lleva dentro. De lo que tiene alrededor no dice nada, y por
+ * eso no usa `checkVisibility()`: puede ir dentro de algo que aún no se ve, como un diálogo
  * cerrado.
  *
  * @internal
  */
-export function hidesItself(el: Element): boolean {
+export function hidesSubtree(el: Element): boolean {
   if (el.matches(HIDDEN)) return true;
-  const { display, visibility } = getComputedStyle(el);
-  if (display === "none") return true;
-  // `visibility` se hereda: si es la del de fuera, quien se esconde es ese.
-  const parent = el.parentElement;
-  return (
-    visibility !== "visible" &&
-    parent !== null &&
-    visibility !== getComputedStyle(parent).visibility
-  );
+  const { display, contentVisibility } = getComputedStyle(el);
+  return display === "none" || contentVisibility === "hidden";
 }
 
 /**
- * Si lo esconde algo de aquí a `root`: él mismo o lo que lo envuelve, sin contar `root`.
+ * Si no se ve por su `visibility`. Lo de dentro sí puede verse, con `visibility: visible`. Se
+ * hereda: si es la de `root`, quien se esconde es algo de más afuera, y no cuenta.
  *
  * @internal
  */
-export function isHidden(el: Element, root: Element | null): boolean {
-  if (el === root) return false;
-  return hidesItself(el) || (el.parentElement !== null && isHidden(el.parentElement, root));
+export function isInvisible(el: Element, root: Element): boolean {
+  const { visibility } = getComputedStyle(el);
+  return visibility !== "visible" && visibility !== getComputedStyle(root).visibility;
+}
+
+/**
+ * Si no se ve nada de él, ni de lo que lleva dentro, por algo que hay de aquí a `root`, sin
+ * contar `root`.
+ *
+ * @internal
+ */
+export function isHidden(el: Element, root: Element): boolean {
+  for (let up: Element | null = el; up && up !== root; up = up.parentElement) {
+    if (hidesSubtree(up)) return true;
+  }
+  return (
+    isInvisible(el, root) &&
+    [...el.querySelectorAll("*")].every((one) => isInvisible(one, root) || isHidden(one, root))
+  );
 }
 
 /**

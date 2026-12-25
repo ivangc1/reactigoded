@@ -2,7 +2,7 @@
 
 import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { openFragments } from "@/utils/flattenChildren";
-import { hidesItself, isHidden } from "@/utils/isHidden";
+import { hidesSubtree, isHidden, isInvisible } from "@/utils/isHidden";
 
 type Child = ReturnType<typeof openFragments>[number];
 
@@ -146,39 +146,55 @@ export function markTitle(children: ReactNode, baseId: string): MarkedTitle {
 }
 
 /** Si de aquí se lee algo más que lo que se lee aparte. */
-function saysMore(node: Node): boolean {
-  if (!(node instanceof Element)) return node instanceof Text && node.data.trim() !== "";
-  if (node.matches(ASIDE) || hidesItself(node)) return false;
-  if ([...node.childNodes].some(saysMore)) return true;
+function saysMore(node: Node, root: Element): boolean {
+  if (!(node instanceof Element)) {
+    if (!(node instanceof Text) || node.data.trim() === "") return false;
+    return !isInvisible(node.parentElement ?? root, root);
+  }
+  if (node.matches(ASIDE) || hidesSubtree(node)) return false;
+  if ([...node.childNodes].some((child) => saysMore(child, root))) return true;
   // El nombre de una imagen, no el de un grupo de botones.
-  return node.matches('[aria-label], [alt]:not([alt=""])') && node.querySelector(ASIDE) === null;
+  return (
+    node.matches('[aria-label], [alt]:not([alt=""])') &&
+    node.querySelector(ASIDE) === null &&
+    !isInvisible(node, root)
+  );
 }
 
-/** Lo que casa con el selector dentro de `root`, menos lo oculto. */
-function shown(root: Element, selector: string): Element[] {
-  return [...root.querySelectorAll(selector)].filter((el) => !isHidden(el, root));
+/** Lo que casa con el selector dentro de `el`, menos lo oculto. */
+function shown(el: Element, selector: string, root = el): Element[] {
+  return [...el.querySelectorAll(selector)].filter((one) => !isHidden(one, root));
 }
 
 /** Si alguno de sus hijos solo lleva cosas de esas. */
 function groups(header: Element, selector: string): boolean {
   const found = shown(header, selector);
-  return [...header.children].some((el) => !saysMore(el) && found.some((one) => el.contains(one)));
+  return [...header.children].some(
+    (el) => !saysMore(el, header) && found.some((one) => el.contains(one)),
+  );
 }
 
 /**
  * Los ids de lo que da nombre al diálogo, separados por espacios; si no encuentra el título,
  * el de la cabecera entera. La mira ya pintada: hasta entonces no se sabe si un componente es
  * texto o un botón, ni qué esconden los estilos. Lo oculto se leería, si se apunta a ello.
+ *
+ * @param root - Hasta dónde se mira si algo está oculto.
  */
-export function readTitle(header: Element, { headings, texts }: MarkedTitle): string {
-  const titles = shown(header, "[id]").filter((el) => headings.includes(el.id));
+export function readTitle(
+  header: Element,
+  { headings, texts }: MarkedTitle,
+  root: Element,
+): string {
+  const says = (node: Node) => saysMore(node, root);
+  const titles = shown(header, "[id]", root).filter((el) => headings.includes(el.id));
   if (titles.length > 0) return titles.map((el) => el.id).join(" ");
   const marked = [...header.children].filter((el) => texts.includes(el.id));
-  const found = marked.some(saysMore);
+  const found = marked.some(says);
   // El texto que pinta un componente no lleva id. Es el título si no hay otro, y parte de él
   // si no hay botones de los que separarlo.
   const loose = [...header.childNodes].some(
-    (node) => !(marked as Node[]).includes(node) && saysMore(node),
+    (node) => !(marked as Node[]).includes(node) && says(node),
   );
   if (loose && (!found || !groups(header, ASIDE))) return header.id;
   // No se ve nada que lo sea: el encabezado está solo para que se lea.
@@ -186,7 +202,7 @@ export function readTitle(header: Element, { headings, texts }: MarkedTitle): st
   // Lo que aún no dice nada también cuenta, menos los botones: su texto puede llegar después.
   const notTitle = found ? ASIDE : `${CONTROLS}, ${LINKS}`;
   const title = marked.filter(
-    (el) => saysMore(el) || !(hidesItself(el) || el.querySelector(notTitle) !== null),
+    (el) => says(el) || !(isHidden(el, root) || el.querySelector(notTitle) !== null),
   );
   return title.map((el) => el.id).join(" ") || header.id;
 }

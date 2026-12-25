@@ -37,7 +37,7 @@ export function DialogHeader({
   const innerRef = useRef<HTMLDivElement>(null);
   const title = markTitle(children, id);
 
-  useDialogPart(setTitle, innerRef, id, (header) => readTitle(header, title));
+  useDialogPart(setTitle, innerRef, id, (header, root) => readTitle(header, title, root));
 
   const setRefs = useCallback(
     (node: HTMLDivElement | null) => composeRefs(innerRef, ref)?.(node),

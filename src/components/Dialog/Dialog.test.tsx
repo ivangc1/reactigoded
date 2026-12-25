@@ -1027,6 +1027,7 @@ describe("nombre accesible del Dialog: el título de DialogHeader, sin sus contr
       ["el único `<h2>`, en un grupo", <Fragment key="1"><hgroup><h2 {...oculto}>Borrador</h2><p>Editar a Ana</p></hgroup><DialogClose /></Fragment>],
       ["un párrafo", <Fragment key="1"><p {...oculto}>Borrador</p><p>Editar a Ana</p><DialogClose /></Fragment>],
       ["un trozo del texto", <Fragment key="1">Editar a Ana <span {...oculto}>Borrador</span><DialogClose /></Fragment>],
+      ["una imagen", <Fragment key="1"><img alt="Borrador" {...oculto} /><p>Editar a Ana</p><DialogClose /></Fragment>],
       ["un texto y un botón", <Fragment key="1">Editar a Ana <div {...oculto}>Borrador {cerrar}</div></Fragment>],
       ["un botón, junto a un componente", <Fragment key="1">{"Editar a "}<Nombre /><div {...oculto}>{cerrar}</div></Fragment>],
     ])("%s", (__, cabecera) => {
@@ -1047,6 +1048,19 @@ describe("nombre accesible del Dialog: el título de DialogHeader, sin sus contr
             <DialogHeader>
               <h2 {...oculto}>Editar a Ana</h2>
               <DialogClose />
+            </DialogHeader>
+          </DialogContent>
+        </Dialog>,
+      );
+      expect(screen.getByRole("dialog")).toHaveAccessibleName("Editar a Ana");
+    });
+
+    it("y de la cabecera entera, si no hay otra, se lee el título sin sus botones", () => {
+      render(
+        <Dialog defaultOpen>
+          <DialogContent>
+            <DialogHeader {...oculto}>
+              Editar a Ana <DialogClose />
             </DialogHeader>
           </DialogContent>
         </Dialog>,

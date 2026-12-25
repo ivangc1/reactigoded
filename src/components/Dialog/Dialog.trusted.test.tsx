@@ -13,6 +13,7 @@ import {
   AlertDialogContent,
   type AlertDialogContentProps,
 } from "@/components/AlertDialog";
+import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
 import { arbolDe } from "@/test/accesibilidad";
 import { quieto } from "@/test/quieto";
@@ -877,8 +878,30 @@ describe("el nombre, para un lector de pantalla", () => {
     ["otro encabezado", <Fragment key="1"><h2>Editar a Ana</h2><h2 inert>Borrador</h2></Fragment>],
     ["el único encabezado", <Fragment key="1"><h2 inert>Borrador</h2>Editar a <b>Ana</b></Fragment>],
     ["un trozo del texto", <Fragment key="1">Editar a Ana <span inert>Borrador</span></Fragment>],
-  ])("sin lo que lleva `inert`: %s", async (_, titulo) => {
+    ["un encabezado con `content-visibility`", <Fragment key="1"><div style={{ contentVisibility: "hidden" }}><h2>Borrador</h2></div><p>Editar a Ana</p></Fragment>],
+  ])("sin lo que el navegador no lee: %s", async (_, titulo) => {
     await conTitulo(titulo);
+    expect(await nombre()).toBe("Editar a Ana");
+  });
+
+  const invisible = { visibility: "hidden" } as const;
+  const visible = { visibility: "visible" } as const;
+  it.each([
+    ["un encabezado", <Fragment key="1"><div style={invisible}>Borrador <h2 style={visible}>Editar a Ana</h2></div><p>Cambia su foto</p></Fragment>],
+    ["un encabezado, y otro que no", <Fragment key="1"><div style={invisible}><h2>Borrador</h2><h2 style={visible}>Editar a Ana</h2></div><p>Cambia su foto</p></Fragment>],
+    ["un texto, junto a un componente", <Fragment key="1"><div style={invisible}><b style={visible}>Editar a Ana</b></div><Badge>Nuevo</Badge></Fragment>],
+  ])("lo que se ve dentro de algo invisible cuenta: %s", async (_, titulo) => {
+    await conTitulo(titulo);
+    expect(await nombre()).toBe("Editar a Ana");
+  });
+
+  it("y dentro de una cabecera invisible, también", async () => {
+    await abre(
+      <>
+        <DialogHeader style={invisible}><h2>Borrador</h2><h2 style={visible}>Editar a Ana</h2></DialogHeader>
+        <DialogHeader style={invisible}>Guardar <i hidden style={visible}>todo</i></DialogHeader>
+      </>,
+    );
     expect(await nombre()).toBe("Editar a Ana");
   });
 });
