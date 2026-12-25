@@ -4457,6 +4457,11 @@ de los componentes.
     border: var(--ig-border-width) solid CanvasText;
   }
 
+  /* El círculo de un paso pendiente, del color de su número. */
+  .ig-step-dot {
+    border: var(--ig-border-width) solid;
+  }
+
   .ig-table > tbody > tr[aria-selected="true"] {
     outline: 2px solid Highlight;
     outline-offset: -2px;

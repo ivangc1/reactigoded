@@ -840,8 +840,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - **Con el alto contraste de Windows, el texto secundario ya no parece deshabilitado.** Las fechas,
   los textos de ayuda, los pasos pendientes, las migas y las «×» salían en el gris que Windows
   reserva para lo deshabilitado; ahora van en el color del texto, y ese gris queda para lo que lo
-  está y para los textos de ejemplo de los campos. También se ven la barra de `Slider`, el contorno
-  de `Avatar` y su punto de «sin conexión», que se perdían en el fondo.
+  está y para los textos de ejemplo de los campos. También se ven la barra de `Slider`, el círculo de
+  un paso pendiente de `Stepper`, el contorno de `Avatar` y su punto de «sin conexión», que se perdían
+  en el fondo.
 - **`info` es azul cobalto en todas partes.** Su color es `kobalium` desde la beta.3, pero su halo,
   su cristal, su degradado, `ig-caret-info` e `ig-accent-info` seguían en `axis`, el violeta de
   `secondary`, y `ig-glow-pulse-info` iba de uno a otro en cada latido.

@@ -142,9 +142,9 @@ it.each(["dark", "light"])("paleta %s: se leen los textos y se distinguen los es
 
   // Lo que solo se separaba del fondo por su color o su sombra lleva un borde.
   const conBorde = document.querySelectorAll(
-    ".ig-avatar, .ig-avatar-status-offline, .ig-card-elevated",
+    ".ig-avatar, .ig-avatar-status-offline, .ig-card-elevated, .ig-step:not(.ig-step-active) .ig-step-dot",
   );
-  expect(conBorde).toHaveLength(4);
+  expect(conBorde).toHaveLength(6);
   for (const el of conBorde) {
     const { borderTopColor, borderTopStyle } = getComputedStyle(el);
     expect.soft([borderTopStyle, borderTopColor], el.className).toEqual(["solid", delSistema("CanvasText")]);
@@ -228,6 +228,7 @@ it("el gris del sistema queda para lo deshabilitado y los textos de ejemplo", as
         <Chip selectable disabled onRemove={() => {}}>Etiqueta</Chip>
         <button className="ig-pagination-item" disabled>2</button>
         <button className="ig-btn ig-btn-outline" disabled>Plegar</button>
+        <button className="ig-step-button" disabled><span className="ig-step-dot">2</span></button>
         <Checkbox aria-label="Acepto" disabled />
         <Radio aria-label="Sí" disabled />
         <Switch aria-label="Avisos" disabled />
@@ -247,9 +248,9 @@ it("el gris del sistema queda para lo deshabilitado y los textos de ejemplo", as
   expect(getComputedStyle(deshabilitado).borderTopColor).toBe(gris);
 
   const controles = document.querySelectorAll(
-    ".deshabilitados :is(a, button, .ig-chip, .ig-checkbox-mark, .ig-radio-mark, .ig-switch-track)",
+    ".deshabilitados :is(a, button, .ig-chip, .ig-checkbox-mark, .ig-radio-mark, .ig-step-dot, .ig-switch-track)",
   );
-  expect([...controles].map((el) => getComputedStyle(el).borderTopColor)).toEqual(Array(11).fill(gris));
+  expect([...controles].map((el) => getComputedStyle(el).borderTopColor)).toEqual(Array(13).fill(gris));
   for (const el of document.querySelectorAll(".deshabilitados :is(a, button)")) {
     expect.soft(getComputedStyle(el).color, el.className).toBe(gris);
   }
