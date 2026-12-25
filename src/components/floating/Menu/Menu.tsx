@@ -28,12 +28,17 @@ import {
 import { cn } from "@/utils/cn";
 import { DialogElementContext } from "@/components/Dialog/DialogContext";
 import { useControllableState } from "@/hooks/useControllableState";
+import { isHidden } from "@/utils/isHidden";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { useLayerDismiss } from "@/components/floating/primitives/useLayerDismiss";
 import type { FloatingPlacement } from "@/components/floating/primitives/placement";
 import { MenuContext, MenuGroupContext } from "./MenuContext";
 
 export type MenuPlacement = FloatingPlacement;
+
+/** Si el foco puede ir a ese item. A uno que esconde tu CSS, no. */
+const isShown = (item: HTMLElement | null | undefined, menu: HTMLElement | null) =>
+  item != null && menu !== null && !isHidden(item, menu);
 
 export interface MenuProps extends HTMLAttributes<HTMLDivElement> {
   /** Si está abierto, cuando lo lleva tu app. Sin él, se lleva solo. */
@@ -147,9 +152,9 @@ export function Menu({
     if (boton instanceof HTMLElement) boton.focus({ preventScroll: true });
   }, [open, refs]);
 
-  // Los elementos de los `MenuItem`, y su texto para buscar por la letra.
+  // Los elementos de los `MenuItem`, y su texto para buscar por la letra: `null`, los que no se ven.
   const listRef = useRef<Array<HTMLElement | null>>([]);
-  const textsRef = useRef<string[]>([]);
+  const textsRef = useRef<Array<string | null>>([]);
   const typingRef = useRef(false);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
@@ -165,15 +170,16 @@ export function Menu({
   const role = useRole(context, { role: "menu" });
 
   // `"auto"`: abierto con el teclado enfoca el primero o el último, según la flecha; con
-  // el ratón, ninguno. `disabledIndices` vacío: se salta los deshabilitados si no, y
-  // quien usa un lector de pantalla tiene que saber que están.
+  // el ratón, ninguno. `disabledIndices`, solo los que no se ven, que si no las flechas no
+  // pasan de ahí. Sin él se salta los deshabilitados, y quien usa un lector de pantalla
+  // tiene que saber que están.
   const listNavigation = useListNavigation(context, {
     listRef,
     activeIndex,
     onNavigate: setActiveIndex,
     loop: true,
     focusItemOnOpen: "auto",
-    disabledIndices: [],
+    disabledIndices: (i) => !isShown(listRef.current[i], refs.floating.current),
   });
 
   const typeahead = useTypeahead(context, {
@@ -204,7 +210,9 @@ export function Menu({
             : 1,
         );
       listRef.current = items;
-      textsRef.current = items.map((item) => item.textContent.trim());
+      textsRef.current = items.map((item) =>
+        isShown(item, refs.floating.current) ? item.textContent.trim() : null,
+      );
       const i = items.findIndex((item) => item === e.target);
       const puesto = i === -1 ? null : i;
       if (puesto === activeIndex) return;
@@ -214,7 +222,7 @@ export function Menu({
     };
     // También en el botón: abierto con el ratón, el foco sigue ahí.
     return { reference: { onKeyDown }, floating: { onKeyDown } };
-  }, [activeIndex]);
+  }, [activeIndex, refs]);
 
   // `alDia`, la primera: los manejadores corren en el orden de la lista.
   const { getReferenceProps, getFloatingProps, getItemProps } =

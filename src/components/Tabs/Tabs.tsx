@@ -12,6 +12,7 @@ import {
 } from "react";
 import { cn } from "@/utils/cn";
 import { focusedFrom } from "@/utils/focusedFrom";
+import { isHidden } from "@/utils/isHidden";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { useControllableState } from "@/hooks/useControllableState";
 import { TabsContext, type MountedTab } from "./TabsContext";
@@ -65,6 +66,15 @@ interface LostTab extends MountedTab {
 
 const firstEnabled = (tabs: readonly MountedTab[]) => tabs.find((tab) => !tab.disabled) ?? tabs[0];
 
+/** Y que no esconda tu CSS: a esa no puede ir el foco. */
+function firstShown(tabs: readonly MountedTab[]) {
+  const shown = tabs.filter(({ node }) => {
+    const list = node.closest('[role="tablist"]');
+    return !list || !isHidden(node, list);
+  });
+  return firstEnabled(shown.length > 0 ? shown : tabs);
+}
+
 /** Las de su lista, por el orden en que la siguen: ella, las de detrás y las de delante. */
 function nearestTo(node: HTMLButtonElement) {
   const list = node.closest('[role="tablist"]')?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
@@ -82,7 +92,7 @@ function nearestTo(node: HTMLButtonElement) {
  * deshabilitada, pero no en el servidor: con SSR, pasa `defaultValue`.
  *
  * Las flechas (← y →, o ↑ y ↓ en vertical), Inicio y Fin pasan de una a otra y
- * la eligen.
+ * la eligen. Se saltan las que esconde tu CSS.
  *
  * Si se quita la elegida, se elige la de detrás o, si era la última, la de
  * delante, y se llama a `onValueChange`; con `value`, la que sigue la decides
@@ -159,15 +169,13 @@ export function Tabs<T extends string = string>({
     const gone = lost.current;
     lost.current = [];
     const all = [...mounted.current.values()];
-    const first = firstEnabled(all);
-    if (!first) return;
     const find = (wanted: string | undefined) => all.find((tab) => tab.value === wanted);
     const heirOf = ({ nearest }: LostTab) =>
-      nearest.map((node) => mounted.current.get(node)).find((tab) => tab && !tab.disabled) ?? first;
+      firstShown([...nearest.flatMap((node) => mounted.current.get(node) ?? []), ...all]);
 
     const focused = gone.find((tab) => tab.hadFocus && !tab.node.isConnected);
     if (focused && document.activeElement === document.body) {
-      (find(selected) ?? heirOf(focused)).node.focus();
+      (find(selected) ?? heirOf(focused))?.node.focus();
     }
 
     if (!isControlled && late.current !== undefined && find(late.current)) {
@@ -176,13 +184,15 @@ export function Tabs<T extends string = string>({
       return;
     }
     if (find(selected)) return;
+    const first = firstShown(all);
+    if (!first) return;
     // Si sigue en la página sin ser otra no se ha quitado: la esconde React
     // (`Suspense`, `Activity`), y puede volver.
     const chosen = gone.find(
       ({ node, value }) => value === selected && (!node.isConnected || mounted.current.has(node)),
     );
     if (!isControlled && chosen && late.current === undefined) {
-      setSelected(heirOf(chosen).value);
+      setSelected((heirOf(chosen) ?? first).value);
       return;
     }
     if (import.meta.env.DEV && !warnedRef.current && selected !== "" && (isControlled || selected === defaultValue)) {

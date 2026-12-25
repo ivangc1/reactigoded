@@ -125,7 +125,8 @@ function Item({ to, getPageHref, onGo, children, ...props }: ItemProps) {
  * «Siguiente». La actual lleva `aria-current="page"`.
  *
  * En la primera y en la última, «Anterior» o «Siguiente» queda apagado. Si tenía
- * el foco porque se acaba de pulsar, el foco pasa a la página actual.
+ * el foco porque se acaba de pulsar, el foco pasa a la página actual o, si tu CSS
+ * esconde los números, al otro botón.
  *
  * Con `page` y `onPageChange` la página la llevas tú; con `defaultPage`, el
  * componente.
@@ -215,12 +216,15 @@ export function Pagination({
   const nextRef = useRef<HTMLAnchorElement & HTMLButtonElement>(null);
   const currentRef = useRef<HTMLAnchorElement & HTMLButtonElement>(null);
   useIsoLayoutEffect(() => {
-    const focused = focusedFrom(currentRef.current);
+    const current = currentRef.current;
+    const focused = focusedFrom(current);
     if (
       (!canPrev && focused === prevRef.current) ||
       (!canNext && focused === nextRef.current)
     ) {
-      currentRef.current?.focus();
+      current?.focus();
+      // Tu CSS puede esconder los números, por ejemplo en un móvil: entonces, al otro botón.
+      if (focusedFrom(current) !== current) (canPrev ? prevRef : nextRef).current?.focus();
     }
   }, [canPrev, canNext]);
 

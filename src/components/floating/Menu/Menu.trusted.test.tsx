@@ -155,6 +155,44 @@ describe("Menu: buscar por la letra", () => {
 // Quien tiene el foco no cambia, pero su puesto en la lista sí, y Floating UI
 // solo recoloca su índice cuando un item RECIBE el foco. La primera flecha (o
 // letra) partía del puesto viejo: se saltaba un item o no se movía.
+it("las flechas, Inicio, Fin y la letra se saltan los que esconde tu CSS, y vuelven a ellos si se ven", async () => {
+  // En una pantalla ancha ya están en una barra.
+  render(
+    <>
+      <style>{"@media (width >= 48rem) { .en-la-barra { display: none } }"}</style>
+      <Menu>
+        <MenuTrigger>Abrir</MenuTrigger>
+        <MenuContent>
+          <MenuItem className="en-la-barra">Buscar</MenuItem>
+          <MenuItem>Cortar</MenuItem>
+          <MenuGroup aria-label="Copias" className="en-la-barra">
+            <MenuItem>Duplicar</MenuItem>
+          </MenuGroup>
+          <MenuItem>Pegar</MenuItem>
+          <MenuItem className="en-la-barra">Compartir</MenuItem>
+        </MenuContent>
+      </Menu>
+    </>,
+  );
+  await recorre([["{ArrowUp}", "Pegar"]]);
+  await userEvent.keyboard("{Escape}");
+  await recorre([
+    ["{ArrowDown}", "Cortar"],
+    ["{ArrowDown}", "Pegar"],
+    ["{ArrowDown}", "Cortar"],
+    ["{ArrowUp}", "Pegar"],
+    ["{Home}", "Cortar"],
+    ["{End}", "Pegar"],
+    ["c", "Cortar"],
+  ]);
+
+  await page.viewport(390, 800);
+  for (const [tecla, destino] of [["ArrowDown", "Duplicar"], ["End", "Compartir"], ["Home", "Buscar"]] as const) {
+    await userEvent.keyboard(`{${tecla}}`);
+    await tieneElFoco(destino);
+  }
+});
+
 describe("Menu: los items cambian con el menú abierto", () => {
   it.each([
     ["aparece uno encima", "+Xilo Ana Bea Cris", "Ana", "{ArrowDown}", "Bea"],

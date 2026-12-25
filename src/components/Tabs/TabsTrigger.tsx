@@ -4,6 +4,7 @@ import { useCallback, useRef, type ButtonHTMLAttributes, type KeyboardEvent, typ
 import { cn } from "@/utils/cn";
 import { arrowKey } from "@/utils/arrowKey";
 import { idPart } from "@/utils/idPart";
+import { isHidden } from "@/utils/isHidden";
 import { isShortcut } from "@/utils/isShortcut";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { composeRefs } from "@/components/Slot";
@@ -83,9 +84,10 @@ export function TabsTrigger({
       tablist.querySelector<HTMLButtonElement>('[role="tab"][tabindex="0"]')?.focus();
       return;
     }
+    // A las que no se ven no puede ir el foco: las flechas no pasarían de ahí, y las elegirían.
     const tabs = Array.from(
       tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
-    );
+    ).filter((tab) => !isHidden(tab, tablist));
     const idx = tabs.indexOf(e.currentTarget);
     if (idx === -1) return;
 

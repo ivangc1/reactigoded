@@ -726,6 +726,10 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   cursor normal; sigue recibiendo el foco.
 - **Las flechas de un `Accordion` entraban en el que hubiera dentro de uno de sus paneles.** Ahora
   cada uno recorre solo sus cabeceras.
+- **Las flechas se quedaban atascadas en lo que esconde tu CSS.** Con un `MenuItem`, un `TabsTrigger`
+  o un `AccordionItem` que solo se ve en el móvil, en una pantalla ancha no pasaban de él, y `Tabs`
+  elegía una pestaña que no se veía. Ahora se lo saltan. Y si en `Pagination` escondes los números,
+  al llegar a un extremo el foco ya no se pierde: pasa al otro botón.
 - **El `aria-controls` de las pestañas sin seleccionar apuntaba a paneles que no existen.**
   **Contrato DOM/ARIA:** ahora lo lleva solo la seleccionada, también con `keepMounted`.
 - **`Tabs` podía empezar en una pestaña deshabilitada.** Sin `value` ni `defaultValue`, o con un

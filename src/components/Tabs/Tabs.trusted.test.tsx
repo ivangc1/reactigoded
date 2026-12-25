@@ -367,6 +367,45 @@ describe("la pestaña elegida", () => {
   });
 });
 
+it("las flechas, Inicio y Fin se saltan las que esconde tu CSS, y no las eligen", async () => {
+  const onValueChange = vi.fn();
+  render(
+    <>
+      <style>{".oculta { display: none }"}</style>
+      <Tabs defaultValue="Envío" onValueChange={onValueChange}>
+        <TabsList aria-label="Pedido">
+          {["Cesta", "Envío", "Datos", "Pago", "Dudas"].map((texto, i) => (
+            <TabsTrigger key={texto} value={texto} className={i % 2 === 0 ? "oculta" : undefined}>{texto}</TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+    </>,
+  );
+  pestana("Envío").focus();
+  const pasos = [["ArrowRight", "Pago"], ["ArrowRight", "Envío"], ["ArrowLeft", "Pago"], ["Home", "Envío"], ["End", "Pago"]] as const;
+  for (const [tecla, destino] of pasos) {
+    await userEvent.keyboard(`{${tecla}}`);
+    expect(pestana(destino)).toHaveFocus();
+  }
+  expect(onValueChange.mock.calls.flat()).toEqual(pasos.map(([, destino]) => destino));
+});
+
+it("sin `value` ni `defaultValue` empieza en la primera que se ve", () => {
+  render(
+    <>
+      <style>{".oculta { display: none }"}</style>
+      <Tabs>
+        <TabsList aria-label="Ficha">
+          <TabsTrigger value="Resumen" className="oculta">Resumen</TabsTrigger>
+          <TabsTrigger value="Datos" disabled>Datos</TabsTrigger>
+          <TabsTrigger value="Notas">Notas</TabsTrigger>
+        </TabsList>
+      </Tabs>
+    </>,
+  );
+  expect(screen.getByRole("tab", { selected: true })).toBe(pestana("Notas"));
+});
+
 describe("TabsTrigger deshabilitada: recibe el foco y no se selecciona", () => {
   const elegida = () => screen.getByRole("tab", { selected: true });
 
@@ -529,7 +568,7 @@ describe("al quitar una pestaña", () => {
   type Elegir = (quedan: string[], setValue: (value: string) => void) => void;
 
   /** Se cierran con Supr. Con `elegir`, el valor lo lleva el padre. */
-  function Cerrables({ onValueChange, elegir }: { onValueChange?: (value: string) => void; elegir?: Elegir }) {
+  function Cerrables({ onValueChange, elegir, oculta }: { onValueChange?: (value: string) => void; elegir?: Elegir; oculta?: string }) {
     const [ids, setIds] = useState(["uno", "dos", "tres"]);
     const [value, setValue] = useState("dos");
     const cerrar = (id: string) => {
@@ -539,11 +578,12 @@ describe("al quitar una pestaña", () => {
     };
     return (
       <>
+        <style>{".oculta { display: none }"}</style>
         <button onClick={() => { cerrar("dos"); }}>Cerrar dos</button>
         <Tabs {...(elegir ? { value } : { defaultValue: "dos" })} onValueChange={onValueChange}>
           <TabsList aria-label="Documentos">
             {ids.map((id) => (
-              <TabsTrigger key={id} value={id} onKeyDown={(e) => { if (e.key === "Delete") cerrar(id); }}>
+              <TabsTrigger key={id} value={id} className={id === oculta ? "oculta" : undefined} onKeyDown={(e) => { if (e.key === "Delete") cerrar(id); }}>
                 {id}
               </TabsTrigger>
             ))}
@@ -569,6 +609,14 @@ describe("al quitar una pestaña", () => {
     expect(pestana("uno")).toHaveFocus();
     expect(elegida()).toBe("uno");
     expect(onValueChange.mock.calls).toEqual([["tres"], ["uno"]]);
+  });
+
+  it("si tu CSS esconde la de al lado, va a la siguiente que se ve", async () => {
+    render(<Cerrables oculta="tres" />);
+    pestana("dos").focus();
+    await userEvent.keyboard("{Delete}");
+    expect(pestana("uno")).toHaveFocus();
+    expect(elegida()).toBe("uno");
   });
 
   it("si el foco está en otro sitio, no lo mueve", async () => {
