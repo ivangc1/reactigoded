@@ -730,6 +730,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   o un `AccordionItem` que solo se ve en el móvil, en una pantalla ancha no pasaban de él, y `Tabs`
   elegía una pestaña que no se veía. Ahora se lo saltan. Y si en `Pagination` escondes los números,
   al llegar a un extremo el foco ya no se pierde: pasa al otro botón.
+- **Con la pestaña elegida escondida por tu CSS, Tab se saltaba la lista entera de `Tabs`.** Ahora
+  entra por la primera que se ve; la elegida sigue siendo la misma.
 - **El `aria-controls` de las pestañas sin seleccionar apuntaba a paneles que no existen.**
   **Contrato DOM/ARIA:** ahora lo lleva solo la seleccionada, también con `keepMounted`.
 - **`Tabs` podía empezar en una pestaña deshabilitada.** Sin `value` ni `defaultValue`, o con un

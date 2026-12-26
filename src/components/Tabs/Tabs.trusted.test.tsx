@@ -398,6 +398,78 @@ it("las flechas, Inicio y Fin se saltan las que esconde tu CSS, y no las eligen"
   expect(onValueChange.mock.calls.flat()).toEqual(pasos.map(([, destino]) => destino));
 });
 
+describe("si tu CSS esconde la elegida, a la lista se entra por la primera que se ve", () => {
+  afterEach(() => page.viewport(1280, 800));
+
+  const onValueChange = vi.fn();
+  /** `ocultas`, las que esconde `regla`. */
+  function Lista({ regla, ocultas = ["Cesta", "Envío"], ...props }: TabsProps & { regla: string; ocultas?: string[] }) {
+    return conBarra(
+      <>
+        <style>{regla}</style>
+        <label><input type="checkbox" /> Solo lo que falta</label>
+        <Tabs {...props} onValueChange={onValueChange}>
+          <TabsList aria-label="Pedido">
+            {["Cesta", "Envío", "Datos", "Pago"].map((texto) => (
+              <TabsTrigger key={texto} value={texto} disabled={texto === "Datos"} className={ocultas.includes(texto) ? "oculta" : undefined}>{texto}</TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+      </>,
+    );
+  }
+  const paradas = () => screen.getAllByRole("tab", { hidden: true }).filter((tab) => tab.tabIndex === 0).map((tab) => tab.textContent);
+  /** Pulsa Tab en lo de delante. La elegida sigue siendo la misma. */
+  async function entraEn(parada: string) {
+    screen.getByRole("checkbox").focus();
+    await userEvent.tab();
+    expect(pestana(parada)).toHaveFocus();
+    expect(paradas()).toEqual([parada]);
+    expect(onValueChange).not.toHaveBeenCalled();
+  }
+
+  it.each(ESTRECHAR)("al estrechar %s", async (_, consulta, estrecha) => {
+    render(<Lista defaultValue="Envío" regla={`${consulta} (width < 40rem) { .oculta { display: none } }`} />);
+    await quieto();
+    expect(paradas()).toEqual(["Envío"]);
+    await estrecha();
+    await expect.poll(paradas).toEqual(["Pago"]);
+    await entraEn("Pago");
+    expect(screen.getByRole("tab", { selected: true, hidden: true })).toHaveTextContent("Envío");
+  });
+
+  it("y si vuelve a verse, otra vez por ella", async () => {
+    await page.viewport(400, 800);
+    render(<Lista defaultValue="Envío" regla="@media (width < 40rem) { .oculta { display: none } }" />);
+    expect(paradas()).toEqual(["Pago"]);
+    await page.viewport(1280, 800);
+    await expect.poll(paradas).toEqual(["Envío"]);
+    await entraEn("Envío");
+  });
+
+  it("también si la esconde algo que no se nota, como un `:has()`", async () => {
+    render(<Lista defaultValue="Envío" regla=":has(:checked) .oculta { display: none }" />);
+    await userEvent.click(screen.getByRole("checkbox"));
+    await entraEn("Pago");
+  });
+
+  it("también desde el principio, y si ninguna tiene ese `value`", async () => {
+    const { rerender } = render(<Lista defaultValue="Envío" regla=".oculta { display: none }" />);
+    await entraEn("Pago");
+    rerender(<Lista key="2" value="Otra" regla=".oculta { display: none }" />);
+    await entraEn("Pago");
+  });
+
+  it("si las esconde todas, no cambia nada", async () => {
+    const todas = { ocultas: ["Cesta", "Envío", "Datos", "Pago"], regla: ".oculta { display: none }" };
+    const { rerender } = render(<Lista defaultValue="Envío" {...todas} />);
+    await quieto();
+    expect(paradas()).toEqual(["Envío"]);
+    rerender(<Lista key="2" {...todas} />);
+    expect(screen.getByRole("tab", { selected: true, hidden: true })).toHaveTextContent("Cesta");
+  });
+});
+
 it("sin `value` ni `defaultValue` empieza en la primera que se ve", () => {
   render(
     <>

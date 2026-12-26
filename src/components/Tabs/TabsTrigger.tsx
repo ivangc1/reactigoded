@@ -28,7 +28,8 @@ export interface TabsTriggerProps
 /**
  * TabsTrigger — botón `role="tab"` dentro de `TabsList`. Incluye `aria-selected`,
  * `aria-controls` (sólo el activo: es el único cuyo panel existe siempre) y
- * roving tabindex (sólo el activo es focuseable directamente).
+ * roving tabindex (con Tab se llega sólo al activo o, si no se ve, al primero que
+ * se ve).
  *
  * Keyboard:
  *   - ←/→ (horizontal) o ↑/↓ (vertical): mueve foco al sibling y lo activa.
