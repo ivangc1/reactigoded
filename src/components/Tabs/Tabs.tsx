@@ -11,6 +11,8 @@ import {
   type Ref,
 } from "react";
 import { cn } from "@/utils/cn";
+import { focusedFrom } from "@/utils/focusedFrom";
+import { isHidden, watchShown } from "@/utils/isHidden";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { useControllableState } from "@/hooks/useControllableState";
 import { TabsContext, type MountedTab } from "./TabsContext";
@@ -48,7 +50,10 @@ export interface TabsProps<T extends string = string>
   variant?: TabsVariant | undefined;
   /** La elegida, con una línea (por defecto) o, en `"pills"`, con relleno. */
   appearance?: TabsAppearance | undefined;
-  /** En `"vertical"`, la lista va al lado del panel y se recorre con ↑ y ↓. */
+  /**
+   * En `"vertical"`, la lista va al lado del panel y se recorre con ↑ y ↓. Si al panel no le
+   * quedan 8rem, va debajo.
+   */
   orientation?: TabsOrientation | undefined;
   ref?: Ref<HTMLDivElement> | undefined;
 }
@@ -60,6 +65,15 @@ interface LostTab extends MountedTab {
 }
 
 const firstEnabled = (tabs: readonly MountedTab[]) => tabs.find((tab) => !tab.disabled) ?? tabs[0];
+
+/** Las que no esconde tu CSS: a las demás no puede ir el foco. Si las esconde todas, todas. */
+function shownOf(tabs: readonly MountedTab[]) {
+  const shown = tabs.filter(({ node }) => {
+    const list = node.closest('[role="tablist"]');
+    return !list || !isHidden(node, list);
+  });
+  return shown.length > 0 ? shown : tabs;
+}
 
 /** Las de su lista, por el orden en que la siguen: ella, las de detrás y las de delante. */
 function nearestTo(node: HTMLButtonElement) {
@@ -77,8 +91,9 @@ function nearestTo(node: HTMLButtonElement) {
  * componente. Sin ninguno de los dos se elige la primera que no esté
  * deshabilitada, pero no en el servidor: con SSR, pasa `defaultValue`.
  *
- * Las flechas (← y →, o ↑ y ↓ en vertical), Inicio y Fin pasan de una a otra y
- * la eligen.
+ * Con Tab se entra en la lista por la elegida, y las flechas (← y →, o ↑ y ↓ en
+ * vertical), Inicio y Fin pasan de una a otra y la eligen. El foco no va a las que
+ * esconde tu CSS: si es la elegida, se entra por la primera que se ve.
  *
  * Si se quita la elegida, se elige la de detrás o, si era la última, la de
  * delante, y se llama a `onValueChange`; con `value`, la que sigue la decides
@@ -135,7 +150,7 @@ export function Tabs<T extends string = string>({
     if (before && before.value !== tab?.value) {
       // Si se está quitando, aún está en la página y con el foco. Si no, es que
       // ha cambiado de `value`: con `key={i}`, ahora es la siguiente.
-      const hadFocus = node === document.activeElement;
+      const hadFocus = node === focusedFrom(node);
       lost.current.push({ ...before, hadFocus, nearest: nearestTo(node) });
     }
     if (tab) mounted.current.set(node, tab);
@@ -155,15 +170,13 @@ export function Tabs<T extends string = string>({
     const gone = lost.current;
     lost.current = [];
     const all = [...mounted.current.values()];
-    const first = firstEnabled(all);
-    if (!first) return;
     const find = (wanted: string | undefined) => all.find((tab) => tab.value === wanted);
     const heirOf = ({ nearest }: LostTab) =>
-      nearest.map((node) => mounted.current.get(node)).find((tab) => tab && !tab.disabled) ?? first;
+      firstEnabled(shownOf([...nearest.flatMap((node) => mounted.current.get(node) ?? []), ...all]));
 
     const focused = gone.find((tab) => tab.hadFocus && !tab.node.isConnected);
     if (focused && document.activeElement === document.body) {
-      (find(selected) ?? heirOf(focused)).node.focus();
+      (find(selected) ?? heirOf(focused))?.node.focus();
     }
 
     if (!isControlled && late.current !== undefined && find(late.current)) {
@@ -172,13 +185,15 @@ export function Tabs<T extends string = string>({
       return;
     }
     if (find(selected)) return;
+    const first = firstEnabled(shownOf(all));
+    if (!first) return;
     // Si sigue en la página sin ser otra no se ha quitado: la esconde React
     // (`Suspense`, `Activity`), y puede volver.
     const chosen = gone.find(
       ({ node, value }) => value === selected && (!node.isConnected || mounted.current.has(node)),
     );
     if (!isControlled && chosen && late.current === undefined) {
-      setSelected(heirOf(chosen).value);
+      setSelected((heirOf(chosen) ?? first).value);
       return;
     }
     if (import.meta.env.DEV && !warnedRef.current && selected !== "" && (isControlled || selected === defaultValue)) {
@@ -206,11 +221,21 @@ export function Tabs<T extends string = string>({
     );
   }, [tabs]);
 
-  // Sin ninguna elegida (un `value` que no existe), a la lista se entra por la
-  // primera.
-  const tabStop = tabs.some((tab) => tab.value === selected)
-    ? selected
-    : (firstEnabled(tabs)?.value ?? selected);
+  // Con Tab se entra en la lista por la elegida. Si no se ve, o si ninguna tiene ese
+  // `value`, por la primera que se ve.
+  const [standIn, setStandIn] = useState<string>();
+  useIsoLayoutEffect(() => {
+    const list = tabs[0]?.node.closest('[role="tablist"]');
+    if (!list) return;
+    const sync = () => {
+      const shown = shownOf(tabs);
+      const next = shown.some((tab) => tab.value === selected) ? undefined : firstEnabled(shown)?.value;
+      if (next !== standIn) setStandIn(next);
+    };
+    sync();
+    return watchShown(list, sync);
+  }, [tabs, selected, standIn]);
+  const tabStop = standIn ?? selected;
 
   const ctxValue = useMemo(
     () => ({ selected, setSelected, baseId, orientation, register, tabStop }),

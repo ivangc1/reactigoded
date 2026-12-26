@@ -11,9 +11,9 @@ avisos. Con tema claro y oscuro, y hechos también para quien usa el teclado o u
 
 ## Instalación
 
-<!-- readme-version: 1.0.0-rc.4 -->
+<!-- readme-version: 1.0.0-rc.5 -->
 
-> **Versión `1.0.0-rc.4`.** Se instala con `@rc`: hasta que salga la 1.0.0, `npm install reactigoded` a secas
+> **Versión `1.0.0-rc.5`.** Se instala con `@rc`: hasta que salga la 1.0.0, `npm install reactigoded` a secas
 > trae una beta antigua.
 
 ```bash
@@ -144,10 +144,10 @@ dale `selected` y `onSelectedChange`.
 
 | Hoja | Qué trae | Con gzip |
 |---|---|---|
-| `design.css` | Las cuatro que siguen | 44 KB |
+| `design.css` | Las cuatro que siguen | 45 KB |
 | `tokens.css` | Las variables `--ig-*`: colores de los dos temas, letra, espacios, sombras | 5 KB |
 | `base.css` | Lo mínimo para toda la página: `box-sizing`, barras de desplazamiento, menos movimiento para quien lo pide | 0,4 KB |
-| `components.css` | Los componentes | 11 KB |
+| `components.css` | Los componentes | 12 KB |
 | `utilities.css` | Clases que hacen una sola cosa, como `ig-flex` o `ig-p-4`. Ningún componente las necesita | 28 KB |
 | `reset.css` | Aparte: letra y fondo de la página, y el HTML suelto (títulos, enlaces, tablas) | 1,3 KB |
 | `fonts.css` | Aparte: las tres tipografías del sistema, desde Google Fonts | 0,2 KB |
@@ -364,8 +364,11 @@ no viajan.
 
 ## Navegadores
 
-Las dos últimas versiones de Chrome, Edge, Firefox y Safari. El CSS se publica sin traducir para versiones más
-antiguas.
+| Chrome y Edge | Firefox | Safari, también en iPhone y iPad |
+|---|---|---|
+| 138 | 152 | 26.2 |
+
+O más nuevos. Estos números no suben en una versión menor. El CSS se publica sin traducir para otros más antiguos.
 
 ## Colaborar
 

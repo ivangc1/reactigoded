@@ -90,6 +90,26 @@ it("una cabecera cerrada con aria-disabled se ve apagada, también con el punter
   expect(contrasteDelTexto(boton("Pago"))).toBeGreaterThanOrEqual(3);
 });
 
+it("las flechas, Inicio y Fin se saltan las cabeceras que esconde tu CSS", async () => {
+  render(
+    <>
+      <style>{".oculta { display: none }"}</style>
+      <Accordion>
+        {["Cesta", "Envío", "Datos", "Pago", "Dudas"].map((titulo, i) => (
+          <AccordionItem key={titulo} value={titulo} className={i % 2 === 0 ? "oculta" : undefined}>
+            <AccordionTrigger>{titulo}</AccordionTrigger>
+          </AccordionItem>
+        ))}
+      </Accordion>
+    </>,
+  );
+  boton("Envío").focus();
+  for (const [tecla, destino] of [["ArrowDown", "Pago"], ["ArrowDown", "Envío"], ["ArrowUp", "Pago"], ["Home", "Envío"], ["End", "Pago"]] as const) {
+    await userEvent.keyboard(`{${tecla}}`);
+    expect(boton(destino)).toHaveFocus();
+  }
+});
+
 describe("Accordion: las cabeceras son encabezados", () => {
   afterEach(() => {
     conReset(true);

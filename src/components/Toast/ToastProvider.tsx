@@ -14,6 +14,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/utils/cn";
+import { focusedFrom } from "@/utils/focusedFrom";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { subscribeOpenDialogs } from "@/components/Dialog/openDialogs";
 import { Toast, type ToastInternalProps } from "./Toast";
@@ -247,7 +248,7 @@ export function ToastProvider({
         neighbour?.querySelector<HTMLElement>(":scope > .ig-close") ?? focus.from;
       target?.focus({ preventScroll: !focus.keyboard });
     }
-    if (!region.contains(document.activeElement)) focusRef.current = null;
+    if (!region.contains(focusedFrom(region))) focusRef.current = null;
   }, [toasts]);
 
   // En el servidor y al hidratar no hay portal: se pinta aquí mismo. Una ref se
@@ -287,7 +288,7 @@ export function ToastProvider({
         const region = e.currentTarget;
         if (
           region.contains(e.relatedTarget) ||
-          region.contains(document.activeElement)
+          region.contains(focusedFrom(region))
         ) {
           return;
         }

@@ -69,13 +69,19 @@ lo que añade la librería a una app. Los presupuestos viven ahora en `.size-lim
 
 | Import | Real | Presupuesto |
 |---|---|---|
-| `Button` | 1,7 KB | 2,1 KB |
-| `Dialog` y sus partes | 4,6 KB | 5,8 KB |
-| todo | 45,2 KB | 58 KB |
+| `Button` | 1,9 KB | 2,1 KB |
+| `Dialog` y sus partes | 6,3 KB | 6,8 KB |
+| todo | 47 KB | 58 KB |
 
-`Button` pasa de 448 B a 1,7 KB con `asChild` (D14). La diferencia es `Slot`, que une lo del componente con
-lo del elemento que le pongas dentro y deja sin destino un enlace deshabilitado, también el de un router.
-Solo se paga una vez: lo llevan también `Dialog`, `Menu` y `Tooltip`.
+`Button` pasa de 448 B a 1,9 KB. Casi todo es `Slot`, por `asChild` (D14), que une lo del componente con lo
+del elemento que le pongas dentro y deja sin destino un enlace deshabilitado, también el de un router. El
+resto pone su texto en un `<span>`, para que lo de al lado no lo parta. Solo se paga una vez: lo llevan
+también `Dialog` y `Menu`.
+
+`Dialog` medía 4,6 KB, con un tope de 5,8, hasta las últimas correcciones de su cabecera (`CHANGELOG`,
+«Corregido»): separa el título de lo que se pulsa y de lo que no se ve, lo sigue si cambia con el diálogo
+abierto, y los botones no pierden el foco.
+Le quedaba un 6 % de margen, y con el corte se congela. Es la categoría 1, como en rc.4.
 
 `clsx` y `@floating-ui/react` cuentan desde que van en `dependencies` (D10): son 24 KB de «todo», y solo
 los paga quien usa `Tooltip` o `Menu`. La entrada `server-safe` desaparece con el fichero que medía.
@@ -86,13 +92,13 @@ dieciséis hojas, cada una con las de `utilities.css` y un prefijo. Los demás d
 
 | CSS | Real | Presupuesto |
 |---|---|---|
-| `components.css` | 11,2 KB | 15 KB |
-| `utilities.css` | 28,3 KB | 31 KB |
+| `components.css` | 12,1 KB | 15 KB |
+| `utilities.css` | 28,2 KB | 31 KB |
 | `prefixes/hover.css`, como la de cualquier otro prefijo | 29 KB | 32 KB |
 | `reset.css` | 1,3 KB | 1,6 KB |
 
 `reset.css` sube de 1,2 a 1,6 KB: ha ido creciendo con arreglos (alto contraste, impresión, `<fieldset>`)
-y se había quedado sin margen. `utilities.css` pasa de 20,5 a 28,3 KB porque todas las familias que se
+y se había quedado sin margen. `utilities.css` pasa de 20,5 a 28,2 KB porque todas las familias que se
 parecen llevan ya los mismos pasos. Es la hoja entera, para una página sin build; con uno,
 `@reactigoded utilities;` escribe solo las clases que se usan.
 

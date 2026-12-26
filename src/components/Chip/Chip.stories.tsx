@@ -11,7 +11,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Una etiqueta pequeña. Con `selectable` es un botón que se elige, y con `onRemove` lleva una × que la quita. Con las dos son dos botones: `className` y `style` van al chip entero; lo demás, al botón que elige.",
+          "Una etiqueta pequeña. Con `selectable` se elige, y con `onRemove` lleva una × que la quita: son dos botones, cada uno con lo suyo. `className` y `style` van al chip entero; con `selectable`, lo demás, al botón que elige.",
       },
     },
   },

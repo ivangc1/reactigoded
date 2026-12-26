@@ -126,13 +126,16 @@ describe("lectura del PR en la API (al ejecutar, no del payload)", () => {
 });
 
 describe("CLI", () => {
+  /** Sin lo que pone GitHub: si no, en el CI de un PR el script vería la rama y el número de ese PR. */
+  const deAqui = Object.fromEntries(Object.entries(process.env).filter(([nombre]) => !/^(?:GH_|GITHUB_|PR_NUMBER$)/i.test(nombre)));
+
   function correr(env: Record<string, string>) {
     const dir = mkdtempSync(join(tmpdir(), "chromatic-skip-"));
     const salida = join(dir, "github-output");
     writeFileSync(salida, "");
     try {
       const r = spawnSync(process.execPath, [SCRIPT], {
-        env: { ...process.env, GITHUB_OUTPUT: salida, GITHUB_REPOSITORY: "o/r", GITHUB_SHA: "abc", GH_TOKEN: "t", ...env },
+        env: { ...deAqui, GITHUB_OUTPUT: salida, GITHUB_REPOSITORY: "o/r", GITHUB_SHA: "abc", GH_TOKEN: "t", ...env },
         encoding: "utf8",
         timeout: 60_000,
       });

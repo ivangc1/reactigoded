@@ -19,8 +19,7 @@ export interface TextareaProps
   size?: TextareaSize | undefined;
   /**
    * Empieza en una línea y crece con lo que se escribe, hasta media pantalla; `rows`
-   * no cuenta. Sí cuenta en un navegador sin `field-sizing` (antes de Chrome 123,
-   * Safari 26.2 y Firefox 152), que se queda en esas líneas.
+   * no cuenta.
    */
   autoSize?: boolean | undefined;
   /**
@@ -32,7 +31,7 @@ export interface TextareaProps
 }
 
 /**
- * Textarea — `<textarea>` estilizado. Mide las líneas de `rows`; sin `rows`, 100 px.
+ * Textarea — `<textarea>` estilizado. Mide las líneas de `rows`; sin `rows`, `6.25rem`.
  *
  * Para que un lector de pantalla diga la ayuda y el error al llegar al campo, pon
  * sus `id` en `aria-describedby`, separados por un espacio.

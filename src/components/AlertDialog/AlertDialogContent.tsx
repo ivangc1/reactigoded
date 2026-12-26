@@ -66,7 +66,7 @@ export function AlertDialogContent({
       {...rest}
       closeOnBackdrop={closeOnBackdrop}
       role={role}
-      aria-describedby={describedBy ?? (bodyIds.join(" ") || undefined)}
+      aria-describedby={describedBy ?? bodyIds}
     />
   );
 }

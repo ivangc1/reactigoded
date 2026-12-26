@@ -196,6 +196,41 @@ describe("AlertDialog: descripción accesible desde AlertDialogBody", () => {
     expect(screen.getByRole("alertdialog")).not.toHaveAttribute("aria-describedby");
   });
 
+  it("si hay varios, los que se ven, en su orden", () => {
+    const pinta = (paso: number) => (
+      <AlertDialog defaultOpen>
+        <AlertDialogContent>
+          <AlertDialogBody hidden={paso === 2}>Se borran 3 archivos.</AlertDialogBody>
+          <div style={paso === 1 ? { display: "none" } : undefined}>
+            <AlertDialogBody>Escribe su nombre.</AlertDialogBody>
+          </div>
+          <AlertDialogBody>No se puede deshacer.</AlertDialogBody>
+        </AlertDialogContent>
+      </AlertDialog>
+    );
+    const { rerender } = render(pinta(1));
+    for (const [paso, mensaje] of [
+      [1, "Se borran 3 archivos. No se puede deshacer."],
+      [2, "Escribe su nombre. No se puede deshacer."],
+      [1, "Se borran 3 archivos. No se puede deshacer."],
+      [3, "Se borran 3 archivos. Escribe su nombre. No se puede deshacer."],
+    ] as const) {
+      rerender(pinta(paso));
+      expect(screen.getByRole("alertdialog")).toHaveAccessibleDescription(mensaje);
+    }
+  });
+
+  it("si está oculto y no hay otro, cuenta: está para que se lea", () => {
+    render(
+      <AlertDialog defaultOpen>
+        <AlertDialogContent>
+          <AlertDialogBody hidden>Se cerrará la sesión.</AlertDialogBody>
+        </AlertDialogContent>
+      </AlertDialog>,
+    );
+    expect(screen.getByRole("alertdialog")).toHaveAccessibleDescription("Se cerrará la sesión.");
+  });
+
   it("el cuerpo de un diálogo que está dentro no cuenta", () => {
     render(
       <AlertDialog defaultOpen>

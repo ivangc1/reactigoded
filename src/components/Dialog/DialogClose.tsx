@@ -2,7 +2,9 @@
 
 import type { ButtonHTMLAttributes, MouseEvent, Ref } from "react";
 import { cn } from "@/utils/cn";
+import { hasContent } from "@/utils/hasContent";
 import { hasText } from "@/utils/hasText";
+import { wrapText } from "@/utils/wrapText";
 import { Slot } from "@/components/Slot";
 import { useDialogContextOptional } from "./DialogContext";
 
@@ -16,8 +18,8 @@ export interface DialogCloseProps
 /**
  * DialogClose — el botón que cierra el diálogo: la × de la cabecera, que se llama
  * «Cerrar». Otro nombre, con `aria-label`; y si le pones texto, se llama como el
- * texto y se ve como un botón sencillo. Para los botones del pie, `asChild` con los
- * tuyos.
+ * texto y se ve como un botón sencillo. Tiene que ser texto (`{t("cancelar")}`): el que
+ * pinta un componente no lo ve. Para los botones del pie, `asChild` con los tuyos.
  *
  * Tu `onClick` corre antes, y su `preventDefault()` evita el cierre. Fuera de un
  * `<Dialog>`, el botón solo hace eso.
@@ -83,7 +85,7 @@ export function DialogClose({
       className={cn(withText ? "ig-btn ig-btn-ghost ig-btn-sm" : "ig-close ig-close-lg", className)}
       onClick={handleClose}
     >
-      {children ?? "×"}
+      {withText ? wrapText(children) : hasContent(children) ? children : "×"}
     </button>
   );
 }

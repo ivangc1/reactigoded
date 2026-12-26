@@ -18,7 +18,13 @@ const COLOR = /^(--ig-gradient-\w+|[\w-]*(?:color|tint)|fill|stroke):\s*(var\(--
 /** Lo que vale un token que es un color. */
 const COLOR_VALUE = /^(?:#|white$|black$|(?:color-mix|light-dark|oklch|rgb)\()/;
 
+/** Lo que se cuenta, y no puede ser 0: `repeat(0, 1fr)`, `span 0`, la línea 0. */
+const NO_ZERO = /(?:repeat\(|span |(?:clamp|columns|end|orphans|start|widows):\s*)0/;
+
 const round = (value: number): string => String(Number(value.toFixed(6)));
+
+/** El número de un nombre. Con ceros de más no vale: `ig-p-05` parece medio paso, y serían cinco. */
+const toNumber = (text: string): number => (String(Number(text)) === text ? Number(text) : Number.NaN);
 
 /** Todas las duraciones en segundos: la hoja publicada, que va minificada, mezcla `75ms` y `.1s`. */
 const inSeconds = (body: string): string => body.replace(/(\d*\.?\d+)ms\b/g, (_, value: string) => `${round(Number(value) / 1000)}s`);
@@ -70,8 +76,8 @@ export function createDeduction(classes: ReadonlyMap<string, Rule[]>, tokens: Re
     body.replace(/var\((--ig-[\w-]+)\)/g, (token, name: string) => (names.test(name) && tokens.get(name)) || token);
 
   function byStep(name: string): Rule[] | undefined {
-    const [, family = "", text] = /^(.+-)(\d+(?:\.\d+)?)$/.exec(name) ?? [];
-    const step = Number(text);
+    const [, family = "", text = ""] = /^(.+-)(\d+(?:\.\d+)?)$/.exec(name) ?? [];
+    const step = toNumber(text);
     const members = families.get(family) ?? [];
     const [low, high] = [members[0], members.at(-1)];
     if (!low || !high || low === high) return undefined;
@@ -80,7 +86,7 @@ export function createDeduction(classes: ReadonlyMap<string, Rule[]>, tokens: Re
     const rules: Rule[] = [];
     for (const [i, rule] of near.entries()) {
       const body = bodyAt(step, [low[0], measures(low[1][i])], [high[0], measures(high[1][i])]);
-      if (body === null) return undefined;
+      if (body === null || (step === 0 && NO_ZERO.test(body))) return undefined;
       rules.push({ ...rule, body });
     }
     // Un cuarto de paso es 1 px. Lo que no se mide en pasos (`ig-z-15`, `ig-grid-cols-9`) va de uno en uno.
@@ -90,9 +96,10 @@ export function createDeduction(classes: ReadonlyMap<string, Rule[]>, tokens: Re
 
   function byFraction(name: string): Rule[] | undefined {
     const [, family = "", part = "", whole = ""] = /^(.+-)(\d+)\/(\d+)$/.exec(name) ?? [];
-    if (Number(whole) === 0) return undefined;
+    const share = toNumber(part) / toNumber(whole);
+    if (!Number.isFinite(share)) return undefined;
     return (
-      swap(open(`${family}full`, /^$/), "100%", `${round((100 * Number(part)) / Number(whole))}%`) ??
+      swap(open(`${family}full`, /^$/), "100%", `${round(100 * share)}%`) ??
       swap(open(`${family}square`, /-square$/), "1 / 1", `${part} / ${whole}`)
     );
   }
@@ -112,7 +119,7 @@ export function createDeduction(classes: ReadonlyMap<string, Rule[]>, tokens: Re
   function byOpacity(name: string): Rule[] | undefined {
     const [, solid = "", percent = ""] = /^(.+)\/(\d+)$/.exec(name) ?? [];
     const [rule, ...rest] = classes.get(solid) ?? byColor(solid) ?? [];
-    if (Number(percent) > 100 || !rule || !COLOR.test(rule.body)) return undefined;
+    if (!(toNumber(percent) <= 100) || !rule || !COLOR.test(rule.body)) return undefined;
     return [{ ...rule, body: rule.body.replace(COLOR, `$1: color-mix(in srgb, $2 ${percent}%, transparent)$3`) }, ...rest];
   }
 

@@ -22,11 +22,12 @@ describe("Divider", () => {
     expect(el).toHaveAttribute("role", "presentation");
   });
 
-  it("con texto es un <div>, y sin nada que pintar sigue siendo un <hr>", () => {
+  it("con texto es un <div> que lo lleva en un <span>, y sin nada que pintar sigue siendo un <hr>", () => {
     const { container, rerender } = render(<Divider>ó</Divider>);
-    const el = screen.getByText("ó");
-    expect(el.tagName).toBe("DIV");
+    const el = container.firstElementChild;
+    expect(el?.tagName).toBe("DIV");
     expect(el).toHaveClass("ig-divider", "ig-divider-with-text");
+    expect(el?.innerHTML).toBe("<span>ó</span>");
 
     rerender(<Divider>{false}</Divider>);
     expect(container.querySelector("hr")).toHaveClass("ig-divider");

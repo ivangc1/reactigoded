@@ -1,0 +1,76 @@
+"use client";
+
+const HIDDEN = '[aria-hidden="true"], [hidden], [inert]';
+
+/**
+ * Si se esconde él, con todo lo que lleva dentro. De lo que tiene alrededor no dice nada, y por
+ * eso no usa `checkVisibility()`: puede ir dentro de algo que aún no se ve, como un diálogo
+ * cerrado.
+ *
+ * @internal
+ */
+export function hidesSubtree(el: Element): boolean {
+  if (el.matches(HIDDEN)) return true;
+  const { display, contentVisibility } = getComputedStyle(el);
+  return display === "none" || contentVisibility === "hidden";
+}
+
+/**
+ * Si no se ve por su `visibility`. Lo de dentro sí puede verse, con `visibility: visible`. Se
+ * hereda: si es la de `root`, quien se esconde es algo de más afuera, y no cuenta.
+ *
+ * @internal
+ */
+export function isInvisible(el: Element, root: Element): boolean {
+  const { visibility } = getComputedStyle(el);
+  return visibility !== "visible" && visibility !== getComputedStyle(root).visibility;
+}
+
+/**
+ * Si no se ve nada de él, ni de lo que lleva dentro, por algo que hay de aquí a `root`, sin
+ * contar `root`.
+ *
+ * @internal
+ */
+export function isHidden(el: Element, root: Element): boolean {
+  for (let up: Element | null = el; up && up !== root; up = up.parentElement) {
+    if (hidesSubtree(up)) return true;
+  }
+  return (
+    isInvisible(el, root) &&
+    [...el.querySelectorAll("*")].every((one) => isInvisible(one, root) || isHidden(one, root))
+  );
+}
+
+/**
+ * Llama a `onChange` cuando en `el` puede verse otra cosa sin que React lo haya pintado: cambian la
+ * ventana, lo que lleva dentro, o el tamaño o un atributo de lo que lo envuelve, o acaba una
+ * transición. Y al pulsar Tab, que es cuando más importa: a tu CSS lo mueven también cosas que no se
+ * notan, como un `:has()`. Devuelve cómo dejar de mirar.
+ *
+ * @internal
+ */
+export function watchShown(el: Element, onChange: () => void): () => void {
+  const changes = new MutationObserver(onChange);
+  changes.observe(el, { attributes: true, characterData: true, childList: true, subtree: true });
+  // Cualquiera puede ser un contenedor de `@container`. En jsdom no hay `ResizeObserver`.
+  const sizes = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(onChange);
+  sizes?.observe(el);
+  for (let up = el.parentElement; up; up = up.parentElement) {
+    changes.observe(up, { attributes: true });
+    sizes?.observe(up);
+  }
+  const listening = new AbortController();
+  const { signal } = listening;
+  window.addEventListener("resize", onChange, { signal });
+  window.addEventListener("keydown", (e) => { if (e.key === "Tab") onChange(); }, { signal, capture: true });
+  // `visibility: hidden` no llega hasta que acaba la transición.
+  const root = el.getRootNode();
+  root.addEventListener("transitionend", onChange, { signal });
+  root.addEventListener("animationend", onChange, { signal });
+  return () => {
+    changes.disconnect();
+    sizes?.disconnect();
+    listening.abort();
+  };
+}

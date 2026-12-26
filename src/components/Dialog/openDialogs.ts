@@ -1,6 +1,7 @@
 "use client";
 
 import type { DialogHTMLAttributes, RefObject } from "react";
+import { focusedFrom } from "@/utils/focusedFrom";
 
 interface OpenOptions {
   /** El que pide. El que lleva depende de si está encima (ver `sync`). */
@@ -93,7 +94,7 @@ function raise(dialog: HTMLDialogElement, entry: OpenDialog): void {
   show(dialog);
   target?.removeAttribute("autofocus");
   // Si aun así no lo tiene: happy-dom y jsdom, por ejemplo, no enfocan nada al abrir.
-  if (target && document.activeElement !== target) target.focus();
+  if (target && focusedFrom(target) !== target) target.focus();
   openDialogs.set(dialog, entry);
 }
 
@@ -116,7 +117,7 @@ export function openDialog(dialog: HTMLDialogElement, options: OpenOptions): voi
     );
     const below = [...openDialogs.values()].at(-1);
     const openers = (entry ?? inside[0]?.[1])?.openers ?? [
-      document.activeElement,
+      focusedFrom(dialog),
       ...(below?.openers ?? []),
     ];
     raise(dialog, { ...options, openers });
@@ -139,7 +140,7 @@ export function closeDialog(dialog: HTMLDialogElement): void {
   sync();
   if (dialog.open) hide(dialog);
   for (const opener of entry.openers) {
-    const focused = document.activeElement;
+    const focused = focusedFrom(dialog);
     if (focused && focused !== document.body && !dialog.contains(focused)) break;
     if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
   }

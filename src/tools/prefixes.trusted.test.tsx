@@ -458,6 +458,111 @@ describe("otros elementos", () => {
       <b id="i" data-lado="izquierda" class="[&[data-lado=izquierda]]:ig-underline"></b>`);
     expect(subrayados()).toEqual(["a", "b", "e", "f", "h", "i"]);
   });
+
+  it("los que llevan entre comillas algo del idioma de los selectores", () => {
+    pon(`
+      <b id="a" data-ruta="a&b" class="[&[data-ruta='a&b']]:ig-underline"></b><b id="b" data-ruta="a" class="[&[data-ruta='a&b']]:ig-underline"></b>
+      <b id="c" data-ruta="a::b" class="[&[data-ruta='a::b']]:ig-underline"></b><b id="d" data-ruta="a&b" class="data-[ruta=a&b]:ig-underline"></b>
+      <a id="e" href="https://ejemplo.es/?a=1&b=2" class="[&[href^='https:'][href*='&b=']]:ig-underline ig-no-underline"></a>
+      <div data-ruta="a&b"><b id="f" class="in-data-[ruta='a&b']:ig-underline"></b></div>
+      <b id="g" data-ruta="[a=b]:not(p)" class="[&[data-ruta='[a=b]:not(p)']]:ig-underline"></b>`);
+    expect(subrayados()).toEqual(["a", "c", "d", "e", "f", "g"]);
+  });
+
+  it("el idioma, aunque sean varios o vayan entre comillas", () => {
+    pon(`
+      <b id="a" lang="es" class="[&:lang(es,en)]:ig-underline"></b><b id="b" lang="en-GB" class="[&:lang('es','en')]:ig-underline"></b>
+      <b id="c" lang="fr" class="[&:lang(es,'en')]:ig-underline"></b><b id="d" lang="fr" class="not-[:lang('es','en')]:ig-underline"></b>
+      <p lang="en"><b id="e" class="[:lang('en')>&]:ig-underline"></b></p>`);
+    expect(subrayados()).toEqual(["a", "b", "d", "e"]);
+  });
+
+  it("con un selector que el navegador no entiende, avisa: dentro de un `:is()`, no se notaría", () => {
+    const trozos = `.a #id p * mi-caja .-a .menú .🎉 .a.b p.a:hover [data-x] [data-x='3'] [data-x|="a"] [type='a'_i] .a_p .a>p .a_+_p
+      P:HOVER:Not(.a) :nth-child(2N+1) :nth-child(ODD) *|p |p [*|a] :state(a) :STATE(--a)
+      :not :is :has :lang :nth-child :hover() :first-child() :dir(a_b) :state() :state(a_b) :nth-child(2n_OF_.a) svg|a
+      :nth-child(2n+1) :nth-child(-n_+_3) :nth-child(2n_of_.a,p) :nth-child(2n_of.a) :nth-of-type(odd) :not(.a,p) :is(p:hover) :where(:not(.a)) :has(p) :has(>p,+p) :is(:has(p)) :lang(es) :dir(rtl)
+      .1a .-1 #1 3 10% .a/b ! $ = ? < | . # : :: - >> >>p p>> , p, ,p () [] [=a] [data-x=] [data-x='a'b] [data-x=='a'] [data-x='a'_x] [1x] [a_b] [data-x]p
+      :not() :not(>p) :not(p,) :not(p::before) :nth-child() :nth-child(x) :nth-child(2+1) :nth-child(2nof_p) :nth-of-type(2n_of_p) :has() :has(p>) :has(:has(p)) :not(p)p :not(:hover)p :is(:hover,:focus) :lang() :lang(!)`.split(/\s+/);
+    const sitios: [prefijo: (trozo: string) => string, selector: (trozo: string) => string][] = [
+      [(uno) => `[${uno}&]`, (uno) => `${uno}.x`],
+      [(uno) => `[&_${uno}]`, (uno) => `.x ${uno}`],
+      [(uno) => `[&:not(${uno})]`, (uno) => `.x:not(${uno})`],
+      [(uno) => `not-[${uno}]`, (uno) => `:not(${uno})`],
+      [(uno) => `group-[${uno}]`, (uno) => `:not(${uno})`],
+      [(uno) => `has-[${uno}]`, (uno) => `:has(${uno})`],
+    ];
+    const seEntiende = (selector: string) => {
+      try {
+        document.createDocumentFragment().querySelector(selector);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    const nombres = sitios.flatMap(([prefijo]) => trozos.map((uno) => `${prefijo(uno)}:ig-flex`));
+    // Se entienden, pero hablarían de cualquier `<p>` de la página o, un `:has()` dentro de otro, de ninguno.
+    const noSalen = new Set(["[p,&]:ig-flex", "[&_,p]:ig-flex", "has-[:is(:has(p))]:ig-flex"]);
+    // `OF` sale en minúsculas: en mayúsculas, Chrome no lo entiende.
+    const valen = sitios.flatMap(([, selector]) => trozos.map((uno) => seEntiende(selector(uno.replaceAll("_", " ").replace(" OF ", " of ")))));
+    const { unknown } = generate(new Set(nombres), { standalone: false });
+    expect(nombres.filter((nombre) => !unknown.has(nombre))).toEqual(nombres.filter((nombre, i) => valen[i] && !noSalen.has(nombre)));
+  });
+
+  it("los que no nombran la clase donde hace falta alcanzarían a cualquiera, y no salen", () => {
+    const { container } = render(<div><div><b /></div></div>);
+    const trozos = ["&", "&,div", "div,&", "&_div", "div_&,div", "div:has(&)", ":not(&)", ":is(&,div)", ":where(&,&_div)", ":is(:is(div,&),&)"];
+    const funciones = [":is(…)", ":where(…)", ":not(…)", ":has(…)", ":has(>…)", ":nth-child(n_of_…)", ":nth-last-child(1_of_…)"];
+    const sitios = ["…", "div…", "…_b", "…>&", "&,…", "&…", "…::before"];
+    const todos = funciones.flatMap((una) => trozos.flatMap((uno) => sitios.map((sitio) => sitio.replace("…", una.replace("…", uno)))));
+    const selectores = todos.filter((uno) => !/:has.*:has/.test(uno));
+    /** Si alcanza a alguien donde nadie lleva la clase. */
+    const alcanza = (selector: string) => container.querySelector(selector.replace("::before", "").replaceAll("_", " ").replaceAll("&", ".nadie")) !== null;
+    const { unknown } = generate(new Set(selectores.map((uno) => `[${uno}]:ig-flex`)), { standalone: false });
+    const [salen, noSalen] = [false, true].map((falta) => selectores.filter((uno) => unknown.has(`[${uno}]:ig-flex`) === falta)) as [string[], string[]];
+    expect(salen.length).toBeGreaterThan(100);
+    expect(salen.filter(alcanza)).toEqual([]);
+    // `:not(:not(&))` es `&`, pero no hay por qué escribirlo.
+    expect(noSalen.filter((uno) => !alcanza(uno) && !uno.includes(":not("))).toEqual([]);
+  });
+
+  it("detrás de un pseudoelemento, solo admite lo que puede ir", () => {
+    const trozos = `::before ::before::marker ::before:hover ::before::after ::after:not(.a) ::marker ::marker:hover ::placeholder:focus ::selection:hover
+      ::first-letter::before ::first-letter:state(a) ::highlight(a) ::highlight ::highlight(a_b) ::part(a) ::part(a_b) ::part(a,b) ::part ::part(a):hover ::part(a):not(.a) ::part(a):not(:hover) ::part(a):is(:hover,:focus) ::part(a):checked ::part(a):first-child ::part(a)::before
+      ::part(a)::before:hover ::slotted(p) ::slotted(p):hover ::slotted(p)::before ::slotted(p_b) ::file-selector-button:hover ::file-selector-button:not(:focus) ::file-selector-button:checked
+      ::details-content:hover ::-webkit-scrollbar-thumb:hover ::-webkit-scrollbar-button:vertical:start ::-webkit-scrollbar:focus :horizontal ::column::scroll-marker ::scroll-marker:target-current ::view-transition ::view-transition:only-child ::view-transition-group(a) ::view-transition-group(*.a):only-child
+      ::view-transition-group(a_b) ::view-transition-group ::view-transition(a) ::scroll-button(*):disabled ::picker(select) ::cue ::cue(b) :part(a) :slotted(p) ::not(p) ::lang(es)`.split(/\s+/);
+    const nombres = trozos.map((uno) => `[&${uno}]:ig-flex`);
+    const valen = trozos.map((uno) => CSS.supports(`selector(p${uno.replaceAll("_", " ")})`));
+    // Estos dos valen, pero Lightning CSS no los entiende, y pararía la compilación.
+    const noSalen = new Set(["[&::before::marker]:ig-flex", "[&:horizontal]:ig-flex"]);
+    const { unknown } = generate(new Set(nombres), { standalone: false });
+    expect(nombres.filter((nombre) => !unknown.has(nombre))).toEqual(nombres.filter((nombre, i) => valen[i] && !noSalen.has(nombre)));
+  });
+
+  it("con una condición que no se cumple nunca, también", () => {
+    const trozos = `(width) (width>=1px) (1px<=width) (1px<width<=9px) (9px>=width>1px) (min-width:0) (max-width:1px) (width>=calc((1px_+_1px)*2)) (aspect-ratio>1/99) (min-resolution:1dppx) (hover) ((width))
+      not_(width) (width)_and_(hover) (width)_or_(hover)_or_(color) (width)_and_(not_(hover)) ((width)_or_(hover))_and_(color)
+      (width=>1px) (width==1px) (width>_=1px) (width>=1) (width:16/9) (min-width:1) (min-width) (min-width>=1px) (1px<width>2px) (1px<2px) (width:) (>1px) () width>=1px width(1px)
+      (width>=.5rem) (width>=1e3px) (width<=-1px) (width>=0.0) (height>=100dvh) (width>=10cqi) (WIDTH>=1PX) (1PX<Width) (color>=8) (min-color:8) (resolution>=2x) (max-resolution:96dpi) (aspect-ratio>=1.5)
+      (grid:0) (width>=min(1px,2rem)) (width>=clamp(1px,2px,3px)) (width>=round(1px,2px)) (width>=calc(2*min(1px,2px)_+_1px)) (-webkit-min-device-pixel-ratio:1.5) (-webkit-device-pixel-ratio>=1.5)
+      (width>=12.3.4px) (width>=1quux) (width>=12.px) (width>=50fr) (width>=1s) (width>=1px_2px) (color>=1.5) (color>=1px) (resolution>=2) (resolution>=2px) (aspect-ratio:16/9px) (aspect-ratio:16/)
+      (-webkit-min-device-pixel-ratio) (-webkit-max-device-pixel-ratio<1.5) (1.5<=-webkit-min-device-pixel-ratio) (min--webkit-device-pixel-ratio:1.5) (-o-min-device-pixel-ratio:1)
+      (grid:2) (min-grid:1) (inline-size>=1px) (min-hover:hover) (width>=calc()) (width>=calc(1)) (width>=calc(1px_2px)) (width>=calc(1px_+_2)) (width>=min(1px,2)) (width>=clamp(1px,2px)) (width>=otra(1px))
+      (width>=(1px)) (width>=calc(1px)*2) (width>=-calc(1px)) (width>=var(--ancho)) (width>=calc((var(--ancho)_+_1)*1px)) (min-width:50%) (width>=1_px) (width>=height) (min-resolution:1) (orientation=landscape) (width>=1px_and_hover)
+      (width)_(hover) (width)_and (width)_or_(hover)_and_(color) not_(width)_and_(hover) (width)_no_(hover) (width)_screen (hover:'hover') (width>='1px') 'screen'`.split(/\s+/);
+    // Se cumple ella o se cumple la contraria. Con una mal escrita, ninguna.
+    const seEntiende = (media: string) => matchMedia(media).matches || matchMedia(`not (${media})`).matches;
+    const nombres = trozos.map((uno) => `[@media_${uno}]:ig-flex`);
+    const valen = trozos.map((uno) => seEntiende(uno.replaceAll("_", " ")));
+    const { unknown } = generate(new Set(nombres), { standalone: false });
+    expect(nombres.filter((nombre) => !unknown.has(nombre))).toEqual(nombres.filter((_, i) => valen[i]));
+  });
+
+  it("un pseudoelemento, con uno o dos `:`, suyo o de cualquiera de dentro", () => {
+    pon(`<p id="a" class="[&:before]:ig-pl-2 [&::after]:ig-pl-3 [&_::before]:ig-pl-4"><b id="b"></b></p>`);
+    expect([estilo("a", "::before"), estilo("a", "::after"), estilo("b", "::before")].map(({ paddingLeft }) => paddingLeft)).toEqual(["8px", "12px", "16px"]);
+  });
 });
 
 it("las que no están en la hoja, con prefijo y sin él", () => {

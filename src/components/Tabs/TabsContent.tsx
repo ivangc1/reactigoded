@@ -8,6 +8,7 @@ import {
 } from "react";
 import { cn } from "@/utils/cn";
 import { idPart } from "@/utils/idPart";
+import { hidesSubtree, isInvisible, watchShown } from "@/utils/isHidden";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { composeRefs } from "@/components/Slot";
 import { useTabs } from "./TabsContext";
@@ -26,35 +27,34 @@ const TABBABLE =
   'a[href], button, input, select, textarea, summary, audio[controls], video[controls], [contenteditable]:not([contenteditable="false"])';
 
 /**
- * Si lo primero con contenido de `parent` se enfoca con Tab; `undefined` si no
- * tiene contenido. Si no se enfoca, el panel tiene que ser parada para que Tab
- * no se lo salte (APG, patrón Tabs).
+ * Si lo primero con contenido de `parent`, dentro de `panel`, se enfoca con Tab;
+ * `undefined` si no tiene contenido. Si no se enfoca, el panel tiene que ser
+ * parada para que Tab no se lo salte (APG, patrón Tabs).
  */
-function startsTabbable(parent: Element): boolean | undefined {
+function startsTabbable(parent: Element, panel: Element): boolean | undefined {
+  const parentSeen = !isInvisible(parent, panel);
   for (const node of parent.childNodes) {
     if (node instanceof Text) {
       // El texto de un `<label>` cuenta como parte de su campo.
-      if (node.data.trim() !== "" && !parent.closest("label")?.control) return false;
+      if (parentSeen && node.data.trim() !== "" && !parent.closest("label")?.control) return false;
     }
-    if (!(node instanceof Element)) continue;
-    // El estilo de cada uno, no `checkVisibility()`: el panel puede estar
-    // dentro de algo que aún no se ve.
-    const { display, visibility } = getComputedStyle(node);
-    if (display === "none" || visibility === "hidden") continue;
-    if (node.matches('[aria-hidden="true"], [inert]')) continue;
-    if (node.matches(":disabled")) return false;
-    if (node.matches('[tabindex]:not([tabindex^="-"])')) return true;
-    if (node.matches(TABBABLE)) {
+    if (!(node instanceof Element) || hidesSubtree(node)) continue;
+    // De algo invisible solo cuenta lo de dentro que vuelva a verse.
+    const seen = !isInvisible(node, panel);
+    const is = (selector: string) => seen && node.matches(selector);
+    if (is(":disabled")) return false;
+    if (is('[tabindex]:not([tabindex^="-"])')) return true;
+    if (is(TABBABLE)) {
       // Con `tabindex="-1"` se llega con las flechas, desde el que sí es parada
       // (otras pestañas, unas estrellas).
       if (node.hasAttribute("tabindex")) continue;
       return true;
     }
-    if (node.matches('img:not([alt=""]), svg, canvas, [role="img"]')) return false;
-    const inside = startsTabbable(node);
+    if (is('img:not([alt=""]), svg, canvas, [role="img"]')) return false;
+    const inside = startsTabbable(node, panel);
     if (inside !== undefined) return inside;
     // Vacío, pero dice algo: una barra de progreso, un icono con nombre.
-    if (node.matches("progress, meter, [aria-label], [aria-labelledby]")) return false;
+    if (is("progress, meter, [aria-label], [aria-labelledby]")) return false;
   }
   return undefined;
 }
@@ -87,26 +87,17 @@ export function TabsContent({
   );
 
   // Por dónde empieza el panel lo dice el DOM, y puede cambiar si el contenido
-  // llega después. Se escribe en el propio panel, sin estado: repintar por cada
-  // cambio de lo que hay dentro saldría caro.
+  // llega después o si con otro ancho se ve otra cosa. Se escribe en el propio
+  // panel, sin estado: repintar por cada cambio de lo que hay dentro saldría caro.
   useIsoLayoutEffect(() => {
     const panel = panelRef.current;
     if (!panel || !isActive || tabIndex !== undefined) return;
     const sync = () => {
-      const stop = startsTabbable(panel) ? -1 : 0;
+      const stop = startsTabbable(panel, panel) ? -1 : 0;
       if (panel.tabIndex !== stop) panel.tabIndex = stop;
     };
     sync();
-    const observer = new MutationObserver(sync);
-    observer.observe(panel, {
-      subtree: true,
-      childList: true,
-      characterData: true,
-      attributes: true,
-    });
-    return () => {
-      observer.disconnect();
-    };
+    return watchShown(panel, sync);
   }, [isActive, tabIndex]);
   const tabId = `${baseId}-tab-${idPart(value)}`;
   const panelId = `${baseId}-panel-${idPart(value)}`;

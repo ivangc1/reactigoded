@@ -15,6 +15,7 @@ import { page, userEvent } from "vitest/browser";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/Dialog";
 import { arbolDe } from "@/test/accesibilidad";
 import { apilar, contraste, contrasteDelTexto, delSistema, pintado } from "@/test/colores";
+import { trozos } from "@/test/trozos";
 import { Tooltip } from "./Tooltip";
 
 function Ejemplo({ content }: { content: ReactNode }) {
@@ -83,6 +84,28 @@ describe("Tooltip: contenido al pasar el puntero o al recibir el foco", () => {
     await expect.poll(burbuja).toBeNull();
   });
 
+  it("sin nada que decir no sale, ni después, cuando ya lo hay y el puntero se ha ido", async () => {
+    const { rerender } = render(<Ejemplo content={false} />);
+    const sigueSinSalir = async () => {
+      await pausa(100);
+      expect(burbuja()).toBeNull();
+    };
+    await userEvent.hover(boton("Eliminar"));
+    await sigueSinSalir();
+    await apuntar(FUERA);
+    rerender(<Ejemplo content="Falta el nombre" />);
+    await sigueSinSalir();
+
+    // Y si se queda sin nada mientras se ve, igual.
+    await userEvent.hover(boton("Eliminar"));
+    await burbujaColocada();
+    rerender(<Ejemplo content={<></>} />);
+    expect(burbuja()).toBeNull();
+    await apuntar(FUERA);
+    rerender(<Ejemplo content="Falta el nombre" />);
+    await sigueSinSalir();
+  });
+
   it("Escape la quita con el puntero encima", async () => {
     render(<Ejemplo content="Borra el archivo sin pasar por la papelera" />);
     await userEvent.hover(boton("Eliminar"));
@@ -142,6 +165,14 @@ describe("en un móvil", () => {
     expect(right).toBeLessThanOrEqual(document.documentElement.clientWidth);
     expect(globo.scrollWidth).toBeLessThanOrEqual(globo.clientWidth);
   });
+});
+
+it("en una fila, un atajo de teclas no se parte para hacerle sitio al texto", async () => {
+  const fila = <span style={{ display: "flex", gap: 8 }}>{"Se borra para siempre. ".repeat(4)}<kbd>Intro</kbd></span>;
+  render(<Ejemplo content={fila} />);
+  await userEvent.tab();
+  const globo = await burbujaColocada();
+  expect(trozos(globo.querySelector("kbd")!.firstChild as Text).palabras).toEqual([1]);
 });
 
 it("cerrada, la ayuda no se lee suelta detrás del botón, ni se copia con él", async () => {

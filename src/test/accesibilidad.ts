@@ -8,13 +8,14 @@ import { cdp } from "vitest/browser";
  * relaciones (`controls`) solo el nombre: salen si el otro elemento existe.
  */
 export async function arbolDe(el: Element): Promise<string[]> {
-  // `cdp()` habla con la página que lleva el iframe de los tests.
-  el.setAttribute("data-ax", "");
+  // `cdp()` habla con la página que lleva el iframe de los tests. El elemento se le da en una
+  // variable: marcarlo con un atributo despertaría a quien vigile los suyos.
+  const ventana: { ax?: Element } = window as object;
+  ventana.ax = el;
   const { result } = await cdp().send("Runtime.evaluate", {
-    expression:
-      '[...document.querySelectorAll("iframe")].map((f) => f.contentDocument?.querySelector("[data-ax]")).find(Boolean)',
+    expression: '[...document.querySelectorAll("iframe")].map((f) => f.contentWindow.ax).find(Boolean)',
   });
-  el.removeAttribute("data-ax");
+  delete ventana.ax;
   if (result.objectId === undefined) throw new Error("No se encuentra el elemento.");
   const { nodes } = await cdp().send("Accessibility.queryAXTree", { objectId: result.objectId });
   return nodes

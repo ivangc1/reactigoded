@@ -13,12 +13,13 @@ import {
   type SyntheticEvent,
 } from "react";
 import { cn } from "@/utils/cn";
-import { lacksName } from "@/utils/lacksName";
+import { labelsOf, lacksName } from "@/utils/lacksName";
 import { usedPresses } from "@/utils/usedPresses";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { composeRefs } from "@/components/Slot";
 import { DialogElementContext, useDialogContextRequired } from "./DialogContext";
 import { closeDialog, isClosedByBrowser, openDialog } from "./openDialogs";
+import { mixesButtons } from "./title";
 
 export type DialogContentSize = "sm" | "md" | "lg" | "xl" | "full";
 export type DialogContentBackdrop =
@@ -98,11 +99,7 @@ function nameProblem(dialog: HTMLDialogElement): string | undefined {
   if (lacksName(dialog)) {
     return "<DialogContent> no tiene nombre: pon el título en un <DialogHeader>, o dale un `aria-label`.";
   }
-  const labelledby = dialog.getAttribute("aria-labelledby");
-  const header = [...dialog.querySelectorAll(".ig-dialog-header")].find(
-    (el) => el.id === labelledby,
-  );
-  return header?.querySelector("a[href], button, input, select, textarea, summary")
+  return labelsOf(dialog).some(mixesButtons)
     ? "<DialogHeader> no distingue el título de los botones, y el diálogo se llama como todo junto: pon el título en un <h2> directamente dentro, o dale un `aria-label` a <DialogContent>."
     : undefined;
 }
@@ -253,7 +250,7 @@ export function DialogContent({
       )}
       aria-labelledby={
         rest["aria-labelledby"] ??
-        (rest["aria-label"] ? undefined : (titleIds ?? undefined))
+        (rest["aria-label"] ? undefined : titleIds)
       }
       aria-busy={loading || rest["aria-busy"]}
       onCancel={(e) => {

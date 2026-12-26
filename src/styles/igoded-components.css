@@ -180,18 +180,22 @@ CÓMO USAR:
    que hay al lado en una fila encogería el texto por debajo de su palabra más larga. */
 .ig-accordion,
 .ig-alert,
+.ig-badge,
 .ig-breadcrumb,
 .ig-card,
 .ig-checkbox,
+.ig-chip,
 .ig-dialog,
 .ig-error-text,
 .ig-helper-text,
 .ig-label,
+.ig-menu-content,
 .ig-radio,
 .ig-sidebar,
 .ig-switch,
 .ig-tabs,
-.ig-timeline {
+.ig-timeline,
+.ig-tooltip {
   overflow-wrap: break-word;
 }
 
@@ -202,11 +206,60 @@ CÓMO USAR:
   overflow-wrap: anywhere;
 }
 
-/* Ni esa palabra ni una tabla ancha ensanchan la columna de la rejilla donde van. */
+/* Ni esa palabra ni una tabla ancha ensanchan la columna de la rejilla donde van. En una fila,
+   un texto largo al lado los dejaría en una letra por línea: donde se entiende `calc-size()`, no
+   bajan de su palabra más larga, hasta 12rem; donde no, de una medida o de un cuarto de la fila. */
 .ig-alert,
-.ig-breadcrumb,
 .ig-tabs,
 .ig-timeline {
+  min-width: min(10rem, 25%);
+  min-width: calc-size(min-content, min(size, 12rem, 100%));
+}
+/* Estos no llevan relleno: con más de lo que ocupan, en una columna centrada se verían corridos. */
+.ig-breadcrumb,
+.ig-divider-with-text {
+  min-width: min(6rem, 25%);
+  min-width: calc-size(min-content, min(size, 12rem, 100%));
+}
+
+/* En una fila, un icono no se encoge para hacerle sitio al texto de al lado. Si pudiera, un `<svg>`
+   se quedaría en nada, y también lo que es un elemento vacío: el de una fuente, un componente web. */
+:where(
+    .ig-accordion-trigger,
+    .ig-btn:not(.ig-btn-icon),
+    .ig-dialog-header,
+    .ig-divider-with-text,
+    .ig-input-addon,
+    .ig-menu-item,
+    .ig-navbar-logo,
+    .ig-pagination-item,
+    .ig-sidebar-header
+  )
+  > :where(svg, :empty:not(input, textarea, .ig-skeleton)) {
+  flex-shrink: 0;
+}
+
+/* Un logo ancho tampoco se sale de la barra lateral plegada. */
+:where(.ig-dialog-header, .ig-sidebar-header) > :where(svg) {
+  max-width: 100%;
+}
+
+/* Y ningún texto baja de su palabra más larga para hacerle sitio a otro. En un botón, lo que lleva
+   clase o `style` mide lo que digan: puede ser una ayuda tuya que sale por encima de él. */
+:where(.ig-btn, .ig-dialog-header, .ig-divider-with-text, .ig-menu-item, .ig-sidebar-header)
+  > :where(:not(svg, img, :empty, .ig-btn > [class], .ig-btn > [style])) {
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+/* Si es el único, la palabra que no quepa se parte. Al lado de un `<b>`, o de lo que lleva clase en un
+   botón, puede haber otro suelto, que aquí no se ve. */
+:where(.ig-btn, .ig-dialog-header, .ig-divider-with-text, .ig-menu-item, .ig-sidebar-header)
+  > :where(
+    :nth-child(1 of :not(svg, img, button, :empty, [aria-hidden="true"], .ig-avatar, .ig-badge, .ig-spinner)):nth-last-child(
+        1 of :not(svg, img, button, :empty, [aria-hidden="true"], .ig-avatar, .ig-badge, .ig-spinner)
+      ):not(b, em, i, small, strong, .ig-btn > [class])
+  ) {
   min-width: 0;
 }
 
@@ -259,9 +312,24 @@ CÓMO USAR:
   -webkit-user-select: none;
   user-select: none;
   /* El texto que no cabe se parte, pero en una fila el botón no se encoge por los demás. */
+  min-width: 0;
   max-width: 100%;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   flex-shrink: 0;
+}
+
+/* Su texto va en una línea aunque el botón esté en un `<div>` y lo de al lado lo apriete. Suelto,
+   sin `<span>`, se queda en una palabra por línea. */
+:where(.ig-btn) > :where(b, em, i, small, span, strong):where(:not([class], [style])) {
+  width: max-content;
+}
+
+/* Un móvil con la letra del navegador más grande: antes que ensanchar la columna en la que está el
+   botón, y sacarla de la pantalla, pasa a otra línea entre palabras. */
+@media (width < 20rem) {
+  :where(.ig-btn) > :where(b, em, i, small, span, strong):where(:not([class], [style])) {
+    width: auto;
+  }
 }
 
 /* Aquí la que se desplaza es la tabla. No los de un diálogo que se abra desde la celda, salvo que
@@ -593,7 +661,7 @@ CÓMO USAR:
 
 /* Textarea */
 .ig-textarea {
-  min-height: 100px;
+  min-height: 6.25rem;
   line-height: 1.5;
   resize: vertical;
 }
@@ -602,7 +670,7 @@ CÓMO USAR:
   min-height: 0;
 }
 
-/* Crece con lo que se escribe: Chrome y Edge 123, Safari 26.2, Firefox 152. */
+/* Crece con lo que se escribe. */
 .ig-textarea-auto {
   min-height: 2.5em;
   max-height: 50dvh;
@@ -830,6 +898,7 @@ CÓMO USAR:
 .ig-input-addon {
   display: flex;
   align-items: center;
+  gap: var(--ig-space-1);
   padding: 0 var(--ig-space-3);
   font-size: var(--ig-text-sm);
   color: var(--ig-text-muted);
@@ -1249,7 +1318,6 @@ button:is(button):where(.ig-card) {
   --ig-card-fill: var(--ig-glass-bg);
   --ig-card-line: var(--ig-border-width) solid var(--ig-glass-border);
   --ig-border-subtle: var(--ig-glass-border);
-  -webkit-backdrop-filter: blur(var(--ig-glass-blur));
   backdrop-filter: blur(var(--ig-glass-blur));
 }
 
@@ -1374,9 +1442,6 @@ PARTES:
   opacity: 0.9;
 }
 
-/* 24 × 24 px donde pulsar, y la × donde quedaría sin ellos, a la altura del título: los
-   márgenes descuentan el aire que tiene alrededor. */
-
 /*
 ═══════════════════════════════════════════════════════════════════════════════
 77. BADGES
@@ -1404,9 +1469,13 @@ MODIFICADORES:
 */
 
 .ig-badge {
-  display: inline-flex;
+  /* Si no cabe, cede lo más ancho: un icono o una palabra corta conservan su ancho. En un flex no. */
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, max-content);
   align-items: center;
   justify-content: center;
+  gap: var(--ig-space-1);
   padding: var(--ig-space-0-5) var(--ig-space-2);
   font-size: var(--ig-text-xs);
   font-weight: var(--ig-fw-medium);
@@ -1416,12 +1485,12 @@ MODIFICADORES:
   color: var(--ig-text-on-tone, var(--ig-bg-base));
   text-align: center;
   /* En una línea, como `nowrap`, también junto a un título largo o en una tabla, y sin
-     estirarse en una fila ni en una columna. Solo se parte lo que no cabe en su caja. */
+     estirarse en una fila ni en una columna. Solo se parte lo que no cabe en su caja; y si es
+     más estrecha que una palabra, como el botón de icono que lo lleva encima, se sale de ella. */
   flex-shrink: 0;
   width: max-content;
-  max-width: 100%;
+  max-width: max(100%, 5rem);
   height: max-content;
-  overflow-wrap: anywhere;
 }
 
 .ig-badge-outline {
@@ -1498,8 +1567,6 @@ CÓMO USAR:
 BACKDROP:
 El ::backdrop se estiliza automáticamente. Puedes personalizarlo:
 <dialog class="ig-dialog ig-dialog-backdrop-blur">...</dialog>
-
-SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
 */
 
 /* Estilos base del dialog */
@@ -1552,13 +1619,11 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
 /* Backdrop nativo */
 .ig-dialog::backdrop {
   background-color: rgb(0 0 0 / 0.5);
-  -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
 }
 
 /* Variantes de backdrop */
 .ig-dialog-backdrop-blur::backdrop {
-  -webkit-backdrop-filter: blur(var(--ig-blur));
   backdrop-filter: blur(var(--ig-blur));
 }
 
@@ -1573,7 +1638,6 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
 /* Fondo transparente: el diálogo sigue siendo modal */
 .ig-dialog-backdrop-none::backdrop {
   background-color: transparent;
-  -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 
@@ -1597,6 +1661,7 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--ig-space-3);
   padding: var(--ig-space-4);
   border-bottom: var(--ig-border-width) solid var(--ig-border-subtle);
 }
@@ -1637,7 +1702,6 @@ SOPORTE: Chrome 37+, Firefox 98+, Safari 15.4+ (excelente soporte actual)
   background-color: var(--ig-bg-muted);
 }
 
-/* Botón de cerrar */
 /* Estado de carga dentro del dialog */
 .ig-dialog-loading {
   pointer-events: none;
@@ -1743,8 +1807,8 @@ ESTADOS:
   inset-inline-end: 0;
   width: 25%;
   height: 25%;
-  min-width: 8px;
-  min-height: 8px;
+  min-width: 0.5rem;
+  min-height: 0.5rem;
   border-radius: var(--ig-rounded-full);
   border: 2px solid var(--ig-bg-surface);
 }
@@ -1771,6 +1835,17 @@ ESTADOS:
 /* El estado queda por encima del avatar siguiente. */
 :where(.ig-avatar-group) .ig-avatar-status {
   z-index: 1;
+}
+
+/* Un móvil con la letra del navegador más grande: los que no caben bajan de línea. Al lado de un
+   texto, el que cede es el texto. */
+@media (width < 20rem) {
+  .ig-avatar-group {
+    flex: none;
+    flex-wrap: wrap;
+    row-gap: var(--ig-space-1);
+    max-width: 100%;
+  }
 }
 
 
@@ -1972,7 +2047,7 @@ GRUPO:
 
 .ig-skeleton-card {
   width: 100%;
-  height: 200px;
+  height: 12.5rem;
   border-radius: var(--ig-rounded-lg);
 }
 
@@ -2028,7 +2103,6 @@ ha quedado, que no siempre es donde se pidió.
   /* En varias líneas si no cabe en una; en un móvil, a lo ancho. */
   width: max-content;
   max-width: min(20rem, calc(100% - 1rem));
-  overflow-wrap: anywhere;
   border-radius: var(--ig-rounded-md);
   z-index: var(--ig-z-tooltip);
   /* Suavizado de aparición. Floating UI no inyecta animation; el
@@ -2093,7 +2167,7 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
   width: 100%;
 }
 
-/* En vertical, la línea y la marca van al lado del panel. */
+/* En vertical, la línea y la marca van al lado del panel. Si no le quedan 8rem, va debajo. */
 .ig-tabs-vertical {
   --ig-tabs-flow: column;
   --ig-tabs-align: start;
@@ -2101,6 +2175,7 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
   --ig-tabs-line-beside: 1px;
   --ig-tabs-panel-gap: 0px;
   display: flex;
+  flex-wrap: wrap;
   gap: var(--ig-space-4);
 }
 
@@ -2179,8 +2254,10 @@ NOTA: Necesitas JS para manejar el cambio entre tabs activos.
 }
 
 :where(.ig-tabs-vertical) > .ig-tabs-content {
-  flex: 1;
+  flex: 1 1 8rem;
   min-width: 0;
+  /* Si las pestañas tienen un alto fijo, el panel no lo pasa y se puede desplazar por dentro. */
+  max-height: 100%;
 }
 
 .ig-tabs-content-active {
@@ -2260,7 +2337,6 @@ NOTA: Necesitas JS para abrir/cerrar items (togglear ig-accordion-item-open).
   font-size: var(--ig-text-sm);
   font-weight: var(--ig-fw-medium);
   line-height: normal;
-  overflow-wrap: anywhere;
   color: var(--ig-text-heading);
   background-color: var(--ig-bg-surface);
   border: none;
@@ -2287,6 +2363,11 @@ NOTA: Necesitas JS para abrir/cerrar items (togglear ig-accordion-item-open).
   background-color: var(--ig-bg-surface);
   color: var(--ig-text-disabled);
   cursor: not-allowed;
+}
+
+/* Con una palabra más larga que la línea, la que se parte es ella: la flecha no se sale. */
+.ig-accordion-trigger > :where(span:not([class])) {
+  min-width: 0;
 }
 
 .ig-accordion-icon {
@@ -2363,13 +2444,13 @@ LOS ITEMS:
 .ig-menu-content {
   /* Por encima de una cabecera fija, que es donde suele ir el botón. */
   z-index: var(--ig-z-popover);
-  min-width: 180px;
+  /* Con la letra muy grande, en un móvil no cabría. */
+  min-width: min(11.25rem, 100vw - 2rem);
   max-width: calc(100% - 0.5rem);
   /* Lo que queda libre en la ventana, que mide `Menu`: lo que no cabe se desplaza. */
   max-height: var(--ig-menu-max-height, none);
   overflow-y: auto;
   scroll-padding: var(--ig-space-1);
-  overflow-wrap: anywhere;
   padding: var(--ig-space-1);
   background-color: var(--ig-bg-elevated);
   border: var(--ig-border-width) solid var(--ig-border-subtle);
@@ -2555,6 +2636,7 @@ COLOR, el de la página actual: ig-tone-brand, ig-tone-success… Sin ninguno, e
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--ig-space-1);
   min-width: 2rem;
   height: 2rem;
   padding: 0 var(--ig-space-2);
@@ -2765,8 +2847,8 @@ COLOR: ig-tone-success, ig-tone-danger… Sin ninguno, gris.
   flex-direction: column;
   gap: var(--ig-space-3);
   z-index: var(--ig-z-toast);
-  /* Un toast corto mide 300 px, y ninguno se sale de la ventana. */
-  min-width: min(300px + 2 * var(--ig-space-4), 100%);
+  /* Lo que mide un toast corto, y ninguno se sale de la ventana. */
+  min-width: min(18.75rem + 2 * var(--ig-space-4), 100%);
   max-width: 100%;
   max-height: calc(100% - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   padding: var(--ig-space-4);
@@ -2804,8 +2886,8 @@ COLOR: ig-tone-success, ig-tone-danger… Sin ninguno, gris.
   display: flex;
   align-items: flex-start;
   gap: var(--ig-space-3);
-  min-width: min(300px, 100%);
-  max-width: 420px;
+  min-width: min(18.75rem, 100%);
+  max-width: 26.25rem;
   padding: var(--ig-space-4);
   background-color: var(--ig-bg-elevated);
   border-radius: var(--ig-rounded-lg);
@@ -2825,7 +2907,7 @@ COLOR: ig-tone-success, ig-tone-danger… Sin ninguno, gris.
 .ig-toast-content {
   flex: 1;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .ig-toast-title {
@@ -2853,10 +2935,11 @@ La línea es un borde, que se imprime y se ve con colores forzados sin ayuda.
 <hr class="ig-divider" />
 <hr class="ig-divider ig-tone-brand ig-divider-dashed" />
 <span class="ig-divider ig-divider-vertical" role="separator" aria-orientation="vertical"></span>
-<div class="ig-divider ig-divider-with-text">o</div>
+<div class="ig-divider ig-divider-with-text"><span>o</span></div>
 
 El color es el de la línea. Con texto es el del texto, y las líneas se quedan como están: si
-brillan ellas, se miran antes que lo que dice.
+brillan ellas, se miran antes que lo que dice. Va en un `<span>`: suelto, lo de al lado lo puede
+partir por cualquier letra.
 */
 
 .ig-divider {
@@ -2924,28 +3007,44 @@ ESTADOS DE UN PASO:
 - ig-step-active: el actual
 - ig-step-complete: ya hecho. También pinta la línea que va al siguiente
 
-COLOR: ig-tone-brand, ig-tone-info… en la lista, para el actual y los hechos, o en un paso.
+COLOR: ig-tone-brand, ig-tone-info… en la lista, para el actual y los hechos, o en un paso,
+para su círculo.
 Sin ninguno, el actual es del de secondary y los hechos, del de success.
 
 ETIQUETAS: sin ninguna, los círculos van de lado a lado. Con ellas, cada paso va en
-el centro de su columna.
+el centro de su columna, y si son muchos para la pantalla, van uno debajo de otro y con la
+etiqueta al lado. De las dos maneras, los que no caben bajan a otra fila.
 
 SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
 <button type="button" class="ig-step-button">.
 */
 
 .ig-stepper {
+  /* La línea de lo hecho. Con etiquetas la pintan a medias dos pasos, y cada uno puede llevar su color. */
+  --ig-stepper-done: var(--ig-tone, var(--ig-success));
+  /* Los que no caben bajan a otra fila, y la línea sigue en ella. */
+  --ig-stepper-flow: row wrap;
+  isolation: isolate;
   display: flex;
+  flex-flow: var(--ig-stepper-flow);
+  row-gap: var(--ig-space-3);
+  /* Al lado de otra cosa cede el primero lo que le sobra a sus líneas, y no más. */
+  flex-shrink: 9999;
+  min-width: min(11rem, max(25%, 65% - 4.5rem));
+  min-width: calc-size(max-content, min(max(size, 11rem), max(25%, 65% - 4.5rem)));
+  max-width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* Los círculos no encogen: se podrían pulsar mal. Antes de que uno baje a otra fila, las líneas se
+   quedan en la mitad. */
 .ig-step {
   position: relative;
   display: flex;
   align-items: center;
-  flex: 1;
+  flex: 1 1 calc(var(--ig-stepper-dot-size, 2rem) + var(--ig-space-1));
   min-width: 0;
   margin: 0;
   font-size: var(--ig-text-sm);
@@ -2953,7 +3052,7 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
 }
 
 .ig-step:where(:last-child) {
-  flex: none;
+  flex: initial;
 }
 
 .ig-step-active,
@@ -2961,25 +3060,32 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
   color: var(--ig-text-body);
 }
 
-/* La línea hasta el paso siguiente. Va antes en el árbol para que el anillo de foco
-   del botón quede por encima. */
+/* La línea hasta el paso siguiente. */
 .ig-step:where(:not(:last-child))::before {
   content: '';
   order: 1;
-  flex: 1;
-  min-width: var(--ig-space-2);
+  flex: auto;
+  width: var(--ig-space-2);
   height: 2px;
   background-color: var(--ig-stepper-line, var(--ig-border-default));
 }
 
 .ig-step-complete:where(:not(:last-child))::before {
-  background-color: var(--ig-tone, var(--ig-success));
+  background-color: var(--ig-stepper-done);
+}
+
+/* Ellos y su anillo de foco van por encima de las líneas, y ellas, por encima del fondo que se le
+   ponga a un paso. */
+.ig-step-button,
+.ig-step-dot {
+  z-index: 1;
 }
 
 .ig-step-button {
   position: relative;
   display: flex;
   align-items: center;
+  flex: none;
   max-width: 100%;
   padding: 0;
   font: inherit;
@@ -2995,9 +3101,11 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
+  flex: none;
+  aspect-ratio: 1;
   width: var(--ig-stepper-dot-size, 2rem);
-  height: var(--ig-stepper-dot-size, 2rem);
+  max-width: 100%;
+  min-height: 0;
   font-weight: var(--ig-fw-semibold);
   background-color: var(--ig-stepper-dot, var(--ig-bg-muted));
   border-radius: var(--ig-rounded-full);
@@ -3020,14 +3128,47 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
 
 .ig-step-label {
   max-width: 100%;
-  padding-inline: var(--ig-space-1);
+  padding-inline: var(--ig-space-0-5);
   text-align: center;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
-/* Con etiquetas, cada paso en su columna y la línea de círculo a círculo. */
+/* En una fila o en una columna centrada, un hueco hasta la siguiente. Al no tener alto, si no hay
+   sitio no se lo quita al texto. */
+.ig-step-label::before {
+  content: '';
+  float: left;
+  width: var(--ig-space-7);
+}
+
+/* Con ellas la fila pide más, y de seis pasos en adelante, más aún. No cede hasta partir una palabra. */
+.ig-stepper:where(:has(.ig-step-label)) {
+  min-width: min(20rem, max(25%, 65% - 4.5rem));
+  min-width: calc-size(min-content, min(100%, max(size, min(20rem, 65% - 4.5rem))));
+}
+
+.ig-stepper:where(:has(.ig-step-label):has(> :nth-child(6))) {
+  min-width: min(30rem, max(25%, 65% - 4.5rem));
+  min-width: calc-size(min-content, min(100%, max(size, min(30rem, 65% - 4.5rem))));
+}
+
+/* La columna de una tabla les hace sitio para ir en una fila, mientras deje el suyo a las demás. */
+:where(td, th) > .ig-stepper {
+  width: min(15rem, 40cqi);
+  min-width: 100%;
+}
+
+@supports (width: calc-size(auto, size)) {
+  :where(td, th) .ig-stepper {
+    width: calc-size(max-content, max(100%, min(size, max(40cqi, 100cqi - 25rem))));
+  }
+}
+
+/* Con etiqueta, cada paso va en su columna. Son iguales, y más anchas las de las palabras que lo necesitan. */
 :where(.ig-stepper:has(.ig-step-label)) .ig-step {
   flex: 1;
+  min-width: auto;
+  max-width: 100%;
 }
 
 :where(.ig-stepper:has(.ig-step-label)) .ig-step,
@@ -3036,10 +3177,100 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
   gap: var(--ig-space-2);
 }
 
-:where(.ig-stepper:has(.ig-step-label)) .ig-step::before {
+/* Entre dos círculos se ve un trozo de línea, también si las palabras son más estrechas que ellos. */
+:where(.ig-stepper:has(.ig-step-label)) .ig-step-dot {
+  margin-inline: var(--ig-space-0-5);
+}
+
+/* La línea va de círculo a círculo: hasta el borde de la columna la pinta un paso, y desde ahí, el
+   siguiente. */
+:where(.ig-stepper:has(.ig-step-label)) .ig-step::before,
+:where(.ig-stepper:has(.ig-step-label)) .ig-step:where(:not(:first-child))::after {
   position: absolute;
   top: calc(var(--ig-stepper-dot-size, 2rem) / 2 - 1px);
-  inset-inline: calc(50% + var(--ig-stepper-dot-size, 2rem) / 2) calc(var(--ig-stepper-dot-size, 2rem) / 2 - 50%);
+  inset-inline: calc(50% + var(--ig-stepper-dot-size, 2rem) / 2) 0;
+  width: auto;
+}
+
+:where(.ig-stepper:has(.ig-step-label)) .ig-step:where(:not(:first-child))::after {
+  content: '';
+  inset-inline: 0 calc(50% + var(--ig-stepper-dot-size, 2rem) / 2);
+  height: 2px;
+  background-color: var(--ig-stepper-line, var(--ig-border-default));
+}
+
+:where(.ig-stepper:has(.ig-step-label) .ig-step-complete) + .ig-step::after {
+  background-color: var(--ig-stepper-done);
+}
+
+/* Si son muchos para la pantalla, van uno debajo de otro: siete, por debajo de 640 px; ocho, de 768;
+   nueve o más, de 1024, y con la letra muy grande, los que sean. */
+@media (width < 64rem) {
+  .ig-stepper:where(:has(.ig-step-label):has(> :nth-child(9))) {
+    --ig-stepper-flow: column;
+    row-gap: 0;
+  }
+}
+
+@media (width < 48rem) {
+  .ig-stepper:where(:has(.ig-step-label):has(> :nth-child(8))) {
+    --ig-stepper-flow: column;
+    row-gap: 0;
+  }
+}
+
+@media (width < 40rem) {
+  .ig-stepper:where(:has(.ig-step-label):has(> :nth-child(7))) {
+    --ig-stepper-flow: column;
+    row-gap: 0;
+  }
+}
+
+@media (width < 20rem) {
+  .ig-stepper:where(:has(.ig-step-label)) {
+    --ig-stepper-flow: column;
+    row-gap: 0;
+  }
+}
+
+/* Ahí la etiqueta va al lado del círculo, y la línea, de arriba abajo. */
+@container style(--ig-stepper-flow: column) {
+  .ig-step,
+  .ig-step-button {
+    flex-direction: row;
+  }
+
+  .ig-step {
+    flex: none;
+    padding-block: var(--ig-space-1);
+  }
+
+  .ig-step-dot {
+    margin-inline: 0;
+  }
+
+  .ig-step-label {
+    min-width: 0;
+    /* El anillo de foco no llega a tocar la última letra. */
+    padding-inline: 0 var(--ig-space-2);
+    text-align: start;
+  }
+
+  .ig-step-label::before {
+    content: none;
+  }
+
+  .ig-step::before,
+  .ig-step:where(:not(:first-child))::after {
+    inset-block: calc(50% + var(--ig-stepper-dot-size, 2rem) / 2) 0;
+    inset-inline: calc(var(--ig-stepper-dot-size, 2rem) / 2 - 1px) auto;
+    width: 2px;
+    height: auto;
+  }
+
+  .ig-step:where(:not(:first-child))::after {
+    inset-block: 0 calc(50% + var(--ig-stepper-dot-size, 2rem) / 2);
+  }
 }
 
 
@@ -3163,7 +3394,7 @@ CUÁNDO USAR:
   appearance: none;
   width: 100%;
   /* La barra es fina, pero se pulsa en todo este alto. */
-  height: max(1.5rem, var(--ig-slider-thumb-size, 18px));
+  height: max(1.5rem, var(--ig-slider-thumb-size, 1.125rem));
   /* Los de un campo de texto, que `reset.css` da a todo `<input>`: engordarían la caja y
      le pondrían un anillo además del suyo al tirador. */
   margin: 0;
@@ -3177,14 +3408,14 @@ CUÁNDO USAR:
 }
 
 .ig-slider::-webkit-slider-runnable-track {
-  height: var(--ig-slider-track-h, 6px);
+  height: var(--ig-slider-track-h, 0.375rem);
   background: var(--ig-slider-track, var(--ig-neutral-500));
   border-radius: var(--ig-rounded-full);
 }
 
 .ig-slider::-moz-range-track {
   box-sizing: border-box;
-  height: var(--ig-slider-track-h, 6px);
+  height: var(--ig-slider-track-h, 0.375rem);
   background: var(--ig-slider-track, var(--ig-neutral-500));
   border-radius: var(--ig-rounded-full);
 }
@@ -3192,10 +3423,10 @@ CUÁNDO USAR:
 .ig-slider::-webkit-slider-thumb {
   appearance: none;
   box-sizing: border-box;
-  width: var(--ig-slider-thumb-size, 18px);
-  height: var(--ig-slider-thumb-size, 18px);
+  width: var(--ig-slider-thumb-size, 1.125rem);
+  height: var(--ig-slider-thumb-size, 1.125rem);
   /* Empieza donde la barra: sube hasta quedar centrado en ella. */
-  margin-top: calc((var(--ig-slider-track-h, 6px) - var(--ig-slider-thumb-size, 18px)) / 2);
+  margin-top: calc((var(--ig-slider-track-h, 0.375rem) - var(--ig-slider-thumb-size, 1.125rem)) / 2);
   background: var(--ig-slider-thumb, var(--ig-tone, var(--ig-secondary)));
   border: 2px solid var(--ig-bg-base);
   border-radius: var(--ig-rounded-full);
@@ -3206,8 +3437,8 @@ CUÁNDO USAR:
 /* Firefox lo centra él. */
 .ig-slider::-moz-range-thumb {
   box-sizing: border-box;
-  width: var(--ig-slider-thumb-size, 18px);
-  height: var(--ig-slider-thumb-size, 18px);
+  width: var(--ig-slider-thumb-size, 1.125rem);
+  height: var(--ig-slider-thumb-size, 1.125rem);
   background: var(--ig-slider-thumb, var(--ig-tone, var(--ig-secondary)));
   border: 2px solid var(--ig-bg-base);
   border-radius: var(--ig-rounded-full);
@@ -3307,7 +3538,8 @@ ESTRUCTURA:
   Frontend
 </button>
 
-<!-- Chip seleccionable con botón de cerrar: un botón no puede ir dentro de otro -->
+<!-- Chip seleccionable con botón de cerrar: un botón no puede ir dentro de otro. `Chip` lo pinta
+     siempre así, para que la × pueda ir y venir -->
 <span class="ig-chip ig-chip-selectable">
   <button class="ig-chip-action" aria-pressed="false">Backend</button>
   <button class="ig-close ig-close-sm" aria-label="Eliminar Backend">×</button>
@@ -3332,11 +3564,16 @@ CUÁNDO USAR:
   --ig-chip-ink: var(--ig-text-body);
   --ig-chip-line: var(--ig-border-control);
   --ig-chip-tint: color-mix(in srgb, var(--ig-tone) 15%, transparent);
+  --ig-chip-pad-block: var(--ig-space-1);
+  --ig-chip-pad-inline: var(--ig-space-3);
   position: relative;
-  display: inline-flex;
+  /* Como en `.ig-badge`. */
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, max-content);
   align-items: center;
   gap: var(--ig-space-1);
-  padding: var(--ig-space-1) var(--ig-space-3);
+  padding: var(--ig-chip-pad-block) var(--ig-chip-pad-inline);
   font-family: inherit;
   font-size: var(--ig-text-sm);
   font-weight: var(--ig-fw-medium);
@@ -3348,23 +3585,27 @@ CUÁNDO USAR:
      varias líneas. */
   border-radius: min(var(--ig-rounded-full), 1.5rem);
   text-align: start;
-  /* En una línea, como `nowrap`, también junto a un título largo o en una tabla, y sin
-     estirarse en una fila ni en una columna. Solo se parte lo que no cabe en su caja. */
+  /* También como en él: en una línea, sin estirarse, y se parte solo lo que no cabe en su caja. */
   flex-shrink: 0;
   width: max-content;
-  max-width: 100%;
+  max-width: max(100%, 5rem);
   height: max-content;
-  overflow-wrap: anywhere;
   transition: var(--ig-transition-fast), visibility 0s;
 }
 
-/* El botón que elige, cuando el chip también se quita. El aspecto, el anillo de foco
-   y lo deshabilitado son del chip entero: de este solo se ve el texto. */
+/* El botón que elige, si va dentro del chip. El aspecto, el anillo de foco y lo deshabilitado
+   son del chip entero: de este solo se ve el texto. Pero mide lo que él, con su relleno y su
+   borde, y un `Menu` o un `Tooltip` se colocan junto al chip y no junto al texto. */
 .ig-chip-action {
-  display: inline-flex;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, max-content);
   align-items: center;
   gap: inherit;
-  padding: 0;
+  margin-block: calc(-1 * var(--ig-chip-pad-block) - var(--ig-border-width));
+  margin-inline: calc(-1 * var(--ig-chip-pad-inline) - var(--ig-border-width));
+  padding-block: calc(var(--ig-chip-pad-block) + var(--ig-border-width));
+  padding-inline: calc(var(--ig-chip-pad-inline) + var(--ig-border-width));
   background: none;
   border: none;
   border-radius: inherit;
@@ -3376,6 +3617,12 @@ CUÁNDO USAR:
   outline: none;
   text-align: inherit;
   transition: none;
+}
+
+/* Con una ×, solo hasta su texto: ella necesita 24 px para sí. */
+.ig-chip-action:where(:not(:last-child)) {
+  margin-inline-end: 0;
+  padding-inline-end: 0;
 }
 
 /* Se elige desde cualquier punto del chip, borde incluido. */
@@ -3412,12 +3659,14 @@ CUÁNDO USAR:
 
 /* Tamaños */
 .ig-chip-sm {
-  padding: var(--ig-space-0-5) var(--ig-space-2);
+  --ig-chip-pad-block: var(--ig-space-0-5);
+  --ig-chip-pad-inline: var(--ig-space-2);
   font-size: var(--ig-text-xs);
 }
 
 .ig-chip-lg {
-  padding: var(--ig-space-2) var(--ig-space-4);
+  --ig-chip-pad-block: var(--ig-space-2);
+  --ig-chip-pad-inline: var(--ig-space-4);
   font-size: var(--ig-text-base);
 }
 
@@ -3479,7 +3728,8 @@ CUÁNDO USAR:
   position: sticky;
   top: var(--ig-sidebar-top);
   flex-shrink: 0;
-  width: var(--ig-sidebar-w, 280px);
+  width: var(--ig-sidebar-w, 17.5rem);
+  max-width: 100%;
   height: calc(100dvh - var(--ig-sidebar-top));
   /* La barra de gestos de un móvil. */
   padding-bottom: env(safe-area-inset-bottom, 0);
@@ -3491,7 +3741,7 @@ CUÁNDO USAR:
 }
 
 .ig-sidebar-collapsed {
-  width: var(--ig-sidebar-w-collapsed, 64px);
+  width: var(--ig-sidebar-w-collapsed, 4rem);
 }
 
 .ig-sidebar-header {
@@ -3680,7 +3930,6 @@ CUÁNDO USAR:
 
 .ig-navbar-glass {
   background: var(--ig-glass-bg);
-  -webkit-backdrop-filter: blur(var(--ig-glass-blur));
   backdrop-filter: blur(var(--ig-glass-blur));
   border-bottom: var(--ig-border-width) solid var(--ig-glass-border);
 }
@@ -3696,12 +3945,15 @@ CUÁNDO USAR:
 }
 
 .ig-navbar-logo :where(img) {
-  height: 32px;
+  height: 2rem;
   width: auto;
+  /* Si la barra va justa, ceden los enlaces: `reset.css` la encogería. */
+  max-width: none;
 }
 
 .ig-navbar-nav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--ig-space-1);
 }
@@ -3746,9 +3998,15 @@ CUÁNDO USAR:
   display: none;
 }
 
+/* Si van en dos filas, no se pegan al borde de la barra. En una pequeña es ella la que lo lleva. */
+@media (width >= 48rem) {
+  .ig-navbar-nav {
+    padding-block: var(--ig-space-1);
+  }
+}
+
 @media (width < 48rem) {
   .ig-navbar,
-  .ig-navbar-nav,
   .ig-navbar-actions {
     flex-wrap: wrap;
   }
@@ -3786,6 +4044,21 @@ CUÁNDO USAR:
   /* El sitio que sobra queda tras el logo, no a los lados del botón. */
   :where(.ig-navbar:has(.ig-navbar-menu-button)) .ig-navbar-logo {
     margin-inline-end: auto;
+  }
+
+  /* Al lado de un nombre largo, el que se parte es el nombre. */
+  .ig-navbar-logo :where(picture, img, svg) {
+    flex-shrink: 0;
+    max-width: 100%;
+    object-fit: contain;
+  }
+}
+
+/* Un móvil con la letra del navegador más grande: el nombre baja si no cabe junto al logo. */
+@media (width < 20rem) {
+  .ig-navbar-logo {
+    flex-wrap: wrap;
+    row-gap: 0;
   }
 }
 
@@ -3837,7 +4110,7 @@ CUÁNDO USAR:
 .ig-timeline::before {
   content: '';
   position: absolute;
-  inset-inline-start: calc((var(--ig-timeline-dot-size, 12px) - var(--ig-timeline-line-w, 2px)) / 2);
+  inset-inline-start: calc((var(--ig-timeline-dot-size, 0.75rem) - var(--ig-timeline-line-w, 2px)) / 2);
   top: 0;
   bottom: 0;
   width: var(--ig-timeline-line-w, 2px);
@@ -3861,8 +4134,8 @@ CUÁNDO USAR:
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--ig-timeline-dot-size, 12px);
-  height: var(--ig-timeline-dot-size, 12px);
+  width: var(--ig-timeline-dot-size, 0.75rem);
+  height: var(--ig-timeline-dot-size, 0.75rem);
   border-radius: var(--ig-rounded-full);
   background-color: var(--ig-tone, var(--ig-secondary));
   border: 2px solid var(--ig-bg-base);
@@ -3875,16 +4148,16 @@ CUÁNDO USAR:
 /* Un número o un icono necesitan más sitio. La línea y los puntos vacíos de la
    misma lista se centran con el que lo lleva. */
 .ig-timeline-dot:where(:not(:empty)) {
-  width: max(var(--ig-timeline-dot-size, 12px), 1.5rem);
-  height: max(var(--ig-timeline-dot-size, 12px), 1.5rem);
+  width: max(var(--ig-timeline-dot-size, 0.75rem), 1.5rem);
+  height: max(var(--ig-timeline-dot-size, 0.75rem), 1.5rem);
 }
 
 .ig-timeline:where(:has(> .ig-timeline-item > .ig-timeline-dot:not(:empty)))::before {
-  inset-inline-start: calc((max(var(--ig-timeline-dot-size, 12px), 1.5rem) - var(--ig-timeline-line-w, 2px)) / 2);
+  inset-inline-start: calc((max(var(--ig-timeline-dot-size, 0.75rem), 1.5rem) - var(--ig-timeline-line-w, 2px)) / 2);
 }
 
 :where(.ig-timeline:has(> .ig-timeline-item > .ig-timeline-dot:not(:empty)) > .ig-timeline-item) > .ig-timeline-dot:where(:empty) {
-  margin: calc((max(var(--ig-timeline-dot-size, 12px), 1.5rem) - var(--ig-timeline-dot-size, 12px)) / 2);
+  margin: calc((max(var(--ig-timeline-dot-size, 0.75rem), 1.5rem) - var(--ig-timeline-dot-size, 0.75rem)) / 2);
 }
 
 .ig-timeline-content {
@@ -4136,7 +4409,7 @@ de los componentes.
 `src/styles/forced-colors.trusted.test.tsx` lo comprueba en Chromium.
 */
 @media (forced-colors: active) {
-  /* El anillo de los campos, de las marcas y del chip que además se quita es una
+  /* El anillo de los campos, de las marcas y del chip que se elige es una
      sombra. Este outline ocupa lo mismo, 4 px. El del resto lo pone
      `igoded-base.css`, igual. */
   .ig-chip:has(> .ig-chip-action:focus-visible),
@@ -4347,6 +4620,11 @@ de los componentes.
     border: var(--ig-border-width) solid CanvasText;
   }
 
+  /* El círculo de un paso pendiente, del color de su número. */
+  .ig-step-dot {
+    border: var(--ig-border-width) solid;
+  }
+
   .ig-table > tbody > tr[aria-selected="true"] {
     outline: 2px solid Highlight;
     outline-offset: -2px;
@@ -4362,7 +4640,7 @@ de los componentes.
 
   /* El tirador empieza dentro del borde de la barra: sube lo que mide. */
   .ig-slider::-webkit-slider-thumb {
-    margin-top: calc((var(--ig-slider-track-h, 6px) - var(--ig-slider-thumb-size, 18px)) / 2 - var(--ig-border-width));
+    margin-top: calc((var(--ig-slider-track-h, 0.375rem) - var(--ig-slider-thumb-size, 1.125rem)) / 2 - var(--ig-border-width));
   }
 
   .ig-slider:disabled::-webkit-slider-runnable-track {

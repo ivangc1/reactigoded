@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach, onTestFinished } from "vitest";
 import { createRef, StrictMode, useEffect, useRef } from "react";
 import { renderToString } from "react-dom/server";
 import { render, screen, fireEvent, act, within } from "@testing-library/react";
+import { Dialog, DialogContent } from "@/components/Dialog";
 import { Toast, type ToastVariant } from "./Toast";
 import { ToastProvider, type ToastProviderProps } from "./ToastProvider";
 import { useToast } from "./ToastContext";
@@ -735,6 +736,42 @@ describe("ToastProvider — pausa del temporizador", () => {
     expect(cerrar).toHaveFocus();
     act(() => { vi.advanceTimersByTime(5000); });
     expect(screen.getByText("Tic")).toBeInTheDocument();
+  });
+
+  // happy-dom hace como Safari: no sabe mudar un nodo, y al quitarlo no avisa de que se ha ido
+  // el foco.
+  it.each([
+    { sitio: "la página", raiz: () => document.body },
+    {
+      sitio: "un shadow root",
+      raiz: () => {
+        const anfitrion = document.body.appendChild(document.createElement("div"));
+        onTestFinished(() => { anfitrion.remove(); });
+        return anfitrion.attachShadow({ mode: "open" });
+      },
+    },
+  ])("en $sitio, si se cierra el diálogo que los lleva con el foco en uno, sigue", ({ raiz }) => {
+    vi.useFakeTimers();
+    const container = raiz().appendChild(document.createElement("div"));
+    onTestFinished(() => { container.remove(); });
+    const app = (open: boolean) => (
+      <ToastProvider defaultDuration={1000}>
+        <Lanzar />
+        <Dialog open={open}>
+          <DialogContent aria-label="Ficha" />
+        </Dialog>
+      </ToastProvider>
+    );
+    const { rerender } = render(app(true), { container });
+    fireEvent.click(within(container).getByText("lanzar"));
+    const cerrar = within(container).getByRole("button", { name: "Cerrar" });
+    act(() => { cerrar.focus(); });
+    act(() => { vi.advanceTimersByTime(5000); });
+    expect(cerrar.closest("dialog")).not.toBeNull();
+    rerender(app(false));
+    expect(cerrar.closest("dialog")).toBeNull();
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(cerrar).not.toBeInTheDocument();
   });
 });
 

@@ -1,6 +1,7 @@
 import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { cn } from "@/utils/cn";
 import { hasContent } from "@/utils/hasContent";
+import { wrapText } from "@/utils/wrapText";
 
 export type DividerVariant =
   | "neutral"
@@ -82,7 +83,7 @@ export function Divider({
         ref={ref as Ref<HTMLDivElement>}
         className={clases("ig-divider-with-text")}
       >
-        {children}
+        {wrapText(children)}
       </div>
     );
   }

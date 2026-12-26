@@ -5,14 +5,16 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/Accordion";
 import { Checkbox } from "@/components/Checkbox";
 import { Input, Label } from "@/components/Input";
 import { Rating } from "@/components/Rating";
 import { arbolDe } from "@/test/accesibilidad";
+import { conBarra, ensanchaLaBarra } from "@/test/barra";
 import { contrasteDelTexto, delSistema } from "@/test/colores";
 import { emula } from "@/test/emula";
+import { quieto } from "@/test/quieto";
 import { conReset } from "@/test/reset";
 import {
   Tabs,
@@ -68,7 +70,15 @@ async function tabDesdeLaPestana(): Promise<"panel" | "dentro" | "fuera"> {
   return panel().contains(document.activeElement) ? "dentro" : "fuera";
 }
 
+/** Con qué se nota en CSS, y cómo se hace. */
+const ESTRECHAR: [string, consulta: string, estrecha: () => unknown][] = [
+  ["la ventana", "@media", () => page.viewport(400, 800)],
+  ["un contenedor", "@container", ensanchaLaBarra],
+];
+
 describe("TabsContent: el panel es parada de Tab solo si hace falta", () => {
+  afterEach(() => page.viewport(1280, 800));
+
   it.each([
     ["un botón", "<button>Guardar</button>"],
     ["un enlace", "<p><a href='#mas'>Ver más</a> en la web</p>"],
@@ -83,8 +93,9 @@ describe("TabsContent: el panel es parada de Tab solo si hace falta", () => {
       `<style>.fuera { display: none } .oculto { visibility: hidden }</style>
        <h2 hidden>Datos</h2><p class="fuera">Texto</p><p class="oculto">Texto</p><p inert>Texto</p>
        <span aria-hidden="true">★</span><img alt="" src="data:,"><input type="hidden"><hr>
-       <button>Guardar</button>`,
+       <div style="content-visibility: hidden">Texto</div><button>Guardar</button>`,
     ],
+    ["un botón que se ve en algo invisible", "<div style='visibility: hidden'>Texto <a href='#mas'>Ver más</a> <button style='visibility: visible'>Guardar</button></div>"],
   ])("si empieza por %s, Tab va derecho a él", async (_, __html) => {
     render(
       <Ficha>
@@ -108,6 +119,8 @@ describe("TabsContent: el panel es parada de Tab solo si hace falta", () => {
     ["una etiqueta sin campo", "<label>Nombre</label><button>Guardar</button>"],
     ["una barra de progreso", "<progress value='1' max='3'></progress><button>Cancelar</button>"],
     ["algo vacío con nombre", "<span role='status' aria-label='Al día'></span><button>Editar</button>"],
+    ["un texto, tras un botón invisible", "<button style='visibility: hidden'>Editar</button><p>Hola</p>"],
+    ["un texto que se ve en algo invisible", "<div style='visibility: hidden'><p style='visibility: visible'>Hola</p></div><button>Editar</button>"],
   ])("si empieza por %s, Tab para en el panel", async (_, __html) => {
     render(
       <Ficha>
@@ -191,6 +204,22 @@ describe("TabsContent: el panel es parada de Tab solo si hace falta", () => {
     expect(await tabDesdeLaPestana()).toBe("panel");
   });
 
+  it.each(ESTRECHAR)("y si al estrechar %s se ve otra cosa", async (_, consulta, estrecha) => {
+    render(
+      conBarra(
+        <Ficha>
+          <style>{`${consulta} (width < 40rem) { .ancho { display: none } }`}</style>
+          <p className="ancho">Sin guardar</p>
+          <button>Guardar</button>
+        </Ficha>,
+      ),
+    );
+    expect(await tabDesdeLaPestana()).toBe("panel");
+    await quieto();
+    await estrecha();
+    await expect.poll(() => panel().tabIndex).toBe(-1);
+  });
+
   it.each([false, true])(
     "y si lo primero se deshabilita, en un panel que se abre después (keepMounted: %s)",
     async (keepMounted) => {
@@ -217,18 +246,21 @@ describe("TabsContent: el panel es parada de Tab solo si hace falta", () => {
     expect(await tabDesdeLaPestana()).toBe("panel");
   });
 
-  it("vale también si se monta dentro de algo que aún no se ve", async () => {
-    const container = document.body.appendChild(document.createElement("div"));
-    container.hidden = true;
-    render(
-      <Ficha>
-        <button>Guardar</button>
-      </Ficha>,
-      { container },
-    );
-    container.hidden = false;
-    expect(await tabDesdeLaPestana()).toBe("dentro");
-  });
+  it.each(["display: none", "visibility: hidden"])(
+    "vale también si se monta dentro de algo que aún no se ve: %s",
+    async (estilo) => {
+      const container = document.body.appendChild(document.createElement("div"));
+      container.style.cssText = estilo;
+      render(
+        <Ficha>
+          <button>Guardar</button>
+        </Ficha>,
+        { container },
+      );
+      container.style.cssText = "";
+      expect(await tabDesdeLaPestana()).toBe("dentro");
+    },
+  );
 });
 
 /** Pestañas y paneles, con «Extras» apagada y «Envío» seleccionada. */
@@ -266,6 +298,41 @@ it("las que no caben pasan a la línea siguiente; en vertical van siempre en una
   expect(lista.scrollWidth).toBe(lista.clientWidth);
   rerender(<Pedido orientation="vertical" style={{ height: 40 }} />);
   expect(new Set(screen.getAllByRole("tab").map((tab) => tab.getBoundingClientRect().x)).size).toBe(1);
+});
+
+describe("en vertical, el panel", () => {
+  const enVertical = (contenido: ReactNode, { ancho = 400, alto }: { ancho?: number; alto?: number } = {}) => (
+    <div style={{ width: ancho }}>
+      <Tabs defaultValue="a" orientation="vertical" style={{ height: alto }}>
+        <TabsList aria-label="Datos">
+          <TabsTrigger value="a">Facturación</TabsTrigger>
+          <TabsTrigger value="b">Envíos</TabsTrigger>
+        </TabsList>
+        <TabsContent value="a" style={{ overflow: alto ? "auto" : undefined }}>{contenido}</TabsContent>
+      </Tabs>
+    </div>
+  );
+  const medidas = () => {
+    const [lista, abierto] = [screen.getByRole("tablist"), screen.getByRole("tabpanel")].map((el) => el.getBoundingClientRect());
+    return { debajo: abierto!.top >= lista!.bottom, ancho: abierto!.width };
+  };
+
+  it("va al lado de la lista, y debajo si no le quedan 8rem", () => {
+    const { rerender } = render(enVertical("Nada pendiente."));
+    expect(medidas().debajo).toBe(false);
+    rerender(enVertical("Nada pendiente.", { ancho: 200 }));
+    expect(medidas()).toEqual({ debajo: true, ancho: 200 });
+  });
+
+  it.each([
+    ["él", <div key="d" style={{ height: 900 }}>Enero</div>, "tabpanel"],
+    ["lo que lleva dentro", <div key="r" role="region" aria-label="Mes" style={{ height: "100%", overflow: "auto" }}><div style={{ height: 900 }}>Enero</div></div>, "region"],
+  ])("con un alto fijo no lo pasa, y se desplaza %s", (_, contenido, role) => {
+    render(enVertical(contenido, { alto: 200 }));
+    expect(screen.getByRole("tabpanel").offsetHeight).toBe(200);
+    const { clientHeight, scrollHeight } = screen.getByRole(role);
+    expect([clientHeight, scrollHeight]).toEqual([200, 900]);
+  });
 });
 
 describe("la pestaña elegida", () => {
@@ -306,6 +373,117 @@ describe("la pestaña elegida", () => {
     expect(getComputedStyle(lista).borderWidth).toBe("0px");
     expect(getComputedStyle(pestana("Envío")).borderWidth).toBe("0px");
   });
+});
+
+it("las flechas, Inicio y Fin se saltan las que esconde tu CSS, y no las eligen", async () => {
+  const onValueChange = vi.fn();
+  render(
+    <>
+      <style>{".oculta { display: none }"}</style>
+      <Tabs defaultValue="Envío" onValueChange={onValueChange}>
+        <TabsList aria-label="Pedido">
+          {["Cesta", "Envío", "Datos", "Pago", "Dudas"].map((texto, i) => (
+            <TabsTrigger key={texto} value={texto} className={i % 2 === 0 ? "oculta" : undefined}>{texto}</TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+    </>,
+  );
+  pestana("Envío").focus();
+  const pasos = [["ArrowRight", "Pago"], ["ArrowRight", "Envío"], ["ArrowLeft", "Pago"], ["Home", "Envío"], ["End", "Pago"]] as const;
+  for (const [tecla, destino] of pasos) {
+    await userEvent.keyboard(`{${tecla}}`);
+    expect(pestana(destino)).toHaveFocus();
+  }
+  expect(onValueChange.mock.calls.flat()).toEqual(pasos.map(([, destino]) => destino));
+});
+
+describe("si tu CSS esconde la elegida, a la lista se entra por la primera que se ve", () => {
+  afterEach(() => page.viewport(1280, 800));
+
+  const onValueChange = vi.fn();
+  /** `ocultas`, las que esconde `regla`. */
+  function Lista({ regla, ocultas = ["Cesta", "Envío"], ...props }: TabsProps & { regla: string; ocultas?: string[] }) {
+    return conBarra(
+      <>
+        <style>{regla}</style>
+        <label><input type="checkbox" /> Solo lo que falta</label>
+        <Tabs {...props} onValueChange={onValueChange}>
+          <TabsList aria-label="Pedido">
+            {["Cesta", "Envío", "Datos", "Pago"].map((texto) => (
+              <TabsTrigger key={texto} value={texto} disabled={texto === "Datos"} className={ocultas.includes(texto) ? "oculta" : undefined}>{texto}</TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+      </>,
+    );
+  }
+  const paradas = () => screen.getAllByRole("tab", { hidden: true }).filter((tab) => tab.tabIndex === 0).map((tab) => tab.textContent);
+  /** Pulsa Tab en lo de delante. La elegida sigue siendo la misma. */
+  async function entraEn(parada: string) {
+    screen.getByRole("checkbox").focus();
+    await userEvent.tab();
+    expect(pestana(parada)).toHaveFocus();
+    expect(paradas()).toEqual([parada]);
+    expect(onValueChange).not.toHaveBeenCalled();
+  }
+
+  it.each(ESTRECHAR)("al estrechar %s", async (_, consulta, estrecha) => {
+    render(<Lista defaultValue="Envío" regla={`${consulta} (width < 40rem) { .oculta { display: none } }`} />);
+    await quieto();
+    expect(paradas()).toEqual(["Envío"]);
+    await estrecha();
+    await expect.poll(paradas).toEqual(["Pago"]);
+    await entraEn("Pago");
+    expect(screen.getByRole("tab", { selected: true, hidden: true })).toHaveTextContent("Envío");
+  });
+
+  it("y si vuelve a verse, otra vez por ella", async () => {
+    await page.viewport(400, 800);
+    render(<Lista defaultValue="Envío" regla="@media (width < 40rem) { .oculta { display: none } }" />);
+    expect(paradas()).toEqual(["Pago"]);
+    await page.viewport(1280, 800);
+    await expect.poll(paradas).toEqual(["Envío"]);
+    await entraEn("Envío");
+  });
+
+  it("también si la esconde algo que no se nota, como un `:has()`", async () => {
+    render(<Lista defaultValue="Envío" regla=":has(:checked) .oculta { display: none }" />);
+    await userEvent.click(screen.getByRole("checkbox"));
+    await entraEn("Pago");
+  });
+
+  it("también desde el principio, y si ninguna tiene ese `value`", async () => {
+    const { rerender } = render(<Lista defaultValue="Envío" regla=".oculta { display: none }" />);
+    await entraEn("Pago");
+    rerender(<Lista key="2" value="Otra" regla=".oculta { display: none }" />);
+    await entraEn("Pago");
+  });
+
+  it("si las esconde todas, no cambia nada", async () => {
+    const todas = { ocultas: ["Cesta", "Envío", "Datos", "Pago"], regla: ".oculta { display: none }" };
+    const { rerender } = render(<Lista defaultValue="Envío" {...todas} />);
+    await quieto();
+    expect(paradas()).toEqual(["Envío"]);
+    rerender(<Lista key="2" {...todas} />);
+    expect(screen.getByRole("tab", { selected: true, hidden: true })).toHaveTextContent("Cesta");
+  });
+});
+
+it("sin `value` ni `defaultValue` empieza en la primera que se ve", () => {
+  render(
+    <>
+      <style>{".oculta { display: none }"}</style>
+      <Tabs>
+        <TabsList aria-label="Ficha">
+          <TabsTrigger value="Resumen" className="oculta">Resumen</TabsTrigger>
+          <TabsTrigger value="Datos" disabled>Datos</TabsTrigger>
+          <TabsTrigger value="Notas">Notas</TabsTrigger>
+        </TabsList>
+      </Tabs>
+    </>,
+  );
+  expect(screen.getByRole("tab", { selected: true })).toBe(pestana("Notas"));
 });
 
 describe("TabsTrigger deshabilitada: recibe el foco y no se selecciona", () => {
@@ -470,7 +648,7 @@ describe("al quitar una pestaña", () => {
   type Elegir = (quedan: string[], setValue: (value: string) => void) => void;
 
   /** Se cierran con Supr. Con `elegir`, el valor lo lleva el padre. */
-  function Cerrables({ onValueChange, elegir }: { onValueChange?: (value: string) => void; elegir?: Elegir }) {
+  function Cerrables({ onValueChange, elegir, oculta }: { onValueChange?: (value: string) => void; elegir?: Elegir; oculta?: string }) {
     const [ids, setIds] = useState(["uno", "dos", "tres"]);
     const [value, setValue] = useState("dos");
     const cerrar = (id: string) => {
@@ -480,11 +658,12 @@ describe("al quitar una pestaña", () => {
     };
     return (
       <>
+        <style>{".oculta { display: none }"}</style>
         <button onClick={() => { cerrar("dos"); }}>Cerrar dos</button>
         <Tabs {...(elegir ? { value } : { defaultValue: "dos" })} onValueChange={onValueChange}>
           <TabsList aria-label="Documentos">
             {ids.map((id) => (
-              <TabsTrigger key={id} value={id} onKeyDown={(e) => { if (e.key === "Delete") cerrar(id); }}>
+              <TabsTrigger key={id} value={id} className={id === oculta ? "oculta" : undefined} onKeyDown={(e) => { if (e.key === "Delete") cerrar(id); }}>
                 {id}
               </TabsTrigger>
             ))}
@@ -510,6 +689,14 @@ describe("al quitar una pestaña", () => {
     expect(pestana("uno")).toHaveFocus();
     expect(elegida()).toBe("uno");
     expect(onValueChange.mock.calls).toEqual([["tres"], ["uno"]]);
+  });
+
+  it("si tu CSS esconde la de al lado, va a la siguiente que se ve", async () => {
+    render(<Cerrables oculta="tres" />);
+    pestana("dos").focus();
+    await userEvent.keyboard("{Delete}");
+    expect(pestana("uno")).toHaveFocus();
+    expect(elegida()).toBe("uno");
   });
 
   it("si el foco está en otro sitio, no lo mueve", async () => {

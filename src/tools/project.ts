@@ -2,7 +2,7 @@
  * El proyecto de quien usa la librería: las clases que nombran sus ficheros y el CSS que sale de ellas. Lo comparten los
  * plugins de Vite y de PostCSS y la orden `reactigoded`.
  */
-import { type Dirent, readdirSync, readFileSync, statSync } from "node:fs";
+import { type Dirent, existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import process from "node:process";
 import { findClasses } from "./findClasses.ts";
@@ -37,12 +37,19 @@ export const MANIFEST = join(import.meta.dirname, "../../package.json");
 const sheet = (name: string): string => readFileSync(join(import.meta.dirname, `../styles/igoded-${name}.css`), "utf8");
 
 const cache = new Map<string, { stamp: string; classes: Set<string> }>();
+/**
+ * Hay discos que guardan la hora de dos en dos segundos, y con un reloj que va algo por detrás: hasta entonces, un fichero
+ * puede cambiar sin que se le note.
+ */
+const JUST_SAVED = 3000;
 
 /** Las clases de un fichero. Solo se vuelve a leer si ha cambiado. `null` si no puede: lo tiene cogido otro programa, o es enorme. */
 function classesOf(file: string): Set<string> | null {
   const stats = statSync(file, { throwIfNoEntry: false });
   if (!stats) return new Set();
-  const stamp = `${String(stats.mtimeMs)} ${String(stats.size)}`;
+  const { mtimeMs, ctimeMs, size } = stats;
+  // `mtime` la puede poner cualquiera, y hay programas que dejan la que estaba. `ctime`, solo el sistema.
+  const stamp = [mtimeMs, ctimeMs, size].join(" ");
   const last = cache.get(file);
   if (last?.stamp === stamp) return last.classes;
   let text: string;
@@ -52,7 +59,7 @@ function classesOf(file: string): Set<string> | null {
     return null;
   }
   const classes = findClasses(text);
-  cache.set(file, { stamp, classes });
+  if (Date.now() - Math.max(mtimeMs, ctimeMs) > JUST_SAVED) cache.set(file, { stamp, classes });
   return classes;
 }
 
@@ -76,8 +83,8 @@ export function createProject({ content = ".", screens = {}, colors = [] }: Opti
   }
   let generator: ReturnType<typeof createGenerator> | undefined;
 
-  /** Los ficheros y las carpetas de `content`. */
-  function look(): { files: string[]; folders: string[] } {
+  /** Los ficheros y las carpetas que hay en esos sitios. */
+  function look(places: string[]): { files: string[]; folders: string[] } {
     const files = new Set<string>();
     const folders: string[] = [];
 
@@ -101,11 +108,9 @@ export function createProject({ content = ".", screens = {}, colors = [] }: Opti
       return isWhole;
     };
 
-    for (const place of [content].flat()) {
+    for (const place of places) {
       const path = resolve(base, place);
-      const stats = statSync(path, { throwIfNoEntry: false });
-      if (!stats) throw new Error(`No existe ${path}. Aquí van carpetas o ficheros, no patrones.`);
-      if (!stats.isDirectory()) files.add(path);
+      if (!statSync(path, { throwIfNoEntry: false })?.isDirectory()) files.add(path);
       else if (visit(path, rulesAbove(path))) folders.push(path);
     }
     return { files: [...files], folders };
@@ -114,6 +119,10 @@ export function createProject({ content = ".", screens = {}, colors = [] }: Opti
   /** Por qué no se ha podido hacer una clase con prefijo. `wrong` es la parte del nombre que falla. */
   function explain(name: string, wrong: string): string {
     if (wrong === name) return "Esos prefijos no van juntos.";
+    if (wrong.startsWith("[")) {
+      return `\`${wrong}\` no vale. Va un selector en el que siempre haga falta \`&\`, el elemento, como \`[&>svg]:\`, o una condición, como \`[@media(width>=900px)]:\`.`;
+    }
+    if (wrong.endsWith("]:")) return `No hay ningún prefijo \`${wrong}\`, o no vale lo que lleva entre corchetes.`;
     if (wrong.endsWith(":")) return `No hay ningún prefijo \`${wrong}\`.`;
     if (new RegExp(String.raw`\.${wrong}(?![\w-])`).test(sheet("components"))) {
       return `\`${wrong}\` es de un componente, y esas no llevan prefijo.`;
@@ -121,10 +130,19 @@ export function createProject({ content = ".", screens = {}, colors = [] }: Opti
     return `No existe \`${wrong}\`. Si el nombre se junta al ejecutar, como en \`ig-p-\${n}\`, escríbelo entero.`;
   }
 
-  function build(kind: string): Built {
+  /** Los de `content`, que tienen que estar. */
+  const ownPlaces = (): string[] =>
+    [content].flat().map((place) => {
+      const path = resolve(base, place);
+      if (!existsSync(path)) throw new Error(`No existe ${path}. Aquí van carpetas o ficheros, no patrones.`);
+      return path;
+    });
+
+  /** @param places  Dónde buscar esta vez, en lugar de en `content`. */
+  function build(kind: string, places = ownPlaces()): Built {
     if (!isKind(kind)) throw new Error("Es `@reactigoded prefixes;` o `@reactigoded utilities;`.");
     generator ??= createGenerator({ utilities: sheet("utilities"), tokens: sheet("tokens") }, { screens, colors });
-    const { files, folders } = look();
+    const { files, folders } = look(places);
     const where = new Map<string, string>();
     const unread: string[] = [];
     for (const file of files) {

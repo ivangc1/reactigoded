@@ -6,8 +6,8 @@
  * más abajo en estas listas y, con los mismos estados, la condición de más abajo. Lo que un elemento dice de sus hijos
  * pesa como una clase, tenga los estados que tenga, y va delante de todo: pierde con lo que dicen ellos.
  */
-import { LETTER } from "./letter.ts";
-import { splitOutside } from "./splitOutside.ts";
+import { LETTER, RESERVED } from "./letter.ts";
+import { readCondition, readOwnSelector, readSelector, readSimple } from "./typed.ts";
 
 /** Lo que un prefijo le hace a la regla de la clase. */
 export interface Variant {
@@ -55,27 +55,6 @@ function list(entries: Record<string, Variant | Variant[]>): Family {
       return variants ? [names.indexOf(name), ...[variants].flat()] : null;
     },
   };
-}
-
-/**
- * Lo que va entre corchetes. `_` es un espacio, y `\_`, un guion bajo. `null` si abre o cierra algo de más: rompería la
- * hoja.
- */
-function readTyped(text: string): string | null {
-  const css = text.replace(/\\?_/g, (mark) => (mark === "_" ? " " : "_"));
-  let rest = css.replace(/"[^"\\]*"|'[^'\\]*'/g, "");
-  if (/[{};"'\\]|\/\*/.test(rest)) return null;
-  for (let before = ""; before !== rest; ) {
-    before = rest;
-    rest = rest.replace(/\([^()[\]]*\)|\[[^()[\]]*\]/g, "");
-  }
-  return /[()[\]]/.test(rest) ? null : css;
-}
-
-/** Un selector entre corchetes que no dice nada de la clase: `not-[.activo]:`, `group-[.activo]:`. */
-function readSelector(text: string): string | null {
-  const css = readTyped(text);
-  return css && !/&|^@/.test(css) ? css : null;
 }
 
 // ─── Los estados ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -136,8 +115,6 @@ const HAS = STATE_NAMES.indexOf("inert") + 0.5;
 
 /** Los que llevan algo detrás: `nth-3:`, `data-activo:`, `aria-[sort=ascending]:`, `has-checked:`, `not-[.activo]:`. */
 const WITH_VALUE = new RegExp(String.raw`^(nth(?:-last)?(?:-of-type)?|aria|data|has|not)-(?:\[(.+)\]|(${LETTER}.*))$`, "u");
-/** `state=open`, `sort="ascending"` o solo `activo`. */
-const ATTRIBUTE = new RegExp(String.raw`^(${LETTER}+)(?:([~|^$*]?=)(["']?)([^"']+)\3)?$`, "u");
 
 interface State {
   place: number;
@@ -149,34 +126,35 @@ function findState(name: string): State | null {
   if (own) return { place: STATE_NAMES.indexOf(name), selector: own };
 
   const [, kind = "", typed, rest = ""] = WITH_VALUE.exec(name) ?? [];
-  const value = typed && readSelector(typed);
-  if (value === null) return null;
-
+  if (kind === "aria" || kind === "data") {
+    const selector = typed || kind === "data" ? readSimple(`[${kind}-${typed ?? rest}]`) : null;
+    return selector ? { place: STATE_NAMES.length, selector } : null;
+  }
   if (kind === "has" || kind === "not") {
-    const inner = value ? { place: 0, selector: value } : findState(rest);
+    const selector = typed && readSelector(typed, { isRelative: kind === "has" });
+    const inner = typed ? selector && { place: 0, selector } : findState(rest);
     // CSS no admite un `:has()` dentro de otro.
     if (!inner || (kind === "has" && inner.selector.includes(":has("))) return null;
     return { place: kind === "has" ? HAS + inner.place / 1000 : inner.place, selector: `:${kind}(${inner.selector})` };
   }
-  if (kind === "aria" || kind === "data") {
-    // `[data-n=3]` no vale en CSS: `[data-n="3"]`, sí.
-    const [, attribute, is = "", , text = ""] = ATTRIBUTE.exec(value ?? (kind === "data" ? rest : "")) ?? [];
-    return attribute ? { place: STATE_NAMES.length, selector: `[${kind}-${attribute}${is && `${is}"${text}"`}]` } : null;
-  }
-  if (!kind || !(value ?? /^\d+$/.test(rest))) return null;
-  const child = kind.endsWith("of-type") ? "" : "-child";
-  return { place: STATE_NAMES.indexOf("only-of-type") + 0.5, selector: `:${kind}${child}(${value ?? rest})` };
+  if (!kind) return null;
+  const which = typed ?? /^\d+$/.exec(rest)?.[0];
+  const selector = which && readSimple(`:${kind}${kind.endsWith("of-type") ? "" : "-child"}(${which})`);
+  return selector ? { place: STATE_NAMES.indexOf("only-of-type") + 0.5, selector } : null;
 }
+
+/** En CSS, cualquier letra que no sea de ASCII sigue el nombre: también un emoji. */
+const HOVER = /:hover(?![\w\P{ASCII}-])/gu;
 
 /** Las formas de un estado: una o, si mira el puntero, dos. */
 function whileIn(state: State | null): ReturnType<Family["find"]> {
   if (!state) return null;
   const { place, selector } = state;
-  if (!selector.includes(":hover")) return [place, { when: selector }];
   // En una pantalla táctil, `:hover` se queda en lo último que se tocó: allí nada tiene el puntero encima.
+  const never = selector.replace(HOVER, "$&:not(*)");
+  if (never === selector) return [place, { when: selector }];
   const withPointer = { within: ["@media (hover: hover)"], when: selector };
   if (!selector.includes(":not(")) return [place, withPointer];
-  const never = selector.replace(":hover", ":hover:not(*)");
   return [place, withPointer, { within: ["@media not (hover: hover)"], when: never }];
 }
 
@@ -225,12 +203,8 @@ const negated: FindState = (name) => {
 const typedSelector: Family = {
   names: [],
   find(name) {
-    const css = readTyped(/^\[([^@].*)\]$/.exec(name)?.[1] ?? "") ?? "";
-    // En `[&>b,p]:`, el segundo sería cualquier `<p>` de la página.
-    if (!splitOutside(css, ",").every((selector) => selector.includes("&"))) return null;
-    const [, move = css, part] = /^(.*?)(::.*)$/.exec(css) ?? [];
-    if (part && splitOutside(css, ",").length > 1) return null;
-    return [0, { ...(move !== "&" && { move }), ...(part && { part }) }];
+    const own = readOwnSelector(/^\[([^@].*)\]$/.exec(name)?.[1] ?? "");
+    return own && [0, { ...(own.selector !== "&" && { move: own.selector }), ...(own.part && { part: own.part }) }];
   },
 };
 
@@ -254,24 +228,21 @@ const parts = list({
   after: box("after"),
 });
 
-/** CSS pide un espacio a cada lado de `and`, y entre corchetes es fácil dejárselo: `(width>=600px)and(width<900px)`. */
-const spaceOut = (condition: string): string =>
-  condition.replace(/\)(?=and|or)/g, ") ").replace(/(?<![\w:-])(and|or|not)\(/g, "$1 (");
-
 /** `supports-backdrop-filter:`, `supports-[display:grid]:`. */
 const supports: Family = {
   names: [],
   find(name) {
     const [, typed, property] = /^supports-(?:\[(.+)\]|([a-z-]+))$/.exec(name) ?? [];
-    const css = typed ? readTyped(typed) : property;
-    return css ? [0, { within: [`@supports (${/[:(]/.test(css) ? spaceOut(css) : `${css}: initial`})`] }] : null;
+    const what = typed ?? property ?? "";
+    const css = readCondition(`@supports (${/[:(]/.test(what) ? what : `${what}: initial`})`);
+    return css ? [0, { within: [css] }] : null;
   },
 };
 
 /** De CSS, en píxeles: solo para ordenar. */
 const inPixels = (width: string): number => Number.parseFloat(width) * (width.endsWith("em") ? 16 : 1);
 export const isWidth = (text: string): boolean => /^(?:\d+|\d*\.\d+)(?:px|r?em)$/.test(text);
-const WIDTH_NAME = new RegExp(String.raw`^(max-|min-)?(?:\[(.+)\]|([\w-]+))(?:/(\p{L}${LETTER}*))?$`, "u");
+const WIDTH_NAME = new RegExp(String.raw`^(max-|min-)?(?:\[(.+)\]|([\w-]+))(?:/(?!${RESERVED})(\p{L}${LETTER}*))?$`, "u");
 
 /**
  * `md:`, `max-md:` y, con otra medida, `min-[900px]:`. Con `@` delante, según el ancho del contenedor: `@md:`, `@md/ficha:`.
@@ -344,22 +315,22 @@ const surroundings = list({
 const typedCondition: Family = {
   names: [],
   find(name) {
-    const css = readTyped(/^\[(@.+)\]$/.exec(name)?.[1] ?? "") ?? "";
-    return /^@(?:media|supports|container)\b/.test(css) ? [0, { within: [spaceOut(css)] }] : null;
+    const css = readCondition(/^\[(@.+)\]$/.exec(name)?.[1] ?? "");
+    return css ? [0, { within: [css] }] : null;
   },
 };
 
 /** Las que son justo lo contrario de otra. */
-const OPPOSITES: Record<string, string> = {
-  dark: "light",
-  light: "dark",
-  ltr: "rtl",
-  rtl: "ltr",
-  portrait: "landscape",
-  landscape: "portrait",
-  "motion-safe": "motion-reduce",
-  "motion-reduce": "motion-safe",
-};
+const OPPOSITES = new Map([
+  ["dark", "light"],
+  ["light", "dark"],
+  ["ltr", "rtl"],
+  ["rtl", "ltr"],
+  ["portrait", "landscape"],
+  ["landscape", "portrait"],
+  ["motion-safe", "motion-reduce"],
+  ["motion-reduce", "motion-safe"],
+]);
 
 /** Lo contrario de un ancho: `md` y `max-md`, `@min-[410px]/ficha` y `@max-[410px]/ficha`. */
 const otherSide = (width: string): string =>
@@ -401,7 +372,7 @@ export function createPrefixes({ screens, containers }: Scales) {
   /** Lo contrario de una condición: `not-md:` es `max-md:`, y `not-print:`, lo que no es papel. */
   function unless(name: string): Prefix | null {
     if (name.startsWith("not-")) return null;
-    const opposite = find(OPPOSITES[name] ?? otherSide(name));
+    const opposite = find(OPPOSITES.get(name) ?? otherSide(name));
     if (opposite) return opposite;
     const [{ within: [at = ""] = [], ...others } = {}, more] = find(name)?.variants ?? [];
     if (more || Object.keys(others).length > 0 || !/^@(?:media|supports) /.test(at) || name.startsWith("[")) return null;

@@ -1,4 +1,4 @@
-import { createRef } from "react";
+import { createRef, useState } from "react";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -78,12 +78,15 @@ describe("Chip", () => {
     expect(onSelectedChange).toHaveBeenCalledTimes(2);
   });
 
-  it("con `selectable` y `onRemove`, el aspecto va al chip entero y lo demás al botón que elige", () => {
+  it.each([
+    ["solo", undefined, []],
+    ["con su ×", () => {}, ["Eliminar Madrid"]],
+  ])("con `selectable`, %s, el aspecto va al chip entero y lo demás al botón que elige", (_, onRemove, aspas) => {
     const ref = createRef<HTMLButtonElement>();
     const { container } = render(
       <Chip
         selectable
-        onRemove={() => {}}
+        onRemove={onRemove}
         ref={ref}
         id="madrid"
         aria-describedby="ayuda"
@@ -104,7 +107,28 @@ describe("Chip", () => {
     expect(elige).toHaveAttribute("aria-describedby", "ayuda");
     expect(elige).not.toHaveAttribute("style");
     // La × va al lado, no dentro.
-    expect([...chip.children]).toEqual([elige, screen.getByRole("button", { name: "Eliminar Madrid" })]);
+    expect([...chip.children]).toEqual([elige, ...aspas.map((name) => screen.getByRole("button", { name }))]);
+  });
+
+  it.each<[string, (elegido: boolean) => { onRemove?: (() => void) | undefined }]>([
+    ["con `undefined`", (elegido) => ({ onRemove: elegido ? () => {} : undefined })],
+    ["sin la prop", (elegido) => (elegido ? { onRemove: () => {} } : {})],
+  ])("si la × solo sale cuando está elegido, el foco sigue en el botón que elige: %s", async (_, conAspa) => {
+    function Filtro() {
+      const [elegido, setElegido] = useState(false);
+      return (
+        <Chip selectable selected={elegido} onSelectedChange={setElegido} {...conAspa(elegido)}>
+          Novela
+        </Chip>
+      );
+    }
+    render(<Filtro />);
+    await userEvent.tab();
+    for (const aspas of [1, 0]) {
+      await userEvent.keyboard("{Enter}");
+      expect(screen.queryAllByRole("button", { name: "Eliminar Novela" })).toHaveLength(aspas);
+      expect(screen.getByRole("button", { name: "Novela" })).toHaveFocus();
+    }
   });
 
   it("solo se elige con `selectable`, y siempre es un `type=button`", () => {

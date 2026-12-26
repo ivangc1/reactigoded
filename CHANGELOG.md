@@ -7,6 +7,59 @@ versionado [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.0.0-rc.5] — 2026-12-24 · **la API definitiva**
+
+Antes de que la 1.0.0 fije la API, esta versión la repasa entera. Cambian muchos nombres, para que lo
+mismo se llame igual en todos los componentes; el color de marca se cambia con dos variables; un
+plugin escribe solo las clases con prefijo que usas, y se corrigen fallos de accesibilidad, de
+comportamiento y de aspecto en casi todos los componentes.
+
+**Mira esto al actualizar,** además de los nombres. El detalle, en cada entrada:
+
+- Todo se importa de `reactigoded`, y `clsx` y `@floating-ui/react` vienen con él. En Next.js con
+  webpack, añade la línea de `next.config` que da el README.
+- Si importabas `components.css` suelta y usabas clases como `ig-p-4`, añade `utilities.css`.
+- `styles/state.css` y `styles/state/*.css` ya no están. Las clases con prefijo (`hover:ig-underline`)
+  las escribe el plugin `reactigoded/vite` o `reactigoded/postcss`; en una página sin build, carga la
+  hoja de ese prefijo, como `styles/prefixes/hover.css`. Unas cuantas cambian de nombre: están al
+  final de la tabla de clases.
+- Una clase tuya le gana ahora al DS. Si alguna no te hacía nada, empezará a hacerlo.
+- Una variable que dependa del tema se cambia en `:root, [data-theme]`, y no solo en `:root`.
+- En HTML escrito a mano, los estados sin prefijo (`active`, `selected`, `error`…) ya no hacen nada, y
+  el color de un componente es una clase que vale para todos: `ig-btn ig-tone-danger`, y no
+  `ig-btn-danger`.
+- Un `MenuItem`, una pestaña o un `Button` que carga llevan `aria-disabled="true"` y no `disabled`.
+  Afecta a `toBeDisabled()`, `:disabled` y `[disabled]`.
+- Las cabeceras de `Accordion` son encabezados. Si las envolvías en el tuyo, quítalo o pasa
+  `headingLevel={null}`. Y volver a pulsar la abierta la cierra; con `collapsible={false}`, no.
+- Lo de dentro de un `Dialog` se monta al abrirlo y se quita al cerrarlo; con `keepMounted`, se queda.
+  Si `open` lo llevas tú, con Escape sigue abierto hasta que lo cambias.
+- `ThemeToggle` sigue el tema del sistema hasta que alguien elige uno. Para empezar en oscuro,
+  `defaultTheme="dark"`. Copia otra vez el script del README, si lo usas.
+- `className` y `style` van siempre a la parte de fuera: en `Slider` y en un `Chip` que se elige, a su
+  caja; en `Checkbox`, `Radio` y `Switch`, a la etiqueta.
+- La `Sidebar` se queda en la pantalla al bajar por la página. Si va debajo de una `Navbar` con
+  `position="sticky"`, ponle `--ig-sidebar-top: var(--ig-navbar-h)` o la barra le tapará la cabecera.
+- En tus tests cambian roles y nombres accesibles: los toasts ya no son `role="status"`, ni `ErrorText`,
+  `role="alert"`; `Breadcrumb`, `Timeline` y `Stepper` son listas, y `NavbarMenuButton`, `SidebarToggle`
+  y la × de un `Chip` se llaman de otra manera. Y un botón, o la opción de un `Menu`, se busca con
+  `getByRole`: su texto va ahora en un `<span>`, que es lo que da `getByText`.
+- Cambia el aspecto. Se marcan más los bordes, las líneas y el foco; lo deshabilitado se lee; los
+  diálogos tienen un ancho fijo por talla; un `Button sm` mide 32 px de alto, y una casilla, un `Radio`
+  y un `Slider`, 24; las estrellas de `Rating` van más juntas; `Alert` se pinta también de `brand` y de
+  `secondary`; `info` es un azul más vivo en el tema oscuro; los botones de `DialogTrigger`,
+  `MenuTrigger` y `SidebarToggle` son como un `Button`, y la × de cerrar, la misma en todos; con más
+  contraste, todos los bordes miden 2 px; con `reset.css`, los enlaces se subrayan, y al imprimir sale
+  siempre el tema claro.
+- En una app hecha con Vite 8, o con Next.js y Turbopack, el cristal y el fondo de los diálogos vuelven
+  a salir desenfocados.
+- Los anchos de pantalla se miden en `rem`: cambian con la letra del navegador. A 16 px son los de antes.
+- En una pantalla táctil no se aplican los estilos de `:hover`, tampoco los de `hover:ig-…`.
+- Hacen falta Chrome o Edge 138, Firefox 152 o Safari 26.2, o más nuevos.
+
+El paquete lleva 276 ficheros: uno por componente, con sus tipos; los plugins y la orden, y las
+hojas de estilo.
+
 ### Nombres que cambian
 
 Lo que hay que buscar y cambiar al venir de la rc.4. Lo que además cambia de comportamiento está en
@@ -37,6 +90,8 @@ las secciones que siguen.
 | `Button` | `icon` | es un `IconButton` |
 | `Card` | `as="a"` | `asChild`, con el `<a>` dentro |
 | `Card` | `appearance="filled"` | `appearance="soft"` |
+| `Card` | `bordered` | nada: todas llevan borde |
+| `CardImage` | `top` | nada |
 | `Dialog` | `onClose` | `onOpenChange` (el de `DialogContent` sigue) |
 | `Divider` | `vertical` | `orientation="vertical"` |
 | `Divider` | `variant="default"` | `variant="neutral"` |
@@ -51,6 +106,7 @@ las secciones que siguen.
 | `Progress` | `loadingLabel` | `aria-label` |
 | `SidebarToggle` | `expandLabel`, `collapseLabel` | `aria-label` |
 | `Skeleton` | `variant` | `shape` |
+| `Skeleton` | `variant="avatar-lg"` | `shape="avatar" size="xl"` |
 | `SkeletonContainer`, `Spinner` | `label` | `aria-label` |
 | `Step` | `label` | sus hijos: `<Step>Datos</Step>` |
 | `Stepper` | `labeled` | nada: la etiqueta se ve siempre |
@@ -69,6 +125,7 @@ las secciones que siguen.
 | `ig-accordion-header` | `ig-accordion-trigger` |
 | `ig-alert-close`, `ig-toast-close` | `ig-close` |
 | `ig-avatar-rounded` | `ig-avatar-square` |
+| `ig-badge-dot` con su texto dentro | el texto, en un `<span class="ig-sr-only">` |
 | `ig-break-before`, `ig-break-after` | `ig-break-before-page`, `ig-break-after-page` |
 | `ig-breadcrumb-current` | `ig-breadcrumb-item ig-breadcrumb-item-active` |
 | `ig-btn-link` | `ig-btn-link ig-tone-secondary` (sola es del color del texto) |
@@ -79,6 +136,7 @@ las secciones que siguen.
 | `ig-decoration-slice`, `ig-decoration-clone` | `ig-box-decoration-slice`, `ig-box-decoration-clone` |
 | `ig-dialog-close` | `ig-close ig-close-lg` |
 | `ig-dialog-no-backdrop` | `ig-dialog-backdrop-none` |
+| `ig-divider-with-text` | `ig-divider ig-divider-with-text` |
 | `ig-error` | `ig-error-text` |
 | `ig-flat`, `ig-preserve-3d` | `ig-transform-flat`, `ig-transform-3d` |
 | `ig-focus:ring` con `ig-focus:outline-none` | `ig-focus-ring` |
@@ -101,8 +159,10 @@ las secciones que siguen.
 | `ig-sidebar-section` | `ig-sidebar-label` |
 | `ig-sidebar-toggle` | `ig-btn ig-btn-outline ig-btn-block` |
 | `ig-skeleton-avatar-lg` | `ig-skeleton-avatar ig-avatar-xl` |
+| `--ig-space-{2xs\|xs\|sm\|md\|lg\|xl\|2xl\|3xl}` | `--ig-space-{0-5\|1\|2\|4\|6\|8\|12\|16}` |
 | `ig-star`, `ig-star-filled` | `ig-rating-star`, `ig-rating-star-filled` |
 | `ig-start-0`, `ig-end-0`… | `ig-inset-s-0`, `ig-inset-e-0`… |
+| `ig-stepper-labeled`, `ig-step-item`, `ig-step-line`… | otra estructura: cópiala de «CSS API pública» |
 | `ig-subgrid-cols`, `ig-subgrid-rows` | `ig-grid-cols-subgrid`, `ig-grid-rows-subgrid` |
 | `ig-table-compact` | `ig-table-sm` |
 | `ig-table-scroll-region` | `ig-table-scroll-area` |
@@ -112,6 +172,12 @@ las secciones que siguen.
 | `ig-btn-outline-danger`, `ig-btn-ghost-danger`, `ig-badge-outline-danger`… | `ig-btn-outline ig-tone-danger`, `ig-btn-ghost ig-tone-danger`, `ig-badge-outline ig-tone-danger`… |
 | `ig-filter-vitreus`, `--ig-glow-vitreus`… | `ig-filter-brand`, `--ig-glow-brand`… |
 | `--ig-vitreus-alpha-20`… | `color-mix(in srgb, var(--ig-brand) 20%, transparent)`… |
+| `--ig-z-0`, `--ig-z-10`… | el número |
+| `glow-pulse-brand`…, en un `animation` tuyo | la clase `ig-glow-pulse-brand`… |
+| Con prefijo, `hover:ig-w-half`, `hover:ig-h-2thirds`, `hover:ig-top-half`… | `hover:ig-w-1/2`, `hover:ig-h-2/3`, `hover:ig-top-1/2`… |
+| Con prefijo, `hover:ig-p-05`, `hover:ig-gap-15`, `hover:ig-w-25`… | `hover:ig-p-0.5`, `hover:ig-gap-1.5`, `hover:ig-w-2.5`… **Cuidado:** `hover:ig-gap-15` existe, y son 60 px |
+| Con prefijo, `hover:ig-from-black10`, `hover:ig-to-white50`… | `hover:ig-from-black/10`, `hover:ig-to-white/50`… |
+| Con prefijo, `hover:ig-@containercard`… | `hover:ig-@container/card`… |
 
 Las variables de los componentes que siguen están en la documentación, en «Un solo componente». Lo
 demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip { … }`):
@@ -325,13 +391,20 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   `SidebarItem`, además, ya no exige estar dentro de `Sidebar`.
 - **`npm install reactigoded` lo trae todo.** `clsx` y `@floating-ui/react` ya no se instalan a
   mano: pasan de `peerDependencies` a `dependencies`. Si los tenías solo por esto, puedes quitarlos
-  de tu `package.json`. React lo sigue poniendo tu app.
+  de tu `package.json`. React lo sigue poniendo tu app. Y si ella usa una `@floating-ui/react`
+  anterior a la `0.27.20`, npm pone esa al lado, solo para `reactigoded`: con las primeras `0.27`, que
+  `rc.4` admitía, en `Menu` no iban las flechas.
+- **Los navegadores que hacen falta llevan ya su número: Chrome y Edge 138, Firefox 152 y Safari 26.2, o
+  más nuevos.** El README solo pedía las dos últimas versiones de cada uno. Firefox 152 es el primero
+  donde `Textarea autoSize` crece con lo que se escribe. Las hojas pierden los prefijos que solo pedían
+  otros más antiguos (`-webkit-backdrop-filter`, `-webkit-mask-*`, `-webkit-background-clip` y
+  `-webkit-print-color-adjust`). Si tu app llega a ellos, los ponen Vite, Next.js o Autoprefixer.
 - **Las clases que hacen una sola cosa (`ig-flex`, `ig-p-4`…) tienen su propia hoja, y ahora sí
   hacen efecto en un componente.** `reactigoded/styles/utilities.css` va en `design.css` detrás de
   los componentes: `<Button className="ig-p-8 ig-rounded-none">` cambia el relleno y las esquinas, y
   antes no hacía nada. El anillo del foco se mantiene. Quien ya tiene sus propias utilidades
-  (Tailwind…) puede importar solo `tokens.css`, `base.css` y `components.css`: 16 KB con gzip en vez
-  de 44. **Si importabas `components.css` suelta y usabas estas clases, añade `utilities.css`
+  (Tailwind…) puede importar solo `tokens.css`, `base.css` y `components.css`: 17 KB con gzip en vez
+  de 45. **Si importabas `components.css` suelta y usabas estas clases, añade `utilities.css`
   detrás.**
 - **Las clases con prefijo (`hover:ig-underline`, `peer-checked:ig-flex`…) se generan de las clases
   sueltas, y no falta ninguna.** Se escribían a mano: faltaban 229, 90 tenían mal el nombre
@@ -427,10 +500,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   el componente:
   - `Accordion`: `id` y `type` del botón, e `id` del panel.
   - `Avatar`, `Pagination`, `Progress`, `Rating`, `Skeleton` y `Spinner`: `children`.
-  - `Chip` con `selectable`: `type`, `aria-pressed` y `onChange`.
+  - `Chip` con `selectable`: `type` y `onChange`.
   - `Menu`: `role` en todas sus partes, y `tabIndex` y `onSelect` en `MenuItem`.
-  - `Progress`, `Rating`, `Skeleton`, `SkeletonContainer` y `Spinner`: `role`. En `Progress`, también
-    `aria-valuenow`, `aria-valuemin` y `aria-valuemax`.
+  - `Progress`, `Rating`, `Skeleton`, `SkeletonContainer` y `Spinner`: `role`.
   - `Rating`, `Slider`, `Stepper` y `Tabs`: `onChange`. El suyo es `onValueChange` u
     `onActiveChange`.
   - `Slider`: lo que un rango no tiene, como `required`, `readOnly` o `placeholder`.
@@ -440,6 +512,11 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   - `ThemeToggle`: `name`, `value`, `defaultValue`, `form`, `required` y `readOnly`.
   - `Tooltip`: lo que no es suyo, también lo mal escrito. `ref`, `onClick` y `className` van en su
     hijo; `data-*` y `aria-*` siguen valiendo.
+  - Los `aria-*` que ya pone el componente: `aria-expanded` y `aria-controls` en `AccordionTrigger` y
+    `SidebarToggle`; `aria-selected` y `aria-controls` en `TabsTrigger`; `aria-labelledby` en
+    `AccordionContent` y `TabsContent`; `aria-orientation` en `TabsList`; `aria-pressed` en un `Chip`
+    con `selectable`, y `aria-valuenow`, `aria-valuemin` y `aria-valuemax` en `Progress`. En JSX,
+    TypeScript no avisa de estos: no mira los nombres con guion.
 - **En `Checkbox`, `Radio` y `Switch`, `style` va a la etiqueta, con `className`.** Antes caía en el
   `<input>`, que no se ve. Lo demás sigue yendo al `<input>`.
 - **`ErrorText` ya no lleva `role="alert"`**: anuncia el mensaje sin interrumpir, con
@@ -649,6 +726,12 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   cursor normal; sigue recibiendo el foco.
 - **Las flechas de un `Accordion` entraban en el que hubiera dentro de uno de sus paneles.** Ahora
   cada uno recorre solo sus cabeceras.
+- **Las flechas se quedaban atascadas en lo que esconde tu CSS.** Con un `MenuItem`, un `TabsTrigger`
+  o un `AccordionItem` que solo se ve en el móvil, en una pantalla ancha no pasaban de él, y `Tabs`
+  elegía una pestaña que no se veía. Ahora se lo saltan. Y si en `Pagination` escondes los números,
+  al llegar a un extremo el foco ya no se pierde: pasa al otro botón.
+- **Con la pestaña elegida escondida por tu CSS, Tab se saltaba la lista entera de `Tabs`.** Ahora
+  entra por la primera que se ve; la elegida sigue siendo la misma.
 - **El `aria-controls` de las pestañas sin seleccionar apuntaba a paneles que no existen.**
   **Contrato DOM/ARIA:** ahora lo lleva solo la seleccionada, también con `keepMounted`.
 - **`Tabs` podía empezar en una pestaña deshabilitada.** Sin `value` ni `defaultValue`, o con un
@@ -763,8 +846,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - **Con el alto contraste de Windows, el texto secundario ya no parece deshabilitado.** Las fechas,
   los textos de ayuda, los pasos pendientes, las migas y las «×» salían en el gris que Windows
   reserva para lo deshabilitado; ahora van en el color del texto, y ese gris queda para lo que lo
-  está y para los textos de ejemplo de los campos. También se ven la barra de `Slider`, el contorno
-  de `Avatar` y su punto de «sin conexión», que se perdían en el fondo.
+  está y para los textos de ejemplo de los campos. También se ven la barra de `Slider`, el círculo de
+  un paso pendiente de `Stepper`, el contorno de `Avatar` y su punto de «sin conexión», que se perdían
+  en el fondo.
 - **`info` es azul cobalto en todas partes.** Su color es `kobalium` desde la beta.3, pero su halo,
   su cristal, su degradado, `ig-caret-info` e `ig-accent-info` seguían en `axis`, el violeta de
   `secondary`, y `ig-glow-pulse-info` iba de uno a otro en cada latido.
@@ -809,8 +893,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - **Con `dir="rtl"`, las flechas de `Tabs` y `Rating` iban al revés**: la de la izquierda
   volvía atrás aunque el siguiente estuviera a la izquierda. Ahora van hacia donde señalan.
 - **`Stepper` contaba como uno solo los pasos de un Fragment** y no daba su número a uno que fuera
-  dentro de un componente tuyo. En una pantalla de 320 px, además, se salía o pegaba las etiquetas
-  unas a otras.
+  dentro de un componente tuyo. En una pantalla estrecha, además, se salía, y pegaba las etiquetas
+  unas a otras. Ahora cabe con los pasos que sean: los que no entran en una fila bajan a otra, y con
+  etiquetas, si son muchos o la letra es muy grande, van uno debajo de otro.
 - **Dos clases sueltas de una misma familia se suman.** Con `ig-rotate-3 ig-scale-95`, `ig-blur-sm
   ig-grayscale`, `ig-ring-2 ig-ring-danger` o `ig-glass-brand ig-glass-heavy` solo valía la última
   de la hoja. Ahora van juntas las de girar, escalar, mover e inclinar; los filtros, también
@@ -843,6 +928,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   transiciones en una duración que no se nota, también en lo que no tiene ninguna, y durante ella
   contaba el valor de antes: `focus()` no hacía nada en algo recién hecho visible. Ahora cuenta ya el
   nuevo, y `transitionend` sigue llegando a quien lo espera.
+- **Dentro de un shadow root, `Pagination` y los toasts perdían el foco** al llegar a la última página
+  o al cerrar dos avisos seguidos con el teclado, y la ayuda de un `Tooltip` se cerraba al irse el
+  puntero aunque su botón tuviera el foco. Ahora hacen lo mismo que en la página.
 - **`Spinner` y `SkeletonContainer` llevan dentro el texto de la carga.** Eran zonas de aviso
   vacías, con el mensaje solo en `aria-label`, y `SkeletonContainer` tenía `aria-busy`, que hace
   esperar al lector de pantalla. En tus tests, busca el texto y no el nombre:
@@ -910,6 +998,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   `aria-controls` hacia un panel que no existe.
 - **En `Pagination`, «Siguiente» se movía de debajo del puntero** al avanzar por las primeras
   páginas, y una elipsis podía tapar una sola. Ahora siempre se ven los mismos huecos.
+- **`Pagination` con `totalPages={Infinity}`**, lo que da `Math.ceil(total / 0)`, pintaba un botón
+  «Infinity». Ahora es una sola página y avisa en desarrollo, como con `NaN`.
 - **`Pagination` con `variant` escribía la página actual con el texto de `secondary`.** Con una
   marca propia podía no leerse; ahora usa `--ig-text-on-{variant}`, como los demás.
 - **Al quitar la pestaña elegida de unas `Tabs`, se elige la de al lado** y no la primera, se llama
@@ -919,7 +1009,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   nombre y su botón sin panel, para el lector de pantalla.
 - **`Tabs`, `Pagination` y `Accordion` se salían de una pantalla de 320 px.** Ahora las pestañas y
   las páginas siguen en otra línea, y una palabra larga no saca la flecha del acordeón. También con
-  el texto al 200 %.
+  el texto al 200 %. Con `orientation="vertical"`, el panel va debajo de la lista si a su lado no le
+  quedan 8rem.
 - **Al agrandar la letra con `--ig-text-base`, la altura de línea de `ig-text-xs`… `ig-text-4xl`
   crece con ella.** Era fija: con la letra a 20 px, las líneas de `ig-text-3xl` se pisaban. Con la
   de siempre se ven igual, y ahora lo de dentro con otra talla lleva una altura de línea a su
@@ -929,9 +1020,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   tabla del detalle de una fila, con las rayas, los bordes y el tamaño de la de fuera.
 - **Un `Chip` que se elige y además se quita son dos botones**, uno para cada cosa: antes la × iba
   dentro del botón, y con lector de pantalla no se podía saber qué hacía cada uno. `disabled` apaga
-  los dos; antes la × seguía quitándolo. **Contrato DOM:** con `selectable` y `onRemove`, `.ig-chip`
-  es un `<span>` con dos botones, `.ig-chip-action` y `.ig-close`. `className` y `style` van al
-  `<span>`; la `ref`, el `id`, los `aria-*` y los eventos, al que elige.
+  los dos; antes la × seguía quitándolo. **Contrato DOM:** con `selectable`, `.ig-chip` ya no es el
+  botón, sino un `<span>` que lo lleva dentro, `.ig-chip-action`, y a su lado la ×, `.ig-close`.
+  `className` y `style` van al `<span>`; la `ref`, el `id`, los `aria-*` y los eventos, al botón.
 - **Lo que se pulsa mide 24 × 24 px o más**, el mínimo de la WCAG 2.2, aunque se vea más pequeño: la
   × de `Alert` y `Toast` (se pulsaba en 12 × 20) y la de `Chip` (16 × 16), las casillas y los radios
   (18 × 18) y la barra de `Slider`, que solo respondía en sus 6 px de alto. **Cambio visual:** una
@@ -949,8 +1040,16 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - **Un `duration` de más de 24 días** cerraba el toast al instante. Ahora no se cierra solo.
 - **`role` y `aria-live` llegan a `Alert` y `Toast`.** Antes se ignoraban. Un aviso que está siempre
   en la página no tiene que anunciarse: `<Alert role="note">`.
-- **`Alert` y `Toast` con partes vacías**: `false`, `null` o `""` en el título, el icono o los hijos
-  no deja un hueco, y un `0` sale con el aspecto de su parte.
+- **Lo que React no pinta no deja un hueco**: `false`, `null`, `""`, un `<></>` o una lista en la que
+  no hay otra cosa, como la que llega con `{a && …}{b && …}`. Vale para las partes de `Alert`, `Toast`,
+  `Step` y los demás, y para el texto de `Checkbox`, `Radio` y `Switch`; un `0` sí sale, con el aspecto
+  de su parte. `DialogClose`, `NavbarMenuButton` y `SidebarToggle` se quedan entonces con su icono, y un
+  `Tooltip` con el `content` así no sale.
+- **Un icono o una negrita no se pegan al texto** en `Badge`, `InputAddon` y los botones de
+  `Pagination`: `<Badge>Stock <b>3</b></Badge>` se leía «Stock3».
+- **Un icono no se aplasta al lado de un texto largo** en `DialogClose`, `DialogHeader`, `Divider`,
+  `InputAddon`, `MenuItem`, `NavbarLogo`, `Pagination` y `SidebarHeader`: un `<svg>` de 16 px se
+  quedaba en 4, en 2 o en nada.
 - **`<Badge dot>{n} avisos</Badge>`** se lee: antes solo se leían los hijos si eran una sola cadena.
   Los tests que lo busquen por `role="img"` tienen que buscar el texto.
 - **`size` cambia el punto de `Badge`**: 6, 8 o 12 px. Antes medía siempre 8.
@@ -963,9 +1062,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   aunque la nota fuera otra: un padre que no la acepta, o que la cambia después.
 - **`hidden` esconde también los componentes y las clases del DS**, con prefijo o sin él. `<Button
   hidden>` o `<div hidden className="ig-flex">` se seguían viendo: una clase con `display` le gana
-  al `hidden` del navegador. En `Checkbox`, `Radio`, `Switch`, `ThemeToggle`, `Slider`, un `Chip`
-  con dos botones y una `Table scrollable` solo llegaba a la parte de dentro; ahora va a la de
-  fuera, como `className`. Con `reset.css`, tampoco se escondía un `<img hidden>`.
+  al `hidden` del navegador. En `Checkbox`, `Radio`, `Switch`, `ThemeToggle`, `Slider` y una
+  `Table scrollable` solo llegaba a la parte de dentro; ahora va a la de fuera, como `className`.
+  Con `reset.css`, tampoco se escondía un `<img hidden>`.
 - **Los controles dentro de una `Card` que se pulsaba respondían mal al teclado**: un campo no
   admitía espacios, y Enter en un botón o un enlace pulsaba también la card.
 - **Una card que es un `<button disabled>` se veía y se levantaba como las demás.**
@@ -986,9 +1085,13 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - **`AvatarGroup` se ve en el orden en que se escribe**, que es en el que lo lee un lector de
   pantalla: el «+5» del final sale el último. Si dabas la vuelta a la lista para que saliera bien,
   ya no hace falta.
-- **Un `Tooltip` en cada `Avatar` de un `AvatarGroup` no los descoloca.**
+- **Un `Tooltip` en cada `Avatar` de un `AvatarGroup` no los descoloca.** Y con la letra del navegador
+  al doble, los que no caben en un móvil bajan de línea: con cinco ya se salía.
 - **Un texto largo no se sale de un `Button`, ni una palabra larga se corta en una `Card`.** Se
-  parten. El botón, solo si no cabe en el ancho que tiene.
+  parten. El botón, solo si no cabe en el ancho que tiene. **Contrato DOM:** el texto de `Button`,
+  `DialogTrigger`, `DialogClose`, `Divider`, `MenuItem`, `MenuTrigger`, `NavbarMenuButton` y
+  `SidebarToggle`, y el que pases como `icon` de `SidebarHeader`, va en un `<span>`. En un test,
+  `getByText("Guardar")` da ese `<span>`; el botón lo da `getByRole("button", { name: "Guardar" })`.
 - **`Menu` y `Tooltip` dentro de un `Dialog`** funcionan sin pasar `container`: salen por encima,
   enteros, y se pueden pulsar. Si les pasabas `container={dialogRef}`, puedes quitarlo.
 - **Un `Dialog` más alto que la ventana** deja llegar a todo: con un `<form>` que lleva dentro el
@@ -1015,7 +1118,20 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - **`<DialogClose>Cancelar</DialogClose>` se llama «Cancelar» y se ve entero**, y lo mismo
   `AlertDialogClose`. Se llamaba «Cerrar» para un lector de pantalla y salía cortado, en los 32 px
   de la ×. Para los botones del pie sigue siendo mejor `asChild` con un `Button`.
-- **La × de `DialogClose` no se encoge** al lado de un título que no cabe en una línea.
+- **Un título que no cabe en una línea ya no encoge la × de `DialogClose` ni se pega a ella.** Tampoco
+  a lo demás que lleve la cabecera: un icono, un `Badge`.
+- **Un diálogo se llamaba también como los botones de su cabecera**, «Editar a Ana Cerrar», si el
+  título iba en un Fragment (`{nuevo ? "Crear" : <>Editar a <b>Ana</b></>}`), si los botones iban en
+  un `<div>` o eran un `<span role="button">`, o si el `<h2>` iba con ellos en un `<div>`.
+- **Un título oculto se leía también** si en la cabecera había un botón: con dos `<h2>`, uno de ellos
+  con `hidden`, el diálogo se llamaba como los dos. Y de dos `DialogHeader`, uno por paso, le daba el
+  nombre el último, aunque se viera el otro. Lo oculto solo cuenta ya si no se ve nada más, y si con
+  él abierto pasa a verse otro, porque cambia el ancho de la ventana o de un contenedor, se llama
+  como ese.
+- **La × de un diálogo perdía el foco si el título llegaba después**, como con `{cargando ?
+  <Skeleton /> : <h2>…</h2>}`.
+- **El título de un diálogo con texto y negrita salía partido** si no iba en un `<h2>`: con
+  `<DialogHeader>Editar a <b>Ana</b></DialogHeader>`, «Ana» se iba a la otra punta.
 - **Un `Menu` abierto desde una `Navbar` fija se ve entero, por encima de ella.** Va en la capa
   `--ig-z-popover`; antes, en `--ig-z-dropdown`.
 - **Un `Menu` con más opciones de las que caben en la ventana se desplaza por dentro**, en vez de
@@ -1061,7 +1177,14 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - **El `icon` de `SidebarHeader` desaparecía al plegar si era un `<span>`.** Si escribes la barra en
   HTML, pon `ig-sidebar-text` en el título de `ig-sidebar-header` para que se esconda.
 - **Con la letra del navegador al 200 %, los enlaces y los botones de la `Navbar` se salían de
-  ella.** Ahora la barra crece; con la letra normal mide lo mismo, `--ig-navbar-h`.
+  ella.** Ahora la barra crece; con la letra normal mide lo mismo, `--ig-navbar-h`. Y si los enlaces
+  no caben en una línea, van en dos: en una tableta se salía de la pantalla.
+- **Con la letra del navegador más grande, al botón de una `Sidebar` plegada no le quedaba sitio**, y
+  su icono se salía: la barra medía 64 px siempre, y su relleno crecía. Ahora crecen también ella,
+  `--ig-navbar-h`, `Menu`, los toasts, `Textarea`, `Slider` y `Timeline`: miden en `rem`, como lo
+  demás. Con la letra normal, lo mismo que antes.
+- **Un logo apaisado se encogía o se metía debajo de los enlaces de la `Navbar`** cuando iban justos,
+  si tenías `reset.css`. Ahora mide siempre lo mismo y ceden los enlaces.
 - **En una pantalla pequeña no se podía llegar a los enlaces de la `Navbar`.** `NavbarMenuButton`
   los saca bajo la barra mientras lleve `aria-expanded={true}`; ponlo justo delante de `NavbarNav`.
   Una `Navbar` sin ese botón ya no los esconde.
@@ -1242,6 +1365,12 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   quitadas. Su Chromium arranca siempre así, y lo que se pide en cada una se simula.
 - **El PR de una versión, desde una rama `release/…`, fotografía todas las stories en Chromatic.** En
   los demás, solo aquellas a las que llega el cambio.
+- **Storybook 11.1.0** (antes 11.0.8). Da por estable la lectura de tipos con TypeScript 7.1, la que
+  este repo ya usaba. Solo sirve para desarrollar: `dist` sale idéntico con las dos versiones. En la
+  documentación, el control de `headingLevel` de `Accordion` pasa a ser una lista que incluye
+  `null`.
+- **Vite 8.4.6** (antes 8.4.5), con Rolldown 1.6.0. En `dist` solo cambia el orden de los nombres en
+  el `export` de `index.js`.
 
 ## [1.0.0-rc.4] — 2026-12-22 · **herramientas nuevas y accesibilidad**
 

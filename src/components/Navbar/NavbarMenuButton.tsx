@@ -1,6 +1,8 @@
 import type { ButtonHTMLAttributes, Ref } from "react";
 import { cn } from "@/utils/cn";
+import { hasContent } from "@/utils/hasContent";
 import { hasText } from "@/utils/hasText";
+import { wrapText } from "@/utils/wrapText";
 
 export interface NavbarMenuButtonProps
   extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -14,7 +16,8 @@ export interface NavbarMenuButtonProps
  * él, los enlaces siguen a la vista.
  *
  * Ponlo justo delante de `NavbarNav`: así el tabulador pasa del botón a los enlaces.
- * Se llama «Menú»; si cambias el `☰` por un texto, se llama como el texto.
+ * Se llama «Menú»; si cambias el `☰` por un texto, se llama como el texto. Tiene que
+ * ser texto (`{t("menu")}`): el que pinta un componente no lo ve.
  *
  * Para abrir otra cosa mételo en un `DialogTrigger` o un `MenuTrigger` con
  * `asChild`: le ponen ellos `aria-expanded` y `aria-controls`, y `NavbarNav` no sale.
@@ -54,7 +57,7 @@ export function NavbarMenuButton({
         className,
       )}
     >
-      {children ?? <span aria-hidden="true">☰</span>}
+      {hasContent(children) ? wrapText(children) : <span aria-hidden="true">☰</span>}
     </button>
   );
 }
