@@ -16,6 +16,7 @@ import {
 import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
 import { arbolDe } from "@/test/accesibilidad";
+import { conBarra, ensanchaLaBarra } from "@/test/barra";
 import { quieto } from "@/test/quieto";
 import {
   Dialog,
@@ -762,7 +763,7 @@ describe("el nombre, para un lector de pantalla", () => {
 
   // Al acabar la animación de abrir se vuelve a mirar: sin esperarla, haría pasar lo que venga detrás.
   async function abre(contenido: ReactNode) {
-    render(<Dialog defaultOpen><DialogContent>{contenido}</DialogContent></Dialog>);
+    render(conBarra(<Dialog defaultOpen><DialogContent>{contenido}</DialogContent></Dialog>));
     await quieto();
   }
   const conTitulo = (titulo: ReactNode) => abre(<DialogHeader>{titulo}<DialogClose /></DialogHeader>);
@@ -771,8 +772,8 @@ describe("el nombre, para un lector de pantalla", () => {
     return /^dialog "([^"]*)"/.exec(dialogo)?.[1]?.trim();
   };
 
-  const segunElAncho = (esconde: string) => (
-    <style>{`@media (width < 40rem) { .largo { ${esconde} } } @media (width >= 40rem) { .corto { ${esconde} } }`}</style>
+  const segunElAncho = (esconde: string, consulta = "@media") => (
+    <style>{`${consulta} (width < 40rem) { .largo { ${esconde} } } ${consulta} (width >= 40rem) { .corto { ${esconde} } }`}</style>
   );
   const TITULOS = (
     <>
@@ -797,6 +798,13 @@ describe("el nombre, para un lector de pantalla", () => {
     await expect.poll(nombre).toBe("Editar");
     await page.viewport(1280, 800);
     await expect.poll(nombre).toBe("Editar el perfil de Ana");
+  });
+
+  it("también si es el ancho de un contenedor de la página", async () => {
+    await conTitulo(<>{segunElAncho("display: none", "@container")}{TITULOS}</>);
+    expect(await nombre()).toBe("Editar el perfil de Ana");
+    ensanchaLaBarra();
+    await expect.poll(nombre).toBe("Editar");
   });
 
   it("y el mensaje de un `AlertDialog`, igual", async () => {

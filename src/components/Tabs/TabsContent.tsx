@@ -87,7 +87,7 @@ export function TabsContent({
   );
 
   // Por dónde empieza el panel lo dice el DOM, y puede cambiar si el contenido
-  // llega después o si cambia el ancho de la ventana. Se escribe en el propio
+  // llega después o si con otro ancho se ve otra cosa. Se escribe en el propio
   // panel, sin estado: repintar por cada cambio de lo que hay dentro saldría caro.
   useIsoLayoutEffect(() => {
     const panel = panelRef.current;

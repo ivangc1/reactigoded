@@ -91,11 +91,15 @@ export function useDialogPart(
   useIsoLayoutEffect(() => {
     const el = ref.current;
     if (!set || !el || id === undefined) return;
+    let last: DialogPart | undefined;
     const sync = () => {
       const dialog = el.closest("dialog") ?? el.ownerDocument.documentElement;
       const hidden = isHidden(el, dialog);
       // De la que no se ve nada se lee lo que diría si se viera.
-      set(id, { ids: readIds?.(el, hidden ? el : dialog) ?? id, hidden });
+      const ids = readIds?.(el, hidden ? el : dialog) ?? id;
+      if (last?.ids === ids && last.hidden === hidden) return;
+      last = { ids, hidden };
+      set(id, last);
     };
     sync();
     return watchShown(el, sync);

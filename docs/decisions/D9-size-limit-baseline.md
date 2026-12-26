@@ -70,7 +70,7 @@ lo que añade la librería a una app. Los presupuestos viven ahora en `.size-lim
 | Import | Real | Presupuesto |
 |---|---|---|
 | `Button` | 1,9 KB | 2,1 KB |
-| `Dialog` y sus partes | 6,2 KB | 6,8 KB |
+| `Dialog` y sus partes | 6,3 KB | 6,8 KB |
 | todo | 47 KB | 58 KB |
 
 `Button` pasa de 448 B a 1,9 KB. Casi todo es `Slot`, por `asChild` (D14), que une lo del componente con lo

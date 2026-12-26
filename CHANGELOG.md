@@ -1124,7 +1124,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - **Un título oculto se leía también** si en la cabecera había un botón: con dos `<h2>`, uno de ellos
   con `hidden`, el diálogo se llamaba como los dos. Y de dos `DialogHeader`, uno por paso, le daba el
   nombre el último, aunque se viera el otro. Lo oculto solo cuenta ya si no se ve nada más, y si con
-  él abierto pasa a verse otro, porque cambia el ancho de la ventana, se llama como ese.
+  él abierto pasa a verse otro, porque cambia el ancho de la ventana o de un contenedor, se llama
+  como ese.
 - **La × de un diálogo perdía el foco si el título llegaba después**, como con `{cargando ?
   <Skeleton /> : <h2>…</h2>}`.
 - **El título de un diálogo con texto y negrita salía partido** si no iba en un `<h2>`: con

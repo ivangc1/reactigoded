@@ -11,6 +11,7 @@ import { Checkbox } from "@/components/Checkbox";
 import { Input, Label } from "@/components/Input";
 import { Rating } from "@/components/Rating";
 import { arbolDe } from "@/test/accesibilidad";
+import { conBarra, ensanchaLaBarra } from "@/test/barra";
 import { contrasteDelTexto, delSistema } from "@/test/colores";
 import { emula } from "@/test/emula";
 import { quieto } from "@/test/quieto";
@@ -68,6 +69,12 @@ async function tabDesdeLaPestana(): Promise<"panel" | "dentro" | "fuera"> {
   if (document.activeElement === panel()) return "panel";
   return panel().contains(document.activeElement) ? "dentro" : "fuera";
 }
+
+/** Con qué se nota en CSS, y cómo se hace. */
+const ESTRECHAR: [string, consulta: string, estrecha: () => unknown][] = [
+  ["la ventana", "@media", () => page.viewport(400, 800)],
+  ["un contenedor", "@container", ensanchaLaBarra],
+];
 
 describe("TabsContent: el panel es parada de Tab solo si hace falta", () => {
   afterEach(() => page.viewport(1280, 800));
@@ -197,19 +204,20 @@ describe("TabsContent: el panel es parada de Tab solo si hace falta", () => {
     expect(await tabDesdeLaPestana()).toBe("panel");
   });
 
-  it("y si con otro ancho de ventana se ve otra cosa", async () => {
-    await page.viewport(400, 800);
+  it.each(ESTRECHAR)("y si al estrechar %s se ve otra cosa", async (_, consulta, estrecha) => {
     render(
-      <Ficha>
-        <style>{"@media (width < 40rem) { .ancho { display: none } }"}</style>
-        <p className="ancho">Sin guardar</p>
-        <button>Guardar</button>
-      </Ficha>,
+      conBarra(
+        <Ficha>
+          <style>{`${consulta} (width < 40rem) { .ancho { display: none } }`}</style>
+          <p className="ancho">Sin guardar</p>
+          <button>Guardar</button>
+        </Ficha>,
+      ),
     );
-    expect(await tabDesdeLaPestana()).toBe("dentro");
+    expect(await tabDesdeLaPestana()).toBe("panel");
     await quieto();
-    await page.viewport(1280, 800);
-    await expect.poll(() => panel().tabIndex).toBe(0);
+    await estrecha();
+    await expect.poll(() => panel().tabIndex).toBe(-1);
   });
 
   it.each([false, true])(

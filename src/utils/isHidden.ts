@@ -43,27 +43,34 @@ export function isHidden(el: Element, root: Element): boolean {
 }
 
 /**
- * Llama a `onChange` cuando en `el` puede verse otra cosa sin que React lo haya pintado: cambia el
- * ancho de la ventana, lo que lleva dentro o un atributo de lo que lo envuelve, o acaba una
- * transición. Devuelve cómo dejar de mirar.
+ * Llama a `onChange` cuando en `el` puede verse otra cosa sin que React lo haya pintado: cambian la
+ * ventana, lo que lleva dentro, o el tamaño o un atributo de lo que lo envuelve, o acaba una
+ * transición. Y al pulsar Tab, que es cuando más importa: a tu CSS lo mueven también cosas que no se
+ * notan, como un `:has()`. Devuelve cómo dejar de mirar.
  *
  * @internal
  */
 export function watchShown(el: Element, onChange: () => void): () => void {
-  const observer = new MutationObserver(onChange);
-  observer.observe(el, { attributes: true, characterData: true, childList: true, subtree: true });
+  const changes = new MutationObserver(onChange);
+  changes.observe(el, { attributes: true, characterData: true, childList: true, subtree: true });
+  // Cualquiera puede ser un contenedor de `@container`. En jsdom no hay `ResizeObserver`.
+  const sizes = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(onChange);
+  sizes?.observe(el);
   for (let up = el.parentElement; up; up = up.parentElement) {
-    observer.observe(up, { attributes: true });
+    changes.observe(up, { attributes: true });
+    sizes?.observe(up);
   }
   const listening = new AbortController();
   const { signal } = listening;
   window.addEventListener("resize", onChange, { signal });
+  window.addEventListener("keydown", (e) => { if (e.key === "Tab") onChange(); }, { signal, capture: true });
   // `visibility: hidden` no llega hasta que acaba la transición.
   const root = el.getRootNode();
   root.addEventListener("transitionend", onChange, { signal });
   root.addEventListener("animationend", onChange, { signal });
   return () => {
-    observer.disconnect();
+    changes.disconnect();
+    sizes?.disconnect();
     listening.abort();
   };
 }
