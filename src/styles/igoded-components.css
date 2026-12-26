@@ -3012,8 +3012,8 @@ para su círculo.
 Sin ninguno, el actual es del de secondary y los hechos, del de success.
 
 ETIQUETAS: sin ninguna, los círculos van de lado a lado. Con ellas, cada paso va en
-el centro de su columna. Los que no caben bajan a otra fila, y si son muchos para la pantalla,
-van uno debajo de otro y con la etiqueta al lado.
+el centro de su columna, y si son muchos para la pantalla, van uno debajo de otro y con la
+etiqueta al lado. De las dos maneras, los que no caben bajan a otra fila.
 
 SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
 <button type="button" class="ig-step-button">.
@@ -3022,24 +3022,29 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
 .ig-stepper {
   /* La línea de lo hecho. Con etiquetas la pintan a medias dos pasos, y cada uno puede llevar su color. */
   --ig-stepper-done: var(--ig-tone, var(--ig-success));
-  --ig-stepper-flow: row;
+  /* Los que no caben bajan a otra fila, y la línea sigue en ella. */
+  --ig-stepper-flow: row wrap;
   isolation: isolate;
   display: flex;
   flex-flow: var(--ig-stepper-flow);
-  /* Al lado de otra cosa encogen, pero no hasta quedarse en nada, ni ensanchan la columna de una rejilla. */
-  min-width: min(10rem, 25%);
+  row-gap: var(--ig-space-3);
+  /* Al lado de otra cosa cede el primero lo que le sobra a sus líneas, y no más. */
+  flex-shrink: 9999;
+  min-width: min(11rem, max(25%, 65% - 4.5rem));
+  min-width: calc-size(max-content, min(max(size, 11rem), max(25%, 65% - 4.5rem)));
   max-width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Si no caben, encogen todos lo mismo, el círculo y su línea, y ninguno pisa a otro. */
+/* Los círculos no encogen: se podrían pulsar mal. Antes de que uno baje a otra fila, las líneas se
+   quedan en la mitad. */
 .ig-step {
   position: relative;
   display: flex;
   align-items: center;
-  flex: auto;
+  flex: 1 1 calc(var(--ig-stepper-dot-size, 2rem) + var(--ig-space-1));
   min-width: 0;
   margin: 0;
   font-size: var(--ig-text-sm);
@@ -3047,7 +3052,7 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
 }
 
 .ig-step:where(:last-child) {
-  flex-grow: 0;
+  flex: initial;
 }
 
 .ig-step-active,
@@ -3080,7 +3085,7 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
   position: relative;
   display: flex;
   align-items: center;
-  min-width: 0;
+  flex: none;
   max-width: 100%;
   padding: 0;
   font: inherit;
@@ -3096,9 +3101,9 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
   display: flex;
   align-items: center;
   justify-content: center;
+  flex: none;
   aspect-ratio: 1;
   width: var(--ig-stepper-dot-size, 2rem);
-  min-width: 0;
   max-width: 100%;
   min-height: 0;
   font-weight: var(--ig-fw-semibold);
@@ -3128,20 +3133,30 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
   overflow-wrap: break-word;
 }
 
-/* Ocho o más sin etiqueta, con la letra muy grande, encogen tanto que en el círculo no cabe el número. */
-:where(.ig-stepper:has(> :nth-child(8)):not(:has(.ig-step-label))) .ig-step {
-  font-size: min(var(--ig-text-sm), 4vw);
-}
-
-/* Con etiquetas, los pasos que no caben bajan a otra fila, y la línea sigue en ella. */
+/* Con ellas la fila pide más, y de seis pasos en adelante, más aún. No cede hasta partir una palabra. */
 .ig-stepper:where(:has(.ig-step-label)) {
-  --ig-stepper-flow: row wrap;
-  row-gap: var(--ig-space-3);
-  min-width: auto;
-  min-width: calc-size(min-content, min(size, 100%));
+  min-width: min(20rem, max(25%, 65% - 4.5rem));
+  min-width: calc-size(min-content, min(100%, max(size, min(20rem, 65% - 4.5rem))));
 }
 
-/* Cada paso va en su columna. Son iguales, y más anchas las de las palabras que lo necesitan. */
+.ig-stepper:where(:has(.ig-step-label):has(> :nth-child(6))) {
+  min-width: min(30rem, max(25%, 65% - 4.5rem));
+  min-width: calc-size(min-content, min(100%, max(size, min(30rem, 65% - 4.5rem))));
+}
+
+/* La columna de una tabla les hace sitio para ir en una fila, mientras deje el suyo a las demás. */
+:where(td, th) > .ig-stepper {
+  width: min(15rem, 40cqi);
+  min-width: 100%;
+}
+
+@supports (width: calc-size(auto, size)) {
+  :where(td, th) .ig-stepper {
+    width: calc-size(max-content, max(100%, min(size, max(40cqi, 100cqi - 25rem))));
+  }
+}
+
+/* Con etiqueta, cada paso va en su columna. Son iguales, y más anchas las de las palabras que lo necesitan. */
 :where(.ig-stepper:has(.ig-step-label)) .ig-step {
   flex: 1;
   min-width: auto;
@@ -3154,8 +3169,9 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
   gap: var(--ig-space-2);
 }
 
+/* Entre dos círculos se ve un trozo de línea, también si las palabras son más estrechas que ellos. */
 :where(.ig-stepper:has(.ig-step-label)) .ig-step-dot {
-  flex-shrink: 0;
+  margin-inline: var(--ig-space-0-5);
 }
 
 /* La línea va de círculo a círculo: hasta el borde de la columna la pinta un paso, y desde ahí, el
@@ -3219,6 +3235,10 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
   .ig-step {
     flex: none;
     padding-block: var(--ig-space-1);
+  }
+
+  .ig-step-dot {
+    margin-inline: 0;
   }
 
   .ig-step-label {

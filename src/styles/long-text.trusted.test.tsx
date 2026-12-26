@@ -4,7 +4,7 @@
  * fila estrecha, y un icono conserva su ancho.
  */
 import { createElement, type ReactNode } from "react";
-import { afterEach, describe, expect, it, onTestFinished } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { page } from "vitest/browser";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/Accordion";
@@ -31,9 +31,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/Tabs";
 import { Timeline, TimelineItem } from "@/components/Timeline";
 import { Toast } from "@/components/Toast";
 import { letraDelNavegador } from "@/test/letra";
+import { sinCalcSize } from "@/test/sinCalcSize";
 import { trozos } from "@/test/trozos";
-import base from "./igoded-base.css?raw";
-import componentes from "./igoded-components.css?raw";
 
 afterEach(async () => {
   await letraDelNavegador(16);
@@ -127,20 +126,6 @@ const dialogo = (cabecera: ReactNode) => (
     </DialogContent>
   </Dialog>
 );
-
-/** Un sitio con la hoja como la entienden Firefox y Safari, que no tienen `calc-size()`. */
-function sinCalcSize(): HTMLElement {
-  const anfitrion = document.body.appendChild(document.createElement("div"));
-  onTestFinished(() => {
-    anfitrion.remove();
-  });
-  const hoja = (base + componentes).replace(/^\s*[\w-]+: calc-size\(.*;$/gm, "");
-  expect(hoja).not.toMatch(/: calc-size\(/);
-  const [estilo, caja] = [document.createElement("style"), document.createElement("div")];
-  estilo.textContent = hoja;
-  anfitrion.attachShadow({ mode: "open" }).append(estilo, caja);
-  return caja;
-}
 
 /** Lo que no cabe a lo ancho: se sale, se corta o saca una barra de desplazamiento. */
 function noCabe(raiz: Element): string[] {

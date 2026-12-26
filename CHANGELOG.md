@@ -894,8 +894,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   volvía atrás aunque el siguiente estuviera a la izquierda. Ahora van hacia donde señalan.
 - **`Stepper` contaba como uno solo los pasos de un Fragment** y no daba su número a uno que fuera
   dentro de un componente tuyo. En una pantalla estrecha, además, se salía, y pegaba las etiquetas
-  unas a otras. Ahora cabe con los pasos que sean: sin etiquetas encogen los círculos. Con ellas, los
-  que no caben bajan a otra fila, y si son muchos o la letra es muy grande, van uno debajo de otro.
+  unas a otras. Ahora cabe con los pasos que sean: los que no entran en una fila bajan a otra, y con
+  etiquetas, si son muchos o la letra es muy grande, van uno debajo de otro.
 - **Dos clases sueltas de una misma familia se suman.** Con `ig-rotate-3 ig-scale-95`, `ig-blur-sm
   ig-grayscale`, `ig-ring-2 ig-ring-danger` o `ig-glass-brand ig-glass-heavy` solo valía la última
   de la hoja. Ahora van juntas las de girar, escalar, mover e inclinar; los filtros, también

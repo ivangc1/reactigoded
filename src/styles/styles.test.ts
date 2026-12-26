@@ -188,14 +188,18 @@ describe("los prefijos de navegador", () => {
 });
 
 describe("lo que aún no entienden todos los navegadores del README", () => {
-  it("lleva delante la misma propiedad sin ello, que es lo que vale ahí", () => {
+  /** Dentro de un `@supports` que pregunta por ello. */
+  const conPregunta = ({ parent }: postcss.Node): boolean =>
+    parent !== undefined && ((parent instanceof postcss.AtRule && parent.name === "supports" && /calc-size\(/.test(parent.params)) || conPregunta(parent));
+
+  it("lleva delante la misma propiedad sin ello, que es lo que vale ahí, o va en su `@supports`", () => {
     let hay = 0;
     const solas: string[] = [];
     postcss.parse(hojas).walkDecls((decl) => {
       if (!/\b(?:calc-size|sibling-(?:count|index))\(/.test(decl.value)) return;
       hay += 1;
       const antes = decl.prev();
-      if (antes?.type !== "decl" || antes.prop !== decl.prop) solas.push(String(decl));
+      if ((antes?.type !== "decl" || antes.prop !== decl.prop) && !conPregunta(decl)) solas.push(String(decl));
     });
     expect(hay).toBeGreaterThan(0);
     expect(solas).toEqual([]);

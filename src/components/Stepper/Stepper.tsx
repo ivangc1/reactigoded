@@ -57,10 +57,10 @@ const defaultStepLabel: NonNullable<StepperProps["getStepLabel"]> = (step, { com
 
 /**
  * Stepper — por qué paso va un proceso: un pedido, un alta, un formulario largo. Es una
- * lista ordenada de `Step`, con su etiqueta debajo si la llevan. Con ella, los que no caben
- * bajan a otra fila, y si son muchos para la pantalla, van uno debajo de otro: siete, por debajo
- * de 640 px; ocho, de 768; nueve o más, de 1024, y con la letra del navegador muy grande, los que
- * sean.
+ * lista ordenada de `Step`, con su etiqueta debajo si la llevan. Los que no caben bajan a otra
+ * fila, y con etiquetas, si son muchos para la pantalla, van uno debajo de otro: siete, por
+ * debajo de 640 px; ocho, de 768; nueve o más, de 1024, y con la letra del navegador muy grande,
+ * los que sean.
  *
  * Si le pasas `onActiveChange`, o si no le pasas `active`, cada paso es un botón. Con
  * `active` y nada más, solo informa.

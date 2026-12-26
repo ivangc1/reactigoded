@@ -1,11 +1,13 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, ReactNode, TableHTMLAttributes } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { page, userEvent } from "vitest/browser";
 import { delSistema } from "@/test/colores";
 import { Button } from "@/components/Button";
+import { Dialog, DialogBody, DialogContent } from "@/components/Dialog";
 import { fotografiar } from "@/test/foto";
 import { letraDelNavegador } from "@/test/letra";
+import { sinCalcSize } from "@/test/sinCalcSize";
 import { trozos } from "@/test/trozos";
 import { Step, Stepper } from "./index";
 
@@ -28,6 +30,10 @@ const linea = (paso: Element, mitad: "::before" | "::after") => {
 };
 
 const ETIQUETAS = ["Datos", "Dirección", "Envío", "Pago", "Confirmación"];
+const CORTAS = ["Cesta", "Envío", "Pago", "Fin"];
+const CINCO = ["Carrito", "Datos", "Envío", "Pago", "Revisión"];
+const SIETE = ["Carrito", "Dirección", "Envío", "Descuentos", "Pago", "Factura", "Revisión"];
+const sinEtiqueta = (n: number) => Array<undefined>(n).fill(undefined);
 const pasosDe = (etiquetas: ReactNode[]) => etiquetas.map((texto, i) => <Step key={i}>{texto}</Step>);
 /** Las etiquetas que no salen enteras. */
 const partidas = (etiquetas: string[]) =>
@@ -37,9 +43,18 @@ const cabe = (caso?: string) => {
   const lista = screen.getByRole("list");
   for (const el of [lista.parentElement!, lista]) expect(el.scrollWidth, caso).toBe(el.clientWidth);
 };
+/** La lista ocupa todo el ancho de lo que la lleva. */
+const deLadoALado = () => {
+  const lista = screen.getByRole("list");
+  const { paddingLeft, paddingRight } = getComputedStyle(lista.parentElement!);
+  const hay = caja(lista.parentElement!).width - parseFloat(paddingLeft) - parseFloat(paddingRight);
+  expect(caja(lista).width).toBeCloseTo(hay, 1);
+};
 /** Lo que separa cada caja de la siguiente, a su lado o debajo. En negativo, lo que se pisan. */
 const separados = (cajas: DOMRect[]) =>
   cajas.slice(1).map((caja, i) => Math.max(caja.left - cajas[i]!.right, caja.top - cajas[i]!.bottom));
+/** En cuántas filas van. */
+const filas = (circulos: Element[] = screen.getAllByRole("img")) => new Set(circulos.map((el) => Math.round(caja(el).top))).size;
 const enVertical = () => {
   const [uno, dos] = screen.getAllByRole("img").map(caja);
   return dos!.top >= uno!.bottom;
@@ -133,17 +148,13 @@ describe("en un móvil", () => {
     expect(partidas(etiquetas)).toEqual([]);
   });
 
-  it("en una caja donde no caben los círculos, encogen todos lo mismo", async () => {
+  it("sin etiquetas, los círculos que no caben bajan a otra fila, y la línea llega hasta el borde", async () => {
     await page.viewport(390, 800);
-    render(<div style={{ width: 150 }}><Stepper active={1}>{pasosDe(Array<undefined>(12).fill(undefined))}</Stepper></div>);
-    const circulos = screen.getAllByRole("img").map(caja);
-    expect(circulos[0]!.width).toBeLessThan(30);
-    expect(circulos.at(-1)!.right).toBeLessThanOrEqual(caja(screen.getByRole("list")).right + 0.1);
-    expect(Math.min(...separados(circulos))).toBeGreaterThan(-0.1);
-    for (const { width, height } of circulos) {
-      expect(width).toBeCloseTo(circulos[0]!.width, 0);
-      expect(height).toBeCloseTo(width, 0);
-    }
+    render(<div style={{ width: 150 }}><Stepper active={1}>{pasosDe(sinEtiqueta(12))}</Stepper></div>);
+    cabe();
+    expect(filas()).toBe(3);
+    const pasos = screen.getAllByRole("listitem").map(caja);
+    for (const i of [3, 7, 11]) expect(pasos[i]!.right).toBeCloseTo(caja(screen.getByRole("list")).right, 0);
   });
 
   describe.each([
@@ -152,8 +163,8 @@ describe("en un móvil", () => {
   ])("en %s", (_sitio, clases, alLado) => {
     it.each([
       ["seis pasos", 16, ["Cesta", "Datos", "Envío", "Pago", "Identificación", "Confirmación"]],
-      ["nueve sin etiqueta", 16, Array<undefined>(9).fill(undefined)],
-      ["tres sin etiqueta y con la letra al doble", 32, Array<undefined>(3).fill(undefined)],
+      ["nueve sin etiqueta", 16, sinEtiqueta(9)],
+      ["tres sin etiqueta y con la letra al doble", 32, sinEtiqueta(3)],
     ])("caben %s", async (_caso, letra, etiquetas) => {
       await page.viewport(320, 800);
       await letraDelNavegador(letra);
@@ -186,40 +197,38 @@ describe("en un móvil", () => {
 
   describe.each([["la letra normal", 16], ["la letra al doble", 32]])("con %s", (_letra, letra) => {
     const DIEZ = ["Cesta", "Datos", "Envío", "Pago", "Identificación", "Confirmación", "Factura", "Extras", "Regalo", "Listo"];
-    it.each([["con etiquetas", DIEZ], ["sin ellas", Array<undefined>(10).fill(undefined)]])(
-      "ningún círculo pisa a otro, de tres pasos a diez, y la lista cabe: %s",
+    it.each([["diez con etiqueta", DIEZ], ["quince sin ella", sinEtiqueta(15)]])(
+      "caben de tres pasos a %s, y los círculos ni se pisan ni encogen",
       async (_caso, etiquetas) => {
         await page.viewport(320, 800);
         await letraDelNavegador(letra);
         const { rerender } = render(<div />);
-        for (let n = 3; n <= 10; n++) {
+        for (let n = 3; n <= etiquetas.length; n++) {
           rerender(<div className="ig-p-4"><Stepper key={n}>{pasosDe(etiquetas.slice(0, n))}</Stepper></div>);
           const caso = `${String(n)} pasos`;
           cabe(caso);
           const circulos = screen.getAllByRole("img").map(caja);
-          for (const cajas of [circulos, screen.getAllByRole("button").map(caja)]) {
-            expect(Math.min(...separados(cajas)), caso).toBeGreaterThan(-0.1);
-          }
-          // Encogen todos lo mismo y siguen siendo redondos.
-          for (const { width, height } of circulos) {
-            expect(width, caso).toBeCloseTo(circulos[0]!.width, 0);
-            expect(height, caso).toBeCloseTo(width, 0);
-          }
+          const botones = screen.getAllByRole("button").map(caja);
+          // Entre dos círculos se ve al menos un trozo de línea.
+          expect(Math.min(...separados(circulos)), caso).toBeGreaterThan(letra / 4 - 0.1);
+          expect(Math.min(...separados(botones)), caso).toBeGreaterThan(-0.1);
+          for (const { width, height } of circulos) expect([width, height], caso).toEqual([2 * letra, 2 * letra]);
+          for (const { width, height } of botones) expect(Math.min(width, height), caso).toBeGreaterThanOrEqual(2 * letra);
         }
       },
     );
   });
 
-  it("si el círculo encoge, el número cabe en él", async () => {
-    await page.viewport(320, 800);
-    await letraDelNavegador(32);
-    render(<div className="ig-p-4"><Stepper active={0}>{pasosDe(Array<undefined>(10).fill(undefined))}</Stepper></div>);
-    for (const circulo of screen.getAllByRole("img")) {
-      const numero = document.createRange();
-      numero.selectNodeContents(circulo);
-      expect(numero.getBoundingClientRect().width).toBeLessThanOrEqual(caja(circulo).width);
-    }
-  });
+  it.each([["solo informa", { active: 0 }], ["se pulsan", {}]])(
+    "en una columna más estrecha que un círculo, encoge y sigue redondo: %s",
+    async (_caso, props) => {
+      await page.viewport(320, 800);
+      await letraDelNavegador(32);
+      render(<div style={{ width: 40 }}><Stepper {...props}>{pasosDe(sinEtiqueta(9))}</Stepper></div>);
+      cabe();
+      for (const { width, height } of screen.getAllByRole("img").map(caja)) expect([width, height]).toEqual([40, 40]);
+    },
+  );
 });
 
 it.each([
@@ -281,16 +290,25 @@ describe("si no caben todas las palabras, los últimos pasos bajan a otra fila",
     expect(linea(pasos[baja]!, "::after").desde).toBeCloseTo(lista.left, 0);
   });
 
-  it.each([["", ""], [", también en una rejilla", " ig-grid"]])(
-    "una palabra más ancha que la pantalla se parte, y las demás no%s",
-    async (_caso, rejilla) => {
-      const ancha = "Internacionalizacionesinternacionalizadasinternacionales";
-      await page.viewport(320, 800);
-      render(<div className={`ig-p-4${rejilla}`}><Stepper active={1}>{pasosDe(["Cesta", ancha, "Pago"])}</Stepper></div>);
-      cabe();
-      expect(partidas(["Cesta", ancha, "Pago"])).toEqual([ancha]);
-    },
-  );
+  it.each([
+    ["tres pasos", "", { active: 1 }, ["Cesta", "Pago"]],
+    ["en una rejilla", " ig-grid", { active: 1 }, ["Cesta", "Pago"]],
+    ["si se pulsan", "", {}, ["Cesta", "Pago"]],
+    ["seis", "", { active: 1 }, ["Cesta", "Datos", "Envío", "Pago", "Fin"]],
+  ])("una palabra más ancha que la pantalla se parte, y las demás no: %s", async (_caso, rejilla, props, otras) => {
+    const ancha = "Internacionalizacionesinternacionalizadasinternacionales";
+    await page.viewport(320, 800);
+    render(<div className={`ig-p-4${rejilla}`}><Stepper {...props}>{pasosDe([ancha, ...otras])}</Stepper></div>);
+    cabe();
+    expect(partidas([ancha, ...otras])).toEqual([ancha]);
+  });
+
+  it("si son más estrechas que el círculo, antes de que dos lleguen a tocarse", () => {
+    render(<div style={{ width: 100 }}><Stepper active={1}>{pasosDe(["A", "B", "C"])}</Stepper></div>);
+    cabe();
+    expect(filas()).toBe(2);
+    expect(Math.min(...separados(screen.getAllByRole("img").map(caja)))).toBeGreaterThan(3.9);
+  });
 });
 
 describe("uno debajo de otro", () => {
@@ -369,26 +387,123 @@ it.each([
   expect(partidas(ETIQUETAS)).toEqual([]);
 });
 
+it("al lado de un título, cede él lo que le sobra antes de que el título baje a otra línea", async () => {
+  await page.viewport(430, 800);
+  render(<div className="ig-p-4 ig-flex ig-items-center ig-gap-4"><h2>Tu pedido</h2><Stepper active={1}>{pasosDe(CORTAS)}</Stepper></div>);
+  cabe();
+  expect(filas()).toBe(1);
+  expect(trozos(screen.getByText("Tu pedido").firstChild as Text).lineas).toBe(1);
+});
+
+const LARGO = "Un texto que ocupa varias líneas y cede el sitio que haga falta. ".repeat(5);
+
 describe("al lado de un texto largo", () => {
-  const alLado = (etiquetas: ReactNode[]) => {
+  const alLado = (ancho: number, etiquetas: ReactNode[]) => {
     render(
-      <div className="ig-flex ig-gap-4" style={{ width: 600 }}>
+      <div className="ig-flex ig-gap-4" style={{ width: ancho }}>
         <Stepper active={1}>{pasosDe(etiquetas)}</Stepper>
-        <p>{"Un texto que ocupa varias líneas y cede el sitio que haga falta. ".repeat(5)}</p>
+        <p>{LARGO}</p>
       </div>,
     );
     cabe();
   };
 
-  it("sus palabras siguen enteras y no lo pisan", () => {
-    alLado(ETIQUETAS);
-    expect(partidas(ETIQUETAS)).toEqual([]);
+  it.each([
+    ["cinco pasos", 600, ETIQUETAS],
+    ["tres, en una columna estrecha", 300, ["Cesta", "Internacionalización", "Pago"]],
+    ["seis, en una columna estrecha", 300, [...CORTAS, "Datos", "Internacionalización"]],
+  ])("sus palabras siguen enteras y no lo pisan: %s", (_caso, ancho, etiquetas) => {
+    alLado(ancho, etiquetas);
+    expect(partidas(etiquetas)).toEqual([]);
   });
 
-  it("sin etiquetas, los círculos no se quedan en nada", () => {
-    alLado(Array<undefined>(5).fill(undefined));
-    for (const { width } of screen.getAllByRole("img").map(caja)) expect(width).toBeGreaterThan(20);
+  it.each([
+    ["cinco sin etiqueta", 600, sinEtiqueta(5)],
+    ["ocho sin etiqueta", 900, sinEtiqueta(8)],
+    ["cinco con ella", 900, CINCO],
+    ["siete con ella", 1200, SIETE],
+  ])("van en una fila si hay sitio: %s", (_caso, ancho, etiquetas) => {
+    alLado(ancho, etiquetas);
+    expect(filas()).toBe(1);
   });
+});
+
+describe("en una tabla", () => {
+  const enTabla = (etiquetas: ReactNode[], alLado: ReactNode, tabla: TableHTMLAttributes<HTMLTableElement> = {}) => {
+    render(
+      <div className="ig-p-4">
+        <table className="ig-table" {...tabla}>
+          <tbody><tr><td>Ana</td><td><Stepper active={1}>{pasosDe(etiquetas)}</Stepper></td>{alLado && <td>{alLado}</td>}</tr></tbody>
+        </table>
+      </div>,
+    );
+    cabe();
+    deLadoALado();
+    const marco = screen.getByRole("table").parentElement!;
+    expect(marco.scrollWidth).toBe(marco.clientWidth);
+  };
+
+  it.each([["ocho sin etiqueta", sinEtiqueta(8)], ["cuatro con ella", CORTAS]])(
+    "al lado de un texto largo van en una fila: %s",
+    (_caso, etiquetas) => {
+      enTabla(etiquetas, LARGO);
+      expect(filas()).toBe(1);
+      expect(caja(screen.getByRole("list")).width).toBeLessThan(500);
+    },
+  );
+
+  it.each([["quince sin etiqueta", sinEtiqueta(15)], ["seis con ella", [...CORTAS, "Extras", "Listo"]]])(
+    "en un móvil no sacan la tabla de la pantalla: %s",
+    async (_caso, etiquetas) => {
+      await page.viewport(390, 800);
+      enTabla(etiquetas, null);
+    },
+  );
+
+  it.each([
+    ["con la clase", { className: "ig-table ig-table-fixed" }],
+    ["con un estilo", { style: { tableLayout: "fixed", width: "100%" } }],
+  ] as const)("si el ancho de su columna es fijo, bajan a otra fila: %s", async (_caso, tabla) => {
+    await page.viewport(390, 800);
+    enTabla(sinEtiqueta(8), "Hoy", tabla);
+    expect(filas()).toBeGreaterThan(1);
+  });
+
+  it("en un diálogo que está en una celda, va de lado a lado", () => {
+    render(
+      <table>
+        <tbody>
+          <tr>
+            <td>
+              <Dialog defaultOpen>
+                <DialogContent aria-label="Pedido"><DialogBody><Stepper active={1}>{pasosDe(CORTAS)}</Stepper></DialogBody></DialogContent>
+              </Dialog>
+            </td>
+          </tr>
+        </tbody>
+      </table>,
+    );
+    deLadoALado();
+  });
+});
+
+it.each([
+  ["en una fila", [sinEtiqueta(5), CINCO, SIETE], (pasos: ReactNode) => <div style={{ display: "flex", gap: 16, width: 900 }}>{pasos}<p>{LARGO}</p></div>],
+  ["en una tabla", [sinEtiqueta(5), CORTAS], (pasos: ReactNode) => <table style={{ width: 900 }}><tbody><tr><td>{pasos}</td><td>{LARGO}</td></tr></tbody></table>],
+])("%s, al lado de un texto largo, van en una línea también donde no se entiende `calc-size()`", (_sitio, listas, en) => {
+  const { getAllByRole, rerender } = render(<div />, { container: sinCalcSize() });
+  for (const etiquetas of listas) {
+    rerender(en(<Stepper>{pasosDe(etiquetas)}</Stepper>));
+    expect(filas(getAllByRole("img")), `${String(etiquetas.length)} pasos`).toBe(1);
+  }
+});
+
+it("tampoco ahí deja sin llenar una celda más ancha", () => {
+  const { getByRole } = render(
+    <table style={{ width: 600 }}><tbody><tr><td style={{ padding: 0 }}><Stepper>{pasosDe(CORTAS)}</Stepper></td></tr></tbody></table>,
+    { container: sinCalcSize() },
+  );
+  expect(caja(getByRole("list")).width).toBe(caja(getByRole("cell")).width);
 });
 
 it("en un formulario bloqueado, los pasos no responden", async () => {
