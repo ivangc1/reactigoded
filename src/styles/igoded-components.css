@@ -3133,6 +3133,14 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
   overflow-wrap: break-word;
 }
 
+/* En una fila o en una columna centrada, un hueco hasta la siguiente. Al no tener alto, si no hay
+   sitio no se lo quita al texto. */
+.ig-step-label::before {
+  content: '';
+  float: left;
+  width: var(--ig-space-7);
+}
+
 /* Con ellas la fila pide más, y de seis pasos en adelante, más aún. No cede hasta partir una palabra. */
 .ig-stepper:where(:has(.ig-step-label)) {
   min-width: min(20rem, max(25%, 65% - 4.5rem));
@@ -3243,8 +3251,13 @@ SI SE PUEDE PULSAR: el círculo y la etiqueta van dentro de un
 
   .ig-step-label {
     min-width: 0;
-    padding-inline: 0;
+    /* El anillo de foco no llega a tocar la última letra. */
+    padding-inline: 0 var(--ig-space-2);
     text-align: start;
+  }
+
+  .ig-step-label::before {
+    content: none;
   }
 
   .ig-step::before,

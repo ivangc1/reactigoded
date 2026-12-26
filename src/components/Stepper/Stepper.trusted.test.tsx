@@ -334,6 +334,11 @@ describe("uno debajo de otro", () => {
       expect(mitad(etiqueta)).toBeCloseTo(mitad(circulo), 0);
       expect(circulo.width).toBe(64);
     });
+    // El hueco que las separa en una fila aquí sobraría: se podría pulsar. Queda lo justo para el anillo de foco.
+    const corta = screen.getByText("Cesta");
+    const texto = document.createRange();
+    texto.selectNodeContents(corta);
+    expect(caja(corta).width - texto.getBoundingClientRect().width).toBeCloseTo(16, 0);
     // Las líneas de una etiqueta larga empiezan todas junto al círculo.
     const larga = document.createRange();
     larga.selectNodeContents(screen.getByText(etiquetas[2]!));
@@ -385,6 +390,19 @@ it.each([
 ])("en %s, las palabras salen enteras", (_sitio, en) => {
   render(en(<Stepper active={1}>{pasosDe(ETIQUETAS)}</Stepper>));
   expect(partidas(ETIQUETAS)).toEqual([]);
+});
+
+it.each([
+  ["una columna centrada", "ig-flex-col ig-items-center"],
+  ["una fila, al lado de un título", "ig-items-center ig-justify-between ig-gap-4"],
+])("en %s, las etiquetas no se juntan", (_sitio, clases) => {
+  render(<div className={`ig-p-4 ig-flex ${clases}`}><h2>Tu pedido</h2><Stepper active={1}>{pasosDe(ETIQUETAS)}</Stepper></div>);
+  const textos = ETIQUETAS.map((texto) => {
+    const rango = document.createRange();
+    rango.selectNodeContents(screen.getByText(texto));
+    return rango.getBoundingClientRect();
+  });
+  expect(Math.min(...separados(textos))).toBeGreaterThan(20);
 });
 
 it("al lado de un título, cede él lo que le sobra antes de que el título baje a otra línea", async () => {
