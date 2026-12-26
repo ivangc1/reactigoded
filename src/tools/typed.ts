@@ -38,9 +38,9 @@ const LETTER = String.raw`[\w\P{ASCII}-]`;
 const NAME = String.raw`(?:--|-?[a-zA-Z_\P{ASCII}])${LETTER}*`;
 /** `*|a`: de cualquier espacio de nombres. De uno solo, `svg|a`, haría falta un `@namespace`. */
 const SPACE = String.raw`(?:\*?\|)?`;
-const ATTRIBUTE = new RegExp(String.raw`\[\s*${SPACE}${NAME}\s*(?:[~|^$*]?=\s*(?:"[^"]*"|'[^']*')\s*[iI]?\s*)?\]`, "gu");
+const ATTRIBUTE = new RegExp(String.raw`\[\s*${SPACE}${NAME}\s*(?:[~|^$*]?=\s*(?:"[^"]*"|'[^']*')\s*[iIsS]?\s*)?\]`, "gu");
 /** Un valor sin comillas: `[data-n=3]`, `[type=button i]`. */
-const UNQUOTED = /(\[[^"'=[\]]*=\s*)([^\s"'=[\]][^"'[\]]*?)((?:\s+[iI])?\s*\])/g;
+const UNQUOTED = /(\[[^"'=[\]]*=\s*)([^\s"'=[\]][^"'[\]]*?)((?:\s+[iIsS])?\s*\])/g;
 /** `:not(.activo)`, `::part(caja)`: algo que no lleva dentro otro igual. */
 const CALL = new RegExp(String.raw`(::?)(${NAME})\(([^()]*)\)(?!${LETTER})`, "gu");
 /** Lo que ya se ha mirado y está bien, y si es un `:has()`. */

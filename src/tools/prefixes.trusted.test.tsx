@@ -482,7 +482,7 @@ describe("otros elementos", () => {
       P:HOVER:Not(.a) :nth-child(2N+1) :nth-child(ODD) *|p |p [*|a] :state(a) :STATE(--a)
       :not :is :has :lang :nth-child :hover() :first-child() :dir(a_b) :state() :state(a_b) :nth-child(2n_OF_.a) svg|a
       :nth-child(2n+1) :nth-child(-n_+_3) :nth-child(2n_of_.a,p) :nth-child(2n_of.a) :nth-of-type(odd) :not(.a,p) :is(p:hover) :where(:not(.a)) :has(p) :has(>p,+p) :is(:has(p)) :lang(es) :dir(rtl)
-      .1a .-1 #1 3 10% .a/b ! $ = ? < | . # : :: - >> >>p p>> , p, ,p () [] [=a] [data-x=] [data-x='a'b] [data-x=='a'] [data-x='a'_s] [1x] [a_b] [data-x]p
+      .1a .-1 #1 3 10% .a/b ! $ = ? < | . # : :: - >> >>p p>> , p, ,p () [] [=a] [data-x=] [data-x='a'b] [data-x=='a'] [data-x='a'_x] [1x] [a_b] [data-x]p
       :not() :not(>p) :not(p,) :not(p::before) :nth-child() :nth-child(x) :nth-child(2+1) :nth-child(2nof_p) :nth-of-type(2n_of_p) :has() :has(p>) :has(:has(p)) :not(p)p :not(:hover)p :is(:hover,:focus) :lang() :lang(!)`.split(/\s+/);
     const sitios: [prefijo: (trozo: string) => string, selector: (trozo: string) => string][] = [
       [(uno) => `[${uno}&]`, (uno) => `${uno}.x`],

@@ -77,14 +77,20 @@ describe("de una clase, su CSS", () => {
       expect(css(name)).toMatch(/\[data-n=(["'])3\1\]\)* \{/);
     }
     expect(css("[&[data-n=a_b]]:ig-uno")).toContain('[data-n="a b"]) {');
-    expect(css("[&[type=button_i]]:ig-uno")).toContain('[type="button" i]) {');
+    // Lo de detrás dice si cuentan las mayúsculas, y no es parte del valor.
+    for (const sign of ["i", "I", "s", "S"]) {
+      expect(css(`[&[type=button_${sign}]]:ig-uno`)).toContain(`[type="button" ${sign}]) {`);
+      expect(css(`[&[type='button'_${sign}]]:ig-uno`)).toContain(`[type='button' ${sign}]) {`);
+      expect(css(`data-[tipo=a_${sign}]:ig-uno`)).toContain(`[data-tipo="a" ${sign}] {`);
+    }
+    expect(css("[&[type=button_x]]:ig-uno")).toContain('[type="button x"]) {');
   });
 
   it("escribe de otra forma lo que CSS admite y algún navegador no: varios idiomas, o entre comillas", () => {
     expect(css("[&:lang(es,'en-GB')]:ig-uno")).toMatch(/^:is\(\S+:is\(:lang\(es\), :lang\(en-GB\)\)\) \{/);
     expect(css("[&:lang(_'*-MX'_)]:ig-uno")).toContain(String.raw`:lang(\*-MX)) {`);
     expect(css("not-[:lang('es')]:ig-uno")).toContain(":not(:lang(es))");
-    // Y estos, tal cual: les falta poco para llegar a Chrome.
+    // Y estos, tal cual: en Chrome aún no están.
     for (const own of [":heading(1,2)", ":current(p)"]) expect(css(`[&${own}]:ig-uno`)).toContain(`${own}) {`);
   });
 
