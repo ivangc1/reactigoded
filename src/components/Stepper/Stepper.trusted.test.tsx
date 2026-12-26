@@ -405,9 +405,11 @@ it.each([
   expect(Math.min(...separados(textos))).toBeGreaterThan(20);
 });
 
-it("al lado de un título, cede él lo que le sobra antes de que el título baje a otra línea", async () => {
-  await page.viewport(430, 800);
-  render(<div className="ig-p-4 ig-flex ig-items-center ig-gap-4"><h2>Tu pedido</h2><Stepper active={1}>{pasosDe(CORTAS)}</Stepper></div>);
+it("al lado de un título, cede él lo que le sobra antes de que el título baje a otra línea", () => {
+  render(<div data-testid="fila" className="ig-flex ig-items-center ig-gap-4 ig-w-max"><h2 className="ig-text-base">Tu pedido</h2><Stepper active={1}>{pasosDe(CORTAS)}</Stepper></div>);
+  // Lo que piden los dos con la letra que haya, menos 20 px.
+  const fila = screen.getByTestId("fila");
+  fila.style.width = `${String(caja(fila).width - 20)}px`;
   cabe();
   expect(filas()).toBe(1);
   expect(trozos(screen.getByText("Tu pedido").firstChild as Text).lineas).toBe(1);
