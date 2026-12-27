@@ -826,6 +826,45 @@ describe("el nombre, para un lector de pantalla", () => {
     });
   });
 
+  /** Una casilla, y tu CSS enseña `.borrar` o `.mover`. Miden lo mismo: al cambiar no se mueve nada. */
+  const segunLaCasilla = (esconde: string) => (
+    <>
+      <style>{`dialog:has(:checked) .borrar, dialog:not(:has(:checked)) .mover { ${esconde} }`}</style>
+      <input type="checkbox" aria-label="Moverlo a otra carpeta" />
+    </>
+  );
+  describe.each([
+    ["dos títulos", <DialogHeader key="1"><h2 className="borrar">Borrar</h2><h2 className="mover">Mover</h2></DialogHeader>],
+    ["dos cabeceras", <Fragment key="1"><DialogHeader className="borrar">Borrar</DialogHeader><DialogHeader className="mover">Mover</DialogHeader></Fragment>],
+  ])("si una casilla cambia cuál de %s se ve, el que se ve", (_, titulos) => {
+    it.each(["display: none", "visibility: hidden"])("con `%s`", async (esconde) => {
+      await abre(<>{titulos}{segunLaCasilla(esconde)}</>);
+      expect(await nombre()).toBe("Borrar");
+      // Desde el código, que no avisa de nada.
+      screen.getByRole<HTMLInputElement>("checkbox").checked = true;
+      await expect.poll(nombre).toBe("Mover");
+    });
+  });
+
+  it("y si cambia cuál de dos mensajes se ve, igual", async () => {
+    render(
+      <AlertDialog defaultOpen>
+        <AlertDialogContent aria-label="El archivo">
+          <AlertDialogBody className="borrar">Se borrará el archivo.</AlertDialogBody>
+          <div className="mover"><AlertDialogBody>Se moverá el archivo.</AlertDialogBody></div>
+          {segunLaCasilla("visibility: hidden")}
+        </AlertDialogContent>
+      </AlertDialog>,
+    );
+    await quieto();
+    const dialogo = screen.getByRole("alertdialog");
+    expect(dialogo).toHaveAccessibleDescription("Se borrará el archivo.");
+    await userEvent.click(screen.getByRole("checkbox"));
+    await waitFor(() => {
+      expect(dialogo).toHaveAccessibleDescription("Se moverá el archivo.");
+    });
+  });
+
   /** Enseña uno de los dos. Al cambiar se pinta él, y no lo que lleva dentro. */
   function Pasos({ como, children }: { como: (oculto: boolean) => HTMLAttributes<HTMLElement>; children: [ReactNode, ReactNode] }) {
     const [segundo, setSegundo] = useState(false);

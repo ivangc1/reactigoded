@@ -1682,6 +1682,12 @@ El ::backdrop se estiliza automáticamente. Puedes personalizarlo:
   overflow-y: auto;
 }
 
+/* No se nota, pero al acabar avisa el navegador de que `visibility` ha cambiado, la cambie quien la cambie: así el
+   diálogo se llama como lo que se ve. */
+:where(.ig-dialog-header, .ig-dialog-header [id], .ig-dialog-body) {
+  transition: visibility 1ms step-start;
+}
+
 /* En una ventana baja (un móvil tumbado, mucho zoom) la cabecera y el pie, fijos, no
    le dejarían sitio: se desplaza el diálogo entero. */
 @media (max-height: 30rem) {

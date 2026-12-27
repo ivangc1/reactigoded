@@ -45,17 +45,23 @@ export function isHidden(el: Element, root: Element): boolean {
 /**
  * Llama a `onChange` cuando en `el` puede verse otra cosa sin que React lo haya pintado: cambian la
  * ventana, lo que lleva dentro, o el tamaño o un atributo de lo que lo envuelve, o acaba una
- * transición. Y al pulsar Tab, que es cuando más importa: a tu CSS lo mueven también cosas que no se
- * notan, como un `:has()`. Devuelve cómo dejar de mirar.
+ * transición. Y al pulsar Tab, que es cuando le importa a unas pestañas. Si tu CSS cambia `visibility`
+ * con un `:has()`, no avisa nada más: por eso las partes de un diálogo llevan una transición de ella,
+ * que no se nota. Devuelve cómo dejar de mirar.
  *
+ * @param inside - Lo de dentro que puede dejar su sitio a otro igual de grande.
  * @internal
  */
-export function watchShown(el: Element, onChange: () => void): () => void {
+export function watchShown(
+  el: Element,
+  onChange: () => void,
+  inside: Iterable<Element> = [],
+): () => void {
   const changes = new MutationObserver(onChange);
   changes.observe(el, { attributes: true, characterData: true, childList: true, subtree: true });
   // Cualquiera puede ser un contenedor de `@container`. En jsdom no hay `ResizeObserver`.
   const sizes = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(onChange);
-  sizes?.observe(el);
+  for (const one of [el, ...inside]) sizes?.observe(one);
   for (let up = el.parentElement; up; up = up.parentElement) {
     changes.observe(up, { attributes: true });
     sizes?.observe(up);

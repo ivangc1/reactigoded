@@ -102,7 +102,7 @@ export function useDialogPart(
       set(id, last);
     };
     sync();
-    return watchShown(el, sync);
+    return watchShown(el, sync, readIds && el.querySelectorAll("[id]"));
   });
   useIsoLayoutEffect(
     () => () => {
