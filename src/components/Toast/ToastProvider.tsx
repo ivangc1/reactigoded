@@ -242,9 +242,9 @@ export function ToastProvider({
     if (!focusedFrom(region)) {
       // Con el puntero, directo a donde estaba: dejarlo en el vecino pararía
       // la cola hasta el siguiente clic y desviaría lo que se teclee.
-      const neighbour = focus.keyboard
-        ? (region.children[focus.index] ?? region.lastElementChild)
-        : null;
+      // Solo los toasts: de la región cuelga también la ayuda que uno tenga a la vista.
+      const left = region.querySelectorAll(":scope > .ig-toast");
+      const neighbour = focus.keyboard ? (left[focus.index] ?? left[left.length - 1]) : null;
       const target: Focusable | null =
         neighbour?.querySelector<HTMLElement>(":scope > .ig-close") ?? focus.from;
       target?.focus({ preventScroll: !focus.keyboard });

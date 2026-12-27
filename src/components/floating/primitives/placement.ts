@@ -27,9 +27,10 @@ export function placementData(placement: FloatingPlacement) {
 }
 
 /**
- * De dónde cuelga lo que flota, si no dices otra cosa. Un `<dialog>` modal, un `popover` y lo que
- * está a pantalla completa (que también es `:modal`) tapan lo que no llevan dentro: si el botón
- * está en uno, de él. El `Dialog` llega aparte, por su contexto: mientras se abre no tapa nada.
+ * De dónde cuelga lo que flota, si no dices otra cosa. Un `<dialog>` modal, un `popover`, lo que
+ * está a pantalla completa (que también es `:modal`) y los toasts van por encima de lo que no
+ * llevan dentro: si el botón está en uno, de él. El `Dialog` llega aparte, por su contexto:
+ * mientras se abre no tapa nada.
  *
  * `undefined` es `document.body`; `null`, que el `<dialog>` aún se está montando.
  *
@@ -38,7 +39,7 @@ export function placementData(placement: FloatingPlacement) {
 export function portalRoot(dialog: HTMLElement | null | undefined, button: Element | null) {
   let cover: HTMLElement | null | undefined;
   try {
-    cover = button?.closest<HTMLElement>(":modal, :popover-open");
+    cover = button?.closest<HTMLElement>(":modal, :popover-open, .ig-toast-container");
   } catch {
     // jsdom no conoce esos selectores.
   }

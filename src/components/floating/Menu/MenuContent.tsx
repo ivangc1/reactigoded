@@ -23,8 +23,8 @@ export interface MenuContentProps
   ref?: Ref<HTMLDivElement> | undefined;
   /**
    * Dónde se monta el menú. Por defecto, en `document.body` y, si su botón está en algo
-   * que tape la página (un `Dialog`, un `popover`, algo a pantalla completa), dentro de
-   * ello. Solo hace falta en un shadow root o en un `<iframe>`.
+   * que va por encima de la página (un `Dialog`, un `popover`, un toast, algo a pantalla
+   * completa), dentro de ello. Solo hace falta en un shadow root o en un `<iframe>`.
    */
   container?: HTMLElement | RefObject<HTMLElement | null> | null | undefined;
 }
@@ -108,6 +108,8 @@ export function MenuContent({
         restoreFocus
       >
         <div
+          // Los toasts anuncian lo que entra en ellos, y un menú ya se lee al enfocarlo.
+          aria-live={root?.ariaLive ? "off" : undefined}
           {...getFloatingProps({ ...rest, onBlur: handleBlur, onKeyDown: handleKeyDown })}
           ref={refMerged}
           id={id ?? fallbackId}

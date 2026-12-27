@@ -116,8 +116,8 @@ export interface TooltipProps {
   closeDelay?: number | undefined;
   /**
    * Dónde se monta la burbuja. Por defecto, en `document.body` y, si lo que explica está
-   * en algo que tape la página (un `Dialog`, un `popover`, algo a pantalla completa),
-   * dentro de ello. Solo hace falta en un shadow root o en un `<iframe>`.
+   * en algo que va por encima de la página (un `Dialog`, un `popover`, un toast, algo a
+   * pantalla completa), dentro de ello. Solo hace falta en un shadow root o en un `<iframe>`.
    */
   container?: HTMLElement | RefObject<HTMLElement | null> | null | undefined;
 }
@@ -303,6 +303,8 @@ export function Tooltip({
       <span
         role="tooltip"
         aria-labelledby={tooltipId}
+        // Los toasts anuncian lo que entra en ellos, y la ayuda ya se lee con su botón.
+        aria-live={ownRoot?.ariaLive ? "off" : undefined}
         ref={setFloatingRef}
         style={floatingStyles}
         className={cn("ig-tooltip", variant !== "neutral" && `ig-tone-${variant}`, contentClassName)}

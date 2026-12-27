@@ -25,7 +25,7 @@ No se exporta nada de aquí.
 
 ## Dónde se monta lo que flota
 
-En `document.body`, para que nada lo recorte. Si su botón está en algo que tapa la página, dentro de
-ello: lo que queda fuera de un diálogo modal ni se ve ni se puede pulsar. Del `Dialog` avisa
-`DialogElementContext`; otro `<dialog>`, un `popover` o algo a pantalla completa los busca `portalRoot`
-al abrir. `container` les gana. El porqué, en `docs/decisions/C-02-modal-tooltip-portal.md`.
+En `document.body`, para que nada lo recorte. Si su botón está en algo que va por encima de la página,
+dentro de ello: lo que queda fuera de un diálogo modal ni se ve ni se puede pulsar. Del `Dialog` avisa
+`DialogElementContext`; otro `<dialog>`, un `popover`, un toast o algo a pantalla completa los busca
+`portalRoot` al abrir. `container` les gana. El porqué, en `docs/decisions/C-02-modal-tooltip-portal.md`.

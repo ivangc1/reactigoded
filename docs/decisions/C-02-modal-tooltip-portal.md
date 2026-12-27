@@ -17,9 +17,10 @@ Se reabrió por lo tercero de la lista de abajo y porque el patrón manual no ll
 - Con `container={dialogRef}` el diálogo los recortaba, porque iban con `position: absolute`.
 
 El contexto no llega a lo que no es del DS: otro `<dialog>`, un `popover` del navegador o algo a
-pantalla completa, que tapan igual. Ahí se mira, al abrir, si el botón está dentro de uno
-(`portalRoot`). Es la opción B de abajo sin sus pegas: el `Dialog` sigue yendo por el contexto, que lo
-sabe ya mientras se abre, y donde no se encuentra nada, como en un shadow root, todo queda como estaba.
+pantalla completa, que tapan igual. Tampoco a los toasts, que van por encima de la página. Ahí se mira,
+al abrir, si el botón está dentro de uno (`portalRoot`). Es la opción B de abajo sin sus pegas: el
+`Dialog` sigue yendo por el contexto, que lo sabe ya mientras se abre, y donde no se encuentra nada,
+como en un shadow root, todo queda como estaba.
 
 `container` se queda para un shadow root y para un `<iframe>`, y les gana a los dos. El diálogo aparece
 con un fundido y sin moverse: con una animación de `transform`, mientras dura, es él quien coloca y

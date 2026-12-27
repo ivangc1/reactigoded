@@ -17,6 +17,8 @@ import { cdp, page, userEvent } from "vitest/browser";
 import { AlertDialog, AlertDialogClose, AlertDialogContent } from "@/components/AlertDialog";
 import { Chip } from "@/components/Chip";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/Dialog";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/floating/Menu";
+import { Tooltip } from "@/components/floating/Tooltip";
 import { contrasteDelTexto } from "@/test/colores";
 import { fotografiar } from "@/test/foto";
 import { Toast } from "./Toast";
@@ -183,6 +185,20 @@ describe("ToastProvider: adónde va el foco al cerrar el toast que lo tenía", (
     await userEvent.keyboard("{Enter}");
     await esperarToasts(0);
     expect(boton("Siguiente")).toHaveFocus();
+  });
+
+  it("con teclado, pasa al vecino aunque otro tenga su ayuda a la vista", async () => {
+    const deshacer = <Tooltip content="Vuelve a ponerlo"><button type="button">Deshacer</button></Tooltip>;
+    render(<ToastProvider><Lanzador opciones={[{}, { message: deshacer }, {}]} /></ToastProvider>);
+    await lanzarYEntrarConTeclado(3);
+    const [, segundo, tercero] = cerrares();
+    await userEvent.keyboard("{Tab}{Tab}{Tab}");
+    expect(tercero).toHaveFocus();
+    await userEvent.hover(boton("Deshacer"));
+    await expect.poll(() => screen.queryByRole("tooltip")).toBeInTheDocument();
+    await userEvent.keyboard("{Enter}");
+    await esperarToasts(2);
+    expect(segundo).toHaveFocus();
   });
 
   it("con el puntero, vuelve al campo donde se escribía y la cola sigue corriendo", async () => {
@@ -367,6 +383,29 @@ it("el lector de pantalla ve la región antes que los toasts, y solo los alert t
   await userEvent.click(boton("Lanzar"));
   await esperarToasts(3);
   expect(await regionesVivas()).toEqual(["generic polite", "alert assertive"]);
+});
+
+it("un menú y una ayuda que se abren en un toast no se anuncian otra vez", async () => {
+  const message = (
+    <Menu>
+      <MenuTrigger>Opciones</MenuTrigger>
+      <MenuContent>
+        <Tooltip content="Lo quita del todo"><MenuItem>Borrar</MenuItem></Tooltip>
+      </MenuContent>
+    </Menu>
+  );
+  render(<ToastProvider defaultDuration={0}><Lanzador opciones={[{ message }]} /></ToastProvider>);
+  await userEvent.click(boton("Lanzar"));
+  await esperarToasts(1);
+  boton("Opciones").focus();
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.poll(() => screen.queryByRole("tooltip")).toBeInTheDocument();
+  // Cuelgan de la región, y manda el `aria-live` más cercano.
+  for (const role of ["menu", "tooltip"]) {
+    const el = screen.getByRole(role);
+    expect(document.querySelector(".ig-toast-container")).toContainElement(el);
+    expect(el.closest("[aria-live]")).toHaveAttribute("aria-live", "off");
+  }
 });
 
 it.each(["dark", "light"])("tema %s: la «×» se ve en reposo", (tema) => {

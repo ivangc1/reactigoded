@@ -1,6 +1,7 @@
 /**
  * Un `<dialog>` modal, un `popover` y lo que esté a pantalla completa van en la capa de arriba del
- * navegador, y tapan lo que no llevan dentro: un menú colgado de `body` se abría detrás.
+ * navegador, y tapan lo que no llevan dentro: un menú colgado de `body` se abría detrás. Y los
+ * toasts, con su `z-index`.
  */
 import { render, screen, waitFor } from "@testing-library/react";
 import { useRef, useState, type ReactNode, type RefObject } from "react";
@@ -48,6 +49,13 @@ function OtroDialogo({ children }: { children: (dialogo: RefObject<HTMLDialogEle
       <dialog ref={dialogo}>{children(dialogo)}</dialog>
     </>
   );
+}
+
+/** Con sitio alrededor: lo que se abra cae encima del propio toast. */
+function EnUnToast({ children }: { children: ReactNode }) {
+  const { toast } = useToast();
+  const message = <div style={{ padding: "100px 0" }}>{children}</div>;
+  return <Button onClick={() => { toast({ message, duration: 0 }); }}>Abrir</Button>;
 }
 
 const OCHO = ["Ver", "Editar", "Duplicar", "Mover", "Compartir", "Descargar", "Archivar", "Borrar"];
@@ -132,6 +140,7 @@ describe.each<[donde: string, tapa: string, panel: (dentro: ReactNode) => ReactN
   ["algo a pantalla completa en un Dialog", ":fullscreen", (dentro) => enUnDialog(<Pizarra>{dentro}</Pizarra>)],
   ["un `popover`", ":popover-open", (dentro) => <Filtros>{dentro}</Filtros>],
   ["un `<dialog>` que no es del DS", ":modal", (dentro) => <OtroDialogo>{() => dentro}</OtroDialogo>],
+  ["un toast", ".ig-toast", (dentro) => <ToastProvider><EnUnToast>{dentro}</EnUnToast></ToastProvider>],
 ])("dentro de %s", (_, tapa, panel) => {
   it("un Menu sale por encima, entero y debajo de su botón, y se puede pulsar", async () => {
     const alElegir = vi.fn();

@@ -1109,6 +1109,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - **`Menu` y `Tooltip` dentro de otro `<dialog>`, de un `popover` del navegador o de algo a pantalla
   completa** (`requestFullscreen()`) salen también por encima. Se abrían detrás, y con `container` el
   `<dialog>` recortaba el menú.
+- **`Menu` y `Tooltip` dentro de un toast** salen por encima de él. Salían detrás: la ayuda no se
+  veía, y del menú, solo lo que asomaba.
 - **Abrir un `Menu` o un `Tooltip` no mueve lo demás** si tu `<body>` es una rejilla o una fila con
   `gap`. La página daba un salto, y la ayuda se cerraba sola: su botón se iba de debajo del puntero.
 - **Un `Dialog` más alto que la ventana** deja llegar a todo: con un `<form>` que lleva dentro el

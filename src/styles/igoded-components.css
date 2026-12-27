@@ -2421,9 +2421,9 @@ ESTRUCTURA:
 </div>
 
 CÓMO SE COLOCA: el componente pinta `ig-menu-content` solo mientras está abierto, al
-final de la página (o del diálogo en el que esté), y le pone el sitio en línea. Para tu
-CSS lleva `data-state="open"` y el lado y la alineación con los que ha quedado:
-`data-side="top|bottom|left|right"` y `data-align="start|center|end"`.
+final de la página (o de lo que lo lleve por encima de ella: un diálogo, un toast…), y le
+pone el sitio en línea. Para tu CSS lleva `data-state="open"` y el lado y la alineación con
+los que ha quedado: `data-side="top|bottom|left|right"` y `data-align="start|center|end"`.
 
 LOS ITEMS:
 - `ig-menu-item-checked`: la opción elegida.
