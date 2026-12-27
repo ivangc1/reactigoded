@@ -38,12 +38,14 @@ export function subscribeOpenDialogs(listener: () => void): () => void {
 
 /**
  * El de encima, el único que se puede tocar. `null` si no hay ninguno abierto. Cada documento
- * tiene el suyo: el de un `<iframe>` no tapa la página que lo lleva.
+ * tiene el suyo: el de un `<iframe>` no tapa la página que lo lleva. Con `outside`, el de
+ * encima de los que no están dentro de ese nodo.
  *
  * @internal
  */
-export function topDialog(page: Document): HTMLDialogElement | null {
-  return [...openDialogs.keys()].findLast((dialog) => dialog.ownerDocument === page) ?? null;
+export function topDialog(page: Document, outside?: Node): HTMLDialogElement | null {
+  const dialogs = [...openDialogs.keys()].filter((dialog) => dialog.ownerDocument === page);
+  return dialogs.findLast((dialog) => !outside?.contains(dialog)) ?? null;
 }
 
 /**

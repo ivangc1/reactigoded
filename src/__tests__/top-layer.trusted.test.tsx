@@ -233,6 +233,28 @@ describe("con algo a pantalla completa", () => {
     });
   });
 
+  it.each<[string, (subir: ReactNode) => ReactNode]>([
+    ["en la página", (subir) => subir],
+    ["en un Dialog", enUnDialog],
+  ])("que está en un toast %s, los toasts se quedan detrás hasta salir", async (_, donde) => {
+    function Subir() {
+      const { toast } = useToast();
+      const message = <Pizarra><Guardar /></Pizarra>;
+      return <Button onClick={() => { toast({ message, duration: 0 }); }}>Subir</Button>;
+    }
+    render(<ToastProvider>{donde(<Subir />)}</ToastProvider>);
+    await userEvent.click(boton("Subir"));
+    await abre(":fullscreen");
+    await userEvent.click(boton("Guardar"));
+    const cerrares = screen.getAllByRole("button", { name: "Cerrar" });
+    expect(cerrares).toHaveLength(2);
+    expect(cerrares.filter(seToca)).toEqual([]);
+    await document.exitFullscreen();
+    await alSalir();
+    await seVe(() => screen.getByText("Guardada"));
+    await seVe(() => boton("Guardar"));
+  });
+
   it("si desaparece, los toasts vuelven a la página", async () => {
     function Visor() {
       const [abierto, setAbierto] = useState(true);

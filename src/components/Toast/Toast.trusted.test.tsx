@@ -18,6 +18,7 @@ import { AlertDialog, AlertDialogClose, AlertDialogContent } from "@/components/
 import { Chip } from "@/components/Chip";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/Dialog";
 import { contrasteDelTexto } from "@/test/colores";
+import { fotografiar } from "@/test/foto";
 import { Toast } from "./Toast";
 import { ToastProvider, type ToastPosition } from "./ToastProvider";
 import { useToast, type ToastOptions } from "./ToastContext";
@@ -522,6 +523,66 @@ describe.each([
     await expect.poll(encimaDe).toBeNull();
     expect(boton("Ver")).toHaveFocus();
     await esperarCuentasAtras(0);
+  });
+
+  // Los toasts se mudan al diálogo de encima, y ese lo llevan ellos.
+  const conDetalle = (
+    <Lanzador
+      opciones={[
+        {
+          message: (
+            <Dialog>
+              <DialogTrigger>Ver</DialogTrigger>
+              <DialogContent aria-label="Detalle"><DialogClose>Vale</DialogClose></DialogContent>
+            </Dialog>
+          ),
+        },
+      ]}
+    />
+  );
+
+  it.each<[string, ficha: string | null, en: (dentro: ReactNode) => ReactNode]>([
+    ["en la página", null, (dentro) => dentro],
+    [
+      "encima de otro",
+      "Ficha",
+      (dentro) => (
+        <Dialog defaultOpen><DialogContent aria-label="Ficha">{dentro}</DialogContent></Dialog>
+      ),
+    ],
+  ])("un diálogo que está en un toast se abre %s, y al cerrarlo todo sigue donde estaba", async (_, ficha, en) => {
+    render(<ToastProvider defaultDuration={0}>{en(conDetalle)}</ToastProvider>);
+    await userEvent.click(boton("Lanzar"));
+    await esperarToasts(1);
+    await Promise.all(aviso().getAnimations().map(({ finished }) => finished));
+    const suFondo = async () => (await fotografiar(aviso()))(20, 4);
+    const antes = await suFondo();
+    await userEvent.click(boton("Ver"));
+    expect(encimaDe()).toBe(ficha);
+    // El toast queda detrás, atenuado como todo lo demás.
+    await expect.poll(suFondo).not.toEqual(antes);
+    await userEvent.click(boton("Vale"));
+    expect(screen.queryByRole("dialog", { name: "Detalle" })).not.toBeInTheDocument();
+    expect(boton("Ver")).toHaveFocus();
+    await userEvent.click(cerrares()[0]!);
+    await esperarToasts(0);
+  });
+
+  it("y si mientras tanto se cierra el que llevaba los toasts, se queda", async () => {
+    const app = (abierta: boolean) => (
+      <ToastProvider defaultDuration={0}>
+        <Dialog open={abierta}><DialogContent aria-label="Ficha">{conDetalle}</DialogContent></Dialog>
+      </ToastProvider>
+    );
+    const { rerender } = render(app(true));
+    await userEvent.click(boton("Lanzar"));
+    await esperarToasts(1);
+    await userEvent.click(boton("Ver"));
+    rerender(app(false));
+    expect(encimaDe()).toBeNull();
+    await userEvent.click(boton("Vale"));
+    await userEvent.click(cerrares()[0]!);
+    await esperarToasts(0);
   });
 
   it("si el diálogo desaparece de golpe, los toasts se quedan", async () => {

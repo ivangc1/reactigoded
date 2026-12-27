@@ -17,9 +17,10 @@ export function createHost(): HTMLElement | null {
 }
 
 /** Lo que tapa la página a pantalla completa. Un `<video>` no cuenta: no enseña lo que le metas. */
-function fullscreenHost({ body, fullscreenElement: full }: Document): Element | null {
-  if (!full || full.contains(body) || full.matches("video, iframe, canvas, img, svg")) return null;
-  return full;
+function fullscreenHost(host: HTMLElement): Element | null {
+  const { body, fullscreenElement: full } = document;
+  if (!full || full.contains(body) || host.contains(full)) return null;
+  return full.matches("video, iframe, canvas, img, svg") ? null : full;
 }
 
 /**
@@ -31,13 +32,16 @@ function fullscreenHost({ body, fullscreenElement: full }: Document): Element | 
  * los recorta ni los atenúa. Se enseñan otra vez en cada cambio: el último en entrar es el que
  * queda encima.
  *
+ * Lo que se abre desde un toast, como un `Dialog` en su mensaje, va dentro de ellos y ya sale por
+ * encima: ahí no se pueden meter.
+ *
  * Devuelve `false` si el navegador no sabe mudar un nodo (`moveBefore`) y ha habido que
  * quitarlo y ponerlo. Ahí no avisa de que el puntero ya no está encima.
  *
  * @internal
  */
 export function placeHost(host: HTMLElement): boolean {
-  const cover = topDialog(document) ?? fullscreenHost(document);
+  const cover = topDialog(document, host) ?? fullscreenHost(host);
   const parent = cover ?? document.body;
   let moved = true;
   if (host.parentNode !== parent) {
@@ -50,6 +54,9 @@ export function placeHost(host: HTMLElement): boolean {
       if (focused && host.contains(focused)) focused.blur();
       parent.append(host);
     }
+  } else if (host.contains(topDialog(document)) || host.contains(document.fullscreenElement)) {
+    // Enseñarlos otra vez los pondría encima de lo que se ha abierto desde uno de ellos.
+    return true;
   }
   const region = host.firstElementChild as HTMLElement | null;
   if (region && "showPopover" in HTMLElement.prototype) {
