@@ -21,6 +21,7 @@ import {
   DialogTrigger,
 } from "@/components/Dialog";
 import { Navbar, NavbarActions } from "@/components/Navbar";
+import { arbolDe } from "@/test/accesibilidad";
 import { contrasteDelTexto, delSistema } from "@/test/colores";
 import { emula } from "@/test/emula";
 import { letraDelNavegador } from "@/test/letra";
@@ -685,6 +686,34 @@ describe("Menu: tu CSS esconde algo con el menú abierto", () => {
       expect(screen.getByRole("menu").getBoundingClientRect().right).toBeGreaterThan(suyo.getBoundingClientRect().left);
     });
     expect(suyo).not.toBeVisible();
+  });
+});
+
+describe("Menu: el nodo del que cuelga es un `<div>` más de `body`", () => {
+  // Contaba en el `gap`, y con esa regla mediría lo que la ventana.
+  it("abrirlo no mueve ni tapa lo demás", async () => {
+    render(
+      <>
+        <style>{`
+          body { display: grid; gap: 80px; align-content: center }
+          body > div { min-height: 100vh; background: white }
+        `}</style>
+        <MenuCon items="Editar" />
+      </>,
+    );
+    const antes = boton().getBoundingClientRect();
+    await userEvent.click(boton());
+    await screen.findByRole("menu");
+    expect(boton().getBoundingClientRect().top).toBe(antes.top);
+    expect(document.elementFromPoint(antes.left + 1, antes.top + antes.height / 2)).toBe(boton());
+  });
+
+  it("un lector de pantalla lo lee detrás de su botón, y no al final de la página", async () => {
+    render(<><MenuCon items="Editar" /><button>Después</button></>);
+    await userEvent.click(boton());
+    const orden = async () =>
+      (await arbolDe(document.body)).flatMap((nodo) => /^(?:button|menu) "[^"]*"/.exec(nodo) ?? []);
+    await expect.poll(orden).toEqual(['button "Abrir"', 'menu "Abrir"', 'button "Después"']);
   });
 });
 

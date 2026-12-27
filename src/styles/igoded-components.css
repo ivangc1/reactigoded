@@ -2439,6 +2439,17 @@ LOS ITEMS:
   flex-shrink: 0;
 }
 
+/* El nodo del que cuelgan un menú o una ayuda es un `<div>` más de `body`. Si ahí tienes una
+   rejilla, o una regla para `body > div`, contaría: al abrirlos, se movería lo demás. Con
+   `display: contents` tampoco, pero un lector de pantalla leería el menú al final de la página
+   y no detrás de su botón. A todo lo ancho, porque de ahí salen los topes del menú y la ayuda. */
+[data-floating-ui-portal]:where(:has(> .ig-menu-content, > .ig-tooltip)) {
+  all: unset;
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+}
+
 /* Los topes con los que Floating UI lleva el foco del botón a la lista. Sin ancho ni
    puntero, axe sabe lo que son; con ellos, los da por controles escondidos. */
 .ig-menu :where([data-floating-ui-focus-guard][aria-hidden]),

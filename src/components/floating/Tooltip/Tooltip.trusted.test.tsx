@@ -129,6 +129,23 @@ describe("Tooltip: contenido al pasar el puntero o al recibir el foco", () => {
     await expect.poll(burbuja).toBeNull();
   });
 
+  // El nodo del que cuelga es un `<div>` más de `body`, y contaba en su `gap`: el botón se iba de
+  // debajo del puntero, y la ayuda se cerraba.
+  it("con `body` en rejilla, sale sin mover lo demás", async () => {
+    render(
+      <>
+        <style>{"body { display: grid; gap: 80px; align-content: center; height: 100vh }"}</style>
+        <Ejemplo content="Borra el archivo sin pasar por la papelera" />
+      </>,
+    );
+    const { top } = boton("Eliminar").getBoundingClientRect();
+    await userEvent.hover(boton("Eliminar"));
+    const globo = await burbujaColocada();
+    await pausa(100);
+    expect(burbuja()).toBe(globo);
+    expect(boton("Eliminar").getBoundingClientRect().top).toBe(top);
+  });
+
   it("su contenido sigue sin recibir el foco ni el puntero", async () => {
     render(
       <Ejemplo
