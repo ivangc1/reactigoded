@@ -8,12 +8,14 @@ import {
 import {
   useContext,
   useId,
+  type FocusEvent,
   type HTMLAttributes,
   type KeyboardEvent,
   type Ref,
   type RefObject,
 } from "react";
 import { cn } from "@/utils/cn";
+import { isHidden } from "@/utils/isHidden";
 import { DialogElementContext } from "@/components/Dialog/DialogContext";
 import { placementData } from "@/components/floating/primitives/placement";
 import { useMenu } from "./MenuContext";
@@ -45,6 +47,7 @@ export function MenuContent({
   ref,
   container,
   style,
+  onBlur,
   onKeyDown,
   ...rest
 }: MenuContentProps) {
@@ -82,10 +85,21 @@ export function MenuContent({
     setOpen(false);
   };
 
+  // Si tu CSS esconde el item que tiene el foco, como uno que solo sale en el móvil al
+  // girarlo, el navegador se lo quita y no se lo da a nadie: lo recoge el menú, y las
+  // flechas siguen. Los eventos de un menú que lleve dentro llegan aquí, pero no son suyos.
+  const handleBlur = (e: FocusEvent<HTMLDivElement>) => {
+    onBlur?.(e);
+    const { currentTarget: menu, relatedTarget, target } = e;
+    if (!relatedTarget && menu.contains(target) && isHidden(target, menu)) {
+      menu.focus({ preventScroll: true });
+    }
+  };
+
   // Sin `root`, a `body`. Con `null` (el `<dialog>` se está montando) espera.
   //
   // El foco lo ponen `useListNavigation` al abrir y `Menu` al cerrar. `restoreFocus`: si
-  // se va el item que lo tiene, lo recoge el menú, y las flechas siguen.
+  // el item que lo tiene deja de estar en la página, también lo recoge el menú.
   return (
     <FloatingPortal {...(root === undefined ? {} : { root })}>
       <FloatingFocusManager
@@ -96,7 +110,7 @@ export function MenuContent({
         restoreFocus
       >
         <div
-          {...getFloatingProps({ ...rest, onKeyDown: handleKeyDown })}
+          {...getFloatingProps({ ...rest, onBlur: handleBlur, onKeyDown: handleKeyDown })}
           ref={refMerged}
           id={id ?? fallbackId}
           aria-labelledby={

@@ -661,6 +661,21 @@ describe("MenuContent", () => {
     expect(screen.getByTestId("custom-portal-root")).toContainElement(screen.getByRole("menu"));
   });
 
+  it("si es la ventana la que pierde el foco, el item se lo queda, y tu `onBlur` se entera", () => {
+    const alSalir = vi.fn();
+    render(
+      <Menu defaultOpen>
+        <MenuTrigger>x</MenuTrigger>
+        <MenuContent onBlur={alSalir}><MenuItem>Editar</MenuItem></MenuContent>
+      </Menu>,
+    );
+    const item = screen.getByRole("menuitem");
+    item.focus();
+    fireEvent.blur(item);
+    expect(item).toHaveFocus();
+    expect(alSalir).toHaveBeenCalledOnce();
+  });
+
   it("tu `style` se suma al de la posición", () => {
     render(
       <Menu defaultOpen>

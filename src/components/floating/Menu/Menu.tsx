@@ -76,7 +76,7 @@ export interface MenuProps extends HTMLAttributes<HTMLDivElement> {
  *
  * Con el teclado: ↑ y ↓ recorren la lista, Inicio y Fin van a los extremos, una letra
  * lleva al que empieza por ella, y Enter o Espacio lo eligen. Se cierra al elegir, con
- * Escape, al salir con Tab y al pulsar fuera.
+ * Escape, al salir con Tab, al pulsar fuera y si tu CSS quita su botón.
  *
  * Nada de alrededor lo recorta. Si no cabe donde pides, sale por el otro lado, y si es
  * muy largo se desplaza por dentro.
@@ -147,7 +147,19 @@ export function Menu({
         },
       }),
     ],
-    whileElementsMounted: autoUpdate,
+    // Si tu CSS quita su botón con el menú abierto, como uno que solo sale en el móvil al
+    // girarlo, no queda al lado de qué ponerlo y se iría a la esquina: se cierra. Solo si
+    // antes ocupaba algún sitio: en jsdom no lo ocupa nada.
+    whileElementsMounted: (button, menu, update) => {
+      let hadRoom = false;
+      return autoUpdate(button, menu, () => {
+        const { width, height } = button.getBoundingClientRect();
+        const hasRoom = width + height > 0;
+        if (hadRoom && !hasRoom) setOpen(false);
+        else update();
+        hadRoom = hasRoom;
+      });
+    },
   });
 
   // Al cerrarse, el foco que estaba dentro vuelve al botón. Floating UI lo hace en un

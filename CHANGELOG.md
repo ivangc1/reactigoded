@@ -723,10 +723,12 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   menú abierto, con y sin `asChild`. Afecta a tests que lo busquen con el menú cerrado.
 - **`Menu`: al irse el item que tenía el foco, el teclado dejaba de responder.** El foco caía en la
   página (por ejemplo, con `closeOnSelect={false}` y un item que se quita al pulsarlo). Ahora lo
-  recoge el menú y las flechas y las letras siguen.
+  recoge el menú y las flechas y las letras siguen, también si lo que pasa es que lo esconde tu CSS.
 - **`Menu`: con un icono delante del texto, la letra no encontraba el item.** Un emoji, o las letras de
   una fuente de iconos (`<span aria-hidden="true">delete</span>`), contaban como el principio. Ahora lo
   encuentra por la primera letra de lo que se lee.
+- **`Menu`: si tu CSS quitaba su botón con el menú abierto, el menú se iba a la esquina de la página.**
+  Por ejemplo, uno que solo sale en el móvil, al girarlo. Ahora se cierra.
 - **La cabecera de `Accordion` que no se puede cerrar no lo decía.** Es la abierta con
   `collapsible={false}`. **Contrato DOM/ARIA:** lleva `aria-disabled="true"`, como pide el APG, y el
   cursor normal; sigue recibiendo el foco.

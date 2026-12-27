@@ -10,7 +10,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { Button } from "@/components/Button";
 import {
@@ -573,6 +573,119 @@ it("abierto desde una Navbar fija, se ve por encima de ella", async () => {
     expect(menu).toContainElement(document.elementFromPoint(left + 20, top + 2) as HTMLElement);
   });
   expect(menu.getBoundingClientRect().top).toBeLessThan(screen.getByRole("banner").getBoundingClientRect().bottom);
+});
+
+// Lo que solo sale en un móvil se esconde al girarlo.
+describe("Menu: tu CSS esconde algo con el menú abierto", () => {
+  const alGirar = (css: string) => `@media (width >= 48rem) { .en-el-movil { ${css} } }`;
+
+  beforeEach(async () => {
+    await page.viewport(390, 800);
+  });
+
+  const enOtro = (menu: ReactNode) => (
+    <Menu defaultOpen><MenuTrigger>Fuera</MenuTrigger><MenuContent>{menu}</MenuContent></Menu>
+  );
+
+  it.each([
+    ["con «display: none»", "display: none", (menu: ReactNode) => menu],
+    ["con «visibility: hidden»", "visibility: hidden", (menu: ReactNode) => menu],
+    ["en un menú dentro de otro", "display: none", enOtro],
+  ])("si es el item que tiene el foco, %s, lo recoge el menú y las flechas siguen", async (_, css, donde) => {
+    render(
+      <>
+        <style>{alGirar(css)}</style>
+        {donde(
+          <Menu>
+            <MenuTrigger>Abrir</MenuTrigger>
+            <MenuContent>
+              <MenuItem className="en-el-movil">Buscar</MenuItem>
+              <MenuItem>Cortar</MenuItem>
+            </MenuContent>
+          </Menu>,
+        )}
+      </>,
+    );
+    await recorre([["{ArrowDown}", "Buscar"]]);
+    await page.viewport(1280, 800);
+    await waitFor(() => {
+      expect(screen.getByRole("menu", { name: "Abrir" })).toHaveFocus();
+    });
+    await userEvent.keyboard("{ArrowDown}");
+    await tieneElFoco("Cortar");
+  });
+
+  it("si un item se esconde al llevar el foco a un campo, se lo queda el campo", async () => {
+    render(
+      <>
+        <input aria-label="Nombre" />
+        <Menu>
+          <MenuTrigger>Abrir</MenuTrigger>
+          <MenuContent>
+            <MenuItem
+              onClick={(e) => {
+                e.currentTarget.style.display = "none";
+                screen.getByRole("textbox").focus();
+              }}
+            >
+              Renombrar
+            </MenuItem>
+          </MenuContent>
+        </Menu>
+      </>,
+    );
+    await recorre([["{ArrowDown}", "Renombrar"]]);
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => {
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    });
+    expect(screen.getByRole("textbox")).toHaveFocus();
+  });
+
+  // Sin sitio al que arrimarse, se iba a la esquina de la página.
+  it.each([
+    ["su botón", { className: "en-el-movil" }, {}],
+    ["lo que envuelve a su botón", {}, { className: "en-el-movil" }],
+  ])("si es %s, se cierra", async (_, suyo, deFuera) => {
+    const cambia = vi.fn();
+    render(
+      <div {...deFuera}>
+        <style>{alGirar("display: none")}</style>
+        <Menu onOpenChange={cambia}>
+          <MenuTrigger {...suyo}>Abrir</MenuTrigger>
+          <MenuContent><MenuItem>Editar</MenuItem></MenuContent>
+        </Menu>
+      </div>,
+    );
+    await userEvent.click(boton());
+    await screen.findByRole("menu");
+    await page.viewport(1280, 800);
+    await waitFor(() => {
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    });
+    expect(cambia.mock.calls).toEqual([[true], [false]]);
+  });
+
+  // El de una fila que solo se ve con el puntero encima deja de verse de camino al menú.
+  it("si su botón solo se hace invisible, sigue abierto y a su lado", async () => {
+    render(
+      <div style={{ textAlign: "end" }}>
+        <style>{alGirar("visibility: hidden")}</style>
+        <Menu>
+          <MenuTrigger className="en-el-movil">Abrir</MenuTrigger>
+          <MenuContent><MenuItem>Editar</MenuItem></MenuContent>
+        </Menu>
+      </div>,
+    );
+    const suyo = boton();
+    await userEvent.click(suyo);
+    await screen.findByRole("menu");
+    await page.viewport(1280, 800);
+    await waitFor(() => {
+      expect(screen.getByRole("menu").getBoundingClientRect().right).toBeGreaterThan(suyo.getBoundingClientRect().left);
+    });
+    expect(suyo).not.toBeVisible();
+  });
 });
 
 // Colgado de `body`, el menú queda detrás del diálogo; y con `absolute`, o si el
