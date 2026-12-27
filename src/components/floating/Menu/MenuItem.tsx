@@ -129,15 +129,16 @@ export function MenuItem({
     if (closeOnSelect && !e.defaultPrevented) setOpen(false);
   };
 
-  // El espacio pulsa un botón, pero no un enlace. Si se está escribiendo el nombre
-  // de un item, es parte de él.
+  // El navegador pulsa un botón con Enter y con el espacio, un enlace solo con Enter, y
+  // con ninguno un `<div>` que venga con `asChild`. El espacio, si se está escribiendo el
+  // nombre de un item, es parte de él.
   const handleKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     onKeyDown?.(e);
+    const enter = e.key === "Enter";
     if (
-      e.key !== " " ||
+      !(enter || (e.key === " " && !typingRef.current)) ||
       e.defaultPrevented ||
-      e.currentTarget.matches("button") ||
-      typingRef.current
+      e.currentTarget.matches(enter ? "button, a[href]" : "button")
     ) {
       return;
     }

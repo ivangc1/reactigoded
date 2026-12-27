@@ -767,15 +767,21 @@ describe("MenuItem con asChild", () => {
     expect(item("Ajustes")).toHaveFocus();
   });
 
-  it("un botón propio se pulsa una sola vez con el espacio", async () => {
-    await abreCon(
-      <MenuItem asChild>
-        <button onClick={ir}>Ajustes</button>
-      </MenuItem>,
-    );
-    await userEvent.keyboard(" ");
-    expect(ir).toHaveBeenCalledOnce();
-    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  // El navegador pulsa el botón con las dos teclas, y el `<div>` con ninguna.
+  describe.each([
+    ["un botón", <button key="b">Ajustes</button>],
+    ["un `<div>`", <div key="d">Ajustes</div>],
+  ])("%s propio", (_, propio) => {
+    it.each(elegir)("con %s se elige una sola vez, y el menú se cierra", async (_, elige) => {
+      await abreCon(
+        <MenuItem asChild onClick={ir}>
+          {propio}
+        </MenuItem>,
+      );
+      await elige();
+      expect(ir).toHaveBeenCalledOnce();
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    });
   });
 });
 

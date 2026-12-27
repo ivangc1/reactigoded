@@ -625,7 +625,7 @@ describe("MenuItem con href: las teclas que lo eligen", () => {
   it("Enter lo elige una sola vez", () => {
     const onClick = vi.fn();
     render(
-      <Menu defaultOpen>
+      <Menu defaultOpen closeOnSelect={false}>
         <MenuTrigger>Abrir</MenuTrigger>
         <MenuContent>
           <MenuItem href="/perfil" onClick={onClick}>
