@@ -462,7 +462,7 @@ describe.each([
     await userEvent.click(boton("Abrir"));
     await userEvent.click(boton("Lanzar"));
     await esperarToasts(1);
-    expect(await regionesVivas()).toEqual(["group polite"]);
+    expect(await regionesVivas()).toEqual(["generic polite"]);
     // Si algo lo tapara o lo cortara, los clics no llegarían. Y no son en el fondo, que cierra.
     await userEvent.click(screen.getByText("Aviso 1"));
     await userEvent.click(cerrares()[0]!);
@@ -624,6 +624,35 @@ describe.each([
     await esperarToasts(0);
   });
 
+  it("un menú abierto en un toast sigue encima de él al abrirse y al cerrarse un diálogo", async () => {
+    const message = (
+      <div style={{ paddingBottom: 100 }}>
+        <Menu>
+          <MenuTrigger>Opciones</MenuTrigger>
+          <MenuContent><MenuItem>Archivar</MenuItem></MenuContent>
+        </Menu>
+      </div>
+    );
+    const app = (abierta: boolean) => (
+      <ToastProvider defaultDuration={0}>
+        <Lanzador opciones={[{ message }]} />
+        <Dialog open={abierta}><DialogContent aria-label="Ficha" /></Dialog>
+      </ToastProvider>
+    );
+    const { rerender } = render(app(false));
+    await userEvent.click(boton("Lanzar"));
+    await esperarToasts(1);
+    await userEvent.click(boton("Opciones"));
+    for (const abierta of [true, false]) {
+      rerender(app(abierta));
+      expect(encimaDe()).toBe(abierta ? "Ficha" : null);
+      await expect.poll(() => {
+        const { left, top } = screen.getByRole("menuitem").getBoundingClientRect();
+        return document.elementFromPoint(left + 5, top + 5)?.textContent;
+      }).toBe("Archivar");
+    }
+  });
+
   it("si el diálogo desaparece de golpe, los toasts se quedan", async () => {
     const app = (conFicha: boolean) => (
       <ToastProvider defaultDuration={0}>
@@ -641,7 +670,7 @@ describe.each([
     await esperarToasts(1);
     rerender(app(false));
     expect(encimaDe()).toBeNull();
-    expect(region()).not.toHaveAttribute("popover");
+    expect(region().parentElement).not.toHaveAttribute("popover");
     await userEvent.click(cerrares()[0]!);
     await esperarToasts(0);
     unmount();
@@ -687,15 +716,38 @@ describe("ToastProvider: el aspecto encima de un `Dialog`", () => {
     const { rerender } = render(app(false));
     await userEvent.click(boton("Lanzar"));
     await esperarToasts(1);
+    const region = document.querySelector<HTMLElement>(".ig-toast-container")!;
+    const nodo = region.parentElement!;
+    const enLaPagina = nodo.cloneNode();
     for (const position of POSICIONES) {
       rerender(app(false, position));
+      expect(nodo.cloneNode()).toEqual(enLaPagina);
       const antes = aspecto();
       rerender(app(true, position));
-      expect(document.querySelector("dialog .ig-toast-container:popover-open")).toBeInTheDocument();
+      expect(document.querySelector("dialog > :popover-open > .ig-toast-container")).toBeInTheDocument();
       expect(aspecto(), position).toEqual(antes);
+      // La coloca él, y no el diálogo con su `transform`.
+      expect(region.offsetParent).toBe(nodo);
     }
     await userEvent.click(cerrares()[0]!);
     await esperarToasts(0);
+  });
+
+  it("y sin React, con el contenedor en la capa de arriba, también", () => {
+    render(
+      <>
+        <style>{"* { animation: none !important } ::backdrop { background: red }"}</style>
+        <div className="ig-toast-container ig-toast-container-top-right">
+          <div className="ig-toast"><div className="ig-toast-content">Ya está</div></div>
+        </div>
+      </>,
+    );
+    const antes = aspecto();
+    const region = document.querySelector<HTMLElement>(".ig-toast-container")!;
+    region.popover = "manual";
+    region.showPopover();
+    expect(aspecto()).toEqual(antes);
+    expect(getComputedStyle(region, "::backdrop").display).toBe("none");
   });
 
   it("también con el `ToastProvider` dentro de un diálogo que carga", async () => {
@@ -732,6 +784,6 @@ describe("ToastProvider: el aspecto encima de un `Dialog`", () => {
     await esperarToasts(1);
     const region = document.querySelector(".ig-toast-container");
     expect(region?.parentElement).toBe(screen.getByTestId("sitio"));
-    expect(region).not.toHaveAttribute("popover");
+    expect(document.querySelector("[popover]")).not.toBeInTheDocument();
   });
 });

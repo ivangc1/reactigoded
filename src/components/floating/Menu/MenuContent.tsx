@@ -108,8 +108,6 @@ export function MenuContent({
         restoreFocus
       >
         <div
-          // Los toasts anuncian lo que entra en ellos, y un menú ya se lee al enfocarlo.
-          aria-live={root?.ariaLive ? "off" : undefined}
           {...getFloatingProps({ ...rest, onBlur: handleBlur, onKeyDown: handleKeyDown })}
           ref={refMerged}
           id={id ?? fallbackId}

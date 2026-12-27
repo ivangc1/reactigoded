@@ -185,10 +185,10 @@ export function Tooltip({
   const [isOpen, setIsOpen] = useState(false);
   // Se cierra del todo, y no solo se esconde: si no, saldría sola al volver a haber algo que decir.
   if (isOpen && !hasContent(content)) setIsOpen(false);
-  // En el estado, y no solo en la ref: de dónde está depende cómo se coloca la burbuja.
+  // En el estado, y no solo en la ref: de dónde está depende de dónde cuelga la burbuja.
   const [button, setButton] = useState<HTMLElement | null>(null);
-  const ownRoot = portalRoot(useContext(DialogElementContext), isOpen ? button : null);
-  const root = container ?? ownRoot;
+  const dialog = useContext(DialogElementContext);
+  const root = container ?? portalRoot(dialog, isOpen ? button : null);
 
   const { refs, floatingStyles, context } = useFloating({
     open: isOpen,
@@ -208,8 +208,6 @@ export function Tooltip({
       setIsOpen(open);
     },
     placement,
-    // Con `absolute`, un diálogo recorta lo que cuelga de él.
-    strategy: root === undefined ? "absolute" : "fixed",
     middleware: [offset(8), flip(), shift({ padding: 8 })],
     whileElementsMounted: autoUpdate,
   });
@@ -246,10 +244,10 @@ export function Tooltip({
   );
   const setFloatingRef = useCallback(
     (node: HTMLElement | null) => {
-      escapeClipping(node, ownRoot);
+      escapeClipping(node);
       refs.setFloating(node);
     },
-    [refs, ownRoot],
+    [refs],
   );
 
   const referenceRef = useMergeRefs([setReferenceRef, outerRef ?? null]);
@@ -305,8 +303,6 @@ export function Tooltip({
       <span
         role="tooltip"
         aria-labelledby={tooltipId}
-        // Los toasts anuncian lo que entra en ellos, y la ayuda ya se lee con su botón.
-        aria-live={ownRoot?.ariaLive ? "off" : undefined}
         ref={setFloatingRef}
         style={floatingStyles}
         className={cn("ig-tooltip", variant !== "neutral" && `ig-tone-${variant}`, contentClassName)}

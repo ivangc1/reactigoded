@@ -17,7 +17,7 @@ y los selectores de fecha, hora y color. No van los que tapan la página sin col
 No se exporta nada de aquí.
 
 - **`placement.ts`**: los doce sitios de `placement`, los `data-side` y `data-align` que se ponen en lo
-  que flota, de dónde cuelga y qué hacer si eso lo recorta.
+  que flota, de dónde cuelga y cómo se libra de que eso lo recorte.
 - **`useLayerDismiss.ts`**: cerrar con Escape o pulsando fuera. **Todo lo que flota se cierra con él, y
   nunca con el `useDismiss` de Floating UI**: dentro de un `Dialog`, la tecla o el clic que cierra un
   menú cerraría también el diálogo. `useLayerDismiss.test.tsx` falla si alguien importa `useDismiss`, y
@@ -28,4 +28,5 @@ No se exporta nada de aquí.
 En `document.body`, para que nada lo recorte. Si su botón está en algo que va por encima de la página,
 dentro de ello: lo que queda fuera de un diálogo modal ni se ve ni se puede pulsar. Del `Dialog` avisa
 `DialogElementContext`; otro `<dialog>`, un `popover`, un toast o algo a pantalla completa los busca
-`portalRoot` al abrir. `container` les gana. El porqué, en `docs/decisions/C-02-modal-tooltip-portal.md`.
+`portalRoot` al abrir. `container` les gana. Y para que nada de eso lo recorte, `escapeClipping` lo sube
+a la capa de arriba del navegador. El porqué, en `docs/decisions/C-02-modal-tooltip-portal.md`.

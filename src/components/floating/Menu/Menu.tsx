@@ -128,7 +128,7 @@ export function Menu({
     [setValue],
   );
 
-  // En el estado, y no solo en la ref: de dónde está depende cómo se coloca la lista.
+  // En el estado, y no solo en la ref: de dónde está depende de dónde cuelga la lista.
   const [button, setButton] = useState<HTMLElement | null>(null);
   const root = portalRoot(useContext(DialogElementContext), open ? button : null);
 
@@ -138,8 +138,6 @@ export function Menu({
       setOpen(next, reason);
     },
     placement,
-    // Con `absolute`, un diálogo recorta lo que cuelga de él.
-    strategy: root === undefined ? "absolute" : "fixed",
     middleware: [
       offset(4),
       flip(),
@@ -285,10 +283,10 @@ export function Menu({
   );
   const setFloating = useCallback(
     (node: HTMLElement | null) => {
-      escapeClipping(node, root);
+      escapeClipping(node);
       refs.setFloating(node);
     },
-    [refs, root],
+    [refs],
   );
   const ctxValue = useMemo(
     () => ({

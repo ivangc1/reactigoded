@@ -1,3 +1,5 @@
+import { raise } from "@/utils/topLayer";
+
 /**
  * Dónde se coloca algo que flota: el lado y, detrás del guion, con qué borde se
  * alinea. Sin guion, centrado.
@@ -46,34 +48,22 @@ export function portalRoot(dialog: HTMLElement | null | undefined, button: Eleme
   return cover && !cover.contains(dialog ?? cover.ownerDocument.body) ? cover : dialog;
 }
 
-/** Con cualquiera de estas, una caja coloca y recorta también lo `fixed` que lleva dentro. */
-const CLIPS_FIXED = [
-  "backdrop-filter",
-  "filter",
-  "transform",
-  "translate",
-  "scale",
-  "rotate",
-  "perspective",
-  "contain",
-  "will-change",
-];
-
 /**
- * De un menú que cuelga de un diálogo de cristal (`ig-glass`) se vería solo lo que quepa en él. Si
- * de lo que cuelga recorta así, su portal va también en la capa de arriba, como los toasts, y ya no
- * lo recorta nada.
+ * Lo que cuelga de un diálogo, de un `popover`, de un toast o de tu `container` se vería recortado
+ * por ello: por su `overflow`, por un `clip-path`, por un cristal que le llega después… Su portal va
+ * en la capa de arriba, como los toasts, y ahí no lo recorta nada.
+ *
+ * Lo que cuelga de la página se queda como está, y ahí manda su `z-index`. Y la ayuda de una opción
+ * va dentro del portal de su menú, que ya está donde debe.
  *
  * @internal
  */
-export function escapeClipping(
-  floating: HTMLElement | null,
-  root: HTMLElement | null | undefined,
-): void {
+export function escapeClipping(floating: HTMLElement | null): void {
   const portal = floating?.parentElement;
-  const css = root?.ownerDocument.defaultView?.getComputedStyle(root);
-  if (!portal || !css || !("showPopover" in portal)) return;
-  if (CLIPS_FIXED.every((name) => /^(?:none|auto)?$/.test(css.getPropertyValue(name)))) return;
-  portal.popover = "manual";
-  portal.showPopover();
+  if (!portal || portal.parentElement?.matches("body, [data-floating-ui-portal]")) return;
+  // Si tu ref cambia en cada render, llega otra vez cuando ya está arriba.
+  if (portal.popover) return;
+  raise(portal, { top: "0", insetInline: "0" });
+  // Los toasts anuncian lo que entra en ellos, y esto se lee al enfocarlo.
+  portal.ariaLive = "off";
 }

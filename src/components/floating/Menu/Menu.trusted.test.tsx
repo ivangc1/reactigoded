@@ -771,8 +771,8 @@ describe("Menu: el nodo del que cuelga es un `<div>` más de `body`", () => {
   });
 });
 
-// Colgado de `body`, el menú queda detrás del diálogo; y con `absolute`, o si el
-// diálogo se mueve al aparecer, el diálogo lo recorta.
+// Colgado de `body`, el menú queda detrás del diálogo; y sin subir a la capa de arriba, el
+// diálogo lo recorta.
 describe("Menu: dentro de un Dialog más pequeño que él", () => {
   const OCHO = ["Ver", "Editar", "Duplicar", "Mover", "Compartir", "Descargar", "Archivar", "Borrar"];
 

@@ -2,6 +2,7 @@
 
 import type { DialogHTMLAttributes, RefObject } from "react";
 import { focusedFrom, type Focusable } from "@/utils/focusedFrom";
+import { raiseInside } from "@/utils/topLayer";
 
 interface OpenOptions {
   /** El que pide. El que lleva depende de si está encima (ver `sync`). */
@@ -107,11 +108,7 @@ function raise(dialog: HTMLDialogElement, entry: OpenDialog): void {
   // Si aun así no lo tiene: happy-dom y jsdom, por ejemplo, no enfocan nada al abrir.
   if (target && focusedFrom(target) !== target) target.focus();
   openDialogs.set(dialog, entry);
-  // Un menú de dentro que ya estuviera en la capa de arriba (`escapeClipping`) ha quedado debajo.
-  for (const portal of dialog.querySelectorAll<HTMLElement>("[data-floating-ui-portal][popover]")) {
-    portal.hidePopover();
-    portal.showPopover();
-  }
+  raiseInside(dialog);
 }
 
 /**

@@ -57,7 +57,7 @@ comportamiento y de aspecto en casi todos los componentes.
 - En una pantalla táctil no se aplican los estilos de `:hover`, tampoco los de `hover:ig-…`.
 - Hacen falta Chrome o Edge 138, Firefox 152 o Safari 26.2, o más nuevos.
 
-El paquete lleva 278 ficheros: uno por componente, con sus tipos; los plugins y la orden, y las
+El paquete lleva 279 ficheros: uno por componente, con sus tipos; los plugins y la orden, y las
 hojas de estilo.
 
 ### Nombres que cambian
@@ -570,8 +570,7 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   en un test, `getByRole("img", { name })` vale para los dos.
 - **Un `Button` no se encoge en una fila.** Si le dabas `width: 100%` al lado de otro elemento,
   ahora se sale: usa `block`, y se reparten el ancho.
-- **El `Dialog` aparece con un fundido**, sin crecer ni bajar, para no recortar mientras tanto lo
-  que flota dentro.
+- **El `Dialog` aparece con un fundido**, sin crecer ni bajar.
 - **`size` de `Dialog` da el ancho**: 24, 32, 48 o 64rem, sin pasar del 90 % de la ventana y haya lo
   que haya dentro. Antes era un máximo y la caja medía lo que su contenido; para eso, `style={{
   width: "fit-content" }}`.
@@ -1107,11 +1106,13 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   `SidebarToggle`, y el que pases como `icon` de `SidebarHeader`, va en un `<span>`. En un test,
   `getByText("Guardar")` da ese `<span>`; el botón lo da `getByRole("button", { name: "Guardar" })`.
 - **`Menu` y `Tooltip` dentro de un `Dialog`** funcionan sin pasar `container`: salen por encima,
-  enteros, y se pueden pulsar, también en uno de cristal (`ig-glass`). Si les pasabas
-  `container={dialogRef}`, puedes quitarlo.
+  enteros, y se pueden pulsar, tenga el diálogo el CSS que tenga (`ig-glass`, un `clip-path`…). Si les
+  pasabas `container={dialogRef}`, puedes quitarlo.
 - **`Menu` y `Tooltip` dentro de otro `<dialog>`, de un `popover` del navegador o de algo a pantalla
-  completa** (`requestFullscreen()`) salen también por encima. Se abrían detrás, y con `container` el
-  `<dialog>` recortaba el menú.
+  completa** (`requestFullscreen()`) salen también por encima. Se abrían detrás.
+- **Tu `container` no recorta un `Menu` ni un `Tooltip`**, como hacía si llevaba `overflow: hidden`.
+  Con él van en la capa de arriba del navegador, por encima de toda la página: ahí su `z-index` no
+  cuenta.
 - **`Menu` y `Tooltip` dentro de un toast** salen por encima de él. Salían detrás: la ayuda no se
   veía, y del menú, solo lo que asomaba.
 - **Abrir un `Menu` o un `Tooltip` no mueve lo demás** si tu `<body>` es una rejilla o una fila con

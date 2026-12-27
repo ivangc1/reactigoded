@@ -2,6 +2,7 @@
 
 import { topDialog } from "@/components/Dialog/openDialogs";
 import { focusedFrom } from "@/utils/focusedFrom";
+import { raise } from "@/utils/topLayer";
 
 /**
  * El nodo en el que se montan los toasts, para poder mudarlos sin que React se entere: si
@@ -12,6 +13,8 @@ import { focusedFrom } from "@/utils/focusedFrom";
 export function createHost(): HTMLElement | null {
   if (typeof document === "undefined") return null;
   const host = document.createElement("div");
+  // La marca de los portales de lo que flota: por ella se encuentran para subirlos.
+  host.setAttribute("data-floating-ui-portal", "");
   host.style.display = "contents";
   return host;
 }
@@ -28,9 +31,8 @@ function fullscreenHost(host: HTMLElement): Element | null {
  * diálogo tapa lo que no lleva dentro, y no deja pulsarlo ni que se oiga. Lo que esté a
  * pantalla completa, igual.
  *
- * Dentro, los toasts van en la capa de arriba del navegador (`popover`), y así el diálogo no
- * los recorta ni los atenúa. Se enseñan otra vez en cada cambio: el último en entrar es el que
- * queda encima.
+ * Dentro, los toasts van en la capa de arriba del navegador, y así el diálogo no los recorta ni
+ * los atenúa. Suben otra vez en cada cambio: el último en llegar es el que queda encima.
  *
  * Lo que se abre desde un toast, como un `Dialog` en su mensaje, va dentro de ellos y ya sale por
  * encima: ahí no se pueden meter.
@@ -58,14 +60,15 @@ export function placeHost(host: HTMLElement): boolean {
     // Enseñarlos otra vez los pondría encima de lo que se ha abierto desde uno de ellos.
     return true;
   }
-  const region = host.firstElementChild as HTMLElement | null;
-  if (region && "showPopover" in HTMLElement.prototype) {
-    // Quitarlo lo saca de la capa de arriba. Sin nada que la tape, la región es un `<div>` más.
-    region.removeAttribute("popover");
-    if (cover) {
-      region.popover = "manual";
-      region.showPopover();
-    }
+  if (cover) {
+    // Ocupa la ventana, y con `contain` es quien coloca la región. Si no, podría hacerlo un diálogo con
+    // `transform`.
+    raise(host, { inset: "0", contain: "layout", pointerEvents: "none" });
+  } else {
+    // Como al principio: sin nada que lo tape, es un `<div>` que no se nota.
+    host.removeAttribute("popover");
+    host.removeAttribute("style");
+    host.style.display = "contents";
   }
   return moved;
 }

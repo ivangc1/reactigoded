@@ -2450,6 +2450,13 @@ LOS ITEMS:
   inset-inline: 0;
 }
 
+/* Ese nodo y el de los toasts, dentro de un diálogo, están en la capa de arriba del navegador, donde
+   cada uno trae un fondo. Con una regla tuya para `::backdrop`, taparía la página. */
+[data-floating-ui-portal]:where(:has(> .ig-menu-content, > .ig-tooltip, > .ig-toast-container))::backdrop,
+.ig-toast-container::backdrop {
+  display: none;
+}
+
 /* Los topes con los que Floating UI lleva el foco del botón a la lista. Sin ancho ni
    puntero, axe sabe lo que son; con ellos, los da por controles escondidos. */
 .ig-menu :where([data-floating-ui-focus-guard][aria-hidden]),
@@ -2849,7 +2856,7 @@ COLOR: ig-tone-success, ig-tone-danger… Sin ninguno, gris.
 
 .ig-toast-container {
   position: fixed;
-  /* Encima de un diálogo es un `popover`, y el navegador le da sitio, marco y fondo. */
+  /* Sin React, en un diálogo es un `popover`, y el navegador le da sitio, marco y fondo. */
   inset: auto;
   /* Fuera de la muesca y de la barra de gestos de un móvil. */
   margin:
@@ -2875,7 +2882,9 @@ COLOR: ig-tone-success, ig-tone-danger… Sin ninguno, gris.
   pointer-events: none;
 }
 
-.ig-toast-container > * {
+/* Un menú que cuelga de ellos va en un nodo que hereda lo de arriba. */
+.ig-toast-container > *,
+:where(.ig-toast-container > [popover] > :not([aria-hidden])) {
   pointer-events: auto;
 }
 

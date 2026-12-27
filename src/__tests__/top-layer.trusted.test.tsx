@@ -5,8 +5,8 @@
  */
 import { render, screen, waitFor } from "@testing-library/react";
 import { useRef, useState, type ReactNode, type RefObject } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
 import {
   Button,
   Dialog,
@@ -19,6 +19,7 @@ import {
   ToastProvider,
   Tooltip,
   useToast,
+  type DialogContentProps,
 } from "@/index";
 
 function Pizarra({ children }: { children?: ReactNode }) {
@@ -127,11 +128,20 @@ async function alSalir(): Promise<void> {
 
 afterEach(async () => {
   if (document.fullscreenElement) await document.exitFullscreen();
+  await page.viewport(1280, 800);
+  window.scrollTo(0, 0);
 });
 
 const enUnDialog = (dentro: ReactNode, className?: string) => (
   <Dialog defaultOpen>
     <DialogContent aria-label="Clase" size="xl" className={className}>{dentro}</DialogContent>
+  </Dialog>
+);
+
+const enUnDialogCon = (suyo: DialogContentProps) => (dentro: ReactNode) => (
+  <Dialog>
+    <DialogTrigger>Abrir</DialogTrigger>
+    <DialogContent aria-label="Clase" {...suyo}>{dentro}</DialogContent>
   </Dialog>
 );
 
@@ -141,13 +151,11 @@ describe.each<[donde: string, tapa: string, panel: (dentro: ReactNode) => ReactN
   ["un `popover`", ":popover-open", (dentro) => <Filtros>{dentro}</Filtros>],
   ["un `<dialog>` que no es del DS", ":modal", (dentro) => <OtroDialogo>{() => dentro}</OtroDialogo>],
   ["un toast", ".ig-toast", (dentro) => <ToastProvider><EnUnToast>{dentro}</EnUnToast></ToastProvider>],
-  // Estos dos recortan también lo que lleva `position: fixed`.
-  ["un Dialog de cristal", ":modal", (dentro) => (
-    <Dialog>
-      <DialogTrigger>Abrir</DialogTrigger>
-      <DialogContent aria-label="Clase" className="ig-glass">{dentro}</DialogContent>
-    </Dialog>
-  )],
+  // Estos recortan también lo que lleva `position: fixed`.
+  ["un Dialog de cristal", ":modal", enUnDialogCon({ className: "ig-glass" })],
+  ["un Dialog con `clip-path`", ":modal", enUnDialogCon({ style: { clipPath: "inset(0 round 12px)" } })],
+  ["un Dialog con una máscara", ":modal", enUnDialogCon({ style: { maskImage: "linear-gradient(black, black)" } })],
+  ["un Dialog con `content-visibility`", ":modal", enUnDialogCon({ style: { contentVisibility: "auto" } })],
   ["un `popover` con `scale`", ":popover-open", (dentro) => <Filtros className="ig-scale-100">{dentro}</Filtros>],
 ])("dentro de %s", (_, tapa, panel) => {
   it("un Menu sale por encima, entero y debajo de su botón, y se puede pulsar", async () => {
@@ -182,8 +190,137 @@ it("con `container`, un `<dialog>` que no es del DS tampoco recorta el menú", a
   await abreElMenuEntero();
 });
 
-it("la ayuda de una opción sale por encima de su Menu, también en un Dialog de cristal", async () => {
-  render(enUnDialog(
+/** Un Menu y un Tooltip, y cómo comprobar que se ven enteros. */
+const LOS_DOS: [string, dentro: ReactNode, abre: () => Promise<void>, comprueba: () => Promise<unknown>][] = [
+  ["un Menu", <Opciones key="m" />, () => userEvent.click(boton("Opciones")), elMenuEntero],
+  [
+    "un Tooltip",
+    <Tooltip key="t" content="Se borra del todo"><Button>Borrar</Button></Tooltip>,
+    async () => { await userEvent.tab(); boton("Borrar").focus(); },
+    () => seVe(() => screen.getByRole("tooltip")),
+  ],
+];
+
+it.each(LOS_DOS)("un Dialog que se vuelve de cristal con %s abierto tampoco lo recorta", async (_, dentro, abre, comprueba) => {
+  render(
+    <>
+      <style>{"@media (width < 1000px) { .vidrio { backdrop-filter: blur(8px) } }"}</style>
+      {enUnDialog(dentro, "vidrio")}
+    </>,
+  );
+  await abre();
+  await comprueba();
+  await page.viewport(900, 800);
+  await waitFor(() => {
+    expect(getComputedStyle(screen.getByRole("dialog")).backdropFilter).toBe("blur(8px)");
+  });
+  await comprueba();
+});
+
+it("con la página desplazada, los toasts de un Dialog se ven, y su menú sale debajo de su botón", async () => {
+  render(
+    <ToastProvider>
+      <div style={{ height: 3000 }}>{enUnDialog(<><Guardar /><Opciones /></>)}</div>
+    </ToastProvider>,
+  );
+  window.scrollTo(0, 500);
+  await userEvent.click(boton("Guardar"));
+  await seVe(() => screen.getByText("Guardada"));
+  await abreElMenuEntero();
+  const hueco = screen.getByRole("menu").getBoundingClientRect().top - boton("Opciones").getBoundingClientRect().bottom;
+  expect(Math.abs(hueco - 4)).toBeLessThan(1);
+});
+
+it("en un `container` que recorta, un Menu y un Tooltip también salen enteros", async () => {
+  function Caja() {
+    const caja = useRef<HTMLDivElement>(null);
+    return (
+      <div ref={caja} style={{ height: 60, overflow: "hidden", transform: "translateX(20px)" }}>
+        <Tooltip content="Se borra del todo" placement="bottom" container={caja}><Button>Borrar</Button></Tooltip>
+        <Opciones container={caja} />
+      </div>
+    );
+  }
+  render(<Caja />);
+  await userEvent.hover(boton("Borrar"));
+  await seVe(() => screen.getByRole("tooltip"));
+  await abreElMenuEntero();
+});
+
+it("en un `container` que aún no está en la página, un Menu abierto no da un error", async () => {
+  const container = document.createElement("div");
+  onTestFinished(() => { container.remove(); });
+  render(
+    <Menu defaultOpen>
+      <MenuTrigger>Opciones</MenuTrigger>
+      <MenuContent container={container}><MenuItem>Ver</MenuItem></MenuContent>
+    </Menu>,
+  );
+  document.body.append(container);
+  expect(await screen.findByRole("menuitem", { name: "Ver" })).toBeVisible();
+});
+
+it("si tu ref cambia en cada render, un Menu abierto en un Dialog sube una sola vez", async () => {
+  const app = () => enUnDialog(
+    <Menu>
+      <MenuTrigger>Opciones</MenuTrigger>
+      <MenuContent ref={() => {}}><MenuItem>Ver</MenuItem></MenuContent>
+    </Menu>,
+  );
+  const { rerender } = render(app());
+  await userEvent.click(boton("Opciones"));
+  await seVe(() => screen.getByRole("menuitem", { name: "Ver" }));
+  // Si subiera otra vez, taparía lo que se hubiera abierto encima.
+  const sube = vi.fn();
+  document.querySelector("[data-floating-ui-portal]")?.addEventListener("beforetoggle", sube);
+  rerender(app());
+  expect(sube).not.toHaveBeenCalled();
+  expect(screen.getByRole("menu").parentElement?.matches(":popover-open")).toBe(true);
+});
+
+it("una regla tuya para `[popover]` o para `::backdrop` no cambia ni los menús ni los toasts de un Dialog", async () => {
+  const app = (abierto: boolean) => (
+    <ToastProvider>
+      <style>
+        {`[popover], :popover-open {
+            inset: auto auto 0 0; width: 200px; margin: 2rem; padding: 1rem; border: 1px solid; overflow: hidden; scale: 0.5;
+          }
+          ::backdrop { background: red }`}
+      </style>
+      <Guardar />
+      <Dialog open={abierto}><DialogContent aria-label="Clase"><Opciones /></DialogContent></Dialog>
+    </ToastProvider>
+  );
+  const toasts = () => screen.getByText("Guardada").closest(".ig-toast-container")!.getBoundingClientRect().toJSON() as unknown;
+  const { rerender } = render(app(false));
+  await userEvent.click(boton("Guardar"));
+  const enLaPagina = toasts();
+  rerender(app(true));
+  await abreElMenuEntero();
+  const arriba = [...document.querySelectorAll(":popover-open")];
+  expect(arriba).toHaveLength(2);
+  expect(arriba.map((nodo) => getComputedStyle(nodo, "::backdrop").display)).toEqual(["none", "none"]);
+  expect(toasts()).toEqual(enLaPagina);
+});
+
+it("un `<dialog>` tuyo que es el `container` de los toasts conserva su fondo", async () => {
+  render(
+    <OtroDialogo>
+      {(dialogo) => <ToastProvider container={dialogo}><Guardar /></ToastProvider>}
+    </OtroDialogo>,
+  );
+  await abre(":modal");
+  await userEvent.click(boton("Guardar"));
+  await seVe(() => screen.getByText("Guardada"));
+  expect(getComputedStyle(screen.getByRole("dialog"), "::backdrop").display).toBe("block");
+});
+
+it.each<[string, (menu: ReactNode) => ReactNode, number]>([
+  // Aquí manda el `z-index`, que deja los toasts por encima.
+  ["en la página, sin subir nada a la capa de arriba", (menu) => menu, 0],
+  ["en un Dialog de cristal, dentro de lo que ha subido el menú", (menu) => enUnDialog(menu, "ig-glass"), 1],
+])("la ayuda de una opción sale por encima de su Menu %s", async (_, donde, arriba) => {
+  render(donde(
     <Menu>
       <MenuTrigger>Opciones</MenuTrigger>
       <MenuContent>
@@ -191,12 +328,12 @@ it("la ayuda de una opción sale por encima de su Menu, también en un Dialog de
         <Tooltip content="Se borra del todo"><MenuItem>Borrar</MenuItem></Tooltip>
       </MenuContent>
     </Menu>,
-    "ig-glass",
   ));
   await userEvent.click(boton("Opciones"));
   await userEvent.hover(await screen.findByRole("menuitem", { name: "Borrar" }));
   const ayuda = (await seVe(() => screen.getByRole("tooltip"))).getBoundingClientRect();
   expect(ayuda.bottom).toBeGreaterThan(screen.getByRole("menu").getBoundingClientRect().top);
+  expect(document.querySelectorAll(":popover-open")).toHaveLength(arriba);
 });
 
 it("en un toast que está encima de un Dialog, un Menu sale por encima de los dos", async () => {

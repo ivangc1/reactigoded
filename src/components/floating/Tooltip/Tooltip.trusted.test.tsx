@@ -226,8 +226,8 @@ it("aparece en su sitio: su animación se suma a la posición, no la sustituye",
   });
 });
 
-// Colgada de `body`, la burbuja queda detrás del diálogo; y con `absolute`, o si el
-// diálogo se mueve al aparecer, el diálogo la recorta.
+// Colgada de `body`, la burbuja queda detrás del diálogo; y sin subir a la capa de arriba, el
+// diálogo la recorta.
 it("dentro de un Dialog más estrecho que ella se ve entera, también mientras aparece", async () => {
   render(
     <>
