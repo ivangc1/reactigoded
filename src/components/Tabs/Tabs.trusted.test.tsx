@@ -496,7 +496,7 @@ describe("TabsTrigger deshabilitada: recibe el foco y no se selecciona", () => {
   ])("con %s, ni el ratón ni Enter ni Espacio la seleccionan", async (_, apagada) => {
     const onClick = vi.fn();
     const onValueChange = vi.fn();
-    render(<Pedido apagada={{ ...apagada, onClick }} onValueChange={onValueChange} />);
+    render(<Pedido apagada={{ ...apagada, onClick, onClickCapture: onClick }} onValueChange={onValueChange} />);
     // Sin `force`, Playwright espera a que deje de estar deshabilitada.
     await userEvent.click(pestana("Extras"), { force: true });
     expect(pestana("Extras")).toHaveFocus();

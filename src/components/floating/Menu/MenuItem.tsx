@@ -33,7 +33,7 @@ interface CommonProps {
    * hacen nada. Sale como `aria-disabled="true"` y no como el `disabled`
    * nativo, que no admite foco; un enlace, además, pierde su destino.
    * `aria-disabled` puesto a mano hace lo mismo. De tus manejadores solo se
-   * calla `onClick`: los demás (`onKeyDown`, `onPointerDown`…) se ejecutan.
+   * callan los del clic: los demás (`onKeyDown`, `onPointerDown`…) se ejecutan.
    */
   disabled?: boolean | undefined;
   /**

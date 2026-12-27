@@ -404,7 +404,7 @@ describe("AccordionTrigger: aria-disabled", () => {
     render(
       <Accordion>
         <AccordionItem value="A">
-          <AccordionTrigger aria-disabled={ariaDisabled} onClick={onClick}>
+          <AccordionTrigger aria-disabled={ariaDisabled} onClickCapture={onClick} onClick={onClick}>
             A
           </AccordionTrigger>
         </AccordionItem>

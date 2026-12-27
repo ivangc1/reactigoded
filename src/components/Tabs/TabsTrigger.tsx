@@ -7,7 +7,7 @@ import { idPart } from "@/utils/idPart";
 import { isHidden } from "@/utils/isHidden";
 import { isShortcut } from "@/utils/isShortcut";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
-import { composeRefs } from "@/components/Slot";
+import { composeRefs, swallow } from "@/components/Slot";
 import { useTabs } from "./TabsContext";
 
 export interface TabsTriggerProps
@@ -120,8 +120,8 @@ export function TabsTrigger({
       aria-disabled={isDisabled || ariaDisabled}
       tabIndex={value === tabStop ? 0 : -1}
       className={cn("ig-tabs-trigger", isActive && "ig-tabs-trigger-active", className)}
+      onClickCapture={isDisabled ? swallow : rest.onClickCapture}
       onClick={(e) => {
-        if (isDisabled) return;
         rest.onClick?.(e);
         if (!e.defaultPrevented) setSelected(value);
       }}

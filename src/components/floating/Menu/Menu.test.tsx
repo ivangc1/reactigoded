@@ -357,7 +357,7 @@ describe("MenuItem deshabilitado", () => {
     ["aria-disabled en un enlace", { href: "/borrar", "aria-disabled": true }],
   ])("%s: aria-disabled, sin `disabled` nativo ni `href`, y el clic no lo activa", (_, props) => {
     const onClick = vi.fn();
-    const item = conItem({ ...props, onClick });
+    const item = conItem({ ...props, onClick, onClickCapture: onClick });
     expect(item).toHaveAttribute("aria-disabled", "true");
     expect(item.getAttributeNames()).not.toContain("disabled");
     expect(item.getAttributeNames()).not.toContain("href");

@@ -12,7 +12,7 @@ import { cn } from "@/utils/cn";
 import { hasContent } from "@/utils/hasContent";
 import { isHidden } from "@/utils/isHidden";
 import { isShortcut } from "@/utils/isShortcut";
-import { composeRefs } from "@/components/Slot";
+import { composeRefs, swallow } from "@/components/Slot";
 import { useAccordion, useAccordionItem } from "./AccordionContext";
 
 export interface AccordionTriggerProps
@@ -114,8 +114,8 @@ export function AccordionTrigger({
       aria-controls={open ? contentId : undefined}
       aria-disabled={locked || ariaDisabled}
       disabled={disabled}
+      onClickCapture={isDisabled ? swallow : rest.onClickCapture}
       onClick={(e) => {
-        if (isDisabled) return;
         onClick?.(e);
         if (!e.defaultPrevented && !locked) toggle();
       }}

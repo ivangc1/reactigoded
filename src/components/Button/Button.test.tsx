@@ -168,7 +168,7 @@ describe("Button asChild", () => {
     const onClick = vi.fn();
     render(
       <Button asChild onClick={onClick} {...props}>
-        <a href="#pago" onClick={onClick}>
+        <a href="#pago" onClickCapture={onClick} onClick={onClick}>
           Pagar
         </a>
       </Button>,
