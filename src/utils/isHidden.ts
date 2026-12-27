@@ -46,8 +46,8 @@ export function isHidden(el: Element, root: Element): boolean {
  * Llama a `onChange` cuando en `el` puede verse otra cosa sin que React lo haya pintado: cambian la
  * ventana, lo que lleva dentro, o el tamaño o un atributo de lo que lo envuelve, o acaba una
  * transición. Y al pulsar Tab, que es cuando le importa a unas pestañas. Si tu CSS cambia `visibility`
- * con un `:has()`, no avisa nada más: por eso las partes de un diálogo llevan una transición de ella,
- * que no se nota. Devuelve cómo dejar de mirar.
+ * con un `:has()`, no avisa nada más: por eso las partes de un diálogo y las etiquetas de un menú
+ * llevan una transición de ella, que no se nota. Devuelve cómo dejar de mirar.
  *
  * @param inside - Lo de dentro que puede dejar su sitio a otro igual de grande.
  * @internal

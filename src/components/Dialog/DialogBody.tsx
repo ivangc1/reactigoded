@@ -2,8 +2,9 @@
 
 import { useCallback, useId, useRef, type HTMLAttributes, type Ref } from "react";
 import { cn } from "@/utils/cn";
+import { useShownPart } from "@/utils/useShownParts";
 import { composeRefs } from "@/components/Slot";
-import { useDialogContextOptional, useDialogPart } from "./DialogContext";
+import { useDialogContextOptional } from "./DialogContext";
 
 export interface DialogBodyProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement> | undefined;
@@ -26,7 +27,7 @@ export function DialogBody({
   const setBody = useDialogContextOptional()?.setBody;
   const id = idProp ?? (setBody ? fallbackId : undefined);
   const innerRef = useRef<HTMLDivElement>(null);
-  useDialogPart(setBody, innerRef, id);
+  useShownPart(setBody, innerRef, id);
 
   const setRefs = useCallback(
     (node: HTMLDivElement | null) => composeRefs(innerRef, ref)?.(node),

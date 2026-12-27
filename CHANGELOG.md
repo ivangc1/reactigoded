@@ -57,7 +57,7 @@ comportamiento y de aspecto en casi todos los componentes.
 - En una pantalla táctil no se aplican los estilos de `:hover`, tampoco los de `hover:ig-…`.
 - Hacen falta Chrome o Edge 138, Firefox 152 o Safari 26.2, o más nuevos.
 
-El paquete lleva 276 ficheros: uno por componente, con sus tipos; los plugins y la orden, y las
+El paquete lleva 277 ficheros: uno por componente, con sus tipos; los plugins y la orden, y las
 hojas de estilo.
 
 ### Nombres que cambian

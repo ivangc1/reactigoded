@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState, type HTMLAttributes, type Ref } from "react";
+import { useMemo, type HTMLAttributes, type Ref } from "react";
+import { useShownParts } from "@/utils/useShownParts";
 import { MenuGroupContext } from "./MenuContext";
 
 export interface MenuGroupProps
@@ -18,8 +19,8 @@ export interface MenuGroupProps
 
 /**
  * MenuGroup — items que van juntos, `role="group"`. Se llama como la
- * `MenuLabel` que lleve dentro, sin escribir ids; si le pasas `aria-label` o
- * `aria-labelledby`, vale lo tuyo.
+ * `MenuLabel` que lleve dentro, sin escribir ids; si lleva varias, como la primera
+ * que se vea. Si le pasas `aria-label` o `aria-labelledby`, vale lo tuyo.
  *
  * Mete en uno cada conjunto de opciones (`MenuItem` con `checked`): es lo que dice
  * al lector de pantalla cuáles van juntas.
@@ -32,10 +33,10 @@ export interface MenuGroupProps
  * </MenuGroup>
  */
 export function MenuGroup({ multiple = false, ref, ...rest }: MenuGroupProps) {
-  const [labelIds, setLabelIds] = useState<string[]>([]);
+  const [labelIds, setLabel] = useShownParts();
   // `aria-labelledby` le ganaría al `aria-label` que le des.
-  const labelId = rest["aria-label"] ? undefined : labelIds[0];
-  const group = useMemo(() => ({ multiple, setLabelIds }), [multiple]);
+  const labelId = rest["aria-label"] ? undefined : labelIds?.split(" ")[0];
+  const group = useMemo(() => ({ multiple, setLabel }), [multiple, setLabel]);
 
   return (
     <MenuGroupContext.Provider value={group}>

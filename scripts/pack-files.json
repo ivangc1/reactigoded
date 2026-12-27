@@ -274,6 +274,7 @@
     "dist/utils/useA11yWarnInput.js",
     "dist/utils/useFormReset.js",
     "dist/utils/useIsoLayoutEffect.js",
+    "dist/utils/useShownParts.js",
     "dist/utils/usedPresses.js",
     "dist/utils/wrapText.js",
     "package.json"

@@ -2,8 +2,9 @@
 
 import { useCallback, useId, useRef, type HTMLAttributes, type Ref } from "react";
 import { cn } from "@/utils/cn";
+import { useShownPart } from "@/utils/useShownParts";
 import { composeRefs } from "@/components/Slot";
-import { useDialogContextOptional, useDialogPart } from "./DialogContext";
+import { useDialogContextOptional } from "./DialogContext";
 import { markTitle, readTitle } from "./title";
 
 export interface DialogHeaderProps extends HTMLAttributes<HTMLDivElement> {
@@ -37,7 +38,7 @@ export function DialogHeader({
   const innerRef = useRef<HTMLDivElement>(null);
   const title = markTitle(children, id);
 
-  useDialogPart(setTitle, innerRef, id, (header, root) => readTitle(header, title, root));
+  useShownPart(setTitle, innerRef, id, (header, root) => readTitle(header, title, root));
 
   const setRefs = useCallback(
     (node: HTMLDivElement | null) => composeRefs(innerRef, ref)?.(node),

@@ -309,6 +309,53 @@ describe("Menu: items en grupos", () => {
     await userEvent.keyboard("{ArrowDown}");
     await tieneElFoco(destino);
   });
+
+  describe("un grupo con dos etiquetas se llama como la que se ve", () => {
+    const pinta = (css: string) => {
+      render(
+        <>
+          <style>{css}</style>
+          <input type="checkbox" />
+          <Menu defaultOpen>
+            <MenuTrigger>Abrir</MenuTrigger>
+            <MenuContent>
+              <MenuGroup>
+                <MenuLabel className="larga">Ordenar los pedidos por</MenuLabel>
+                <MenuLabel className="corta">Orden</MenuLabel>
+                <MenuItem>Fecha</MenuItem>
+              </MenuGroup>
+            </MenuContent>
+          </Menu>
+        </>,
+      );
+    };
+    const grupo = async (nombre: string) => {
+      await waitFor(() => {
+        expect(screen.getByRole("group")).toHaveAccessibleName(nombre);
+      });
+    };
+
+    it.each(["display: none", "visibility: hidden"])("también si cambia con el ancho: `%s`", async (esconde) => {
+      pinta(`@media (width >= 40rem) { .corta { ${esconde} } } @media (width < 40rem) { .larga { ${esconde} } }`);
+      await grupo("Ordenar los pedidos por");
+      await page.viewport(400, 800);
+      await grupo("Orden");
+      await page.viewport(1280, 800);
+      await grupo("Ordenar los pedidos por");
+    });
+
+    it.each(["display: none", "visibility: hidden"])("o con algo de fuera, que no avisa: `%s`", async (esconde) => {
+      pinta(`body:has(:checked) .larga, body:not(:has(:checked)) .corta { ${esconde} }`);
+      await grupo("Ordenar los pedidos por");
+      screen.getByRole<HTMLInputElement>("checkbox").checked = true;
+      await grupo("Orden");
+    });
+
+    it("si no se ve ninguna, como la primera", async () => {
+      pinta(".larga, .corta { display: none }");
+      await grupo("Ordenar los pedidos por");
+    });
+  });
 });
 
 // APG: Tab y Shift+Tab sacan el foco del menú y lo cierran.

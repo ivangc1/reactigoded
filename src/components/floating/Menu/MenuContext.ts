@@ -1,14 +1,8 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  type CSSProperties,
-  type Dispatch,
-  type RefObject,
-  type SetStateAction,
-} from "react";
+import { createContext, useContext, type CSSProperties, type RefObject } from "react";
 import type { FloatingContext, useInteractions } from "@floating-ui/react";
+import type { SetShownPart } from "@/utils/useShownParts";
 
 /** Lo que `Menu` reparte a sus partes. No se exporta: su forma puede cambiar. */
 export interface MenuContextValue {
@@ -41,11 +35,8 @@ export const MenuContext = createContext<MenuContextValue | null>(null);
 export const MenuGroupContext = createContext<{
   /** Si sus opciones son de marcar varias. */
   multiple: boolean;
-  /**
-   * Los ids de sus `MenuLabel`: el primero le da nombre. Una lista y no un solo id,
-   * para que al irse la primera etiqueta quede la otra.
-   */
-  setLabelIds: Dispatch<SetStateAction<string[]>>;
+  /** Lo usa `MenuLabel`, que le da nombre. */
+  setLabel: SetShownPart;
 } | null>(null);
 
 /** El `Menu` de alrededor. Lanza un error si no lo hay. */

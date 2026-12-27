@@ -1,13 +1,9 @@
 "use client";
 
-import {
-  useContext,
-  useEffect,
-  useId,
-  type HTMLAttributes,
-  type Ref,
-} from "react";
+import { useCallback, useContext, useId, useRef, type HTMLAttributes, type Ref } from "react";
 import { cn } from "@/utils/cn";
+import { useShownPart } from "@/utils/useShownParts";
+import { composeRefs } from "@/components/Slot";
 import { MenuGroupContext } from "./MenuContext";
 
 export interface MenuLabelProps extends HTMLAttributes<HTMLDivElement> {
@@ -26,21 +22,20 @@ export function MenuLabel({
   ...rest
 }: MenuLabelProps) {
   const fallbackId = useId();
-  const id = idProp ?? fallbackId;
-  const setLabelIds = useContext(MenuGroupContext)?.setLabelIds;
+  const setLabel = useContext(MenuGroupContext)?.setLabel;
+  const id = idProp ?? (setLabel ? fallbackId : undefined);
+  const innerRef = useRef<HTMLDivElement>(null);
+  useShownPart(setLabel, innerRef, id);
 
-  useEffect(() => {
-    if (!setLabelIds) return;
-    setLabelIds((ids) => [...ids, id]);
-    return () => {
-      setLabelIds((ids) => ids.filter((otro) => otro !== id));
-    };
-  }, [id, setLabelIds]);
+  const setRefs = useCallback(
+    (node: HTMLDivElement | null) => composeRefs(innerRef, ref)?.(node),
+    [ref],
+  );
 
   return (
     <div
-      ref={ref}
-      id={setLabelIds ? id : idProp}
+      ref={setRefs}
+      id={id}
       className={cn("ig-menu-label", className)}
       {...rest}
     >
