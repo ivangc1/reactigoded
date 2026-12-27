@@ -1351,7 +1351,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   `CONTRIBUTING.md` y las guías de `docs/`, igual. Los nombres de los jobs de la CI no cambian: son
   los checks obligatorios.
 - **Ninguna prop ni ningún tipo publicado cambia sin que se vea** (`test:public-api-signatures`).
-  Solo se guardaban los nombres; ahora también las firmas, y lo que cambie sale en el PR.
+  Solo se guardaban los nombres; ahora también las firmas y lo que vale cada prop si no se dice, y lo
+  que cambie sale en el PR.
 - **La documentación se comprueba.** Las clases, las variables, las páginas y los ficheros que
   nombran el README, `docs/` y los comentarios del código tienen que existir, y no puede faltar
   ninguna clase publicada ni ningún componente. Los ejemplos se compilan contra los tipos publicados

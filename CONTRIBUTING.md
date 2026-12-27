@@ -85,7 +85,7 @@ De eso se encargan axe, en cada historia, y las pruebas de `src/styles/*.trusted
 | Lista | Qué guarda | Para actualizarla |
 |---|---|---|
 | `src/_audit/public-api-names.json` | Nombres de exports, clases, variables y atributos `data-*` | `npm run test:public-api-exports -- --seed`; las clases, a mano |
-| `src/_audit/public-api-signatures.txt` | Las props y los tipos que se publican | `npm run test:public-api-signatures -- --seed` |
+| `src/_audit/public-api-signatures.txt` | Las props, lo que vale cada una si no se dice, y los tipos que se publican | `npm run test:public-api-signatures -- --seed` |
 | `scripts/pack-files.json` | Los ficheros del paquete | `npm run test:pack-files -- --seed` |
 | `.size-limit.js` | Lo que pesa cada entrada | A mano, con el motivo en `docs/decisions/D9-size-limit-baseline.md` |
 
