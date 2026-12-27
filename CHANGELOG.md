@@ -728,9 +728,11 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   encuentra por la primera letra de lo que se lee.
 - **`Menu`: abierto con el ratón, Inicio y Fin movían la página.** Ahora llevan a la primera opción y a
   la última, como cuando se abre con el teclado.
-- **`Menu`: si tu CSS quitaba su botón con el menú abierto, el menú seguía ahí solo**, en la esquina
-  de la página o donde estuviera, y se podían elegir sus opciones. Por ejemplo, con un botón que solo
-  sale en el móvil, al girarlo. Ahora se cierra.
+- **`Menu`: si su botón desaparecía con el menú abierto, el menú seguía ahí solo**, en la esquina de la
+  página o donde estuviera, y se podían elegir sus opciones. Por ejemplo, con un botón que solo sale
+  en el móvil, al girarlo. Ahora se cierra, lo quite tu CSS o React.
+- **`Tooltip`: si React quitaba su botón con la ayuda a la vista, la burbuja se quedaba en la página
+  para siempre.** Por ejemplo, con un componente tuyo que deja de pintarlo al pulsarlo.
 - **La cabecera de `Accordion` que no se puede cerrar no lo decía.** Es la abierta con
   `collapsible={false}`. **Contrato DOM/ARIA:** lleva `aria-disabled="true"`, como pide el APG, y el
   cursor normal; sigue recibiendo el foco.

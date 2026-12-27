@@ -81,7 +81,7 @@ export interface MenuProps extends HTMLAttributes<HTMLDivElement> {
  *
  * Con el teclado: ↑ y ↓ recorren la lista, Inicio y Fin van a los extremos, una letra
  * lleva al que empieza por ella, y Enter o Espacio lo eligen. Se cierra al elegir, con
- * Escape, al salir con Tab, al pulsar fuera y si tu CSS quita su botón, como al girar el móvil.
+ * Escape, al salir con Tab, al pulsar fuera y si desaparece su botón, como al girar el móvil.
  *
  * Nada de alrededor lo recorta. Si no cabe donde pides, sale por el otro lado, y si es
  * muy largo se desplaza por dentro.
@@ -196,6 +196,15 @@ export function Menu({
       boton?.focus({ preventScroll: true });
     }
   }, [open, refs]);
+
+  // Si a su botón lo quita React, lo mismo que si lo esconde tu CSS. Se mira en la ref, que ya está al
+  // día: al volver de `<Activity>` o de `<Suspense>`, el estado aún dice que no hay botón.
+  const hadButtonRef = useRef(false);
+  useIsoLayoutEffect(() => {
+    const hasButton = refs.domReference.current !== null;
+    if (open && hadButtonRef.current && !hasButton) setOpen(false);
+    hadButtonRef.current = hasButton;
+  }, [open, button, refs, setOpen]);
 
   // Los elementos de los `MenuItem`, y lo que se lee de cada uno, para buscar por la letra.
   const listRef = useRef<Array<HTMLElement | null>>([]);

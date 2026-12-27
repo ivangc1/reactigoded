@@ -183,10 +183,11 @@ export function Tooltip({
   }, [content]);
 
   const [isOpen, setIsOpen] = useState(false);
-  // Se cierra del todo, y no solo se esconde: si no, saldría sola al volver a haber algo que decir.
-  if (isOpen && !hasContent(content)) setIsOpen(false);
   // En el estado, y no solo en la ref: de dónde está depende de dónde cuelga la burbuja.
   const [button, setButton] = useState<HTMLElement | null>(null);
+  // Sin algo que decir o sin el botón, que puede quitarlo React. Se cierra del todo, y no solo se
+  // esconde: si no, saldría sola al volver a haberlo.
+  if (isOpen && !(button && hasContent(content))) setIsOpen(false);
   const dialog = useContext(DialogElementContext);
   const root = container ?? portalRoot(dialog, isOpen ? button : null);
 

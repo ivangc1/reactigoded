@@ -4,6 +4,7 @@
  */
 import { act, render, screen, waitFor } from "@testing-library/react";
 import {
+  Activity,
   useEffect,
   useState,
   type AnchorHTMLAttributes,
@@ -632,6 +633,80 @@ it("abierto desde una Navbar fija, se ve por encima de ella", async () => {
     expect(menu).toContainElement(document.elementFromPoint(left + 20, top + 2) as HTMLElement);
   });
   expect(menu.getBoundingClientRect().top).toBeLessThan(screen.getByRole("banner").getBoundingClientRect().bottom);
+});
+
+describe("Menu: React toca su botón con el menú abierto", () => {
+  const cambia = vi.fn();
+  const menu = (botones: ReactNode, defaultOpen = false) => (
+    <Menu defaultOpen={defaultOpen} onOpenChange={cambia}>
+      {botones}
+      <MenuContent><MenuItem>Editar</MenuItem></MenuContent>
+    </Menu>
+  );
+
+  beforeEach(() => {
+    cambia.mockClear();
+  });
+
+  it("si lo quita, se cierra", async () => {
+    render(menu(<Suelto visible><MenuTrigger>Abrir</MenuTrigger></Suelto>));
+    await userEvent.click(boton());
+    await screen.findByRole("menu");
+    cambianLosSueltos();
+    await waitFor(() => {
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    });
+    expect(cambia.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it("si lo quita con el menú cerrado, no avisa", () => {
+    render(menu(<Suelto visible><MenuTrigger>Abrir</MenuTrigger></Suelto>));
+    cambianLosSueltos();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(cambia).not.toHaveBeenCalled();
+  });
+
+  it("si pone otro en su lugar, sigue abierto y va a su lado", async () => {
+    render(
+      menu(
+        <>
+          <Suelto visible><MenuTrigger>Abrir</MenuTrigger></Suelto>
+          <Suelto visible={false}><MenuTrigger style={{ marginInlineStart: 90 }}>Más</MenuTrigger></Suelto>
+        </>,
+      ),
+    );
+    await userEvent.click(boton());
+    await screen.findByRole("menu");
+    cambianLosSueltos();
+    await expect.poll(() => screen.getByRole("menu").getBoundingClientRect().left).toBe(90);
+    expect(cambia.mock.calls).toEqual([[true]]);
+  });
+
+  it("si aún no lo ha puesto, lo espera abierto", async () => {
+    render(menu(<Suelto visible={false}><MenuTrigger>Abrir</MenuTrigger></Suelto>, true));
+    cambianLosSueltos();
+    await waitFor(() => {
+      expect(item("Editar")).toBeVisible();
+    });
+    expect(cambia).not.toHaveBeenCalled();
+  });
+
+  it("si lo esconde un momento con todo lo demás, al volver sigue abierto", async () => {
+    const app = (mode: "visible" | "hidden") => (
+      <Activity mode={mode}>{menu(<MenuTrigger>Abrir</MenuTrigger>, true)}</Activity>
+    );
+    const { rerender } = render(app("visible"));
+    await screen.findByRole("menu");
+    rerender(app("hidden"));
+    await waitFor(() => {
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    });
+    rerender(app("visible"));
+    await waitFor(() => {
+      expect(item("Editar")).toBeVisible();
+    });
+    expect(cambia).not.toHaveBeenCalled();
+  });
 });
 
 // Lo que solo sale en un móvil se esconde al girarlo.

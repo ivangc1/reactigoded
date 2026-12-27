@@ -8,7 +8,7 @@
  * calcula cajas ni aplica `inert`, y un evento sintético llega a la burbuja
  * aunque el puntero no pueda.
  */
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { page, userEvent } from "vitest/browser";
@@ -27,6 +27,11 @@ function Ejemplo({ content }: { content: ReactNode }) {
       <button type="button">Otro</button>
     </div>
   );
+}
+
+/** Un componente tuyo que a veces no pinta su botón. */
+function Eliminar({ esta, ...props }: ComponentProps<"button"> & { esta: boolean }) {
+  return esta && <button type="button" {...props}>Eliminar</button>;
 }
 
 const boton = (name: string) => screen.getByRole("button", { name });
@@ -104,6 +109,27 @@ describe("Tooltip: contenido al pasar el puntero o al recibir el foco", () => {
     await apuntar(FUERA);
     rerender(<Ejemplo content="Falta el nombre" />);
     await sigueSinSalir();
+  });
+
+  it.each([
+    ["el puntero", () => userEvent.hover(boton("Eliminar"))],
+    ["el foco", () => userEvent.tab()],
+  ])("si React quita su botón, abierta con %s, se va con él y no vuelve sola", async (_, abre) => {
+    const app = (esta: boolean) => (
+      <div style={{ padding: 120 }}>
+        <Tooltip content="Borra el archivo sin pasar por la papelera"><Eliminar esta={esta} /></Tooltip>
+      </div>
+    );
+    const { rerender } = render(app(true));
+    await apuntar(FUERA);
+    await abre();
+    await burbujaColocada();
+    rerender(app(false));
+    expect(burbuja()).toBeNull();
+    await apuntar(FUERA);
+    rerender(app(true));
+    await pausa(100);
+    expect(burbuja()).toBeNull();
   });
 
   it("Escape la quita con el puntero encima", async () => {
