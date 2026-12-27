@@ -732,6 +732,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   cursor normal; sigue recibiendo el foco.
 - **Las flechas de un `Accordion` entraban en el que hubiera dentro de uno de sus paneles.** Ahora
   cada uno recorre solo sus cabeceras.
+- **«Abrir todo» en un `Accordion` con `type="multiple"` solo abría la última sección**, si lo hacías
+  pulsando las cabeceras desde tu código: cada clic partía de lo que estaba abierto antes del primero.
+  Con `value` la lista la llevas tú: para abrirlas todas, pásala entera.
 - **Las flechas se quedaban atascadas en lo que esconde tu CSS.** Con un `MenuItem`, un `TabsTrigger`
   o un `AccordionItem` que solo se ve en el móvil, en una pantalla ancha no pasaban de él, y `Tabs`
   elegía una pestaña que no se veía. Ahora se lo saltan. Y si en `Pagination` escondes los números,
