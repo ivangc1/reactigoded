@@ -50,6 +50,8 @@ historias que enseñan muchos ejemplos juntos.
 
 - Dentro de un componente, imports relativos (`./useMenu`); entre componentes, con alias (`@/components/Button`).
 - `ref` es una prop más: no hay `forwardRef`.
+- Cada componente publica sus propios tipos (`CardVariant`, `InputState`), aunque valgan lo mismo que los de otro: así
+  uno puede ganar un valor sin que cambien los demás.
 - Cada módulo que se publica dice de qué lado va: `"use client"` si usa estado, efectos o contexto, y `@server-safe` en
   un comentario si no. Lo comprueba `npm run test:server-safe-markers`.
 - Los avisos de desarrollo van con `if (!import.meta.env.DEV) return;`, una vez por instancia y con el prefijo
