@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext } from "react";
-import type { SetShownPart } from "@/utils/useShownParts";
+import type { ShownParts } from "@/utils/useShownParts";
 
 /**
  * Lo que `Dialog` reparte a sus partes. No se exporta: su forma puede cambiar.
@@ -16,12 +16,12 @@ export interface DialogContextValue {
   contentId: string;
   /** Los ids del título, para el `aria-labelledby`. */
   titleIds: string | undefined;
-  /** Lo usa `DialogHeader`. */
-  setTitle: SetShownPart;
+  /** Donde se apunta cada `DialogHeader`. */
+  headers: ShownParts;
   /** Los ids del mensaje, para el `aria-describedby` de un `AlertDialogContent`. */
   bodyIds: string | undefined;
-  /** Lo usa `DialogBody`. */
-  setBody: SetShownPart;
+  /** Donde se apunta cada `DialogBody`. */
+  bodies: ShownParts;
 }
 
 /** @internal */

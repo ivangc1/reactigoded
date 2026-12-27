@@ -33,10 +33,10 @@ export interface MenuGroupProps
  * </MenuGroup>
  */
 export function MenuGroup({ multiple = false, ref, ...rest }: MenuGroupProps) {
-  const [labelIds, setLabel] = useShownParts();
+  const [labelIds, labels] = useShownParts();
   // `aria-labelledby` le ganaría al `aria-label` que le des.
   const labelId = rest["aria-label"] ? undefined : labelIds?.split(" ")[0];
-  const group = useMemo(() => ({ multiple, setLabel }), [multiple, setLabel]);
+  const group = useMemo(() => ({ multiple, labels }), [multiple, labels]);
 
   return (
     <MenuGroupContext.Provider value={group}>

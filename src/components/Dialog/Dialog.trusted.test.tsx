@@ -4,7 +4,7 @@
  * happy-dom no calcula cajas ni desplaza nada.
  */
 import { Fragment, StrictMode, Suspense, use, useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { cdp, page, userEvent } from "vitest/browser";
 import {
@@ -15,6 +15,7 @@ import {
 } from "@/components/AlertDialog";
 import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
+import { Tooltip } from "@/components/floating/Tooltip";
 import { arbolDe } from "@/test/accesibilidad";
 import { conBarra, ensanchaLaBarra } from "@/test/barra";
 import { quieto } from "@/test/quieto";
@@ -826,16 +827,21 @@ describe("el nombre, para un lector de pantalla", () => {
     });
   });
 
-  /** Una casilla, y tu CSS enseña `.borrar` o `.mover`. Miden lo mismo: al cambiar no se mueve nada. */
+  /**
+   * Una casilla, y tu CSS enseña `.borrar` o `.mover`. Miden lo mismo: al cambiar no se mueve nada.
+   * Tampoco hay transiciones, que avisarían al acabar.
+   */
   const segunLaCasilla = (esconde: string) => (
     <>
-      <style>{`dialog:has(:checked) .borrar, dialog:not(:has(:checked)) .mover { ${esconde} }`}</style>
+      <style>{`dialog:has(:checked) .borrar, dialog:not(:has(:checked)) .mover { ${esconde} } * { transition: none !important }`}</style>
       <input type="checkbox" aria-label="Moverlo a otra carpeta" />
     </>
   );
+  const Mover = () => <p className="mover">Mover</p>;
   describe.each([
     ["dos títulos", <DialogHeader key="1"><h2 className="borrar">Borrar</h2><h2 className="mover">Mover</h2></DialogHeader>],
     ["dos cabeceras", <Fragment key="1"><DialogHeader className="borrar">Borrar</DialogHeader><DialogHeader className="mover">Mover</DialogHeader></Fragment>],
+    ["un título y lo que pinta un componente", <DialogHeader key="1"><h2 className="borrar">Borrar</h2><Mover /></DialogHeader>],
   ])("si una casilla cambia cuál de %s se ve, el que se ve", (_, titulos) => {
     it.each(["display: none", "visibility: hidden"])("con `%s`", async (esconde) => {
       await abre(<>{titulos}{segunLaCasilla(esconde)}</>);
@@ -863,6 +869,37 @@ describe("el nombre, para un lector de pantalla", () => {
     await waitFor(() => {
       expect(dialogo).toHaveAccessibleDescription("Se moverá el archivo.");
     });
+  });
+
+  // Lo que se mira a ratos no se acaba: un test tuyo con `runAllTimers` daría un error.
+  it.each([
+    ["abierto y con dos títulos, mira a ratos cuál se ve", true, TITULOS, true],
+    ["cerrado, con dos títulos y dos mensajes montados, no", false, TITULOS, false],
+    ["con un título y su ×, tampoco", true, <h2 key="1">Editar</h2>, false],
+    ["con lo que pinta un componente y la ×, tampoco", true, <Mover key="1" />, false],
+    ["con un título, un botón con su ayuda y la ×, tampoco", true, <Fragment key="1"><h2>Editar</h2><Tooltip content="Hace otro igual"><Button>Duplicar</Button></Tooltip></Fragment>, false],
+  ])("%s", async (_, open, titulo, mira) => {
+    const puestos = vi.spyOn(window, "setInterval");
+    const quitados = vi.spyOn(window, "clearInterval");
+    onTestFinished(() => { vi.restoreAllMocks(); });
+    const app = (abierto: boolean) => (
+      <Dialog open={abierto}>
+        <DialogContent keepMounted>
+          <DialogHeader>{titulo}<DialogClose /></DialogHeader>
+          <DialogBody>Su foto y su correo.</DialogBody>
+          {!open && <DialogBody>Y su teléfono.</DialogBody>}
+        </DialogContent>
+      </Dialog>
+    );
+    const { rerender } = render(app(open));
+    await quieto();
+    const activos = () => {
+      const fuera = quitados.mock.calls.map(([id]) => id);
+      return puestos.mock.results.filter(({ value }) => !fuera.includes(value as number)).length;
+    };
+    expect(activos()).toBe(mira ? 1 : 0);
+    rerender(app(false));
+    expect(activos()).toBe(0);
   });
 
   /** Enseña uno de los dos. Al cambiar se pinta él, y no lo que lleva dentro. */

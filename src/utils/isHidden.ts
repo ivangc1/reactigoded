@@ -45,17 +45,18 @@ export function isHidden(el: Element, root: Element): boolean {
 /**
  * Llama a `onChange` cuando en `el` puede verse otra cosa sin que React lo haya pintado: cambian la
  * ventana, lo que lleva dentro, o el tamaño o un atributo de lo que lo envuelve, o acaba una
- * transición. Y al pulsar Tab, que es cuando le importa a unas pestañas. Si tu CSS cambia `visibility`
- * con un `:has()`, no avisa nada más: por eso las partes de un diálogo y las etiquetas de un menú
- * llevan una transición de ella, que no se nota. Devuelve cómo dejar de mirar.
+ * transición. Y al pulsar Tab, que es cuando le importa a unas pestañas. Devuelve cómo dejar de mirar.
  *
  * @param inside - Lo de dentro que puede dejar su sitio a otro igual de grande.
+ * @param often - Además, cuatro veces por segundo: si tu CSS cambia `visibility` con un `:has()`, no
+ * avisa nada de eso. Solo para lo que tiene que estar siempre al día, como un nombre.
  * @internal
  */
 export function watchShown(
   el: Element,
   onChange: () => void,
   inside: Iterable<Element> = [],
+  often = false,
 ): () => void {
   const changes = new MutationObserver(onChange);
   changes.observe(el, { attributes: true, characterData: true, childList: true, subtree: true });
@@ -76,9 +77,13 @@ export function watchShown(
   const root = el.getRootNode();
   root.addEventListener("transitionend", onChange, { signal });
   root.addEventListener("animationend", onChange, { signal });
+  // En jsdom, donde nada mide nada, no: con el reloj de mentira de un test, no se acabaría nunca.
+  const hasLayout = view.document.documentElement.clientWidth > 0;
+  const timer = often && hasLayout ? view.setInterval(onChange, 250) : undefined;
   return () => {
     changes.disconnect();
     sizes?.disconnect();
     listening.abort();
+    view.clearInterval(timer);
   };
 }

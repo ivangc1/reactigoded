@@ -2,7 +2,7 @@
 
 import { createContext, useContext, type CSSProperties, type RefObject } from "react";
 import type { FloatingContext, useInteractions } from "@floating-ui/react";
-import type { SetShownPart } from "@/utils/useShownParts";
+import type { ShownParts } from "@/utils/useShownParts";
 
 /** Lo que `Menu` reparte a sus partes. No se exporta: su forma puede cambiar. */
 export interface MenuContextValue {
@@ -37,8 +37,8 @@ export const MenuContext = createContext<MenuContextValue | null>(null);
 export const MenuGroupContext = createContext<{
   /** Si sus opciones son de marcar varias. */
   multiple: boolean;
-  /** Lo usa `MenuLabel`, que le da nombre. */
-  setLabel: SetShownPart;
+  /** Donde se apunta cada `MenuLabel`, que le da nombre. */
+  labels: ShownParts;
 } | null>(null);
 
 /** El `Menu` de alrededor. Lanza un error si no lo hay. */

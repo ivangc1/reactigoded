@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, type RefObject } from "react";
+import { useCallback, useMemo, useState, type RefObject } from "react";
 import { isHidden, watchShown } from "./isHidden";
 import { useIsoLayoutEffect } from "./useIsoLayoutEffect";
 
@@ -12,18 +12,26 @@ export interface ShownPart {
   hidden: boolean;
 }
 
-/** Apunta la parte que lleva este id; con `null`, la borra. */
-export type SetShownPart = (id: string, part: ShownPart | null) => void;
+/** Lo que el diálogo o el grupo reparte a las suyas. */
+export interface ShownParts {
+  /** Apunta la parte que lleva este id; con `null`, la borra. */
+  set: (id: string, part: ShownPart | null) => void;
+  /** Si alguien lee ahora las que se ven. */
+  open: boolean;
+  /** Si hay más de una. */
+  several: boolean;
+}
 
 /**
- * Los ids de las partes que se ven, separados por espacios, y cómo apuntar una.
+ * Los ids de las partes que se ven, separados por espacios, y dónde se apuntan.
  *
+ * @param open - Si está abierto lo que las lleva.
  * @internal
  */
-export function useShownParts(): [ids: string | undefined, set: SetShownPart] {
-  const [parts, setParts] = useState<ReadonlyMap<string, ShownPart>>(() => new Map());
-  const set = useCallback<SetShownPart>((id, part) => {
-    setParts((old) => {
+export function useShownParts(open = true): [ids: string | undefined, parts: ShownParts] {
+  const [noted, setNoted] = useState<ReadonlyMap<string, ShownPart>>(() => new Map());
+  const set = useCallback<ShownParts["set"]>((id, part) => {
+    setNoted((old) => {
       const before = old.get(id);
       if (before?.ids === part?.ids && before?.hidden === part?.hidden) return old;
       const next = new Map(old);
@@ -32,11 +40,21 @@ export function useShownParts(): [ids: string | undefined, set: SetShownPart] {
       return next;
     });
   }, []);
-  const all = [...parts.values()];
+  const several = noted.size > 1;
+  const parts = useMemo(() => ({ set, open, several }), [set, open, several]);
+  const all = [...noted.values()];
   const shown = all.filter((part) => !part.hidden);
   // Si no se ve ninguna, están para que se lean.
   const ids = (shown.length > 0 ? shown : all).map((part) => part.ids).join(" ");
-  return [ids || undefined, set];
+  return [ids || undefined, parts];
+}
+
+/** De una parte que no se lee entera, qué se lee. */
+interface Reader {
+  /** Los ids de lo que se lee ahora. */
+  ids: (el: Element, root: Element) => string;
+  /** Si, según lo que se vea, podrían ser otros. */
+  varies: (el: Element) => boolean;
 }
 
 /**
@@ -47,26 +65,28 @@ export function useShownParts(): [ids: string | undefined, set: SetShownPart] {
  * @internal
  */
 export function useShownPart(
-  set: SetShownPart | undefined,
+  parts: ShownParts | undefined,
   ref: RefObject<Element | null>,
   id: string | undefined,
-  readIds?: (el: Element, root: Element) => string,
+  read?: Reader,
 ): void {
+  const set = parts?.set;
   useIsoLayoutEffect(() => {
     const el = ref.current;
-    if (!set || !el || id === undefined) return;
+    if (!parts || !el || id === undefined) return;
     let last: ShownPart | undefined;
     const sync = () => {
       const root = el.closest("dialog") ?? el.ownerDocument.documentElement;
       const hidden = isHidden(el, root);
       // De la que no se ve nada se lee lo que diría si se viera.
-      const ids = readIds?.(el, hidden ? el : root) ?? id;
+      const ids = read?.ids(el, hidden ? el : root) ?? id;
       if (last?.ids === ids && last.hidden === hidden) return;
       last = { ids, hidden };
-      set(id, last);
+      parts.set(id, last);
     };
     sync();
-    return watchShown(el, sync, readIds && el.querySelectorAll("[id]"));
+    const varies = parts.several || (read?.varies(el) ?? false);
+    return watchShown(el, sync, read && el.querySelectorAll("[id]"), parts.open && varies);
   });
   useIsoLayoutEffect(
     () => () => {

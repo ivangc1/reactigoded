@@ -933,6 +933,20 @@ describe("nombre accesible del Dialog: el título de DialogHeader, sin sus contr
     expect(dialog).toHaveAttribute("aria-labelledby", titulo.id);
   });
 
+  // En el navegador se mira a ratos cuál se ve, y eso no se acaba nunca.
+  it("con dos títulos y el reloj de mentira de un test tuyo, `runAllTimers` acaba", () => {
+    vi.useFakeTimers();
+    onTestFinished(() => { vi.useRealTimers(); });
+    render(
+      <Dialog defaultOpen>
+        <DialogContent>
+          <DialogHeader><h2>Editar</h2><h2>Editar a Ana</h2></DialogHeader>
+        </DialogContent>
+      </Dialog>,
+    );
+    expect(() => { act(() => { vi.runAllTimers(); }); }).not.toThrow();
+  });
+
   it("<h2 id> del consumer: se respeta su id", () => {
     render(
       <Dialog defaultOpen>

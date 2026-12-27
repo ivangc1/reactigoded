@@ -22,10 +22,10 @@ export function MenuLabel({
   ...rest
 }: MenuLabelProps) {
   const fallbackId = useId();
-  const setLabel = useContext(MenuGroupContext)?.setLabel;
-  const id = idProp ?? (setLabel ? fallbackId : undefined);
+  const labels = useContext(MenuGroupContext)?.labels;
+  const id = idProp ?? (labels ? fallbackId : undefined);
   const innerRef = useRef<HTMLDivElement>(null);
-  useShownPart(setLabel, innerRef, id);
+  useShownPart(labels, innerRef, id);
 
   const setRefs = useCallback(
     (node: HTMLDivElement | null) => composeRefs(innerRef, ref)?.(node),

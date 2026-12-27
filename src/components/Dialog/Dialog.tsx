@@ -62,8 +62,8 @@ export function Dialog({
   });
 
   const contentId = useId();
-  const [titleIds, setTitle] = useShownParts();
-  const [bodyIds, setBody] = useShownParts();
+  const [titleIds, headers] = useShownParts(openValue);
+  const [bodyIds, bodies] = useShownParts(openValue);
 
   const ctx = useMemo<DialogContextValue>(
     () => ({
@@ -71,11 +71,11 @@ export function Dialog({
       setOpen,
       contentId,
       titleIds,
-      setTitle,
+      headers,
       bodyIds,
-      setBody,
+      bodies,
     }),
-    [openValue, setOpen, contentId, titleIds, setTitle, bodyIds, setBody],
+    [openValue, setOpen, contentId, titleIds, headers, bodyIds, bodies],
   );
 
   return <DialogContext.Provider value={ctx}>{children}</DialogContext.Provider>;

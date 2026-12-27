@@ -208,6 +208,16 @@ export function readTitle(
   return title.map((el) => el.id).join(" ") || header.id;
 }
 
+/** Si lo que lea `readTitle` depende de lo que se vea. De un `<h2>` al lado de la ×, no. */
+export function titleVaries(header: Element, { headings, texts }: MarkedTitle): boolean {
+  const ids = [...headings, ...texts];
+  // Lo que pinta un componente. Con `hidden`, como la descripción de un `Tooltip`, no se ve.
+  const loose = [...header.children].some(
+    (el) => !ids.includes(el.id) && !el.matches(`[hidden], ${ASIDE}`),
+  );
+  return ids.length > 1 || (ids.length === 1 && loose);
+}
+
 /**
  * Si esto da nombre al diálogo y lleva botones dentro, para avisar en desarrollo. En un
  * encabezado se entiende que es aposta, y un enlace en mitad del texto es parte del título.

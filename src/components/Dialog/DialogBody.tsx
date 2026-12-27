@@ -24,10 +24,10 @@ export function DialogBody({
   ...rest
 }: DialogBodyProps) {
   const fallbackId = useId();
-  const setBody = useDialogContextOptional()?.setBody;
-  const id = idProp ?? (setBody ? fallbackId : undefined);
+  const bodies = useDialogContextOptional()?.bodies;
+  const id = idProp ?? (bodies ? fallbackId : undefined);
   const innerRef = useRef<HTMLDivElement>(null);
-  useShownPart(setBody, innerRef, id);
+  useShownPart(bodies, innerRef, id);
 
   const setRefs = useCallback(
     (node: HTMLDivElement | null) => composeRefs(innerRef, ref)?.(node),

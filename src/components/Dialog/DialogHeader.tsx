@@ -5,7 +5,7 @@ import { cn } from "@/utils/cn";
 import { useShownPart } from "@/utils/useShownParts";
 import { composeRefs } from "@/components/Slot";
 import { useDialogContextOptional } from "./DialogContext";
-import { markTitle, readTitle } from "./title";
+import { markTitle, readTitle, titleVaries } from "./title";
 
 export interface DialogHeaderProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement> | undefined;
@@ -34,11 +34,13 @@ export function DialogHeader({
 }: DialogHeaderProps) {
   const fallbackId = useId();
   const id = idProp ?? fallbackId;
-  const setTitle = useDialogContextOptional()?.setTitle;
   const innerRef = useRef<HTMLDivElement>(null);
   const title = markTitle(children, id);
 
-  useShownPart(setTitle, innerRef, id, (header, root) => readTitle(header, title, root));
+  useShownPart(useDialogContextOptional()?.headers, innerRef, id, {
+    ids: (header, root) => readTitle(header, title, root),
+    varies: (header) => titleVaries(header, title),
+  });
 
   const setRefs = useCallback(
     (node: HTMLDivElement | null) => composeRefs(innerRef, ref)?.(node),

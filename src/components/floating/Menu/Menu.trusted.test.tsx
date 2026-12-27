@@ -425,8 +425,11 @@ describe("Menu: items en grupos", () => {
     });
 
     it.each(["display: none", "visibility: hidden"])("o con algo de fuera, que no avisa: `%s`", async (esconde) => {
-      pinta(`body:has(:checked) .larga, body:not(:has(:checked)) .corta { ${esconde} }`);
+      // Sin transiciones, que avisarían al acabar.
+      pinta(`body:has(:checked) .larga, body:not(:has(:checked)) .corta { ${esconde} } * { transition: none !important }`);
       await grupo("Ordenar los pedidos por");
+      // Ni el propio menú, al acabar de abrirse.
+      await quieto();
       screen.getByRole<HTMLInputElement>("checkbox").checked = true;
       await grupo("Orden");
     });
