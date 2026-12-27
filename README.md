@@ -370,6 +370,19 @@ no viajan.
 
 O más nuevos. Estos números no suben en una versión menor. El CSS se publica sin traducir para otros más antiguos.
 
+## Versiones
+
+Desde la 1.0.0 sigue [SemVer](https://semver.org/lang/es/): sin una versión mayor no se quita ni cambia de nombre nada
+de lo público, ni cambia lo que vale una prop si no la escribes. Lo público es:
+
+- lo que se importa de `reactigoded`, de `reactigoded/vite` y de `reactigoded/postcss`, con sus tipos;
+- las hojas de `reactigoded/styles/`: qué clases y qué variables, en
+  [CSS API pública](https://igoded.es/?path=/docs/fundamentos-css-api-pública--docs);
+- la orden `npx reactigoded`.
+
+Los demás ficheros del paquete pueden cambiar en cualquier versión, aunque una herramienta que no lea `exports` te
+deje importarlos.
+
 ## Colaborar
 
 Cómo montar el repositorio, qué hace cada script y por qué algunas cosas son como son:
