@@ -260,10 +260,12 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   deshabilitado y se queda sin destino, también el de tu router: ni pulsarlo ni el menú contextual
   llevan a ningún sitio. Con `NavLink` de React Router sobra `active`: ya sabe si es la página en la
   que estás. Qué se puede poner dentro, y cuál de los dos `onClick` va primero, está en el README.
-- **`variant="neutral"` en todo lo que tiene color**: en `Badge`, `Card`, `Chip`, `MenuItem` y
-  `Tooltip` es lo que ya pintaban sin `variant`, ahora con nombre. En `Button` e `IconButton` es
-  nuevo: un botón sin color, con un relleno suave y borde, para lo que no tiene que destacar
-  («Cancelar»), también con `appearance="outline"` y `"ghost"`.
+- **`variant="neutral"`, para lo que va sin color.** En `Card`, `Chip`, `MenuItem` y `Tooltip` es lo
+  que ya pintaban sin `variant`, ahora con nombre. En `Badge`, `Button` e `IconButton` es nuevo: una
+  insignia que solo informa, o un botón que no tiene que destacar («Cancelar»), con un relleno suave
+  y borde, y también con `appearance="outline"` y `"ghost"`. No la tienen los que siempre necesitan
+  un color para verse: `Checkbox`, `Pagination`, `Progress`, `Radio`, `Spinner`, `Switch`, `Tabs` y
+  el punto de un `TimelineItem`.
 - **`appearance="link"` de `Button` admite `variant`.** «Eliminar» puede ser un enlace rojo:
   `<Button variant="danger" appearance="link">`. En CSS, `ig-btn-link ig-tone-danger`. Sin `variant`
   sigue del color de los enlaces, y con `variant="brand"` es del de la marca.
@@ -313,9 +315,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   otra.
 - **`appearance="soft"` de `Card` vale también sin color**: el fondo es un poco gris.
 - **El color vale también en los componentes que no tienen `variant`**: `Avatar`, `Breadcrumb`,
-  `MenuItem`, `Navbar`, `Rating`, `Sidebar`, `Slider`, `Stepper` y `Table`. Va en `className`:
-  `<Avatar className="ig-tone-info">`. En un `Stepper`, en la lista o en un solo `Step`; en un menú,
-  en cada opción.
+  `Navbar`, `Rating`, `Sidebar`, `Slider`, `Stepper` y `Table`. Va en `className`: `<Avatar
+  className="ig-tone-info">`. En un `Stepper`, en la lista o en un solo `Step`. Y en cada `MenuItem`,
+  que en `variant` solo tiene `"danger"`.
 - **`ig-close`**, la × de cerrar, para lo tuyo: `<button type="button" class="ig-close"
   aria-label="Cerrar">×</button>`. Es del color del texto que la rodea, así que se lee en cualquier
   fondo en el que se lea él, y se pulsa en 24 × 24 px o más. Tiene dos tallas más, `ig-close-sm` e

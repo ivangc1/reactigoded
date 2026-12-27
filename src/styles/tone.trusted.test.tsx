@@ -33,9 +33,13 @@ import { emula } from "@/test/emula";
 import { fotografiar } from "@/test/foto";
 import { cn } from "@/utils/cn";
 import doc from "../../docs/DesignTokens.mdx?raw";
+import variantes from "../../docs/Variants.mdx?raw";
 
 /** «Un color más»: el color, el de su texto y su clase. */
 const [, receta = ""] = /```css\n([^`]*\.ig-tone-acme[^`]*)```/.exec(doc) ?? [];
+
+/** «Si no dices ninguna»: cada color, y los que van de él. */
+const SIN_DECIRLO = [...variantes.matchAll(/^\| `(\w+)` \| (.+) \|$/gm)];
 
 const SEIS = ["brand", "secondary", "success", "warning", "danger", "info"] as const;
 type Color = (typeof SEIS)[number];
@@ -63,7 +67,7 @@ const GRISES: Record<string, (con: Con<Color | "neutral">) => ReactElement> = {
   ),
   Button: (con) => (
     <>
-      {(["solid", "outline", "ghost", "link"] as const).map((appearance) => (
+      {(["solid", "outline", "ghost"] as const).map((appearance) => (
         <Button key={appearance} appearance={appearance} {...con}>
           Enviar
         </Button>
@@ -78,6 +82,11 @@ const GRISES: Record<string, (con: Con<Color | "neutral">) => ReactElement> = {
         →
       </IconButton>
     </>
+  ),
+  '<Button appearance="link">': (con) => (
+    <Button appearance="link" {...con}>
+      Enviar
+    </Button>
   ),
   Card: (con) => (
     <>
@@ -158,21 +167,13 @@ const DE_SECONDARY: Record<string, (con: Con<Color>) => ReactElement> = {
       </Switch>
     </>
   ),
-};
-
-/** Los que sin color tienen algo suyo: unas píldoras grises, un punto del de `secondary`. */
-const OTROS: Record<string, (con: Con<Color>) => ReactElement> = {
   Tabs: (con) => (
-    <>
-      {(["underline", "pills"] as const).map((appearance) => (
-        <Tabs key={appearance} appearance={appearance} defaultValue="a" {...con}>
-          <TabsList aria-label="Vistas">
-            <TabsTrigger value="a">Una</TabsTrigger>
-            <TabsTrigger value="b">Otra</TabsTrigger>
-          </TabsList>
-        </Tabs>
-      ))}
-    </>
+    <Tabs defaultValue="a" {...con}>
+      <TabsList aria-label="Vistas">
+        <TabsTrigger value="a">Una</TabsTrigger>
+        <TabsTrigger value="b">Otra</TabsTrigger>
+      </TabsList>
+    </Tabs>
   ),
   // Tu clase va en el evento, y `dotVariant`, en su punto.
   Timeline: ({ variant, className }) => (
@@ -180,6 +181,18 @@ const OTROS: Record<string, (con: Con<Color>) => ReactElement> = {
       <TimelineItem title="Alta" className={className} dotVariant={className ? undefined : variant} />
       <TimelineItem title="Baja" className={className} dotVariant={className ? undefined : variant} dotContent="2" />
     </Timeline>
+  ),
+};
+
+/** Los que sin color tienen algo suyo: el relleno, gris, y el texto, del de `secondary`. */
+const OTROS: Record<string, (con: Con<Color>) => ReactElement> = {
+  '<Tabs appearance="pills">': (con) => (
+    <Tabs appearance="pills" defaultValue="a" {...con}>
+      <TabsList aria-label="Vistas">
+        <TabsTrigger value="a">Una</TabsTrigger>
+        <TabsTrigger value="b">Otra</TabsTrigger>
+      </TabsList>
+    </Tabs>
   ),
 };
 
@@ -327,6 +340,13 @@ describe.each(["light", "dark"])("tema %s", (tema) => {
 it.each(PIEZAS)("%s sin color no toma el de lo que lo contiene, y `ig-tone-neutral` se lo quita", (_, sin, pieza) => {
   for (const suelto of [sin, pieza({})]) expect(diferencias(ver(suelto), ver(suelto, { className: "ig-tone-danger" }))).toEqual([]);
   expect(diferencias(ver(pieza({ variant: "danger", className: "ig-tone-neutral" })), ver(sin))).toEqual([]);
+});
+
+it.each(Object.entries({ ...GRISES, ...DE_SECONDARY }))("%s, si no dices su color, va del que pone en «Variantes»", (nombre, pieza) => {
+  const [, color] = SIN_DECIRLO.find(([, , quien]) => quien?.includes(`\`${nombre}`)) ?? [];
+  expect(["neutral", ...SEIS]).toContain(color);
+  expect(diferencias(ver(pieza({})), ver(pieza({ variant: color as Color })))).toEqual([]);
+  expect(diferencias(ver(pieza({})), ver(pieza({ variant: "danger" })))).not.toEqual([]);
 });
 
 it.each(PIEZAS)("con colores forzados, %s con un color tuyo se ve como el de marca", async (_, __, pieza) => {
