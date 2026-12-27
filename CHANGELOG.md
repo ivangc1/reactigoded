@@ -723,6 +723,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - **`Menu`: al irse el item que tenía el foco, el teclado dejaba de responder.** El foco caía en la
   página (por ejemplo, con `closeOnSelect={false}` y un item que se quita al pulsarlo). Ahora lo
   recoge el menú y las flechas y las letras siguen.
+- **`Menu`: con un icono delante del texto, la letra no encontraba el item.** Un emoji, o las letras de
+  una fuente de iconos (`<span aria-hidden="true">delete</span>`), contaban como el principio. Ahora lo
+  encuentra por la primera letra de lo que se lee.
 - **La cabecera de `Accordion` que no se puede cerrar no lo decía.** Es la abierta con
   `collapsible={false}`. **Contrato DOM/ARIA:** lleva `aria-disabled="true"`, como pide el APG, y el
   cursor normal; sigue recibiendo el foco.

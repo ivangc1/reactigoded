@@ -150,6 +150,30 @@ describe("Menu: buscar por la letra", () => {
     ]);
     expect(location.hash).toBe("");
   });
+
+  it.each([
+    ["e", "Eliminar"],
+    ["g", "📁 Guardar"],
+    ["v", "#ventas"],
+    ["#", "#ventas"],
+    ["m", "Mover a otra carpeta"],
+    ["p", "Publicar"],
+  ])("la «%s» lleva a «%s»: ni un icono delante ni un texto escondido estorban", async (letra, destino) => {
+    render(
+      <Menu>
+        <MenuTrigger>Abrir</MenuTrigger>
+        <MenuContent>
+          <MenuItem>Cortar</MenuItem>
+          <MenuItem><span aria-hidden="true">delete</span> Eliminar</MenuItem>
+          <MenuItem>📁 Guardar</MenuItem>
+          <MenuItem><span aria-hidden="true">tag</span> #ventas</MenuItem>
+          <MenuItem><span className="ig-hidden">Llevar</span><span>Mover a otra carpeta</span></MenuItem>
+          <MenuItem><span className="ig-invisible">Ya</span> Publicar</MenuItem>
+        </MenuContent>
+      </Menu>,
+    );
+    await recorre([["{ArrowDown}", "Cortar"], [letra, destino]]);
+  });
 });
 
 // Quien tiene el foco no cambia, pero su puesto en la lista sí, y Floating UI

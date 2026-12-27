@@ -40,6 +40,17 @@ export type MenuPlacement = FloatingPlacement;
 const isShown = (item: HTMLElement | null | undefined, menu: HTMLElement | null) =>
   item != null && menu !== null && !isHidden(item, menu);
 
+/** Lo que se lee de un item: sin lo que esconde tu CSS ni un icono hecho con letras, que lleva `aria-hidden`. */
+function textOf(item: HTMLElement, menu: HTMLElement): string {
+  const texts = item.ownerDocument.createTreeWalker(item, NodeFilter.SHOW_TEXT);
+  let text = "";
+  while (texts.nextNode()) {
+    const { nodeValue, parentElement } = texts.currentNode;
+    if (parentElement && !isHidden(parentElement, menu)) text += nodeValue ?? "";
+  }
+  return text.trim();
+}
+
 export interface MenuProps extends HTMLAttributes<HTMLDivElement> {
   /** Si está abierto, cuando lo lleva tu app. Sin él, se lleva solo. */
   open?: boolean | undefined;
@@ -152,7 +163,7 @@ export function Menu({
     if (boton instanceof HTMLElement) boton.focus({ preventScroll: true });
   }, [open, refs]);
 
-  // Los elementos de los `MenuItem`, y su texto para buscar por la letra: `null`, los que no se ven.
+  // Los elementos de los `MenuItem`, y lo que se lee de cada uno, para buscar por la letra.
   const listRef = useRef<Array<HTMLElement | null>>([]);
   const textsRef = useRef<Array<string | null>>([]);
   const typingRef = useRef(false);
@@ -189,6 +200,13 @@ export function Menu({
       // Con el menú cerrado, escribir en el botón no lleva a ninguno.
       if (open) setActiveIndex(idx);
     },
+    // Un emoji delante no se puede escribir: «📁 Abrir» se encuentra también con la «a».
+    findMatch: (all, typed) => {
+      const starts = (text: string) => text.toLocaleLowerCase().startsWith(typed.toLocaleLowerCase());
+      return all.find(
+        (text) => text && (starts(text) || starts(text.replace(/^[^\p{L}\p{N}]+/u, ""))),
+      );
+    },
     onTypingChange: (typing) => {
       typingRef.current = typing;
     },
@@ -210,9 +228,8 @@ export function Menu({
             : 1,
         );
       listRef.current = items;
-      textsRef.current = items.map((item) =>
-        isShown(item, refs.floating.current) ? item.textContent.trim() : null,
-      );
+      const menu = refs.floating.current;
+      textsRef.current = items.map((item) => menu && textOf(item, menu));
       const i = items.findIndex((item) => item === e.target);
       const puesto = i === -1 ? null : i;
       if (puesto === activeIndex) return;
