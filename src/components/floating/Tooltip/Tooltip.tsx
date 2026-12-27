@@ -35,6 +35,7 @@ import { focusedFrom } from "@/utils/focusedFrom";
 import { hasContent } from "@/utils/hasContent";
 import { DialogElementContext } from "@/components/Dialog/DialogContext";
 import {
+  escapeClipping,
   placementData,
   portalRoot,
   type FloatingPlacement,
@@ -245,9 +246,10 @@ export function Tooltip({
   );
   const setFloatingRef = useCallback(
     (node: HTMLElement | null) => {
+      escapeClipping(node, ownRoot);
       refs.setFloating(node);
     },
-    [refs],
+    [refs, ownRoot],
   );
 
   const referenceRef = useMergeRefs([setReferenceRef, outerRef ?? null]);

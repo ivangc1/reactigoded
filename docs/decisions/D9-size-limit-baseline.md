@@ -70,8 +70,8 @@ lo que añade la librería a una app. Los presupuestos viven ahora en `.size-lim
 | Import | Real | Presupuesto |
 |---|---|---|
 | `Button` | 1,9 KB | 2,1 KB |
-| `Dialog` y sus partes | 6,4 KB | 6,8 KB |
-| todo | 47 KB | 58 KB |
+| `Dialog` y sus partes | 6,5 KB | 6,8 KB |
+| todo | 48 KB | 58 KB |
 
 `Button` pasa de 448 B a 1,9 KB. Casi todo es `Slot`, por `asChild` (D14), que une lo del componente con lo
 del elemento que le pongas dentro y deja sin destino un enlace deshabilitado, también el de un router. El
@@ -92,7 +92,7 @@ dieciséis hojas, cada una con las de `utilities.css` y un prefijo. Los demás d
 
 | CSS | Real | Presupuesto |
 |---|---|---|
-| `components.css` | 12,1 KB | 15 KB |
+| `components.css` | 12,2 KB | 15 KB |
 | `utilities.css` | 28,2 KB | 31 KB |
 | `prefixes/hover.css`, como la de cualquier otro prefijo | 29 KB | 32 KB |
 | `reset.css` | 1,3 KB | 1,6 KB |

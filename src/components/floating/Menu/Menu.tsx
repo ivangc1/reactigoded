@@ -33,7 +33,11 @@ import { isHidden } from "@/utils/isHidden";
 import { isShortcut } from "@/utils/isShortcut";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { useLayerDismiss } from "@/components/floating/primitives/useLayerDismiss";
-import { portalRoot, type FloatingPlacement } from "@/components/floating/primitives/placement";
+import {
+  escapeClipping,
+  portalRoot,
+  type FloatingPlacement,
+} from "@/components/floating/primitives/placement";
 import { MenuContext, MenuGroupContext } from "./MenuContext";
 
 export type MenuPlacement = FloatingPlacement;
@@ -281,9 +285,10 @@ export function Menu({
   );
   const setFloating = useCallback(
     (node: HTMLElement | null) => {
+      escapeClipping(node, root);
       refs.setFloating(node);
     },
-    [refs],
+    [refs, root],
   );
   const ctxValue = useMemo(
     () => ({

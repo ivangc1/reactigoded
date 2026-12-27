@@ -17,7 +17,7 @@ y los selectores de fecha, hora y color. No van los que tapan la página sin col
 No se exporta nada de aquí.
 
 - **`placement.ts`**: los doce sitios de `placement`, los `data-side` y `data-align` que se ponen en lo
-  que flota, y de dónde cuelga.
+  que flota, de dónde cuelga y qué hacer si eso lo recorta.
 - **`useLayerDismiss.ts`**: cerrar con Escape o pulsando fuera. **Todo lo que flota se cierra con él, y
   nunca con el `useDismiss` de Floating UI**: dentro de un `Dialog`, la tecla o el clic que cierra un
   menú cerraría también el diálogo. `useLayerDismiss.test.tsx` falla si alguien importa `useDismiss`, y

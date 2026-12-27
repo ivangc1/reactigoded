@@ -45,3 +45,35 @@ export function portalRoot(dialog: HTMLElement | null | undefined, button: Eleme
   }
   return cover && !cover.contains(dialog ?? cover.ownerDocument.body) ? cover : dialog;
 }
+
+/** Con cualquiera de estas, una caja coloca y recorta también lo `fixed` que lleva dentro. */
+const CLIPS_FIXED = [
+  "backdrop-filter",
+  "filter",
+  "transform",
+  "translate",
+  "scale",
+  "rotate",
+  "perspective",
+  "contain",
+  "will-change",
+];
+
+/**
+ * De un menú que cuelga de un diálogo de cristal (`ig-glass`) se vería solo lo que quepa en él. Si
+ * de lo que cuelga recorta así, su portal va también en la capa de arriba, como los toasts, y ya no
+ * lo recorta nada.
+ *
+ * @internal
+ */
+export function escapeClipping(
+  floating: HTMLElement | null,
+  root: HTMLElement | null | undefined,
+): void {
+  const portal = floating?.parentElement;
+  const css = root?.ownerDocument.defaultView?.getComputedStyle(root);
+  if (!portal || !css || !("showPopover" in portal)) return;
+  if (CLIPS_FIXED.every((name) => /^(?:none|auto)?$/.test(css.getPropertyValue(name)))) return;
+  portal.popover = "manual";
+  portal.showPopover();
+}

@@ -31,12 +31,12 @@ function Pizarra({ children }: { children?: ReactNode }) {
   );
 }
 
-function Filtros({ children }: { children: ReactNode }) {
+function Filtros({ className, children }: { className?: string; children: ReactNode }) {
   const filtros = useRef<HTMLDivElement>(null);
   return (
     <>
       <Button onClick={() => { filtros.current?.showPopover(); }}>Abrir</Button>
-      <div ref={filtros} popover="auto" style={{ padding: 80 }}>{children}</div>
+      <div ref={filtros} popover="auto" className={className} style={{ padding: 80 }}>{children}</div>
     </>
   );
 }
@@ -129,9 +129,9 @@ afterEach(async () => {
   if (document.fullscreenElement) await document.exitFullscreen();
 });
 
-const enUnDialog = (pizarra: ReactNode) => (
+const enUnDialog = (dentro: ReactNode, className?: string) => (
   <Dialog defaultOpen>
-    <DialogContent aria-label="Clase" size="xl">{pizarra}</DialogContent>
+    <DialogContent aria-label="Clase" size="xl" className={className}>{dentro}</DialogContent>
   </Dialog>
 );
 
@@ -141,6 +141,14 @@ describe.each<[donde: string, tapa: string, panel: (dentro: ReactNode) => ReactN
   ["un `popover`", ":popover-open", (dentro) => <Filtros>{dentro}</Filtros>],
   ["un `<dialog>` que no es del DS", ":modal", (dentro) => <OtroDialogo>{() => dentro}</OtroDialogo>],
   ["un toast", ".ig-toast", (dentro) => <ToastProvider><EnUnToast>{dentro}</EnUnToast></ToastProvider>],
+  // Estos dos recortan también lo que lleva `position: fixed`.
+  ["un Dialog de cristal", ":modal", (dentro) => (
+    <Dialog>
+      <DialogTrigger>Abrir</DialogTrigger>
+      <DialogContent aria-label="Clase" className="ig-glass">{dentro}</DialogContent>
+    </Dialog>
+  )],
+  ["un `popover` con `scale`", ":popover-open", (dentro) => <Filtros className="ig-scale-100">{dentro}</Filtros>],
 ])("dentro de %s", (_, tapa, panel) => {
   it("un Menu sale por encima, entero y debajo de su botón, y se puede pulsar", async () => {
     const alElegir = vi.fn();
@@ -172,6 +180,23 @@ it("con `container`, un `<dialog>` que no es del DS tampoco recorta el menú", a
   render(<OtroDialogo>{(dialogo) => <Opciones container={dialogo} />}</OtroDialogo>);
   await abre(":modal");
   await abreElMenuEntero();
+});
+
+it("la ayuda de una opción sale por encima de su Menu, también en un Dialog de cristal", async () => {
+  render(enUnDialog(
+    <Menu>
+      <MenuTrigger>Opciones</MenuTrigger>
+      <MenuContent>
+        <MenuItem>Ver</MenuItem>
+        <Tooltip content="Se borra del todo"><MenuItem>Borrar</MenuItem></Tooltip>
+      </MenuContent>
+    </Menu>,
+    "ig-glass",
+  ));
+  await userEvent.click(boton("Opciones"));
+  await userEvent.hover(await screen.findByRole("menuitem", { name: "Borrar" }));
+  const ayuda = (await seVe(() => screen.getByRole("tooltip"))).getBoundingClientRect();
+  expect(ayuda.bottom).toBeGreaterThan(screen.getByRole("menu").getBoundingClientRect().top);
 });
 
 it("en un toast que está encima de un Dialog, un Menu sale por encima de los dos", async () => {
@@ -207,13 +232,16 @@ describe("con algo a pantalla completa", () => {
   });
 
   // El diálogo aún no tapa nada cuando el menú busca de dónde colgarse: lo sabe por su contexto.
-  it("y un Dialog que se abre dentro a la vez que su Menu, el menú sale por encima", async () => {
+  it.each([
+    ["un Dialog", undefined],
+    ["un Dialog de cristal", "ig-glass"],
+  ])("y %s que se abre dentro a la vez que su Menu, el menú sale por encima", async (_, className) => {
     function Ajustes() {
       const [abiertos, setAbiertos] = useState(false);
       return (
         <Dialog open={abiertos} onOpenChange={setAbiertos}>
           <DialogTrigger>Ajustes</DialogTrigger>
-          <DialogContent aria-label="Ajustes" keepMounted>
+          <DialogContent aria-label="Ajustes" className={className} keepMounted>
             <Opciones open={abiertos} onOpenChange={setAbiertos} />
           </DialogContent>
         </Dialog>

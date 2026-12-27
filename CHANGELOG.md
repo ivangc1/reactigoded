@@ -1107,7 +1107,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   `SidebarToggle`, y el que pases como `icon` de `SidebarHeader`, va en un `<span>`. En un test,
   `getByText("Guardar")` da ese `<span>`; el botón lo da `getByRole("button", { name: "Guardar" })`.
 - **`Menu` y `Tooltip` dentro de un `Dialog`** funcionan sin pasar `container`: salen por encima,
-  enteros, y se pueden pulsar. Si les pasabas `container={dialogRef}`, puedes quitarlo.
+  enteros, y se pueden pulsar, también en uno de cristal (`ig-glass`). Si les pasabas
+  `container={dialogRef}`, puedes quitarlo.
 - **`Menu` y `Tooltip` dentro de otro `<dialog>`, de un `popover` del navegador o de algo a pantalla
   completa** (`requestFullscreen()`) salen también por encima. Se abrían detrás, y con `container` el
   `<dialog>` recortaba el menú.

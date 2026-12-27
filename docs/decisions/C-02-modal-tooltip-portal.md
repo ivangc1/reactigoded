@@ -24,7 +24,8 @@ como en un shadow root, todo queda como estaba.
 
 `container` se queda para un shadow root y para un `<iframe>`, y les gana a los dos. El diálogo aparece
 con un fundido y sin moverse: con una animación de `transform`, mientras dura, es él quien coloca y
-recorta lo `fixed` de dentro.
+recorta lo `fixed` de dentro. Con un cristal (`ig-glass`) o un `scale` pasa siempre: ahí el portal del
+menú va en la capa de arriba, como los toasts (`escapeClipping`).
 
 Los toasts no pueden usar este contexto, porque su `ToastProvider` está fuera del diálogo. Se
 enteran de cuál es el de encima por `src/components/Dialog/openDialogs.ts` y se mudan a él; y a lo que
