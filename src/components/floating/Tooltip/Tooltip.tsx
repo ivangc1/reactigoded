@@ -88,8 +88,9 @@ export type TooltipVariant =
 export interface TooltipProps {
   /**
    * La ayuda: un texto, o elementos con texto (`<kbd>`, `<strong>`, `<Trans/>`). El
-   * lector de pantalla la lee con lo que envuelve. Sin enlaces ni botones: no se
-   * pueden pulsar. Con `null` o `false` no sale.
+   * lector de pantalla la lee con lo que envuelve, y entera, también lo que lleve
+   * `aria-hidden`: para un icono, un `<svg>`. Sin enlaces ni botones: no se pueden
+   * pulsar. Con `null` o `false` no sale.
    */
   content: ReactNode;
   /** Dónde sale, si cabe: el lado y con qué borde se alinea. Por defecto `"top"`. */
