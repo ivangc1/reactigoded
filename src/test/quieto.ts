@@ -3,6 +3,10 @@
  * `*.trusted.test.tsx`.
  */
 export async function quieto(): Promise<void> {
-  await Promise.all(document.getAnimations().map(({ finished }) => finished));
+  const enMarcha = () => document.getAnimations().filter(({ playState }) => playState === "running");
+  // Si algo cambia a media transición, esa se cancela y empieza otra en su lugar.
+  for (let otras = enMarcha(); otras.length > 0; otras = enMarcha()) {
+    await Promise.allSettled(otras.map(({ finished }) => finished));
+  }
   await new Promise(requestAnimationFrame);
 }
