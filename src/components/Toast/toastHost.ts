@@ -30,7 +30,7 @@ export function createHost(): HTMLElement | null {
  * @internal
  */
 export function placeHost(host: HTMLElement): boolean {
-  const dialog = topDialog();
+  const dialog = topDialog(document);
   const parent = dialog ?? document.body;
   let moved = true;
   if (host.parentNode !== parent) {
@@ -40,12 +40,12 @@ export function placeHost(host: HTMLElement): boolean {
       moved = false;
       // Tampoco avisa de que se ha ido el foco.
       const focused = focusedFrom(host);
-      if (focused instanceof HTMLElement && host.contains(focused)) focused.blur();
+      if (focused && host.contains(focused)) focused.blur();
       parent.append(host);
     }
   }
-  const region = host.firstElementChild;
-  if (region instanceof HTMLElement && "showPopover" in HTMLElement.prototype) {
+  const region = host.firstElementChild as HTMLElement | null;
+  if (region && "showPopover" in HTMLElement.prototype) {
     // Quitarlo lo saca de la capa de arriba. Sin diálogos, la región es un `<div>` más.
     region.removeAttribute("popover");
     if (dialog) {

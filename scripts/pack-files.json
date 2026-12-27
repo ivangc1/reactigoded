@@ -271,6 +271,7 @@
     "dist/utils/isHidden.js",
     "dist/utils/isShortcut.js",
     "dist/utils/lacksName.js",
+    "dist/utils/nodes.js",
     "dist/utils/useA11yWarnInput.js",
     "dist/utils/useFormReset.js",
     "dist/utils/useIsoLayoutEffect.js",

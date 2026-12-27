@@ -24,7 +24,7 @@ export interface MenuContextValue {
   /** La ref de la lista. */
   setFloating: (node: HTMLElement | null) => void;
   /** Los elementos, y dónde ha quedado la lista. */
-  context: FloatingContext;
+  context: FloatingContext<HTMLElement>;
   /** La posición de la lista. */
   floatingStyles: CSSProperties;
 }

@@ -13,7 +13,7 @@ function esCierrePor(
 ): data is { event: Event } {
   if (typeof data !== "object" || data === null) return false;
   const { open, reason, event } = data as Record<string, unknown>;
-  return open === false && reason === motivo && event instanceof Event;
+  return open === false && reason === motivo && event != null;
 }
 
 /**

@@ -68,8 +68,10 @@ export function watchShown(
   }
   const listening = new AbortController();
   const { signal } = listening;
-  window.addEventListener("resize", onChange, { signal });
-  window.addEventListener("keydown", (e) => { if (e.key === "Tab") onChange(); }, { signal, capture: true });
+  // La suya: un `<iframe>` cambia de tamaño sin que lo haga la página.
+  const view = el.ownerDocument.defaultView ?? window;
+  view.addEventListener("resize", onChange, { signal });
+  view.addEventListener("keydown", (e) => { if (e.key === "Tab") onChange(); }, { signal, capture: true });
   // `visibility: hidden` no llega hasta que acaba la transición.
   const root = el.getRootNode();
   root.addEventListener("transitionend", onChange, { signal });

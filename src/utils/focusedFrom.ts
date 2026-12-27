@@ -1,14 +1,28 @@
 "use client";
 
+import { isShadowRoot } from "./nodes";
+
+/** Lo que puede tener el foco: HTML, o un enlace de un `<svg>`. */
+export type Focusable = Element & HTMLOrSVGElement;
+
 /**
- * El elemento con el foco, visto desde este nodo. Para el documento, el de un shadow root es
- * el que lo lleva, y no el de dentro: aquí se pregunta primero donde está el nodo.
+ * El elemento con el foco, visto desde este nodo, o `null` si no lo tiene ninguno. Para la página,
+ * el de un shadow root o el de un `<iframe>` es el elemento que los lleva, y no el de dentro: aquí
+ * se pregunta donde está el nodo.
  *
  * @internal
  */
-export function focusedFrom(node: Node | null): Element | null {
+export function focusedFrom(node: Node | null): Focusable | null {
   const root = node?.getRootNode();
-  return root instanceof ShadowRoot
-    ? (root.activeElement ?? focusedFrom(root.host))
-    : document.activeElement;
+  if (root && isShadowRoot(root)) {
+    return (root.activeElement as Focusable | null) ?? focusedFrom(root.host);
+  }
+  const { activeElement, body, defaultView } = node?.ownerDocument ?? document;
+  // Con el foco en la página que lo lleva, un `<iframe>` puede seguir diciendo el último suyo.
+  const frame = defaultView?.frameElement;
+  if (frame) {
+    const outside = focusedFrom(frame);
+    if (outside !== frame) return outside;
+  }
+  return activeElement === body ? null : (activeElement as Focusable | null);
 }

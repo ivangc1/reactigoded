@@ -14,7 +14,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/utils/cn";
-import { focusedFrom } from "@/utils/focusedFrom";
+import { focusedFrom, type Focusable } from "@/utils/focusedFrom";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { subscribeOpenDialogs } from "@/components/Dialog/openDialogs";
 import { Toast, type ToastInternalProps } from "./Toast";
@@ -37,7 +37,7 @@ export interface ToastProviderProps {
   /**
    * Dónde se pintan. Por defecto, y con `null`, en `document.body` y, mientras haya un
    * `Dialog` abierto, dentro de él: por encima, y se pueden pulsar. Solo hace falta en un
-   * shadow root o en un `<dialog>` que no sea del DS.
+   * shadow root, en un `<iframe>` o en un `<dialog>` que no sea del DS.
    */
   container?: HTMLElement | RefObject<HTMLElement | null> | null | undefined;
   /**
@@ -75,7 +75,7 @@ interface ToastFocus {
   /** El foco se ve (`:focus-visible`): el usuario va con teclado. */
   keyboard: boolean;
   /** El elemento que lo tenía antes de entrar en los toasts. */
-  from: HTMLElement | null;
+  from: Focusable | null;
 }
 
 interface ToastTimerProps {
@@ -237,14 +237,14 @@ export function ToastProvider({
       focusRef.current = { ...focus, index };
       return;
     }
-    // Si no está en `<body>`, ya se lo ha llevado otro.
-    if (document.activeElement === document.body) {
+    // Si lo tiene alguien, ya se lo ha llevado otro.
+    if (!focusedFrom(region)) {
       // Con el puntero, directo a donde estaba: dejarlo en el vecino pararía
       // la cola hasta el siguiente clic y desviaría lo que se teclee.
       const neighbour = focus.keyboard
         ? (region.children[focus.index] ?? region.lastElementChild)
         : null;
-      const target =
+      const target: Focusable | null =
         neighbour?.querySelector<HTMLElement>(":scope > .ig-close") ?? focus.from;
       target?.focus({ preventScroll: !focus.keyboard });
     }
@@ -311,7 +311,6 @@ export function ToastProvider({
             onPointerEnter={() => { setHoveredId(t.id); }}
             onPointerLeave={() => { setHoveredId(null); }}
             onFocus={(e) => {
-              const from = e.relatedTarget;
               focusRef.current = {
                 id: t.id,
                 index,
@@ -319,9 +318,7 @@ export function ToastProvider({
                 // Al pasar de un toast a otro, sigue siendo el de fuera.
                 from: focusRef.current
                   ? focusRef.current.from
-                  : from instanceof HTMLElement
-                    ? from
-                    : null,
+                  : (e.relatedTarget as Focusable | null),
               };
               setFocusedId(t.id);
             }}

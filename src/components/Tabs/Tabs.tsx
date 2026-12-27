@@ -175,7 +175,7 @@ export function Tabs<T extends string = string>({
       firstEnabled(shownOf([...nearest.flatMap((node) => mounted.current.get(node) ?? []), ...all]));
 
     const focused = gone.find((tab) => tab.hadFocus && !tab.node.isConnected);
-    if (focused && document.activeElement === document.body) {
+    if (focused && !focusedFrom(focused.node)) {
       (find(selected) ?? heirOf(focused))?.node.focus();
     }
 

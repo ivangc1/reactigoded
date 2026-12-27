@@ -28,6 +28,7 @@ import {
 import { cn } from "@/utils/cn";
 import { DialogElementContext } from "@/components/Dialog/DialogContext";
 import { useControllableState } from "@/hooks/useControllableState";
+import { focusedFrom } from "@/utils/focusedFrom";
 import { isHidden } from "@/utils/isHidden";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { useLayerDismiss } from "@/components/floating/primitives/useLayerDismiss";
@@ -124,7 +125,7 @@ export function Menu({
 
   const enDialogo = useContext(DialogElementContext) !== undefined;
 
-  const { refs, context, floatingStyles } = useFloating({
+  const { refs, context, floatingStyles } = useFloating<HTMLElement>({
     open,
     onOpenChange: (next, _event, reason) => {
       setOpen(next, reason);
@@ -156,11 +157,10 @@ export function Menu({
   useIsoLayoutEffect(() => {
     const closed = wasOpenRef.current && !open;
     wasOpenRef.current = open;
-    if (!closed || focusLeavesRef.current || document.activeElement !== document.body) {
-      return;
-    }
     const boton = refs.domReference.current;
-    if (boton instanceof HTMLElement) boton.focus({ preventScroll: true });
+    if (closed && !focusLeavesRef.current && !focusedFrom(boton)) {
+      boton?.focus({ preventScroll: true });
+    }
   }, [open, refs]);
 
   // Los elementos de los `MenuItem`, y lo que se lee de cada uno, para buscar por la letra.

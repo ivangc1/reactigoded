@@ -115,8 +115,8 @@ export interface TooltipProps {
   closeDelay?: number | undefined;
   /**
    * Dónde se monta la burbuja. Por defecto, el `Dialog` en el que esté y, si no
-   * hay, `document.body`. Solo hace falta en un shadow root o en un `<dialog>` que
-   * no sea del DS.
+   * hay, `document.body`. Solo hace falta en un shadow root, en un `<iframe>` o en un
+   * `<dialog>` que no sea del DS.
    */
   container?: HTMLElement | RefObject<HTMLElement | null> | null | undefined;
 }

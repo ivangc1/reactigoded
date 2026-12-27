@@ -136,7 +136,7 @@ export function MenuItem({
     if (
       e.key !== " " ||
       e.defaultPrevented ||
-      e.currentTarget instanceof HTMLButtonElement ||
+      e.currentTarget.matches("button") ||
       typingRef.current
     ) {
       return;

@@ -9,6 +9,7 @@ import {
 import { cn } from "@/utils/cn";
 import { idPart } from "@/utils/idPart";
 import { hidesSubtree, isInvisible, watchShown } from "@/utils/isHidden";
+import { isElementNode, isTextNode } from "@/utils/nodes";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { composeRefs } from "@/components/Slot";
 import { useTabs } from "./TabsContext";
@@ -34,11 +35,11 @@ const TABBABLE =
 function startsTabbable(parent: Element, panel: Element): boolean | undefined {
   const parentSeen = !isInvisible(parent, panel);
   for (const node of parent.childNodes) {
-    if (node instanceof Text) {
+    if (isTextNode(node)) {
       // El texto de un `<label>` cuenta como parte de su campo.
       if (parentSeen && node.data.trim() !== "" && !parent.closest("label")?.control) return false;
     }
-    if (!(node instanceof Element) || hidesSubtree(node)) continue;
+    if (!isElementNode(node) || hidesSubtree(node)) continue;
     // De algo invisible solo cuenta lo de dentro que vuelva a verse.
     const seen = !isInvisible(node, panel);
     const is = (selector: string) => seen && node.matches(selector);

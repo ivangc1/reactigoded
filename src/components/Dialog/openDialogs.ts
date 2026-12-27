@@ -1,7 +1,7 @@
 "use client";
 
 import type { DialogHTMLAttributes, RefObject } from "react";
-import { focusedFrom } from "@/utils/focusedFrom";
+import { focusedFrom, type Focusable } from "@/utils/focusedFrom";
 
 interface OpenOptions {
   /** El que pide. El que lleva depende de si está encima (ver `sync`). */
@@ -15,7 +15,7 @@ interface OpenDialog extends OpenOptions {
    * Adónde vuelve el foco al cerrarlo: a lo que lo tenía al abrirlo y, si eso
    * estaba en otro diálogo que también se ha cerrado, a lo que abrió ese.
    */
-  openers: (Element | null)[];
+  openers: (Focusable | null)[];
 }
 
 /** Los diálogos abiertos, de abajo arriba. */
@@ -37,12 +37,13 @@ export function subscribeOpenDialogs(listener: () => void): () => void {
 }
 
 /**
- * El de encima, el único que se puede tocar. `null` si no hay ninguno abierto.
+ * El de encima, el único que se puede tocar. `null` si no hay ninguno abierto. Cada documento
+ * tiene el suyo: el de un `<iframe>` no tapa la página que lo lleva.
  *
  * @internal
  */
-export function topDialog(): HTMLDialogElement | null {
-  return [...openDialogs.keys()].at(-1) ?? null;
+export function topDialog(page: Document): HTMLDialogElement | null {
+  return [...openDialogs.keys()].findLast((dialog) => dialog.ownerDocument === page) ?? null;
 }
 
 /**
@@ -53,9 +54,8 @@ export function topDialog(): HTMLDialogElement | null {
  * búsqueda o cierra un popover nativo.
  */
 function sync(): void {
-  const top = topDialog();
   for (const [dialog, { closedby: own }] of openDialogs) {
-    const closedby = dialog === top ? own : "none";
+    const closedby = dialog === topDialog(dialog.ownerDocument) ? own : "none";
     if (closedby) dialog.setAttribute("closedby", closedby);
     else dialog.removeAttribute("closedby");
   }
@@ -141,8 +141,8 @@ export function closeDialog(dialog: HTMLDialogElement): void {
   if (dialog.open) hide(dialog);
   for (const opener of entry.openers) {
     const focused = focusedFrom(dialog);
-    if (focused && focused !== document.body && !dialog.contains(focused)) break;
-    if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+    if (focused && !dialog.contains(focused)) break;
+    opener?.focus({ preventScroll: true });
   }
 }
 

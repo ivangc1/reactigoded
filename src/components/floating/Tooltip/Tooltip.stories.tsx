@@ -180,7 +180,7 @@ export const EnUnDialogTuyo: Story = {
     docs: {
       description: {
         story:
-          "En un `<dialog>` tuyo, que no es el `Dialog` del DS, pásale en `container` la ref del `<dialog>`: colgada de `document.body`, la burbuja quedaría detrás de él. También sirve para un shadow root.",
+          "En un `<dialog>` tuyo, que no es el `Dialog` del DS, pásale en `container` la ref del `<dialog>`: colgada de `document.body`, la burbuja quedaría detrás de él. También sirve para un shadow root y para un `<iframe>`.",
       },
     },
   },

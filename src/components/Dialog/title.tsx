@@ -3,6 +3,7 @@
 import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { openFragments } from "@/utils/flattenChildren";
 import { hidesSubtree, isHidden, isInvisible } from "@/utils/isHidden";
+import { isElementNode, isTextNode } from "@/utils/nodes";
 
 type Child = ReturnType<typeof openFragments>[number];
 
@@ -147,8 +148,8 @@ export function markTitle(children: ReactNode, baseId: string): MarkedTitle {
 
 /** Si de aquí se lee algo más que lo que se lee aparte. */
 function saysMore(node: Node, root: Element): boolean {
-  if (!(node instanceof Element)) {
-    if (!(node instanceof Text) || node.data.trim() === "") return false;
+  if (!isElementNode(node)) {
+    if (!isTextNode(node) || node.data.trim() === "") return false;
     return !isInvisible(node.parentElement ?? root, root);
   }
   if (node.matches(ASIDE) || hidesSubtree(node)) return false;
