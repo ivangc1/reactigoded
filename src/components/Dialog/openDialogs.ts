@@ -49,6 +49,15 @@ export function topDialog(page: Document, outside?: Node): HTMLDialogElement | n
 }
 
 /**
+ * Si ese nodo lleva dentro alguno de los abiertos.
+ *
+ * @internal
+ */
+export function holdsDialog(node: Node | null): boolean {
+  return [...openDialogs.keys()].some((dialog) => node?.contains(dialog));
+}
+
+/**
  * Escape es cosa del de encima: los demás llevan `closedby="none"`. Sin eso,
  * Chromium trata juntos los que se abren sin una pulsación de por medio: un solo
  * Escape los cierra todos o, si el de encima no se deja, cierra el siguiente. No

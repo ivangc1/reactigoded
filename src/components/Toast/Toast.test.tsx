@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, afterEach, onTestFinished } from "vitest";
-import { createRef, StrictMode, useEffect, useRef } from "react";
+import { createRef, StrictMode, useEffect, useRef, type ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 import { render, screen, fireEvent, act, within } from "@testing-library/react";
-import { Dialog, DialogContent } from "@/components/Dialog";
+import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/Dialog";
 import { Toast, type ToastVariant } from "./Toast";
 import { ToastProvider, type ToastProviderProps } from "./ToastProvider";
 import { useToast } from "./ToastContext";
@@ -622,9 +622,9 @@ describe("ToastProvider — pausa del temporizador", () => {
     vi.useRealTimers();
   });
 
-  function Lanzar() {
+  function Lanzar({ message }: { message?: ReactNode }) {
     const { toast } = useToast();
-    return <button onClick={() => toast({ title: "Tic" })}>lanzar</button>;
+    return <button onClick={() => toast({ title: "Tic", message })}>lanzar</button>;
   }
 
   it("puntero encima: no se cierra; al salir, se cierra cuando se agota lo que quedaba", () => {
@@ -662,6 +662,27 @@ describe("ToastProvider — pausa del temporizador", () => {
     expect(screen.getByText("Tic")).toBeInTheDocument();
     fireEvent.blur(cerrar, { relatedTarget: lanzar });
     act(() => { vi.advanceTimersByTime(699); });
+    expect(screen.getByText("Tic")).toBeInTheDocument();
+    act(() => { vi.advanceTimersByTime(1); });
+    expect(screen.queryByText("Tic")).not.toBeInTheDocument();
+  });
+
+  it("con un `Dialog` suyo abierto no se cierra, aunque no tenga el foco ni el puntero; al cerrarlo, corre lo que quedaba", () => {
+    vi.useFakeTimers();
+    const message = (
+      <Dialog>
+        <DialogTrigger>Ver</DialogTrigger>
+        <DialogContent aria-label="Detalle"><DialogClose>Vale</DialogClose></DialogContent>
+      </Dialog>
+    );
+    render(<ToastProvider defaultDuration={1000}><Lanzar message={message} /></ToastProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "lanzar" }));
+    act(() => { vi.advanceTimersByTime(600); });
+    fireEvent.click(screen.getByRole("button", { name: "Ver" }));
+    expect(document.body).toHaveFocus();
+    act(() => { vi.advanceTimersByTime(5000); });
+    fireEvent.click(screen.getByRole("button", { name: "Vale" }));
+    act(() => { vi.advanceTimersByTime(399); });
     expect(screen.getByText("Tic")).toBeInTheDocument();
     act(() => { vi.advanceTimersByTime(1); });
     expect(screen.queryByText("Tic")).not.toBeInTheDocument();

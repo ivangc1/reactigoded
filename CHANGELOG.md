@@ -1182,6 +1182,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   Quedaban detrás, y un lector de pantalla no los anunciaba. Los que ya había pasan ahí y luego
   vuelven a la página, sin perder el foco ni empezar de nuevo su cuenta atrás. Si le das un
   `container`, se quedan en él.
+- **Un `Dialog` que va en un toast ya no se cierra solo.** Si un botón suyo se deshabilitaba al
+  pulsarlo, como «Guardar» mientras guarda, la cuenta atrás del toast seguía y, al acabar, se
+  cerraban los dos. Ahora espera a que lo cierres.
 - **Con `asChild`, un enlace o un campo ya no recibe el `type="button"` del componente.** En un
   enlace no era HTML válido, y `<MenuTrigger asChild><input /></MenuTrigger>` convertía el campo en
   un botón. Un `<button>` lo lleva siempre, para no enviar el formulario: si tiene que enviarlo,

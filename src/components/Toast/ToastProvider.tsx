@@ -16,7 +16,7 @@ import { createPortal } from "react-dom";
 import { cn } from "@/utils/cn";
 import { focusedFrom, type Focusable } from "@/utils/focusedFrom";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
-import { subscribeOpenDialogs } from "@/components/Dialog/openDialogs";
+import { holdsDialog, subscribeOpenDialogs } from "@/components/Dialog/openDialogs";
 import { Toast, type ToastInternalProps } from "./Toast";
 import { ToastContext, type ToastOptions, type UseToastReturn } from "./ToastContext";
 import { createHost, placeHost } from "./toastHost";
@@ -128,7 +128,8 @@ function showOnEnter(toast: HTMLDivElement | null) {
  *
  * **Pausa** (WCAG 2.2.1): mientras el puntero está sobre un toast o el foco
  * está dentro, se paran las cuentas atrás de toda la cola; al salir, cada una
- * sigue con lo que le quedaba.
+ * sigue con lo que le quedaba. También mientras esté abierto un `Dialog` que va
+ * en un toast.
  *
  * **Foco al cerrar** (WCAG 2.4.3): si desaparece el toast que tenía el foco,
  * el foco no se pierde en `<body>`. Con teclado pasa al «Cerrar» del toast
@@ -218,14 +219,23 @@ export function ToastProvider({
     [idPrefix],
   );
 
+  const regionRef = useRef<HTMLDivElement>(null);
+
   // Pausa: el toast bajo el puntero y el que tiene el foco. Cuentan solo si
   // siguen en la cola: el navegador no avisa (`pointerleave`, `blur`) cuando
   // se quita el nodo.
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [focusedId, setFocusedId] = useState<string | null>(null);
-  const paused = toasts.some((t) => t.id === hoveredId || t.id === focusedId);
+  // Y el que lleva un `Dialog` abierto, que se quitaría con él. Lo de arriba no
+  // basta: si un botón suyo se deshabilita al pulsarlo, el foco se pierde.
+  const withDialog = useSyncExternalStore(
+    subscribeOpenDialogs,
+    () => holdsDialog(regionRef.current),
+    () => false,
+  );
+  const paused =
+    withDialog || toasts.some((t) => t.id === hoveredId || t.id === focusedId);
 
-  const regionRef = useRef<HTMLDivElement>(null);
   const focusRef = useRef<ToastFocus | null>(null);
 
   // Recoloca el foco si se fue con su toast.
