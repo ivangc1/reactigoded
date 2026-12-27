@@ -25,6 +25,7 @@ import { arbolDe } from "@/test/accesibilidad";
 import { contrasteDelTexto, delSistema } from "@/test/colores";
 import { emula } from "@/test/emula";
 import { letraDelNavegador } from "@/test/letra";
+import { quieto } from "@/test/quieto";
 import {
   Menu,
   MenuContent,
@@ -697,49 +698,128 @@ describe("Menu: tu CSS esconde algo con el menú abierto", () => {
     expect(screen.getByRole("textbox")).toHaveFocus();
   });
 
-  // Sin sitio al que arrimarse, se iba a la esquina de la página.
-  it.each([
-    ["su botón", { className: "en-el-movil" }, {}],
-    ["lo que envuelve a su botón", {}, { className: "en-el-movil" }],
-  ])("si es %s, se cierra", async (_, suyo, deFuera) => {
-    const cambia = vi.fn();
-    render(
-      <div {...deFuera}>
-        <style>{alGirar("display: none")}</style>
-        <Menu onOpenChange={cambia}>
-          <MenuTrigger {...suyo}>Abrir</MenuTrigger>
-          <MenuContent><MenuItem>Editar</MenuItem></MenuContent>
-        </Menu>
-      </div>,
-    );
+  // Sin sitio al que arrimarse, se iba a la esquina de la página. Invisible, seguía ahí solo.
+  describe.each(["display: none", "visibility: hidden", "visibility: hidden; transition: visibility 0.2s"])("con «%s»", (css) => {
+    it.each([
+      ["su botón", { className: "en-el-movil" }, {}],
+      ["lo que envuelve a su botón", {}, { className: "en-el-movil" }],
+    ])("si es %s, se cierra", async (_, suyo, deFuera) => {
+      const cambia = vi.fn();
+      render(
+        <div {...deFuera}>
+          <style>{alGirar(css)}</style>
+          <Menu onOpenChange={cambia}>
+            <MenuTrigger {...suyo}>Abrir</MenuTrigger>
+            <MenuContent><MenuItem>Editar</MenuItem></MenuContent>
+          </Menu>
+        </div>,
+      );
+      await userEvent.click(boton());
+      await screen.findByRole("menu");
+      await page.viewport(1280, 800);
+      await waitFor(() => {
+        expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+      });
+      expect(cambia.mock.calls).toEqual([[true], [false]]);
+    });
+  });
+
+  it("si es su botón y lo esconde tu app al enterarse, se cierra", async () => {
+    function Barra() {
+      const [ancha, setAncha] = useState(false);
+      useEffect(() => {
+        const consulta = matchMedia("(width >= 48rem)");
+        const cambia = () => { setAncha(consulta.matches); };
+        consulta.addEventListener("change", cambia);
+        return () => { consulta.removeEventListener("change", cambia); };
+      }, []);
+      return <div className={ancha ? "ig-invisible" : undefined}><MenuCon items="Editar" /></div>;
+    }
+    render(<Barra />);
     await userEvent.click(boton());
     await screen.findByRole("menu");
     await page.viewport(1280, 800);
     await waitFor(() => {
       expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     });
-    expect(cambia.mock.calls).toEqual([[true], [false]]);
   });
 
-  // El de una fila que solo se ve con el puntero encima deja de verse de camino al menú.
-  it("si su botón solo se hace invisible, sigue abierto y a su lado", async () => {
+  it("si lo llevas tú y no lo cierras, se te pide una sola vez", async () => {
+    const cambia = vi.fn();
     render(
-      <div style={{ textAlign: "end" }}>
+      <>
         <style>{alGirar("visibility: hidden")}</style>
-        <Menu>
+        <Menu open onOpenChange={cambia}>
           <MenuTrigger className="en-el-movil">Abrir</MenuTrigger>
           <MenuContent><MenuItem>Editar</MenuItem></MenuContent>
         </Menu>
-      </div>,
+      </>,
+    );
+    await screen.findByRole("menu");
+    await page.viewport(1280, 800);
+    await waitFor(() => {
+      expect(cambia).toHaveBeenCalledWith(false);
+    });
+    await page.viewport(1200, 800);
+    await quieto();
+    await quieto();
+    expect(cambia).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ["sin que cambiara la ventana", []],
+    ["con la ventana cambiada dos veces", [400, 410]],
+  ])("si es su botón y ya lo habías cerrado, %s, no avisa", async (_, anchos) => {
+    const cambia = vi.fn();
+    render(
+      <>
+        <style>{alGirar("visibility: hidden")}</style>
+        <Menu onOpenChange={cambia}>
+          <MenuTrigger className="en-el-movil">Abrir</MenuTrigger>
+          <MenuContent><MenuItem>Editar</MenuItem></MenuContent>
+        </Menu>
+      </>,
     );
     const suyo = boton();
     await userEvent.click(suyo);
     await screen.findByRole("menu");
+    for (const ancho of anchos) {
+      await page.viewport(ancho, 800);
+      await quieto();
+    }
+    await userEvent.keyboard("{Escape}");
     await page.viewport(1280, 800);
     await waitFor(() => {
-      expect(screen.getByRole("menu").getBoundingClientRect().right).toBeGreaterThan(suyo.getBoundingClientRect().left);
+      expect(suyo).not.toBeVisible();
     });
+    await quieto();
+    await quieto();
+    expect(cambia.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it.each(["", "transition: visibility 0.1s"])("si su botón solo se ve con el puntero en su fila («%s»), sigue abierto", async (css) => {
+    onTestFinished(() => { window.scrollTo(0, 0); });
+    render(
+      <>
+        <style>{`.fila button { ${css} } .fila:not(:hover) button { visibility: hidden }`}</style>
+        <div className="fila" style={{ paddingBlock: 40 }}>Acta <MenuCon items="Editar Borrar" /></div>
+        <div style={{ height: 2000 }} />
+      </>,
+    );
+    const suyo = document.querySelector(".fila button")!;
+    await userEvent.hover(screen.getByText("Acta"));
+    await userEvent.click(suyo);
+    await userEvent.hover(await screen.findByRole("menuitem", { name: "Borrar" }));
+    await waitFor(() => {
+      expect(suyo).not.toBeVisible();
+    });
+    // Al desplazar la página se vuelve a colocar.
+    window.scrollTo(0, 10);
+    await quieto();
+    await quieto();
+    expect(window.scrollY).toBe(10);
     expect(suyo).not.toBeVisible();
+    expect(item("Borrar")).toBeVisible();
   });
 });
 

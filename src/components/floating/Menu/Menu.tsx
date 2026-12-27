@@ -29,7 +29,7 @@ import { cn } from "@/utils/cn";
 import { DialogElementContext } from "@/components/Dialog/DialogContext";
 import { useControllableState } from "@/hooks/useControllableState";
 import { focusedFrom } from "@/utils/focusedFrom";
-import { isHidden } from "@/utils/isHidden";
+import { isHidden, watchShown } from "@/utils/isHidden";
 import { isShortcut } from "@/utils/isShortcut";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { useLayerDismiss } from "@/components/floating/primitives/useLayerDismiss";
@@ -81,7 +81,7 @@ export interface MenuProps extends HTMLAttributes<HTMLDivElement> {
  *
  * Con el teclado: ↑ y ↓ recorren la lista, Inicio y Fin van a los extremos, una letra
  * lleva al que empieza por ella, y Enter o Espacio lo eligen. Se cierra al elegir, con
- * Escape, al salir con Tab, al pulsar fuera y si tu CSS quita su botón.
+ * Escape, al salir con Tab, al pulsar fuera y si tu CSS quita su botón, como al girar el móvil.
  *
  * Nada de alrededor lo recorta. Si no cabe donde pides, sale por el otro lado, y si es
  * muy largo se desplaza por dentro.
@@ -153,17 +153,34 @@ export function Menu({
       }),
     ],
     // Si tu CSS quita su botón con el menú abierto, como uno que solo sale en el móvil al
-    // girarlo, no queda al lado de qué ponerlo y se iría a la esquina: se cierra. Solo si
-    // antes ocupaba algún sitio: en jsdom no lo ocupa nada.
-    whileElementsMounted: (button, menu, update) => {
-      let hadRoom = false;
-      return autoUpdate(button, menu, () => {
+    // girarlo, no queda al lado de qué ponerlo: se cierra. Solo si antes se veía: en jsdom no
+    // ocupa sitio nada.
+    //
+    // Uno invisible (`visibility: hidden`) sí lo ocupa, y cuenta solo desde que cambia la
+    // ventana: el que se ve con el puntero en su fila se esconde al ir hacia el menú.
+    whileElementsMounted: (reference, menu, update) => {
+      const button = reference as Element;
+      const { defaultView: view, documentElement } = button.ownerDocument;
+      let wasSeen = false;
+      let stopWatching: (() => void) | undefined;
+      const look = () => {
         const { width, height } = button.getBoundingClientRect();
-        const hasRoom = width + height > 0;
-        if (hadRoom && !hasRoom) setOpen(false);
+        const isSeen = width + height > 0 && !(stopWatching && isHidden(button, documentElement));
+        if (wasSeen && !isSeen) setOpen(false);
         else update();
-        hadRoom = hasRoom;
-      });
+        wasSeen = isSeen;
+      };
+      const watch = () => {
+        stopWatching = watchShown(button, look);
+      };
+      // Delante de lo que escucha `autoUpdate`: cuando llame a `look`, ya cuenta lo invisible.
+      view?.addEventListener("resize", watch, { once: true });
+      const stopUpdating = autoUpdate(button, menu, look);
+      return () => {
+        stopUpdating();
+        view?.removeEventListener("resize", watch);
+        stopWatching?.();
+      };
     },
   });
 
