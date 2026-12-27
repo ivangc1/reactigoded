@@ -27,6 +27,8 @@ export interface MenuContextValue {
   context: FloatingContext<HTMLElement>;
   /** La posición de la lista. */
   floatingStyles: CSSProperties;
+  /** De dónde cuelga la lista si no hay `container`: lo que da `portalRoot`. */
+  root: HTMLElement | null | undefined;
 }
 
 export const MenuContext = createContext<MenuContextValue | null>(null);

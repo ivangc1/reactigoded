@@ -32,7 +32,7 @@ import { focusedFrom } from "@/utils/focusedFrom";
 import { isHidden } from "@/utils/isHidden";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { useLayerDismiss } from "@/components/floating/primitives/useLayerDismiss";
-import type { FloatingPlacement } from "@/components/floating/primitives/placement";
+import { portalRoot, type FloatingPlacement } from "@/components/floating/primitives/placement";
 import { MenuContext, MenuGroupContext } from "./MenuContext";
 
 export type MenuPlacement = FloatingPlacement;
@@ -123,7 +123,9 @@ export function Menu({
     [setValue],
   );
 
-  const enDialogo = useContext(DialogElementContext) !== undefined;
+  // En el estado, y no solo en la ref: de dónde está depende cómo se coloca la lista.
+  const [button, setButton] = useState<HTMLElement | null>(null);
+  const root = portalRoot(useContext(DialogElementContext), open ? button : null);
 
   const { refs, context, floatingStyles } = useFloating<HTMLElement>({
     open,
@@ -132,7 +134,7 @@ export function Menu({
     },
     placement,
     // Con `absolute`, un diálogo recorta lo que cuelga de él.
-    strategy: enDialogo ? "fixed" : "absolute",
+    strategy: root === undefined ? "absolute" : "fixed",
     middleware: [
       offset(4),
       flip(),
@@ -261,6 +263,7 @@ export function Menu({
   const setReference = useCallback(
     (node: HTMLElement | null) => {
       refs.setReference(node);
+      setButton(node);
     },
     [refs],
   );
@@ -284,6 +287,7 @@ export function Menu({
       setFloating,
       context,
       floatingStyles,
+      root,
     }),
     [
       open,
@@ -296,6 +300,7 @@ export function Menu({
       setFloating,
       context,
       floatingStyles,
+      root,
     ],
   );
 

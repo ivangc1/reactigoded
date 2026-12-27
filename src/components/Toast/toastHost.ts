@@ -16,9 +16,16 @@ export function createHost(): HTMLElement | null {
   return host;
 }
 
+/** Lo que tapa la página a pantalla completa. Un `<video>` no cuenta: no enseña lo que le metas. */
+function fullscreenHost({ body, fullscreenElement: full }: Document): Element | null {
+  if (!full || full.contains(body) || full.matches("video, iframe, canvas, img, svg")) return null;
+  return full;
+}
+
 /**
  * Lo pone al final de la página o, si hay un `Dialog` abierto, dentro del de encima: un
- * diálogo tapa lo que no lleva dentro, y no deja pulsarlo ni que se oiga.
+ * diálogo tapa lo que no lleva dentro, y no deja pulsarlo ni que se oiga. Lo que esté a
+ * pantalla completa, igual.
  *
  * Dentro, los toasts van en la capa de arriba del navegador (`popover`), y así el diálogo no
  * los recorta ni los atenúa. Se enseñan otra vez en cada cambio: el último en entrar es el que
@@ -30,8 +37,8 @@ export function createHost(): HTMLElement | null {
  * @internal
  */
 export function placeHost(host: HTMLElement): boolean {
-  const dialog = topDialog(document);
-  const parent = dialog ?? document.body;
+  const cover = topDialog(document) ?? fullscreenHost(document);
+  const parent = cover ?? document.body;
   let moved = true;
   if (host.parentNode !== parent) {
     if (host.isConnected && "moveBefore" in Element.prototype) {
@@ -46,9 +53,9 @@ export function placeHost(host: HTMLElement): boolean {
   }
   const region = host.firstElementChild as HTMLElement | null;
   if (region && "showPopover" in HTMLElement.prototype) {
-    // Quitarlo lo saca de la capa de arriba. Sin diálogos, la región es un `<div>` más.
+    // Quitarlo lo saca de la capa de arriba. Sin nada que la tape, la región es un `<div>` más.
     region.removeAttribute("popover");
-    if (dialog) {
+    if (cover) {
       region.popover = "manual";
       region.showPopover();
     }

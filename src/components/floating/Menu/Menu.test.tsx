@@ -1,7 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
 import { allowIncidentalConsoleError } from "@/test-utils/allowIncidentalConsoleError";
-import { StrictMode, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { createRef, StrictMode, useState, type ComponentProps, type ReactNode } from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { Dialog, DialogContent } from "@/components/Dialog";
 import { perezoso } from "@/test/perezoso";
 import { Menu } from "./Menu";
 import { MenuTrigger } from "./MenuTrigger";
@@ -644,21 +645,31 @@ describe("MenuItem con href: las teclas que lo eligen", () => {
 });
 
 describe("MenuContent", () => {
-  it("con `container` se monta ahí", () => {
-    function Harness({ children }: { children: ReactNode }) {
-      const ref = useRef<HTMLDivElement>(null);
-      return (
+  it.each<[donde: string, en: (dentro: ReactNode) => ReactNode]>([
+    ["en la página", (dentro) => dentro],
+    [
+      "en un Dialog",
+      (dentro) => (
+        <Dialog defaultOpen>
+          <DialogContent aria-label="Ajustes">{dentro}</DialogContent>
+        </Dialog>
+      ),
+    ],
+  ])("%s, con `container` se monta ahí", (_, en) => {
+    const root = createRef<HTMLDivElement>();
+    render(
+      en(
         <>
-          <div ref={ref} data-testid="custom-portal-root" />
-          <Menu defaultOpen>
+          <div ref={root} />
+          <Menu>
             <MenuTrigger>x</MenuTrigger>
-            <MenuContent container={ref}>{children}</MenuContent>
+            <MenuContent container={root}><MenuItem>Editar</MenuItem></MenuContent>
           </Menu>
-        </>
-      );
-    }
-    render(<Harness><MenuItem>Editar</MenuItem></Harness>);
-    expect(screen.getByTestId("custom-portal-root")).toContainElement(screen.getByRole("menu"));
+        </>,
+      ),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "x" }));
+    expect(root.current).toContainElement(screen.getByRole("menu"));
   });
 
   it("si es la ventana la que pierde el foco, el item se lo queda, y tu `onBlur` se entera", () => {

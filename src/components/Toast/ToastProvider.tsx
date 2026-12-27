@@ -36,8 +36,9 @@ export interface ToastProviderProps {
   defaultDuration?: number | undefined;
   /**
    * Dónde se pintan. Por defecto, y con `null`, en `document.body` y, mientras haya un
-   * `Dialog` abierto, dentro de él: por encima, y se pueden pulsar. Solo hace falta en un
-   * shadow root, en un `<iframe>` o en un `<dialog>` que no sea del DS.
+   * `Dialog` abierto o algo a pantalla completa, dentro de él: por encima, y se pueden
+   * pulsar. Solo hace falta en un shadow root, en un `<iframe>` o en un `<dialog>` que no
+   * sea del DS.
    */
   container?: HTMLElement | RefObject<HTMLElement | null> | null | undefined;
   /**
@@ -116,8 +117,8 @@ function showOnEnter(toast: HTMLDivElement | null) {
 
 /**
  * ToastProvider — la cola de toasts. Ponlo en la raíz de tu app y lánzalos desde
- * cualquier componente con `useToast()`. Se cierran solos a los `duration` ms. Con
- * un `Dialog` abierto, salen por encima de él.
+ * cualquier componente con `useToast()`. Se cierran solos a los `duration` ms. Salen
+ * por encima de un `Dialog` abierto y de lo que esté a pantalla completa.
  *
  * **Anuncio**: el contenedor es una región viva (`aria-live="polite"`) y está
  * en la página desde el principio, también sin toasts, porque un lector de
@@ -266,8 +267,10 @@ export function ToastProvider({
     };
     place();
     const unsubscribe = subscribeOpenDialogs(place);
+    document.addEventListener("fullscreenchange", place);
     return () => {
       unsubscribe();
+      document.removeEventListener("fullscreenchange", place);
       host.remove();
     };
   }, [host, portalTarget]);

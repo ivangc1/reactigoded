@@ -1296,7 +1296,7 @@ export type { ToastOptions, UseToastReturn } from "./ToastContext.js";
 
 // dist/components/floating/Menu/Menu.d.ts
 import { type HTMLAttributes, type Ref } from "react";
-import type { FloatingPlacement } from "../primitives/placement.js";
+import { type FloatingPlacement } from "../primitives/placement.js";
 export type MenuPlacement = FloatingPlacement;
 export interface MenuProps extends HTMLAttributes<HTMLDivElement> {
 open?: boolean | undefined;

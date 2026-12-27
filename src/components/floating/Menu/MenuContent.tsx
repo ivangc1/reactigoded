@@ -6,7 +6,6 @@ import {
   useMergeRefs,
 } from "@floating-ui/react";
 import {
-  useContext,
   useId,
   type FocusEvent,
   type HTMLAttributes,
@@ -16,7 +15,6 @@ import {
 } from "react";
 import { cn } from "@/utils/cn";
 import { isHidden } from "@/utils/isHidden";
-import { DialogElementContext } from "@/components/Dialog/DialogContext";
 import { placementData } from "@/components/floating/primitives/placement";
 import { useMenu } from "./MenuContext";
 
@@ -24,9 +22,9 @@ export interface MenuContentProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "role"> {
   ref?: Ref<HTMLDivElement> | undefined;
   /**
-   * Dónde se monta el menú. Por defecto, el `Dialog` en el que esté y, si no hay,
-   * `document.body`. Solo hace falta en un shadow root, en un `<iframe>` o en un
-   * `<dialog>` que no sea del DS.
+   * Dónde se monta el menú. Por defecto, en `document.body` y, si su botón está en algo
+   * que tape la página (un `Dialog`, un `popover`, algo a pantalla completa), dentro de
+   * ello. Solo hace falta en un shadow root o en un `<iframe>`.
    */
   container?: HTMLElement | RefObject<HTMLElement | null> | null | undefined;
 }
@@ -59,12 +57,12 @@ export function MenuContent({
     getFloatingProps,
     context,
     floatingStyles,
+    root,
   } = useMenu();
 
   const fallbackId = useId();
   const refMerged = useMergeRefs([setFloating, ref ?? null]);
-  const dialogElement = useContext(DialogElementContext);
-  const root = container ?? dialogElement;
+  const mount = container ?? root;
 
   if (!open) return null;
 
@@ -96,12 +94,12 @@ export function MenuContent({
     }
   };
 
-  // Sin `root`, a `body`. Con `null` (el `<dialog>` se está montando) espera.
+  // Sin nada, a `body`. Con `null` (el `<dialog>` se está montando) espera.
   //
   // El foco lo ponen `useListNavigation` al abrir y `Menu` al cerrar. `restoreFocus`: si
   // el item que lo tiene deja de estar en la página, también lo recoge el menú.
   return (
-    <FloatingPortal {...(root === undefined ? {} : { root })}>
+    <FloatingPortal {...(mount === undefined ? {} : { root: mount })}>
       <FloatingFocusManager
         context={context}
         modal={false}

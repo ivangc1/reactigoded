@@ -16,15 +16,21 @@ Se reabrió por lo tercero de la lista de abajo y porque el patrón manual no ll
   en el árbol de accesibilidad. Pulsar donde se veía cerraba el diálogo.
 - Con `container={dialogRef}` el diálogo los recortaba, porque iban con `position: absolute`.
 
-`container` se queda para un shadow root y para un `<dialog>` que no sea del DS, y le gana al
-contexto. El diálogo aparece con un fundido y sin moverse: con una animación de `transform`, mientras
-dura, es él quien coloca y recorta lo `fixed` de dentro.
+El contexto no llega a lo que no es del DS: otro `<dialog>`, un `popover` del navegador o algo a
+pantalla completa, que tapan igual. Ahí se mira, al abrir, si el botón está dentro de uno
+(`portalRoot`). Es la opción B de abajo sin sus pegas: el `Dialog` sigue yendo por el contexto, que lo
+sabe ya mientras se abre, y donde no se encuentra nada, como en un shadow root, todo queda como estaba.
+
+`container` se queda para un shadow root y para un `<iframe>`, y les gana a los dos. El diálogo aparece
+con un fundido y sin moverse: con una animación de `transform`, mientras dura, es él quien coloca y
+recorta lo `fixed` de dentro.
 
 Los toasts no pueden usar este contexto, porque su `ToastProvider` está fuera del diálogo. Se
-enteran de cuál es el de encima por `src/components/Dialog/openDialogs.ts` y se mudan a él. Van en la
-capa de arriba del navegador (`popover="manual"`), que el diálogo no recorta ni atenúa. Se muda el
-nodo entero, y no el portal: así son los mismos, con su foco y su cuenta atrás. Con `container` se
-quedan donde diga.
+enteran de cuál es el de encima por `src/components/Dialog/openDialogs.ts` y se mudan a él; y a lo que
+pase a pantalla completa, por `fullscreenchange`. Van en la capa de arriba del navegador
+(`popover="manual"`), que el diálogo no recorta ni atenúa. Se muda el nodo entero, y no el portal: así
+son los mismos, con su foco y su cuenta atrás. Con `container` se quedan donde diga. Es lo que hace
+falta en un `<dialog>` que no sea del DS, que no avisa al abrirse.
 
 Lo que sigue es la decisión anterior.
 

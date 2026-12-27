@@ -1106,6 +1106,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   `getByText("Guardar")` da ese `<span>`; el botón lo da `getByRole("button", { name: "Guardar" })`.
 - **`Menu` y `Tooltip` dentro de un `Dialog`** funcionan sin pasar `container`: salen por encima,
   enteros, y se pueden pulsar. Si les pasabas `container={dialogRef}`, puedes quitarlo.
+- **`Menu` y `Tooltip` dentro de otro `<dialog>`, de un `popover` del navegador o de algo a pantalla
+  completa** (`requestFullscreen()`) salen también por encima. Se abrían detrás, y con `container` el
+  `<dialog>` recortaba el menú.
 - **Un `Dialog` más alto que la ventana** deja llegar a todo: con un `<form>` que lleva dentro el
   cuerpo y el pie, sin `DialogBody` y en ventanas bajas, el final quedaba cortado.
 - **Los botones de `DialogFooter`** que no caben pasan a otra línea. En un móvil, el primero se
@@ -1168,10 +1171,10 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - **`Dialog` y `AlertDialog` se pueden probar en jsdom**, el entorno habitual de Jest y Vitest:
   abrirlos lanzaba `showModal is not a function`. Si rellenabas `showModal` a mano, ya no hace
   falta.
-- **Los toasts se ven y se pueden pulsar con un `Dialog` abierto.** Quedaban detrás del diálogo, y
-  un lector de pantalla no los anunciaba. Los que ya había pasan al diálogo y vuelven a la página al
-  cerrarlo, sin perder el foco ni empezar de nuevo su cuenta atrás. Si le das un `container`, se
-  quedan en él.
+- **Los toasts se ven y se pueden pulsar con un `Dialog` abierto o con algo a pantalla completa.**
+  Quedaban detrás, y un lector de pantalla no los anunciaba. Los que ya había pasan ahí y luego
+  vuelven a la página, sin perder el foco ni empezar de nuevo su cuenta atrás. Si le das un
+  `container`, se quedan en él.
 - **Con `asChild`, un enlace o un campo ya no recibe el `type="button"` del componente.** En un
   enlace no era HTML válido, y `<MenuTrigger asChild><input /></MenuTrigger>` convertía el campo en
   un botón. Un `<button>` lo lleva siempre, para no enviar el formulario: si tiene que enviarlo,

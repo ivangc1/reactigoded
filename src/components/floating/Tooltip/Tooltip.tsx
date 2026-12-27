@@ -36,6 +36,7 @@ import { hasContent } from "@/utils/hasContent";
 import { DialogElementContext } from "@/components/Dialog/DialogContext";
 import {
   placementData,
+  portalRoot,
   type FloatingPlacement,
 } from "@/components/floating/primitives/placement";
 import { useLayerDismiss } from "@/components/floating/primitives/useLayerDismiss";
@@ -114,9 +115,9 @@ export interface TooltipProps {
   /** Cuánto tarda en irse al quitar el puntero, en ms. Por defecto `0`. */
   closeDelay?: number | undefined;
   /**
-   * Dónde se monta la burbuja. Por defecto, el `Dialog` en el que esté y, si no
-   * hay, `document.body`. Solo hace falta en un shadow root, en un `<iframe>` o en un
-   * `<dialog>` que no sea del DS.
+   * Dónde se monta la burbuja. Por defecto, en `document.body` y, si lo que explica está
+   * en algo que tape la página (un `Dialog`, un `popover`, algo a pantalla completa),
+   * dentro de ello. Solo hace falta en un shadow root o en un `<iframe>`.
    */
   container?: HTMLElement | RefObject<HTMLElement | null> | null | undefined;
 }
@@ -183,8 +184,10 @@ export function Tooltip({
   const [isOpen, setIsOpen] = useState(false);
   // Se cierra del todo, y no solo se esconde: si no, saldría sola al volver a haber algo que decir.
   if (isOpen && !hasContent(content)) setIsOpen(false);
-  const dialogElement = useContext(DialogElementContext);
-  const root = container ?? dialogElement;
+  // En el estado, y no solo en la ref: de dónde está depende cómo se coloca la burbuja.
+  const [button, setButton] = useState<HTMLElement | null>(null);
+  const ownRoot = portalRoot(useContext(DialogElementContext), isOpen ? button : null);
+  const root = container ?? ownRoot;
 
   const { refs, floatingStyles, context } = useFloating({
     open: isOpen,
@@ -236,6 +239,7 @@ export function Tooltip({
   const setReferenceRef = useCallback(
     (node: HTMLElement | null) => {
       refs.setReference(node);
+      setButton(node);
     },
     [refs],
   );
