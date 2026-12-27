@@ -541,8 +541,9 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   no dentro de tu `container`.
 - **`.ig-badge` sin color** es del color del texto de la página: el gris que tenía no llegaba al
   contraste de los demás.
-- **La × de un `Chip` se llama «Eliminar Madrid»**, con el texto del chip, si es una cadena. Los
-  tests que la busquen por «Eliminar» tienen que cambiar el nombre. `removeLabel` sigue mandando.
+- **La × de un `Chip` se llama «Eliminar Madrid»**, con el texto del chip. Los tests que la busquen
+  por «Eliminar» tienen que cambiar el nombre. Si ese texto lo pinta un componente, no se sabe:
+  dilo con `removeLabel`, que sigue mandando.
 - **`Badge` y `Chip` no se estiran** dentro de un `flex` o un `grid`: miden lo que su texto, también
   en una columna o al lado de un título grande.
 - **`reset.css` le quita a `<fieldset>` el marco y el relleno del navegador.** Tampoco ensancha ya

@@ -163,20 +163,29 @@ describe("Chip", () => {
     expect(onClickParent).not.toHaveBeenCalled();
   });
 
-  it("la × dice qué quita, si el chip es texto y `removeLabel` no dice otra cosa", () => {
-    render(
-      <>
-        <Chip onRemove={() => {}}>Madrid</Chip>
-        <Chip onRemove={() => {}}>
-          <b>Sevilla</b>
-        </Chip>
+  describe("la × dice qué quita", () => {
+    const Traducido = () => "Valencia";
+
+    it.each([
+      ["texto", "Madrid", "Eliminar Madrid"],
+      ["texto a trozos", ["Talla: ", "M"], "Eliminar Talla: M"],
+      ["un número", 2024, "Eliminar 2024"],
+      ["texto dentro de algo", ["Talla ", <b key="t">M</b>], "Eliminar Talla M"],
+      ["un icono y texto", [<i key="i" aria-hidden="true">place</i>, " Cádiz"], "Eliminar Cádiz"],
+      ["un componente, que no se sabe qué pinta", <Traducido key="c" />, "Eliminar"],
+    ])("con %s", (_, dentro, nombre) => {
+      render(<Chip onRemove={() => {}}>{dentro}</Chip>);
+      expect(screen.getByRole("button")).toHaveAttribute("aria-label", nombre);
+    });
+
+    it("lo que diga `removeLabel`, si lo hay", () => {
+      render(
         <Chip onRemove={() => {}} removeLabel="Quitar Bilbao">
           Bilbao
-        </Chip>
-      </>,
-    );
-    const nombres = screen.getAllByRole("button").map((aspa) => aspa.getAttribute("aria-label"));
-    expect(nombres).toEqual(["Eliminar Madrid", "Eliminar", "Quitar Bilbao"]);
+        </Chip>,
+      );
+      expect(screen.getByRole("button")).toHaveAccessibleName("Quitar Bilbao");
+    });
   });
 });
 

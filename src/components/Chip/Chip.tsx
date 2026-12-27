@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode, Ref } from "react";
 import { cn } from "@/utils/cn";
+import { textOf } from "@/utils/hasText";
 
 export type ChipVariant =
   | "neutral"
@@ -23,8 +24,9 @@ interface ChipBase {
    */
   onRemove?: (() => void) | undefined;
   /**
-   * El nombre de la ×, que se oye y no se ve. Por defecto, `"Eliminar"` y el texto
-   * del chip, si es una cadena: `"Eliminar Novela"`.
+   * El nombre de la ×, que se oye y no se ve. Por defecto, «Eliminar» y el texto del
+   * chip: `"Eliminar Novela"`. Si ese texto lo pinta un componente (`<FormattedMessage />`),
+   * desde aquí no se sabe y se queda en `"Eliminar"`: dilo tú.
    */
   removeLabel?: string | undefined;
   children?: ReactNode | undefined;
@@ -103,7 +105,7 @@ export function Chip(props: ChipProps) {
       type="button"
       className="ig-close ig-close-sm"
       disabled={props.selectable && props.disabled}
-      aria-label={removeLabel ?? (typeof children === "string" ? `Eliminar ${children}` : "Eliminar")}
+      aria-label={removeLabel ?? `Eliminar ${textOf(children)}`.trim()}
       onClick={(e) => {
         e.stopPropagation();
         onRemove();
