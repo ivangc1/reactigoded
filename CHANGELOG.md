@@ -727,6 +727,8 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
 - **`Menu`: con un icono delante del texto, la letra no encontraba el item.** Un emoji, o las letras de
   una fuente de iconos (`<span aria-hidden="true">delete</span>`), contaban como el principio. Ahora lo
   encuentra por la primera letra de lo que se lee.
+- **`Menu`: abierto con el ratón, Inicio y Fin movían la página.** Ahora llevan a la primera opción y a
+  la última, como cuando se abre con el teclado.
 - **`Menu`: si tu CSS quitaba su botón con el menú abierto, el menú se iba a la esquina de la página.**
   Por ejemplo, uno que solo sale en el móvil, al girarlo. Ahora se cierra.
 - **La cabecera de `Accordion` que no se puede cerrar no lo decía.** Es la abierta con

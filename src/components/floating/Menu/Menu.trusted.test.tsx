@@ -10,7 +10,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { Button } from "@/components/Button";
 import {
@@ -216,6 +216,60 @@ it("las flechas, Inicio, Fin y la letra se saltan los que esconde tu CSS, y vuel
     await userEvent.keyboard(`{${tecla}}`);
     await tieneElFoco(destino);
   }
+});
+
+describe("Menu abierto con el ratón, con el foco aún en el botón", () => {
+  /** Las teclas que se han quedado para el navegador, que con ellas mueve la página. */
+  function sueltas(): () => string[] {
+    const teclas: KeyboardEvent[] = [];
+    const mira = (e: KeyboardEvent) => {
+      teclas.push(e);
+    };
+    window.addEventListener("keydown", mira, { capture: true });
+    onTestFinished(() => {
+      window.removeEventListener("keydown", mira, { capture: true });
+    });
+    return () => teclas.filter((e) => !e.defaultPrevented).map((e) => e.key);
+  }
+
+  it.each([
+    ["{Home}", "Cortar"],
+    ["{End}", "Pegar"],
+  ])("%s lleva a «%s», y no hace nada más", async (tecla, destino) => {
+    const delNavegador = sueltas();
+    const alrededor = vi.fn();
+    render(
+      <Menu onKeyDown={alrededor}>
+        <MenuTrigger>Abrir</MenuTrigger>
+        <MenuContent>
+          <MenuItem className="ig-hidden">Buscar</MenuItem>
+          <MenuItem>Cortar</MenuItem>
+          <MenuItem>Copiar</MenuItem>
+          <MenuItem>Pegar</MenuItem>
+          <MenuItem className="ig-hidden">Compartir</MenuItem>
+        </MenuContent>
+      </Menu>,
+    );
+    await userEvent.click(boton());
+    await screen.findByRole("menu");
+    expect(boton()).toHaveFocus();
+    await userEvent.keyboard(tecla);
+    await tieneElFoco(destino);
+    expect(delNavegador()).toEqual([]);
+    expect(alrededor).not.toHaveBeenCalled();
+  });
+
+  it("cerrado, o con Ctrl, son del navegador", async () => {
+    const delNavegador = sueltas();
+    render(<MenuCon items="Ana Bea Cris" />);
+    boton().focus();
+    await userEvent.keyboard("{End}");
+    await userEvent.click(boton());
+    await screen.findByRole("menu");
+    await userEvent.keyboard("{Control>}{End}{/Control}");
+    expect(delNavegador()).toEqual(["End", "Control", "End"]);
+    expect(boton()).toHaveFocus();
+  });
 });
 
 describe("Menu: los items cambian con el menú abierto", () => {

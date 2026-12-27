@@ -30,6 +30,7 @@ import { DialogElementContext } from "@/components/Dialog/DialogContext";
 import { useControllableState } from "@/hooks/useControllableState";
 import { focusedFrom } from "@/utils/focusedFrom";
 import { isHidden } from "@/utils/isHidden";
+import { isShortcut } from "@/utils/isShortcut";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { useLayerDismiss } from "@/components/floating/primitives/useLayerDismiss";
 import { portalRoot, type FloatingPlacement } from "@/components/floating/primitives/placement";
@@ -251,9 +252,20 @@ export function Menu({
         setActiveIndex(puesto);
       });
     };
-    // También en el botón: abierto con el ratón, el foco sigue ahí.
-    return { reference: { onKeyDown }, floating: { onKeyDown } };
-  }, [activeIndex, refs]);
+    // También en el botón: abierto con el ratón, el foco sigue ahí. De Inicio y Fin no se ocupa
+    // ahí Floating UI, y lo que se movería es la página.
+    const onButtonKeyDown = (e: KeyboardEvent) => {
+      onKeyDown(e);
+      const toEnd = e.key === "End";
+      if (!open || !(toEnd || e.key === "Home") || isShortcut(e)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const shown = (item: HTMLElement | null) => isShown(item, refs.floating.current);
+      const items = listRef.current;
+      setActiveIndex(toEnd ? items.findLastIndex(shown) : items.findIndex(shown));
+    };
+    return { reference: { onKeyDown: onButtonKeyDown }, floating: { onKeyDown } };
+  }, [activeIndex, open, refs]);
 
   // `alDia`, la primera: los manejadores corren en el orden de la lista.
   const { getReferenceProps, getFloatingProps, getItemProps } =
