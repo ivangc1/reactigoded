@@ -4,13 +4,14 @@
  */
 import { act, render, screen, waitFor } from "@testing-library/react";
 import {
+  Activity,
   useEffect,
   useState,
   type AnchorHTMLAttributes,
   type ReactElement,
   type ReactNode,
 } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { Button } from "@/components/Button";
 import {
@@ -21,8 +22,11 @@ import {
   DialogTrigger,
 } from "@/components/Dialog";
 import { Navbar, NavbarActions } from "@/components/Navbar";
+import { arbolDe } from "@/test/accesibilidad";
 import { contrasteDelTexto, delSistema } from "@/test/colores";
 import { emula } from "@/test/emula";
+import { letraDelNavegador } from "@/test/letra";
+import { quieto } from "@/test/quieto";
 import {
   Menu,
   MenuContent,
@@ -68,6 +72,11 @@ function MenuCon({ items }: { items: string }) {
     </Menu>
   );
 }
+
+afterEach(async () => {
+  await letraDelNavegador(16);
+  await page.viewport(1280, 800);
+});
 
 const boton = () => screen.getByRole("button", { name: "Abrir" });
 const item = (nombre: string) => screen.getByRole("menuitem", { name: nombre });
@@ -144,11 +153,127 @@ describe("Menu: buscar por la letra", () => {
     ]);
     expect(location.hash).toBe("");
   });
+
+  it.each([
+    ["e", "Eliminar"],
+    ["g", "📁 Guardar"],
+    ["v", "#ventas"],
+    ["#", "#ventas"],
+    ["m", "Mover a otra carpeta"],
+    ["p", "Publicar"],
+  ])("la «%s» lleva a «%s»: ni un icono delante ni un texto escondido estorban", async (letra, destino) => {
+    render(
+      <Menu>
+        <MenuTrigger>Abrir</MenuTrigger>
+        <MenuContent>
+          <MenuItem>Cortar</MenuItem>
+          <MenuItem><span aria-hidden="true">delete</span> Eliminar</MenuItem>
+          <MenuItem>📁 Guardar</MenuItem>
+          <MenuItem><span aria-hidden="true">tag</span> #ventas</MenuItem>
+          <MenuItem><span className="ig-hidden">Llevar</span><span>Mover a otra carpeta</span></MenuItem>
+          <MenuItem><span className="ig-invisible">Ya</span> Publicar</MenuItem>
+        </MenuContent>
+      </Menu>,
+    );
+    await recorre([["{ArrowDown}", "Cortar"], [letra, destino]]);
+  });
 });
 
 // Quien tiene el foco no cambia, pero su puesto en la lista sí, y Floating UI
 // solo recoloca su índice cuando un item RECIBE el foco. La primera flecha (o
 // letra) partía del puesto viejo: se saltaba un item o no se movía.
+it("las flechas, Inicio, Fin y la letra se saltan los que esconde tu CSS, y vuelven a ellos si se ven", async () => {
+  // En una pantalla ancha ya están en una barra.
+  render(
+    <>
+      <style>{"@media (width >= 48rem) { .en-la-barra { display: none } }"}</style>
+      <Menu>
+        <MenuTrigger>Abrir</MenuTrigger>
+        <MenuContent>
+          <MenuItem className="en-la-barra">Buscar</MenuItem>
+          <MenuItem>Cortar</MenuItem>
+          <MenuGroup aria-label="Copias" className="en-la-barra">
+            <MenuItem>Duplicar</MenuItem>
+          </MenuGroup>
+          <MenuItem>Pegar</MenuItem>
+          <MenuItem className="en-la-barra">Compartir</MenuItem>
+        </MenuContent>
+      </Menu>
+    </>,
+  );
+  await recorre([["{ArrowUp}", "Pegar"]]);
+  await userEvent.keyboard("{Escape}");
+  await recorre([
+    ["{ArrowDown}", "Cortar"],
+    ["{ArrowDown}", "Pegar"],
+    ["{ArrowDown}", "Cortar"],
+    ["{ArrowUp}", "Pegar"],
+    ["{Home}", "Cortar"],
+    ["{End}", "Pegar"],
+    ["c", "Cortar"],
+  ]);
+
+  await page.viewport(390, 800);
+  for (const [tecla, destino] of [["ArrowDown", "Duplicar"], ["End", "Compartir"], ["Home", "Buscar"]] as const) {
+    await userEvent.keyboard(`{${tecla}}`);
+    await tieneElFoco(destino);
+  }
+});
+
+describe("Menu abierto con el ratón, con el foco aún en el botón", () => {
+  /** Las teclas que se han quedado para el navegador, que con ellas mueve la página. */
+  function sueltas(): () => string[] {
+    const teclas: KeyboardEvent[] = [];
+    const mira = (e: KeyboardEvent) => {
+      teclas.push(e);
+    };
+    window.addEventListener("keydown", mira, { capture: true });
+    onTestFinished(() => {
+      window.removeEventListener("keydown", mira, { capture: true });
+    });
+    return () => teclas.filter((e) => !e.defaultPrevented).map((e) => e.key);
+  }
+
+  it.each([
+    ["{Home}", "Cortar"],
+    ["{End}", "Pegar"],
+  ])("%s lleva a «%s», y no hace nada más", async (tecla, destino) => {
+    const delNavegador = sueltas();
+    const alrededor = vi.fn();
+    render(
+      <Menu onKeyDown={alrededor}>
+        <MenuTrigger>Abrir</MenuTrigger>
+        <MenuContent>
+          <MenuItem className="ig-hidden">Buscar</MenuItem>
+          <MenuItem>Cortar</MenuItem>
+          <MenuItem>Copiar</MenuItem>
+          <MenuItem>Pegar</MenuItem>
+          <MenuItem className="ig-hidden">Compartir</MenuItem>
+        </MenuContent>
+      </Menu>,
+    );
+    await userEvent.click(boton());
+    await screen.findByRole("menu");
+    expect(boton()).toHaveFocus();
+    await userEvent.keyboard(tecla);
+    await tieneElFoco(destino);
+    expect(delNavegador()).toEqual([]);
+    expect(alrededor).not.toHaveBeenCalled();
+  });
+
+  it("cerrado, o con Ctrl, son del navegador", async () => {
+    const delNavegador = sueltas();
+    render(<MenuCon items="Ana Bea Cris" />);
+    boton().focus();
+    await userEvent.keyboard("{End}");
+    await userEvent.click(boton());
+    await screen.findByRole("menu");
+    await userEvent.keyboard("{Control>}{End}{/Control}");
+    expect(delNavegador()).toEqual(["End", "Control", "End"]);
+    expect(boton()).toHaveFocus();
+  });
+});
+
 describe("Menu: los items cambian con el menú abierto", () => {
   it.each([
     ["aparece uno encima", "+Xilo Ana Bea Cris", "Ana", "{ArrowDown}", "Bea"],
@@ -264,6 +389,56 @@ describe("Menu: items en grupos", () => {
     cambianLosSueltos();
     await userEvent.keyboard("{ArrowDown}");
     await tieneElFoco(destino);
+  });
+
+  describe("un grupo con dos etiquetas se llama como la que se ve", () => {
+    const pinta = (css: string) => {
+      render(
+        <>
+          <style>{css}</style>
+          <input type="checkbox" />
+          <Menu defaultOpen>
+            <MenuTrigger>Abrir</MenuTrigger>
+            <MenuContent>
+              <MenuGroup>
+                <MenuLabel className="larga">Ordenar los pedidos por</MenuLabel>
+                <MenuLabel className="corta">Orden</MenuLabel>
+                <MenuItem>Fecha</MenuItem>
+              </MenuGroup>
+            </MenuContent>
+          </Menu>
+        </>,
+      );
+    };
+    const grupo = async (nombre: string) => {
+      await waitFor(() => {
+        expect(screen.getByRole("group")).toHaveAccessibleName(nombre);
+      });
+    };
+
+    it.each(["display: none", "visibility: hidden"])("también si cambia con el ancho: `%s`", async (esconde) => {
+      pinta(`@media (width >= 40rem) { .corta { ${esconde} } } @media (width < 40rem) { .larga { ${esconde} } }`);
+      await grupo("Ordenar los pedidos por");
+      await page.viewport(400, 800);
+      await grupo("Orden");
+      await page.viewport(1280, 800);
+      await grupo("Ordenar los pedidos por");
+    });
+
+    it.each(["display: none", "visibility: hidden"])("o con algo de fuera, que no avisa: `%s`", async (esconde) => {
+      // Sin transiciones, que avisarían al acabar.
+      pinta(`body:has(:checked) .larga, body:not(:has(:checked)) .corta { ${esconde} } * { transition: none !important }`);
+      await grupo("Ordenar los pedidos por");
+      // Ni el propio menú, al acabar de abrirse.
+      await quieto();
+      screen.getByRole<HTMLInputElement>("checkbox").checked = true;
+      await grupo("Orden");
+    });
+
+    it("si no se ve ninguna, como la primera", async () => {
+      pinta(".larga, .corta { display: none }");
+      await grupo("Ordenar los pedidos por");
+    });
   });
 });
 
@@ -403,12 +578,14 @@ describe("Menu: salir con Tab", () => {
   });
 });
 
-it.each([
-  ["en la página", (menu: ReactNode) => menu],
-  ["en un Dialog", (menu: ReactNode) => (
+const DONDE: [string, (menu: ReactNode) => ReactNode][] = [
+  ["en la página", (menu) => menu],
+  ["en un Dialog", (menu) => (
     <Dialog defaultOpen><DialogContent aria-label="Ficha">{menu}</DialogContent></Dialog>
   )],
-])("%s, lo que no cabe en la ventana salta de línea o se desplaza por dentro", async (_, donde) => {
+];
+
+it.each(DONDE)("%s, lo que no cabe en la ventana salta de línea o se desplaza por dentro", async (_, donde) => {
   await page.viewport(320, 400);
   const correo = "nombre.apellido.apellido@departamento.empresa.example.com";
   const items = Array.from({ length: 40 }, (_, i) => `n${String(i + 1)}`);
@@ -421,7 +598,19 @@ it.each([
   expect(right).toBeLessThan(document.documentElement.clientWidth);
   expect(menu.scrollWidth).toBe(menu.clientWidth);
   expect(item("n40").getBoundingClientRect().bottom).toBeLessThan(bottom);
-  await page.viewport(1280, 800);
+});
+
+it.each(DONDE)("%s, cabe en un móvil con la letra muy grande", async (_, donde) => {
+  await page.viewport(360, 740);
+  await letraDelNavegador(32);
+  render(donde(<MenuCon items="Ver" />));
+  await userEvent.click(boton());
+  await waitFor(() => {
+    const { left, top, right } = screen.getByRole("menu").getBoundingClientRect();
+    expect(top).toBeGreaterThan(boton().getBoundingClientRect().bottom);
+    expect(left).toBeGreaterThan(0);
+    expect(right).toBeLessThan(document.documentElement.clientWidth);
+  });
 });
 
 it("abierto desde una Navbar fija, se ve por encima de ella", async () => {
@@ -446,8 +635,302 @@ it("abierto desde una Navbar fija, se ve por encima de ella", async () => {
   expect(menu.getBoundingClientRect().top).toBeLessThan(screen.getByRole("banner").getBoundingClientRect().bottom);
 });
 
-// Colgado de `body`, el menú queda detrás del diálogo; y con `absolute`, o si el
-// diálogo se mueve al aparecer, el diálogo lo recorta.
+describe("Menu: React toca su botón con el menú abierto", () => {
+  const cambia = vi.fn();
+  const menu = (botones: ReactNode, defaultOpen = false) => (
+    <Menu defaultOpen={defaultOpen} onOpenChange={cambia}>
+      {botones}
+      <MenuContent><MenuItem>Editar</MenuItem></MenuContent>
+    </Menu>
+  );
+
+  beforeEach(() => {
+    cambia.mockClear();
+  });
+
+  it("si lo quita, se cierra", async () => {
+    render(menu(<Suelto visible><MenuTrigger>Abrir</MenuTrigger></Suelto>));
+    await userEvent.click(boton());
+    await screen.findByRole("menu");
+    cambianLosSueltos();
+    await waitFor(() => {
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    });
+    expect(cambia.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it("si lo quita con el menú cerrado, no avisa", () => {
+    render(menu(<Suelto visible><MenuTrigger>Abrir</MenuTrigger></Suelto>));
+    cambianLosSueltos();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(cambia).not.toHaveBeenCalled();
+  });
+
+  it("si pone otro en su lugar, sigue abierto y va a su lado", async () => {
+    render(
+      menu(
+        <>
+          <Suelto visible><MenuTrigger>Abrir</MenuTrigger></Suelto>
+          <Suelto visible={false}><MenuTrigger style={{ marginInlineStart: 90 }}>Más</MenuTrigger></Suelto>
+        </>,
+      ),
+    );
+    await userEvent.click(boton());
+    await screen.findByRole("menu");
+    cambianLosSueltos();
+    await expect.poll(() => screen.getByRole("menu").getBoundingClientRect().left).toBe(90);
+    expect(cambia.mock.calls).toEqual([[true]]);
+  });
+
+  it("si aún no lo ha puesto, lo espera abierto", async () => {
+    render(menu(<Suelto visible={false}><MenuTrigger>Abrir</MenuTrigger></Suelto>, true));
+    cambianLosSueltos();
+    await waitFor(() => {
+      expect(item("Editar")).toBeVisible();
+    });
+    expect(cambia).not.toHaveBeenCalled();
+  });
+
+  it("si lo esconde un momento con todo lo demás, al volver sigue abierto", async () => {
+    const app = (mode: "visible" | "hidden") => (
+      <Activity mode={mode}>{menu(<MenuTrigger>Abrir</MenuTrigger>, true)}</Activity>
+    );
+    const { rerender } = render(app("visible"));
+    await screen.findByRole("menu");
+    rerender(app("hidden"));
+    await waitFor(() => {
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    });
+    rerender(app("visible"));
+    await waitFor(() => {
+      expect(item("Editar")).toBeVisible();
+    });
+    expect(cambia).not.toHaveBeenCalled();
+  });
+});
+
+// Lo que solo sale en un móvil se esconde al girarlo.
+describe("Menu: tu CSS esconde algo con el menú abierto", () => {
+  const alGirar = (css: string) => `@media (width >= 48rem) { .en-el-movil { ${css} } }`;
+
+  beforeEach(async () => {
+    await page.viewport(390, 800);
+  });
+
+  const enOtro = (menu: ReactNode) => (
+    <Menu defaultOpen><MenuTrigger>Fuera</MenuTrigger><MenuContent>{menu}</MenuContent></Menu>
+  );
+
+  it.each([
+    ["con «display: none»", "display: none", (menu: ReactNode) => menu],
+    ["con «visibility: hidden»", "visibility: hidden", (menu: ReactNode) => menu],
+    ["en un menú dentro de otro", "display: none", enOtro],
+  ])("si es el item que tiene el foco, %s, lo recoge el menú y las flechas siguen", async (_, css, donde) => {
+    render(
+      <>
+        <style>{alGirar(css)}</style>
+        {donde(
+          <Menu>
+            <MenuTrigger>Abrir</MenuTrigger>
+            <MenuContent>
+              <MenuItem className="en-el-movil">Buscar</MenuItem>
+              <MenuItem>Cortar</MenuItem>
+            </MenuContent>
+          </Menu>,
+        )}
+      </>,
+    );
+    await recorre([["{ArrowDown}", "Buscar"]]);
+    await page.viewport(1280, 800);
+    await waitFor(() => {
+      expect(screen.getByRole("menu", { name: "Abrir" })).toHaveFocus();
+    });
+    await userEvent.keyboard("{ArrowDown}");
+    await tieneElFoco("Cortar");
+  });
+
+  it("si un item se esconde al llevar el foco a un campo, se lo queda el campo", async () => {
+    render(
+      <>
+        <input aria-label="Nombre" />
+        <Menu>
+          <MenuTrigger>Abrir</MenuTrigger>
+          <MenuContent>
+            <MenuItem
+              onClick={(e) => {
+                e.currentTarget.style.display = "none";
+                screen.getByRole("textbox").focus();
+              }}
+            >
+              Renombrar
+            </MenuItem>
+          </MenuContent>
+        </Menu>
+      </>,
+    );
+    await recorre([["{ArrowDown}", "Renombrar"]]);
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => {
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    });
+    expect(screen.getByRole("textbox")).toHaveFocus();
+  });
+
+  // Sin sitio al que arrimarse, se iba a la esquina de la página. Invisible, seguía ahí solo.
+  describe.each(["display: none", "visibility: hidden", "visibility: hidden; transition: visibility 0.2s"])("con «%s»", (css) => {
+    it.each([
+      ["su botón", { className: "en-el-movil" }, {}],
+      ["lo que envuelve a su botón", {}, { className: "en-el-movil" }],
+    ])("si es %s, se cierra", async (_, suyo, deFuera) => {
+      const cambia = vi.fn();
+      render(
+        <div {...deFuera}>
+          <style>{alGirar(css)}</style>
+          <Menu onOpenChange={cambia}>
+            <MenuTrigger {...suyo}>Abrir</MenuTrigger>
+            <MenuContent><MenuItem>Editar</MenuItem></MenuContent>
+          </Menu>
+        </div>,
+      );
+      await userEvent.click(boton());
+      await screen.findByRole("menu");
+      await page.viewport(1280, 800);
+      await waitFor(() => {
+        expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+      });
+      expect(cambia.mock.calls).toEqual([[true], [false]]);
+    });
+  });
+
+  it("si es su botón y lo esconde tu app al enterarse, se cierra", async () => {
+    function Barra() {
+      const [ancha, setAncha] = useState(false);
+      useEffect(() => {
+        const consulta = matchMedia("(width >= 48rem)");
+        const cambia = () => { setAncha(consulta.matches); };
+        consulta.addEventListener("change", cambia);
+        return () => { consulta.removeEventListener("change", cambia); };
+      }, []);
+      return <div className={ancha ? "ig-invisible" : undefined}><MenuCon items="Editar" /></div>;
+    }
+    render(<Barra />);
+    await userEvent.click(boton());
+    await screen.findByRole("menu");
+    await page.viewport(1280, 800);
+    await waitFor(() => {
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    });
+  });
+
+  it("si lo llevas tú y no lo cierras, se te pide una sola vez", async () => {
+    const cambia = vi.fn();
+    render(
+      <>
+        <style>{alGirar("visibility: hidden")}</style>
+        <Menu open onOpenChange={cambia}>
+          <MenuTrigger className="en-el-movil">Abrir</MenuTrigger>
+          <MenuContent><MenuItem>Editar</MenuItem></MenuContent>
+        </Menu>
+      </>,
+    );
+    await screen.findByRole("menu");
+    await page.viewport(1280, 800);
+    await waitFor(() => {
+      expect(cambia).toHaveBeenCalledWith(false);
+    });
+    await page.viewport(1200, 800);
+    await quieto();
+    await quieto();
+    expect(cambia).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ["sin que cambiara la ventana", []],
+    ["con la ventana cambiada dos veces", [400, 410]],
+  ])("si es su botón y ya lo habías cerrado, %s, no avisa", async (_, anchos) => {
+    const cambia = vi.fn();
+    render(
+      <>
+        <style>{alGirar("visibility: hidden")}</style>
+        <Menu onOpenChange={cambia}>
+          <MenuTrigger className="en-el-movil">Abrir</MenuTrigger>
+          <MenuContent><MenuItem>Editar</MenuItem></MenuContent>
+        </Menu>
+      </>,
+    );
+    const suyo = boton();
+    await userEvent.click(suyo);
+    await screen.findByRole("menu");
+    for (const ancho of anchos) {
+      await page.viewport(ancho, 800);
+      await quieto();
+    }
+    await userEvent.keyboard("{Escape}");
+    await page.viewport(1280, 800);
+    await waitFor(() => {
+      expect(suyo).not.toBeVisible();
+    });
+    await quieto();
+    await quieto();
+    expect(cambia.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it.each(["", "transition: visibility 0.1s"])("si su botón solo se ve con el puntero en su fila («%s»), sigue abierto", async (css) => {
+    onTestFinished(() => { window.scrollTo(0, 0); });
+    render(
+      <>
+        <style>{`.fila button { ${css} } .fila:not(:hover) button { visibility: hidden }`}</style>
+        <div className="fila" style={{ paddingBlock: 40 }}>Acta <MenuCon items="Editar Borrar" /></div>
+        <div style={{ height: 2000 }} />
+      </>,
+    );
+    const suyo = document.querySelector(".fila button")!;
+    await userEvent.hover(screen.getByText("Acta"));
+    await userEvent.click(suyo);
+    await userEvent.hover(await screen.findByRole("menuitem", { name: "Borrar" }));
+    await waitFor(() => {
+      expect(suyo).not.toBeVisible();
+    });
+    // Al desplazar la página se vuelve a colocar.
+    window.scrollTo(0, 10);
+    await quieto();
+    await quieto();
+    expect(window.scrollY).toBe(10);
+    expect(suyo).not.toBeVisible();
+    expect(item("Borrar")).toBeVisible();
+  });
+});
+
+describe("Menu: el nodo del que cuelga es un `<div>` más de `body`", () => {
+  // Contaba en el `gap`, y con esa regla mediría lo que la ventana.
+  it("abrirlo no mueve ni tapa lo demás", async () => {
+    render(
+      <>
+        <style>{`
+          body { display: grid; gap: 80px; align-content: center }
+          body > div { min-height: 100vh; background: white }
+        `}</style>
+        <MenuCon items="Editar" />
+      </>,
+    );
+    const antes = boton().getBoundingClientRect();
+    await userEvent.click(boton());
+    await screen.findByRole("menu");
+    expect(boton().getBoundingClientRect().top).toBe(antes.top);
+    expect(document.elementFromPoint(antes.left + 1, antes.top + antes.height / 2)).toBe(boton());
+  });
+
+  it("un lector de pantalla lo lee detrás de su botón, y no al final de la página", async () => {
+    render(<><MenuCon items="Editar" /><button>Después</button></>);
+    await userEvent.click(boton());
+    const orden = async () =>
+      (await arbolDe(document.body)).flatMap((nodo) => /^(?:button|menu) "[^"]*"/.exec(nodo) ?? []);
+    await expect.poll(orden).toEqual(['button "Abrir"', 'menu "Abrir"', 'button "Después"']);
+  });
+});
+
+// Colgado de `body`, el menú queda detrás del diálogo; y sin subir a la capa de arriba, el
+// diálogo lo recorta.
 describe("Menu: dentro de un Dialog más pequeño que él", () => {
   const OCHO = ["Ver", "Editar", "Duplicar", "Mover", "Compartir", "Descargar", "Archivar", "Borrar"];
 
@@ -638,15 +1121,21 @@ describe("MenuItem con asChild", () => {
     expect(item("Ajustes")).toHaveFocus();
   });
 
-  it("un botón propio se pulsa una sola vez con el espacio", async () => {
-    await abreCon(
-      <MenuItem asChild>
-        <button onClick={ir}>Ajustes</button>
-      </MenuItem>,
-    );
-    await userEvent.keyboard(" ");
-    expect(ir).toHaveBeenCalledOnce();
-    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  // El navegador pulsa el botón con las dos teclas, y el `<div>` con ninguna.
+  describe.each([
+    ["un botón", <button key="b">Ajustes</button>],
+    ["un `<div>`", <div key="d">Ajustes</div>],
+  ])("%s propio", (_, propio) => {
+    it.each(elegir)("con %s se elige una sola vez, y el menú se cierra", async (_, elige) => {
+      await abreCon(
+        <MenuItem asChild onClick={ir}>
+          {propio}
+        </MenuItem>,
+      );
+      await elige();
+      expect(ir).toHaveBeenCalledOnce();
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    });
   });
 });
 

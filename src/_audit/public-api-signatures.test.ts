@@ -21,6 +21,20 @@ const PAQUETE = {
     "export declare function Caja({ separa }: CajaProps): null;",
     "",
   ].join("\n"),
+  "dist/Caja.js": [
+    'function Caja({ separa = "A  B", "aria-label": nombre = "Caja", ...rest }) {',
+    "  return Hueco(rest);",
+    "}",
+    "function Hueco(props) {",
+    "  const { alto = 2 } = props;",
+    "  return mide({ alto });",
+    "}",
+    "function mide({ alto, ancho = 3 }) {",
+    "  return alto * ancho;",
+    "}",
+    "export { Caja };",
+    "",
+  ].join("\n"),
   "dist/Color.d.ts": `export type Color = "azul" | "rojo";\nexport type Lema = \`uno\n  dos\n\ntres\`;\nexport type Doble = \`a\${\`b  c // d\` | "}"}e\`;\n`,
 };
 
@@ -48,6 +62,9 @@ it.each([
   ["una línea vacía de un valor", "dist/Color.d.ts", "dos\n\ntres", "dos\ntres"],
   ["los espacios de un valor que va dentro de otro", "dist/Color.d.ts", "`b  c", "`b c"],
   ["lo que va detrás de él", "dist/Color.d.ts", '"}"}e`', '"}"}f`'],
+  ["lo que vale una prop si no se dice", "dist/Caja.js", 'separa = "A  B"', 'separa = "// A"'],
+  ["lo que vale una con otro nombre por dentro", "dist/Caja.js", '= "Caja"', '= "Cajón"'],
+  ["lo que vale una en un componente de dentro", "dist/Caja.js", "alto = 2", "alto = 4"],
 ] as const)("ve que cambia %s", (_, fichero, esto, porEsto) => {
   const { status, stderr } = trasCambiar(fichero, esto, porEsto);
   expect(status).toBe(1);
@@ -59,6 +76,9 @@ it.each([
   ["un comentario entre dos palabras", "dist/Caja.d.ts", "Caja({", "Caja(/* Sus\nprops. */{"],
   ["la sangría", "dist/Caja.d.ts", "    separa", "  separa"],
   ["lo que desestructura una función", "dist/Caja.d.ts", "{ separa }", "{ separa = undefined }"],
+  ["el orden de las props", "dist/Caja.js", 'separa = "A  B", "aria-label": nombre = "Caja"', '"aria-label": nombre = "Caja", separa = "A  B"'],
+  ["cómo se llama una prop por dentro", "dist/Caja.js", "nombre =", "etiqueta ="],
+  ["un valor de algo que no es un componente", "dist/Caja.js", "ancho = 3", "ancho = 5"],
 ] as const)("no protesta si cambia %s", (_, fichero, esto, porEsto) => {
   expect(trasCambiar(fichero, esto, porEsto)).toMatchObject({ status: 0, stderr: "" });
 });

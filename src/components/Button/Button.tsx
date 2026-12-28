@@ -1,6 +1,7 @@
 import type { ButtonHTMLAttributes, Ref } from "react";
 import { CAN_PASS_FUNCTIONS } from "@/utils/canPassFunctions";
 import { cn } from "@/utils/cn";
+import { wrapText } from "@/utils/wrapText";
 import { Slot, swallow } from "@/components/Slot";
 
 /** Color del botón. `"neutral"` va sin color, para lo que no tiene que destacar. */
@@ -58,6 +59,9 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 /**
  * Un botón. `variant` le da el color y `appearance`, el aspecto.
  *
+ * Su texto va en un `<span>`, y así solo se parte si no cabe. El que pinte un componente
+ * (`<FormattedMessage />`) mételo tú en uno.
+ *
  * @example
  * <Button onClick={guardar}>Guardar</Button>
  * <Button variant="neutral" onClick={cerrar}>Cancelar</Button>
@@ -113,12 +117,13 @@ export function Button({
       {...(disabled === true && { tabIndex: -1 })}
       // Mientras carga conserva el destino, y con él el foco: basta con parar el clic, donde se puede.
       blocked={disabled === true || (loading && !CAN_PASS_FUNCTIONS)}
+      wrapChildren={wrapText}
     >
       {children}
     </Slot>
   ) : (
     <button {...props} type={rest.type ?? "button"} disabled={blocked && !announced}>
-      {children}
+      {wrapText(children)}
     </button>
   );
 }

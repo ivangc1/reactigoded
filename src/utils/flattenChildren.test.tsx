@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { Fragment, type ReactNode } from "react";
-import { flattenChildren } from "./flattenChildren";
+import { flattenChildren, openFragments } from "./flattenChildren";
 
 const textos = (children: ReactNode) =>
   flattenChildren(children).map((el) => (el.props as { children: string }).children);
@@ -22,6 +22,21 @@ it("saca los hijos de los Fragments, en su orden, y descarta lo que no es un ele
     ]),
   ).toEqual(["uno", "dos", "tres", "cuatro"]);
   expect(flattenChildren(undefined)).toEqual([]);
+});
+
+it("`openFragments` conserva también el texto, en su sitio", () => {
+  const sueltos = openFragments(
+    <>
+      uno
+      <>
+        {2}
+        <b>tres</b>
+        {false}
+      </>
+      cuatro
+    </>,
+  );
+  expect(sueltos.map((child) => (typeof child === "object" ? "b" : child))).toEqual(["uno", 2, "b", "cuatro"]);
 });
 
 it("cada uno sale con una key distinta", () => {

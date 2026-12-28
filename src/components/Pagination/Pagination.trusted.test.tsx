@@ -66,6 +66,20 @@ describe("Pagination: el foco al llegar a un extremo", () => {
     expect(boton("Página 3")).toHaveFocus();
   });
 
+  it("si tu CSS esconde los números, pasa al otro botón", async () => {
+    render(
+      <>
+        <style>{".ig-pagination-item:not(.ig-pagination-prev, .ig-pagination-next) { display: none }"}</style>
+        <Pagination totalPages={2} />
+      </>,
+    );
+    boton("Siguiente").focus();
+    await userEvent.keyboard("{Enter}");
+    expect(boton("Anterior")).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    expect(boton("Siguiente")).toHaveFocus();
+  });
+
   it("igual con «Anterior» en la primera, y con Espacio", async () => {
     render(<Pagination totalPages={4} defaultPage={2} />);
     boton("Anterior").focus();

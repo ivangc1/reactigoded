@@ -8,7 +8,7 @@
 
 `Tooltip` y `Menu` funcionan dentro de un `Dialog` sin decir nada. `DialogContent` reparte su
 `<dialog>` por `DialogElementContext` (`src/components/Dialog/DialogContext.ts`, interno), y ellos se
-montan en él con `position: fixed`.
+montan en él.
 
 Se reabrió por lo tercero de la lista de abajo y porque el patrón manual no llegaba:
 
@@ -16,15 +16,26 @@ Se reabrió por lo tercero de la lista de abajo y porque el patrón manual no ll
   en el árbol de accesibilidad. Pulsar donde se veía cerraba el diálogo.
 - Con `container={dialogRef}` el diálogo los recortaba, porque iban con `position: absolute`.
 
-`container` se queda para un shadow root y para un `<dialog>` que no sea del DS, y le gana al
-contexto. El diálogo aparece con un fundido y sin moverse: con una animación de `transform`, mientras
-dura, es él quien coloca y recorta lo `fixed` de dentro.
+El contexto no llega a lo que no es del DS: otro `<dialog>`, un `popover` del navegador o algo a
+pantalla completa, que tapan igual. Tampoco a los toasts, que van por encima de la página. Ahí se mira,
+al abrir, si el botón está dentro de uno (`portalRoot`). Es la opción B de abajo sin sus pegas: el
+`Dialog` sigue yendo por el contexto, que lo sabe ya mientras se abre, y donde no se encuentra nada,
+como en un shadow root, todo queda como estaba.
+
+`container` se queda para un shadow root y para un `<iframe>`, y les gana a los dos.
+
+Lo que no cuelga de `body` va en la capa de arriba del navegador, como los toasts: el nodo del portal es
+un `popover="manual"` (`escapeClipping`, con `src/utils/topLayer.ts`). Sin eso lo recortaría lo que lo
+lleva, con su `overflow`, su cristal (`ig-glass`), un `clip-path`, una máscara o `content-visibility`, y
+cualquiera de ellos puede llegar con el menú ya abierto. Con `position: fixed` y una lista de lo que
+recorta, siempre faltaba algo. En esa capa no manda el `z-index`, sino el orden de llegada: lo último
+que se abre queda encima.
 
 Los toasts no pueden usar este contexto, porque su `ToastProvider` está fuera del diálogo. Se
-enteran de cuál es el de encima por `src/components/Dialog/openDialogs.ts` y se mudan a él. Van en la
-capa de arriba del navegador (`popover="manual"`), que el diálogo no recorta ni atenúa. Se muda el
-nodo entero, y no el portal: así son los mismos, con su foco y su cuenta atrás. Con `container` se
-quedan donde diga.
+enteran de cuál es el de encima por `src/components/Dialog/openDialogs.ts` y se mudan a él; y a lo que
+pase a pantalla completa, por `fullscreenchange`. Se muda el nodo entero, y no el portal: así son los
+mismos, con su foco y su cuenta atrás. Con `container` se quedan donde diga. Es lo que hace falta en un
+`<dialog>` que no sea del DS, que no avisa al abrirse.
 
 Lo que sigue es la decisión anterior.
 

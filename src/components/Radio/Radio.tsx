@@ -1,5 +1,6 @@
 import type { InputHTMLAttributes, ReactNode, Ref } from "react";
 import { cn } from "@/utils/cn";
+import { hasContent } from "@/utils/hasContent";
 
 export type RadioVariant =
   | "brand"
@@ -54,7 +55,7 @@ export function Radio({
     <label className={cn("ig-radio", `ig-tone-${variant}`, className)} style={style} hidden={hidden}>
       <input {...rest} ref={ref} type="radio" />
       <span className="ig-radio-mark" aria-hidden="true" />
-      {children !== undefined && <span>{children}</span>}
+      {hasContent(children) && <span>{children}</span>}
     </label>
   );
 }

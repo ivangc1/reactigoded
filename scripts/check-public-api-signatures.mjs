@@ -7,9 +7,11 @@
  * librería. Las fixtures tampoco lo ven, salvo que usen justo esa prop.
  *
  * Aquí se guardan los `.d.ts` a los que se llega desde `exports`, sin comentarios ni espacios, en
- * `src/_audit/public-api-signatures.txt`. Tocar un comentario no molesta; añadir, quitar o cambiar
- * una prop, sí: el gate enseña las líneas, y al guardarlas (`-- --seed`) quedan en el diff del PR,
- * donde se decide si la versión es mayor, menor o de parche.
+ * `src/_audit/public-api-signatures.txt`. Y, del `.js` de cada uno, lo que vale cada prop si no se
+ * dice: los tipos no lo cuentan, y cambiarlo cambia las páginas de quien no la escribe. Tocar un
+ * comentario no molesta; añadir, quitar o cambiar una prop, sí: el gate enseña las líneas, y al
+ * guardarlas (`-- --seed`) quedan en el diff del PR, donde se decide si la versión es mayor, menor o
+ * de parche.
  *
  * Corre después de `npm run build`: lee `dist/`. Con `--root <dir>`, el de otro paquete: así lo prueba
  * `src/_audit/public-api-signatures.test.ts`.
@@ -17,7 +19,8 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { SyntaxKind, createScanner } from "typescript/ast";
+import { SyntaxKind, createScanner, isFunctionDeclaration, isIdentifier, isObjectBindingPattern, isVariableStatement } from "typescript/ast";
+import { parseSourceFile } from "./lib/ts-api.mjs";
 
 const { values: opciones } = parseArgs({ options: { root: { type: "string" }, seed: { type: "boolean" } } });
 const root = resolve(opciones.root ?? join(import.meta.dirname, ".."));
@@ -55,6 +58,31 @@ function lineas(codigo) {
     .map((linea) => linea.replace(/^(export declare function [^(]+\()\{.*?\}(?=: )/, "$1{…}"));
 }
 
+/**
+ * Lo que vale cada prop si no se dice, en los componentes de un `.js`: `Button: size = "md"`. Es lo que se desestructura con
+ * un valor, en los parámetros o de ellos; lo que se decide más adentro (`type ?? "button"`) no sale. Cuentan también los
+ * componentes que no se exportan, que son los que hay detrás de uno que sí. En orden alfabético: el suyo da igual.
+ */
+function valores(ruta) {
+  const suyos = [];
+  for (const funcion of parseSourceFile(ruta, readFileSync(ruta, "utf8")).statements) {
+    if (!isFunctionDeclaration(funcion) || !/^[A-Z]/.test(funcion.name?.text ?? "")) continue;
+    const recibe = funcion.parameters.map(({ name }) => name);
+    const enteros = recibe.filter(isIdentifier).map(({ text }) => text);
+    const sacados = funcion.body.statements
+      .filter(isVariableStatement)
+      .flatMap(({ declarationList }) => declarationList.declarations)
+      .filter(({ initializer }) => initializer && isIdentifier(initializer) && enteros.includes(initializer.text))
+      .map(({ name }) => name);
+    for (const { elements } of [...recibe, ...sacados].filter(isObjectBindingPattern)) {
+      for (const { propertyName, name, initializer } of elements) {
+        if (initializer) suyos.push(`${funcion.name.text}: ${(propertyName ?? name).text} = ${lineas(initializer.getText()).join(" ")}`);
+      }
+    }
+  }
+  return suyos.sort();
+}
+
 /** @type {Map<string, string[]>} */
 const ficheros = new Map();
 const cola = entradas(JSON.parse(readFileSync(join(root, "package.json"), "utf8")).exports);
@@ -68,6 +96,9 @@ while (cola.length > 0) {
   }
   const suyas = lineas(readFileSync(ruta, "utf8"));
   ficheros.set(nombre, suyas);
+  const js = ruta.replace(/\.d\.ts$/, ".js");
+  const porDefecto = existsSync(js) ? valores(js) : [];
+  if (porDefecto.length > 0) ficheros.set(nombre.replace(/\.d\.ts$/, ".js"), porDefecto);
   for (const [, , otro] of suyas.join("\n").matchAll(/(?:from|import\(|^import) ?(["'])(\.[^"']+)\1/gm)) {
     cola.push(join(dirname(ruta), otro.replace(/\.js$/, ".d.ts")));
   }
@@ -100,7 +131,7 @@ const antes = new Map(
     return [nombre.slice(3), suyas];
   }),
 );
-console.error("✖ public-api-signatures: han cambiado las firmas que se publican.\n");
+console.error("✖ public-api-signatures: ha cambiado lo que se publica.\n");
 for (const nombre of [...new Set([...antes.keys(), ...ficheros.keys()])].sort()) {
   const quitadas = [...(antes.get(nombre) ?? [])];
   const ahora = ficheros.get(nombre) ?? [];

@@ -8,13 +8,14 @@
  * calcula cajas ni aplica `inert`, y un evento sintético llega a la burbuja
  * aunque el puntero no pueda.
  */
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { page, userEvent } from "vitest/browser";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/Dialog";
 import { arbolDe } from "@/test/accesibilidad";
 import { apilar, contraste, contrasteDelTexto, delSistema, pintado } from "@/test/colores";
+import { trozos } from "@/test/trozos";
 import { Tooltip } from "./Tooltip";
 
 function Ejemplo({ content }: { content: ReactNode }) {
@@ -26,6 +27,11 @@ function Ejemplo({ content }: { content: ReactNode }) {
       <button type="button">Otro</button>
     </div>
   );
+}
+
+/** Un componente tuyo que a veces no pinta su botón. */
+function Eliminar({ esta, ...props }: ComponentProps<"button"> & { esta: boolean }) {
+  return esta && <button type="button" {...props}>Eliminar</button>;
 }
 
 const boton = (name: string) => screen.getByRole("button", { name });
@@ -83,6 +89,49 @@ describe("Tooltip: contenido al pasar el puntero o al recibir el foco", () => {
     await expect.poll(burbuja).toBeNull();
   });
 
+  it("sin nada que decir no sale, ni después, cuando ya lo hay y el puntero se ha ido", async () => {
+    const { rerender } = render(<Ejemplo content={false} />);
+    const sigueSinSalir = async () => {
+      await pausa(100);
+      expect(burbuja()).toBeNull();
+    };
+    await userEvent.hover(boton("Eliminar"));
+    await sigueSinSalir();
+    await apuntar(FUERA);
+    rerender(<Ejemplo content="Falta el nombre" />);
+    await sigueSinSalir();
+
+    // Y si se queda sin nada mientras se ve, igual.
+    await userEvent.hover(boton("Eliminar"));
+    await burbujaColocada();
+    rerender(<Ejemplo content={<></>} />);
+    expect(burbuja()).toBeNull();
+    await apuntar(FUERA);
+    rerender(<Ejemplo content="Falta el nombre" />);
+    await sigueSinSalir();
+  });
+
+  it.each([
+    ["el puntero", () => userEvent.hover(boton("Eliminar"))],
+    ["el foco", () => userEvent.tab()],
+  ])("si React quita su botón, abierta con %s, se va con él y no vuelve sola", async (_, abre) => {
+    const app = (esta: boolean) => (
+      <div style={{ padding: 120 }}>
+        <Tooltip content="Borra el archivo sin pasar por la papelera"><Eliminar esta={esta} /></Tooltip>
+      </div>
+    );
+    const { rerender } = render(app(true));
+    await apuntar(FUERA);
+    await abre();
+    await burbujaColocada();
+    rerender(app(false));
+    expect(burbuja()).toBeNull();
+    await apuntar(FUERA);
+    rerender(app(true));
+    await pausa(100);
+    expect(burbuja()).toBeNull();
+  });
+
   it("Escape la quita con el puntero encima", async () => {
     render(<Ejemplo content="Borra el archivo sin pasar por la papelera" />);
     await userEvent.hover(boton("Eliminar"));
@@ -104,6 +153,23 @@ describe("Tooltip: contenido al pasar el puntero o al recibir el foco", () => {
     expect(burbuja()).toBe(globo);
     await userEvent.tab();
     await expect.poll(burbuja).toBeNull();
+  });
+
+  // El nodo del que cuelga es un `<div>` más de `body`, y contaba en su `gap`: el botón se iba de
+  // debajo del puntero, y la ayuda se cerraba.
+  it("con `body` en rejilla, sale sin mover lo demás", async () => {
+    render(
+      <>
+        <style>{"body { display: grid; gap: 80px; align-content: center; height: 100vh }"}</style>
+        <Ejemplo content="Borra el archivo sin pasar por la papelera" />
+      </>,
+    );
+    const { top } = boton("Eliminar").getBoundingClientRect();
+    await userEvent.hover(boton("Eliminar"));
+    const globo = await burbujaColocada();
+    await pausa(100);
+    expect(burbuja()).toBe(globo);
+    expect(boton("Eliminar").getBoundingClientRect().top).toBe(top);
   });
 
   it("su contenido sigue sin recibir el foco ni el puntero", async () => {
@@ -144,6 +210,14 @@ describe("en un móvil", () => {
   });
 });
 
+it("en una fila, un atajo de teclas no se parte para hacerle sitio al texto", async () => {
+  const fila = <span style={{ display: "flex", gap: 8 }}>{"Se borra para siempre. ".repeat(4)}<kbd>Intro</kbd></span>;
+  render(<Ejemplo content={fila} />);
+  await userEvent.tab();
+  const globo = await burbujaColocada();
+  expect(trozos(globo.querySelector("kbd")!.firstChild as Text).palabras).toEqual([1]);
+});
+
 it("cerrada, la ayuda no se lee suelta detrás del botón, ni se copia con él", async () => {
   const { container } = render(<Ejemplo content="Se borra para siempre" />);
   const arbol = await arbolDe(container);
@@ -178,8 +252,8 @@ it("aparece en su sitio: su animación se suma a la posición, no la sustituye",
   });
 });
 
-// Colgada de `body`, la burbuja queda detrás del diálogo; y con `absolute`, o si el
-// diálogo se mueve al aparecer, el diálogo la recorta.
+// Colgada de `body`, la burbuja queda detrás del diálogo; y sin subir a la capa de arriba, el
+// diálogo la recorta.
 it("dentro de un Dialog más estrecho que ella se ve entera, también mientras aparece", async () => {
   render(
     <>

@@ -27,16 +27,32 @@ import { Meta } from "@storybook/addon-docs/blocks";
 </div>
 
 Los componentes que no tienen `variant`, como `Avatar` o `Stepper`, cogen el color de una clase:
-`<Avatar className="ig-tone-info" />`.
+`<Avatar className="ig-tone-info" />`. También un `MenuItem`, que solo tiene `danger`.
 
 El color solo no basta: hay quien no distingue el verde del rojo. Di también con palabras o con un icono qué ha pasado.
 
 ## Sin color
 
-`variant="neutral"` es para lo que no tiene que destacar: un botón «Cancelar», una insignia que solo informa. No la tienen los
-que siempre necesitan un color para verse, como `Checkbox` o `Progress`.
+`variant="neutral"` es para lo que no tiene que destacar: un botón «Cancelar», una insignia que solo informa. La tienen `Alert`,
+`Badge`, `Button`, `Card`, `Chip`, `Divider`, `IconButton`, `MenuItem`, `Toast` y `Tooltip`.
+
+No la tienen los que siempre necesitan un color para verse: `Checkbox`, `Pagination`, `Progress`, `Radio`, `Spinner`, `Switch`,
+`Tabs` y el punto de un `TimelineItem`.
 
 En CSS es la clase base sola: `ig-btn` es el botón neutro e `ig-btn ig-tone-brand`, el de la marca.
+
+## Si no dices ninguna
+
+Cada uno va del color que le toca por lo que hace, y eso tampoco cambia sin una versión mayor:
+
+| Color | Quién, y por qué |
+|---|---|
+| `brand` | `Badge`, `Button`, `Checkbox`, `IconButton`, `Radio`, `Spinner` y `Switch`: se pulsan, se marcan o piden atención |
+| `secondary` | `Pagination`, `Progress`, `Tabs` y el punto de un `TimelineItem`: dicen por dónde vas. Y `<Button appearance="link">`, como los demás enlaces |
+| `neutral` | `Card`, `Chip`, `Divider`, `MenuItem`, `Toast` y `Tooltip`: contienen otra cosa, la acompañan o son una entre varias |
+| `info` | `Alert`: va en medio de la página, y se tiene que distinguir del texto |
+
+En unas pestañas con `appearance="pills"`, el color va solo en el texto de la elegida: su relleno es gris.
 
 ## Aspecto
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext } from "react";
+import type { ShownParts } from "@/utils/useShownParts";
 
 /**
  * Lo que `Dialog` reparte a sus partes. No se exporta: su forma puede cambiar.
@@ -13,14 +14,14 @@ export interface DialogContextValue {
   setOpen: (open: boolean) => void;
   /** El id del `<dialog>`, para el `aria-controls` del `DialogTrigger`. */
   contentId: string;
-  /** Los ids del título, para el `aria-labelledby`. `null` si no hay `DialogHeader`. */
-  titleIds: string | null;
-  /** Lo apunta `DialogHeader`. */
-  setTitleIds: (ids: string | null) => void;
-  /** Los ids de los `DialogBody`: el mensaje de un `AlertDialogContent`. */
-  bodyIds: readonly string[];
-  /** Apunta un `DialogBody` y devuelve cómo borrarlo. */
-  addBody: (id: string) => () => void;
+  /** Los ids del título, para el `aria-labelledby`. */
+  titleIds: string | undefined;
+  /** Donde se apunta cada `DialogHeader`. */
+  headers: ShownParts;
+  /** Los ids del mensaje, para el `aria-describedby` de un `AlertDialogContent`. */
+  bodyIds: string | undefined;
+  /** Donde se apunta cada `DialogBody`. */
+  bodies: ShownParts;
 }
 
 /** @internal */

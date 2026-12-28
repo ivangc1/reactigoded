@@ -21,7 +21,7 @@ export interface TabsContextValue {
   orientation: TabsOrientation;
   /** Un `TabsTrigger` se apunta al montarse y cuando cambia, y se borra con `null`. */
   register: (node: HTMLButtonElement, tab: MountedTab | null) => void;
-  /** `value` de la única a la que se llega con Tab: la elegida, si está. */
+  /** `value` de la única a la que se llega con Tab: la elegida, si se ve. */
   tabStop: string;
 }
 

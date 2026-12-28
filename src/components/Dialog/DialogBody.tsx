@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, type HTMLAttributes, type Ref } from "react";
+import { useCallback, useId, useRef, type HTMLAttributes, type Ref } from "react";
 import { cn } from "@/utils/cn";
-import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
+import { useShownPart } from "@/utils/useShownParts";
+import { composeRefs } from "@/components/Slot";
 import { useDialogContextOptional } from "./DialogContext";
 
 export interface DialogBodyProps extends HTMLAttributes<HTMLDivElement> {
@@ -23,16 +24,19 @@ export function DialogBody({
   ...rest
 }: DialogBodyProps) {
   const fallbackId = useId();
-  const addBody = useDialogContextOptional()?.addBody;
-  const id = idProp ?? (addBody ? fallbackId : undefined);
-  // De layout, para que el diálogo ya tenga descripción cuando se abre.
-  useIsoLayoutEffect(() => {
-    if (addBody && id !== undefined) return addBody(id);
-  }, [addBody, id]);
+  const bodies = useDialogContextOptional()?.bodies;
+  const id = idProp ?? (bodies ? fallbackId : undefined);
+  const innerRef = useRef<HTMLDivElement>(null);
+  useShownPart(bodies, innerRef, id);
+
+  const setRefs = useCallback(
+    (node: HTMLDivElement | null) => composeRefs(innerRef, ref)?.(node),
+    [ref],
+  );
 
   return (
     <div
-      ref={ref}
+      ref={setRefs}
       id={id}
       className={cn("ig-dialog-body", className)}
       {...rest}

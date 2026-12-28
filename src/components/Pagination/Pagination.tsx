@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { cn } from "@/utils/cn";
+import { focusedFrom } from "@/utils/focusedFrom";
 import { hasContent } from "@/utils/hasContent";
 import { useControllableState } from "@/hooks/useControllableState";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
@@ -124,7 +125,8 @@ function Item({ to, getPageHref, onGo, children, ...props }: ItemProps) {
  * «Siguiente». La actual lleva `aria-current="page"`.
  *
  * En la primera y en la última, «Anterior» o «Siguiente» queda apagado. Si tenía
- * el foco porque se acaba de pulsar, el foco pasa a la página actual.
+ * el foco porque se acaba de pulsar, el foco pasa a la página actual o, si tu CSS
+ * esconde los números, al otro botón.
  *
  * Con `page` y `onPageChange` la página la llevas tú; con `defaultPage`, el
  * componente.
@@ -164,7 +166,7 @@ export function Pagination({
   ...rest
 }: PaginationProps) {
   // Con `|| 1`, también `NaN` se queda en la primera.
-  const safeTotal = Math.max(1, Math.floor(totalPages || 1));
+  const safeTotal = Number.isFinite(totalPages) ? Math.max(1, Math.floor(totalPages)) : 1;
   const inRange = (page: number) => Math.min(Math.max(1, Math.floor(page || 1)), safeTotal);
   const { value: page, setValue: setPage } = useControllableState<number>({
     component: "Pagination",
@@ -214,12 +216,15 @@ export function Pagination({
   const nextRef = useRef<HTMLAnchorElement & HTMLButtonElement>(null);
   const currentRef = useRef<HTMLAnchorElement & HTMLButtonElement>(null);
   useIsoLayoutEffect(() => {
-    const focused = document.activeElement;
+    const current = currentRef.current;
+    const focused = focusedFrom(current);
     if (
       (!canPrev && focused === prevRef.current) ||
       (!canNext && focused === nextRef.current)
     ) {
-      currentRef.current?.focus();
+      current?.focus();
+      // Tu CSS puede esconder los números, por ejemplo en un móvil: entonces, al otro botón.
+      if (focusedFrom(current) !== current) (canPrev ? prevRef : nextRef).current?.focus();
     }
   }, [canPrev, canNext]);
 

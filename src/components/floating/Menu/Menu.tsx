@@ -28,12 +28,34 @@ import {
 import { cn } from "@/utils/cn";
 import { DialogElementContext } from "@/components/Dialog/DialogContext";
 import { useControllableState } from "@/hooks/useControllableState";
+import { focusedFrom } from "@/utils/focusedFrom";
+import { isHidden, watchShown } from "@/utils/isHidden";
+import { isShortcut } from "@/utils/isShortcut";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { useLayerDismiss } from "@/components/floating/primitives/useLayerDismiss";
-import type { FloatingPlacement } from "@/components/floating/primitives/placement";
+import {
+  escapeClipping,
+  portalRoot,
+  type FloatingPlacement,
+} from "@/components/floating/primitives/placement";
 import { MenuContext, MenuGroupContext } from "./MenuContext";
 
 export type MenuPlacement = FloatingPlacement;
+
+/** Si el foco puede ir a ese item. A uno que esconde tu CSS, no. */
+const isShown = (item: HTMLElement | null | undefined, menu: HTMLElement | null) =>
+  item != null && menu !== null && !isHidden(item, menu);
+
+/** Lo que se lee de un item: sin lo que esconde tu CSS ni un icono hecho con letras, que lleva `aria-hidden`. */
+function textOf(item: HTMLElement, menu: HTMLElement): string {
+  const texts = item.ownerDocument.createTreeWalker(item, NodeFilter.SHOW_TEXT);
+  let text = "";
+  while (texts.nextNode()) {
+    const { nodeValue, parentElement } = texts.currentNode;
+    if (parentElement && !isHidden(parentElement, menu)) text += nodeValue ?? "";
+  }
+  return text.trim();
+}
 
 export interface MenuProps extends HTMLAttributes<HTMLDivElement> {
   /** Si está abierto, cuando lo lleva tu app. Sin él, se lleva solo. */
@@ -59,7 +81,7 @@ export interface MenuProps extends HTMLAttributes<HTMLDivElement> {
  *
  * Con el teclado: ↑ y ↓ recorren la lista, Inicio y Fin van a los extremos, una letra
  * lleva al que empieza por ella, y Enter o Espacio lo eligen. Se cierra al elegir, con
- * Escape, al salir con Tab y al pulsar fuera.
+ * Escape, al salir con Tab, al pulsar fuera y si desaparece su botón, como al girar el móvil.
  *
  * Nada de alrededor lo recorta. Si no cabe donde pides, sale por el otro lado, y si es
  * muy largo se desplaza por dentro.
@@ -106,16 +128,16 @@ export function Menu({
     [setValue],
   );
 
-  const enDialogo = useContext(DialogElementContext) !== undefined;
+  // En el estado, y no solo en la ref: de dónde está depende de dónde cuelga la lista.
+  const [button, setButton] = useState<HTMLElement | null>(null);
+  const root = portalRoot(useContext(DialogElementContext), open ? button : null);
 
-  const { refs, context, floatingStyles } = useFloating({
+  const { refs, context, floatingStyles } = useFloating<HTMLElement>({
     open,
     onOpenChange: (next, _event, reason) => {
       setOpen(next, reason);
     },
     placement,
-    // Con `absolute`, un diálogo recorta lo que cuelga de él.
-    strategy: enDialogo ? "fixed" : "absolute",
     middleware: [
       offset(4),
       flip(),
@@ -130,7 +152,36 @@ export function Menu({
         },
       }),
     ],
-    whileElementsMounted: autoUpdate,
+    // Si tu CSS quita su botón con el menú abierto, como uno que solo sale en el móvil al
+    // girarlo, no queda al lado de qué ponerlo: se cierra. Solo si antes se veía: en jsdom no
+    // ocupa sitio nada.
+    //
+    // Uno invisible (`visibility: hidden`) sí lo ocupa, y cuenta solo desde que cambia la
+    // ventana: el que se ve con el puntero en su fila se esconde al ir hacia el menú.
+    whileElementsMounted: (reference, menu, update) => {
+      const button = reference as Element;
+      const { defaultView: view, documentElement } = button.ownerDocument;
+      let wasSeen = false;
+      let stopWatching: (() => void) | undefined;
+      const look = () => {
+        const { width, height } = button.getBoundingClientRect();
+        const isSeen = width + height > 0 && !(stopWatching && isHidden(button, documentElement));
+        if (wasSeen && !isSeen) setOpen(false);
+        else update();
+        wasSeen = isSeen;
+      };
+      const watch = () => {
+        stopWatching = watchShown(button, look);
+      };
+      // Delante de lo que escucha `autoUpdate`: cuando llame a `look`, ya cuenta lo invisible.
+      view?.addEventListener("resize", watch, { once: true });
+      const stopUpdating = autoUpdate(button, menu, look);
+      return () => {
+        stopUpdating();
+        view?.removeEventListener("resize", watch);
+        stopWatching?.();
+      };
+    },
   });
 
   // Al cerrarse, el foco que estaba dentro vuelve al botón. Floating UI lo hace en un
@@ -140,16 +191,24 @@ export function Menu({
   useIsoLayoutEffect(() => {
     const closed = wasOpenRef.current && !open;
     wasOpenRef.current = open;
-    if (!closed || focusLeavesRef.current || document.activeElement !== document.body) {
-      return;
-    }
     const boton = refs.domReference.current;
-    if (boton instanceof HTMLElement) boton.focus({ preventScroll: true });
+    if (closed && !focusLeavesRef.current && !focusedFrom(boton)) {
+      boton?.focus({ preventScroll: true });
+    }
   }, [open, refs]);
 
-  // Los elementos de los `MenuItem`, y su texto para buscar por la letra.
+  // Si a su botón lo quita React, lo mismo que si lo esconde tu CSS. Se mira en la ref, que ya está al
+  // día: al volver de `<Activity>` o de `<Suspense>`, el estado aún dice que no hay botón.
+  const hadButtonRef = useRef(false);
+  useIsoLayoutEffect(() => {
+    const hasButton = refs.domReference.current !== null;
+    if (open && hadButtonRef.current && !hasButton) setOpen(false);
+    hadButtonRef.current = hasButton;
+  }, [open, button, refs, setOpen]);
+
+  // Los elementos de los `MenuItem`, y lo que se lee de cada uno, para buscar por la letra.
   const listRef = useRef<Array<HTMLElement | null>>([]);
-  const textsRef = useRef<string[]>([]);
+  const textsRef = useRef<Array<string | null>>([]);
   const typingRef = useRef(false);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
@@ -165,15 +224,16 @@ export function Menu({
   const role = useRole(context, { role: "menu" });
 
   // `"auto"`: abierto con el teclado enfoca el primero o el último, según la flecha; con
-  // el ratón, ninguno. `disabledIndices` vacío: se salta los deshabilitados si no, y
-  // quien usa un lector de pantalla tiene que saber que están.
+  // el ratón, ninguno. `disabledIndices`, solo los que no se ven, que si no las flechas no
+  // pasan de ahí. Sin él se salta los deshabilitados, y quien usa un lector de pantalla
+  // tiene que saber que están.
   const listNavigation = useListNavigation(context, {
     listRef,
     activeIndex,
     onNavigate: setActiveIndex,
     loop: true,
     focusItemOnOpen: "auto",
-    disabledIndices: [],
+    disabledIndices: (i) => !isShown(listRef.current[i], refs.floating.current),
   });
 
   const typeahead = useTypeahead(context, {
@@ -182,6 +242,13 @@ export function Menu({
     onMatch: (idx: number) => {
       // Con el menú cerrado, escribir en el botón no lleva a ninguno.
       if (open) setActiveIndex(idx);
+    },
+    // Un emoji delante no se puede escribir: «📁 Abrir» se encuentra también con la «a».
+    findMatch: (all, typed) => {
+      const starts = (text: string) => text.toLocaleLowerCase().startsWith(typed.toLocaleLowerCase());
+      return all.find(
+        (text) => text && (starts(text) || starts(text.replace(/^[^\p{L}\p{N}]+/u, ""))),
+      );
     },
     onTypingChange: (typing) => {
       typingRef.current = typing;
@@ -204,7 +271,8 @@ export function Menu({
             : 1,
         );
       listRef.current = items;
-      textsRef.current = items.map((item) => item.textContent.trim());
+      const menu = refs.floating.current;
+      textsRef.current = items.map((item) => menu && textOf(item, menu));
       const i = items.findIndex((item) => item === e.target);
       const puesto = i === -1 ? null : i;
       if (puesto === activeIndex) return;
@@ -212,9 +280,20 @@ export function Menu({
         setActiveIndex(puesto);
       });
     };
-    // También en el botón: abierto con el ratón, el foco sigue ahí.
-    return { reference: { onKeyDown }, floating: { onKeyDown } };
-  }, [activeIndex]);
+    // También en el botón: abierto con el ratón, el foco sigue ahí. De Inicio y Fin no se ocupa
+    // ahí Floating UI, y lo que se movería es la página.
+    const onButtonKeyDown = (e: KeyboardEvent) => {
+      onKeyDown(e);
+      const toEnd = e.key === "End";
+      if (!open || !(toEnd || e.key === "Home") || isShortcut(e)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const shown = (item: HTMLElement | null) => isShown(item, refs.floating.current);
+      const items = listRef.current;
+      setActiveIndex(toEnd ? items.findLastIndex(shown) : items.findIndex(shown));
+    };
+    return { reference: { onKeyDown: onButtonKeyDown }, floating: { onKeyDown } };
+  }, [activeIndex, open, refs]);
 
   // `alDia`, la primera: los manejadores corren en el orden de la lista.
   const { getReferenceProps, getFloatingProps, getItemProps } =
@@ -224,11 +303,13 @@ export function Menu({
   const setReference = useCallback(
     (node: HTMLElement | null) => {
       refs.setReference(node);
+      setButton(node);
     },
     [refs],
   );
   const setFloating = useCallback(
     (node: HTMLElement | null) => {
+      escapeClipping(node);
       refs.setFloating(node);
     },
     [refs],
@@ -247,6 +328,7 @@ export function Menu({
       setFloating,
       context,
       floatingStyles,
+      root,
     }),
     [
       open,
@@ -259,6 +341,7 @@ export function Menu({
       setFloating,
       context,
       floatingStyles,
+      root,
     ],
   );
 

@@ -18,8 +18,11 @@ con la tercera opción, una dependencia normal, que es la que quita el problema:
 - Siguen fuera de los ficheros publicados (`external` en `vite.lib.config.ts`), así que una
   aplicación que ya los usa no los carga dos veces.
 
-El rango no cambia: `^0.27.0` y `^2.1.0`, cuyos suelos se prueban en `test:consumer-pack`. Al salir FUI
-0.28 se comprueba y se amplía aquí, sin que nadie más se entere.
+El rango empieza en la versión con la que se prueba todo, `^0.27.20` y `^2.1.1`, y lo vigila
+`src/_audit/package-json.test.ts`. Hasta el 2026-12-25 eran `^0.27.0` y `^2.1.0`, y de esos suelos solo
+se miraban los tipos: con FUI 0.27.0, en `Menu` no iban las flechas. Una aplicación que ya tenga una
+anterior se queda con la suya, y npm pone esta al lado. Al salir FUI 0.28 se comprueba y se cambia aquí,
+sin que nadie más se entere.
 
 En `peerDependencies` queda React, que sí tiene que ser uno solo, y sus tipos, opcionales. Va con
 `^19.0.0` y no con `>=19.0.0`, que daba por bueno un React 20 que nadie ha probado. Cuando salga se

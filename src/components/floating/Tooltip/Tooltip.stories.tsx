@@ -180,7 +180,7 @@ export const EnUnDialogTuyo: Story = {
     docs: {
       description: {
         story:
-          "En un `<dialog>` tuyo, que no es el `Dialog` del DS, pásale en `container` la ref del `<dialog>`: colgada de `document.body`, la burbuja quedaría detrás de él. También sirve para un shadow root.",
+          "En un `<dialog>` tuyo, que no es el `Dialog` del DS, también sale por encima. Y en un `popover`, o con algo a pantalla completa. `container` es para un shadow root o un `<iframe>`.",
       },
     },
   },
@@ -210,13 +210,10 @@ export const EnUnDialogTuyo: Story = {
             }}
           >
             <p>
-              Este Tooltip recibe <code>{"container={dialogRef}"}</code>.
+              Este <code>{"<dialog>"}</code> no es del DS.
             </p>
             <div style={{ display: "flex", gap: "0.5rem" }}>
-              <Tooltip
-                content="Se ve por encima del dialog"
-                container={dialogRef}
-              >
+              <Tooltip content="Se ve por encima del dialog">
                 <Button>Pasa por encima</Button>
               </Tooltip>
               <Button

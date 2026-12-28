@@ -109,15 +109,12 @@ function AccordionSingle({
   });
 
   const isOpen = useCallback((v: string) => open === v, [open]);
+  // Con una función: si tu código pulsa varias de una vez, `open` es aún el de antes.
   const toggle = useCallback(
     (v: string) => {
-      if (open === v) {
-        if (collapsible) setOpen(null);
-        return;
-      }
-      setOpen(v);
+      setOpen((now) => (now === v && collapsible ? null : v));
     },
-    [open, collapsible, setOpen],
+    [collapsible, setOpen],
   );
 
   const ctx = useMemo(
@@ -156,13 +153,9 @@ function AccordionMultiple({
   const isOpen = useCallback((v: string) => open.includes(v), [open]);
   const toggle = useCallback(
     (v: string) => {
-      if (open.includes(v)) {
-        setOpen(open.filter((x) => x !== v));
-      } else {
-        setOpen([...open, v]);
-      }
+      setOpen((now) => (now.includes(v) ? now.filter((x) => x !== v) : [...now, v]));
     },
-    [open, setOpen],
+    [setOpen],
   );
 
   const ctx = useMemo(

@@ -145,16 +145,63 @@ describe("lo que mide la pantalla", () => {
   });
 });
 
-describe("lo que Safari pide con prefijo", () => {
-  it("va también con él, y dice lo mismo", () => {
-    let hay = 0;
+describe("lo que mide un componente", () => {
+  it("va en `rem`: crece con la letra que cada cual tiene en su navegador", () => {
+    const enPixeles: string[] = [];
+    // En píxeles, una línea, y los 24 que como poco tiene que medir lo que se pulsa.
+    postcss.parse(componentsCss).walkDecls(/^(?:(?:min-|max-)?(?:width|height)|--ig-.*)$/, ({ prop, value }) => {
+      if (/(?<![\w.-])(?!24px)(?:[5-9]|\d{2,})px/.test(value)) enPixeles.push(`${prop}: ${value}`);
+    });
+    expect(enPixeles).toEqual([]);
+  });
+});
+
+describe("los prefijos de navegador", () => {
+  it("lo que Safari pide con prefijo va también con él, y dice lo mismo", () => {
+    const hay = new Set<string>();
     const solas: string[] = [];
-    postcss.parse(hojas).walkDecls(/^(?:user-select|backdrop-filter|text-size-adjust)$/, ({ prop, value, parent }) => {
-      hay += 1;
+    postcss.parse(hojas).walkDecls(/^(?:user-select|box-decoration-break|text-size-adjust)$/, ({ prop, value, parent }) => {
+      hay.add(prop);
       const pareja = parent?.nodes.some((otra) => otra.type === "decl" && otra.prop === `-webkit-${prop}` && otra.value === value);
       if (!pareja && parent instanceof postcss.Rule) solas.push(`${parent.selector} { ${prop}: ${value} }`);
     });
-    expect(hay).toBeGreaterThan(10);
+    expect(hay.size).toBe(3);
+    expect(solas).toEqual([]);
+  });
+
+  it("no va ninguno que solo pidan navegadores más antiguos que los del README", () => {
+    const hay = new Set<string>();
+    postcss.parse(hojas).walkDecls(/^-(?!-)/, ({ prop }) => {
+      hay.add(prop);
+    });
+    expect([...hay].toSorted()).toEqual([
+      "-moz-osx-font-smoothing",
+      "-webkit-box-decoration-break",
+      "-webkit-box-orient",
+      "-webkit-font-smoothing",
+      "-webkit-line-clamp",
+      "-webkit-text-fill-color",
+      "-webkit-text-size-adjust",
+      "-webkit-user-select",
+    ]);
+  });
+});
+
+describe("lo que aún no entienden todos los navegadores del README", () => {
+  /** Dentro de un `@supports` que pregunta por ello. */
+  const conPregunta = ({ parent }: postcss.Node): boolean =>
+    parent !== undefined && ((parent instanceof postcss.AtRule && parent.name === "supports" && /calc-size\(/.test(parent.params)) || conPregunta(parent));
+
+  it("lleva delante la misma propiedad sin ello, que es lo que vale ahí, o va en su `@supports`", () => {
+    let hay = 0;
+    const solas: string[] = [];
+    postcss.parse(hojas).walkDecls((decl) => {
+      if (!/\b(?:calc-size|sibling-(?:count|index))\(/.test(decl.value)) return;
+      hay += 1;
+      const antes = decl.prev();
+      if ((antes?.type !== "decl" || antes.prop !== decl.prop) && !conPregunta(decl)) solas.push(String(decl));
+    });
+    expect(hay).toBeGreaterThan(0);
     expect(solas).toEqual([]);
   });
 });
@@ -396,10 +443,10 @@ describe("el color de un componente", () => {
       if (!/var\(--ig-(?:text-on-)?tone/.test(dice)) return;
       for (const clase of clasesDe(`${regla.selector} {`)) leen.add(clase);
     });
-    // Lo de `ig-stepper` lo pintan sus `ig-step-…`, y lo de `ig-slider-group`, el `ig-slider` que lleva dentro.
+    // Lo de `ig-stepper` lo pintan también sus `ig-step-…`, y lo de `ig-slider-group`, el `ig-slider` que lleva dentro.
     const raiz = (componente: string) => componente.replace("stepper", "step").replace("slider-group", "slider");
     const deEse = (clase: string, componente: string) =>
-      clase === raiz(componente) || clase.startsWith(`${raiz(componente)}-`);
+      clase === componente || clase === raiz(componente) || clase.startsWith(`${raiz(componente)}-`);
     expect(quitan.length).toBeGreaterThan(10);
     expect([...leen].filter((clase) => !quitan.some((componente) => deEse(clase, componente)))).toEqual([]);
     expect(quitan.filter((componente) => ![...leen].some((clase) => deEse(clase, componente)))).toEqual([]);

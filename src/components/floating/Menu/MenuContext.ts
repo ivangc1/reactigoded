@@ -1,14 +1,8 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  type CSSProperties,
-  type Dispatch,
-  type RefObject,
-  type SetStateAction,
-} from "react";
+import { createContext, useContext, type CSSProperties, type RefObject } from "react";
 import type { FloatingContext, useInteractions } from "@floating-ui/react";
+import type { ShownParts } from "@/utils/useShownParts";
 
 /** Lo que `Menu` reparte a sus partes. No se exporta: su forma puede cambiar. */
 export interface MenuContextValue {
@@ -30,9 +24,11 @@ export interface MenuContextValue {
   /** La ref de la lista. */
   setFloating: (node: HTMLElement | null) => void;
   /** Los elementos, y dónde ha quedado la lista. */
-  context: FloatingContext;
+  context: FloatingContext<HTMLElement>;
   /** La posición de la lista. */
   floatingStyles: CSSProperties;
+  /** De dónde cuelga la lista si no hay `container`: lo que da `portalRoot`. */
+  root: HTMLElement | null | undefined;
 }
 
 export const MenuContext = createContext<MenuContextValue | null>(null);
@@ -41,11 +37,8 @@ export const MenuContext = createContext<MenuContextValue | null>(null);
 export const MenuGroupContext = createContext<{
   /** Si sus opciones son de marcar varias. */
   multiple: boolean;
-  /**
-   * Los ids de sus `MenuLabel`: el primero le da nombre. Una lista y no un solo id,
-   * para que al irse la primera etiqueta quede la otra.
-   */
-  setLabelIds: Dispatch<SetStateAction<string[]>>;
+  /** Donde se apunta cada `MenuLabel`, que le da nombre. */
+  labels: ShownParts;
 } | null>(null);
 
 /** El `Menu` de alrededor. Lanza un error si no lo hay. */

@@ -39,15 +39,16 @@
  *
  * ─── Contrato de invocación ─────────────────────────────────────────────
  * • Lo importan los gates `check-server-safe-markers`, `check-dist-dts`,
- *   `check-public-api-exports`, `check-emitted-classes` y los tests que
- *   parsean (`src/_audit/server-safe-gate.test.ts`, `ts-api.test.ts`,
+ *   `check-public-api-exports`, `check-public-api-signatures`,
+ *   `check-emitted-classes` y los tests que parsean
+ *   (`src/_audit/server-safe-gate.test.ts`, `ts-api.test.ts`,
  *   `server-safe-ts-parity.test.ts`).
  * • Requiere `typescript` 7.1.x con su paquete de plataforma
  *   (`@typescript/typescript-<os>-<arch>`, optionalDependency de `typescript`).
  * • Si falla: excepción `[ts-api] …`; el gate que la recibe sale con exit ≠ 0.
  *   Cubre versión no validada, `typescript` o uno de sus subpaths ausente y
  *   binario nativo que no arranca. Límite: un gate que importa ÉL MISMO
- *   `typescript/ast` o `typescript/sync` de forma estática (hoy los cuatro)
+ *   `typescript/ast` o `typescript/sync` de forma estática (hoy los cinco)
  *   sigue muriendo con el `ERR_MODULE_NOT_FOUND` crudo de Node si falta el
  *   subpath (p. ej. con TypeScript 6 instalado): el link del módulo falla antes
  *   de que corra este adaptador. También es exit ≠ 0.

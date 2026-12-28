@@ -6,7 +6,7 @@ import { Dialog, DialogContent } from "./index";
 import { subscribeOpenDialogs, topDialog } from "./openDialogs";
 
 function Encima() {
-  const dialog = useSyncExternalStore(subscribeOpenDialogs, topDialog, () => null);
+  const dialog = useSyncExternalStore(subscribeOpenDialogs, () => topDialog(document), () => null);
   return <output>{dialog?.getAttribute("aria-label") ?? "ninguno"}</output>;
 }
 

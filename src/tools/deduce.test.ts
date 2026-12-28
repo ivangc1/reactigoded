@@ -58,6 +58,7 @@ describe.each([
     ["ig-p-9.25", "padding: calc(var(--ig-space-unit) * 9.25)"],
     ["ig--mt-7", "margin-top: calc(var(--ig-space-unit) * -7)"],
     ["ig-z-35", "z-index: 35"],
+    ["ig-order-0", "order: 0"],
     ["ig-opacity-35", "opacity: 0.35"],
     ["ig-duration-250", "--ig-duration: 0.25s; transition-duration: var(--ig-duration)"],
     ["ig-leading-7.5", "--ig-leading: calc(var(--ig-space-unit) * 7.5); line-height: var(--ig-leading)"],
@@ -93,9 +94,11 @@ describe.each([
     const names = [
       ...["ig-p-9.3", "ig-z-1.5", "ig-text-neutral-150", "ig-tracking-7", "ig-blur-5"],
       ...["ig-w-1/0", "ig-p-1/2", "ig-font-1/2"],
+      ...["ig-grid-cols-0", "ig-col-span-0", "ig-row-start-0", "ig-col-end-0", "ig-columns-0", "ig-line-clamp-0", "ig-orphans-0", "ig-widows-0"],
       ...["ig-bg-otro", "ig-text-on-neutral-300", "ig-shadow-acme", "ig-gradient-to-r-acme", "ig-btn-acme"],
       ...["ig-tone-otro", "ig-tone-neutral-300", "ig-tone-text-muted", "ig-tone-tone", "ig-tone-brand/50"],
       ...["ig-bg-brand/135", "ig-bg-brand/1.5", "ig-p-4/50", "ig-text-gradient-brand/50"],
+      ...["ig-p-05", "ig-p-1.50", "ig-w-01/2", "ig-w-1/02", "ig-aspect-03/2", "ig-bg-brand/05", `ig-z-1${"0".repeat(21)}`],
     ];
     expect([...generate(names).unknown.keys()]).toEqual(names);
   });

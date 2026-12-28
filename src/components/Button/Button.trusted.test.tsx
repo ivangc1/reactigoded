@@ -118,6 +118,27 @@ describe("Button asChild", () => {
     expect(location.hash).toBe("#alta");
     expect((await arbolDe(pago!))[0]).toMatch(/^link "Pagar" disabled focusable focused/);
   });
+
+  it("un enlace cargando conserva el foco, y Enter ni lo sigue ni ejecuta lo que lleva", async () => {
+    const heard = vi.fn();
+    const link = (loading: boolean) => (
+      <Button asChild loading={loading}>
+        <a href="#pago" onClickCapture={heard} onClick={heard}>Pagar</a>
+      </Button>
+    );
+    const { rerender } = render(link(false));
+    await userEvent.tab();
+    rerender(link(true));
+    expect(screen.getByRole("link", { name: "Pagar" })).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    expect(location.hash).toBe("");
+    expect(heard).not.toHaveBeenCalled();
+
+    rerender(link(false));
+    await userEvent.keyboard("{Enter}");
+    expect(location.hash).toBe("#pago");
+    expect(heard).toHaveBeenCalledTimes(2);
+  });
 });
 
 it.each(["xs", "sm", "md", "lg", "xl"] as const)("IconButton %s: cuadrado, y del alto de un Button", (size) => {

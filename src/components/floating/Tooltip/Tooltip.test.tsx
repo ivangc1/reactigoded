@@ -1,4 +1,4 @@
-import { describe, it, expect, onTestFinished, vi } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { allowIncidentalConsoleError } from "@/test-utils/allowIncidentalConsoleError";
 import {
   createRef,
@@ -12,6 +12,7 @@ import {
 } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Dialog, DialogContent } from "@/components/Dialog";
 import {
   Menu,
   MenuContent,
@@ -244,19 +245,31 @@ describe("Tooltip", () => {
     expect(onFocus).toHaveBeenCalled();
   });
 
-  it("con `container` se monta ahí", async () => {
+  it.each<[donde: string, en: (dentro: ReactNode) => ReactNode]>([
+    ["en la página", (dentro) => dentro],
+    [
+      "en un Dialog",
+      (dentro) => (
+        <Dialog defaultOpen>
+          <DialogContent aria-label="Ajustes">{dentro}</DialogContent>
+        </Dialog>
+      ),
+    ],
+  ])("%s, con `container` se monta ahí", async (_, en) => {
     const user = userEvent.setup();
-    const root = document.body.appendChild(document.createElement("div"));
-    onTestFinished(() => {
-      root.remove();
-    });
+    const root = createRef<HTMLDivElement>();
     render(
-      <Tooltip content="ayuda" container={root}>
-        <button>X</button>
-      </Tooltip>,
+      en(
+        <>
+          <div ref={root} />
+          <Tooltip content="ayuda" container={root}>
+            <button>X</button>
+          </Tooltip>
+        </>,
+      ),
     );
     await user.hover(screen.getByRole("button", { name: "X" }));
-    expect(root).toContainElement(document.querySelector<HTMLElement>(".ig-tooltip"));
+    expect(root.current).toContainElement(document.querySelector<HTMLElement>(".ig-tooltip"));
   });
 
   it.each(["", "   "])("avisa si `content` es %j", (content) => {

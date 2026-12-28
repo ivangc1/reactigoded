@@ -10,6 +10,7 @@ import {
 } from "react";
 import { cn } from "@/utils/cn";
 import { lacksName } from "@/utils/lacksName";
+import { wrapText } from "@/utils/wrapText";
 import { Slot } from "@/components/Slot";
 import { useMenu } from "./MenuContext";
 
@@ -70,7 +71,7 @@ export function MenuTrigger({
   }
   return (
     <button {...props} type={type} className={cn("ig-btn", className)}>
-      {children}
+      {wrapText(children)}
     </button>
   );
 }

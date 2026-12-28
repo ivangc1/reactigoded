@@ -1,5 +1,6 @@
-import type { ButtonHTMLAttributes, HTMLAttributes, MouseEvent, ReactNode, Ref } from "react";
+import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode, Ref } from "react";
 import { cn } from "@/utils/cn";
+import { textOf } from "@/utils/hasText";
 
 export type ChipVariant =
   | "neutral"
@@ -23,8 +24,9 @@ interface ChipBase {
    */
   onRemove?: (() => void) | undefined;
   /**
-   * El nombre de la ×, que se oye y no se ve. Por defecto, `"Eliminar"` y el texto
-   * del chip, si es una cadena: `"Eliminar Novela"`.
+   * El nombre de la ×, que se oye y no se ve. Por defecto, «Eliminar» y el texto del
+   * chip: `"Eliminar Novela"`. Si ese texto lo pinta un componente (`<FormattedMessage />`),
+   * desde aquí no se sabe y se queda en `"Eliminar"`: dilo tú.
    */
   removeLabel?: string | undefined;
   children?: ReactNode | undefined;
@@ -32,7 +34,7 @@ interface ChipBase {
 
 export type ChipProps =
   | (ChipBase & {
-      /** Se elige: es un botón que se queda pulsado. */
+      /** Se elige: lleva dentro un botón que se queda pulsado. */
       selectable: true;
       /** Si está elegido. */
       selected?: boolean | undefined;
@@ -52,11 +54,12 @@ export type ChipProps =
     } & Omit<HTMLAttributes<HTMLSpanElement>, keyof ChipBase>);
 
 /**
- * Chip — etiqueta compacta. Es un `<span>`; con `selectable`, un botón que se elige.
+ * Chip — etiqueta compacta. Es un `<span>`; con `selectable` lleva dentro un botón, el
+ * que se elige.
  *
- * Con `selectable` y `onRemove` son dos botones en un `<span>`: el que elige y la ×.
- * `className`, `style` y `hidden` van al `<span>`; la `ref`, el `id`, los `aria-*`
- * y los eventos, al que elige. `disabled` apaga los dos.
+ * `className`, `style` y `hidden` van siempre al `<span>`; con `selectable`, la `ref`, el
+ * `id`, los `aria-*` y los eventos van al botón. La × de `onRemove` es otro botón, a su
+ * lado: puede ir y venir, y `disabled` apaga los dos.
  *
  * @example
  * <Chip variant="info">Novela</Chip>
@@ -102,7 +105,7 @@ export function Chip(props: ChipProps) {
       type="button"
       className="ig-close ig-close-sm"
       disabled={props.selectable && props.disabled}
-      aria-label={removeLabel ?? (typeof children === "string" ? `Eliminar ${children}` : "Eliminar")}
+      aria-label={removeLabel ?? `Eliminar ${textOf(children)}`.trim()}
       onClick={(e) => {
         e.stopPropagation();
         onRemove();
@@ -122,31 +125,25 @@ export function Chip(props: ChipProps) {
   }
 
   const { onClick } = props;
-  const boton = {
-    ...rest,
-    ref: props.ref,
-    type: "button" as const,
-    "aria-pressed": selected,
-    // Sin nadie a quien avisar, ninguna: un Server Component no puede poner funciones.
-    onClick: onSelectedChange
-      ? (e: MouseEvent<HTMLButtonElement>) => {
-          onClick?.(e);
-          if (!e.defaultPrevented) onSelectedChange(!selected);
-        }
-      : onClick,
-  };
-
-  if (!aspa) {
-    return (
-      <button {...boton} {...aspecto}>
-        {children}
-      </button>
-    );
-  }
-
+  // También sin ×: si al ponerla cambiara la forma, React pondría otro botón y el foco se perdería.
   return (
     <span {...aspecto}>
-      <button {...boton} className="ig-chip-action">
+      <button
+        {...rest}
+        ref={props.ref}
+        type="button"
+        className="ig-chip-action"
+        aria-pressed={selected}
+        // Sin nadie a quien avisar, ninguna: un Server Component no puede poner funciones.
+        onClick={
+          onSelectedChange
+            ? (e) => {
+                onClick?.(e);
+                if (!e.defaultPrevented) onSelectedChange(!selected);
+              }
+            : onClick
+        }
+      >
         {children}
       </button>
       {aspa}

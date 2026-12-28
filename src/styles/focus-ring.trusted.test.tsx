@@ -48,7 +48,7 @@ afterEach(async () => {
 
 /**
  * La casilla, el radio y el interruptor nativos están ocultos: pinta el de al lado. El botón
- * que elige un chip que además se quita no tiene aspecto propio: pinta el chip.
+ * que elige un chip no tiene aspecto propio: pinta el chip.
  */
 const loQuePinta = (control: Element): Element =>
   (control.matches("[type=checkbox], [type=radio]") && control.nextElementSibling) ||

@@ -44,7 +44,8 @@ const mezclas = nombres(lee(HOJA), /(--ig-[a-z0-9-]+)\s*:[^;}]*var\(--ig-tone\)/
 const abiertas = nombres(lee(HOJA) + lee("dist/styles/igoded-reset.css"), /var\(\s*(--ig-[a-z0-9-]+)\s*,/g).difference(mezclas);
 // Una lectura sin valor por defecto no cuenta: puede ser de un token que se ha borrado.
 const tokens = nombres(css, /(--ig-[a-z0-9-]+)\s*:/g).union(abiertas);
-const atributos = nombres(js, /(data-[a-z0-9-]+)/g);
+// Los `data-floating-ui-*` los pone Floating UI: aquí solo se leen.
+const atributos = nombres(js, /(data-(?!floating-ui-)[a-z0-9-]+)/g);
 
 /** @type {string[]} */
 const faltan = [

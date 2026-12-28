@@ -18,9 +18,22 @@ const modulos = ["components", "hooks", "utils"].flatMap((carpeta) =>
     .filter((f) => /\.tsx?$/.test(f) && !/\.(test|stories)\.|\/index\.ts$/.test(f)),
 );
 
+const sinComentarios = (codigo: string) => codigo.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "");
+
 describe("módulos publicados", () => {
   it("los encuentra", () => {
     expect(modulos.length).toBeGreaterThan(80);
+  });
+
+  // En un `<iframe>` las clases del navegador son otras, y `instanceof` dice que no; y para la
+  // página, el foco lo tiene el `<iframe>`. Lo mismo, en `@/utils/nodes` y `@/utils/focusedFrom`.
+  it("ninguno da por hecho que está en la página principal", () => {
+    const loHacen = modulos.filter((fichero) =>
+      /\binstanceof\b|\bdocument\.activeElement\b/.test(
+        sinComentarios(readFileSync(resolve(src, fichero), "utf8")),
+      ),
+    );
+    expect(loHacen).toEqual([]);
   });
 
   it.each(modulos)("%s dice en qué lado corre", (fichero) => {
@@ -29,6 +42,6 @@ describe("módulos publicados", () => {
     const deServidor = /^\s*(?:\/\*)?\*\s*@server-safe\b/m.test(codigo);
     expect(deCliente).not.toBe(deServidor);
     // `renderToString` admite los hooks, así que las pruebas de servidor no lo notan. Un Server Component, no.
-    if (deServidor) expect(codigo.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "")).not.toMatch(/\buse[A-Z]\w*\(/);
+    if (deServidor) expect(sinComentarios(codigo)).not.toMatch(/\buse[A-Z]\w*\(/);
   });
 });

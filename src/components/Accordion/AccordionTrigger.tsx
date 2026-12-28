@@ -10,8 +10,9 @@ import {
 } from "react";
 import { cn } from "@/utils/cn";
 import { hasContent } from "@/utils/hasContent";
+import { isHidden } from "@/utils/isHidden";
 import { isShortcut } from "@/utils/isShortcut";
-import { composeRefs } from "@/components/Slot";
+import { composeRefs, swallow } from "@/components/Slot";
 import { useAccordion, useAccordionItem } from "./AccordionContext";
 
 export interface AccordionTriggerProps
@@ -69,10 +70,13 @@ export function AccordionTrigger({
     const root = node?.closest(".ig-accordion");
     if (!node || !root) return;
 
-    // Un panel puede llevar otro acordeón: sus botones no son de este.
+    // Un panel puede llevar otro acordeón: sus botones no son de este. Y a los que no se ven no
+    // puede ir el foco: las flechas no pasarían de ahí.
     const triggers = Array.from(
       root.querySelectorAll<HTMLButtonElement>(".ig-accordion-trigger"),
-    ).filter((el) => !el.disabled && el.closest(".ig-accordion") === root);
+    ).filter(
+      (el) => !el.disabled && el.closest(".ig-accordion") === root && !isHidden(el, root),
+    );
 
     const currentIndex = triggers.indexOf(node);
     if (currentIndex === -1) return;
@@ -110,8 +114,8 @@ export function AccordionTrigger({
       aria-controls={open ? contentId : undefined}
       aria-disabled={locked || ariaDisabled}
       disabled={disabled}
+      onClickCapture={isDisabled ? swallow : rest.onClickCapture}
       onClick={(e) => {
-        if (isDisabled) return;
         onClick?.(e);
         if (!e.defaultPrevented && !locked) toggle();
       }}

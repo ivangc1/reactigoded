@@ -31,9 +31,13 @@ import {
   useMergeRefs,
 } from "@floating-ui/react";
 import { cn } from "@/utils/cn";
+import { focusedFrom } from "@/utils/focusedFrom";
+import { hasContent } from "@/utils/hasContent";
 import { DialogElementContext } from "@/components/Dialog/DialogContext";
 import {
+  escapeClipping,
   placementData,
+  portalRoot,
   type FloatingPlacement,
 } from "@/components/floating/primitives/placement";
 import { useLayerDismiss } from "@/components/floating/primitives/useLayerDismiss";
@@ -86,8 +90,9 @@ export type TooltipVariant =
 export interface TooltipProps {
   /**
    * La ayuda: un texto, o elementos con texto (`<kbd>`, `<strong>`, `<Trans/>`). El
-   * lector de pantalla la lee con lo que envuelve. Sin enlaces ni botones: no se
-   * pueden pulsar.
+   * lector de pantalla la lee con lo que envuelve, y entera, también lo que lleve
+   * `aria-hidden`: para un icono, un `<svg>`. Sin enlaces ni botones: no se pueden
+   * pulsar. Con `null` o `false` no sale.
    */
   content: ReactNode;
   /** Dónde sale, si cabe: el lado y con qué borde se alinea. Por defecto `"top"`. */
@@ -111,9 +116,9 @@ export interface TooltipProps {
   /** Cuánto tarda en irse al quitar el puntero, en ms. Por defecto `0`. */
   closeDelay?: number | undefined;
   /**
-   * Dónde se monta la burbuja. Por defecto, el `Dialog` en el que esté y, si no
-   * hay, `document.body`. Solo hace falta en un shadow root o en un `<dialog>` que
-   * no sea del DS.
+   * Dónde se monta la burbuja. Por defecto, en `document.body` y, si lo que explica está
+   * en algo que va por encima de la página (un `Dialog`, un `popover`, un toast, algo a
+   * pantalla completa), dentro de ello. Solo hace falta en un shadow root o en un `<iframe>`.
    */
   container?: HTMLElement | RefObject<HTMLElement | null> | null | undefined;
 }
@@ -178,28 +183,32 @@ export function Tooltip({
   }, [content]);
 
   const [isOpen, setIsOpen] = useState(false);
-  const dialogElement = useContext(DialogElementContext);
-  const root = container ?? dialogElement;
+  // En el estado, y no solo en la ref: de dónde está depende de dónde cuelga la burbuja.
+  const [button, setButton] = useState<HTMLElement | null>(null);
+  // Sin algo que decir o sin el botón, que puede quitarlo React. Se cierra del todo, y no solo se
+  // esconde: si no, saldría sola al volver a haberlo.
+  if (isOpen && !(button && hasContent(content))) setIsOpen(false);
+  const dialog = useContext(DialogElementContext);
+  const root = container ?? portalRoot(dialog, isOpen ? button : null);
 
   const { refs, floatingStyles, context } = useFloating({
     open: isOpen,
     onOpenChange: (open, _event, reason) => {
       // WCAG 1.4.13: que se vaya el puntero no la cierra si el child tiene el
       // foco del teclado. Escape, sí.
-      const focused = document.activeElement;
+      const reference = refs.domReference.current;
+      const focused = focusedFrom(reference);
       if (
         !open &&
         reason !== "escape-key" &&
         focused?.matches(":focus-visible") &&
-        refs.domReference.current?.contains(focused)
+        reference?.contains(focused)
       ) {
         return;
       }
       setIsOpen(open);
     },
     placement,
-    // Con `absolute`, un diálogo recorta lo que cuelga de él.
-    strategy: root === undefined ? "absolute" : "fixed",
     middleware: [offset(8), flip(), shift({ padding: 8 })],
     whileElementsMounted: autoUpdate,
   });
@@ -230,11 +239,13 @@ export function Tooltip({
   const setReferenceRef = useCallback(
     (node: HTMLElement | null) => {
       refs.setReference(node);
+      setButton(node);
     },
     [refs],
   );
   const setFloatingRef = useCallback(
     (node: HTMLElement | null) => {
+      escapeClipping(node);
       refs.setFloating(node);
     },
     [refs],

@@ -13,12 +13,13 @@ import {
   type SyntheticEvent,
 } from "react";
 import { cn } from "@/utils/cn";
-import { lacksName } from "@/utils/lacksName";
+import { labelsOf, lacksName } from "@/utils/lacksName";
 import { usedPresses } from "@/utils/usedPresses";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { composeRefs } from "@/components/Slot";
 import { DialogElementContext, useDialogContextRequired } from "./DialogContext";
-import { closeDialog, isClosedByBrowser, openDialog } from "./openDialogs";
+import { closeDialog, isClosedByBrowser, openDialog, suspendWhileHidden } from "./openDialogs";
+import { mixesButtons } from "./title";
 
 export type DialogContentSize = "sm" | "md" | "lg" | "xl" | "full";
 export type DialogContentBackdrop =
@@ -98,11 +99,7 @@ function nameProblem(dialog: HTMLDialogElement): string | undefined {
   if (lacksName(dialog)) {
     return "<DialogContent> no tiene nombre: pon el título en un <DialogHeader>, o dale un `aria-label`.";
   }
-  const labelledby = dialog.getAttribute("aria-labelledby");
-  const header = [...dialog.querySelectorAll(".ig-dialog-header")].find(
-    (el) => el.id === labelledby,
-  );
-  return header?.querySelector("a[href], button, input, select, textarea, summary")
+  return labelsOf(dialog).some(mixesButtons)
     ? "<DialogHeader> no distingue el título de los botones, y el diálogo se llama como todo junto: pon el título en un <h2> directamente dentro, o dale un `aria-label` a <DialogContent>."
     : undefined;
 }
@@ -115,6 +112,9 @@ function nameProblem(dialog: HTMLDialogElement): string | undefined {
  * Al abrirse, el foco va al primer control (o a `initialFocus`) y no sale del
  * diálogo; al cerrarse, vuelve a lo que lo abrió. Su nombre es el título del
  * `<DialogHeader>`. Si no lleva cabecera, o quieres otro, ponle un `aria-label`.
+ *
+ * Mientras lo esconda tu CSS, como a uno que solo sale en el móvil al girarlo, la página se
+ * puede usar. Él sigue abierto, y vuelve a salir en cuanto pueda verse.
  *
  * Va dentro de `<Dialog>`. Si no cabe en la ventana se desplaza el `<DialogBody>`, y
  * la cabecera y el pie se quedan a la vista.
@@ -205,6 +205,11 @@ export function DialogContent({
     if (dialog && !show) closeDialog(dialog);
   }, [show]);
 
+  useIsoLayoutEffect(() => {
+    const dialog = innerRef.current;
+    return dialog && show ? suspendWhileHidden(dialog) : undefined;
+  }, [show]);
+
   // Si se insiste con Escape, Chromium cierra sin dejar cancelarlo. Si `open`
   // sigue en `true` después de pedir el cierre, el padre no lo ha aceptado: se
   // vuelve a abrir. Es un layout effect para ir antes que el diálogo que el padre
@@ -253,7 +258,7 @@ export function DialogContent({
       )}
       aria-labelledby={
         rest["aria-labelledby"] ??
-        (rest["aria-label"] ? undefined : (titleIds ?? undefined))
+        (rest["aria-label"] ? undefined : titleIds)
       }
       aria-busy={loading || rest["aria-busy"]}
       onCancel={(e) => {

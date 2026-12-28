@@ -483,16 +483,19 @@ describe("asChild con `disabled` y un enlace dentro", () => {
   ];
 
   it.each(WITH_DISABLED)("%s: un `<a>` sale sin destino, se anuncia y pulsarlo no hace nada", async (_, wrap) => {
-    const onClick = vi.fn();
+    const heard = vi.fn();
     const onOpenChange = vi.fn();
-    render(wrap(<a href="/alta" data-testid="dentro" onClick={onClick}>Alta</a>, onOpenChange));
+    const handlers = { onClick: heard, onClickCapture: heard, onAuxClick: heard, onAuxClickCapture: heard };
+    render(wrap(<a href="/alta" data-testid="dentro" {...handlers}>Alta</a>, onOpenChange));
     const link = await screen.findByTestId("dentro");
     expect(link).not.toHaveAttribute("href");
     expect(link.getAttributeNames()).not.toContain("disabled");
     expect(link).toHaveAttribute("aria-disabled", "true");
 
     fireEvent.click(link);
-    expect(onClick).not.toHaveBeenCalled();
+    // A un `Button` no llega el puntero: lo impide su hoja de estilos.
+    if (!link.classList.contains("ig-btn")) fireEvent(link, new window.MouseEvent("auxclick", { bubbles: true, button: 1 }));
+    expect(heard).not.toHaveBeenCalled();
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 

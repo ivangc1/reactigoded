@@ -504,8 +504,6 @@ quedar en un bloque rectangular al lado.
 
 IMPORTANTE: SOLO funciona en elementos con float (ig-float-left o ig-float-right).
 
-Soporte: Chrome 37+, Firefox 62+, Safari 10.1+
-
 CÓMO USAR:
 <img class="ig-float-left ig-shape-circle" src="avatar.jpg" />
 <p>El texto fluirá alrededor de un círculo en vez de un rectángulo...</p>
@@ -593,8 +591,6 @@ CUÁNDO USAR:
 SUBGRID (heredar tracks del grid padre)
 Permite que un elemento hijo use las líneas de grid del padre.
 Muy útil para alinear elementos anidados con el grid principal.
-
-SOPORTE: Chrome 117+, Firefox 71+, Safari 16+
 
 CÓMO USAR:
 <div class="ig-grid ig-grid-cols-3 ig-gap-4">
@@ -3192,7 +3188,6 @@ EJEMPLOS:
 .ig-text-gradient-igoded,
 .ig-text-gradient-brand-secondary,
 .ig-text-gradient-brand-success {
-  -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -3395,7 +3390,7 @@ CÓMO USAR:
 .ig-bg-none { background-image: none; }
 
 /* El degradado solo se ve dentro de las letras: con `ig-text-transparent` */
-.ig-bg-clip-text { -webkit-background-clip: text; background-clip: text; }
+.ig-bg-clip-text { background-clip: text; }
 
 /* FROM - color inicial
    Colores: brand, secondary, success, warning, danger, info, tone
@@ -4937,8 +4932,6 @@ VALORES:
 - hidden: el contenido no se renderiza, como display:none pero mantiene estado
 - auto: el navegador decide si renderizar (skip si está offscreen)
 
-SOPORTE: Chrome 85+, Edge 85+, Firefox 125+, Safari 18+
-
 CUÁNDO USAR:
 - Listas largas (100+ items)
 - Páginas con mucho contenido below-the-fold
@@ -5674,9 +5667,6 @@ CÓMO USAR:
 <input type="radio" class="ig-accent-success" />
 <input type="range" class="ig-accent-warning" />
 <progress class="ig-accent-danger" value="70" max="100"></progress>
-
-NOTA: accent-color tiene buen soporte (Chrome 93+, Firefox 92+, Safari 15.4+).
-En navegadores antiguos, simplemente se ignora y usa el color por defecto.
 */
 
 .ig-accent-auto { accent-color: auto; }
@@ -5771,7 +5761,7 @@ CUÁNDO USAR text-rendering:
 /* Image rendering */
 .ig-render-auto { image-rendering: auto; }
 .ig-render-crisp {
-  image-rendering: -webkit-optimize-contrast; /* Safari */
+  image-rendering: -webkit-optimize-contrast; /* Chrome y Edge, hasta la 147. */
   image-rendering: crisp-edges;
 }
 .ig-render-pixelated { image-rendering: pixelated; }
@@ -6175,10 +6165,6 @@ CÓMO USAR:
 .ig-backdrop-hue-rotate-180, .ig-backdrop-opacity-0, .ig-backdrop-opacity-25,
 .ig-backdrop-opacity-50, .ig-backdrop-opacity-75, .ig-backdrop-opacity-100, .ig-backdrop-blur-3xl,
 .ig-backdrop-brightness-200 {
-  -webkit-backdrop-filter:
-    var(--ig-backdrop-blur,) var(--ig-backdrop-brightness,) var(--ig-backdrop-contrast,)
-    var(--ig-backdrop-grayscale,) var(--ig-backdrop-hue-rotate,) var(--ig-backdrop-invert,)
-    var(--ig-backdrop-opacity,) var(--ig-backdrop-saturate,) var(--ig-backdrop-sepia,);
   backdrop-filter:
     var(--ig-backdrop-blur,) var(--ig-backdrop-brightness,) var(--ig-backdrop-contrast,)
     var(--ig-backdrop-grayscale,) var(--ig-backdrop-hue-rotate,) var(--ig-backdrop-invert,)
@@ -6187,7 +6173,7 @@ CÓMO USAR:
 
 /* Los quita todos. */
 .ig-filter-none { filter: none; }
-.ig-backdrop-filter-none { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.ig-backdrop-filter-none { backdrop-filter: none; }
 
 
 /*
@@ -6312,8 +6298,6 @@ transparencias suaves.
 DIFERENCIA CON CLIP-PATH:
 - clip-path: corte binario (visible/invisible)
 - mask: gradientes de transparencia (0% a 100% opacidad)
-
-SOPORTE: Chrome 120+, Firefox 53+, Safari 15.4+ (con -webkit-)
 */
 
 /*
@@ -6332,73 +6316,49 @@ CÓMO USAR:
 
 /* Círculo perfecto */
 .ig-mask-circle {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='black'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='black'/%3E%3C/svg%3E");
-  -webkit-mask-size: contain;
   mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
-  -webkit-mask-position: center;
   mask-position: center;
 }
 
 /* Squircle - cuadrado con esquinas muy suaves (estilo iOS) */
 .ig-mask-squircle {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50,0 C10,0 0,10 0,50 C0,90 10,100 50,100 C90,100 100,90 100,50 C100,10 90,0 50,0 Z' fill='black'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50,0 C10,0 0,10 0,50 C0,90 10,100 50,100 C90,100 100,90 100,50 C100,10 90,0 50,0 Z' fill='black'/%3E%3C/svg%3E");
-  -webkit-mask-size: contain;
   mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
-  -webkit-mask-position: center;
   mask-position: center;
 }
 
 /* Hexágono */
 .ig-mask-hexagon {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,0 100,25 100,75 50,100 0,75 0,25' fill='black'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,0 100,25 100,75 50,100 0,75 0,25' fill='black'/%3E%3C/svg%3E");
-  -webkit-mask-size: contain;
   mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
-  -webkit-mask-position: center;
   mask-position: center;
 }
 
 /* Diamante/Rombo */
 .ig-mask-diamond {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,0 100,50 50,100 0,50' fill='black'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,0 100,50 50,100 0,50' fill='black'/%3E%3C/svg%3E");
-  -webkit-mask-size: contain;
   mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
-  -webkit-mask-position: center;
   mask-position: center;
 }
 
 /* Estrella de 5 puntas */
 .ig-mask-star {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,0 61,35 98,35 68,57 79,91 50,70 21,91 32,57 2,35 39,35' fill='black'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,0 61,35 98,35 68,57 79,91 50,70 21,91 32,57 2,35 39,35' fill='black'/%3E%3C/svg%3E");
-  -webkit-mask-size: contain;
   mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
-  -webkit-mask-position: center;
   mask-position: center;
 }
 
 /* Corazón */
 .ig-mask-heart {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50,88 C20,65 5,50 5,30 C5,15 17,5 30,5 C40,5 48,12 50,20 C52,12 60,5 70,5 C83,5 95,15 95,30 C95,50 80,65 50,88 Z' fill='black'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50,88 C20,65 5,50 5,30 C5,15 17,5 30,5 C40,5 48,12 50,20 C52,12 60,5 70,5 C83,5 95,15 95,30 C95,50 80,65 50,88 Z' fill='black'/%3E%3C/svg%3E");
-  -webkit-mask-size: contain;
   mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
-  -webkit-mask-position: center;
   mask-position: center;
 }
 
@@ -6421,9 +6381,6 @@ CÓMO USAR:
 
 /* Fade en todos los bordes */
 .ig-mask-fade-edges {
-  -webkit-mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent),
-                      linear-gradient(to right, transparent, black 10%, black 90%, transparent);
-  -webkit-mask-composite: source-in;
   mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent),
               linear-gradient(to right, transparent, black 10%, black 90%, transparent);
   mask-composite: intersect;
@@ -6431,49 +6388,41 @@ CÓMO USAR:
 
 /* Fade hacia abajo (contenido se desvanece en la parte inferior) */
 .ig-mask-fade-bottom {
-  -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
   mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
 }
 
 /* Fade hacia arriba */
 .ig-mask-fade-top {
-  -webkit-mask-image: linear-gradient(to top, black 60%, transparent 100%);
   mask-image: linear-gradient(to top, black 60%, transparent 100%);
 }
 
 /* Fade hacia la derecha */
 .ig-mask-fade-right {
-  -webkit-mask-image: linear-gradient(to right, black 60%, transparent 100%);
   mask-image: linear-gradient(to right, black 60%, transparent 100%);
 }
 
 /* Fade hacia la izquierda */
 .ig-mask-fade-left {
-  -webkit-mask-image: linear-gradient(to left, black 60%, transparent 100%);
   mask-image: linear-gradient(to left, black 60%, transparent 100%);
 }
 
 /* Fade en ambos lados horizontales (para carruseles) */
 .ig-mask-fade-x {
-  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
   mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
 }
 
 /* Fade en ambos lados verticales */
 .ig-mask-fade-y {
-  -webkit-mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
   mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
 }
 
 /* Viñeta radial (oscurece bordes, claro en centro) */
 .ig-mask-radial {
-  -webkit-mask-image: radial-gradient(ellipse at center, black 50%, transparent 100%);
   mask-image: radial-gradient(ellipse at center, black 50%, transparent 100%);
 }
 
 /* Spotlight (centro muy visible, bordes muy desvanecidos) */
 .ig-mask-spotlight {
-  -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
   mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
 }
 
@@ -6487,31 +6436,26 @@ Para headers, footers y elementos que se integran con el contenido.
 
 /* Header que se funde con el contenido de abajo */
 .ig-mask-header-fade {
-  -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
   mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
 }
 
 /* Footer que se funde con el contenido de arriba */
 .ig-mask-footer-fade {
-  -webkit-mask-image: linear-gradient(to top, black 80%, transparent 100%);
   mask-image: linear-gradient(to top, black 80%, transparent 100%);
 }
 
 /* Barra de scroll horizontal que indica más contenido */
 .ig-mask-scroll-hint-x {
-  -webkit-mask-image: linear-gradient(to right, black 95%, transparent 100%);
   mask-image: linear-gradient(to right, black 95%, transparent 100%);
 }
 
 /* Barra de scroll vertical que indica más contenido */
 .ig-mask-scroll-hint-y {
-  -webkit-mask-image: linear-gradient(to bottom, black 95%, transparent 100%);
   mask-image: linear-gradient(to bottom, black 95%, transparent 100%);
 }
 
 /* Quitar máscara */
 .ig-mask-none {
-  -webkit-mask-image: none;
   mask-image: none;
 }
 
@@ -6753,11 +6697,9 @@ Controla si el navegador puede cambiar los colores al imprimir.
 - economy: el navegador puede eliminar backgrounds para ahorrar tinta
 */
 .ig-print-color-exact {
-  -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
 .ig-print-color-economy {
-  -webkit-print-color-adjust: economy;
   print-color-adjust: economy;
 }
 

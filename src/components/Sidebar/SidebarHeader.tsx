@@ -1,6 +1,7 @@
 import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { cn } from "@/utils/cn";
 import { hasContent } from "@/utils/hasContent";
+import { wrapText } from "@/utils/wrapText";
 
 export interface SidebarHeaderProps extends HTMLAttributes<HTMLDivElement> {
   /** Icono o logo, al principio. Se ve también con la barra plegada. */
@@ -28,7 +29,7 @@ export function SidebarHeader({
       className={cn("ig-sidebar-header", className)}
       {...rest}
     >
-      {icon}
+      {wrapText(icon)}
       {hasContent(children) && (
         <span className="ig-sidebar-text">{children}</span>
       )}

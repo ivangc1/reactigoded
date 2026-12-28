@@ -4,9 +4,10 @@ import { useCallback, useRef, type ButtonHTMLAttributes, type KeyboardEvent, typ
 import { cn } from "@/utils/cn";
 import { arrowKey } from "@/utils/arrowKey";
 import { idPart } from "@/utils/idPart";
+import { isHidden } from "@/utils/isHidden";
 import { isShortcut } from "@/utils/isShortcut";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
-import { composeRefs } from "@/components/Slot";
+import { composeRefs, swallow } from "@/components/Slot";
 import { useTabs } from "./TabsContext";
 
 export interface TabsTriggerProps
@@ -27,7 +28,8 @@ export interface TabsTriggerProps
 /**
  * TabsTrigger — botón `role="tab"` dentro de `TabsList`. Incluye `aria-selected`,
  * `aria-controls` (sólo el activo: es el único cuyo panel existe siempre) y
- * roving tabindex (sólo el activo es focuseable directamente).
+ * roving tabindex (con Tab se llega sólo al activo o, si no se ve, al primero que
+ * se ve).
  *
  * Keyboard:
  *   - ←/→ (horizontal) o ↑/↓ (vertical): mueve foco al sibling y lo activa.
@@ -83,9 +85,10 @@ export function TabsTrigger({
       tablist.querySelector<HTMLButtonElement>('[role="tab"][tabindex="0"]')?.focus();
       return;
     }
+    // A las que no se ven no puede ir el foco: las flechas no pasarían de ahí, y las elegirían.
     const tabs = Array.from(
       tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
-    );
+    ).filter((tab) => !isHidden(tab, tablist));
     const idx = tabs.indexOf(e.currentTarget);
     if (idx === -1) return;
 
@@ -117,8 +120,8 @@ export function TabsTrigger({
       aria-disabled={isDisabled || ariaDisabled}
       tabIndex={value === tabStop ? 0 : -1}
       className={cn("ig-tabs-trigger", isActive && "ig-tabs-trigger-active", className)}
+      onClickCapture={isDisabled ? swallow : rest.onClickCapture}
       onClick={(e) => {
-        if (isDisabled) return;
         rest.onClick?.(e);
         if (!e.defaultPrevented) setSelected(value);
       }}

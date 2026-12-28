@@ -185,6 +185,15 @@ describe("Pagination — clamp de inputs fuera de rango", () => {
     ).toHaveAttribute("aria-current", "page");
   });
 
+  // Es lo que da `Math.ceil(total / porPagina)` con `porPagina` a 0.
+  it("totalPages infinito: una sola página, y avisa", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(<Pagination totalPages={Infinity} />);
+    expect(screen.getAllByRole("button", { name: /Página/ })).toHaveLength(1);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("se ve la página 1 de 1"));
+    warn.mockRestore();
+  });
+
   it("siblingCount negativo se clampa a 0", () => {
     render(
       <Pagination

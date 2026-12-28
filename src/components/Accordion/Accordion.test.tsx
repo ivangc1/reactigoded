@@ -1,6 +1,6 @@
 import { describe, it, expect, expectTypeOf, vi } from "vitest";
 import { createRef, useState, type MouseEvent } from "react";
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   Accordion,
@@ -125,6 +125,46 @@ describe("Accordion", () => {
     await user.click(screen.getByRole("button", { name: "Beta" }));
     expect(screen.getByText("Contenido A")).toBeInTheDocument();
     expect(screen.getByText("Contenido B")).toBeInTheDocument();
+  });
+
+  // «Abrir todo»: React no pinta entre un clic y otro, y cada uno cuenta con los de antes.
+  it("si tu código pulsa varias de una vez, en multiple se abren todas y en single queda la última", () => {
+    const onValueChange = vi.fn();
+    const items = ["a", "b", "c"].map((value) => (
+      <AccordionItem key={value} value={value}>
+        <AccordionTrigger>{value}</AccordionTrigger>
+        <AccordionContent>Contenido</AccordionContent>
+      </AccordionItem>
+    ));
+    const pressAll = () => {
+      act(() => {
+        for (const button of screen.getAllByRole("button")) button.click();
+      });
+    };
+    const { unmount } = render(
+      <Accordion type="multiple" onValueChange={onValueChange}>
+        {items}
+      </Accordion>,
+    );
+    pressAll();
+    expect(screen.getAllByRole("button", { expanded: true })).toHaveLength(3);
+    expect(onValueChange.mock.calls).toEqual([[["a"]], [["a", "b"]], [["a", "b", "c"]]]);
+    pressAll();
+    expect(screen.getAllByRole("button", { expanded: false })).toHaveLength(3);
+    unmount();
+
+    render(<Accordion>{items}</Accordion>);
+    pressAll();
+    expect(screen.getByRole("button", { expanded: true })).toHaveAccessibleName("c");
+  });
+
+  it("single: abrir y cerrar la misma de una vez la deja cerrada", () => {
+    render(basicAccordion());
+    act(() => {
+      screen.getByRole("button", { name: "Alpha" }).click();
+      screen.getByRole("button", { name: "Alpha" }).click();
+    });
+    expect(screen.queryByRole("button", { expanded: true })).not.toBeInTheDocument();
   });
 
   it("modo controlado dispara onValueChange (single)", async () => {
@@ -404,7 +444,7 @@ describe("AccordionTrigger: aria-disabled", () => {
     render(
       <Accordion>
         <AccordionItem value="A">
-          <AccordionTrigger aria-disabled={ariaDisabled} onClick={onClick}>
+          <AccordionTrigger aria-disabled={ariaDisabled} onClickCapture={onClick} onClick={onClick}>
             A
           </AccordionTrigger>
         </AccordionItem>

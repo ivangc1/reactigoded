@@ -1,13 +1,8 @@
 "use client";
 
-import {
-  useCallback,
-  useId,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { useId, useMemo, type ReactNode } from "react";
 import { useControllableState } from "@/hooks/useControllableState";
+import { useShownParts } from "@/utils/useShownParts";
 import { DialogContext, type DialogContextValue } from "./DialogContext";
 
 export interface DialogProps {
@@ -67,14 +62,8 @@ export function Dialog({
   });
 
   const contentId = useId();
-  const [titleIds, setTitleIds] = useState<string | null>(null);
-  const [bodyIds, setBodyIds] = useState<readonly string[]>([]);
-  const addBody = useCallback((id: string) => {
-    setBodyIds((ids) => [...ids, id]);
-    return () => {
-      setBodyIds((ids) => ids.filter((other) => other !== id));
-    };
-  }, []);
+  const [titleIds, headers] = useShownParts(openValue);
+  const [bodyIds, bodies] = useShownParts(openValue);
 
   const ctx = useMemo<DialogContextValue>(
     () => ({
@@ -82,11 +71,11 @@ export function Dialog({
       setOpen,
       contentId,
       titleIds,
-      setTitleIds,
+      headers,
       bodyIds,
-      addBody,
+      bodies,
     }),
-    [openValue, setOpen, contentId, titleIds, bodyIds, addBody],
+    [openValue, setOpen, contentId, titleIds, headers, bodyIds, bodies],
   );
 
   return <DialogContext.Provider value={ctx}>{children}</DialogContext.Provider>;

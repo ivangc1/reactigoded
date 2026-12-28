@@ -14,8 +14,9 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/utils/cn";
+import { focusedFrom, type Focusable } from "@/utils/focusedFrom";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
-import { subscribeOpenDialogs } from "@/components/Dialog/openDialogs";
+import { holdsDialog, subscribeOpenDialogs } from "@/components/Dialog/openDialogs";
 import { Toast, type ToastInternalProps } from "./Toast";
 import { ToastContext, type ToastOptions, type UseToastReturn } from "./ToastContext";
 import { createHost, placeHost } from "./toastHost";
@@ -35,8 +36,9 @@ export interface ToastProviderProps {
   defaultDuration?: number | undefined;
   /**
    * Dónde se pintan. Por defecto, y con `null`, en `document.body` y, mientras haya un
-   * `Dialog` abierto, dentro de él: por encima, y se pueden pulsar. Solo hace falta en un
-   * shadow root o en un `<dialog>` que no sea del DS.
+   * `Dialog` abierto o algo a pantalla completa, dentro de él: por encima, y se pueden
+   * pulsar. Solo hace falta en un shadow root, en un `<iframe>` o en un `<dialog>` que no
+   * sea del DS.
    */
   container?: HTMLElement | RefObject<HTMLElement | null> | null | undefined;
   /**
@@ -74,7 +76,7 @@ interface ToastFocus {
   /** El foco se ve (`:focus-visible`): el usuario va con teclado. */
   keyboard: boolean;
   /** El elemento que lo tenía antes de entrar en los toasts. */
-  from: HTMLElement | null;
+  from: Focusable | null;
 }
 
 interface ToastTimerProps {
@@ -115,8 +117,8 @@ function showOnEnter(toast: HTMLDivElement | null) {
 
 /**
  * ToastProvider — la cola de toasts. Ponlo en la raíz de tu app y lánzalos desde
- * cualquier componente con `useToast()`. Se cierran solos a los `duration` ms. Con
- * un `Dialog` abierto, salen por encima de él.
+ * cualquier componente con `useToast()`. Se cierran solos a los `duration` ms. Salen
+ * por encima de un `Dialog` abierto y de lo que esté a pantalla completa.
  *
  * **Anuncio**: el contenedor es una región viva (`aria-live="polite"`) y está
  * en la página desde el principio, también sin toasts, porque un lector de
@@ -126,7 +128,8 @@ function showOnEnter(toast: HTMLDivElement | null) {
  *
  * **Pausa** (WCAG 2.2.1): mientras el puntero está sobre un toast o el foco
  * está dentro, se paran las cuentas atrás de toda la cola; al salir, cada una
- * sigue con lo que le quedaba.
+ * sigue con lo que le quedaba. También mientras esté abierto un `Dialog` que va
+ * en un toast.
  *
  * **Foco al cerrar** (WCAG 2.4.3): si desaparece el toast que tenía el foco,
  * el foco no se pierde en `<body>`. Con teclado pasa al «Cerrar» del toast
@@ -216,14 +219,23 @@ export function ToastProvider({
     [idPrefix],
   );
 
+  const regionRef = useRef<HTMLDivElement>(null);
+
   // Pausa: el toast bajo el puntero y el que tiene el foco. Cuentan solo si
   // siguen en la cola: el navegador no avisa (`pointerleave`, `blur`) cuando
   // se quita el nodo.
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [focusedId, setFocusedId] = useState<string | null>(null);
-  const paused = toasts.some((t) => t.id === hoveredId || t.id === focusedId);
+  // Y el que lleva un `Dialog` abierto, que se quitaría con él. Lo de arriba no
+  // basta: si un botón suyo se deshabilita al pulsarlo, el foco se pierde.
+  const withDialog = useSyncExternalStore(
+    subscribeOpenDialogs,
+    () => holdsDialog(regionRef.current),
+    () => false,
+  );
+  const paused =
+    withDialog || toasts.some((t) => t.id === hoveredId || t.id === focusedId);
 
-  const regionRef = useRef<HTMLDivElement>(null);
   const focusRef = useRef<ToastFocus | null>(null);
 
   // Recoloca el foco si se fue con su toast.
@@ -236,18 +248,18 @@ export function ToastProvider({
       focusRef.current = { ...focus, index };
       return;
     }
-    // Si no está en `<body>`, ya se lo ha llevado otro.
-    if (document.activeElement === document.body) {
+    // Si lo tiene alguien, ya se lo ha llevado otro.
+    if (!focusedFrom(region)) {
       // Con el puntero, directo a donde estaba: dejarlo en el vecino pararía
       // la cola hasta el siguiente clic y desviaría lo que se teclee.
-      const neighbour = focus.keyboard
-        ? (region.children[focus.index] ?? region.lastElementChild)
-        : null;
-      const target =
+      // Solo los toasts: de la región cuelga también la ayuda que uno tenga a la vista.
+      const left = region.querySelectorAll(":scope > .ig-toast");
+      const neighbour = focus.keyboard ? (left[focus.index] ?? left[left.length - 1]) : null;
+      const target: Focusable | null =
         neighbour?.querySelector<HTMLElement>(":scope > .ig-close") ?? focus.from;
       target?.focus({ preventScroll: !focus.keyboard });
     }
-    if (!region.contains(document.activeElement)) focusRef.current = null;
+    if (!region.contains(focusedFrom(region))) focusRef.current = null;
   }, [toasts]);
 
   // En el servidor y al hidratar no hay portal: se pinta aquí mismo. Una ref se
@@ -265,8 +277,10 @@ export function ToastProvider({
     };
     place();
     const unsubscribe = subscribeOpenDialogs(place);
+    document.addEventListener("fullscreenchange", place);
     return () => {
       unsubscribe();
+      document.removeEventListener("fullscreenchange", place);
       host.remove();
     };
   }, [host, portalTarget]);
@@ -287,7 +301,7 @@ export function ToastProvider({
         const region = e.currentTarget;
         if (
           region.contains(e.relatedTarget) ||
-          region.contains(document.activeElement)
+          region.contains(focusedFrom(region))
         ) {
           return;
         }
@@ -310,7 +324,6 @@ export function ToastProvider({
             onPointerEnter={() => { setHoveredId(t.id); }}
             onPointerLeave={() => { setHoveredId(null); }}
             onFocus={(e) => {
-              const from = e.relatedTarget;
               focusRef.current = {
                 id: t.id,
                 index,
@@ -318,9 +331,7 @@ export function ToastProvider({
                 // Al pasar de un toast a otro, sigue siendo el de fuera.
                 from: focusRef.current
                   ? focusRef.current.from
-                  : from instanceof HTMLElement
-                    ? from
-                    : null,
+                  : (e.relatedTarget as Focusable | null),
               };
               setFocusedId(t.id);
             }}

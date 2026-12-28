@@ -60,7 +60,8 @@ export interface SlotProps {
  * - `className`: las dos. `style`: las dos, y gana la del elemento.
  * - `ref`: las dos reciben el nodo.
  * - Handlers (`onClick`…): primero el del elemento; si llama a
- *   `preventDefault()`, el del componente no corre.
+ *   `preventDefault()`, el del componente no corre. Si no se puede pulsar, del
+ *   clic no se entera ninguno.
  * - `type`: solo a un `<button>`, que sin él lleva `"button"` y no envía el
  *   formulario, o a un componente, que ya sabrá qué pinta.
  * - `disabled`: en un enlace, que no lo tiene, es `aria-disabled`, sin destino
@@ -175,6 +176,7 @@ function mergeProps(
   for (const key of Object.keys(childProps)) {
     const childValue = childProps[key];
     const slotValue = merged[key];
+    if (slotValue === swallow) continue;
 
     if (key === "className") {
       merged[key] = orFunction(childValue, (value) =>

@@ -50,6 +50,8 @@ historias que enseñan muchos ejemplos juntos.
 
 - Dentro de un componente, imports relativos (`./useMenu`); entre componentes, con alias (`@/components/Button`).
 - `ref` es una prop más: no hay `forwardRef`.
+- Cada componente publica sus propios tipos (`CardVariant`, `InputState`), aunque valgan lo mismo que los de otro: así
+  uno puede ganar un valor sin que cambien los demás.
 - Cada módulo que se publica dice de qué lado va: `"use client"` si usa estado, efectos o contexto, y `@server-safe` en
   un comentario si no. Lo comprueba `npm run test:server-safe-markers`.
 - Los avisos de desarrollo van con `if (!import.meta.env.DEV) return;`, una vez por instancia y con el prefijo
@@ -59,6 +61,8 @@ historias que enseñan muchos ejemplos juntos.
 - El aspecto vive en el CSS. El componente solo pone clases.
 - En `igoded-components.css`, cada regla pesa una clase: el estado y el contexto van dentro de `:where()`. Así la clase de
   quien usa la librería gana siempre. Los nombres siguen `ig-{componente}-{parte}-{modificador}`.
+- Lo que aún no entiende alguno de los navegadores del README va con una alternativa delante. Un `-webkit-`, solo si lo
+  pide alguno de ellos.
 - En `igoded-utilities.css` va antes la clase que decide más cosas. `hover:`, `focus:` y los demás se generan al construir.
 - Un color sale siempre de su papel (`--ig-brand`, `--ig-danger`), no de la paleta, y una transparencia, de
   `color-mix()`. Los tonos de la paleta siguen las reglas de [SKILL.md](./SKILL.md).
@@ -83,12 +87,12 @@ De eso se encargan axe, en cada historia, y las pruebas de `src/styles/*.trusted
 | Lista | Qué guarda | Para actualizarla |
 |---|---|---|
 | `src/_audit/public-api-names.json` | Nombres de exports, clases, variables y atributos `data-*` | `npm run test:public-api-exports -- --seed`; las clases, a mano |
-| `src/_audit/public-api-signatures.txt` | Las props y los tipos que se publican | `npm run test:public-api-signatures -- --seed` |
+| `src/_audit/public-api-signatures.txt` | Las props, lo que vale cada una si no se dice, y los tipos que se publican | `npm run test:public-api-signatures -- --seed` |
 | `scripts/pack-files.json` | Los ficheros del paquete | `npm run test:pack-files -- --seed` |
 | `.size-limit.js` | Lo que pesa cada entrada | A mano, con el motivo en `docs/decisions/D9-size-limit-baseline.md` |
 
 Quitar o cambiar algo de las dos primeras pide una versión mayor. También pedir más a quien instala: un Node más nuevo en
-`engines`, u otro React en `peerDependencies`. Ampliarlos, no.
+`engines`, otro React en `peerDependencies` o un navegador más nuevo en el README. Ampliarlos, no.
 
 ## Dependencias
 

@@ -6,7 +6,10 @@ import { hasContent } from "@/utils/hasContent";
 import { useStep } from "./StepContext";
 
 export interface StepProps extends HTMLAttributes<HTMLLIElement> {
-  /** La etiqueta, debajo del círculo. Sin ella solo se ve el número. */
+  /**
+   * La etiqueta: debajo del círculo o, si los pasos van uno debajo de otro, a su lado. Sin ella
+   * solo se ve el número.
+   */
   children?: ReactNode | undefined;
   ref?: Ref<HTMLLIElement> | undefined;
 }

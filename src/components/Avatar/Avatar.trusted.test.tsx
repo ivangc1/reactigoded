@@ -1,9 +1,11 @@
 /** Avatar en el navegador: su punto de estado, la foto que falla antes de hidratar y el grupo. */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { page } from "vitest/browser";
 import { renderToString } from "react-dom/server";
 import { Avatar, AvatarGroup, type AvatarSize } from "./index";
 import { Tooltip } from "@/components/floating/Tooltip";
+import { letraDelNavegador } from "@/test/letra";
 
 const IMAGEN =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1'/%3E%3C/svg%3E";
@@ -42,8 +44,38 @@ it("si la foto falla antes de hidratar, también salen las iniciales", async () 
 });
 
 describe("AvatarGroup", () => {
-  afterEach(() => {
+  afterEach(async () => {
     vi.unstubAllEnvs();
+    await letraDelNavegador(16);
+    await page.viewport(1280, 800);
+  });
+
+  it("en un móvil y con la letra al doble, los que no caben bajan de línea, y al lado de un texto cede el texto", async () => {
+    await page.viewport(320, 640);
+    await letraDelNavegador(32);
+    const avatares = (n: number) => Array.from({ length: n }, (_, i) => <Avatar key={i} initials="AG" />);
+    render(
+      <>
+        <AvatarGroup data-testid="solo">{avatares(5)}</AvatarGroup>
+        <div style={{ display: "flex" }}>
+          <AvatarGroup data-testid="en una fila">{avatares(5)}</AvatarGroup>
+        </div>
+        <div style={{ display: "flex" }}>
+          <AvatarGroup data-testid="con un texto">{avatares(2)}</AvatarGroup>
+          <p>{"y dos más ".repeat(20)}</p>
+        </div>
+      </>,
+    );
+    /** Dónde empieza cada fila, y que nada se salga de la pantalla. */
+    const filas = (cual: string) => {
+      const cajas = [...screen.getByTestId(cual).children].map((el) => el.getBoundingClientRect());
+      expect(Math.max(...cajas.map(({ right }) => right)), cual).toBeLessThanOrEqual(320);
+      return [...new Set(cajas.map(({ top }) => top - cajas[0]!.top))];
+    };
+    // Cada avatar mide 80 px, y entre fila y fila quedan 8.
+    expect(filas("solo")).toEqual([0, 88]);
+    expect(filas("en una fila")).toEqual([0, 88]);
+    expect(filas("con un texto")).toEqual([0]);
   });
 
   // En desarrollo, `Tooltip` envuelve a su hijo.

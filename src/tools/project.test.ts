@@ -1,5 +1,6 @@
 // @vitest-environment node
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import fs, { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import postcss from "postcss";
@@ -35,8 +36,16 @@ describe("las clases que nombra un texto", () => {
     [`"ig-@container/sección @md/sección:ig-flex @max-lg:ig-hidden"`, ["ig-@container/sección", "@md/sección:ig-flex", "@max-lg:ig-hidden"]],
     ["Con `ig-flex`, `ig-grid`. Y md:ig-p-4.", ["ig-flex", "ig-grid", "md:ig-p-4"]],
     [`<p class="[&[href^='/']]:ig-m-0 group-hover/menú:ig-flex">`, ["[&[href^='/']]:ig-m-0", "group-hover/menú:ig-flex"]],
+    [`<p class="ig-group/เมนู group-hover/menu\u0301:ig-flex @md/मेनू:ig-grid">`, ["ig-group/เมนู", "group-hover/menu\u0301:ig-flex", "@md/मेनू:ig-grid"]],
+    // Acaban en lo que en persa separa dos letras: no se ve, pero sin él sería otro nombre.
+    [`"ig-@container/می\u200C @md/می\u200C:ig-flex ig-peer/a\u200D"`, ["ig-@container/می\u200C", "@md/می\u200C:ig-flex", "ig-peer/a\u200D"]],
     [`<p class="[&amp;&gt;svg]:ig-size-4 [&amp;[data-x=&quot;a&quot;]]:ig-flex">`, ["[&>svg]:ig-size-4", `[&[data-x="a"]]:ig-flex`]],
+    [`<p class="[&#38;[data-x&#x3D;&#34;a&#34;]]:ig-flex data-[x=&#039;a&apos;]:ig-grid">`, [`[&[data-x="a"]]:ig-flex`, "data-[x='a']:ig-grid"]],
+    [`<p class="[&nada;&#1114112;]:ig-flex">`, ["[&nada;&#1114112;]:ig-flex"]],
     [String.raw`["a\nig-flex","ig-grid\n\tmd:ig-p-4"]`, ["ig-flex", "ig-grid", "md:ig-p-4"]],
+    [String.raw`{"html":"<p class=\"[\u0026\u003Esvg]:ig-size-4 md:ig-w-1\/2\">\r\nig-flex"}`, ["[&>svg]:ig-size-4", "md:ig-w-1/2", "ig-flex"]],
+    [String.raw`'[&[data-x=\'a\\_b\']]:ig-flex' + "group-hover/men\xFA:ig-grid\u{20}ig-block"`, [String.raw`[&[data-x='a\_b']]:ig-flex`, "group-hover/menú:ig-grid", "ig-block"]],
+    [String.raw`"{\"a\":\"<p class=\\\"md:ig-flex\\\">\\nig-grid [\\u0026amp;_p]:ig-m-0\"}"`, ["md:ig-flex", "ig-grid", "[&_p]:ig-m-0"]],
     ["ig--mt-2 big-flex año-ig-1 --ig-brand var(--ig-text) ig-", ["ig--mt-2"]],
     [`"md:[&_.ig-btn]:ig-p-0 [&_[href*='/ig-a']]:ig-m-0"`, ["ig-btn", "md:[&_.ig-btn]:ig-p-0", "ig-a", "[&_[href*='/ig-a']]:ig-m-0"]],
   ])("%s", (texto, clases) => {
@@ -51,7 +60,7 @@ describe("las clases que nombra un texto", () => {
 
   it("en una sola línea muy larga no se atasca: tarda lo que le toca por su tamaño", () => {
     const tarda = (veces: number) => {
-      const trozos = ["a:", "ig-a:", "b/ig-a:", "[", "ig-", "[a:", "]:ig-a", "']:ig-a", "[.ig-a]:"];
+      const trozos = ["a:", "ig-a:", "b/ig-a:", "[", "ig-", "[a:", "]:ig-a", "']:ig-a", "[.ig-a]:", "\\", "&amp;", "&", "amp;"];
       const texto = trozos.map((trozo) => `${trozo.repeat(veces)}ig-flex`).join(" ");
       const pruebas = Array.from({ length: 5 }, () => {
         const desde = performance.now();
@@ -95,6 +104,47 @@ describe("dónde se buscan", () => {
     expect(() => clases("src/**/*.vue")).toThrow(/No existe .*carpetas o ficheros, no patrones/);
   });
 
+  describe("si un fichero cambia, y su tamaño y su hora se quedan como estaban, se nota", () => {
+    const index = () => join(base, "index.html");
+    const guarda = (texto: string) => {
+      pon({ "index.html": texto });
+      utimesSync(index(), 0, 0);
+    };
+
+    it("por la hora que pone el sistema, que nadie más puede tocar", () => {
+      // Dentro de una hora: así no cuenta como recién guardado, que se lee siempre.
+      vi.spyOn(Date, "now").mockReturnValue(Date.now() + 3_600_000);
+      guarda("focus:ig-m-3");
+      expect(clases("index.html")).toEqual([3]);
+      const { ctimeMs } = statSync(index());
+      do guarda("focus:ig-m-4");
+      while (statSync(index()).ctimeMs === ctimeMs);
+      expect(clases("index.html")).toEqual([4]);
+    });
+
+    it("y en un disco que la guarda de dos en dos segundos, porque lo recién guardado se lee siempre", () => {
+      const deVerdad = fs.statSync;
+      const hora = Date.now();
+      const aLaMismaHora = (ruta: string) => {
+        const datos = deVerdad(ruta, { throwIfNoEntry: false });
+        return datos && Object.assign(datos, { ctimeMs: hora });
+      };
+      vi.spyOn(fs, "statSync").mockImplementation(aLaMismaHora as typeof fs.statSync);
+      syncBuiltinESMExports();
+      // Lo peor que puede pasar: el reloj de los ficheros va unos milisegundos por detrás de este.
+      vi.spyOn(Date, "now").mockReturnValue(hora + 2010);
+      try {
+        for (const n of [3, 4, 3]) {
+          guarda(`focus:ig-m-${String(n)}`);
+          expect(clases("index.html")).toEqual([n]);
+        }
+      } finally {
+        vi.mocked(fs.statSync).mockRestore();
+        syncBuiltinESMExports();
+      }
+    });
+  });
+
   // En Windows, `chmod` no impide leer.
   it.skipIf(process.platform === "win32")("si un fichero no se deja leer, avisa y sigue con los demás", () => {
     chmodSync(join(base, "index.html"), 0);
@@ -136,11 +186,13 @@ describe("el plugin de PostCSS", () => {
   });
 
   it("avisa de lo que no puede hacer, y dónde está", async () => {
-    pon({ "web/a.html": "md:ig-flexx hovr:ig-flex before:*:ig-flex md:ig-btn-lg ig-lo-que-sea md:ig-p-${n}" });
+    pon({ "web/a.html": "md:ig-flexx hovr:ig-flex [&_.a/b]:ig-flex grup-[.a]:ig-flex before:*:ig-flex md:ig-btn-lg ig-lo-que-sea md:ig-p-${n}" });
     const avisos = (await procesa("@reactigoded prefixes;")).warnings().map(({ text }) => text.replaceAll("\\", "/"));
     expect(avisos).toEqual([
       "web/a.html: `md:ig-flexx`. No existe `ig-flexx`. Si el nombre se junta al ejecutar, como en `ig-p-${n}`, escríbelo entero.",
       "web/a.html: `hovr:ig-flex`. No hay ningún prefijo `hovr:`.",
+      "web/a.html: `[&_.a/b]:ig-flex`. `[&_.a/b]:` no vale. Va un selector en el que siempre haga falta `&`, el elemento, como `[&>svg]:`, o una condición, como `[@media(width>=900px)]:`.",
+      "web/a.html: `grup-[.a]:ig-flex`. No hay ningún prefijo `grup-[.a]:`, o no vale lo que lleva entre corchetes.",
       "web/a.html: `before:*:ig-flex`. Esos prefijos no van juntos.",
       "web/a.html: `md:ig-btn-lg`. `ig-btn-lg` es de un componente, y esas no llevan prefijo.",
       "web/a.html: `md:ig-p`. No existe `ig-p`. Si el nombre se junta al ejecutar, como en `ig-p-${n}`, escríbelo entero.",
@@ -217,13 +269,31 @@ describe("la orden", () => {
   });
 
   it("entiende `*.html` aunque la consola no lo cambie por los ficheros", () => {
-    pon({ "a.html": "focus:ig-m-1", "b.html": "focus:ig-m-2", "c.txt": "focus:ig-m-3" });
-    const textos = salida();
-    run(["prefixes", join(base, "*.html").replaceAll("\\", "/")]);
-    expect(textos.out.match(/ig-m-\d/g)).toEqual(["ig-m-1", "ig-m-2"]);
+    pon({
+      "a.html": "focus:ig-m-1",
+      "b.html": "focus:ig-m-2",
+      "c.txt": "focus:ig-m-3",
+      "node_modules/x/d.html": "focus:ig-m-4",
+      "[ab].html": "focus:ig-m-5",
+      "e.css": "focus:ig-m-6",
+    });
+    const clases = (sitio: string) => {
+      const textos = salida();
+      run(["prefixes", join(base, sitio)]);
+      return textos.out.match(/ig-m-\d/g);
+    };
+    expect(clases("*.html")).toEqual(["ig-m-1", "ig-m-2", "ig-m-5"]);
+    // En lo que se instala y en lo que no es código, solo si se nombra.
+    expect(clases("*")).toEqual(["ig-m-1", "ig-m-2", "ig-m-3", "ig-m-5"]);
+    expect(clases("**/{b,d}.html")).toEqual(["ig-m-2"]);
+    expect(clases("node_modules/*/*.html")).toEqual(["ig-m-4"]);
+    for (const sitio of ["e.css", "*.css"]) expect(clases(sitio)).toEqual(["ig-m-6"]);
+    // Este es un fichero, aunque parezca un patrón.
+    expect(clases("[ab].html")).toEqual(["ig-m-5"]);
+    expect(() => clases("*.vue")).toThrow(/^No existe .*\*\.vue\.$/);
   });
 
-  it("con `--watch` lo vuelve a escribir si cambia un fichero o aparece otro, y si algo falla sigue", async () => {
+  it("con `--watch` lo vuelve a escribir si cambia un fichero o aparece otro, y si borran la carpeta avisa y sigue", async () => {
     pon({ "web/a.html": "focus:ig-m-1" });
     const textos = salida();
     const clases = () => readFileSync(join(base, "clases.css"), "utf8").match(/ig-m-\d/g);
@@ -235,10 +305,87 @@ describe("la orden", () => {
       pon({ "web/otra/b.html": "focus:ig-m-1" });
       await expect.poll(clases).toEqual(["ig-m-1", "ig-m-2", "ig-m-4"]);
       rmSync(join(base, "web"), { recursive: true });
-      await expect.poll(() => textos.err).toMatch(/\n✖ No existe .*web/);
+      await expect.poll(clases).toBeNull();
+      expect(textos.err).toMatch(/\n⚠ No existe .*web\.\n/);
       pon({ "web/otra/b.html": "focus:ig-m-3" });
       await expect.poll(clases).toEqual(["ig-m-3"]);
+      expect(textos.err.match(/⚠|✖/g)).toEqual(["⚠"]);
+    } finally {
+      para?.();
+    }
+  });
+
+  it("con `--watch`, un patrón es lo que hay en cada momento, menos la hoja que se escribe", async () => {
+    pon({ "web/a.html": "focus:ig-m-1" });
+    const textos = salida();
+    const hoja = join(base, "web/clases.css");
+    const clases = () => readFileSync(hoja, "utf8").match(/ig-m-\d/g);
+    const para = run(["prefixes", join(base, "web/*"), "-o", hoja, "--watch"]);
+    try {
+      expect(clases()).toEqual(["ig-m-1"]);
+      pon({ "web/b.html": "focus:ig-m-2", "web/otra/c.html": "focus:ig-m-3" });
+      await expect.poll(clases).toEqual(["ig-m-1", "ig-m-2", "ig-m-3"]);
+      rmSync(join(base, "web/a.html"));
+      await expect.poll(clases).toEqual(["ig-m-2", "ig-m-3"]);
+      expect(textos.err).not.toMatch(/⚠|✖/);
+    } finally {
+      para?.();
+    }
+  });
+
+  it("con `--watch`, si algo falla lo dice una vez, y sigue", async () => {
+    pon({ "web/a.html": "focus:ig-m-1" });
+    const textos = salida();
+    const hoja = join(base, "css/clases.css");
+    const para = run(["prefixes", join(base, "web"), "-o", hoja, "--watch"]);
+    try {
+      // Un fichero, donde estaba la carpeta.
+      rmSync(join(base, "css"), { recursive: true });
+      pon({ css: "" });
+      await expect.poll(() => textos.err).toContain("✖ ");
+      pon({ "web/a.html": "hovr:ig-flex" });
+      await expect.poll(() => textos.err).toContain("hovr:");
+      rmSync(join(base, "css"));
+      await expect.poll(() => existsSync(hoja)).toBe(true);
       expect(textos.err.match(/✖/g)).toHaveLength(1);
+    } finally {
+      para?.();
+    }
+  });
+
+  it("con `--watch` lo vuelve a escribir si lo borran o lo cambian, pero no se pelea con un programa que insiste", async () => {
+    pon({ "web/a.html": "focus:ig-m-1" });
+    const textos = salida();
+    const fichero = join(base, "css/clases.css");
+    const hay = () => (existsSync(fichero) ? readFileSync(fichero, "utf8") : "");
+    const para = run(["prefixes", join(base, "web"), "-o", fichero, "--watch"]);
+    try {
+      const suyo = hay();
+      expect(suyo).toContain("ig-m-1");
+      rmSync(fichero);
+      await expect.poll(hay).toBe(suyo);
+      rmSync(dirname(fichero), { recursive: true });
+      await expect.poll(hay).toBe(suyo);
+      const ahora = vi.spyOn(Date, "now");
+      for (const hora of [1, 2]) {
+        ahora.mockReturnValue(hora * 3_600_000);
+        pon({ "css/clases.css": "a{}" });
+        await expect.poll(hay).toBe(suyo);
+      }
+      // Y otra vez enseguida, como haría un formateador. Se dice una vez, y se espera a que cambie algo.
+      pon({ "css/clases.css": "a{}" });
+      await expect.poll(() => textos.err).toMatch(/⚠ Otro programa cambia .*clases\.css/);
+      pon({ "web/b.html": "hovr:ig-flex" });
+      await expect.poll(() => textos.err).toContain("hovr:");
+      expect(hay()).toBe("a{}");
+      pon({ "web/b.html": "focus:ig-m-2" });
+      await expect.poll(hay).toMatch(/ig-m-1[^]*ig-m-2/);
+      // Con otro CSS se empieza de cero: una vez no es insistir, aunque sea con lo mismo.
+      const nuevo = hay();
+      pon({ "css/clases.css": "a{}" });
+      await expect.poll(hay).toBe(nuevo);
+      expect(textos.err.match(/⚠ Otro/g)).toHaveLength(1);
+      expect(textos.err.match(/✓/g)).toHaveLength(7);
     } finally {
       para?.();
     }
