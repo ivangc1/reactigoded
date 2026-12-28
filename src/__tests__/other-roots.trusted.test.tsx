@@ -5,7 +5,7 @@
  */
 import { createRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { describe, expect, it, onTestFinished } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "vitest/browser";
 import { Button } from "@/components/Button";
@@ -301,6 +301,40 @@ describe("la página y un <iframe> a la vez", () => {
       },
     };
   }
+
+  it("si se esconde el <iframe>, el diálogo de dentro sigue abierto, y al volver no se lleva el foco", async () => {
+    const marco = enLaPagina(document.createElement("iframe"));
+    const onOpenChange = vi.fn();
+    const app = (paso: string) => (
+      <>
+        <button type="button">Fuera</button>
+        {createPortal(
+          <Dialog defaultOpen onOpenChange={onOpenChange}>
+            <DialogContent aria-label={paso}><button type="button">Dentro</button></DialogContent>
+          </Dialog>,
+          marco.contentDocument!.body,
+        )}
+      </>
+    );
+    const { rerender } = render(app("Uno"));
+    const dialogo = await within(marco.contentDocument!.body).findByRole("dialog");
+    await expect.poll(() => dialogo.matches(":modal")).toBe(true);
+    await quieto();
+    marco.style.display = "none";
+    const fuera = screen.getByRole("button", { name: "Fuera" });
+    fuera.focus();
+    // Escondido, la app sigue: algo suyo cambia.
+    rerender(app("Dos"));
+    await new Promise((sigue) => {
+      setTimeout(sigue, 400);
+    });
+    marco.style.display = "";
+    await quieto();
+    await quieto();
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(dialogo.matches(":modal")).toBe(true);
+    expect(fuera).toHaveFocus();
+  });
 
   it("un diálogo de dentro no se lleva los toasts, y al cerrarse devuelve el foco a la página", async () => {
     const { marco, abre } = pinta(<Avisar titulos={["Guardado"]} />);

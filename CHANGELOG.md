@@ -1134,6 +1134,11 @@ demás se cambia con tu clase en `className`, o con la suya en tu CSS (`.ig-chip
   se queda con él.
 - **Un `Dialog` dentro de un `<Suspense>` que vuelve a esperar** ya no se queda abierto sin verse:
   se cierra y, al llegar los datos, sale otra vez, sin llamar a `onOpenChange` ni a `onClose`.
+- **Un `Dialog` abierto que tu CSS escondía dejaba la página bloqueada.** Por ejemplo, con uno que
+  solo sale en el móvil, al girarlo: no se veía nada, nada se podía pulsar y en un móvil no hay
+  Escape. Ahora, mientras no se vea, la página se puede usar. El diálogo sigue abierto y, en cuanto
+  pueda verse, sale otra vez con lo que llevaba escrito. Y uno para el móvil y otro para el
+  escritorio pueden llevar el mismo estado: manda el que se ve.
 - **Con un `Menu` abierto dentro de un `Dialog`, pulsar fuera cierra solo el menú.** El diálogo se
   cierra con el clic siguiente, como ya pasaba con Escape. Antes se cerraban los dos.
 - **Pulsar en un hueco de dentro de un `Dialog`** (su relleno, el margen entre dos párrafos) **ya no

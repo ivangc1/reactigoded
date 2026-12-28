@@ -86,7 +86,7 @@ export function useShownPart(
     };
     sync();
     const varies = parts.several || (read?.varies(el) ?? false);
-    return watchShown(el, sync, read && el.querySelectorAll("[id]"), parts.open && varies);
+    return watchShown(el, sync, { inside: read && el.querySelectorAll("[id]"), often: parts.open && varies });
   });
   useIsoLayoutEffect(
     () => () => {

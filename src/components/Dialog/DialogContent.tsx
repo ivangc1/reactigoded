@@ -18,7 +18,7 @@ import { usedPresses } from "@/utils/usedPresses";
 import { useIsoLayoutEffect } from "@/utils/useIsoLayoutEffect";
 import { composeRefs } from "@/components/Slot";
 import { DialogElementContext, useDialogContextRequired } from "./DialogContext";
-import { closeDialog, isClosedByBrowser, openDialog } from "./openDialogs";
+import { closeDialog, isClosedByBrowser, openDialog, suspendWhileHidden } from "./openDialogs";
 import { mixesButtons } from "./title";
 
 export type DialogContentSize = "sm" | "md" | "lg" | "xl" | "full";
@@ -113,6 +113,9 @@ function nameProblem(dialog: HTMLDialogElement): string | undefined {
  * diálogo; al cerrarse, vuelve a lo que lo abrió. Su nombre es el título del
  * `<DialogHeader>`. Si no lleva cabecera, o quieres otro, ponle un `aria-label`.
  *
+ * Mientras lo esconda tu CSS, como a uno que solo sale en el móvil al girarlo, la página se
+ * puede usar. Él sigue abierto, y vuelve a salir en cuanto pueda verse.
+ *
  * Va dentro de `<Dialog>`. Si no cabe en la ventana se desplaza el `<DialogBody>`, y
  * la cabecera y el pie se quedan a la vista.
  *
@@ -200,6 +203,11 @@ export function DialogContent({
   useIsoLayoutEffect(() => {
     const dialog = innerRef.current;
     if (dialog && !show) closeDialog(dialog);
+  }, [show]);
+
+  useIsoLayoutEffect(() => {
+    const dialog = innerRef.current;
+    return dialog && show ? suspendWhileHidden(dialog) : undefined;
   }, [show]);
 
   // Si se insiste con Escape, Chromium cierra sin dejar cancelarlo. Si `open`

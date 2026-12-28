@@ -3,9 +3,22 @@
  * Escape y si lo cierra lo decide el navegador, y uno sintético no lo dispara; y
  * happy-dom no calcula cajas ni desplaza nada.
  */
-import { Fragment, StrictMode, Suspense, use, useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
+import {
+  Fragment,
+  StrictMode,
+  Suspense,
+  createRef,
+  use,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type HTMLAttributes,
+  type ReactNode,
+} from "react";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
+import { flushSync } from "react-dom";
 import { cdp, page, userEvent } from "vitest/browser";
 import {
   AlertDialog,
@@ -16,6 +29,7 @@ import {
 import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
 import { Tooltip } from "@/components/floating/Tooltip";
+import { ToastProvider, useToast } from "@/components/Toast";
 import { arbolDe } from "@/test/accesibilidad";
 import { conBarra, ensanchaLaBarra } from "@/test/barra";
 import { quieto } from "@/test/quieto";
@@ -444,6 +458,24 @@ describe.each(MODOS)("controlado, si el padre no acepta el cierre ($modo)", ({ o
     // La pregunta se abrió desde la ficha, que ya no está: a lo que abrió la ficha.
     expect(boton("Abrir Ficha")).toHaveFocus();
   });
+
+  it("y la pregunta sale encima aunque el navegador tarde en avisar de que ha cerrado", async () => {
+    // Avisa con el fotograma siguiente, que con el equipo ocupado puede tardar medio segundo.
+    const tarde = (e: Event) => {
+      if (!e.isTrusted) return;
+      e.stopImmediatePropagation();
+      setTimeout(() => { e.target!.dispatchEvent(new Event("close")); }, 500);
+    };
+    window.addEventListener("close", tarde, { capture: true });
+    onTestFinished(() => { window.removeEventListener("close", tarde, { capture: true }); });
+    render(<FichaConCambios dentro={false} />, opciones);
+    await pulsar("Abrir Ficha");
+    await esperarAbiertos("Ficha");
+    // Como un Escape de los que cierran sin preguntar.
+    screen.getByTestId<HTMLDialogElement>("Ficha").close();
+    await esperarAbiertos("Ficha", "Aviso");
+    expect(boton("Descartar")).toHaveFocus();
+  });
 });
 
 describe("initialFocus", () => {
@@ -756,6 +788,562 @@ it("con uno abierto, la página de detrás no se desplaza ni se mueve de sitio",
   await rueda(640, 400, 300);
   await waitFor(() => {
     expect(pagina.scrollTop).toBe(500);
+  });
+});
+
+describe("mientras lo esconde tu CSS", () => {
+  const onOpenChange = vi.fn();
+  const onClick = vi.fn();
+  beforeEach(async () => {
+    onOpenChange.mockClear();
+    onClick.mockClear();
+    await page.viewport(390, 800);
+  });
+  afterEach(() => page.viewport(1280, 800));
+
+  /** Con `.movil`, algo que tu CSS solo enseña en el móvil. */
+  const conPagina = (dentro: ReactNode, esconde = "display: none") => (
+    <>
+      <style>{`@media (width >= 48rem) { .movil { ${esconde} } }`}</style>
+      <button type="button" onClick={onClick}>Página</button>
+      {dentro}
+    </>
+  );
+  const esModal = (nombre: string) => screen.getByTestId(nombre).matches(":modal");
+  /** Más de lo que tarda en dejar la página, desde que llega el cambio. */
+  async function rato(): Promise<void> {
+    await quieto();
+    await new Promise((r) => setTimeout(r, 400));
+  }
+  /** La página se puede pulsar, y ni eso ni Escape lo cierran. */
+  async function dejaLaPagina(nombre: string): Promise<void> {
+    await waitFor(() => {
+      expect(esModal(nombre)).toBe(false);
+    });
+    onClick.mockClear();
+    await pulsar("Página");
+    await userEvent.keyboard("{Escape}");
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(onOpenChange).not.toHaveBeenCalled();
+  }
+  /** Tapa la página otra vez, con el foco dentro, y se cierra con su botón. */
+  async function vuelve(nombre: string): Promise<void> {
+    await esperarAbiertos(nombre);
+    expect(screen.getByTestId(nombre)).toContainElement(document.activeElement as HTMLElement);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    await pulsar(`Cerrar ${nombre}`);
+    await esperarAbiertos();
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
+  }
+
+  it.each([
+    "display: none",
+    "visibility: hidden",
+    "visibility: hidden; transition: visibility 0.1s",
+    "@layer { visibility: hidden }",
+  ])(
+    "la página se puede usar, y al volver a verse sigue con lo que llevaba: `%s`",
+    async (esconde) => {
+      const precio = createRef<HTMLInputElement>();
+      const filtros = (
+        <Cuadro nombre="Filtros" className="movil" closedby="any" initialFocus={precio} onOpenChange={onOpenChange}>
+          <button type="button">Borrarlos</button>
+          <input ref={precio} aria-label="Precio" />
+        </Cuadro>
+      );
+      render(conPagina(filtros, esconde));
+      await pulsar("Abrir Filtros");
+      await esperarAbiertos("Filtros");
+      onOpenChange.mockClear();
+      await userEvent.type(screen.getByLabelText("Precio"), "20");
+      await page.viewport(1280, 800);
+      await waitFor(() => {
+        expect(boton("Abrir Filtros")).toHaveFocus();
+      });
+      await dejaLaPagina("Filtros");
+      await page.viewport(390, 800);
+      await esperarAbiertos("Filtros");
+      expect(precio.current).toHaveFocus();
+      expect(precio.current).toHaveValue("20");
+      await vuelve("Filtros");
+    },
+  );
+
+  it.each<CSSProperties>([{ display: "none" }, { contentVisibility: "hidden" }])(
+    "también si se esconde lo que lo envuelve, como una página que dejas montada al pasar a otra: %o",
+    async (esconde) => {
+      const pagina = (style?: CSSProperties) =>
+        conPagina(<div style={style}><Cuadro nombre="Ficha" defaultOpen onOpenChange={onOpenChange} /></div>);
+      const { rerender } = render(pagina());
+      await esperarAbiertos("Ficha");
+      rerender(pagina(esconde));
+      await dejaLaPagina("Ficha");
+      rerender(pagina());
+      await vuelve("Ficha");
+    },
+  );
+
+  it("vuelve aunque esté en algo con `visibility: hidden`, como un cajón ya cerrado", async () => {
+    render(
+      conPagina(
+        <Dialog defaultOpen onOpenChange={onOpenChange}>
+          <div style={{ visibility: "hidden" }}>
+            <DialogContent data-testid="Filtros" aria-label="Filtros" className="movil" />
+          </div>
+        </Dialog>,
+      ),
+    );
+    await waitFor(() => {
+      expect(esModal("Filtros")).toBe(true);
+    });
+    await page.viewport(1280, 800);
+    await dejaLaPagina("Filtros");
+    await page.viewport(390, 800);
+    await waitFor(() => {
+      expect(esModal("Filtros")).toBe(true);
+    });
+  });
+
+  it.each(["display: none", "visibility: hidden"])("si se abre sin verse, espera a que se vea: `%s`", async (esconde) => {
+    await page.viewport(1280, 800);
+    render(conPagina(<Cuadro nombre="Filtros" className="movil" defaultOpen onOpenChange={onOpenChange} />, esconde));
+    await rato();
+    await dejaLaPagina("Filtros");
+    await page.viewport(390, 800);
+    await vuelve("Filtros");
+  });
+
+  it.each([
+    ["en cuanto pierde el foco", false],
+    ["y si no lo tenía, al ir a pulsar la página", true],
+  ])("aunque no avise nada, como con un `:has()`: %s", async (_, sinFoco) => {
+    render(
+      conPagina(
+        <>
+          <style>{":root:has(:checked) .aparte { visibility: hidden }"}</style>
+          <input type="checkbox" />
+          <Cuadro nombre="Ficha" className="aparte" defaultOpen onOpenChange={onOpenChange} />
+        </>,
+      ),
+    );
+    await esperarAbiertos("Ficha");
+    await rato();
+    if (sinFoco) (document.activeElement as HTMLElement).blur();
+    const casilla = screen.getByRole<HTMLInputElement>("checkbox");
+    casilla.checked = true;
+    if (sinFoco) await pulsarEn(5, 700);
+    await dejaLaPagina("Ficha");
+    await userEvent.click(casilla);
+    await vuelve("Ficha");
+  });
+
+  it("lo que avises mientras tanto sale en la página", async () => {
+    function Avisar() {
+      const { toast } = useToast();
+      return <button type="button" onClick={() => { toast({ message: "Guardado" }); }}>Avisar</button>;
+    }
+    render(
+      <ToastProvider>
+        <Avisar />
+        {conPagina(<Cuadro nombre="Filtros" className="movil" defaultOpen onOpenChange={onOpenChange} />)}
+      </ToastProvider>,
+    );
+    await esperarAbiertos("Filtros");
+    await page.viewport(1280, 800);
+    await dejaLaPagina("Filtros");
+    await pulsar("Avisar");
+    const aviso = await screen.findByText("Guardado");
+    await quieto();
+    expect(seToca(aviso)).toBe(true);
+    await page.viewport(390, 800);
+    await esperarAbiertos("Filtros");
+    await quieto();
+    expect(seToca(aviso)).toBe(true);
+  });
+
+  it("si mientras tanto lo cierra tu app, no vuelve", async () => {
+    const onClose = vi.fn();
+    const app = (open: boolean) =>
+      conPagina(
+        <Cuadro nombre="Filtros" className="movil" open={open} onOpenChange={onOpenChange} onClose={onClose} />,
+      );
+    const { rerender } = render(app(true));
+    await esperarAbiertos("Filtros");
+    await page.viewport(1280, 800);
+    await dejaLaPagina("Filtros");
+    expect(onClose).not.toHaveBeenCalled();
+    rerender(app(false));
+    await waitFor(() => {
+      expect(onClose).toHaveBeenCalledOnce();
+    });
+    await page.viewport(390, 800);
+    await rato();
+    await esperarAbiertos();
+    expect(screen.getByTestId("Filtros")).not.toBeVisible();
+  });
+
+  it("si luego sueltas el foco no vuelve a su botón, ni mientras tanto ni si lo cierra tu app", async () => {
+    const app = (open: boolean) =>
+      conPagina(<Cuadro nombre="Filtros" className="movil" open={open} onOpenChange={onOpenChange} />);
+    const { rerender } = render(app(false));
+    boton("Abrir Filtros").focus();
+    rerender(app(true));
+    await esperarAbiertos("Filtros");
+    await page.viewport(1280, 800);
+    await waitFor(() => {
+      expect(boton("Abrir Filtros")).toHaveFocus();
+    });
+    boton("Abrir Filtros").blur();
+    await rato();
+    rerender(app(false));
+    await esperarAbiertos();
+    expect(document.body).toHaveFocus();
+  });
+
+  it.each([
+    { quien: "se cierra", props: { defaultOpen: true }, abiertos: [] },
+    { quien: "si tu app no lo acepta, sigue abierto", props: { open: true }, abiertos: ["Filtros"] },
+  ])("si mientras tanto lo cierras con `close()`, lo pide: $quien", async ({ props, abiertos }) => {
+    render(conPagina(<Cuadro nombre="Filtros" className="movil" {...props} onOpenChange={onOpenChange} />));
+    await esperarAbiertos("Filtros");
+    await page.viewport(1280, 800);
+    await dejaLaPagina("Filtros");
+    screen.getByTestId<HTMLDialogElement>("Filtros").close();
+    await waitFor(() => {
+      expect(onOpenChange.mock.calls).toEqual([[false]]);
+    });
+    await rato();
+    expect(esModal("Filtros")).toBe(false);
+    await page.viewport(390, 800);
+    await rato();
+    await esperarAbiertos(...abiertos);
+    expect(onOpenChange).toHaveBeenCalledOnce();
+  });
+
+  it.each(["dentro", "antes", "después"])(
+    "con una pregunta encima, vuelven los dos, cada uno en su sitio: en la página va %s",
+    async (sitio) => {
+      function App() {
+        const [pregunta, setPregunta] = useState(false);
+        // Vuelve a verse más tarde que la ficha, y aun así va encima.
+        const aviso = <Cuadro nombre="Aviso" className="estrecha" open={pregunta} onOpenChange={setPregunta} />;
+        return (
+          <>
+            <style>{"@media (width >= 30rem) { .estrecha { visibility: hidden } }"}</style>
+            {sitio === "antes" && aviso}
+            <Cuadro nombre="Ficha" className="movil" defaultOpen onOpenChange={onOpenChange}>
+              <button type="button" onClick={() => { setPregunta(true); }}>Descartar</button>
+              {sitio === "dentro" && aviso}
+            </Cuadro>
+            {sitio === "después" && aviso}
+          </>
+        );
+      }
+      render(conPagina(<App />, "visibility: hidden"));
+      const losDos = sitio === "antes" ? ["Aviso", "Ficha"] : ["Ficha", "Aviso"];
+      await esperarAbiertos("Ficha");
+      await pulsar("Descartar");
+      await esperarAbiertos(...losDos);
+      await page.viewport(1280, 800);
+      await dejaLaPagina("Ficha");
+      expect(esModal("Aviso")).toBe(false);
+      await page.viewport(600, 800);
+      await waitFor(() => {
+        expect(esModal("Ficha")).toBe(true);
+      });
+      await page.viewport(390, 800);
+      await esperarAbiertos(...losDos);
+      expect(boton("Cerrar Aviso")).toHaveFocus();
+      await userEvent.keyboard("{Escape}");
+      await vuelve("Ficha");
+    },
+  );
+
+  it.each([
+    { cuando: "a la vez", foco: "Nombre" },
+    { cuando: "uno desde el otro", foco: "Abrir Aviso" },
+  ])("y si vuelven de golpe, con el foco donde tocaba: los abriste $cuando", async ({ cuando, foco }) => {
+    const aLaVez = cuando === "a la vez";
+    render(
+      conPagina(
+        <Cuadro nombre="Ficha" className="movil" defaultOpen onOpenChange={onOpenChange}>
+          <button type="button">Nombre</button>
+          <Cuadro nombre="Aviso" className="movil" defaultOpen={aLaVez} />
+        </Cuadro>,
+      ),
+    );
+    if (!aLaVez) await pulsar("Abrir Aviso");
+    await esperarAbiertos("Ficha", "Aviso");
+    await page.viewport(1280, 800);
+    await dejaLaPagina("Ficha");
+    // Sin pasar por otro campo: hay formularios que lo validan al salir.
+    const pasaPor: string[] = [];
+    screen.getByTestId("Ficha").addEventListener("focusin", ({ target }) => {
+      pasaPor.push((target as HTMLElement).textContent);
+    });
+    await page.viewport(390, 800);
+    await esperarAbiertos("Ficha", "Aviso");
+    expect(pasaPor).toEqual([foco, "Cerrar Aviso"]);
+    await pulsar("Cerrar Aviso");
+    await esperarAbiertos("Ficha");
+    expect(boton(foco)).toHaveFocus();
+    await vuelve("Ficha");
+  });
+
+  it("si al volver a verse hay otro abierto, espera en su sitio, sin quitarle el foco", async () => {
+    render(
+      conPagina(
+        <>
+          <Cuadro nombre="Filtros" className="movil" defaultOpen onOpenChange={onOpenChange} />
+          <Cuadro nombre="Ficha"><input aria-label="Precio" /></Cuadro>
+        </>,
+      ),
+    );
+    await esperarAbiertos("Filtros");
+    await page.viewport(1280, 800);
+    await dejaLaPagina("Filtros");
+    await pulsar("Abrir Ficha");
+    await userEvent.type(screen.getByLabelText("Precio"), "20");
+    await page.viewport(390, 800);
+    await rato();
+    expect([esModal("Ficha"), esModal("Filtros")]).toEqual([true, false]);
+    expect(screen.getByLabelText("Precio")).toHaveFocus();
+    const donde = () => screen.getByTestId("Filtros").getBoundingClientRect().toJSON() as unknown;
+    const esperando = donde();
+    await userEvent.keyboard("{Escape}");
+    await esperarAbiertos("Filtros");
+    expect(donde()).toEqual(esperando);
+    await vuelve("Filtros");
+  });
+
+  it.each([
+    ["con Escape", () => userEvent.keyboard("{Escape}")],
+    ["al pulsar fuera", () => pulsarEn(5, 5)],
+    ["con su botón", () => pulsar("Cerrar Ficha")],
+  ])("si se esconde solo el de encima, el de debajo se puede usar, y se cierra %s", async (_, cierra) => {
+    render(
+      conPagina(
+        <Cuadro nombre="Ficha" closedby="any" defaultOpen onOpenChange={onOpenChange}>
+          <style>{"@keyframes entra { from { opacity: 0 } } .entra { animation: entra 0.2s }"}</style>
+          <p className="entra" style={{ animationTimeline: "scroll()" }}>Según se desplaza</p>
+          <p className="entra" style={{ animationPlayState: "paused" }}>Parada</p>
+          <button type="button" className="entra">Nombre</button>
+          <Cuadro nombre="Filtros" className="movil" />
+        </Cuadro>,
+      ),
+    );
+    await pulsar("Abrir Filtros");
+    await esperarAbiertos("Ficha", "Filtros");
+    const ficha = screen.getByTestId("Ficha");
+    const seVen = () =>
+      [ficha, screen.getByText("Parada"), boton("Nombre")].map((el) => getComputedStyle(el).opacity);
+    const comoEstaba = ["1", "0", "1"];
+    await expect.poll(seVen).toEqual(comoEstaba);
+    // Al apartar el otro, a este hay que abrirlo otra vez: que no parpadee, ni lo de dentro, y que el
+    // foco no pase por otro campo. Al volver el otro, con su fundido, a este no se le toca.
+    const alAbrirse: string[][] = [];
+    const observa = new MutationObserver(() => { alAbrirse.push(seVen()); });
+    observa.observe(ficha, { attributeFilter: ["open"] });
+    const enNombre = vi.fn();
+    boton("Nombre").addEventListener("focus", enNombre);
+    await page.viewport(1280, 800);
+    await waitFor(() => {
+      expect(esModal("Filtros")).toBe(false);
+    });
+    expect(esModal("Ficha")).toBe(true);
+    expect(boton("Abrir Filtros")).toHaveFocus();
+    const filtros = screen.getByTestId("Filtros");
+    const alVolver: string[] = [];
+    const elOtro = new MutationObserver(() => { alVolver.push(getComputedStyle(filtros).opacity); });
+    elOtro.observe(filtros, { attributeFilter: ["open"] });
+    await page.viewport(390, 800);
+    await esperarAbiertos("Ficha", "Filtros");
+    expect(boton("Cerrar Filtros")).toHaveFocus();
+    elOtro.disconnect();
+    expect(alVolver).toEqual(["0"]);
+    observa.disconnect();
+    expect(alAbrirse).toEqual([comoEstaba]);
+    expect(enNombre).not.toHaveBeenCalled();
+    await page.viewport(1280, 800);
+    await waitFor(() => {
+      expect(esModal("Filtros")).toBe(false);
+    });
+    expect(onOpenChange).not.toHaveBeenCalled();
+    await cierra();
+    await esperarAbiertos();
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
+  });
+
+  it.each([["movil", "ancho"], ["ancho", "movil"]])(
+    "con uno para el móvil y otro para el escritorio que se abren a la vez, manda el que se ve: %s y %s",
+    async (...orden) => {
+      function App() {
+        const [open, setOpen] = useState(false);
+        const cambia = (abierto: boolean) => { onOpenChange(abierto); setOpen(abierto); };
+        return orden.map((cual) => (
+          <Cuadro key={cual} nombre={cual} className={cual} open={open} onOpenChange={cambia} />
+        ));
+      }
+      render(conPagina(<><style>{"@media (width < 48rem) { .ancho { display: none } }"}</style><App /></>));
+      const tieneElFoco = (cual: string) =>
+        waitFor(() => {
+          expect(screen.getByTestId(cual)).toContainElement(document.activeElement as HTMLElement);
+        });
+      await pulsar("Abrir movil");
+      await tieneElFoco("movil");
+      await page.viewport(1280, 800);
+      await tieneElFoco("ancho");
+      await page.viewport(390, 800);
+      await tieneElFoco("movil");
+      await userEvent.keyboard("{Escape}");
+      await esperarAbiertos();
+      expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
+      expect(boton("Abrir movil")).toHaveFocus();
+    },
+  );
+
+  it("y vuelve aunque no avise nada, como con un `:has()`", async () => {
+    render(
+      <>
+        <style>{":root:has(:checked) .aparte { visibility: hidden }"}</style>
+        <Cuadro nombre="Ficha" defaultOpen>
+          <input type="checkbox" />
+          <Cuadro nombre="Filtros" className="aparte" defaultOpen onOpenChange={onOpenChange} />
+        </Cuadro>
+      </>,
+    );
+    await esperarAbiertos("Ficha", "Filtros");
+    await quieto();
+    const casilla = screen.getByRole<HTMLInputElement>("checkbox");
+    casilla.checked = true;
+    await waitFor(() => {
+      expect(esModal("Filtros")).toBe(false);
+    });
+    await rato();
+    casilla.checked = false;
+    await esperarAbiertos("Ficha", "Filtros");
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("si se esconde solo el de debajo, sigue ahí hasta que se cierra el de encima", async () => {
+    render(
+      conPagina(
+        <>
+          <Cuadro nombre="Filtros" className="movil" defaultOpen onOpenChange={onOpenChange} />
+          <Cuadro nombre="Aviso" defaultOpen />
+        </>,
+      ),
+    );
+    await esperarAbiertos("Filtros", "Aviso");
+    await page.viewport(1280, 800);
+    await rato();
+    await esperarAbiertos("Filtros", "Aviso");
+    await pulsar("Cerrar Aviso");
+    await dejaLaPagina("Filtros");
+  });
+
+  describe("si es para preguntar algo encima, no se mueve de su sitio", () => {
+    /** Abre «Aviso», que esconde «Ficha», y lo cierra. */
+    async function alVolver(): Promise<void> {
+      await esperarAbiertos("Ficha");
+      await quieto();
+      const ficha = screen.getByTestId("Ficha");
+      const onClose = vi.fn();
+      ficha.addEventListener("close", onClose);
+      await pulsar("Descartar");
+      await esperarAbiertos("Ficha", "Aviso");
+      await waitFor(() => {
+        expect(ficha).not.toBeVisible();
+      });
+      await rato();
+      await pulsar("Cerrar Aviso");
+      await rato();
+      await esperarAbiertos("Ficha");
+      expect(ficha).toBeVisible();
+      expect(onClose).not.toHaveBeenCalled();
+      expect(onOpenChange).not.toHaveBeenCalled();
+    }
+
+    it.each(["", "transition: visibility 0.1s 0.5s"])("si lo aparta tu CSS con `:has()`: `%s`", async (css) => {
+      function App() {
+        const [pregunta, setPregunta] = useState(false);
+        return (
+          <>
+            <style>{`.debajo { ${css} } :root:has(.encima:modal) .debajo { visibility: hidden }`}</style>
+            <Cuadro nombre="Ficha" className="debajo" defaultOpen onOpenChange={onOpenChange}>
+              <button type="button" onClick={() => { setPregunta(true); }}>Descartar</button>
+            </Cuadro>
+            <Cuadro nombre="Aviso" className="encima" open={pregunta} onOpenChange={setPregunta} />
+          </>
+        );
+      }
+      render(<App />);
+      await alVolver();
+    });
+
+    it("si lo aparta tu app, y tarda un poco en volver a enseñarlo", async () => {
+      function App() {
+        const [pregunta, setPregunta] = useState(false);
+        const [aparta, setAparta] = useState(false);
+        return (
+          <>
+            <Cuadro nombre="Ficha" className={aparta ? "ig-hidden" : undefined} defaultOpen onOpenChange={onOpenChange}>
+              <button type="button" onClick={() => { setPregunta(true); setAparta(true); }}>Descartar</button>
+            </Cuadro>
+            <Cuadro
+              nombre="Aviso"
+              open={pregunta}
+              onOpenChange={(open) => {
+                setPregunta(open);
+                setTimeout(() => { flushSync(() => { setAparta(open); }); }, 50);
+              }}
+            />
+          </>
+        );
+      }
+      render(<App />);
+      await alVolver();
+    });
+  });
+
+  it("si queda a la vista algo de dentro, sigue tapando la página", async () => {
+    render(
+      conPagina(
+        <Cuadro nombre="Filtros" className="movil" defaultOpen onOpenChange={onOpenChange}>
+          <p style={{ visibility: "visible" }}>Guardando…</p>
+        </Cuadro>,
+        "visibility: hidden",
+      ),
+    );
+    await esperarAbiertos("Filtros");
+    await page.viewport(1280, 800);
+    await rato();
+    await esperarAbiertos("Filtros");
+  });
+
+  it("y si solo se esconde para un lector de pantalla", async () => {
+    const app = (tapada: boolean) => (
+      <div aria-hidden={tapada}><Cuadro nombre="Ficha" defaultOpen onOpenChange={onOpenChange} /></div>
+    );
+    const { rerender } = render(app(false));
+    await esperarAbiertos("Ficha");
+    await quieto();
+    rerender(app(true));
+    await page.viewport(1280, 800);
+    await rato();
+    await esperarAbiertos("Ficha");
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("uno que tarda en aparecer la tapa cuando se ve", async () => {
+    render(
+      <>
+        <style>{"@keyframes tarda { 0%, 50% { visibility: hidden } } .tarda[open] { animation: tarda 1s }"}</style>
+        <Cuadro nombre="Ficha" className="tarda" defaultOpen onOpenChange={onOpenChange} />
+      </>,
+    );
+    await rato();
+    await vuelve("Ficha");
   });
 });
 

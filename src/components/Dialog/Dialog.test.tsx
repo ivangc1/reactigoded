@@ -501,6 +501,32 @@ describe("Dialog", () => {
     expect(boton).toHaveFocus();
   });
 
+  it("en jsdom, que no tiene `checkVisibility`, sigue abierto aunque la prueba imite los tamaños", async () => {
+    // Como la de una lista que solo pinta lo que cabe.
+    const ancho = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(800);
+    const { checkVisibility } = Object.getOwnPropertyDescriptors(Element.prototype);
+    onTestFinished(() => {
+      ancho.mockRestore();
+      Object.defineProperties(Element.prototype, { checkVisibility });
+    });
+    Reflect.deleteProperty(Element.prototype, "checkVisibility");
+
+    const onOpenChange = vi.fn();
+    const app = (escondido: boolean) => (
+      <Dialog defaultOpen onOpenChange={onOpenChange}>
+        <DialogContent aria-label="Perfil" style={{ display: escondido ? "none" : undefined }} />
+      </Dialog>
+    );
+    const { rerender } = render(app(false));
+    const dialogo = screen.getByRole("dialog");
+    for (const escondido of [true, false, true]) {
+      rerender(app(escondido));
+      await new Promise((sigue) => { setTimeout(sigue, 300); });
+      expect(dialogo).toHaveAttribute("open", "");
+    }
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
   it("DialogTrigger sin asChild es un botón neutro, con las clases que le añadas", () => {
     render(
       <Dialog>

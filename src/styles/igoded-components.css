@@ -1603,7 +1603,15 @@ El ::backdrop se estiliza automáticamente. Puedes personalizarlo:
   animation: ig-dialog-show var(--ig-duration-200) var(--ig-ease-out);
 }
 
-/* Sin `transform`: mientras dura, recortaría el menú o la ayuda que se abran dentro. */
+/* Uno que esconde tu CSS deja de ser modal hasta que se vea (`openDialogs.ts`). Para acertar con
+   cuándo, hace lo que el navegador con uno modal: sale en el mismo sitio, y no lo esconde la
+   `visibility` de lo que lo envuelve. */
+:where(.ig-dialog[open="hidden"]) {
+  inset: 0;
+  visibility: visible;
+}
+
+/* Sin `transform`: mientras dura, movería de sitio lo tuyo que vaya dentro con `position: fixed`. */
 @keyframes ig-dialog-show {
   from {
     opacity: 0;
